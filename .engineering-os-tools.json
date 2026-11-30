@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "profile_seed": "web",
+  "tools": [
+    "superpowers",
+    "rtk",
+    "graphify",
+    "playwright-mcp",
+    "chrome-devtools-mcp",
+    "ui-ux-pro-max",
+    "hallmark",
+    "impeccable",
+    "shadcn-mcp",
+    "react-bits"
+  ]
+}

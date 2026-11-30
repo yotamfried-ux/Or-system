@@ -1,0 +1,35 @@
+{
+  "status": "V3 proposal—not final approval",
+  "sourceA": {
+    "buttermilk": "#FFF1B5",
+    "pastelBlue": "#C1DBE8",
+    "oldBurgundy": "#43302E"
+  },
+  "sourceB": {
+    "blueGray": "#DDE6ED",
+    "ivory": "#FEFAF8",
+    "sand": "#CFB59E",
+    "peach": "#F8EADE",
+    "espresso": "#402D21",
+    "brown": "#6C4D38"
+  },
+  "proposed": {
+    "canvas": "#FEFAF8",
+    "surface": "#FFFFFF",
+    "ink": "#402D21",
+    "secondary": "#6C4D38",
+    "accent": "#C1DBE8",
+    "highlight": "#C1DBE8",
+    "muted": "#F8EADE",
+    "border": "#DDE6ED",
+    "success": "#216747",
+    "danger": "#9B3434",
+    "warning": "#80531C"
+  },
+  "usage": {
+    "healthReport": "neutral surface, restrained rose text/icon, explicit urgency and action; never yellow background",
+    "buttermilk": "original reference only; not an assigned health or warning semantic token",
+    "success": "text and icon required; blue may indicate progress/selection",
+    "final": "client approval and contrast testing pending"
+  }
+}

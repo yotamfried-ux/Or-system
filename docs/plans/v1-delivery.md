@@ -1,0 +1,30 @@
+# OR V1 — תוכנית תכנון ומימוש
+> **For agentic workers:** Use the host's available task-by-task implementation workflow. Steps use checkbox syntax for tracking.
+
+**Goal:** למסור את כל V1 לפי האפיון, ללא דחיית מודולים.
+**Architecture:** modular monolith מוצע, גבולות Frontend/Backend נפרדים, Supabase כמקור נתונים ו-Vercel לפריסה.
+**Tech Stack:** Supabase, Vercel; Next.js, React, TypeScript, Vitest, pgTAP, Playwright ו-axe כמועמדים עד אימות.
+**Global constraints:** [V1](../specification/V1.md), [traceability](../specification/requirements-traceability.md), [anti-slop](../design/anti-slop-workflow.md). Backend ותשתיות פיתוח/בדיקה מותרים לאחר תכנון וביקורת אבטחה; שום פיתוח Frontend לפני אישור כל המסכים. אין שחרור חלקי או נתונים אמיתיים לפני אישור שחרור. כל נתיבי הקוד העתידיים מוצעים, לא קיימים. התוכנית היא מפת עבודה לפני תכנון מפורט, לא הוראה להתחיל מימוש.
+
+## שערי תכנון ומסלולי פיתוח
+- [ ] ב: לאמת פרטיות הריפו, לסקור מקורות ולתעד רישיון/גרסה, להריץ setup/status של Engineering OS על host מורשה; לא להכריז READY בלי ראיות.
+- [ ] ג: להפיק docs/architecture/overview.md (מוצע), דיאגרמת זרימות נתונים ומודולים, גבולות trust, ADRs; לאשר scope, roles, provider decisions.
+- [ ] ד: להפיק docs/architecture/frontend.md, backend.md, data-model.md, api-contracts.md, docs/design/screen-inventory.md, status-copy.md (מוצעים). לכל R/N: חוזה נתונים, הרשאות, side effects, מצבי כשל, בדיקות. סגור החלטות סעיף 11 החיוניות לבקאנד או השאר מדיניות לא מאושרת מבודדת ולא פעילה; אין לעכב יחידות עצמאיות.
+- [ ] ד׳2: לאחר תכנון Backend, הקם תשתיות מבודדות, ממש ובדוק כל יחידה בלתי תלויה ב-UI; כתוב חוזי API, fixtures וראיות. אל תפתח Frontend.
+- [ ] ה (במקביל לד׳2): Figma variants, tokens, רכיבים, כל זרימות וחריגים בכל מכשיר; בדיקת שימושיות, visual critique עם סקילים, physical-device evidence; אישור בעלים ולקוחה בכתב.
+- [ ] ו: לפני כל מסלול, להמיר את המפה לתוכנית מפורטת של קבצים/חוזים/בדיקות/פקודות אמיתיות ולבצע TDD. Frontend ואינטגרציה מלאה רק לאחר אישור ה.
+
+## סדר עבודה עתידי (כל השורות נדרשות לשחרור אחד)
+| יחידה | בעלות/גבולות מוצעים | תוצר ומבחן ממוקד | מזהים |
+|---|---|---|---|
+| Foundation | src/app, src/lib/auth, supabase/migrations, tests/security | shell, auth ו-RLS; ניסיון גישה מוצלבת ו-role spoof נכשל | R01,N03,N04 |
+| Onboarding & consent | src/features/onboarding, health, memberships | versioned consent, אישור רפואי, זכאות/ימים; בדיקת גבולות ותנאים | R02–R09,R30 |
+| Programs & exercise media | src/features/programs, exercises | template snapshots, set groups, videos; שכפול אינו משנה היסטוריה, 4 סוגי סטים | R10–R13,R17 |
+| Workout & sync | src/features/workouts, sync | set log, prior performance, timer, partial completion; duplicate/reconnect tests | R14–R17,N05 |
+| Metrics & nutrition | src/features/progress, nutrition | metrics, private 3-angle photos, optional menu/protein; entitlement/storage negative tests | R18–R21 |
+| Check-in & notifications | src/features/check-ins, notifications | scheduler, alerts, scores, videos, retry/dedupe; threshold 1–2, pain alerts | R22–R26,R29 |
+| Calendar & communication | src/features/calendar, chat | move workout, mention access, coach agenda; no duplicates or unauthorized deep links | R27–R29 |
+| Motivation & polish | src/features/adherence, design-system | approved weekly plan, rest, safe milestones, sound opt-in, adaptive UI; no overtraining reward | N01,N02 |
+| Release & handover | tests/e2e, ops, docs/security | full matrix, secret scans, backup restore, accessibility, physical devices, transfer drill | N04–N08 |
+
+לכל יחידה אחרי אישור: כתיבת בדיקה ממוקדת נכשלת → הרצת כשל צפוי → מימוש מינימלי לפי חוזה מאושר → מעבר הבדיקה → integration/regression → commit קטן עם ראיות. פקודות, גרסאות ונתיבים סופיים ייקבעו בשלב ד ולא יומצאו כעת. אין טענה שבוצעה בדיקת תוכנה. אין להפוך את סדר העבודה לשחרור חלקי.
