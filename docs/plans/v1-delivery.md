@@ -4,14 +4,15 @@
 **Goal:** למסור את כל V1 לפי האפיון, ללא דחיית מודולים.
 **Architecture:** modular monolith מוצע, גבולות Frontend/Backend נפרדים, Supabase כמקור נתונים ו-Vercel לפריסה.
 **Tech Stack:** Supabase, Vercel; Next.js, React, TypeScript, Vitest, pgTAP, Playwright ו-axe כמועמדים עד אימות.
-**Global constraints:** [V1](../specification/V1.md), [traceability](../specification/requirements-traceability.md), [anti-slop](../design/anti-slop-workflow.md). שום פיתוח אפליקציה לפני אישור כל המסכים. כל נתיבי הקוד העתידיים מוצעים, לא קיימים. התוכנית היא מפת עבודה לפני תכנון מפורט, לא הוראה להתחיל מימוש.
+**Global constraints:** [V1](../specification/V1.md), [traceability](../specification/requirements-traceability.md), [anti-slop](../design/anti-slop-workflow.md). Backend ותשתיות פיתוח/בדיקה מותרים לאחר תכנון וביקורת אבטחה; שום פיתוח Frontend לפני אישור כל המסכים. אין שחרור חלקי או נתונים אמיתיים לפני אישור שחרור. כל נתיבי הקוד העתידיים מוצעים, לא קיימים. התוכנית היא מפת עבודה לפני תכנון מפורט, לא הוראה להתחיל מימוש.
 
-## שערי תכנון לפני פיתוח
+## שערי תכנון ומסלולי פיתוח
 - [ ] ב: לאמת פרטיות הריפו, לסקור מקורות ולתעד רישיון/גרסה, להריץ setup/status של Engineering OS על host מורשה; לא להכריז READY בלי ראיות.
 - [ ] ג: להפיק docs/architecture/overview.md (מוצע), דיאגרמת זרימות נתונים ומודולים, גבולות trust, ADRs; לאשר scope, roles, provider decisions.
-- [ ] ד: להפיק docs/architecture/frontend.md, backend.md, data-model.md, api-contracts.md, docs/design/screen-inventory.md, status-copy.md (מוצעים). לכל R/N: חוזה נתונים, הרשאות, side effects, מצבי כשל, בדיקות. סגור החלטות סעיף 11 עם הלקוחה.
-- [ ] ה: Figma variants, tokens, רכיבים, כל זרימות וחריגים בכל מכשיר; בדיקת שימושיות, visual critique עם סקילים, physical-device evidence; אישור בעלים ולקוחה בכתב.
-- [ ] ו: רק אחרי השערים, להמיר את המפה הבאה לתוכנית מפורטת של קבצים/חוזים/בדיקות/פקודות אמיתיות, לאשר ולבצע TDD.
+- [ ] ד: להפיק docs/architecture/frontend.md, backend.md, data-model.md, api-contracts.md, docs/design/screen-inventory.md, status-copy.md (מוצעים). לכל R/N: חוזה נתונים, הרשאות, side effects, מצבי כשל, בדיקות. סגור החלטות סעיף 11 החיוניות לבקאנד או השאר מדיניות לא מאושרת מבודדת ולא פעילה; אין לעכב יחידות עצמאיות.
+- [ ] ד׳2: לאחר תכנון Backend, הקם תשתיות מבודדות, ממש ובדוק כל יחידה בלתי תלויה ב-UI; כתוב חוזי API, fixtures וראיות. אל תפתח Frontend.
+- [ ] ה (במקביל לד׳2): Figma variants, tokens, רכיבים, כל זרימות וחריגים בכל מכשיר; בדיקת שימושיות, visual critique עם סקילים, physical-device evidence; אישור בעלים ולקוחה בכתב.
+- [ ] ו: לפני כל מסלול, להמיר את המפה לתוכנית מפורטת של קבצים/חוזים/בדיקות/פקודות אמיתיות ולבצע TDD. Frontend ואינטגרציה מלאה רק לאחר אישור ה.
 
 ## סדר עבודה עתידי (כל השורות נדרשות לשחרור אחד)
 | יחידה | בעלות/גבולות מוצעים | תוצר ומבחן ממוקד | מזהים |

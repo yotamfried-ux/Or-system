@@ -1,5 +1,5 @@
 # Phase A — Public-source engineering research and project workflow
-Status: PARTIAL — public discovery complete; private requirements, authorized product walkthrough, reusable-code qualification and final tool activation are not complete. No application development authorized before design approval.
+Status: PARTIAL — public discovery complete; private requirements, authorized product walkthrough, reusable-code qualification and final tool activation are not complete. Historical phase A gate: no development before design approval. Superseded by owner-approved backend-first decision; current gates in V1.
 
 ## Guiding principle: Reuse First
 Search Engineering-OS and previously owned projects before building any component. Prefer a verified compatible implementation, then adapt an existing template, then use a maintained dependency, then write new code. Reuse tests alongside code. Every adoption records source path and pinned revision, license/ownership, dependency/security compatibility, modifications, focused tests, and evidence. Never copy production credentials, data, brand assets, or customer-specific configuration. Public repository visibility does not establish a third-party license. No private client specification is published here.
@@ -10,7 +10,7 @@ B: privacy review, approved source snapshots, project tool manifest, installatio
 C: architecture ADRs and module map; separately plan frontend and backend.
 D: contracts, SQL migrations and RLS, data lifecycle, reliability, acceptance scenarios, screen inventory.
 E: three directional Figma concepts, chosen design tokens/components, complete adaptive screen flows and exceptional states, clickable prototypes; owner and client approval recorded.
-F: final approved specification, implementation plan, traceability matrix, then TDD implementation in small reviewed changes. No app scaffolding or production provisioning before approval.
+F: final approved specification, implementation plan, traceability matrix, then TDD implementation in small reviewed changes. Historical gate, superseded by V1 backend-first decision; isolated backend scaffolding and development/staging provisioning allowed after backend planning/security review.
 
 ## Public Engineering-OS sources inspected
 Repository: https://github.com/yotamfried-ux/Engineering-OS
