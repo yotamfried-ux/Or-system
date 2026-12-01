@@ -33,3 +33,7 @@
 - [ ] לפני שינויי Backend רלוונטיים: [תחולה, data inventory והנחיות](../legal/master-spec.md), [מיפוי פערים](../legal/backend-handoff.md). לתקן חוזי נתונים ומנגנוני פרטיות, לבחון מדיניות רפואית/צרכנית, להריץ בדיקות. אין להפעיל מדיניות לא מאושרת.
 - [ ] לפני אישור UI: מסכי §3, נגישות ותנאי שירות/פרטיות, בקשות מידע וביטול; בדיקה מול הלקוחה ומומחה מתאים.
 - [ ] לפני שחרור: L24, evidence matrix, ספקים, נוהל אירוע, ביקורת נגישות בפועל ואישורים. אין פרסום או נתונים אמיתיים עד מעבר.
+
+### Legal ownership and execution
+- [ ] Collect [O01–O16](../legal/or-owner-actions.md) from Or and relevant professionals; team prepares materials; track each individually.
+- [ ] Execute [E01–E14](../legal/engineering-completion.md), reuse Tori when suitable, test backend now and frontend only after UI approval; [draft package](../legal/draft-package.md) remains draft until approved. Close L24 before launch.
