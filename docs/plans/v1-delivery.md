@@ -37,3 +37,8 @@
 ### Legal ownership and execution
 - [ ] Collect [O01–O16](../legal/or-owner-actions.md) from Or and relevant professionals; team prepares materials; track each individually.
 - [ ] Execute [E01–E14](../legal/engineering-completion.md), reuse Tori when suitable, test backend now and frontend only after UI approval; [draft package](../legal/draft-package.md) remains draft until approved. Close L24 before launch.
+
+## Product Intelligence and Figma handoff
+- [ ] Backend-first A01–A10 as applicable in isolated development: purpose gates, trusted events, local conversion metrics, aggregation/export skeleton, synthetic tests. No live collection, sharing, billing or outreach before approvals.
+- [ ] O17/E15 legal and owner controls; separate project-owned data and EOS anonymous research. EOS receiver deployment separate.
+- [ ] Complete design quality gates and [handoff manifest](../design/figma-handoff-manifest.json); [frontend workflow](../design/figma-to-frontend-handoff.md) only after design approval. Repeat 22 task-path checks, then human usability timing and actual device tests.

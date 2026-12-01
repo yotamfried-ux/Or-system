@@ -7,3 +7,6 @@ Adaptive both roles: desktop/tablet/mobile, safe-area and keyboard, real Android
 
 ## Current Figma review candidate
 [OR V3.1 — 38 editable screens and validation](docs/design/v3-1-figma-validation.md). Superseded screens removed on owner request. No frontend approval implied.
+
+## Quantitative review and implementation handoff — 2026-12-01
+[112-screen manifest](docs/design/figma-handoff-manifest.json), [task-path evidence](docs/design/ux-task-paths.json), [measurement audit](docs/design/ux-measurement-audit.md), [Figma-to-Frontend plan](docs/design/figma-to-frontend-handoff.md). 553 navigation links/553 geometrically compliant, 22 graph paths measured, 2 clicks saved across corpus. No human timings, full responsive verification or design approval. A01–A10 product intelligence supports future evidence-based iteration.
