@@ -1,0 +1,6 @@
+render tier: 5 screenshots in /home/user/Or-system/design/prototypes/.hallmark/shots (1280x800, 1440x900, 1920x1080 folds; 1440 and 375 full pages)
+design/prototypes/landing.html
+  REFLEX 59 :1 [1440px] smallest gap between sections is 65px (gaps: 129, 145, 149, 129, 65) | fix: 120px or more between sections, by the --section-gap steps
+  REFLEX 77 :1 [1440px] 3 thin sections: "אני אור." (47% wide, no mass); "מה מתאים לך?" (28% wide); "בואי נדבר." (51% wide) | fix: Widen the body to ten of twelve columns and give it mass: a visual 300px tall or more, a set of three across, rows, or a statement (layout.md § 4 and § 5)
+  REFLEX 85 :1 [1440px] the page closes on an email sign-up on a contact or about a plan page | fix: End on what the visitor came to do (the booking, the buy box, the download, the next date, the latest issue) or on the last strong section; an email close is for a subscribe or join page, and the stamp says job: (anatomy.md)
+sloplint: 0 FAIL, 3 REFLEX, 0 WARN across 1 file(s).

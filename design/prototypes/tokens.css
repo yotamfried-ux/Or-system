@@ -1,0 +1,24 @@
+/* Hallmark stamp · theme: custom (by request: Or pinned palette and fonts) · posture: restrained · signature: banana "focus now" state · job: contact Or about a plan · lint-only use */
+:root {
+  --or-surface-page: #FAFAF7; --or-surface-card: #FFFDF8; --or-surface-sunken: #F2F0E8;
+  --or-tile-cream: #F8F7E6; --or-tile-sky: #ABCBE9; --or-tile-sky-soft: #E5EFF8; --or-tile-smoky: #96ABD2;
+  --or-focus-banana: #FFF1B8; --or-focus-banana-strong: #E9C94A;
+  --or-action-primary: #46242A; --or-text-primary: #46242A; --or-text-secondary: #63474B; --or-text-tertiary: #766669; --or-text-link: #2F5D8A; --or-text-on-primary: #FFFDF8;
+  --or-status-success: #216747; --or-status-success-soft: #E6F2EC; --or-status-urgent: #B42318; --or-status-urgent-soft: #FDECEA;
+  --or-border-subtle: #D9D5D0; --or-border-control: #766669;
+  --or-radius-sm: 8px; --or-radius-md: 12px; --or-radius-lg: 20px;
+  --or-font-ui: "Rubik", system-ui, sans-serif; --or-font-display: "Frank Ruhl Libre", Georgia, serif;
+  --or-ease: cubic-bezier(.2,.7,.2,1);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { margin: 0; overflow-x: clip; background: var(--or-surface-page); color: var(--or-text-primary); font: 400 16px/1.5 var(--or-font-ui); }
+h1, h2 { text-wrap: balance; font-family: var(--or-font-display); font-weight: 700; margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--or-text-link); outline-offset: 2px; }
+.btn { min-height: 48px; padding: 0 24px; border-radius: var(--or-radius-md); border: 1px solid var(--or-border-control); background: var(--or-surface-card); color: var(--or-text-primary); font: 600 14px/1 var(--or-font-ui); cursor: pointer; transition: background-color 180ms var(--or-ease), transform 120ms var(--or-ease); }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--or-action-primary); border-color: var(--or-action-primary); color: var(--or-text-on-primary); }
+.btn:disabled, .btn[aria-disabled="true"] { background: var(--or-surface-sunken); border-color: var(--or-border-subtle); color: var(--or-text-tertiary); cursor: not-allowed; }
+.btn-focus { background: var(--or-focus-banana); border-color: var(--or-focus-banana-strong); color: var(--or-text-primary); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; } .btn:active { transform: none; } }

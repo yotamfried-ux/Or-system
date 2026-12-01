@@ -1,0 +1,6 @@
+render tier: 5 screenshots in /home/user/Or-system/design/prototypes/.hallmark/shots (1280x800, 1440x900, 1920x1080 folds; 1440 and 375 full pages)
+design/prototypes/workout.html
+  FAIL 54 :42 eyebrow "נתוני הדגמה. שמירה אמיתית אינה …" before <section> | fix: Cut it; the heading already says this (craft.md § 7 has twelve other openings)
+  REFLEX 78 :1 [1440px] section heads render at 22px | fix: h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)
+  WARN 77 :1 [1440px] 1 sections, hero and footer included | fix: A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)
+sloplint: 1 FAIL, 1 REFLEX, 1 WARN across 1 file(s).

@@ -44,3 +44,16 @@ Portfolio: semantic tokens, typography, gutters and visual identity; Tori: compa
 6. Record evidence, unresolved items, reviewer, decision, next test and potential savings (rework avoided, fewer duplicated components, fewer source discoveries, fewer defects late). Quantify actual elapsed effort and rework only in future projects with recorded baselines. No claimed saved hours. Graduate individual observations to Verified/Best Practice only after regression automation and repeated evidence.
 ## 5. Open work
 133 frames not full approval: legacy Auto Layout/semantic controls/variants incomplete, 24 cross-width transitions, real fields and stateful interactions, full contrast/a11y/reflow, human timing and actual backend. Need source-controlled graph regression and actual device tests, design approval. New business settings/report screens contain synthetic values and example confirmation; chart/period/filter/empty/error and actual edit variants need final design. Security test plan only, no live tests performed. Telemetry API contract exists, no live receiver, data collection or commercial deployment. 
+
+## Wellness Fusion redesign lessons (2026-12-01)
+- **Restyle through the system, not node by node.** Renaming the existing colour variables into semantic tokens kept all 3,739 bindings. Editing the 2 main action components restyled 1,332 instances. Text styles mapped by size/weight covered 6,784 texts in 3 calls.
+- **Prototype-safe edits when the interactivity API is missing:**
+  - Never delete linked nodes.
+  - `combineAsVariants` on an existing main component keeps instances linked (they become `State=Default`).
+  - `swapComponent` keeps the instance node.
+  - Hide rather than delete inside screens.
+- **Paints built with `setBoundVariableForPaint` from a placeholder colour keep that raw colour until resynced.** An audit that reads `paint.color` will lie. Resync bound paints to `resolveForConsumer` before measuring.
+- **Absolute-positioned frames:** inserting nodes needs explicit shifting. Auto-layout rows need `FILL` on the text column, or new markers clip.
+- **A section that grows can cover other sections on the canvas;** a screenshot then shows blank. Check section overlap after resizing.
+- **Lint renders are cheap and catch real issues** (eyebrows, ordinal numbers, pure white, missing overflow clip). Feed the fixes back into Figma, not only into the HTML.
+- **UI UX Pro Max's generic pick contradicted a pinned brief.** Use its checklist, not its palette, when the client has fixed taste.
