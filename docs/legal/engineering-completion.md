@@ -24,3 +24,31 @@
 Every task records L/O/E IDs, source SHA, license decision, implementation SHA, environment, test result, reviewer and residual risk. For unapproved policy test with synthetic config and record implementation VERIFIED separately from POLICY_PENDING. Re-evaluate after each owner decision; no blanket pass. 
 ## Cross-reference
 All L01–L24 are covered by O and E tables: O tracks business/external evidence, E tracks engineering. Both must close as applicable. Explicit N/A only with documented reason; do not remove original V1 scope, optional features remain implemented as gated capabilities. The current update delivers adapted documentation and runbook draft, not backend/Frontend code or live test execution.
+
+## מפת עקיבות מפורשת לכל דרישה משפטית
+| דרישה | תלות בהחלטות אור | משימות הצוות |
+|---|---|---|
+| L01 | O01, O14 | E02, E12, E13 |
+| L02 | O01, O07 | E01, E02, E03, E11 |
+| L03 | O02, O09 | E01, E12 |
+| L04 | O07, O09 | E01, E04, E05, E06 |
+| L05 | O07, O12 | E02, E03 |
+| L06 | O07, O08 | E04, E11 |
+| L07 | O08 | E05 |
+| L08 | O09, O10 | E01, E12 |
+| L09 | O08, O09 | E01, E06, E12 |
+| L10 | O09, O15 | E06, E12 |
+| L11 | O02, O11 | E11, E14 |
+| L12 | O01, O11, O15 | E02, E11 |
+| L13 | O02, O03, O14 | E07, E11, E13 |
+| L14 | O03 | E02, E03, E07, E11 |
+| L15 | O02, O04 | E08 |
+| L16 | O02, O05 | E09 |
+| L17 | O04, O06 | E09, E14 |
+| L18 | O12 | E10, E11 |
+| L19 | O12 | E10 |
+| L20 | O06, O10, O12, O13 | E09, E12 |
+| L21 | O01, O03, O14 | E07, E13 |
+| L22 | O10, O15 | E12 |
+| L23 | O04, O06, O12, O13 | E09, E14 |
+| L24 | O16 | E14 |
