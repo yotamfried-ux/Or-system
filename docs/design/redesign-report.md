@@ -11,7 +11,7 @@ Figma-only redesign of V6 Editorial Wellness. No frontend code was written; `des
 | 3 directions × 5 screens | Built in a sandbox section, scored independently: `directions-review.md` (A 3.85, B 3.30, C 3.25, baseline 3.00) | VERIFIED; sandbox deleted at the end |
 | Direction choice | `direction-decision.md`: fusion on A + B's meaning tiles + C's serif headings | VERIFIED |
 | Design system in Figma | Section "00 · מערכת העיצוב" | VERIFIED (structure) |
-| Applied to all screens | Text styles 100% of 6,784 texts; radii normalised; tokens remapped; key screens hand-restyled | VERIFIED (structure); per-screen visual review only on key screens |
+| Applied to all screens | Text styles 100% of 6,784 texts; radii normalised; tokens remapped; key screens hand-restyled. Read-only scan of all 446 frames: 0 text-text overlaps and 0 text-instance overlaps in absolute-layout parents; 0 fixed-size texts clipped after the font change; 0 texts past a clipping parent | VERIFIED (structure); visual review on ~15 key frames only |
 | Impeccable | `context`, `concept-seed` (degraded: roll service unreachable), critique rules; `detect --json` on both renders → 0 findings | VERIFIED |
 | Hallmark sloplint (static + render tier) | `tool-runs/hallmark-*.txt`, screenshots in `tool-runs/hallmark-shots/` | landing 0 FAIL / 3 REFLEX; workout 1 FAIL (kept on purpose, see below) |
 | UI UX Pro Max | `uipro-cli` 2.2.3 bundled search run → `tool-runs/ui-ux-pro-max-design-system.txt`. Its pick (dark #1F2937 background, orange, Caveat) contradicts Or's pinned brief, so it was rejected; only its pre-delivery checklist was used. | VERIFIED (ran); recommendation REJECTED |
@@ -61,6 +61,13 @@ Figma-only redesign of V6 Editorial Wellness. No frontend code was written; `des
 - Workout render keeps "נתוני הדגמה. שמירה אמיתית אינה מתבצעת כאן." (Hallmark rule 54, eyebrow). This is a prototype honesty notice and is not removed.
 - Hallmark landing REFLEX items (section mass, section gap at the form) are advisory layout notes. They are left for the frontend phase.
 
+## Honesty notes
+- The 4.00 result score comes from one expert-review agent working from screenshots. Every area got a 4. The 390 landing was judged from structure, because the capture was too small.
+- The sandbox direction frames were deleted, so the node IDs cited in `directions-review.md` no longer resolve. The deletion happened without the named Figma version the user was asked to create; restoring them depends on Figma's automatic version history (the JSON snapshot does not hold the direction frames).
+- The page is renamed "OR · Wellness Fusion — הגרסה הפעילה". Frame names keep the "OR V6 /" prefix; links use node IDs, so this is cosmetic.
+- Admin rows at 390/768 wrap their descriptions instead of truncating them, so no information is hidden.
+- `docs/design/figma-backend-action-map.md` is an unreviewed partial agent output. It is left uncommitted.
+
 ## Not done / limits
 - Figma prototype links for the 6 new admin frames: BLOCKED (interactivity API unavailable). The frames are reachable from the review path text links.
 - Per-frame visual review of all 446 frames: NOT TESTED. Global transforms were verified on key screens only.
@@ -87,3 +94,32 @@ Still open:
 - Captions of 12–13px.
 - The workout sample frame shows a finished session. In-progress states live in other section 08 frames and were not re-reviewed.
 - Banana is used for both "questionnaire waiting" and "ending soon". Both fit "needs action soon", but Or should confirm.
+
+## Token rename map (frontend contract)
+The existing colour variables were renamed in place, so their IDs and all bindings are unchanged. Older handoff docs and `figma-handoff-manifest.json` use the old names.
+
+| Old | New (semantic) | Primitive |
+|---|---|---|
+| canvas | surface/page | offwhite/50 #FAFAF7 |
+| white | surface/card | paper/0 #FFFDF8 |
+| ink | text/primary | bordeaux/900 #46242A |
+| muted | text/secondary | bordeaux/700 #63474B |
+| blue | tile/sky | sky/300 #ABCBE9 |
+| pale | tile/sky-soft | sky/100 #E5EFF8 |
+| sand | border/subtle | stone/200 #D9D5D0 |
+| peach | tile/cream | cream/100 #F8F7E6 |
+| yellow | focus/banana | banana/200 #FFF1B8 |
+| dark | action/primary | bordeaux/900 #46242A |
+| green | status/success | green/700 #216747 |
+| red | status/urgent | red/700 #B42318 (was #9B3434) |
+| control/border | border/control | bordeaux/500 #766669 |
+| periwinkle | tile/smoky | smoky/400 #96ABD2 |
+
+New tokens:
+- text/link, text/tertiary, text/on-primary
+- focus/banana-strong
+- status/urgent-soft, status/success-soft
+- surface/sunken
+- space/4–64, radius/sm·md·lg·pill, size/target-min (44) and size/target-primary (52)
+
+Web code syntax: `var(--or-<name with dashes>)`.
