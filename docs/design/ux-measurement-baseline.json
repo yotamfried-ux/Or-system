@@ -42,5 +42,16 @@
     "autoLayout": 0
   },
   "humanUsability": null,
-  "runtimeAccessibility": null
+  "runtimeAccessibility": null,
+  "followup": {
+    "frames": 112,
+    "links": 553,
+    "hit44": 553,
+    "crossWidth": 24,
+    "taskPaths": 22,
+    "beforeClicks": 68,
+    "afterClicks": 66,
+    "humanParticipants": 0,
+    "humanTimeSeconds": null
+  }
 }

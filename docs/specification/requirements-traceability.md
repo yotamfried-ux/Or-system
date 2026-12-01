@@ -46,3 +46,6 @@
 
 ## דרישות משפטיות נוספות
 כל 24 מזהי L01–L24, מימוש ובדיקת קבלה מפורטים ב[מטריצה המשפטית](../legal/master-spec.md#2-מטריצת-דרישות-ובדיקות). כולם NOT_TESTED ב-OR עד ראיה. [מיפוי Backend](../legal/backend-handoff.md). שער N07/N08 כולל L11–L12; שחרור מותנה L24.
+
+## הרחבת מדידה והעברת עיצוב
+[A01–A10](../design/product-intelligence-implementation.md) — מדידה, תפעול, המרה, שיווק מורשה, פרטיות, אגרגציה ושיתוף לאחר מסירה; כולן NOT_STARTED עד ראיית מימוש. N01,N07,N08: [מדידות UX](../design/ux-task-paths.json), [מניפסט](../design/figma-handoff-manifest.json), [חוזה Frontend](../design/figma-to-frontend-handoff.md). אין הוכחת שימושיות/עמידה מלאה מאב-טיפוס. L02–L10,L18–L20,L22,L24 ↔ O17,E15,A01–A10.

@@ -37,3 +37,6 @@
 - ספק: entity, account owner, purposes, data categories, region/subprocessors, DPA/transfer basis, deletion/backup, incident contact, approval/evidence.
 - נכס תוכן: source, license/permission, allowed purpose, attribution, reviewer, version, approved date; media AI review, revoke.
 טפסים מלאים נשמרים בכספת/תיק פרטי, ריפו ציבורי מכיל תבניות בלבד.
+
+## G. מדידה ומחקר — טיוטת מטרות נפרדות (O17)
+נוסח עבודה בלבד: שימוש מקומי לשיפור OR, שיתוף מחקר מצטבר לאחר מסירה, ושיווק כל אחד למטרה נפרדת. המשתמש יכול לבחור לא להשתתף ללא פגיעה בשירות. אין העברת פרטי קשר, רשומות או מידע רפואי למפתח; רק דוחות אנונימיים שאושרו לאחר בדיקת סיכון, ואם לא ניתן — לא יישלחו. זהות השולח, פרטי מקבל, מדיניות שימור, תנאי ביטול וערוצים [לאחר אימות O17]. לא להציג טיוטה כמדיניות מאושרת.

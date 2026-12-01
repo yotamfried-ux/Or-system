@@ -52,3 +52,6 @@ All L01–L24 are covered by O and E tables: O tracks business/external evidence
 | L22 | O10, O15 | E12 |
 | L23 | O04, O06, O12, O13 | E09, E14 |
 | L24 | O16 | E14 |
+
+## E15 — Product Intelligence (OPEN)
+Implement [A01–A10](../design/product-intelligence-implementation.md) using EOS shared contracts; local data inventory, purpose-separated gates, authoritative conversion, redacted events, privacy-preserving aggregation, export control and distinct marketing consent. Add tests for withdrawal, low-n/differencing, replay, no unauthorized network, wrong role, forged paid events, support/health redaction, contract and handover. O17 approval required for activation; synthetic work independent. No actual outreach or customer list export. L02–L10,L18–L20,L22,L24.
