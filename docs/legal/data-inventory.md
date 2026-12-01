@@ -72,6 +72,10 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `or_private.legal_holds` | Legal holds blocking retention deletion | profile_id, reason | trainee | service only | until released |
 | `or_private.retention_policies` | Approved retention rules per dataset (none approved) | — | system | service only | n/a |
 | `or_private.retention_runs` | Retention run log (counts only) | — | system | service only | pending O08 |
+| `or_private.medical_policies` | Reviewed medical certificate policy (none approved, O02/O04) | — | system | service only | n/a |
+| `or_private.minor_policies` | Reviewed minors policy (none approved, O04) | — | system | service only | n/a |
+| `or_private.guardian_consents` | Guardian consent record for an approved minor | guardian_name, guardian_relation (**SENSITIVE**: identifies a minor) | trainee (minor) | service only | pending O08 |
+| `or_private.statutory_rules` | Reviewed statutory consumer rules (none approved, O02/O03) | — | system | service only | n/a |
 
 ## Storage and files
 
@@ -188,6 +192,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `privacy_request_queue_v1` | privacy rights, contact | owner |
 | `decide_privacy_request_v1` | privacy rights | owner+step-up |
 | `run_retention_v1` | retention | service |
+| `membership_rights_v1` | membership, consumer rights | trainee / relationship coach / owner |
 
 ## Other flows
 
