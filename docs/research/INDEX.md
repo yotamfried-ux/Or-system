@@ -30,3 +30,6 @@
 [OR UI/UX learning](../design/ui-ux-learning.md) · [EOS catalog](https://github.com/yotamfried-ux/Engineering-OS/blob/main/lessons-learned/product-experience/or-ui-ux-2026-12-01.md) · [Tori reuse and B01–B10](../specification/business-owner-controls-and-reports.md) · [security qualification](../security/security-qualification-plan.md). Pinned evidence, separate prototype vs actual tests, no new clinical or business outcome claim.
 
 - [Engineering OS reusable lesson: simple front, smart backstage](https://github.com/yotamfried-ux/Engineering-OS/blob/main/lessons-learned/product-experience/simple-front-smart-backstage.md) — V4 structural review, not human outcome evidence.
+
+## Current frontend benchmark contract (01.12.2026)
+[Direct product and owner taste references, measured comparison, research-to-test traceability](../specification/frontend-benchmark-qualification.md). Public references are not measured competitor superiority. V9 HTML rejected as baseline; Or's palette is inspiration only; V1 §24 controls isolated candidate development.
