@@ -134,7 +134,12 @@ declare
 begin
   perform or_private.require_owner(false);
   normalized := or_private.validate_settings(p_category, p_settings);
+  perform pg_advisory_xact_lock(hashtextextended('setting:' || p_category, 0));
   select * into v from public.business_setting_versions where id = p_version_id for update;
+  if found and p_expected_revision is null and v.state = 'draft' and v.revision = 0
+    and v.category = p_category and v.settings = normalized then
+    return to_jsonb(v) - 'published_by';
+  end if;
   if not found then
     if p_expected_revision is not null or p_version_id is null then
       raise exception using errcode = '40001', message = 'stale_revision';
@@ -188,13 +193,17 @@ begin
   end if;
   select * into v from public.business_setting_versions where id = p_version_id for update;
   if not found then raise exception using errcode = '42501', message = 'setting_unavailable'; end if;
-  if v.state = 'published' and v.change_reason = btrim(p_reason) and v.effective_from = p_effective_from then
+  if v.state = 'published' and v.change_reason = btrim(p_reason) then
     return to_jsonb(v) - 'published_by';
   end if;
   if v.state <> 'draft' then raise exception using errcode = '55000', message = 'published_setting_immutable'; end if;
   if p_expected_revision is distinct from v.revision then raise exception using errcode = '40001', message = 'stale_revision'; end if;
   if p_effective_from is null or not isfinite(p_effective_from) or p_effective_from < now() - interval '1 minute' then
     raise exception using errcode = '22023', message = 'no_retroactive_publication';
+  end if;
+  if exists (select 1 from public.business_setting_versions o where o.category = v.category and o.state = 'published'
+      and o.effective_from > greatest(p_effective_from, now())) then
+    raise exception using errcode = '22023', message = 'later_version_scheduled';
   end if;
   update public.business_setting_versions set state = 'published', published_at = clock_timestamp(),
     published_by = auth.uid(), effective_from = greatest(p_effective_from, now()),
@@ -267,14 +276,19 @@ declare
   trainee uuid;
 begin
   perform or_private.require_owner(false);
+  perform pg_advisory_xact_lock(hashtextextended('restriction:' || coalesce(p_id::text,''), 0));
   select * into b from public.booking_restrictions where id = p_id;
   if found then
-    if b.relationship_id <> p_relationship_id or b.actions <> p_actions or b.reason <> btrim(p_reason) then
+    if b.relationship_id <> p_relationship_id
+      or b.actions is distinct from (select array_agg(distinct a order by a) from unnest(p_actions) a)
+      or b.reason <> btrim(coalesce(p_reason,'')) or b.ends_at is distinct from p_ends_at
+      or (p_starts_at is not null and b.starts_at <> p_starts_at) then
       raise exception using errcode = '23505', message = 'restriction_request_conflict';
     end if;
     return to_jsonb(b) - 'created_by' - 'lifted_by';
   end if;
-  select trainee_id into trainee from public.coach_trainees where id = p_relationship_id and active for share;
+  -- FOR UPDATE serializes with the booking trigger's FOR SHARE on the same relationship.
+  select trainee_id into trainee from public.coach_trainees where id = p_relationship_id and active for update;
   if not found then raise exception using errcode = '42501', message = 'relationship_unavailable'; end if;
   begin
     insert into public.booking_restrictions(id, relationship_id, actions, reason, starts_at, ends_at, created_by)
@@ -355,6 +369,12 @@ declare
   local_day text;
   in_group boolean;
 begin
+  if tg_op = 'UPDATE' then
+    new.booking_policy_version_id := old.booking_policy_version_id;
+  end if;
+  if tg_op = 'INSERT' or new.scheduled_at is distinct from old.scheduled_at then
+    perform 1 from public.coach_trainees where id = new.relationship_id for share;
+  end if;
   is_trainee := exists (select 1 from public.coach_trainees r where r.id = new.relationship_id and r.trainee_id = auth.uid());
   in_group := tg_op = 'UPDATE' and exists (select 1 from public.group_session_participants p
     where p.calendar_workout_id = new.id and p.removed_at is null);
@@ -376,13 +396,15 @@ begin
   else
     select * into policy from public.business_setting_versions where id = old.booking_policy_version_id;
   end if;
-  if policy.id is null then return new; end if;
-
+  -- Closures are explicit business exceptions: both the reservation's snapshot and
+  -- the policy in force are honoured for any new time.
   local_day := timezone('Asia/Jerusalem', new.scheduled_at)::date::text;
-  if (tg_op = 'INSERT' or new.scheduled_at is distinct from old.scheduled_at)
-    and coalesce(policy.settings->'exception_dates','[]'::jsonb) ? local_day then
+  if (tg_op = 'INSERT' or new.scheduled_at is distinct from old.scheduled_at) and (
+      coalesce(policy.settings->'exception_dates','[]'::jsonb) ? local_day
+      or coalesce((or_private.effective_setting('booking', now())).settings->'exception_dates','[]'::jsonb) ? local_day) then
     raise exception using errcode = 'PT409', message = 'booking_date_unavailable';
   end if;
+  if policy.id is null then return new; end if;
 
   mode_rules := policy.settings->'modes'->or_private.booking_mode(new.relationship_id, coalesce(old.scheduled_at, new.scheduled_at));
   if mode_rules is null or not is_trainee then return new; end if;
@@ -397,7 +419,7 @@ begin
       raise exception using errcode = 'PT409', message = 'booking_lead_time';
     end if;
     if mode_rules ? 'horizon_days'
-      and new.scheduled_at > now() + make_interval(days => (mode_rules->>'horizon_days')::integer) then
+      and timezone('Asia/Jerusalem', new.scheduled_at)::date > or_private.today() + (mode_rules->>'horizon_days')::integer then
       raise exception using errcode = 'PT409', message = 'booking_horizon';
     end if;
   elsif tg_op = 'UPDATE' and new.state = 'cancelled' and old.state = 'planned' then
@@ -433,7 +455,48 @@ $$;
 create trigger group_session_participants_booking before insert on public.group_session_participants
 for each row execute function or_private.enforce_group_booking();
 
+create function or_private.enforce_group_session_dates()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if (tg_op = 'INSERT' or new.scheduled_at is distinct from old.scheduled_at)
+    and coalesce((or_private.effective_setting('booking', now())).settings->'exception_dates','[]'::jsonb)
+      ? timezone('Asia/Jerusalem', new.scheduled_at)::date::text then
+    raise exception using errcode = 'PT409', message = 'booking_date_unavailable';
+  end if;
+  return new;
+end;
+$$;
+create trigger group_sessions_booking_dates before insert or update on public.group_sessions
+for each row execute function or_private.enforce_group_session_dates();
+
+-- R08/B02: a trainee may cancel their own individual planned workout; the
+-- reservation's cancellation window (if any) is enforced by the trigger.
+create function or_private.trainee_cancel_workout(p_id uuid, p_expected_revision bigint)
+returns public.calendar_workouts language plpgsql security definer set search_path = '' as $$
+declare
+  v_calendar public.calendar_workouts;
+begin
+  select * into v_calendar from public.calendar_workouts
+  where id = p_id and or_private.is_relationship_trainee(relationship_id) for update;
+  if not found or exists (select 1 from public.group_session_participants p
+      where p.calendar_workout_id = p_id and p.removed_at is null) then
+    raise exception using errcode = 'PT404', message = 'calendar_workout_not_found';
+  end if;
+  if v_calendar.state = 'cancelled' then return v_calendar; end if;
+  if v_calendar.revision is distinct from p_expected_revision or v_calendar.state <> 'planned' then
+    raise exception using errcode = 'PT409', message = 'calendar_revision_or_state_conflict';
+  end if;
+  perform or_private.consume_rate('workout_cancel', 30);
+  update public.calendar_workouts set state = 'cancelled', revision = revision + 1
+    where id = p_id returning * into v_calendar;
+  perform or_private.audit('workout_cancelled_by_trainee', v_calendar.relationship_id, p_id);
+  return v_calendar;
+end;
+$$;
+
 -- -------------------------------------------------------------- wrappers
+create function public.trainee_cancel_workout_v1(p_id uuid, p_expected_revision bigint)
+returns public.calendar_workouts language sql security invoker set search_path = '' as $$ select or_private.trainee_cancel_workout(p_id,p_expected_revision) $$;
 create function public.save_business_setting_draft_v1(p_version_id uuid, p_category text, p_expected_revision integer, p_settings jsonb)
 returns jsonb language sql security invoker set search_path = '' as $$ select or_private.save_setting_draft(p_version_id,p_category,p_expected_revision,p_settings) $$;
 create function public.preview_business_setting_v1(p_version_id uuid)
@@ -457,8 +520,9 @@ revoke all on public.business_setting_versions, public.booking_restrictions from
 revoke all on function or_private.lock_setting_version(), or_private.validate_settings(text,jsonb),
   or_private.effective_setting(text,timestamptz), or_private.restriction_applies(uuid,text,timestamptz),
   or_private.booking_mode(uuid,timestamptz), or_private.enforce_booking_policy(), or_private.enforce_group_booking(),
-  or_private.business_time_zone()
+  or_private.business_time_zone(), or_private.enforce_group_session_dates()
   from public, anon, authenticated, service_role;
+grant execute on function or_private.trainee_cancel_workout(uuid,bigint), public.trainee_cancel_workout_v1(uuid,bigint) to authenticated;
 grant execute on function
   or_private.save_setting_draft(uuid,text,integer,jsonb), or_private.preview_setting(uuid),
   or_private.publish_setting(uuid,integer,timestamptz,text), or_private.business_settings(text),
