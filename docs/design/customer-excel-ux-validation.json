@@ -1,14 +1,14 @@
 {
-  "frames": 192,
-  "links": 772,
-  "hit44": 772,
+  "frames": 198,
+  "links": 791,
+  "hit44": 791,
   "invalid": 0,
   "crossWidth": 0,
   "rootOverflow": 0,
   "newNestedOverflow": 0,
   "issues": [],
-  "newFrames": 30,
-  "newReachable": 30,
+  "newFrames": 36,
+  "newReachable": 36,
   "newAutoLayout": 30,
   "textCount": 3123,
   "heebo": 3123,
@@ -31,6 +31,7 @@
       ],
       "requiredActions": {},
       "previous": 1,
+      "preShortcut": 1,
       "clicks": 1,
       "steps": [
         {
@@ -52,6 +53,7 @@
       ],
       "requiredActions": {},
       "previous": 2,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -80,6 +82,7 @@
       ],
       "requiredActions": {},
       "previous": 2,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -109,6 +112,7 @@
         "M02>M49": "הפעלה"
       },
       "previous": 1,
+      "preShortcut": 1,
       "clicks": 1,
       "steps": [
         {
@@ -131,6 +135,7 @@
       ],
       "requiredActions": {},
       "previous": 3,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -168,6 +173,7 @@
       ],
       "requiredActions": {},
       "previous": 4,
+      "preShortcut": 4,
       "clicks": 4,
       "steps": [
         {
@@ -210,6 +216,7 @@
       ],
       "requiredActions": {},
       "previous": 2,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -239,6 +246,7 @@
       ],
       "requiredActions": {},
       "previous": 3,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -275,6 +283,7 @@
       ],
       "requiredActions": {},
       "previous": 4,
+      "preShortcut": 4,
       "clicks": 4,
       "steps": [
         {
@@ -318,6 +327,7 @@
       ],
       "requiredActions": {},
       "previous": 3,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -357,6 +367,7 @@
         "M32>M12": "הוספת אזכור"
       },
       "previous": 4,
+      "preShortcut": 4,
       "clicks": 4,
       "steps": [
         {
@@ -400,6 +411,7 @@
       ],
       "requiredActions": {},
       "previous": 4,
+      "preShortcut": 4,
       "clicks": 4,
       "steps": [
         {
@@ -442,6 +454,7 @@
       ],
       "requiredActions": {},
       "previous": 3,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -477,6 +490,7 @@
       ],
       "requiredActions": {},
       "previous": 2,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -509,6 +523,7 @@
       ],
       "requiredActions": {},
       "previous": 6,
+      "preShortcut": 6,
       "clicks": 6,
       "steps": [
         {
@@ -567,6 +582,7 @@
         "C14>C09": "פתיחת שיחה"
       },
       "previous": 2,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -597,6 +613,7 @@
         "C12>C02": "שליחת הזמנה"
       },
       "previous": 2,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -629,6 +646,7 @@
       ],
       "requiredActions": {},
       "previous": 6,
+      "preShortcut": 6,
       "clicks": 6,
       "steps": [
         {
@@ -685,6 +703,7 @@
       ],
       "requiredActions": {},
       "previous": 2,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -714,6 +733,7 @@
       ],
       "requiredActions": {},
       "previous": 3,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -750,6 +770,7 @@
       ],
       "requiredActions": {},
       "previous": 4,
+      "preShortcut": 4,
       "clicks": 4,
       "steps": [
         {
@@ -793,6 +814,7 @@
       ],
       "requiredActions": {},
       "previous": 3,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -827,6 +849,7 @@
       ],
       "requiredActions": {},
       "previous": null,
+      "preShortcut": 1,
       "clicks": 1,
       "steps": [
         {
@@ -850,6 +873,7 @@
         "C39>C40": "פרטי נועה"
       },
       "previous": null,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -881,6 +905,7 @@
         "C42>C44": "אישור יצירת קובץ"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -919,20 +944,14 @@
         "C43>C45": "אישור יצירת קובץ"
       },
       "previous": null,
-      "clicks": 4,
+      "preShortcut": 4,
+      "clicks": 3,
       "steps": [
         {
           "from": "C01",
-          "to": "C31",
-          "label": "דוחות העסק",
-          "node": "35:1061",
-          "cross": false
-        },
-        {
-          "from": "C31",
           "to": "C41",
-          "label": "דוחות פיננסיים וייצוא",
-          "node": "44:1506",
+          "label": "דוחות פיננסיים",
+          "node": "46:947",
           "cross": false
         },
         {
@@ -964,6 +983,7 @@
         "C48>C39": "הצגת תוצאות"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1002,6 +1022,7 @@
         "C47>C39": "ניקוי סינון"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1043,20 +1064,14 @@
         "C43>C45": "אישור יצירת קובץ"
       },
       "previous": null,
-      "clicks": 6,
+      "preShortcut": 6,
+      "clicks": 5,
       "steps": [
         {
           "from": "C01",
-          "to": "C31",
-          "label": "דוחות העסק",
-          "node": "35:1061",
-          "cross": false
-        },
-        {
-          "from": "C31",
           "to": "C41",
-          "label": "דוחות פיננסיים וייצוא",
-          "node": "44:1506",
+          "label": "דוחות פיננסיים",
+          "node": "46:947",
           "cross": false
         },
         {
@@ -1098,6 +1113,7 @@
       ],
       "requiredActions": {},
       "previous": null,
+      "preShortcut": 1,
       "clicks": 1,
       "steps": [
         {
@@ -1121,6 +1137,7 @@
         "CM30>CM31": "פרטי נועה"
       },
       "previous": null,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -1152,6 +1169,7 @@
         "CM33>CM35": "אישור יצירת קובץ"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1190,6 +1208,7 @@
         "CM34>CM36": "אישור יצירת קובץ"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1228,6 +1247,7 @@
         "CM39>CM30": "הצגת תוצאות"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1266,6 +1286,7 @@
         "CM38>CM30": "ניקוי סינון"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1307,6 +1328,7 @@
         "CM34>CM36": "אישור יצירת קובץ"
       },
       "previous": null,
+      "preShortcut": 5,
       "clicks": 5,
       "steps": [
         {
@@ -1355,6 +1377,7 @@
       ],
       "requiredActions": {},
       "previous": null,
+      "preShortcut": 1,
       "clicks": 1,
       "steps": [
         {
@@ -1378,6 +1401,7 @@
         "K39>K40": "פרטי נועה"
       },
       "previous": null,
+      "preShortcut": 2,
       "clicks": 2,
       "steps": [
         {
@@ -1409,6 +1433,7 @@
         "K42>K44": "אישור יצירת קובץ"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1447,6 +1472,7 @@
         "K43>K45": "אישור יצירת קובץ"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1485,6 +1511,7 @@
         "K48>K39": "הצגת תוצאות"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1523,6 +1550,7 @@
         "K47>K39": "ניקוי סינון"
       },
       "previous": null,
+      "preShortcut": 3,
       "clicks": 3,
       "steps": [
         {
@@ -1564,6 +1592,7 @@
         "K43>K45": "אישור יצירת קובץ"
       },
       "previous": null,
+      "preShortcut": 5,
       "clicks": 5,
       "steps": [
         {
@@ -1603,10 +1632,299 @@
         }
       ],
       "blocked": null
+    },
+    {
+      "id": "desktop_customer_download",
+      "start": "C01",
+      "goals": [
+        "C39",
+        "C42",
+        "C44",
+        "C49"
+      ],
+      "requiredActions": {
+        "C42>C44": "אישור יצירת קובץ",
+        "C44>C49": "הורדת קובץ XLSX"
+      },
+      "previous": null,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C39",
+          "label": "ניהול לקוחות",
+          "node": "44:1514",
+          "cross": false
+        },
+        {
+          "from": "C39",
+          "to": "C42",
+          "label": "ייצוא לקוחות ל־Excel",
+          "node": "44:755",
+          "cross": false
+        },
+        {
+          "from": "C42",
+          "to": "C44",
+          "label": "אישור יצירת קובץ",
+          "node": "44:849",
+          "cross": false
+        },
+        {
+          "from": "C44",
+          "to": "C49",
+          "label": "הורדת קובץ XLSX",
+          "node": "46:960",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "desktop_finance_download",
+      "start": "C01",
+      "goals": [
+        "C41",
+        "C43",
+        "C45",
+        "C50"
+      ],
+      "requiredActions": {
+        "C43>C45": "אישור יצירת קובץ",
+        "C45>C50": "הורדת קובץ XLSX"
+      },
+      "previous": null,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C41",
+          "label": "דוחות פיננסיים",
+          "node": "46:947",
+          "cross": false
+        },
+        {
+          "from": "C41",
+          "to": "C43",
+          "label": "ייצוא פיננסי ל־Excel",
+          "node": "44:825",
+          "cross": false
+        },
+        {
+          "from": "C43",
+          "to": "C45",
+          "label": "אישור יצירת קובץ",
+          "node": "44:873",
+          "cross": false
+        },
+        {
+          "from": "C45",
+          "to": "C50",
+          "label": "הורדת קובץ XLSX",
+          "node": "46:973",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "mobile_customer_download",
+      "start": "CM01",
+      "goals": [
+        "CM30",
+        "CM33",
+        "CM35",
+        "CM40"
+      ],
+      "requiredActions": {
+        "CM33>CM35": "אישור יצירת קובץ",
+        "CM35>CM40": "הורדת קובץ XLSX"
+      },
+      "previous": null,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM30",
+          "label": "ניהול לקוחות",
+          "node": "44:1520",
+          "cross": false
+        },
+        {
+          "from": "CM30",
+          "to": "CM33",
+          "label": "ייצוא לקוחות ל־Excel",
+          "node": "44:974",
+          "cross": false
+        },
+        {
+          "from": "CM33",
+          "to": "CM35",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1066",
+          "cross": false
+        },
+        {
+          "from": "CM35",
+          "to": "CM40",
+          "label": "הורדת קובץ XLSX",
+          "node": "46:986",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "mobile_finance_download",
+      "start": "CM01",
+      "goals": [
+        "CM32",
+        "CM34",
+        "CM36",
+        "CM41"
+      ],
+      "requiredActions": {
+        "CM34>CM36": "אישור יצירת קובץ",
+        "CM36>CM41": "הורדת קובץ XLSX"
+      },
+      "previous": null,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM32",
+          "label": "דוחות פיננסיים",
+          "node": "44:1522",
+          "cross": false
+        },
+        {
+          "from": "CM32",
+          "to": "CM34",
+          "label": "ייצוא פיננסי ל־Excel",
+          "node": "44:1042",
+          "cross": false
+        },
+        {
+          "from": "CM34",
+          "to": "CM36",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1090",
+          "cross": false
+        },
+        {
+          "from": "CM36",
+          "to": "CM41",
+          "label": "הורדת קובץ XLSX",
+          "node": "46:999",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "tablet_customer_download",
+      "start": "AD02",
+      "goals": [
+        "K39",
+        "K42",
+        "K44",
+        "K49"
+      ],
+      "requiredActions": {
+        "K42>K44": "אישור יצירת קובץ",
+        "K44>K49": "הורדת קובץ XLSX"
+      },
+      "previous": null,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "AD02",
+          "to": "K39",
+          "label": "ניהול לקוחות",
+          "node": "44:1516",
+          "cross": false
+        },
+        {
+          "from": "K39",
+          "to": "K42",
+          "label": "ייצוא לקוחות ל־Excel",
+          "node": "44:1191",
+          "cross": false
+        },
+        {
+          "from": "K42",
+          "to": "K44",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1275",
+          "cross": false
+        },
+        {
+          "from": "K44",
+          "to": "K49",
+          "label": "הורדת קובץ XLSX",
+          "node": "46:1012",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "tablet_finance_download",
+      "start": "AD02",
+      "goals": [
+        "K41",
+        "K43",
+        "K45",
+        "K50"
+      ],
+      "requiredActions": {
+        "K43>K45": "אישור יצירת קובץ",
+        "K45>K50": "הורדת קובץ XLSX"
+      },
+      "previous": null,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "AD02",
+          "to": "K41",
+          "label": "דוחות פיננסיים",
+          "node": "44:1518",
+          "cross": false
+        },
+        {
+          "from": "K41",
+          "to": "K43",
+          "label": "ייצוא פיננסי ל־Excel",
+          "node": "44:1253",
+          "cross": false
+        },
+        {
+          "from": "K43",
+          "to": "K45",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1299",
+          "cross": false
+        },
+        {
+          "from": "K45",
+          "to": "K50",
+          "label": "הורדת קובץ XLSX",
+          "node": "46:1025",
+          "cross": false
+        }
+      ],
+      "blocked": null
     }
   ],
   "date": "2026-12-01",
   "method": "same-width ON_CLICK graph shortest checkpoint paths with specified intended labels, not real input or download; solid ancestor contrast proxy, not rendered pixel or accessibility proof",
   "humanParticipants": 0,
-  "humanTimeSeconds": null
+  "humanTimeSeconds": null,
+  "firstExpansion": {
+    "frames": 192,
+    "links": 772,
+    "desktopFinanceReadyClicks": 4,
+    "desktopFinanceRetryClicks": 6
+  },
+  "scope": "Navigation audit final; visual counters from first expansion until final visual audit is appended."
 }
