@@ -62,7 +62,7 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000011","aal":"aal2","amr":[{"method":"totp","timestamp":'||extract(epoch from now())::bigint||'}]}',true);
 select throws_ok($$select or_private.require_owner(false)$$,'42501','owner_required','revoked grant is refused despite a live aal2 session');
 reset role;
-select is((select count(*) from or_private.audit_events where action='owner_revoked'),1::bigint,'revocation is audited');
+select is((select count(*) from or_private.audit_events where action='owner_revoked' and subject_id='61000000-0000-4000-8000-000000000001'),1::bigint,'revocation is audited');
 
 select * from finish();
 rollback;

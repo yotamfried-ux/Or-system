@@ -178,6 +178,15 @@ test("Auth, relationship isolation, Storage and versioned Vercel routes", async 
     await rpc(trainee.client, "finalize_private_media_v1", { p_media_id: retainedId });
   });
 
+  await t.test("every route sends strict security headers", async () => {
+    const response = await fetch(`${app}/api/v1/health`);
+    assert.equal(response.headers.get("x-powered-by"), null);
+    assert.match(response.headers.get("content-security-policy") ?? "", /default-src 'none'/);
+    assert.equal(response.headers.get("x-frame-options"), "DENY");
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  });
+
   await t.test("cron requires its token and records successful heartbeats", async () => {
     const jobs = (credential) => fetch(`${app}/api/internal/jobs`, {
       headers: { Authorization: `Bearer ${credential}` },

@@ -12,7 +12,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:db": "supabase test db",
+    "test:db": "supabase db reset && supabase test db",
     "test:integration": "node scripts/local-integration.mjs",
     "db:start": "node scripts/local-db.mjs",
     "db:reset": "supabase db reset",
