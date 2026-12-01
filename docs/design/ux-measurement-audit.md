@@ -1,0 +1,23 @@
+# OR UI/UX quantitative audit and expansion — 2026-12-01
+Review candidate, not approved. [Figma](https://www.figma.com/design/6q5VANaMje3bBBSWcn91Mx). [Raw counters](ux-measurement-baseline.json). Existing V3.1 direction preserved.
+Initial structural inventory 38 frames, 2175 nodes, 1188 text; 1766/1766 visible solid fills bound to variables. 1184/1188 contrast heuristic passed; remaining 4 were centered digits whose text boxes exceed the white circle; inspected white circle geometry and screenshots. Not a full accessibility audit. Contrast of expanded cohort not rerun. 
+Isolated repair: moved 157 undersized text-layer navigation reactions to transparent full visual hit rectangles; 13/170 -> 170/170 reactions >=44x44 design px; no invalid destinations. Then added 74 frames and expanded navigation. Final readback: 112 frames, 4329 nodes, 2152/2152 Heebo text, 551/551 navigation reactions >=44x44, 0 dangling destinations, 0 root child overflow and 0 non-scrolling nested shared action bottom overflow, 277/284 shared action instances wired. Remaining unwired: C02 search/filter, C06 search, four S01 example controls. All frames reachable from at least one of 10 designated entry/preview frames, not proof of correct role or task success. 24 cross-width transitions remain; no auto-layout. Hitbox geometric target is project requirement, not WCAG certification; transparent hitboxes require interactive verification. No real timer, editing, persistence, user tests, browser reflow or screen-reader tests. Representative screenshots inspected M02,M06,C14,M39,CM18, repaired M06 overflow and two overlap candidates. No old frames removed.
+## Coverage inventory (surface presence only)
+| Requirements | Frames | Remaining |
+|---|---|---|
+| R01 | C01–26, CM01–18, M01–57, AD01–04 | all widths, short height, zoom, actual adaptive behavior; 24 cross-width links |
+| R02–05 | C12–13, M04–05,M55,M24 | field validation, individual input and multi-select states, invitation lifecycle |
+| R06,R09,L15,L16 | M06,M20–24,M44,C22,CM16 | official questionnaire, no/yes branches and guardian policy, final policy and state-specific validation |
+| R07–08,R30,L13–14 | C10,C21,CM12,M13,M34–35,P02 | separate plan variants, consumer-specific approved terms, eligibility and outcome |
+| R10–13 | C04–06,C15–17,CM10–11,CM14,M40 | actual builder controls, drag/order and group behavior, video player, reviewed media |
+| R14–17 | M02–03,M40,M43,M49–50,M53 | actual set edit, bonus and swap confirmation, timer behavior, full vs partial guarded by state |
+| R18–19 | M07–08,M25–28 | graph, full three-angle comparison, upload/delete/failure |
+| R20–21,L17 | M09,M29,M52,M57,C23 | approved nutrition content or disabled, distinct plan states |
+| R22–26 | C07,C18–19,CM08,M10,M33,M51–52,M56 | actual inputs, individualized frequency, separate scoring and alert outcomes |
+| R27–28 | C08–09,C20,C26,CM09,CM13,M11–12,M30–32,M46 | conflicts, mentions, retries, edit/sent state |
+| R29 | C01,C14,C25,CM01,CM05,CM17 | alert resolve/reminder states and real priority |
+| N02,N05 | M01,M15–18,M43,M45,M47–50,M53 | interactive progression, safe save and resync, sound/motion variants |
+| L02,L05,L06,L07,L11–14,L18–19 | P01–06,M36–39,C24,CM18 | approved legal text, point-of-collection notice, public and authenticated context, request status, actual consent toggles |
+Remaining design gate: task-by-task detailed states and adaptive rules, actual interaction/visual testing on relevant device sizes, policy approvals, client review. No overall UX score or completion claim. 
+## Measurement protocol
+Freeze comparable cohort and task definitions before each revision. Report raw numerator/denominator, device, role, version, method, excluded/unknown states. Measure color contrast, spacing token compliance, hit area, overlap, reachable goals and meaningful actions separately. Geometry is not usability. No aggregate score until component metrics are independently validated. For human tests measure unaided task success, first click, errors, abandonment, median time and IQR, interaction count; distinguish observation from self-report (SEQ/SUS/premium ratings). Start formative 5–8 trainees plus coach, not population estimates; comparative A/B counterbalanced, sample size based on variance and minimum meaningful effect; report n/N and CIs. No synthetic users as evidence. Critical safety/legal/accessibility issues block release regardless of average score. Sources: https://www.w3.org/TR/WCAG22/ ; https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum ; https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/.

@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-01",
+  "figmaFile": "6q5VANaMje3bBBSWcn91Mx",
+  "page": "OR · V3.1",
+  "baseline": {
+    "frames": 38,
+    "nodes": 2175,
+    "text": 1188,
+    "heebo": 1188,
+    "solidFills": 1766,
+    "boundFills": 1766,
+    "actionInstances": 66,
+    "actionsWired": 13,
+    "links": 170,
+    "hit44": 13,
+    "invalid": 0,
+    "crossWidth": 20,
+    "rootOverflow": 0,
+    "autoLayoutFrames": 0,
+    "rawContrastPass": 1184,
+    "falsePositivesManuallyReconciled": 4
+  },
+  "isolatedHitAreaRepair": {
+    "changed": 157,
+    "links": 170,
+    "hit44": 170,
+    "invalid": 0
+  },
+  "expanded": {
+    "frames": 112,
+    "nodes": 4329,
+    "text": 2152,
+    "heebo": 2152,
+    "links": 551,
+    "hit44": 551,
+    "invalid": 0,
+    "crossWidth": 24,
+    "actions": 284,
+    "wired": 277,
+    "rootOverflow": 0,
+    "nestedActionOverflow": 0,
+    "autoLayout": 0
+  },
+  "humanUsability": null,
+  "runtimeAccessibility": null
+}
