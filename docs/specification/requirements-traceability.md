@@ -60,3 +60,6 @@ B01–B10 [requirements and tests](business-owner-controls-and-reports.md) exten
 [SUX01–SUX07](../design/workspace-v4.md#יעדי-קבלה-מוצעים-מחייבים-לבדיקה) cross-cut R01,R10–17,R22–30,N01–02,N04,N07–08,B01–B15,A01–A10,L01–L24,SEC01–SEC10. All prior requirements retained. [Map](../design/workspace-v4-manifest.json) covers all 198 previous frames as contexts/reference and 53 new coach states. Status: structural review candidate; [active inventory](../design/workspace-v4-review-inventory.json), 425/425 reachable, no named unwired or invalid targets; human/task/runtime acceptance NOT_TESTED.
 
 Backend branch-specific historical evidence: [verification](../architecture/verification.md). No new backend test execution in design review.
+
+## Public landing page — LP01–LP08
+[Canonical V1 §23](V1.md#23-דף-הנחיתה-הציבורי-של-אור--הרחבת-v1-01122026). New requirements PLANNED / NOT TESTED in software; no real publication or lead processing. LP01 public RTL and device access; LP02 approved plan projection; LP03 owner editor; LP04 versioned publication/rollback; LP05 private lead inbox and abuse controls; LP06 consent/legal/content; LP07 SEO/accessibility/privacy-safe measurement; LP08 isolated backend/RLS/storage. Each acceptance criterion is in §23; link exact code, Figma frames, tests and evidence before any PASS. Existing requirements retained.
