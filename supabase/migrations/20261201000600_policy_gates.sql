@@ -66,9 +66,24 @@ create table or_private.guardian_consents (
   recorded_by uuid not null references public.profiles(id)
 );
 
+-- Conservative: if either self-declared field indicates a minor, treat as a minor.
 create function or_private.onboarding_age(p_birth date, p_age integer)
 returns integer language sql stable set search_path = '' as $$
-  select coalesce(extract(year from age(or_private.today(), p_birth))::integer, p_age)
+  select least(extract(year from age(or_private.today(), p_birth))::integer, p_age)
+$$;
+
+-- Health and media collection for a minor also requires the guardian record when the policy demands it.
+create function or_private.enforce_minor_guardian()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  years integer;
+begin
+  select or_private.onboarding_age(o.birth_date, o.age_years) into years from public.onboarding o where o.relationship_id = new.relationship_id;
+  if years is not null and years < 18 and not exists (select 1 from or_private.guardian_consents g where g.relationship_id = new.relationship_id) then
+    raise exception using errcode = '22023', message = 'guardian_consent_required';
+  end if;
+  return new;
+end;
 $$;
 
 -- No minor onboarding without an approved minors policy (and, if it requires it, a guardian record).
@@ -96,6 +111,35 @@ end;
 $$;
 create trigger onboarding_minor_gate before insert or update of birth_date, age_years, completed_at on public.onboarding
 for each row execute function or_private.enforce_minor_gate();
+create trigger health_minor_guardian before insert on public.health_declarations
+for each row execute function or_private.enforce_minor_guardian();
+create trigger media_minor_guardian before insert on public.private_media
+for each row execute function or_private.enforce_minor_guardian();
+
+-- The relationship coach records a guardian's consent after in-person verification (audited).
+create function or_private.record_guardian_consent(p_relationship_id uuid, p_guardian_name text, p_relation text, p_content_version_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  if not coalesce(or_private.is_relationship_coach(p_relationship_id), false) then
+    raise exception using errcode = '42501', message = 'relationship_unavailable';
+  end if;
+  if not exists (select 1 from or_private.minor_policies where approved_at is not null and approved_at <= now()) then
+    raise exception using errcode = '22023', message = 'minor_policy_not_approved';
+  end if;
+  if not exists (select 1 from public.content_versions c where c.id = p_content_version_id and c.approved_at is not null and c.approved_at <= now()) then
+    raise exception using errcode = '22023', message = 'stale_or_unknown_notice';
+  end if;
+  insert into or_private.guardian_consents(relationship_id, guardian_name, guardian_relation, content_version_id, recorded_by)
+    values (p_relationship_id, btrim(p_guardian_name), p_relation, p_content_version_id, auth.uid())
+    on conflict (relationship_id) do nothing;
+  perform or_private.audit_details(auth.uid(), 'guardian_consent_recorded', p_relationship_id, '{}'::jsonb);
+  return jsonb_build_object('relationship_id', p_relationship_id, 'recorded', true);
+exception when check_violation or not_null_violation then
+  raise exception using errcode = '22023', message = 'invalid_guardian_consent';
+end;
+$$;
+create function public.record_guardian_consent_v1(p_relationship_id uuid, p_guardian_name text, p_relation text, p_content_version_id uuid)
+returns jsonb language sql security invoker set search_path = '' as $$ select or_private.record_guardian_consent(p_relationship_id,p_guardian_name,p_relation,p_content_version_id) $$;
 
 -- --------------------------------------------------------------- E07
 -- Reviewed statutory consumer rules per transaction type. Contract examples in V1
@@ -139,4 +183,6 @@ revoke all on or_private.medical_policies, or_private.minor_policies, or_private
   from public, anon, authenticated;
 revoke all on function or_private.active_medical_policy(), or_private.stamp_medical_clearance(), or_private.onboarding_age(date,integer),
   or_private.enforce_minor_gate() from public, anon, authenticated, service_role;
-grant execute on function or_private.membership_rights(uuid), public.membership_rights_v1(uuid) to authenticated;
+revoke all on function or_private.enforce_minor_guardian() from public, anon, authenticated, service_role;
+grant execute on function or_private.membership_rights(uuid), public.membership_rights_v1(uuid),
+  or_private.record_guardian_consent(uuid,text,text,uuid), public.record_guardian_consent_v1(uuid,text,text,uuid) to authenticated;

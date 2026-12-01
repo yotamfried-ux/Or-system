@@ -53,3 +53,15 @@ Totals at this revision: pgTAP 452/452, vitest 10/10, integration 12/12 (2 suite
 - Hosted Supabase must enable TOTP MFA to match local config.
 - Third review (reports/exports) applied: exact tier filter for sessions; tier-change replacements excluded from new/returning/sold (reported as `tier_changes`); ledger reversals are time-aware so closed periods are reproducible; receivables split into active (expected) and ended; balances after a renewal or tier change are reported as **unknown** (no renewal price or payment-transfer policy exists — owner decision needed, O03/O14); export audit carries kind, filter keys, columns, row count and outcome without values; search text scrubbed from finished jobs; DB-side 20 000-row cap; per-owner serialization of export requests. pgTAP 468/468.
 - Still open from that review: no test for session tier filter with real calendar rows, DST-boundary report fixtures, concurrent download claims at HTTP level, sort modes other than name, B11 "invited" listed only as a count (invitations hold no name by design).
+
+## E-series and A-series — 2026-12-01 (local)
+| Requirement | Implementation | Evidence | Status |
+|---|---|---|---|
+| E01 data inventory | `docs/legal/data-inventory.md` (Haiku-drafted) | `npm run check:inventory` in CI: every table/RPC mapped | PROVEN (structural); legal classification by counsel pending |
+| E02/E03/E10 notices, consent, marketing gate | `20261201000400_legal_consent.sql` | `a0_legal_consent.sql` 26 | PROVEN (local); no approved legal text exists (O01/O07/O12) |
+| E04/E05/E06 rights, retention, audited reads | `20261201000500_rights_retention.sql` | `b0_rights_retention.sql` 30 | PROVEN (local); SLA and retention periods pending O07/O08; subject-access file delivery NOT IMPLEMENTED (owner fulfils manually) |
+| E07/E08/E09 statutory, medical, minors | `20261201000600_policy_gates.sql` | `c0_policy_gates.sql` 16 | PROVEN (local) with synthetic policies; all real policies inactive (O02–O04) |
+| A01–A04, A06, A07, A09, B10 | `20261201000700_product_intelligence.sql`, `src/server/eos-export.ts` | `d0_product_intelligence.sql` 18, `tests/eos-export.test.ts`, integration against verbatim EOS reference receiver (201 accepted, no resend) | PROVEN (synthetic local); live export BLOCKED on O17 and a deployed receiver; A05/A08/A10 need frontend/human studies |
+
+Fourth independent review (E-series) applied: gates on chat, pain, clearance, nutrition, protein; audit evidence excluded from retention; legal-hold release path; owner cannot decide own request; queue needs step-up; conservative minor age; guardian record via relationship coach; DB-computed content hash; consent re-grant lifts only withdrawal suppressions; tamper-proof customer-detail audit. Open: coach-entered data is not gated by subject notices (decision for O07); owner notification when requester has no relationship to an owner; `physician_limit_on` has no writer until the medical policy defines it.
+Totals: pgTAP 558/558, vitest 13/13, integration 13/13 (3 suites), inventory gate 72 tables / 112 functions.

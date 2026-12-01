@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(24);
+select plan(26);
 
 insert into auth.users(id,email,email_confirmed_at) values
  ('a1000000-0000-4000-8000-000000000001','owner@example.test',now()),
@@ -76,5 +76,13 @@ select throws_ok($$select public.save_onboarding_v1('a3000000-0000-4000-8000-000
 select lives_ok($$select public.acknowledge_notice_v1('onboarding','a4000000-0000-4000-8000-000000000003')$$,'trainee acknowledges the notice');
 select lives_ok($$select public.save_onboarding_v1('a3000000-0000-4000-8000-000000000001',0,'{"city":"תל אביב"}',false)$$,'collection proceeds after acknowledgement');
 
+reset role;
+insert into public.content_versions(id,kind,tier,version,content,approved_at,content_sha256) values
+ ('a4000000-0000-4000-8000-000000000004','collection_notice','chat',1,'{"text":"synthetic","controller":"synthetic","purpose":"chat"}',now()-interval '1 minute','\x00');
+select isnt((select content_sha256 from public.content_versions where id='a4000000-0000-4000-8000-000000000004'),'\x00'::bytea,'supplied hash is overwritten by the database');
+set local role authenticated;
+select pg_temp.actor('a1000000-0000-4000-8000-000000000002','a2000000-0000-4000-8000-000000000002');
+select throws_ok($$select public.send_chat_message_v1('a3000000-0000-4000-8000-000000000001',gen_random_uuid(),'שלום')$$,
+  'PT409','notice_acknowledgement_required','chat collection gated once a chat notice exists');
 select * from finish();
 rollback;

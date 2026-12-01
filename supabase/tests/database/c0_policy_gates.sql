@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(13);
+select plan(16);
 
 insert into auth.users(id,email,email_confirmed_at) values
  ('c1000000-0000-4000-8000-000000000001','coach@example.test',now()),
@@ -19,6 +19,8 @@ insert into public.coach_trainees(id,coach_id,trainee_id) values
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"c1000000-0000-4000-8000-000000000003","session_id":"c2000000-0000-4000-8000-000000000003"}',true);
 select lives_ok($$select save_onboarding_v1('c3000000-0000-4000-8000-000000000003',0,'{"age_years":30}',false)$$,'adult onboarding unaffected');
+select throws_ok(format($f$select save_onboarding_v1('c3000000-0000-4000-8000-000000000003',1,'{"age_years":16,"birth_date":"%s"}',false)$f$, (current_date - interval '30 years')::date),
+  '22023','minor_policy_not_approved','conflicting age fields are treated conservatively');
 select set_config('request.jwt.claims','{"sub":"c1000000-0000-4000-8000-000000000002","session_id":"c2000000-0000-4000-8000-000000000002"}',true);
 select throws_ok($$select save_onboarding_v1('c3000000-0000-4000-8000-000000000002',0,'{"age_years":16}',false)$$,'22023','minor_policy_not_approved','minor onboarding blocked without an approved policy');
 select throws_ok(format($f$select save_onboarding_v1('c3000000-0000-4000-8000-000000000002',0,'{"birth_date":"%s"}',false)$f$, (current_date - interval '17 years')::date),
@@ -34,8 +36,14 @@ select throws_ok($$update public.onboarding set completed_at=now() where relatio
   '22023','guardian_consent_required','completion requires the guardian record');
 insert into public.content_versions(id,kind,version,content,approved_at) values
  ('c4000000-0000-4000-8000-000000000001','privacy_notice',1,'{"text":"synthetic"}',now());
-insert into or_private.guardian_consents(relationship_id,guardian_name,guardian_relation,content_version_id,recorded_by) values
- ('c3000000-0000-4000-8000-000000000002','Synthetic Parent','parent','c4000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000001');
+insert into auth.sessions(id,user_id) values ('c2000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000001');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"c1000000-0000-4000-8000-000000000002","session_id":"c2000000-0000-4000-8000-000000000002"}',true);
+select throws_ok($$select public.record_guardian_consent_v1('c3000000-0000-4000-8000-000000000002','Synthetic Parent','parent','c4000000-0000-4000-8000-000000000001')$$,
+  '42501','relationship_unavailable','minor cannot record their own guardian consent');
+select set_config('request.jwt.claims','{"sub":"c1000000-0000-4000-8000-000000000001","session_id":"c2000000-0000-4000-8000-000000000001"}',true);
+select lives_ok($$select public.record_guardian_consent_v1('c3000000-0000-4000-8000-000000000002','Synthetic Parent','parent','c4000000-0000-4000-8000-000000000001')$$,'coach records verified guardian consent');
+reset role;
 select lives_ok($$update public.onboarding set completed_at=now() where relationship_id='c3000000-0000-4000-8000-000000000002'$$,'completion allowed with guardian record');
 
 -- E08: separate dates; renewal only under an approved policy; 3-month rule untouched.

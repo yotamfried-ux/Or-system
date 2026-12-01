@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(24);
+select plan(30);
 
 insert into auth.users(id,email,email_confirmed_at) values
  ('b1000000-0000-4000-8000-000000000001','owner@example.test',now()),
@@ -39,9 +39,10 @@ select is(jsonb_array_length(public.my_privacy_requests_v1()),0,'another user ca
 select throws_ok($$select public.withdraw_privacy_request_v1('b4000000-0000-4000-8000-000000000001')$$,'42501','privacy_request_unavailable','another user cannot withdraw');
 
 select pg_temp.actor('b1000000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000011','aal1');
-select is(jsonb_array_length(public.privacy_request_queue_v1()),1,'owner sees the open request');
+select throws_ok($$select public.privacy_request_queue_v1()$$,'42501','step_up_required','queue (free text) needs step-up');
 select throws_ok($$select public.decide_privacy_request_v1('b4000000-0000-4000-8000-000000000001','approved','identity verified')$$,'42501','step_up_required','decisions need step-up');
 select pg_temp.actor('b1000000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000001','aal2');
+select is(jsonb_array_length(public.privacy_request_queue_v1()),1,'owner with step-up sees the open request');
 select throws_ok($$select public.decide_privacy_request_v1('b4000000-0000-4000-8000-000000000001','rejected',null)$$,'22023','decision_reason_required','rejection must be reasoned');
 select throws_ok($$select public.decide_privacy_request_v1('b4000000-0000-4000-8000-000000000001','fulfilled',null)$$,'55000','invalid_transition','cannot fulfil before approval');
 select is((public.decide_privacy_request_v1('b4000000-0000-4000-8000-000000000001','approved','identity verified by phone call',true)->>'state'),'approved','owner approves with legal hold');
@@ -75,5 +76,14 @@ select pg_temp.actor('b1000000-0000-4000-8000-000000000001','b2000000-0000-4000-
 select lives_ok($$select public.owner_customer_detail_v1('b3000000-0000-4000-8000-000000000001')$$,'owner views customer detail');
 reset role;
 select is((select count(*) from or_private.audit_events where action='customer_detail_viewed' and relationship_id='b3000000-0000-4000-8000-000000000001'),1::bigint,'sensitive owner read is audited');
+-- Round 4 follow-ups
+set local role authenticated;
+select pg_temp.actor('b1000000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000001','aal2');
+select lives_ok($$select public.submit_privacy_request_v1('b4000000-0000-4000-8000-000000000009','access')$$,'owner can file own request');
+select throws_ok($$select public.decide_privacy_request_v1('b4000000-0000-4000-8000-000000000009','approved','self')$$,'42501','conflict_of_interest','owner cannot decide own request');
+select is((public.release_legal_hold_v1('b4000000-0000-4000-8000-000000000001','matter closed')->>'released')::int,1,'legal hold released with reason');
+reset role;
+select is((select count(*) from or_private.legal_holds where released_at is null and profile_id='b1000000-0000-4000-8000-000000000002'),0::bigint,'no active hold after release');
+select throws_ok($$insert into or_private.retention_policies(dataset,version,retain_days,basis) values ('audit_events',1,30,'x')$$,'23514',null,'audit evidence is not a retention dataset');
 select * from finish();
 rollback;

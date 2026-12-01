@@ -92,7 +92,8 @@ begin
       raise exception using errcode = '22023', message = 'invalid_notice_content';
     end if;
   end if;
-  if new.approved_at is not null and new.content_sha256 is null then
+  -- Always computed by the database on approval; a supplied value is overwritten.
+  if new.approved_at is not null and (tg_op = 'INSERT' or old.approved_at is null) then
     new.content_sha256 := extensions.digest(convert_to(new.content::text, 'UTF8'), 'sha256');
   end if;
   return new;
@@ -146,6 +147,7 @@ create index purpose_consents_latest on public.purpose_consents(profile_id, purp
 create table or_private.contact_suppressions (
   profile_id uuid not null references public.profiles(id),
   channel text not null check (channel in ('email','sms','whatsapp','push')),
+  source text not null default 'withdrawal' check (source in ('withdrawal','hard_opt_out','bounce')),
   created_at timestamptz not null default clock_timestamp(),
   primary key (profile_id, channel)
 );
@@ -204,7 +206,8 @@ begin
     returning * into existing;
   if purpose_row.channel in ('email','sms','whatsapp','push') then
     if p_granted then
-      delete from or_private.contact_suppressions where profile_id = auth.uid() and channel = purpose_row.channel;
+      -- A new opt-in lifts only the suppression created by a previous withdrawal.
+      delete from or_private.contact_suppressions where profile_id = auth.uid() and channel = purpose_row.channel and source = 'withdrawal';
     else
       insert into or_private.contact_suppressions(profile_id, channel) values (auth.uid(), purpose_row.channel)
         on conflict do nothing;
@@ -291,6 +294,16 @@ for each row execute function or_private.require_collection_notice('health');
 create trigger media_collection_notice before insert on public.private_media
 for each row execute function or_private.require_collection_notice('progress_media');
 create trigger metrics_collection_notice before insert on public.progress_metrics
+for each row execute function or_private.require_collection_notice('measurement');
+create trigger clearance_collection_notice before insert on public.medical_clearances
+for each row execute function or_private.require_collection_notice('health');
+create trigger pain_collection_notice before insert on public.pain_reports
+for each row execute function or_private.require_collection_notice('health');
+create trigger chat_collection_notice before insert on public.chat_messages
+for each row execute function or_private.require_collection_notice('chat');
+create trigger protein_collection_notice before insert on public.protein_entries
+for each row execute function or_private.require_collection_notice('measurement');
+create trigger nutrition_collection_notice before insert or update on public.nutrition_preferences
 for each row execute function or_private.require_collection_notice('measurement');
 create trigger checkin_collection_notice before update of status on public.checkins
 for each row when (new.status = 'submitted' and old.status is distinct from 'submitted')
