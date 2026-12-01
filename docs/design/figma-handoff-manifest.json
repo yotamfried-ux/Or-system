@@ -1,0 +1,1337 @@
+{
+  "fileKey": "6q5VANaMje3bBBSWcn91Mx",
+  "date": "2026-12-01",
+  "status": "REVIEW_CANDIDATE_NOT_APPROVED",
+  "screens": [
+    {
+      "code": "C01",
+      "nodeId": "10:367",
+      "name": "OR V3.1 / C01 / בוקר טוב, אור",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C02",
+      "nodeId": "10:464",
+      "name": "OR V3.1 / C02 / המתאמנים שלי",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C03",
+      "nodeId": "10:546",
+      "name": "OR V3.1 / C03 / נועה לוי",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C04",
+      "nodeId": "10:627",
+      "name": "OR V3.1 / C04 / תוכניות אימון",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C05",
+      "nodeId": "10:700",
+      "name": "OR V3.1 / C05 / בניית תוכנית אימון",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C06",
+      "nodeId": "10:791",
+      "name": "OR V3.1 / C06 / מאגר תרגילים",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C07",
+      "nodeId": "10:866",
+      "name": "OR V3.1 / C07 / שאלוני מעקב",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C08",
+      "nodeId": "10:944",
+      "name": "OR V3.1 / C08 / לוח שנה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C09",
+      "nodeId": "10:1020",
+      "name": "OR V3.1 / C09 / הודעות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C10",
+      "nodeId": "10:1083",
+      "name": "OR V3.1 / C10 / מסגרות ומנויים",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C11",
+      "nodeId": "10:1156",
+      "name": "OR V3.1 / C11 / הגדרות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "M01",
+      "nodeId": "12:451",
+      "name": "OR V3.1 / M01 / היי, נועה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M02",
+      "nodeId": "12:514",
+      "name": "OR V3.1 / M02 / אימון גוף מלא",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M03",
+      "nodeId": "12:734",
+      "name": "OR V3.1 / M03 / החלפת תרגיל",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M04",
+      "nodeId": "12:772",
+      "name": "OR V3.1 / M04 / בואי נכיר",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M05",
+      "nodeId": "12:804",
+      "name": "OR V3.1 / M05 / מטרות והרגלים",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M06",
+      "nodeId": "12:861",
+      "name": "OR V3.1 / M06 / בריאות ותקנון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M07",
+      "nodeId": "12:888",
+      "name": "OR V3.1 / M07 / ההתקדמות שלי",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M08",
+      "nodeId": "12:932",
+      "name": "OR V3.1 / M08 / תמונות התקדמות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M09",
+      "nodeId": "13:484",
+      "name": "OR V3.1 / M09 / תזונה וחלבון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M10",
+      "nodeId": "13:521",
+      "name": "OR V3.1 / M10 / איך עבר השבוע?",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M11",
+      "nodeId": "13:586",
+      "name": "OR V3.1 / M11 / לוח השנה שלי",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M12",
+      "nodeId": "13:645",
+      "name": "OR V3.1 / M12 / הודעות עם אור",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M13",
+      "nodeId": "13:665",
+      "name": "OR V3.1 / M13 / המסלול שלי",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M14",
+      "nodeId": "13:705",
+      "name": "OR V3.1 / M14 / כניסה לחשבון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M15",
+      "nodeId": "13:724",
+      "name": "OR V3.1 / M15 / האימון נשמר במכשיר",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M16",
+      "nodeId": "13:742",
+      "name": "OR V3.1 / M16 / כל הכבוד!",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M17",
+      "nodeId": "13:774",
+      "name": "OR V3.1 / M17 / האימון נשמר חלקית",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M18",
+      "nodeId": "13:788",
+      "name": "OR V3.1 / M18 / העדפות שימוש",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM01",
+      "nodeId": "13:839",
+      "name": "OR V3.1 / CM01 / בוקר טוב, אור",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM02",
+      "nodeId": "13:890",
+      "name": "OR V3.1 / CM02 / המתאמנים שלי",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM03",
+      "nodeId": "13:929",
+      "name": "OR V3.1 / CM03 / לוח היום",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "AD01",
+      "nodeId": "14:543",
+      "name": "OR V3.1 / AD01 / בית מתאמן במחשב",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "AD02",
+      "nodeId": "14:619",
+      "name": "OR V3.1 / AD02 / מאמנת בטאבלט",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "AD03",
+      "nodeId": "14:669",
+      "name": "OR V3.1 / AD03 / מתאמן בטאבלט",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "AD04",
+      "nodeId": "14:728",
+      "name": "OR V3.1 / AD04 / בית מתאמן 320",
+      "width": 320,
+      "height": 760,
+      "layout": "NONE"
+    },
+    {
+      "code": "S01",
+      "nodeId": "14:784",
+      "name": "OR V3.1 / S01 / מצבי מערכת",
+      "width": 1440,
+      "height": 650,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM04",
+      "nodeId": "14:818",
+      "name": "OR V3.1 / CM04 / ניווט מלא למאמנת",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C12",
+      "nodeId": "25:257",
+      "name": "OR V3.1 / C12 / הזמנת מתאמן",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C13",
+      "nodeId": "25:311",
+      "name": "OR V3.1 / C13 / עריכת פרופיל מתאמן",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C14",
+      "nodeId": "25:365",
+      "name": "OR V3.1 / C14 / דיווח כאב — נועה לוי",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C15",
+      "nodeId": "25:419",
+      "name": "OR V3.1 / C15 / עריכת תרגיל בתוכנית",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C16",
+      "nodeId": "25:477",
+      "name": "OR V3.1 / C16 / שיוך תוכנית למתאמן",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C17",
+      "nodeId": "25:535",
+      "name": "OR V3.1 / C17 / עריכת תרגיל במאגר",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C18",
+      "nodeId": "25:589",
+      "name": "OR V3.1 / C18 / שאלון מעקב — נועה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C19",
+      "nodeId": "25:647",
+      "name": "OR V3.1 / C19 / הגדרת שאלון מעקב",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C20",
+      "nodeId": "25:705",
+      "name": "OR V3.1 / C20 / תכנון אימון בלוח השנה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C21",
+      "nodeId": "25:763",
+      "name": "OR V3.1 / C21 / ניהול מסגרת — נועה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C22",
+      "nodeId": "25:821",
+      "name": "OR V3.1 / C22 / בדיקת מסמך רפואי",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C23",
+      "nodeId": "25:879",
+      "name": "OR V3.1 / C23 / הגדרת יעד חלבון",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C24",
+      "nodeId": "25:937",
+      "name": "OR V3.1 / C24 / בקשות פרטיות ושירות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C25",
+      "nodeId": "25:995",
+      "name": "OR V3.1 / C25 / תור התראות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "M19",
+      "nodeId": "26:411",
+      "name": "OR V3.1 / M19 / עוד",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M20",
+      "nodeId": "26:433",
+      "name": "OR V3.1 / M20 / הצהרת בריאות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M21",
+      "nodeId": "26:456",
+      "name": "OR V3.1 / M21 / אישור רפואי",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M22",
+      "nodeId": "26:476",
+      "name": "OR V3.1 / M22 / המסמך התקבל",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M23",
+      "nodeId": "26:492",
+      "name": "OR V3.1 / M23 / הצטרפות למסלול",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M24",
+      "nodeId": "26:514",
+      "name": "OR V3.1 / M24 / ברוכה הבאה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M25",
+      "nodeId": "26:528",
+      "name": "OR V3.1 / M25 / הוספת מדידה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M26",
+      "nodeId": "26:553",
+      "name": "OR V3.1 / M26 / המדידה נשמרה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M27",
+      "nodeId": "26:567",
+      "name": "OR V3.1 / M27 / העלאת תמונות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M28",
+      "nodeId": "26:590",
+      "name": "OR V3.1 / M28 / השוואת תמונות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M29",
+      "nodeId": "26:610",
+      "name": "OR V3.1 / M29 / הצעת תפריט",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M30",
+      "nodeId": "26:626",
+      "name": "OR V3.1 / M30 / שינוי יום אימון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M31",
+      "nodeId": "26:647",
+      "name": "OR V3.1 / M31 / המועד עודכן",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M32",
+      "nodeId": "26:661",
+      "name": "OR V3.1 / M32 / אזכור אימון או תרגיל",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M33",
+      "nodeId": "26:682",
+      "name": "OR V3.1 / M33 / השאלון התקבל",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M34",
+      "nodeId": "26:696",
+      "name": "OR V3.1 / M34 / בקשת שינוי מסלול",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M35",
+      "nodeId": "26:716",
+      "name": "OR V3.1 / M35 / הבקשה התקבלה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M36",
+      "nodeId": "26:730",
+      "name": "OR V3.1 / M36 / פרטיות וזכויות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M37",
+      "nodeId": "26:748",
+      "name": "OR V3.1 / M37 / בקשה לגבי המידע שלי",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M38",
+      "nodeId": "26:768",
+      "name": "OR V3.1 / M38 / בקשת הפרטיות התקבלה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M39",
+      "nodeId": "26:782",
+      "name": "OR V3.1 / M39 / העדפות פרטיות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M40",
+      "nodeId": "26:805",
+      "name": "OR V3.1 / M40 / הדגמת סקוואט",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M41",
+      "nodeId": "26:821",
+      "name": "OR V3.1 / M41 / שחזור גישה לחשבון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M42",
+      "nodeId": "26:836",
+      "name": "OR V3.1 / M42 / בדקי את תיבת הדואר",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M43",
+      "nodeId": "26:850",
+      "name": "OR V3.1 / M43 / האימון הושלם",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M44",
+      "nodeId": "26:864",
+      "name": "OR V3.1 / M44 / זכאות והסכמת הורה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M45",
+      "nodeId": "26:880",
+      "name": "OR V3.1 / M45 / לא הצלחנו לשמור",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M46",
+      "nodeId": "26:896",
+      "name": "OR V3.1 / M46 / הודעה נשלחה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M47",
+      "nodeId": "26:910",
+      "name": "OR V3.1 / M47 / אימון לפי תוכנית",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M48",
+      "nodeId": "26:928",
+      "name": "OR V3.1 / M48 / בדיקת שמירה וסנכרון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "P01",
+      "nodeId": "26:944",
+      "name": "OR V3.1 / P01 / מדיניות פרטיות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "P02",
+      "nodeId": "26:962",
+      "name": "OR V3.1 / P02 / תנאי השירות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "P03",
+      "nodeId": "26:978",
+      "name": "OR V3.1 / P03 / עוגיות ואחסון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "P04",
+      "nodeId": "26:992",
+      "name": "OR V3.1 / P04 / הצהרת נגישות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "P05",
+      "nodeId": "26:1006",
+      "name": "OR V3.1 / P05 / עזרה ויצירת קשר",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "P06",
+      "nodeId": "26:1028",
+      "name": "OR V3.1 / P06 / הפנייה התקבלה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM05",
+      "nodeId": "28:539",
+      "name": "OR V3.1 / CM05 / דיווח כאב — נועה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM06",
+      "nodeId": "28:554",
+      "name": "OR V3.1 / CM06 / פרופיל מתאמנת",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM07",
+      "nodeId": "28:569",
+      "name": "OR V3.1 / CM07 / הזמנת מתאמן",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM08",
+      "nodeId": "28:584",
+      "name": "OR V3.1 / CM08 / שאלון מעקב",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM09",
+      "nodeId": "28:599",
+      "name": "OR V3.1 / CM09 / הודעות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM10",
+      "nodeId": "28:614",
+      "name": "OR V3.1 / CM10 / תוכניות אימון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM11",
+      "nodeId": "28:629",
+      "name": "OR V3.1 / CM11 / עריכת תוכנית",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM12",
+      "nodeId": "28:644",
+      "name": "OR V3.1 / CM12 / מסגרות ומנויים",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM13",
+      "nodeId": "28:659",
+      "name": "OR V3.1 / CM13 / שינוי מועד",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM14",
+      "nodeId": "28:674",
+      "name": "OR V3.1 / CM14 / מאגר תרגילים",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM15",
+      "nodeId": "28:689",
+      "name": "OR V3.1 / CM15 / חשבון ופרטיות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M49",
+      "nodeId": "28:704",
+      "name": "OR V3.1 / M49 / טיימר מנוחה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M50",
+      "nodeId": "28:719",
+      "name": "OR V3.1 / M50 / אישור סיום אימון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M51",
+      "nodeId": "28:734",
+      "name": "OR V3.1 / M51 / שגיאה בשאלון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M52",
+      "nodeId": "28:749",
+      "name": "OR V3.1 / M52 / חלבון — Basic",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M53",
+      "nodeId": "28:764",
+      "name": "OR V3.1 / M53 / שמירת אימון חלקי",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M54",
+      "nodeId": "28:779",
+      "name": "OR V3.1 / M54 / התחברות למאמנת",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M55",
+      "nodeId": "28:794",
+      "name": "OR V3.1 / M55 / פרטי ציוד והעדפות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM16",
+      "nodeId": "28:809",
+      "name": "OR V3.1 / CM16 / בדיקת מסמך רפואי",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM17",
+      "nodeId": "28:824",
+      "name": "OR V3.1 / CM17 / תור התראות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M56",
+      "nodeId": "29:592",
+      "name": "OR V3.1 / M56 / הוספת סרטון טכניקה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "M57",
+      "nodeId": "29:610",
+      "name": "OR V3.1 / M57 / דיווח חלבון נשמר",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM18",
+      "nodeId": "29:625",
+      "name": "OR V3.1 / CM18 / מדידה ושיתוף נתונים",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C26",
+      "nodeId": "29:646",
+      "name": "OR V3.1 / C26 / הודעה נשלחה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C27",
+      "nodeId": "35:603",
+      "name": "OR V3.1 / C27 / כללי אימון וביטול",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM19",
+      "nodeId": "35:624",
+      "name": "OR V3.1 / CM19 / כללי אימון וביטול",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C28",
+      "nodeId": "35:645",
+      "name": "OR V3.1 / C28 / הגבלת הזמנות ללקוחות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM20",
+      "nodeId": "35:666",
+      "name": "OR V3.1 / CM20 / הגבלת הזמנות ללקוחות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C29",
+      "nodeId": "35:687",
+      "name": "OR V3.1 / C29 / מסלולים ומחירים",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM21",
+      "nodeId": "35:708",
+      "name": "OR V3.1 / CM21 / מסלולים ומחירים",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C30",
+      "nodeId": "35:729",
+      "name": "OR V3.1 / C30 / שעות פעילות וזמינות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM22",
+      "nodeId": "35:750",
+      "name": "OR V3.1 / CM22 / שעות פעילות וזמינות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C31",
+      "nodeId": "35:771",
+      "name": "OR V3.1 / C31 / דוחות העסק",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM23",
+      "nodeId": "35:792",
+      "name": "OR V3.1 / CM23 / דוחות העסק",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C32",
+      "nodeId": "35:813",
+      "name": "OR V3.1 / C32 / תשלומים והכנת סליקה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM24",
+      "nodeId": "35:834",
+      "name": "OR V3.1 / CM24 / תשלומים והכנת סליקה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C33",
+      "nodeId": "35:855",
+      "name": "OR V3.1 / C33 / סקירת שינוי בהגדרות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM25",
+      "nodeId": "35:873",
+      "name": "OR V3.1 / CM25 / סקירת שינוי בהגדרות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C34",
+      "nodeId": "35:891",
+      "name": "OR V3.1 / C34 / אישור הגבלת הזמנות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM26",
+      "nodeId": "35:909",
+      "name": "OR V3.1 / CM26 / אישור הגבלת הזמנות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C35",
+      "nodeId": "35:927",
+      "name": "OR V3.1 / C35 / חבילות לקראת סיום",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM27",
+      "nodeId": "35:948",
+      "name": "OR V3.1 / CM27 / חבילות לקראת סיום",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C36",
+      "nodeId": "35:969",
+      "name": "OR V3.1 / C36 / רישום תשלום חיצוני",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM28",
+      "nodeId": "35:990",
+      "name": "OR V3.1 / CM28 / רישום תשלום חיצוני",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM29",
+      "nodeId": "35:1086",
+      "name": "OR V3.1 / CM29 / הגדרות העסק",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    }
+  ],
+  "components": [
+    {
+      "nodeId": "10:332",
+      "name": "OR / Icon / home",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:335",
+      "name": "OR / Icon / users",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:338",
+      "name": "OR / Icon / calendar",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:341",
+      "name": "OR / Icon / chat",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:344",
+      "name": "OR / Icon / list",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:347",
+      "name": "OR / Icon / alert",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:350",
+      "name": "OR / Icon / file",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:353",
+      "name": "OR / Icon / chart",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:356",
+      "name": "OR / Icon / check",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:359",
+      "name": "OR / Icon / play",
+      "layout": "NONE"
+    },
+    {
+      "nodeId": "10:360",
+      "name": "OR / Action / Primary",
+      "layout": "HORIZONTAL"
+    },
+    {
+      "nodeId": "10:362",
+      "name": "OR / Action / Secondary",
+      "layout": "HORIZONTAL"
+    },
+    {
+      "nodeId": "10:364",
+      "name": "OR / List / Detail row",
+      "layout": "VERTICAL"
+    },
+    {
+      "nodeId": "35:1081",
+      "name": "OR / Field / Text or number",
+      "layout": "VERTICAL"
+    }
+  ],
+  "variables": [
+    {
+      "id": "VariableID:1:3",
+      "name": "canvas",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.9960784316062927,
+          "g": 0.9803921580314636,
+          "b": 0.9725490212440491,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:4",
+      "name": "white",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:5",
+      "name": "ink",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.250980406999588,
+          "g": 0.1764705926179886,
+          "b": 0.12941177189350128,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:6",
+      "name": "muted",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.42352941632270813,
+          "g": 0.3019607961177826,
+          "b": 0.21960784494876862,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:7",
+      "name": "blue",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.7568627595901489,
+          "g": 0.8588235378265381,
+          "b": 0.9098039269447327,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:8",
+      "name": "pale",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.8666666746139526,
+          "g": 0.9019607901573181,
+          "b": 0.929411768913269,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:9",
+      "name": "sand",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.8117647171020508,
+          "g": 0.7098039388656616,
+          "b": 0.6196078658103943,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:10",
+      "name": "peach",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.9725490212440491,
+          "g": 0.9176470637321472,
+          "b": 0.8705882430076599,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:11",
+      "name": "yellow",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 1,
+          "g": 0.9450980424880981,
+          "b": 0.7098039388656616,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:12",
+      "name": "dark",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.26274511218070984,
+          "g": 0.1882352977991104,
+          "b": 0.18039216101169586,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:13",
+      "name": "green",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.12941177189350128,
+          "g": 0.40392157435417175,
+          "b": 0.27843138575553894,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:1:14",
+      "name": "red",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.6078431606292725,
+          "g": 0.20392157137393951,
+          "b": 0.20392157137393951,
+          "a": 1
+        }
+      }
+    },
+    {
+      "id": "VariableID:15:585",
+      "name": "control/border",
+      "type": "COLOR",
+      "values": {
+        "1:0": {
+          "r": 0.5411764979362488,
+          "g": 0.46666666865348816,
+          "b": 0.4117647111415863,
+          "a": 1
+        }
+      }
+    }
+  ],
+  "codeConnectSample": {
+    "screen": "M01",
+    "result": "empty map; mappings not configured"
+  },
+  "designContextSample": {
+    "screen": "M01",
+    "nodeId": "12:451",
+    "result": "React TSX, CSS variables, component definitions, temporary SVG asset links and screenshot returned; absolute layout requires adaptation"
+  },
+  "implementationStatus": "NOT_STARTED",
+  "latestAudit": {
+    "date": "2026-12-01",
+    "frames": 133,
+    "links": 610,
+    "hit44": 610,
+    "invalid": 0,
+    "crossWidth": 24,
+    "rootOverflow": 0,
+    "newFrames": 21,
+    "newAutoLayoutContent": 21,
+    "newReachableSameWidth": 21,
+    "newNestedOverflow": 0
+  }
+}

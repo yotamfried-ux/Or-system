@@ -28,3 +28,23 @@
 | Release & handover | tests/e2e, ops, docs/security | full matrix, secret scans, backup restore, accessibility, physical devices, transfer drill | N04–N08 |
 
 לכל יחידה אחרי אישור: כתיבת בדיקה ממוקדת נכשלת → הרצת כשל צפוי → מימוש מינימלי לפי חוזה מאושר → מעבר הבדיקה → integration/regression → commit קטן עם ראיות. פקודות, גרסאות ונתיבים סופיים ייקבעו בשלב ד ולא יומצאו כעת. אין טענה שבוצעה בדיקת תוכנה. אין להפוך את סדר העבודה לשחרור חלקי.
+
+## Legal workstream (L01–L24)
+- [ ] לפני שינויי Backend רלוונטיים: [תחולה, data inventory והנחיות](../legal/master-spec.md), [מיפוי פערים](../legal/backend-handoff.md). לתקן חוזי נתונים ומנגנוני פרטיות, לבחון מדיניות רפואית/צרכנית, להריץ בדיקות. אין להפעיל מדיניות לא מאושרת.
+- [ ] לפני אישור UI: מסכי §3, נגישות ותנאי שירות/פרטיות, בקשות מידע וביטול; בדיקה מול הלקוחה ומומחה מתאים.
+- [ ] לפני שחרור: L24, evidence matrix, ספקים, נוהל אירוע, ביקורת נגישות בפועל ואישורים. אין פרסום או נתונים אמיתיים עד מעבר.
+
+### Legal ownership and execution
+- [ ] Collect [O01–O16](../legal/or-owner-actions.md) from Or and relevant professionals; team prepares materials; track each individually.
+- [ ] Execute [E01–E14](../legal/engineering-completion.md), reuse Tori when suitable, test backend now and frontend only after UI approval; [draft package](../legal/draft-package.md) remains draft until approved. Close L24 before launch.
+
+## Product Intelligence and Figma handoff
+- [ ] Backend-first A01–A10 as applicable in isolated development: purpose gates, trusted events, local conversion metrics, aggregation/export skeleton, synthetic tests. No live collection, sharing, billing or outreach before approvals.
+- [ ] O17/E15 legal and owner controls; separate project-owned data and EOS anonymous research. EOS receiver deployment separate.
+- [ ] Complete design quality gates and [handoff manifest](../design/figma-handoff-manifest.json); [frontend workflow](../design/figma-to-frontend-handoff.md) only after design approval. Repeat 22 task-path checks, then human usability timing and actual device tests.
+
+## Additional owner requirements (2026-12-01)
+- [ ] B01–B10: implement dynamic versioned settings, booking restriction, package expiration/balance, independent reports and verified-payment ledger/contracts using Tori reuse where appropriate; no live payment or expenses/profit. [Specification](../specification/business-owner-controls-and-reports.md).
+- [ ] Design: complete 133-screen component/state/adaptive handoff, actual semantic controls, old hotspot and 24 cross-width review, report filters/chart/error and editable settings; owner/client approval before frontend. [Learning](../design/ui-ux-learning.md).
+- [ ] Mandatory direct EOS API integration A07/B10 with synthetic end-to-end tests; live export separate O17 and anonymity review. Central service not deployed.
+- [ ] [SEC01–SEC10](../security/security-qualification-plan.md): incremental boundary tests on built code; independent authorized staging pen-test and remediation/retest on final candidate before release; no test on mockup.

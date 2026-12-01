@@ -1,0 +1,249 @@
+{
+  "date": "2026-12-01",
+  "frames": 133,
+  "links": 610,
+  "hit44": 610,
+  "invalid": 0,
+  "crossWidth": 24,
+  "rootOverflow": 0,
+  "newFrames": 21,
+  "newAutoLayoutContent": 21,
+  "newReachableSameWidth": 21,
+  "newNestedOverflow": 0,
+  "tasks": [
+    {
+      "id": "B-U01",
+      "start": "C01",
+      "goals": [
+        "C31"
+      ],
+      "clicks": 1,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C31",
+          "label": "דוחות העסק",
+          "cross": false,
+          "node": "35:1061"
+        }
+      ]
+    },
+    {
+      "id": "B-U02",
+      "start": "C01",
+      "goals": [
+        "C31",
+        "C35"
+      ],
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C31",
+          "label": "דוחות העסק",
+          "cross": false,
+          "node": "35:1061"
+        },
+        {
+          "from": "C31",
+          "to": "C35",
+          "label": "לחבילות לקראת סיום",
+          "cross": false,
+          "node": "35:790"
+        }
+      ]
+    },
+    {
+      "id": "B-U03",
+      "start": "C01",
+      "goals": [
+        "C11",
+        "C27",
+        "C33"
+      ],
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C11",
+          "label": "הגדרות",
+          "cross": false,
+          "node": "24:264"
+        },
+        {
+          "from": "C11",
+          "to": "C27",
+          "label": "כללי אימון וביטול",
+          "cross": false,
+          "node": "35:1051"
+        },
+        {
+          "from": "C27",
+          "to": "C33",
+          "label": "סקירה לפני פרסום",
+          "cross": false,
+          "node": "35:622"
+        }
+      ]
+    },
+    {
+      "id": "B-U04",
+      "start": "C01",
+      "goals": [
+        "C11",
+        "C28",
+        "C34"
+      ],
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C11",
+          "label": "הגדרות",
+          "cross": false,
+          "node": "24:264"
+        },
+        {
+          "from": "C11",
+          "to": "C28",
+          "label": "הגבלת לקוחות",
+          "cross": false,
+          "node": "35:1053"
+        },
+        {
+          "from": "C28",
+          "to": "C34",
+          "label": "סקירת הגבלה",
+          "cross": false,
+          "node": "35:664"
+        }
+      ]
+    },
+    {
+      "id": "B-U05",
+      "start": "CM01",
+      "goals": [
+        "CM04",
+        "CM23"
+      ],
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM04",
+          "label": "עוד",
+          "cross": false,
+          "node": "24:382"
+        },
+        {
+          "from": "CM04",
+          "to": "CM23",
+          "label": "דוחות העסק",
+          "cross": false,
+          "node": "35:1065"
+        }
+      ]
+    },
+    {
+      "id": "B-U06",
+      "start": "CM01",
+      "goals": [
+        "CM04",
+        "CM15",
+        "CM29",
+        "CM19",
+        "CM25"
+      ],
+      "clicks": 5,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM04",
+          "label": "עוד",
+          "cross": false,
+          "node": "24:382"
+        },
+        {
+          "from": "CM04",
+          "to": "CM15",
+          "label": "הגדרות",
+          "cross": false,
+          "node": "27:663"
+        },
+        {
+          "from": "CM15",
+          "to": "CM29",
+          "label": "הגדרות עסק",
+          "cross": false,
+          "node": "35:1067"
+        },
+        {
+          "from": "CM29",
+          "to": "CM19",
+          "label": "כללי אימון וביטול",
+          "cross": false,
+          "node": "35:1092"
+        },
+        {
+          "from": "CM19",
+          "to": "CM25",
+          "label": "סקירה לפני פרסום",
+          "cross": false,
+          "node": "35:643"
+        }
+      ]
+    },
+    {
+      "id": "B-U07",
+      "start": "CM01",
+      "goals": [
+        "CM04",
+        "CM15",
+        "CM29",
+        "CM20",
+        "CM26"
+      ],
+      "clicks": 5,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM04",
+          "label": "עוד",
+          "cross": false,
+          "node": "24:382"
+        },
+        {
+          "from": "CM04",
+          "to": "CM15",
+          "label": "הגדרות",
+          "cross": false,
+          "node": "27:663"
+        },
+        {
+          "from": "CM15",
+          "to": "CM29",
+          "label": "הגדרות עסק",
+          "cross": false,
+          "node": "35:1067"
+        },
+        {
+          "from": "CM29",
+          "to": "CM20",
+          "label": "הגבלת הזמנות ללקוחות",
+          "cross": false,
+          "node": "35:1094"
+        },
+        {
+          "from": "CM20",
+          "to": "CM26",
+          "label": "סקירת הגבלה",
+          "cross": false,
+          "node": "35:685"
+        }
+      ]
+    }
+  ],
+  "scope": "Prototype graph and geometry only; representative screenshot inspection C31, CM19, CM29. No real edit/submit or user timing.",
+  "humanParticipants": 0,
+  "humanTimeSeconds": null
+}

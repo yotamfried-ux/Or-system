@@ -1,0 +1,984 @@
+{
+  "date": "2026-12-01",
+  "method": "Figma ON_CLICK navigation graph, same-viewport shortest paths via required checkpoints; current path requires intended action labels for U04 U11 U16 U17. Earlier baseline shortest paths allowed alternate labels; same click counts observed, not equivalent action execution proof. No typing/scroll/read/wait/timer or user test.",
+  "humanParticipants": 0,
+  "beforeClicks": 68,
+  "afterClicks": 66,
+  "links": 553,
+  "hit44": 553,
+  "crossWidth": 24,
+  "tasks": [
+    {
+      "id": "U01",
+      "start": "M01",
+      "goals": [
+        "M02"
+      ],
+      "requiredActions": {},
+      "clicks": 1,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M02",
+          "label": "התחלת אימון",
+          "node": "24:347",
+          "cross": false,
+          "w": 318,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 1,
+      "afterClicks": 1,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U02",
+      "start": "M01",
+      "goals": [
+        "M02",
+        "M40"
+      ],
+      "requiredActions": {},
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M02",
+          "label": "התחלת אימון",
+          "node": "24:347",
+          "cross": false,
+          "w": 318,
+          "h": 46
+        },
+        {
+          "from": "M02",
+          "to": "M40",
+          "label": "סרטון הדגמה",
+          "node": "27:618",
+          "cross": false,
+          "w": 170,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 2,
+      "afterClicks": 2,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U03",
+      "start": "M01",
+      "goals": [
+        "M02",
+        "M03"
+      ],
+      "requiredActions": {},
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M02",
+          "label": "התחלת אימון",
+          "node": "24:347",
+          "cross": false,
+          "w": 318,
+          "h": 46
+        },
+        {
+          "from": "M02",
+          "to": "M03",
+          "label": "חלופה / בונוס",
+          "node": "27:620",
+          "cross": false,
+          "w": 172,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 2,
+      "afterClicks": 2,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U04",
+      "start": "M02",
+      "goals": [
+        "M49"
+      ],
+      "requiredActions": {
+        "M02>M49": "הפעלה"
+      },
+      "clicks": 1,
+      "steps": [
+        {
+          "from": "M02",
+          "to": "M49",
+          "label": "הפעלה",
+          "node": "12:730",
+          "cross": false,
+          "w": 96,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 1,
+      "afterClicks": 1,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U05",
+      "start": "M02",
+      "goals": [
+        "M50",
+        "M43",
+        "M16"
+      ],
+      "requiredActions": {},
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M02",
+          "to": "M50",
+          "label": "סיום אימון",
+          "node": "12:732",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M50",
+          "to": "M43",
+          "label": "סיום מלא (כל הסטים בוצעו)",
+          "node": "28:895",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M43",
+          "to": "M16",
+          "label": "שמירה וסיום",
+          "node": "26:862",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 3,
+      "afterClicks": 3,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U06",
+      "start": "M02",
+      "goals": [
+        "M50",
+        "M17",
+        "M53",
+        "M01"
+      ],
+      "requiredActions": {},
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M02",
+          "to": "M50",
+          "label": "סיום אימון",
+          "node": "12:732",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M50",
+          "to": "M17",
+          "label": "סיום חלקי",
+          "node": "28:732",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M17",
+          "to": "M53",
+          "label": "סיום ושמירה חלקית",
+          "node": "13:785",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M53",
+          "to": "M01",
+          "label": "שמירה חלקית",
+          "node": "28:777",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 4,
+      "afterClicks": 4,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U07",
+      "start": "M01",
+      "goals": [
+        "M10",
+        "M33"
+      ],
+      "requiredActions": {},
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M10",
+          "label": "למילוי שאלון",
+          "node": "12:496",
+          "cross": false,
+          "w": 165,
+          "h": 46
+        },
+        {
+          "from": "M10",
+          "to": "M33",
+          "label": "שליחת שאלון",
+          "node": "13:584",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 2,
+      "afterClicks": 2,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U08",
+      "start": "M01",
+      "goals": [
+        "M07",
+        "M25",
+        "M26"
+      ],
+      "requiredActions": {},
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M07",
+          "label": "התקדמות",
+          "node": "24:349",
+          "cross": false,
+          "w": 97.5,
+          "h": 64
+        },
+        {
+          "from": "M07",
+          "to": "M25",
+          "label": "הוספת מדידה",
+          "node": "12:913",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M25",
+          "to": "M26",
+          "label": "שמירת מדידה",
+          "node": "26:551",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 3,
+      "afterClicks": 3,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U09",
+      "start": "M01",
+      "goals": [
+        "M08",
+        "M27",
+        "M28"
+      ],
+      "requiredActions": {},
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M07",
+          "label": "התקדמות",
+          "node": "24:349",
+          "cross": false,
+          "w": 97.5,
+          "h": 64
+        },
+        {
+          "from": "M07",
+          "to": "M08",
+          "label": "תמונות התקדמות",
+          "node": "12:915",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M08",
+          "to": "M27",
+          "label": "העלאת תמונות",
+          "node": "12:950",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M27",
+          "to": "M28",
+          "label": "שמירת התמונות",
+          "node": "26:588",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 4,
+      "afterClicks": 4,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U10",
+      "start": "M01",
+      "goals": [
+        "M11",
+        "M30",
+        "M31"
+      ],
+      "requiredActions": {},
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M11",
+          "label": "לוח השנה",
+          "node": "32:601",
+          "cross": false,
+          "w": 170,
+          "h": 46
+        },
+        {
+          "from": "M11",
+          "to": "M30",
+          "label": "שינוי יום",
+          "node": "13:620",
+          "cross": false,
+          "w": 170,
+          "h": 46
+        },
+        {
+          "from": "M30",
+          "to": "M31",
+          "label": "אישור שינוי",
+          "node": "26:645",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 4,
+      "afterClicks": 3,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U11",
+      "start": "M01",
+      "goals": [
+        "M12",
+        "M32",
+        "M12",
+        "M46"
+      ],
+      "requiredActions": {
+        "M32>M12": "הוספת אזכור"
+      },
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M12",
+          "label": "הודעות עם אור",
+          "node": "32:603",
+          "cross": false,
+          "w": 170,
+          "h": 46
+        },
+        {
+          "from": "M12",
+          "to": "M32",
+          "label": "בחירת אזכור",
+          "node": "27:614",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M32",
+          "to": "M12",
+          "label": "הוספת אזכור",
+          "node": "26:680",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M12",
+          "to": "M46",
+          "label": "שליחה",
+          "node": "13:663",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 5,
+      "afterClicks": 4,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U12",
+      "start": "M01",
+      "goals": [
+        "M13",
+        "M34",
+        "M35"
+      ],
+      "requiredActions": {},
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M19",
+          "label": "עוד",
+          "node": "24:348",
+          "cross": false,
+          "w": 97.5,
+          "h": 64
+        },
+        {
+          "from": "M19",
+          "to": "M13",
+          "label": "המסלול שלי",
+          "node": "26:425",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M13",
+          "to": "M34",
+          "label": "בקשת שינוי / ביטול",
+          "node": "27:612",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M34",
+          "to": "M35",
+          "label": "שליחת בקשה",
+          "node": "26:714",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 4,
+      "afterClicks": 4,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U13",
+      "start": "M01",
+      "goals": [
+        "M36",
+        "M39"
+      ],
+      "requiredActions": {},
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M19",
+          "label": "עוד",
+          "node": "24:348",
+          "cross": false,
+          "w": 97.5,
+          "h": 64
+        },
+        {
+          "from": "M19",
+          "to": "M36",
+          "label": "פרטיות וזכויות",
+          "node": "26:429",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M36",
+          "to": "M39",
+          "label": "העדפות מדידה ושיווק",
+          "node": "26:742",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 3,
+      "afterClicks": 3,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U14",
+      "start": "M14",
+      "goals": [
+        "M41",
+        "M42"
+      ],
+      "requiredActions": {},
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "M14",
+          "to": "M41",
+          "label": "שכחתי סיסמה",
+          "node": "13:721",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M41",
+          "to": "M42",
+          "label": "שליחת קישור",
+          "node": "26:834",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 2,
+      "afterClicks": 2,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U15",
+      "start": "M04",
+      "goals": [
+        "M05",
+        "M55",
+        "M06",
+        "M20",
+        "M23",
+        "M24"
+      ],
+      "requiredActions": {},
+      "clicks": 6,
+      "steps": [
+        {
+          "from": "M04",
+          "to": "M05",
+          "label": "המשך",
+          "node": "12:802",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M05",
+          "to": "M55",
+          "label": "המשך לבריאות ותקנון",
+          "node": "12:859",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M55",
+          "to": "M06",
+          "label": "המשך לבריאות",
+          "node": "28:807",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M06",
+          "to": "M20",
+          "label": "אישור והמשך",
+          "node": "12:886",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M20",
+          "to": "M23",
+          "label": "לא — המשך לתנאים",
+          "node": "28:913",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M23",
+          "to": "M24",
+          "label": "אישור והצטרפות",
+          "node": "26:512",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 6,
+      "afterClicks": 6,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U16",
+      "start": "C01",
+      "goals": [
+        "C14",
+        "C09"
+      ],
+      "requiredActions": {
+        "C14>C09": "פתיחת שיחה"
+      },
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C14",
+          "label": "לצפייה בדיווח",
+          "node": "10:423",
+          "cross": false,
+          "w": 140,
+          "h": 46
+        },
+        {
+          "from": "C14",
+          "to": "C09",
+          "label": "פתיחת שיחה",
+          "node": "25:415",
+          "cross": false,
+          "w": 220,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 2,
+      "afterClicks": 2,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U17",
+      "start": "C01",
+      "goals": [
+        "C12",
+        "C02"
+      ],
+      "requiredActions": {
+        "C12>C02": "שליחת הזמנה"
+      },
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C12",
+          "label": "הזמנת מתאמן",
+          "node": "10:404",
+          "cross": false,
+          "w": 174,
+          "h": 46
+        },
+        {
+          "from": "C12",
+          "to": "C02",
+          "label": "שליחת הזמנה",
+          "node": "25:307",
+          "cross": false,
+          "w": 220,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 2,
+      "afterClicks": 2,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U18",
+      "start": "C01",
+      "goals": [
+        "C04",
+        "C05",
+        "C15",
+        "C05",
+        "C16",
+        "C03"
+      ],
+      "requiredActions": {},
+      "clicks": 6,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C04",
+          "label": "תוכניות אימון",
+          "node": "24:258",
+          "cross": false,
+          "w": 212,
+          "h": 44
+        },
+        {
+          "from": "C04",
+          "to": "C05",
+          "label": "תוכנית חדשה",
+          "node": "10:664",
+          "cross": false,
+          "w": 174,
+          "h": 46
+        },
+        {
+          "from": "C05",
+          "to": "C15",
+          "label": "הוספת תרגיל",
+          "node": "10:788",
+          "cross": false,
+          "w": 190,
+          "h": 46
+        },
+        {
+          "from": "C15",
+          "to": "C05",
+          "label": "שמירת תרגיל",
+          "node": "25:473",
+          "cross": false,
+          "w": 220,
+          "h": 46
+        },
+        {
+          "from": "C05",
+          "to": "C16",
+          "label": "שמירת תוכנית",
+          "node": "10:737",
+          "cross": false,
+          "w": 174,
+          "h": 46
+        },
+        {
+          "from": "C16",
+          "to": "C03",
+          "label": "שיוך תוכנית",
+          "node": "25:531",
+          "cross": false,
+          "w": 220,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 6,
+      "afterClicks": 6,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U19",
+      "start": "CM01",
+      "goals": [
+        "CM05",
+        "CM09"
+      ],
+      "requiredActions": {},
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM05",
+          "label": "לצפייה בדיווח",
+          "node": "13:859",
+          "cross": false,
+          "w": 151,
+          "h": 46
+        },
+        {
+          "from": "CM05",
+          "to": "CM09",
+          "label": "פתיחת שיחה",
+          "node": "28:552",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 2,
+      "afterClicks": 2,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U20",
+      "start": "CM01",
+      "goals": [
+        "CM04",
+        "CM15",
+        "CM18"
+      ],
+      "requiredActions": {},
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM04",
+          "label": "עוד",
+          "node": "24:382",
+          "cross": false,
+          "w": 97.5,
+          "h": 64
+        },
+        {
+          "from": "CM04",
+          "to": "CM15",
+          "label": "הגדרות",
+          "node": "27:663",
+          "cross": false,
+          "w": 354,
+          "h": 54
+        },
+        {
+          "from": "CM15",
+          "to": "CM18",
+          "label": "מדידה ושיתוף נתונים",
+          "node": "29:656",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 3,
+      "afterClicks": 3,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U21",
+      "start": "M01",
+      "goals": [
+        "M36",
+        "M37",
+        "M38"
+      ],
+      "requiredActions": {},
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M19",
+          "label": "עוד",
+          "node": "24:348",
+          "cross": false,
+          "w": 97.5,
+          "h": 64
+        },
+        {
+          "from": "M19",
+          "to": "M36",
+          "label": "פרטיות וזכויות",
+          "node": "26:429",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M36",
+          "to": "M37",
+          "label": "בקשת עיון, תיקון או מחיקה",
+          "node": "26:740",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M37",
+          "to": "M38",
+          "label": "שליחת בקשה",
+          "node": "26:766",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 4,
+      "afterClicks": 4,
+      "humanTimeSeconds": null
+    },
+    {
+      "id": "U22",
+      "start": "M02",
+      "goals": [
+        "M48",
+        "M15",
+        "M02"
+      ],
+      "requiredActions": {},
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M02",
+          "to": "M48",
+          "label": "מצב שמירה / סנכרון",
+          "node": "28:919",
+          "cross": false,
+          "w": 182,
+          "h": 46
+        },
+        {
+          "from": "M48",
+          "to": "M15",
+          "label": "ללא חיבור",
+          "node": "28:921",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        },
+        {
+          "from": "M15",
+          "to": "M02",
+          "label": "המשך אימון",
+          "node": "13:737",
+          "cross": false,
+          "w": 354,
+          "h": 46
+        }
+      ],
+      "blocked": null,
+      "beforeClicks": 3,
+      "afterClicks": 3,
+      "humanTimeSeconds": null
+    }
+  ]
+}

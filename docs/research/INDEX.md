@@ -22,3 +22,9 @@
 - [Duolingo path](https://blog.duolingo.com/new-duolingo-home-screen-design/) · [streak](https://blog.duolingo.com/how-duolingo-streak-builds-habit/) · [milestones](https://blog.duolingo.com/streak-milestone-design-animation/) · [friend streak](https://blog.duolingo.com/product-lessons-friend-streak/) · [sound designer portfolio](https://ambroseyu.com/work/duolingo-core-product-sounds). פרטים והסתייגויות במחקר V3.
 - [Impeccable](https://github.com/pbakaus/impeccable) · [Hallmark](https://github.com/Nutlope/hallmark) · [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) · [shadcn](https://ui.shadcn.com/docs) · [React Bits](https://reactbits.dev/). לבדוק גרסה, רישיון, התאמה והתקנה; לא להריץ ללא ביקורת.
 - תיעוד רשמי לתכנון/אימות לפני מימוש: [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [Storage access](https://supabase.com/docs/guides/storage/security/access-control), [Supabase transfer](https://supabase.com/docs/guides/platform/project-transfer), [Vercel transfer](https://vercel.com/docs/projects/transferring-projects), [Playwright](https://playwright.dev/docs/intro). אלו הפניות לעבודה עתידית; יש לבדוק עדכניות לפני שימוש.
+
+## Legal research (01.12.2026)
+[מפת מקורות רשמיים ושימוש חוזר מ-Tori/Engineering OS](../legal/research-and-reuse.md) · [מפרט משפטי](../legal/master-spec.md) · [פערי Backend](../legal/backend-handoff.md).
+
+## Learning and expanded control plane
+[OR UI/UX learning](../design/ui-ux-learning.md) · [EOS catalog](https://github.com/yotamfried-ux/Engineering-OS/blob/main/lessons-learned/product-experience/or-ui-ux-2026-12-01.md) · [Tori reuse and B01–B10](../specification/business-owner-controls-and-reports.md) · [security qualification](../security/security-qualification-plan.md). Pinned evidence, separate prototype vs actual tests, no new clinical or business outcome claim.
