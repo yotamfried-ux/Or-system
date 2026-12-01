@@ -14,3 +14,6 @@ Define event registry, consent lifecycle, privacy notice and agreement; implemen
 
 ## Owner-requested scope expansion (2026-12-01)
 [A01–A10 implementation workstream](product-intelligence-implementation.md) and [EOS shared registry/contracts](https://github.com/yotamfried-ux/Engineering-OS/tree/main/templates/analytics-platform/product-intelligence) extend acquisition, logins, activation, UX, retention, paid conversion and campaign performance. Local CRM may see who paid only under OR authorization; external reports are anonymous aggregates only, no customer contacts or financial amounts under current OR policy proposal. Three distinct purpose controls, O17/E15 review, default off. This authorizes planning/synthetic implementation, not activation.
+
+## Required integration clarification
+A07/B10 require direct server-to-server integration to the separately deployed EOS receiver API, NOT raw event forwarding or GitHub storage. Implement and verify synthetic round-trip before readiness; live enable only with owner and privacy gates. If endpoint absent or cohort unsafe, no transfer. See [implementation requirements](product-intelligence-implementation.md).

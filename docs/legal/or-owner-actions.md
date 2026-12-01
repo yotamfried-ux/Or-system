@@ -26,3 +26,6 @@
 
 ## O17 — מדידה ושיתוף לאחר מסירה (OPEN)
 אור מאשרת בנפרד (א) מטרות מדידה מקומית ונתונים, (ב) שיתוף דוחות מחקר מצטברים עם המפתח/Engineering OS, (ג) אם בכלל שיווק תחת שם העסק, שולח, ערוץ, תכלית והסכמה. הצוות מכין data map, חוזה ספק/בעל שליטה, נוסח יידוע והסכמות, retention, דוגמת דוח ללא מזהים, preview, kill switch ויומן; ייעוץ פרטיות בודק שימוש נוסף, תחולה, סיכון זיהוי עקיף, העברה ומחיקה. אישור אור לבדו אינו מתיר שימוש במידע אישי לצורכי המפתח. אין ייצוא מזהים או רשימות לקוחות OR, אין קהלי שיווק חוצי מותגים. ראיית סגירה: הסכם ומדיניות מאושרים, הרשאות/בדיקות, מסלול ביטול, בדיקת אנונימיות לכל release; אפשר לבחור OFF. קשר L02–L10,L18–L20,L22,L24; E15,A01–A10. 
+
+## Clarifications for dynamic business settings and reporting
+O03 includes per-plan cancellation/reschedule/lead times, availability, scope and fairness of booking restrictions and approved policy changes (B01–B06); O14 includes external payment confirmation, amount/currency/refund evidence, accounting/receipt rules and future payment/document provider approval (B08–B09). No expenses/profit calculation; settings do not override law or existing contracts. O17 remains required for live EOS direct aggregate export. No new legal facts assumed.

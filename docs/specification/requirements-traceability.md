@@ -49,3 +49,6 @@
 
 ## הרחבת מדידה והעברת עיצוב
 [A01–A10](../design/product-intelligence-implementation.md) — מדידה, תפעול, המרה, שיווק מורשה, פרטיות, אגרגציה ושיתוף לאחר מסירה; כולן NOT_STARTED עד ראיית מימוש. N01,N07,N08: [מדידות UX](../design/ux-task-paths.json), [מניפסט](../design/figma-handoff-manifest.json), [חוזה Frontend](../design/figma-to-frontend-handoff.md). אין הוכחת שימושיות/עמידה מלאה מאב-טיפוס. L02–L10,L18–L20,L22,L24 ↔ O17,E15,A01–A10.
+
+## Business / cyber / design expansion
+B01–B10 [requirements and tests](business-owner-controls-and-reports.md) extend R07–08,R27,R29,R30,N01,N04,N07,L13–14,L21,A01–A10; state NOT_IMPLEMENTED except pre-existing backend primitives and prototype surface evidence (no runtime tests in this turn). SEC01–SEC10 [security plan](../security/security-qualification-plan.md) extend N04,N07,L03–L10,L20,L22,L24 and A07/B10; NOT_TESTED. [133-screen manifest](../design/figma-handoff-manifest.json) / [business measurement](../design/business-design-validation.json) / [learning](../design/ui-ux-learning.md) / [frontend handoff](../design/figma-to-frontend-handoff.md) are evidence for design structure only. A07/B10 direct EOS API synthetic integration mandatory; live approval pending O17.
