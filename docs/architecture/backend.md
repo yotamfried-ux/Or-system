@@ -58,3 +58,6 @@ Foundation establishes profiles, relationships, identity, grants, audit, notific
 
 ## V4 handoff — 2026-12-01
 Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. V4 uses one authorized customer identity and contextual tabs. RLS and policy boundaries remain unchanged. No duplicate domain or endpoint merely to mirror a design frame. Verify expansion requirements separately.
+
+## Business scope — 2026-12-01
+[ADR 0001](adr/0001-business-scope-and-owner-capability.md) (PROPOSED): one deployment serves one business; owner is a database-held, operator-granted, audited capability separate from coaching. Owner cross-relationship reads use allowlisted RPCs only; existing table RLS is unchanged. Owner capability never activates legally/medically gated content. Step-up `aal2` for payments, exports and DSAR decisions.

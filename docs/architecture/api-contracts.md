@@ -57,3 +57,6 @@ The worker generates in-app records with stable recipient, kind, urgency, event 
 
 ## V4 handoff — 2026-12-01
 Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. V4 consolidates presentation, not API endpoints. Map each action to authorized commands and stable IDs; verify current implementation for later B/A/L/SEC requirements separately. Never use sample identity or fake confirmation as a contract.
+
+## Owner contracts — 2026-12-01
+Owner-only commands and reads follow [ADR 0001](adr/0001-business-scope-and-owner-capability.md): `public.*_v1` invoker wrappers over `or_private` definer functions, `42501 owner_required` for missing or revoked grants, and `42501 step_up_required` where `aal2` is needed. Detailed B-series contracts are appended per module as implemented.
