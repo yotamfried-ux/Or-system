@@ -1,0 +1,1612 @@
+{
+  "frames": 192,
+  "links": 772,
+  "hit44": 772,
+  "invalid": 0,
+  "crossWidth": 0,
+  "rootOverflow": 0,
+  "newNestedOverflow": 0,
+  "issues": [],
+  "newFrames": 30,
+  "newReachable": 30,
+  "newAutoLayout": 30,
+  "textCount": 3123,
+  "heebo": 3123,
+  "solidFills": 5173,
+  "boundFills": 4899,
+  "newText": 366,
+  "newHeebo": 366,
+  "newFills": 585,
+  "newBound": 585,
+  "contrastPairs": 366,
+  "contrastPass": 366,
+  "contrastUnknown": 0,
+  "contrastIssues": [],
+  "results": [
+    {
+      "id": "U01",
+      "start": "M01",
+      "goals": [
+        "M02"
+      ],
+      "requiredActions": {},
+      "previous": 1,
+      "clicks": 1,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M02",
+          "label": "התחלת אימון",
+          "node": "24:347",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U02",
+      "start": "M01",
+      "goals": [
+        "M02",
+        "M40"
+      ],
+      "requiredActions": {},
+      "previous": 2,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M02",
+          "label": "התחלת אימון",
+          "node": "24:347",
+          "cross": false
+        },
+        {
+          "from": "M02",
+          "to": "M40",
+          "label": "סרטון הדגמה",
+          "node": "27:618",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U03",
+      "start": "M01",
+      "goals": [
+        "M02",
+        "M03"
+      ],
+      "requiredActions": {},
+      "previous": 2,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M02",
+          "label": "התחלת אימון",
+          "node": "24:347",
+          "cross": false
+        },
+        {
+          "from": "M02",
+          "to": "M03",
+          "label": "חלופה / בונוס",
+          "node": "27:620",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U04",
+      "start": "M02",
+      "goals": [
+        "M49"
+      ],
+      "requiredActions": {
+        "M02>M49": "הפעלה"
+      },
+      "previous": 1,
+      "clicks": 1,
+      "steps": [
+        {
+          "from": "M02",
+          "to": "M49",
+          "label": "הפעלה",
+          "node": "12:730",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U05",
+      "start": "M02",
+      "goals": [
+        "M50",
+        "M43",
+        "M16"
+      ],
+      "requiredActions": {},
+      "previous": 3,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M02",
+          "to": "M50",
+          "label": "סיום אימון",
+          "node": "12:732",
+          "cross": false
+        },
+        {
+          "from": "M50",
+          "to": "M43",
+          "label": "סיום מלא (כל הסטים בוצעו)",
+          "node": "28:895",
+          "cross": false
+        },
+        {
+          "from": "M43",
+          "to": "M16",
+          "label": "שמירה וסיום",
+          "node": "26:862",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U06",
+      "start": "M02",
+      "goals": [
+        "M50",
+        "M17",
+        "M53",
+        "M01"
+      ],
+      "requiredActions": {},
+      "previous": 4,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M02",
+          "to": "M50",
+          "label": "סיום אימון",
+          "node": "12:732",
+          "cross": false
+        },
+        {
+          "from": "M50",
+          "to": "M17",
+          "label": "סיום חלקי",
+          "node": "28:732",
+          "cross": false
+        },
+        {
+          "from": "M17",
+          "to": "M53",
+          "label": "סיום ושמירה חלקית",
+          "node": "13:785",
+          "cross": false
+        },
+        {
+          "from": "M53",
+          "to": "M01",
+          "label": "שמירה חלקית",
+          "node": "28:777",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U07",
+      "start": "M01",
+      "goals": [
+        "M10",
+        "M33"
+      ],
+      "requiredActions": {},
+      "previous": 2,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M10",
+          "label": "למילוי שאלון",
+          "node": "12:496",
+          "cross": false
+        },
+        {
+          "from": "M10",
+          "to": "M33",
+          "label": "שליחת שאלון",
+          "node": "13:584",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U08",
+      "start": "M01",
+      "goals": [
+        "M07",
+        "M25",
+        "M26"
+      ],
+      "requiredActions": {},
+      "previous": 3,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M07",
+          "label": "התקדמות",
+          "node": "24:349",
+          "cross": false
+        },
+        {
+          "from": "M07",
+          "to": "M25",
+          "label": "הוספת מדידה",
+          "node": "12:913",
+          "cross": false
+        },
+        {
+          "from": "M25",
+          "to": "M26",
+          "label": "שמירת מדידה",
+          "node": "26:551",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U09",
+      "start": "M01",
+      "goals": [
+        "M08",
+        "M27",
+        "M28"
+      ],
+      "requiredActions": {},
+      "previous": 4,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M07",
+          "label": "התקדמות",
+          "node": "24:349",
+          "cross": false
+        },
+        {
+          "from": "M07",
+          "to": "M08",
+          "label": "תמונות התקדמות",
+          "node": "12:915",
+          "cross": false
+        },
+        {
+          "from": "M08",
+          "to": "M27",
+          "label": "העלאת תמונות",
+          "node": "12:950",
+          "cross": false
+        },
+        {
+          "from": "M27",
+          "to": "M28",
+          "label": "שמירת התמונות",
+          "node": "26:588",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U10",
+      "start": "M01",
+      "goals": [
+        "M11",
+        "M30",
+        "M31"
+      ],
+      "requiredActions": {},
+      "previous": 3,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M11",
+          "label": "לוח השנה",
+          "node": "32:601",
+          "cross": false
+        },
+        {
+          "from": "M11",
+          "to": "M30",
+          "label": "שינוי יום",
+          "node": "13:620",
+          "cross": false
+        },
+        {
+          "from": "M30",
+          "to": "M31",
+          "label": "אישור שינוי",
+          "node": "26:645",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U11",
+      "start": "M01",
+      "goals": [
+        "M12",
+        "M32",
+        "M12",
+        "M46"
+      ],
+      "requiredActions": {
+        "M32>M12": "הוספת אזכור"
+      },
+      "previous": 4,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M12",
+          "label": "הודעות עם אור",
+          "node": "32:603",
+          "cross": false
+        },
+        {
+          "from": "M12",
+          "to": "M32",
+          "label": "בחירת אזכור",
+          "node": "27:614",
+          "cross": false
+        },
+        {
+          "from": "M32",
+          "to": "M12",
+          "label": "הוספת אזכור",
+          "node": "26:680",
+          "cross": false
+        },
+        {
+          "from": "M12",
+          "to": "M46",
+          "label": "שליחה",
+          "node": "13:663",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U12",
+      "start": "M01",
+      "goals": [
+        "M13",
+        "M34",
+        "M35"
+      ],
+      "requiredActions": {},
+      "previous": 4,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M19",
+          "label": "עוד",
+          "node": "24:348",
+          "cross": false
+        },
+        {
+          "from": "M19",
+          "to": "M13",
+          "label": "המסלול שלי",
+          "node": "26:425",
+          "cross": false
+        },
+        {
+          "from": "M13",
+          "to": "M34",
+          "label": "בקשת שינוי / ביטול",
+          "node": "27:612",
+          "cross": false
+        },
+        {
+          "from": "M34",
+          "to": "M35",
+          "label": "שליחת בקשה",
+          "node": "26:714",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U13",
+      "start": "M01",
+      "goals": [
+        "M36",
+        "M39"
+      ],
+      "requiredActions": {},
+      "previous": 3,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M19",
+          "label": "עוד",
+          "node": "24:348",
+          "cross": false
+        },
+        {
+          "from": "M19",
+          "to": "M36",
+          "label": "פרטיות וזכויות",
+          "node": "26:429",
+          "cross": false
+        },
+        {
+          "from": "M36",
+          "to": "M39",
+          "label": "העדפות מדידה ושיווק",
+          "node": "26:742",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U14",
+      "start": "M14",
+      "goals": [
+        "M41",
+        "M42"
+      ],
+      "requiredActions": {},
+      "previous": 2,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "M14",
+          "to": "M41",
+          "label": "שכחתי סיסמה",
+          "node": "13:721",
+          "cross": false
+        },
+        {
+          "from": "M41",
+          "to": "M42",
+          "label": "שליחת קישור",
+          "node": "26:834",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U15",
+      "start": "M04",
+      "goals": [
+        "M05",
+        "M55",
+        "M06",
+        "M20",
+        "M23",
+        "M24"
+      ],
+      "requiredActions": {},
+      "previous": 6,
+      "clicks": 6,
+      "steps": [
+        {
+          "from": "M04",
+          "to": "M05",
+          "label": "המשך",
+          "node": "12:802",
+          "cross": false
+        },
+        {
+          "from": "M05",
+          "to": "M55",
+          "label": "המשך לבריאות ותקנון",
+          "node": "12:859",
+          "cross": false
+        },
+        {
+          "from": "M55",
+          "to": "M06",
+          "label": "המשך לבריאות",
+          "node": "28:807",
+          "cross": false
+        },
+        {
+          "from": "M06",
+          "to": "M20",
+          "label": "אישור והמשך",
+          "node": "12:886",
+          "cross": false
+        },
+        {
+          "from": "M20",
+          "to": "M23",
+          "label": "לא — המשך לתנאים",
+          "node": "28:913",
+          "cross": false
+        },
+        {
+          "from": "M23",
+          "to": "M24",
+          "label": "אישור והצטרפות",
+          "node": "26:512",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U16",
+      "start": "C01",
+      "goals": [
+        "C14",
+        "C09"
+      ],
+      "requiredActions": {
+        "C14>C09": "פתיחת שיחה"
+      },
+      "previous": 2,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C14",
+          "label": "לצפייה בדיווח",
+          "node": "10:423",
+          "cross": false
+        },
+        {
+          "from": "C14",
+          "to": "C09",
+          "label": "פתיחת שיחה",
+          "node": "25:415",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U17",
+      "start": "C01",
+      "goals": [
+        "C12",
+        "C02"
+      ],
+      "requiredActions": {
+        "C12>C02": "שליחת הזמנה"
+      },
+      "previous": 2,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C12",
+          "label": "הזמנת מתאמן",
+          "node": "10:404",
+          "cross": false
+        },
+        {
+          "from": "C12",
+          "to": "C02",
+          "label": "שליחת הזמנה",
+          "node": "25:307",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U18",
+      "start": "C01",
+      "goals": [
+        "C04",
+        "C05",
+        "C15",
+        "C05",
+        "C16",
+        "C03"
+      ],
+      "requiredActions": {},
+      "previous": 6,
+      "clicks": 6,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C04",
+          "label": "תוכניות אימון",
+          "node": "24:258",
+          "cross": false
+        },
+        {
+          "from": "C04",
+          "to": "C05",
+          "label": "תוכנית חדשה",
+          "node": "10:664",
+          "cross": false
+        },
+        {
+          "from": "C05",
+          "to": "C15",
+          "label": "הוספת תרגיל",
+          "node": "10:788",
+          "cross": false
+        },
+        {
+          "from": "C15",
+          "to": "C05",
+          "label": "שמירת תרגיל",
+          "node": "25:473",
+          "cross": false
+        },
+        {
+          "from": "C05",
+          "to": "C16",
+          "label": "שמירת תוכנית",
+          "node": "10:737",
+          "cross": false
+        },
+        {
+          "from": "C16",
+          "to": "C03",
+          "label": "שיוך תוכנית",
+          "node": "25:531",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U19",
+      "start": "CM01",
+      "goals": [
+        "CM05",
+        "CM09"
+      ],
+      "requiredActions": {},
+      "previous": 2,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM05",
+          "label": "לצפייה בדיווח",
+          "node": "13:859",
+          "cross": false
+        },
+        {
+          "from": "CM05",
+          "to": "CM09",
+          "label": "פתיחת שיחה",
+          "node": "28:552",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U20",
+      "start": "CM01",
+      "goals": [
+        "CM04",
+        "CM15",
+        "CM18"
+      ],
+      "requiredActions": {},
+      "previous": 3,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM04",
+          "label": "עוד",
+          "node": "24:382",
+          "cross": false
+        },
+        {
+          "from": "CM04",
+          "to": "CM15",
+          "label": "הגדרות",
+          "node": "27:663",
+          "cross": false
+        },
+        {
+          "from": "CM15",
+          "to": "CM18",
+          "label": "מדידה ושיתוף נתונים",
+          "node": "29:656",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U21",
+      "start": "M01",
+      "goals": [
+        "M36",
+        "M37",
+        "M38"
+      ],
+      "requiredActions": {},
+      "previous": 4,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "M01",
+          "to": "M19",
+          "label": "עוד",
+          "node": "24:348",
+          "cross": false
+        },
+        {
+          "from": "M19",
+          "to": "M36",
+          "label": "פרטיות וזכויות",
+          "node": "26:429",
+          "cross": false
+        },
+        {
+          "from": "M36",
+          "to": "M37",
+          "label": "בקשת עיון, תיקון או מחיקה",
+          "node": "26:740",
+          "cross": false
+        },
+        {
+          "from": "M37",
+          "to": "M38",
+          "label": "שליחת בקשה",
+          "node": "26:766",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "U22",
+      "start": "M02",
+      "goals": [
+        "M48",
+        "M15",
+        "M02"
+      ],
+      "requiredActions": {},
+      "previous": 3,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "M02",
+          "to": "M48",
+          "label": "מצב שמירה / סנכרון",
+          "node": "28:919",
+          "cross": false
+        },
+        {
+          "from": "M48",
+          "to": "M15",
+          "label": "ללא חיבור",
+          "node": "28:921",
+          "cross": false
+        },
+        {
+          "from": "M15",
+          "to": "M02",
+          "label": "המשך אימון",
+          "node": "13:737",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "desktop_list",
+      "start": "C01",
+      "goals": [
+        "C39"
+      ],
+      "requiredActions": {},
+      "previous": null,
+      "clicks": 1,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C39",
+          "label": "ניהול לקוחות",
+          "node": "44:1514",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "desktop_detail",
+      "start": "C01",
+      "goals": [
+        "C39",
+        "C40"
+      ],
+      "requiredActions": {
+        "C39>C40": "פרטי נועה"
+      },
+      "previous": null,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C39",
+          "label": "ניהול לקוחות",
+          "node": "44:1514",
+          "cross": false
+        },
+        {
+          "from": "C39",
+          "to": "C40",
+          "label": "פרטי נועה",
+          "node": "44:760",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "desktop_customers_xlsx",
+      "start": "C01",
+      "goals": [
+        "C39",
+        "C42",
+        "C44"
+      ],
+      "requiredActions": {
+        "C42>C44": "אישור יצירת קובץ"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C39",
+          "label": "ניהול לקוחות",
+          "node": "44:1514",
+          "cross": false
+        },
+        {
+          "from": "C39",
+          "to": "C42",
+          "label": "ייצוא לקוחות ל־Excel",
+          "node": "44:755",
+          "cross": false
+        },
+        {
+          "from": "C42",
+          "to": "C44",
+          "label": "אישור יצירת קובץ",
+          "node": "44:849",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "desktop_finance_xlsx",
+      "start": "C01",
+      "goals": [
+        "C41",
+        "C43",
+        "C45"
+      ],
+      "requiredActions": {
+        "C43>C45": "אישור יצירת קובץ"
+      },
+      "previous": null,
+      "clicks": 4,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C31",
+          "label": "דוחות העסק",
+          "node": "35:1061",
+          "cross": false
+        },
+        {
+          "from": "C31",
+          "to": "C41",
+          "label": "דוחות פיננסיים וייצוא",
+          "node": "44:1506",
+          "cross": false
+        },
+        {
+          "from": "C41",
+          "to": "C43",
+          "label": "ייצוא פיננסי ל־Excel",
+          "node": "44:825",
+          "cross": false
+        },
+        {
+          "from": "C43",
+          "to": "C45",
+          "label": "אישור יצירת קובץ",
+          "node": "44:873",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "desktop_filter",
+      "start": "C01",
+      "goals": [
+        "C39",
+        "C48",
+        "C39"
+      ],
+      "requiredActions": {
+        "C48>C39": "הצגת תוצאות"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C39",
+          "label": "ניהול לקוחות",
+          "node": "44:1514",
+          "cross": false
+        },
+        {
+          "from": "C39",
+          "to": "C48",
+          "label": "סינון ומיון",
+          "node": "44:753",
+          "cross": false
+        },
+        {
+          "from": "C48",
+          "to": "C39",
+          "label": "הצגת תוצאות",
+          "node": "44:957",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "desktop_empty_recovery",
+      "start": "C01",
+      "goals": [
+        "C39",
+        "C47",
+        "C39"
+      ],
+      "requiredActions": {
+        "C47>C39": "ניקוי סינון"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C39",
+          "label": "ניהול לקוחות",
+          "node": "44:1514",
+          "cross": false
+        },
+        {
+          "from": "C39",
+          "to": "C47",
+          "label": "מצב ללא תוצאות",
+          "node": "44:772",
+          "cross": false
+        },
+        {
+          "from": "C47",
+          "to": "C39",
+          "label": "ניקוי סינון",
+          "node": "44:927",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "desktop_export_retry",
+      "start": "C01",
+      "goals": [
+        "C41",
+        "C43",
+        "C46",
+        "C43",
+        "C45"
+      ],
+      "requiredActions": {
+        "C46>C43": "חזרה לייצוא פיננסי",
+        "C43>C45": "אישור יצירת קובץ"
+      },
+      "previous": null,
+      "clicks": 6,
+      "steps": [
+        {
+          "from": "C01",
+          "to": "C31",
+          "label": "דוחות העסק",
+          "node": "35:1061",
+          "cross": false
+        },
+        {
+          "from": "C31",
+          "to": "C41",
+          "label": "דוחות פיננסיים וייצוא",
+          "node": "44:1506",
+          "cross": false
+        },
+        {
+          "from": "C41",
+          "to": "C43",
+          "label": "ייצוא פיננסי ל־Excel",
+          "node": "44:825",
+          "cross": false
+        },
+        {
+          "from": "C43",
+          "to": "C46",
+          "label": "דוגמת כשל בייצוא",
+          "node": "44:875",
+          "cross": false
+        },
+        {
+          "from": "C46",
+          "to": "C43",
+          "label": "חזרה לייצוא פיננסי",
+          "node": "44:916",
+          "cross": false
+        },
+        {
+          "from": "C43",
+          "to": "C45",
+          "label": "אישור יצירת קובץ",
+          "node": "44:873",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "mobile_list",
+      "start": "CM01",
+      "goals": [
+        "CM30"
+      ],
+      "requiredActions": {},
+      "previous": null,
+      "clicks": 1,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM30",
+          "label": "ניהול לקוחות",
+          "node": "44:1520",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "mobile_detail",
+      "start": "CM01",
+      "goals": [
+        "CM30",
+        "CM31"
+      ],
+      "requiredActions": {
+        "CM30>CM31": "פרטי נועה"
+      },
+      "previous": null,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM30",
+          "label": "ניהול לקוחות",
+          "node": "44:1520",
+          "cross": false
+        },
+        {
+          "from": "CM30",
+          "to": "CM31",
+          "label": "פרטי נועה",
+          "node": "44:979",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "mobile_customers_xlsx",
+      "start": "CM01",
+      "goals": [
+        "CM30",
+        "CM33",
+        "CM35"
+      ],
+      "requiredActions": {
+        "CM33>CM35": "אישור יצירת קובץ"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM30",
+          "label": "ניהול לקוחות",
+          "node": "44:1520",
+          "cross": false
+        },
+        {
+          "from": "CM30",
+          "to": "CM33",
+          "label": "ייצוא לקוחות ל־Excel",
+          "node": "44:974",
+          "cross": false
+        },
+        {
+          "from": "CM33",
+          "to": "CM35",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1066",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "mobile_finance_xlsx",
+      "start": "CM01",
+      "goals": [
+        "CM32",
+        "CM34",
+        "CM36"
+      ],
+      "requiredActions": {
+        "CM34>CM36": "אישור יצירת קובץ"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM32",
+          "label": "דוחות פיננסיים",
+          "node": "44:1522",
+          "cross": false
+        },
+        {
+          "from": "CM32",
+          "to": "CM34",
+          "label": "ייצוא פיננסי ל־Excel",
+          "node": "44:1042",
+          "cross": false
+        },
+        {
+          "from": "CM34",
+          "to": "CM36",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1090",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "mobile_filter",
+      "start": "CM01",
+      "goals": [
+        "CM30",
+        "CM39",
+        "CM30"
+      ],
+      "requiredActions": {
+        "CM39>CM30": "הצגת תוצאות"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM30",
+          "label": "ניהול לקוחות",
+          "node": "44:1520",
+          "cross": false
+        },
+        {
+          "from": "CM30",
+          "to": "CM39",
+          "label": "סינון ומיון",
+          "node": "44:972",
+          "cross": false
+        },
+        {
+          "from": "CM39",
+          "to": "CM30",
+          "label": "הצגת תוצאות",
+          "node": "44:1174",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "mobile_empty_recovery",
+      "start": "CM01",
+      "goals": [
+        "CM30",
+        "CM38",
+        "CM30"
+      ],
+      "requiredActions": {
+        "CM38>CM30": "ניקוי סינון"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM30",
+          "label": "ניהול לקוחות",
+          "node": "44:1520",
+          "cross": false
+        },
+        {
+          "from": "CM30",
+          "to": "CM38",
+          "label": "מצב ללא תוצאות",
+          "node": "44:991",
+          "cross": false
+        },
+        {
+          "from": "CM38",
+          "to": "CM30",
+          "label": "ניקוי סינון",
+          "node": "44:1144",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "mobile_export_retry",
+      "start": "CM01",
+      "goals": [
+        "CM32",
+        "CM34",
+        "CM37",
+        "CM34",
+        "CM36"
+      ],
+      "requiredActions": {
+        "CM37>CM34": "חזרה לייצוא פיננסי",
+        "CM34>CM36": "אישור יצירת קובץ"
+      },
+      "previous": null,
+      "clicks": 5,
+      "steps": [
+        {
+          "from": "CM01",
+          "to": "CM32",
+          "label": "דוחות פיננסיים",
+          "node": "44:1522",
+          "cross": false
+        },
+        {
+          "from": "CM32",
+          "to": "CM34",
+          "label": "ייצוא פיננסי ל־Excel",
+          "node": "44:1042",
+          "cross": false
+        },
+        {
+          "from": "CM34",
+          "to": "CM37",
+          "label": "דוגמת כשל בייצוא",
+          "node": "44:1092",
+          "cross": false
+        },
+        {
+          "from": "CM37",
+          "to": "CM34",
+          "label": "חזרה לייצוא פיננסי",
+          "node": "44:1133",
+          "cross": false
+        },
+        {
+          "from": "CM34",
+          "to": "CM36",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1090",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "tablet_list",
+      "start": "AD02",
+      "goals": [
+        "K39"
+      ],
+      "requiredActions": {},
+      "previous": null,
+      "clicks": 1,
+      "steps": [
+        {
+          "from": "AD02",
+          "to": "K39",
+          "label": "ניהול לקוחות",
+          "node": "44:1516",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "tablet_detail",
+      "start": "AD02",
+      "goals": [
+        "K39",
+        "K40"
+      ],
+      "requiredActions": {
+        "K39>K40": "פרטי נועה"
+      },
+      "previous": null,
+      "clicks": 2,
+      "steps": [
+        {
+          "from": "AD02",
+          "to": "K39",
+          "label": "ניהול לקוחות",
+          "node": "44:1516",
+          "cross": false
+        },
+        {
+          "from": "K39",
+          "to": "K40",
+          "label": "פרטי נועה",
+          "node": "44:1196",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "tablet_customers_xlsx",
+      "start": "AD02",
+      "goals": [
+        "K39",
+        "K42",
+        "K44"
+      ],
+      "requiredActions": {
+        "K42>K44": "אישור יצירת קובץ"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "AD02",
+          "to": "K39",
+          "label": "ניהול לקוחות",
+          "node": "44:1516",
+          "cross": false
+        },
+        {
+          "from": "K39",
+          "to": "K42",
+          "label": "ייצוא לקוחות ל־Excel",
+          "node": "44:1191",
+          "cross": false
+        },
+        {
+          "from": "K42",
+          "to": "K44",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1275",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "tablet_finance_xlsx",
+      "start": "AD02",
+      "goals": [
+        "K41",
+        "K43",
+        "K45"
+      ],
+      "requiredActions": {
+        "K43>K45": "אישור יצירת קובץ"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "AD02",
+          "to": "K41",
+          "label": "דוחות פיננסיים",
+          "node": "44:1518",
+          "cross": false
+        },
+        {
+          "from": "K41",
+          "to": "K43",
+          "label": "ייצוא פיננסי ל־Excel",
+          "node": "44:1253",
+          "cross": false
+        },
+        {
+          "from": "K43",
+          "to": "K45",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1299",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "tablet_filter",
+      "start": "AD02",
+      "goals": [
+        "K39",
+        "K48",
+        "K39"
+      ],
+      "requiredActions": {
+        "K48>K39": "הצגת תוצאות"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "AD02",
+          "to": "K39",
+          "label": "ניהול לקוחות",
+          "node": "44:1516",
+          "cross": false
+        },
+        {
+          "from": "K39",
+          "to": "K48",
+          "label": "סינון ומיון",
+          "node": "44:1189",
+          "cross": false
+        },
+        {
+          "from": "K48",
+          "to": "K39",
+          "label": "הצגת תוצאות",
+          "node": "44:1383",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "tablet_empty_recovery",
+      "start": "AD02",
+      "goals": [
+        "K39",
+        "K47",
+        "K39"
+      ],
+      "requiredActions": {
+        "K47>K39": "ניקוי סינון"
+      },
+      "previous": null,
+      "clicks": 3,
+      "steps": [
+        {
+          "from": "AD02",
+          "to": "K39",
+          "label": "ניהול לקוחות",
+          "node": "44:1516",
+          "cross": false
+        },
+        {
+          "from": "K39",
+          "to": "K47",
+          "label": "מצב ללא תוצאות",
+          "node": "44:1208",
+          "cross": false
+        },
+        {
+          "from": "K47",
+          "to": "K39",
+          "label": "ניקוי סינון",
+          "node": "44:1353",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    },
+    {
+      "id": "tablet_export_retry",
+      "start": "AD02",
+      "goals": [
+        "K41",
+        "K43",
+        "K46",
+        "K43",
+        "K45"
+      ],
+      "requiredActions": {
+        "K46>K43": "חזרה לייצוא פיננסי",
+        "K43>K45": "אישור יצירת קובץ"
+      },
+      "previous": null,
+      "clicks": 5,
+      "steps": [
+        {
+          "from": "AD02",
+          "to": "K41",
+          "label": "דוחות פיננסיים",
+          "node": "44:1518",
+          "cross": false
+        },
+        {
+          "from": "K41",
+          "to": "K43",
+          "label": "ייצוא פיננסי ל־Excel",
+          "node": "44:1253",
+          "cross": false
+        },
+        {
+          "from": "K43",
+          "to": "K46",
+          "label": "דוגמת כשל בייצוא",
+          "node": "44:1301",
+          "cross": false
+        },
+        {
+          "from": "K46",
+          "to": "K43",
+          "label": "חזרה לייצוא פיננסי",
+          "node": "44:1342",
+          "cross": false
+        },
+        {
+          "from": "K43",
+          "to": "K45",
+          "label": "אישור יצירת קובץ",
+          "node": "44:1299",
+          "cross": false
+        }
+      ],
+      "blocked": null
+    }
+  ],
+  "date": "2026-12-01",
+  "method": "same-width ON_CLICK graph shortest checkpoint paths with specified intended labels, not real input or download; solid ancestor contrast proxy, not rendered pixel or accessibility proof",
+  "humanParticipants": 0,
+  "humanTimeSeconds": null
+}
