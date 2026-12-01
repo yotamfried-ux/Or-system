@@ -10,3 +10,5 @@ Help trainees follow the approved plan rather than maximize time in app. Track m
 
 ## V4 simplicity decision (owner approved)
 The product handles operational and coaching follow-up work so Or can concentrate on trainees. Optimize task success, effort and clarity rather than feature count or app time. One customer identity/list/profile; six coach destinations and secondary settings; contextual tabs/actions and quiet feedback, no extra route unless justified. Preserve all V1 and expansion requirements, role authorization, sensitive confirmations and consent. See [workspace V4 and SUX01–07](docs/design/workspace-v4.md). Validate against observed work with Or; no human evidence yet.
+
+V4 is available for structural design review, not validated usability or measured workload reduction. [Engineering OS reusable principle](https://github.com/yotamfried-ux/Engineering-OS/blob/main/lessons-learned/product-experience/simple-front-smart-backstage.md).
