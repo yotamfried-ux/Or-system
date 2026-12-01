@@ -1,6 +1,6 @@
 # OR backend data inventory (E01)
 
-Generated from migrations at revision 254ec0e. Retention periods are NOT approved (owner decisions O07/O08); every retention cell says 'pending O08'.
+Generated from migrations at revision 4c294b5 (rows added since are verified by `npm run check:inventory`). Retention periods are NOT approved (owner decisions O07/O08); every retention cell says 'pending O08'.
 
 Scope notes: the sources are the 11 files in `supabase/migrations/`. The 11th file, `20261201000400_legal_consent.sql`, is untracked in git and is not in revision 254ec0e, so its tables and RPCs are included from the working tree. Table and column names are as written in the SQL. "Who can read" is inferred from RLS policies and grants; cells marked "verify" need a check against the running database.
 
@@ -208,6 +208,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `record_guardian_consent_v1` | minors, guardian identity | relationship coach |
 | `request_subject_export_v1` | all of the requester's own data incl. health answers (delivered only to the requester) | requester with approved access/export request |
 | `pi_build_due_v1` | aggregate report build (scheduled) | service |
+| `change_membership_to_plan_v1` | membership, price snapshot | relationship coach |
 
 ## Other flows
 

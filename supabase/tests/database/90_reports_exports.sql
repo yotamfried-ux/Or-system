@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 grant usage on schema extensions to authenticated;
 grant execute on all functions in schema extensions to authenticated;
-select plan(61);
+select plan(63);
 create temp table base as select
   (select count(*) from public.coach_trainees) as rel,
   (select count(*) from public.coach_trainees r where not exists (select 1 from public.memberships m where m.relationship_id = r.id) and r.active) as onboarding,
@@ -180,5 +180,10 @@ select public.fail_export_v1('98000000-0000-4000-8000-000000000003','generation_
 select is((select filters from or_private.export_jobs where id='98000000-0000-4000-8000-000000000003'),'{}'::jsonb,'search text scrubbed when a job finishes');
 select is((select count(*) from or_private.audit_events where action='export_failed' and details->>'outcome'='generation_failed'),1::bigint,'failure outcome audited');
 
+select is((or_private.financial_report_internal(or_private.today()-30, or_private.today()-1, null)->'by_plan'->0->>'plan_code'),'personal-3m','financial report broken down by plan');
+set local role authenticated;
+select pg_temp.actor('91000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000011','aal1');
+select is((owner_customers_v1('{"plan_code":"personal-3m"}')->>'total')::int,2,'customer list filters by plan (active and ended customers on that plan)');
+reset role;
 select * from finish();
 rollback;

@@ -50,6 +50,7 @@ declare
   q text := nullif(btrim(coalesce(p_filters->>'query','')), '');
   st text := p_filters->>'status';
   tier_filter text := p_filters->>'tier';
+  plan_filter text := p_filters->>'plan_code';
   expiry integer := (p_filters->>'expiring_within_days')::integer;
   today date := or_private.today();
 begin
@@ -70,7 +71,7 @@ begin
     select r.id as relationship_id, r.active, r.created_at, r.closed_at,
       coalesce(o.full_name, p.display_name) as name, o.email, o.phone,
       m.id as membership_id, m.tier, m.status as membership_status, m.starts_on, m.ends_on, m.remaining_sessions,
-      m.initial_sessions, pl.title as plan_title,
+      m.initial_sessions, pl.title as plan_title, pl.code as plan_code,
       exists (select 1 from public.membership_freezes f where f.membership_id = m.id and f.cancelled_at is null
         and f.starts_on <= today and f.ends_on > today) as frozen,
       exists (select 1 from public.booking_restrictions b where b.relationship_id = r.id and b.lifted_at is null
@@ -101,13 +102,14 @@ begin
   )
   select jsonb_build_object(
     'relationship_id', c.relationship_id, 'name', c.name, 'email', c.email, 'phone', c.phone,
-    'status', c.status, 'restricted', c.restricted, 'tier', c.tier, 'plan_title', c.plan_title,
+    'status', c.status, 'restricted', c.restricted, 'tier', c.tier, 'plan_title', c.plan_title, 'plan_code', c.plan_code,
     'membership_id', c.membership_id, 'starts_on', c.starts_on, 'ends_on', c.ends_on,
     'days_to_expiry', c.days_to_expiry, 'remaining_sessions', c.remaining_sessions,
     'last_activity_at', c.last_activity_at, 'joined_at', c.created_at, 'ended_at', c.closed_at)
   from classified c
   where (st is null or c.status = st)
     and (tier_filter is null or c.tier = tier_filter)
+    and (plan_filter is null or c.plan_code = plan_filter)
     and (expiry is null or (c.days_to_expiry is not null and c.days_to_expiry between 0 and expiry))
     and (q is null or c.name ilike '%' || replace(replace(replace(q,'\','\\'),'%','\%'),'_','\_') || '%'
       or c.email ilike '%' || replace(replace(replace(q,'\','\\'),'%','\%'),'_','\_') || '%'
@@ -355,6 +357,16 @@ begin
         where b.balance_status = 'unknown_renewal_price' and (p_tier is null or b.tier = p_tier)),
       'balances_unknown_tier_change', (select count(*) from or_private.membership_balances_internal(p_to) b
         where b.balance_status = 'unknown_tier_change' and (p_tier is null or b.tier = p_tier))),
+    'by_plan', coalesce((select jsonb_agg(jsonb_build_object('plan_code', x.plan_code, 'currency', x.currency,
+        'received_gross_minor', x.gross, 'refunded_minor', x.refunded, 'net_received_minor', x.gross - x.refunded) order by x.plan_code, x.currency)
+      from (select coalesce(pl.code, 'not_linked_to_plan') as plan_code, p.currency,
+          sum(p.amount_minor) filter (where p.received_on between p_from and p_to) as gross,
+          coalesce(sum((select sum(r.amount_minor) from public.payment_refunds r where r.payment_id = p.id
+            and or_private.live_on(r.reversed_at, p_to) and r.refunded_on between p_from and p_to)), 0) as refunded
+        from public.payment_records p left join public.memberships m on m.id = p.membership_id
+        left join public.plan_versions pv on pv.id = m.plan_version_id left join public.plans pl on pl.id = pv.plan_id
+        where or_private.live_on(p.reversed_at, p_to) and (p_tier is null or m.tier = p_tier)
+        group by 1, 2) x where coalesce(x.gross, 0) <> 0 or x.refunded <> 0), '[]'::jsonb),
     'payments', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'relationship_id', p.relationship_id,
         'membership_id', p.membership_id, 'received_on', p.received_on, 'amount_minor', p.amount_minor, 'currency', p.currency,
         'method', p.method, 'external_reference', p.external_reference) order by p.received_on, p.id)
@@ -434,7 +446,7 @@ begin
     raise exception using errcode = '22023', message = 'invalid_export_scope';
   end if;
   if p_kind = 'customers' and exists (select 1 from jsonb_object_keys(p_filters) k
-      where k <> all(array['query','status','tier','expiring_within_days'])) then
+      where k <> all(array['query','status','tier','plan_code','expiring_within_days'])) then
     raise exception using errcode = '22023', message = 'invalid_export_scope';
   end if;
   if p_kind = 'financial' and (exists (select 1 from jsonb_object_keys(p_filters) k where k <> all(array['from','to','tier']))

@@ -1232,6 +1232,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"change_membership_to_plan_v1":
+{ Args: { "p_expected_revision": number,"p_membership_id": string,"p_plan_version_id": string,"p_replacement_id": string,"p_request_id": string }; Returns: Json
+                           },
 "change_membership_v1":
 { Args: { "p_action": string,"p_expected_revision": number,"p_membership_id": string,"p_payload"?: Json,"p_request_id": string }; Returns: Json
                            },
