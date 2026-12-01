@@ -76,6 +76,10 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `or_private.minor_policies` | Reviewed minors policy (none approved, O04) | — | system | service only | n/a |
 | `or_private.guardian_consents` | Guardian consent record for an approved minor | guardian_name, guardian_relation (**SENSITIVE**: identifies a minor) | trainee (minor) | service only | pending O08 |
 | `or_private.statutory_rules` | Reviewed statutory consumer rules (none approved, O02/O03) | — | system | service only | n/a |
+| `or_private.pi_event_types` | Allowlisted UX event vocabulary (EOS registry subset) | — | system | service only | n/a |
+| `or_private.pi_settings` | Product Intelligence switches and approvals (default off) | — | system | owner via RPC | n/a |
+| `or_private.pi_events` | Optional local UX events (only with approval + user opt-in) | subject_id (pseudonymous local), coarse enums only; no free text | trainee / coach | service only | pending O08 |
+| `or_private.pi_reports` | Aggregate k-suppressed reports for EOS (no identifiers, no money) | — | system | owner preview via RPC | pending O08 |
 
 ## Storage and files
 
@@ -193,6 +197,13 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `decide_privacy_request_v1` | privacy rights | owner+step-up |
 | `run_retention_v1` | retention | service |
 | `membership_rights_v1` | membership, consumer rights | trainee / relationship coach / owner |
+| `pi_controls_v1` | product intelligence controls | owner |
+| `set_pi_controls_v1` | product intelligence controls | owner+step-up |
+| `record_ux_event_v1` | UX telemetry (opt-in) | trainee / coach |
+| `pi_preview_v1` | aggregate report preview | owner |
+| `pi_build_report_v1` | aggregate report build | service |
+| `pi_next_report_v1` | export queue | service |
+| `pi_record_delivery_v1` | export receipt | service |
 
 ## Other flows
 

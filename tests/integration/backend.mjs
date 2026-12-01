@@ -185,7 +185,7 @@ test("Auth, relationship isolation, Storage and versioned Vercel routes", async 
     assert.equal((await jobs("wrong")).status, 401);
     const response = await jobs(cron);
     assert.equal(response.status, 200);
-    assert.equal(sql("select count(*) from or_private.job_runs where outcome='succeeded'"), "5");
+    assert.equal(sql("select count(*) from or_private.job_runs where outcome='succeeded'"), "6");
     if (approvedDeletion) {
       const { mediaId, bucket, objectName } = approvedDeletion;
       assert.equal(sql(`select state from public.private_media where id='${mediaId}'`), "deleted");
