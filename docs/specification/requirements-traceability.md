@@ -52,3 +52,6 @@
 
 ## Business / cyber / design expansion
 B01–B10 [requirements and tests](business-owner-controls-and-reports.md) extend R07–08,R27,R29,R30,N01,N04,N07,L13–14,L21,A01–A10; state NOT_IMPLEMENTED except pre-existing backend primitives and prototype surface evidence (no runtime tests in this turn). SEC01–SEC10 [security plan](../security/security-qualification-plan.md) extend N04,N07,L03–L10,L20,L22,L24 and A07/B10; NOT_TESTED. [133-screen manifest](../design/figma-handoff-manifest.json) / [business measurement](../design/business-design-validation.json) / [learning](../design/ui-ux-learning.md) / [frontend handoff](../design/figma-to-frontend-handoff.md) are evidence for design structure only. A07/B10 direct EOS API synthetic integration mandatory; live approval pending O17.
+
+## Customer/Excel extension
+[B11–B15](customer-management-and-excel-export.md) extend B04,B06–B09,A01–A10,L03–L10,L24 and SEC04/05/07/09. Design coverage [evidence](../design/customer-excel-ux-validation.json), implementation NOT_STARTED; 36 new frames and 49 graph paths, no runtime export or human usability evidence.
