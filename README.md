@@ -34,5 +34,6 @@ npm run test:integration
 - [שימוש חוזר ואימות כלים](docs/architecture/reuse-and-tooling.md)
 
 ## עיצוב ומסירת פיתוח
-- [מועמד V4 לאישור](docs/design/workspace-v4.md) · [מפת פריימים פעילה](docs/design/workspace-v4-review-inventory.json) · [מדריך סקירה ללקוחה](docs/design/client-review-v4.md) · [מסירת Frontend](docs/design/figma-to-frontend-handoff.md).
+- [V6 Editorial Wellness — קטלוג Figma פעיל](https://www.figma.com/design/6q5VANaMje3bBBSWcn91Mx?node-id=83-1665) · [החלטות וראיות V6](DESIGN.md) · [מבנה מידע V4 מחייב](docs/design/workspace-v4.md) · [מסירת Frontend](docs/design/figma-to-frontend-handoff.md). מלאי V4 נשמר כראיה היסטורית, לא כמלאי הפעיל.
+- דף נחיתה ציבורי ועריכה/פרסום על ידי אור: LP01–LP08 ב-[V1 §23](docs/specification/V1.md). Backend-first ושערי אישור UI/UX ושחרור נשמרים.
 - מסמכי Backend משקפים ראיות בענף `feat/v1-backend` ב־`01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`; אין להסיק שקוד הענף מוזג ל-main או שהבדיקות הורצו מחדש. פיתוח Frontend ושחרור ממתינים לאישור.
