@@ -13,3 +13,26 @@
 אין לפרסם נתוני לקוחות או סודות. Reuse First. אין פיתוח Frontend לפני אישור UI/UX מלא של הבעלים והלקוחה; Backend שאינו תלוי בעיצוב מותר לאחר תכנון וביקורת אבטחה.
 
 - [מפרט משפטי ופרטיות L01–L24](docs/legal/master-spec.md) · [מחקר ושימוש חוזר](docs/legal/research-and-reuse.md) · [הנחיות Backend](docs/legal/backend-handoff.md)
+
+## פיתוח מקומי של הבקאנד
+
+נדרשים Node 24, Docker וכלי הלקוח של PostgreSQL 17. התקנה ובדיקה מקומית:
+
+```sh
+npm ci
+npm run db:start
+npm run test:db
+npm test
+npm run typecheck
+npm run build
+npm run test:integration
+```
+
+- [ארכיטקטורה והרשאות](docs/architecture/backend.md)
+- [חוזי API וסנכרון אימונים](docs/architecture/api-contracts.md)
+- [הפעלה, גיבוי ומסירה](docs/architecture/operations.md)
+- [שימוש חוזר ואימות כלים](docs/architecture/reuse-and-tooling.md)
+
+## עיצוב ומסירת פיתוח
+- [מועמד V4 לאישור](docs/design/workspace-v4.md) · [מפת פריימים פעילה](docs/design/workspace-v4-review-inventory.json) · [מדריך סקירה ללקוחה](docs/design/client-review-v4.md) · [מסירת Frontend](docs/design/figma-to-frontend-handoff.md).
+- מסמכי Backend משקפים ראיות בענף `feat/v1-backend` ב־`01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`; אין להסיק שקוד הענף מוזג ל-main או שהבדיקות הורצו מחדש. פיתוח Frontend ושחרור ממתינים לאישור.
