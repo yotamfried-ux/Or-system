@@ -53,3 +53,8 @@
 
 ## Current milestone — 2026-12-01
 V4 [design review candidate](../design/workspace-v4.md) is available for owner/client review. Approval, usability feedback and final requirements remain open. Backend in `feat/v1-backend` proceeds independently; [verification](../architecture/verification.md) is scoped to recorded branch evidence. No frontend or production gate waived.
+
+## Landing page expansion (LP01–LP08)
+- [ ] Backend-first: model publication snapshots, public projection of approved plans, owner-only drafts/version history and leads, upload isolation, validation/idempotency/rate limits, synthetic RLS/API/storage/rollback tests. Coordinate with B01–B15 and A01–A10 rather than duplicating business tables. Read V1 §23 before changes.
+- [ ] Design: Brand public landing / Operate owner editor; mobile-first Instagram entry, preview and all error/success/unpublished states; obtain Or's approved real copy/photos/prices/contact details and owner sign-off.
+- [ ] Frontend after full design approval; actual accessibility/browser/mobile/release and L24 checks. No public deployment or live leads before approval.
