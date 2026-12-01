@@ -16,7 +16,8 @@
     "test:integration": "node scripts/local-integration.mjs",
     "db:start": "node scripts/local-db.mjs",
     "db:reset": "supabase db reset",
-    "jobs:local": "node --env-file-if-exists=.env.local scripts/local-jobs.mjs"
+    "jobs:local": "node --env-file-if-exists=.env.local scripts/local-jobs.mjs",
+    "check:inventory": "node scripts/check-data-inventory.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

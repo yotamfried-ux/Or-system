@@ -1,0 +1,188 @@
+# OR backend data inventory (E01)
+
+Generated from migrations at revision 254ec0e. Retention periods are NOT approved (owner decisions O07/O08); every retention cell says 'pending O08'.
+
+Scope notes: the sources are the 11 files in `supabase/migrations/`. The 11th file, `20261201000400_legal_consent.sql`, is untracked in git and is not in revision 254ec0e, so its tables and RPCs are included from the working tree. Table and column names are as written in the SQL. "Who can read" is inferred from RLS policies and grants; cells marked "verify" need a check against the running database.
+
+Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money or payment data. "Relationship members" = the trainee and the coach of an active `coach_trainees` row. "Owner via RPC" = read only through an owner-gated definer function, with the fields named.
+
+## Tables
+
+| Table | Purpose | Personal / sensitive fields | Subject | Who can read | Retention |
+|---|---|---|---|---|---|
+| `public.profiles` | Account role and display name | display_name; role | trainee / coach | own profile; counterpart of an active relationship (profile_read); owner via RPC (display_name) | pending O08 |
+| `public.coach_trainees` | Coach-trainee relationship | coach_id, trainee_id, closed_at | trainee | relationship members (relationship_read); owner via RPC (customer list) | pending O08 |
+| `or_private.invitations` | Coach invitation tokens | email_digest (unsalted SHA-256 of email, pseudonymous) | trainee (prospective) | service only (definer RPCs); owner sees pending count only | pending O08 |
+| `or_private.audit_events` | Audit trail, no payloads | actor_id, relationship_id, subject_id; details (counts, key names, outcome) | system | service only (no grants) | pending O08 |
+| `or_private.rate_windows` | Rate-limit counters | actor_id | system | service only (definer) | pending O08 |
+| `public.notifications` | In-app notifications | recipient_id; kind reveals events (checkin_pain, pain_reported, health_clearance_required); no body text | trainee / coach | recipient, when the relationship is accessible (notification_read) | pending O08 |
+| `or_private.job_runs` | Job heartbeat | none (job name, outcome) | system | service only | pending O08 |
+| `public.onboarding` | Trainee intake form | full_name, birth_date, age_years, email, phone, preferred_address, city; free text motivation, daily_routine, previous_experience, exercise_preferences (verify health content); training_levels, goals, equipment | trainee | relationship members (read_onboarding); owner via RPC (full_name, email, phone) | pending O08 |
+| `public.content_versions` | Reviewed legal, health, terms and notice content | none (content); health questionnaire text | system | published notices: anon and authenticated; health and terms: trainee or coach per can_read_or_content; operator writes only | pending O08 |
+| `public.membership_policies` | Approved membership rules | none | system | authenticated, when approved and terms readable (read_membership_policy) | pending O08 |
+| `public.membership_business_days` | Business-day calendar | none | system | service only (no grant to authenticated; verify) | pending O08 |
+| `public.memberships` | Membership and package record | relationship_id, tier, dates, status, sessions; price_minor, currency, plan_version_id (FINANCIAL) | trainee | relationship members (read_memberships); owner via RPC (price, status, dates) | pending O08 |
+| `public.membership_events` | Membership event history | request and result snapshots of the membership row (includes price_minor; verify); membership ids | trainee | relationship members (read_membership_history); owner via RPC (renewal events) | pending O08 |
+| `public.membership_freezes` | Freeze periods | starts_on, ends_on | trainee | visible wherever the membership is visible (read_membership_freeze via memberships RLS) | pending O08 |
+| `public.consents` | Terms acceptance | signed_name (signature), signed_at | trainee | relationship members (read_consents) | pending O08 |
+| `public.health_declarations` | Health questionnaire answers | **SENSITIVE-HEALTH**: answers (per-question health answers), clearance_required; signed_name | trainee | **SENSITIVE-HEALTH**: trainee only (read_health_declarations); no coach or owner read | pending O08 |
+| `public.medical_clearances` | Medical clearance review | **SENSITIVE-HEALTH**: media_id (link to medical document), issued_on, review_state, valid_until | trainee | **SENSITIVE-HEALTH**: trainee only (read_medical_clearance); review by service | pending O08 |
+| `public.progress_metrics` | Body measurements per day | **SENSITIVE-HEALTH**: weight_kg, body_fat_percent, circumferences_cm, steps | trainee | relationship members, including the coach (metrics_related_read); not in owner RPCs | pending O08 |
+| `public.nutrition_preferences` | Nutrition settings and protein target | **SENSITIVE-HEALTH**: daily_protein_target_grams; optional-feature flags | trainee | relationship members (nutrition_related_read); written by coach | pending O08 |
+| `public.protein_entries` | Daily protein intake | **SENSITIVE-HEALTH**: grams, target_grams, percent_of_target | trainee | relationship members (protein_related_read) | pending O08 |
+| `or_private.menu_templates` | Reviewed menu templates | approval_reference (not personal); menu | system | service only (no grants; used by definer suggest_menu) | pending O08 |
+| `public.private_media` | Metadata for progress photos, technique videos, medical documents | owner_id, relationship_id; photo_month, photo_angle (**SENSITIVE-HEALTH** body images); kind medical_document (**SENSITIVE-HEALTH**) | trainee | owner trainee; coach only for ready, shared, non-medical items (media_related_read); medical documents trainee only | pending O08 |
+| `or_private.media_deletion_approvals` | Service approval of media deletion | approval_reference | system | service only | pending O08 |
+| `public.exercises` | Coach exercise catalog | coach_id; name, instructions, notes (not personal; verify notes) | coach | coach owner; trainee when the exercise is in their program, bonus or session (can_read_exercise) | pending O08 |
+| `public.exercise_alternatives` | Exercise alternatives | none | coach | readable when both exercises are readable (alternatives_read) | pending O08 |
+| `public.exercise_videos` | Exercise video links and review | url (external link); reviewed_by (coach profile id) | coach | coach owner; trainee only when reviewed, not withdrawn and the exercise is readable | pending O08 |
+| `public.programs` | Program header | coach_id; name | coach | coach owner only (programs_read); trainee has no direct read | pending O08 |
+| `public.program_versions` | Immutable program versions with recipe | workouts jsonb (exercises, sets, notes); not personal | coach | coach owner; trainee on assigned versions (can_read_program_version) | pending O08 |
+| `or_private.program_version_exercises` | Index of exercises per version | none | system | service only (revoked from authenticated) | pending O08 |
+| `public.program_assignments` | Program assigned to a trainee | relationship_id; assigned_at, ended_at | trainee | relationship members (program_assignments_read) | pending O08 |
+| `public.trainee_bonuses` | Trainee-specific extra prescriptions | relationship_id; prescription jsonb (training data) | trainee | relationship members, when the exercise is readable (trainee_bonuses_read) | pending O08 |
+| `public.calendar_workouts` | Scheduled workouts | relationship_id; scheduled_at, time_zone, state (training schedule); booking_policy_version_id | trainee | relationship members (calendar_read); owner via RPC (scheduled_at, state in recent sessions) | pending O08 |
+| `public.workout_sessions` | Workout session log | relationship_id; started_at, finished_at, state (training activity) | trainee | relationship members (workout_sessions_read); owner via RPC (finished_at, state) | pending O08 |
+| `public.workout_items` | Exercises performed in a session | display_name, instructions, exercise_id (training) | trainee | relationship members via session (workout_items_read) | pending O08 |
+| `public.workout_sets` | Set results | weight_kg, reps, rpe, rir, notes (free text; verify health content) | trainee | relationship members via session (workout_sets_read) | pending O08 |
+| `or_private.workout_receipts` | Sync idempotency receipts | command jsonb (includes set results) | system | service only (revoked; definer) | pending O08 |
+| `public.checkin_schedules` | Check-in schedule per coach, tier or relationship | coach_id, relationship_id; timezone; cadence | coach | coach owner (checkin_schedule_owner) | pending O08 |
+| `public.checkins` | Periodic check-in answers | **SENSITIVE-HEALTH**: weight_kg, average_steps, protein_grams, scores (energy, sleep, load, recovery, hunger, fullness, habits), pain, pain_notes, worked, challenge (free text) | trainee | relationship members, including the coach (checkin_relationship_reads); owner via RPC only for counts (verify) | pending O08 |
+| `or_private.checkin_receipts` | Submit idempotency digest | request_digest (hash of answers) | system | service only | pending O08 |
+| `public.pain_reports` | Pain reports | **SENSITIVE-HEALTH**: notes (free text); calendar_workout_id | trainee | relationship members, including the coach (pain_relationship_reads) | pending O08 |
+| `public.inactivity_rules` | Coach inactivity setting | coach_id; lookback_days | coach | coach owner (inactivity_owner) | pending O08 |
+| `public.chat_messages` | Coach-trainee messages | sender_id; body (free text; verify health content) | trainee / coach | relationship members (chat_members_read) | pending O08 |
+| `public.chat_mentions` | Chat references to exercises or workouts | exercise_id, calendar_workout_id | trainee / coach | relationship members; mention visible when its target is readable (chat_available_mentions) | pending O08 |
+| `or_private.chat_message_receipts` | Send idempotency receipts | mentions jsonb | system | service only | pending O08 |
+| `public.group_sessions` | Shared group session slot | coach_id; label; scheduled_at, time_zone, state | coach | coach owner; trainee participants (can_read_group_session) | pending O08 |
+| `public.group_session_participants` | Trainee enrolment in a group slot | relationship_id, calendar_workout_id, removed_at | trainee | coach owner of the session; the trainee participant (group_participant_read) | pending O08 |
+| `or_private.owner_grants` | Owner capability grants | profile_id; granted_at, revoked_at (staff identity) | owner | service only (no grants; is_owner definer) | pending O08 |
+| `public.plans` | Plan catalog entries | code, tier, title | owner | no direct read; owner sees all, coach sees published via list_plans_v1 | pending O08 |
+| `public.plan_versions` | Immutable plan price and term versions | price_minor, currency (FINANCIAL); change_reason, published_by (staff) | owner | no direct read; owner sees all, coach sees published offered versions via list_plans_v1 (change_reason hidden from coach) | pending O08 |
+| `public.payment_records` | Manual payment ledger | amount_minor, currency, method, external_reference, received_on, note, recorded_by (FINANCIAL) | trainee (payer) | no direct read; owner via RPC (customer_detail, financial_report) | pending O08 |
+| `public.payment_refunds` | Refund ledger | amount_minor, refunded_on, reason, recorded_by (FINANCIAL) | trainee (payer) | no direct read; owner via RPC (financial_report) | pending O08 |
+| `public.business_setting_versions` | Versioned business settings | business_name, contact_email, contact_phone (business contact; verify if personal); booking and notification settings | owner | no direct read; owner sees full history; coach and trainee see current profile and booking version via business_settings_v1 (notifications owner only) | pending O08 |
+| `public.booking_restrictions` | Scoped booking restrictions | relationship_id; reason (internal free text; verify health or medical content); actions, starts_at, ends_at; created_by, lifted_by (staff) | trainee | no direct read; owner via RPC (full list); trainee sees own active scope without reason via booking_restrictions_v1 | pending O08 |
+| `or_private.export_jobs` | Owner export jobs and temporary file | owner_id; filters; file (XLSX: customer names, plan, status, financial summary) | owner | owner only via claim_export_v1 (step-up); service writes | pending O08 |
+| `or_private.processing_purposes` | Processing purpose catalog | none | system | service only (definer; used by may_contact_for) | pending O08 |
+| `public.purpose_consents` | Consent decisions per purpose | profile_id; purpose; decision; notice_version_id; recorded_at | trainee / coach (profile) | no direct read; own decisions via my_consents_v1 | pending O08 |
+| `or_private.contact_suppressions` | Marketing contact suppression | profile_id; channel | trainee / coach (profile) | service only (definer) | pending O08 |
+| `public.notice_receipts` | Collection-notice acknowledgements | profile_id; content_version_id; collection_point | trainee | no direct read; written via acknowledge_notice_v1; read by triggers only | pending O08 |
+
+## Storage and files
+
+| Object | Purpose | Personal / sensitive fields | Who can read | Retention |
+|---|---|---|---|---|
+| bucket `or-progress-photos` (private, 10 MB, jpeg, png, webp, heic, heif) | Progress photos; object name = `private_media.id` | **SENSITIVE-HEALTH**: body images | trainee uploads only through a reservation (media_insert_reserved_object); read via private_media_download_v1 and a server-issued signed URL (owner trainee, or coach if shared); no direct SELECT policy | pending O08 |
+| bucket `or-technique-videos` (private, 50 MB, mp4, quicktime, webm) | Technique videos; object name = `private_media.id` | personal video of trainee | same pattern; coach only if shared | pending O08 |
+| bucket `or-medical-documents` (private, 12 MB, pdf, jpeg, png) | Medical clearance documents; object name = `private_media.id` | **SENSITIVE-HEALTH** | trainee only; never shared to coach | pending O08 |
+| `or_private.export_jobs.file` | Temporary XLSX export (ZIP container) | customer names, plan, status, financial summary; excludes email, phone, health, media and chat | owner only, one-time download via claim_export_v1 (step-up); file set to null on claim, or on expiry (ready plus 10 minutes) by the next claim or purge_exports_v1; the job row remains | pending O08 |
+
+## Public RPC contracts
+
+| Function | Data category touched | Caller |
+|---|---|---|
+| `create_invitation_v1` | contact (invitee email digest) | coach |
+| `accept_invitation_v1` | contact (verified email match) | trainee |
+| `close_relationship_v1` | relationship | trainee or coach |
+| `set_display_name_v1` | contact (display name) | any signed-in user |
+| `mark_notification_read_v1` | system (notification) | trainee or coach |
+| `my_capabilities_v1` | system (role flags) | any signed-in user |
+| `grant_owner_v1` | system (owner grant) | service |
+| `revoke_owner_v1` | system (owner grant) | service |
+| `record_job_run_v1` | system (job heartbeat) | service |
+| `published_content_v1` | none (published notices) | anon, trainee, coach |
+| `set_purpose_consent_v1` | consent | any signed-in user |
+| `my_consents_v1` | consent | any signed-in user |
+| `acknowledge_notice_v1` | consent (collection notice) | trainee |
+| `save_onboarding_v1` | contact, personal profile | trainee |
+| `accept_terms_v1` | consent (terms) | trainee |
+| `submit_health_v1` | health | trainee |
+| `submit_medical_clearance_v1` | health | trainee |
+| `health_status_v1` | health | trainee |
+| `review_medical_clearance_v1` | health | service (operator review) |
+| `start_membership_v1` | membership | coach |
+| `start_membership_from_plan_v1` | membership, financial (price and term snapshot) | coach |
+| `change_membership_v1` | membership | coach; trainee for cancellation request or withdrawal |
+| `membership_summary_v1` | membership | trainee or coach |
+| `record_progress_metrics_v1` | health (body measurements) | trainee |
+| `progress_period_summary_v1` | health (body measurements) | trainee or coach |
+| `set_nutrition_preferences_v1` | health (nutrition target) | coach |
+| `nutrition_settings_v1` | health (nutrition settings) | trainee or coach |
+| `record_protein_v1` | health (protein intake) | trainee |
+| `suggest_menu_v1` | health (weight-based menu) | trainee or coach |
+| `reserve_private_media_v1` | health (progress photos, medical documents, technique videos) | trainee |
+| `finalize_private_media_v1` | health (media) | trainee |
+| `fail_private_media_upload_v1` | health (media) | trainee |
+| `set_private_media_sharing_v1` | health (sharing with coach) | trainee |
+| `request_private_media_deletion_v1` | health (media) | trainee |
+| `private_media_download_v1` | health (media locator) | trainee; coach for shared items |
+| `approve_private_media_deletion_v1` | health (media deletion approval) | service |
+| `private_media_deletion_queue_v1` | health (media deletion queue) | service |
+| `confirm_private_media_deletion_v1` | health (media deletion) | service |
+| `save_exercise_v1` | training (catalog) | coach |
+| `set_exercise_archived_v1` | training (catalog) | coach |
+| `set_exercise_alternative_v1` | training (catalog) | coach |
+| `add_exercise_video_v1` | training (external video link) | coach |
+| `approve_exercise_video_v1` | training (video review) | coach |
+| `set_trainee_bonus_v1` | training (prescription) | coach |
+| `publish_program_v1` | training (program) | coach |
+| `clone_program_v1` | training (program) | coach |
+| `assign_program_v1` | training (assignment) | coach |
+| `end_program_assignment_v1` | training (assignment) | coach |
+| `schedule_workout_v1` | training (schedule) | coach |
+| `move_workout_v1` | training (schedule) | trainee or coach |
+| `cancel_workout_v1` | training (schedule) | coach |
+| `trainee_cancel_workout_v1` | training (schedule) | trainee |
+| `open_workout_v1` | training (session) | trainee |
+| `sync_workout_v1` | training (set results: weight, reps) | trainee |
+| `prior_exercise_performance_v1` | training (past results) | trainee or coach |
+| `workout_progress_v1` | training (progress by exercise) | trainee or coach |
+| `create_group_session_v1` | training (group schedule) | coach |
+| `enroll_group_session_v1` | training (group enrolment) | coach |
+| `remove_group_session_participant_v1` | training (group enrolment) | coach |
+| `move_group_session_v1` | training (group schedule) | coach |
+| `cancel_group_session_v1` | training (group schedule) | coach |
+| `configure_checkin_v1` | health (check-in schedule) | coach |
+| `configure_inactivity_v1` | training (inactivity rule) | coach |
+| `submit_checkin_v1` | health (weight, pain, scores) | trainee |
+| `report_pain_v1` | health (pain notes) | trainee |
+| `send_chat_message_v1` | communication | trainee or coach |
+| `coach_weekly_summary_v1` | training, membership tier | coach |
+| `run_engagement_jobs` | health (check-in due and overdue), communication (notifications) | service |
+| `run_membership_jobs` | membership, health (declaration expiry) | service |
+| `create_plan_v1` | financial (catalog) | owner |
+| `save_plan_draft_v1` | financial (price and terms) | owner |
+| `publish_plan_version_v1` | financial (published price) | owner |
+| `retire_plan_version_v1` | financial (price history) | owner |
+| `list_plans_v1` | financial (prices) | owner; coach for published plans |
+| `record_payment_v1` | financial | owner+step-up |
+| `record_refund_v1` | financial | owner+step-up |
+| `reverse_ledger_entry_v1` | financial | owner+step-up |
+| `save_business_setting_draft_v1` | contact (business profile), booking | owner |
+| `preview_business_setting_v1` | booking | owner |
+| `publish_business_setting_v1` | contact (business profile), booking | owner |
+| `business_settings_v1` | contact (business profile), booking | owner; coach and trainee (current profile and booking only) |
+| `restrict_bookings_v1` | booking (restriction, internal reason) | owner |
+| `lift_booking_restriction_v1` | booking | owner |
+| `booking_restrictions_v1` | booking | owner; trainee (own active scope) |
+| `owner_customers_v1` | contact (names, email, phone), financial (balances), membership | owner |
+| `owner_customer_detail_v1` | contact, financial, training (recent sessions) | owner |
+| `membership_dashboard_v1` | membership, contact (names) | owner |
+| `business_report_v1` | membership, training (aggregates) | owner |
+| `financial_report_v1` | financial | owner |
+| `request_export_v1` | contact and financial (export scope) | owner+step-up |
+| `claim_export_v1` | contact and financial (file download) | owner+step-up |
+| `export_status_v1` | export status | owner |
+| `export_payload_v1` | contact and financial (export source) | service |
+| `complete_export_v1` | contact and financial (export file) | service |
+| `fail_export_v1` | system (export failure code) | service |
+| `purge_exports_v1` | system (export file purge) | service |
+
+## Other flows
+
+- **audit_events**: stores action names, actor_id, relationship_id, subject_id, timestamps, and details (jsonb, at most 2 KB, keys and counts only: for example kind, filter_keys, columns, row_count, outcome). No payload or free text.
+- **notifications**: in-app only. No external dispatch appears in the migrations (verify). No body text. `kind` and `dedupe_key` reveal that an event happened, for example a pain report or a clearance requirement, and the dedupe keys contain record ids.
+- **logs**: no log table is defined in the migrations. Errors use SQLSTATE codes and short fixed messages. `job_runs` stores outcome only. Export `failure_code` is limited to lower-case letters and underscores. Application logs outside the migrations: verify.
+- **backups**: not defined in the migrations. backend.md requires encrypted, isolated backups that include Storage objects, verified against synthetic fixtures. No production backup is evidenced here (verify).
+- **offline client cache**: not implemented. The frontend is pending. The only offline support in the migrations is server-side idempotency for workout sync and check-in submission (`or_private.workout_receipts`, `or_private.checkin_receipts`), not client storage.
