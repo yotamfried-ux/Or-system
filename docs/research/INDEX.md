@@ -25,3 +25,6 @@
 
 ## Legal research (01.12.2026)
 [מפת מקורות רשמיים ושימוש חוזר מ-Tori/Engineering OS](../legal/research-and-reuse.md) · [מפרט משפטי](../legal/master-spec.md) · [פערי Backend](../legal/backend-handoff.md).
+
+## Learning and expanded control plane
+[OR UI/UX learning](../design/ui-ux-learning.md) · [EOS catalog](https://github.com/yotamfried-ux/Engineering-OS/blob/main/lessons-learned/product-experience/or-ui-ux-2026-12-01.md) · [Tori reuse and B01–B10](../specification/business-owner-controls-and-reports.md) · [security qualification](../security/security-qualification-plan.md). Pinned evidence, separate prototype vs actual tests, no new clinical or business outcome claim.

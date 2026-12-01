@@ -42,3 +42,9 @@
 - [ ] Backend-first A01–A10 as applicable in isolated development: purpose gates, trusted events, local conversion metrics, aggregation/export skeleton, synthetic tests. No live collection, sharing, billing or outreach before approvals.
 - [ ] O17/E15 legal and owner controls; separate project-owned data and EOS anonymous research. EOS receiver deployment separate.
 - [ ] Complete design quality gates and [handoff manifest](../design/figma-handoff-manifest.json); [frontend workflow](../design/figma-to-frontend-handoff.md) only after design approval. Repeat 22 task-path checks, then human usability timing and actual device tests.
+
+## Additional owner requirements (2026-12-01)
+- [ ] B01–B10: implement dynamic versioned settings, booking restriction, package expiration/balance, independent reports and verified-payment ledger/contracts using Tori reuse where appropriate; no live payment or expenses/profit. [Specification](../specification/business-owner-controls-and-reports.md).
+- [ ] Design: complete 133-screen component/state/adaptive handoff, actual semantic controls, old hotspot and 24 cross-width review, report filters/chart/error and editable settings; owner/client approval before frontend. [Learning](../design/ui-ux-learning.md).
+- [ ] Mandatory direct EOS API integration A07/B10 with synthetic end-to-end tests; live export separate O17 and anonymity review. Central service not deployed.
+- [ ] [SEC01–SEC10](../security/security-qualification-plan.md): incremental boundary tests on built code; independent authorized staging pen-test and remediation/retest on final candidate before release; no test on mockup.
