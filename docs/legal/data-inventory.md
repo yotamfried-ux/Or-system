@@ -68,6 +68,10 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `public.purpose_consents` | Consent decisions per purpose | profile_id; purpose; decision; notice_version_id; recorded_at | trainee / coach (profile) | no direct read; own decisions via my_consents_v1 | pending O08 |
 | `or_private.contact_suppressions` | Marketing contact suppression | profile_id; channel | trainee / coach (profile) | service only (definer) | pending O08 |
 | `public.notice_receipts` | Collection-notice acknowledgements | profile_id; content_version_id; collection_point | trainee | no direct read; written via acknowledge_notice_v1; read by triggers only | pending O08 |
+| `public.privacy_requests` | Privacy rights requests (E04) | requester_id; details (free text, may contain personal data) | trainee / any user | requester (own, via RPC); owner via RPC queue | pending O08 |
+| `or_private.legal_holds` | Legal holds blocking retention deletion | profile_id, reason | trainee | service only | until released |
+| `or_private.retention_policies` | Approved retention rules per dataset (none approved) | — | system | service only | n/a |
+| `or_private.retention_runs` | Retention run log (counts only) | — | system | service only | pending O08 |
 
 ## Storage and files
 
@@ -178,6 +182,12 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `complete_export_v1` | contact and financial (export file) | service |
 | `fail_export_v1` | system (export failure code) | service |
 | `purge_exports_v1` | system (export file purge) | service |
+| `submit_privacy_request_v1` | privacy rights | any signed-in user (no consent/membership needed) |
+| `my_privacy_requests_v1` | privacy rights | requester |
+| `withdraw_privacy_request_v1` | privacy rights | requester |
+| `privacy_request_queue_v1` | privacy rights, contact | owner |
+| `decide_privacy_request_v1` | privacy rights | owner+step-up |
+| `run_retention_v1` | retention | service |
 
 ## Other flows
 

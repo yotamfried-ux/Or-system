@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 type JobClient = NonNullable<ReturnType<typeof jobClient>>;
-type Job = "membership" | "engagement" | "media_deletion" | "export_purge";
+type Job = "membership" | "engagement" | "media_deletion" | "export_purge" | "retention";
 
 async function deleteApprovedMedia(client: JobClient): Promise<boolean> {
   const { data, error } = await client.rpc("private_media_deletion_queue_v1", { p_limit: 15 });
@@ -38,6 +38,8 @@ export async function GET(request: Request) {
     engagement: async () => !(await client.rpc("run_engagement_jobs")).error,
     media_deletion: () => deleteApprovedMedia(client),
     export_purge: async () => !(await client.rpc("purge_exports_v1")).error,
+    // Deletes only datasets with an approved retention policy (none approved yet, O08).
+    retention: async () => !(await client.rpc("run_retention_v1", { p_dry_run: false, p_limit: 1000 })).error,
   };
   const run = async (job: Job) => {
     const attemptedAt = new Date().toISOString();
@@ -56,6 +58,7 @@ export async function GET(request: Request) {
   const membership = await run("membership");
   const engagement = await run("engagement");
   const purge = await run("export_purge");
-  const outcomes = [membership, engagement, purge, await deletion];
+  const retention = await run("retention");
+  const outcomes = [membership, engagement, purge, retention, await deletion];
   return jsonResponse({ jobs: outcomes }, outcomes.every(({ ok }) => ok) ? 200 : 503);
 }
