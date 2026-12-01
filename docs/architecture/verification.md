@@ -23,3 +23,11 @@ The owner chose local infrastructure for this stage. Hosted projects and release
 
 ## V4 handoff — 2026-12-01
 Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. Historical executed evidence above remains unchanged. No new backend tests were run for this design handoff.
+
+## Baseline re-run — 2026-12-01 (cloud development container)
+Source: `feat/v1-backend` at `517cc0cb90cd7532147ad8d67acba4138af3799b`, Node 24.23.0, Docker 29.9.3, Supabase CLI 3.4.0 (Docker-backed stack, PostgreSQL 17.12).
+- PROVEN: `npm ci`, `npm audit --audit-level=high` (0 vulnerabilities), `npm test` (4/4), `npm run typecheck`, `npm run build`.
+- PROVEN: `npm run test:db` — 6 files, 265/265 pgTAP assertions PASS.
+- PROVEN: `npm run test:integration` — 7/7 node tests PASS (Auth, relationship isolation, concurrent sync, Storage signing, cron token, session revocation).
+- FAILED then FIXED: CI `backend` job failed at the Gitleaks step (3 findings, all `generic-api-key` on public Figma `fileKey` values in `docs/design/*.json`). Added `.gitleaks.toml` that extends the default rules and allowlists only a `"fileKey"` line inside `docs/design/*.json`. Local Gitleaks 8.30.1 over all history: no leaks; negative control (an API-key-shaped value in the same kind of file) is still detected.
+- Note: `scripts/local-db.mjs` hid the CLI output; on a cold host the first run failed while images were still pulling. A direct `supabase start` succeeded.
