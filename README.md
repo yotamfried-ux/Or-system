@@ -32,3 +32,7 @@ npm run test:integration
 - [חוזי API וסנכרון אימונים](docs/architecture/api-contracts.md)
 - [הפעלה, גיבוי ומסירה](docs/architecture/operations.md)
 - [שימוש חוזר ואימות כלים](docs/architecture/reuse-and-tooling.md)
+
+## עיצוב ומסירת פיתוח
+- [מועמד V4 לאישור](docs/design/workspace-v4.md) · [מפת פריימים פעילה](docs/design/workspace-v4-review-inventory.json) · [מדריך סקירה ללקוחה](docs/design/client-review-v4.md) · [מסירת Frontend](docs/design/figma-to-frontend-handoff.md).
+- מסמכי Backend משקפים ראיות בענף `feat/v1-backend` ב־`01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`; אין להסיק שקוד הענף מוזג ל-main או שהבדיקות הורצו מחדש. פיתוח Frontend ושחרור ממתינים לאישור.

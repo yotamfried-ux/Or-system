@@ -50,3 +50,6 @@
 - [ ] [SEC01–SEC10](../security/security-qualification-plan.md): incremental boundary tests on built code; independent authorized staging pen-test and remediation/retest on final candidate before release; no test on mockup.
 
 - [ ] [B11–B15](../specification/customer-management-and-excel-export.md): owner CRM, private filtered XLSX customer and financial data, scoped audited download, reuse Tori code/tests, independent workbook parsing, authorization and export security. No live collection or frontend before approvals.
+
+## Current milestone — 2026-12-01
+V4 [design review candidate](../design/workspace-v4.md) is available for owner/client review. Approval, usability feedback and final requirements remain open. Backend in `feat/v1-backend` proceeds independently; [verification](../architecture/verification.md) is scoped to recorded branch evidence. No frontend or production gate waived.

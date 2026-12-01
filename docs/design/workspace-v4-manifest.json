@@ -1,0 +1,2255 @@
+{
+  "date": "2026-12-01",
+  "fileKey": "6q5VANaMje3bBBSWcn91Mx",
+  "baseManifestBlob": "db4a0ea39ec14f4b8ac6070ef810292c99c9b9e1",
+  "legacyFrames": 198,
+  "newFrames": 53,
+  "primaryDestinations": 6,
+  "secondarySettings": 1,
+  "coachMobileNav": [
+    "home",
+    "customers",
+    "calendar",
+    "messages",
+    "more"
+  ],
+  "linksVerifiedSameWidth": 485,
+  "activeSelfTargetsNotLinked": 50,
+  "unresolvedTabletDetailActions": 22,
+  "disabledOtherPersonDemoLinks": 9,
+  "crossWidthLinks": 0,
+  "directContentChildOverflow": 0,
+  "limitations": [
+    "No human tests or runtime UI; no full physical device/a11y validation",
+    "Older detail flows remain reference frames; navigation back from legacy screens not fully consolidated",
+    "Search, filters, forms, export states and actions are design representations, not working controls",
+    "22 tablet detail actions unconnected; 9 synthetic other-person links deliberately disabled; no false profile identity",
+    "Trainee simplification mapped; trainee canvas not redesigned in this pass",
+    "V4 export entry links to old detail flows; full contextual ready/error/retry overlay states not yet built",
+    "No final UI/UX approval; no frontend started"
+  ],
+  "frames": [
+    {
+      "key": "home",
+      "nodeId": "51:2082",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "customers",
+      "nodeId": "51:2145",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "expiry",
+      "nodeId": "51:2207",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "checkins",
+      "nodeId": "51:2257",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "profile",
+      "nodeId": "51:2307",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "training",
+      "nodeId": "51:2368",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "followup",
+      "nodeId": "51:2425",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "membership",
+      "nodeId": "51:2491",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "programs",
+      "nodeId": "51:2550",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "library",
+      "nodeId": "51:2600",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "calendar",
+      "nodeId": "51:2650",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "messages",
+      "nodeId": "51:2693",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "reports",
+      "nodeId": "51:2736",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "finance",
+      "nodeId": "51:2791",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "settings",
+      "nodeId": "51:2844",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "more",
+      "nodeId": "51:2899",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "exportCustomers",
+      "nodeId": "51:2947",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "exportFinance",
+      "nodeId": "51:2994",
+      "width": 390,
+      "height": 844,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "home",
+      "nodeId": "51:3041",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "customers",
+      "nodeId": "51:3104",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "expiry",
+      "nodeId": "51:3166",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "checkins",
+      "nodeId": "51:3216",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "profile",
+      "nodeId": "51:3266",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "training",
+      "nodeId": "51:3327",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "followup",
+      "nodeId": "51:3384",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "membership",
+      "nodeId": "51:3450",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "programs",
+      "nodeId": "51:3509",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "library",
+      "nodeId": "51:3559",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "calendar",
+      "nodeId": "51:3609",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "messages",
+      "nodeId": "51:3652",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "reports",
+      "nodeId": "51:3695",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "finance",
+      "nodeId": "51:3750",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "settings",
+      "nodeId": "51:3803",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "more",
+      "nodeId": "51:3858",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "exportCustomers",
+      "nodeId": "51:3906",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "exportFinance",
+      "nodeId": "51:3953",
+      "width": 768,
+      "height": 1024,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "home",
+      "nodeId": "51:966",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "customers",
+      "nodeId": "51:1042",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "expiry",
+      "nodeId": "51:1116",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "checkins",
+      "nodeId": "51:1178",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "profile",
+      "nodeId": "51:1240",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "training",
+      "nodeId": "51:1313",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "followup",
+      "nodeId": "51:1382",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "membership",
+      "nodeId": "51:1460",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "programs",
+      "nodeId": "51:1531",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "library",
+      "nodeId": "51:1593",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "calendar",
+      "nodeId": "51:1655",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "messages",
+      "nodeId": "51:1710",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "reports",
+      "nodeId": "51:1765",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "finance",
+      "nodeId": "51:1832",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "settings",
+      "nodeId": "51:1897",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "navigation entry"
+    },
+    {
+      "key": "exportCustomers",
+      "nodeId": "51:1964",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    },
+    {
+      "key": "exportFinance",
+      "nodeId": "51:2023",
+      "width": 1440,
+      "height": 900,
+      "role": "coach",
+      "representation": "local filter, tab, or contextual action state"
+    }
+  ],
+  "legacy": [
+    {
+      "code": "C01",
+      "nodeId": "10:367",
+      "width": 1440,
+      "originalName": "OR V3.1 / C01 / בוקר טוב, אור",
+      "area": "home",
+      "context": "contextual detail/action in home",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C02",
+      "nodeId": "10:464",
+      "width": 1440,
+      "originalName": "OR V3.1 / C02 / המתאמנים שלי",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C03",
+      "nodeId": "10:546",
+      "width": 1440,
+      "originalName": "OR V3.1 / C03 / נועה לוי",
+      "area": "customers",
+      "context": "profile",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C04",
+      "nodeId": "10:627",
+      "width": 1440,
+      "originalName": "OR V3.1 / C04 / תוכניות אימון",
+      "area": "programs",
+      "context": "contextual detail/action in programs",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C05",
+      "nodeId": "10:700",
+      "width": 1440,
+      "originalName": "OR V3.1 / C05 / בניית תוכנית אימון",
+      "area": "programs",
+      "context": "contextual detail/action in programs",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C06",
+      "nodeId": "10:791",
+      "width": 1440,
+      "originalName": "OR V3.1 / C06 / מאגר תרגילים",
+      "area": "programs",
+      "context": "library",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C07",
+      "nodeId": "10:866",
+      "width": 1440,
+      "originalName": "OR V3.1 / C07 / שאלוני מעקב",
+      "area": "customers",
+      "context": "checkins",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C08",
+      "nodeId": "10:944",
+      "width": 1440,
+      "originalName": "OR V3.1 / C08 / לוח שנה",
+      "area": "calendar",
+      "context": "contextual detail/action in calendar",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C09",
+      "nodeId": "10:1020",
+      "width": 1440,
+      "originalName": "OR V3.1 / C09 / הודעות",
+      "area": "messages",
+      "context": "contextual detail/action in messages",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C10",
+      "nodeId": "10:1083",
+      "width": 1440,
+      "originalName": "OR V3.1 / C10 / מסגרות ומנויים",
+      "area": "customers",
+      "context": "membership/filtered list",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C11",
+      "nodeId": "10:1156",
+      "width": 1440,
+      "originalName": "OR V3.1 / C11 / הגדרות",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M01",
+      "nodeId": "12:451",
+      "width": 390,
+      "originalName": "OR V3.1 / M01 / היי, נועה",
+      "area": "today",
+      "context": "today",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M02",
+      "nodeId": "12:514",
+      "width": 390,
+      "originalName": "OR V3.1 / M02 / אימון גוף מלא",
+      "area": "workout",
+      "context": "workout",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M03",
+      "nodeId": "12:734",
+      "width": 390,
+      "originalName": "OR V3.1 / M03 / החלפת תרגיל",
+      "area": "workout",
+      "context": "workout/alternative panel",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M04",
+      "nodeId": "12:772",
+      "width": 390,
+      "originalName": "OR V3.1 / M04 / בואי נכיר",
+      "area": "onboarding",
+      "context": "onboarding",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M05",
+      "nodeId": "12:804",
+      "width": 390,
+      "originalName": "OR V3.1 / M05 / מטרות והרגלים",
+      "area": "onboarding",
+      "context": "onboarding",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M06",
+      "nodeId": "12:861",
+      "width": 390,
+      "originalName": "OR V3.1 / M06 / בריאות ותקנון",
+      "area": "onboarding",
+      "context": "onboarding/health and terms",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M07",
+      "nodeId": "12:888",
+      "width": 390,
+      "originalName": "OR V3.1 / M07 / ההתקדמות שלי",
+      "area": "progress",
+      "context": "progress",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M08",
+      "nodeId": "12:932",
+      "width": 390,
+      "originalName": "OR V3.1 / M08 / תמונות התקדמות",
+      "area": "progress",
+      "context": "progress/photos",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M09",
+      "nodeId": "13:484",
+      "width": 390,
+      "originalName": "OR V3.1 / M09 / תזונה וחלבון",
+      "area": "progress",
+      "context": "progress/nutrition",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M10",
+      "nodeId": "13:521",
+      "width": 390,
+      "originalName": "OR V3.1 / M10 / איך עבר השבוע?",
+      "area": "today",
+      "context": "today/check-in form",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M11",
+      "nodeId": "13:586",
+      "width": 390,
+      "originalName": "OR V3.1 / M11 / לוח השנה שלי",
+      "area": "calendar",
+      "context": "calendar",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M12",
+      "nodeId": "13:645",
+      "width": 390,
+      "originalName": "OR V3.1 / M12 / הודעות עם אור",
+      "area": "messages",
+      "context": "messages",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M13",
+      "nodeId": "13:665",
+      "width": 390,
+      "originalName": "OR V3.1 / M13 / המסלול שלי",
+      "area": "account",
+      "context": "account/plan",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M14",
+      "nodeId": "13:705",
+      "width": 390,
+      "originalName": "OR V3.1 / M14 / כניסה לחשבון",
+      "area": "auth",
+      "context": "auth",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M15",
+      "nodeId": "13:724",
+      "width": 390,
+      "originalName": "OR V3.1 / M15 / האימון נשמר במכשיר",
+      "area": "workout",
+      "context": "workout/offline state",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M16",
+      "nodeId": "13:742",
+      "width": 390,
+      "originalName": "OR V3.1 / M16 / כל הכבוד!",
+      "area": "workout",
+      "context": "workout/completion feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M17",
+      "nodeId": "13:774",
+      "width": 390,
+      "originalName": "OR V3.1 / M17 / האימון נשמר חלקית",
+      "area": "workout",
+      "context": "workout/partial state",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M18",
+      "nodeId": "13:788",
+      "width": 390,
+      "originalName": "OR V3.1 / M18 / העדפות שימוש",
+      "area": "account",
+      "context": "account/preferences",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM01",
+      "nodeId": "13:839",
+      "width": 390,
+      "originalName": "OR V3.1 / CM01 / בוקר טוב, אור",
+      "area": "home",
+      "context": "contextual detail/action in home",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM02",
+      "nodeId": "13:890",
+      "width": 390,
+      "originalName": "OR V3.1 / CM02 / המתאמנים שלי",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM03",
+      "nodeId": "13:929",
+      "width": 390,
+      "originalName": "OR V3.1 / CM03 / לוח היום",
+      "area": "calendar",
+      "context": "contextual detail/action in calendar",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "AD01",
+      "nodeId": "14:543",
+      "width": 1440,
+      "originalName": "OR V3.1 / AD01 / בית מתאמן במחשב",
+      "area": "today",
+      "context": "today",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "AD02",
+      "nodeId": "14:619",
+      "width": 768,
+      "originalName": "OR V3.1 / AD02 / מאמנת בטאבלט",
+      "area": "home",
+      "context": "contextual detail/action in home",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "AD03",
+      "nodeId": "14:669",
+      "width": 768,
+      "originalName": "OR V3.1 / AD03 / מתאמן בטאבלט",
+      "area": "today",
+      "context": "today",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "AD04",
+      "nodeId": "14:728",
+      "width": 320,
+      "originalName": "OR V3.1 / AD04 / בית מתאמן 320",
+      "area": "today",
+      "context": "today",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "S01",
+      "nodeId": "14:784",
+      "width": 1440,
+      "originalName": "OR V3.1 / S01 / מצבי מערכת",
+      "area": "shared states",
+      "context": "shared states",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM04",
+      "nodeId": "14:818",
+      "width": 390,
+      "originalName": "OR V3.1 / CM04 / ניווט מלא למאמנת",
+      "area": "more",
+      "context": "contextual detail/action in more",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C12",
+      "nodeId": "25:257",
+      "width": 1440,
+      "originalName": "OR V3.1 / C12 / הזמנת מתאמן",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C13",
+      "nodeId": "25:311",
+      "width": 1440,
+      "originalName": "OR V3.1 / C13 / עריכת פרופיל מתאמן",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C14",
+      "nodeId": "25:365",
+      "width": 1440,
+      "originalName": "OR V3.1 / C14 / דיווח כאב — נועה לוי",
+      "area": "customers",
+      "context": "followup/pain detail",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C15",
+      "nodeId": "25:419",
+      "width": 1440,
+      "originalName": "OR V3.1 / C15 / עריכת תרגיל בתוכנית",
+      "area": "programs",
+      "context": "contextual detail/action in programs",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C16",
+      "nodeId": "25:477",
+      "width": 1440,
+      "originalName": "OR V3.1 / C16 / שיוך תוכנית למתאמן",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C17",
+      "nodeId": "25:535",
+      "width": 1440,
+      "originalName": "OR V3.1 / C17 / עריכת תרגיל במאגר",
+      "area": "programs",
+      "context": "contextual detail/action in programs",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C18",
+      "nodeId": "25:589",
+      "width": 1440,
+      "originalName": "OR V3.1 / C18 / שאלון מעקב — נועה",
+      "area": "customers",
+      "context": "followup/check-in detail",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C19",
+      "nodeId": "25:647",
+      "width": 1440,
+      "originalName": "OR V3.1 / C19 / הגדרת שאלון מעקב",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C20",
+      "nodeId": "25:705",
+      "width": 1440,
+      "originalName": "OR V3.1 / C20 / תכנון אימון בלוח השנה",
+      "area": "calendar",
+      "context": "contextual detail/action in calendar",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C21",
+      "nodeId": "25:763",
+      "width": 1440,
+      "originalName": "OR V3.1 / C21 / ניהול מסגרת — נועה",
+      "area": "customers",
+      "context": "membership/detail",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C22",
+      "nodeId": "25:821",
+      "width": 1440,
+      "originalName": "OR V3.1 / C22 / בדיקת מסמך רפואי",
+      "area": "customers",
+      "context": "followup/medical detail",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C23",
+      "nodeId": "25:879",
+      "width": 1440,
+      "originalName": "OR V3.1 / C23 / הגדרת יעד חלבון",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C24",
+      "nodeId": "25:937",
+      "width": 1440,
+      "originalName": "OR V3.1 / C24 / בקשות פרטיות ושירות",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C25",
+      "nodeId": "25:995",
+      "width": 1440,
+      "originalName": "OR V3.1 / C25 / תור התראות",
+      "area": "home",
+      "context": "home/task queue expanded",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M19",
+      "nodeId": "26:411",
+      "width": 390,
+      "originalName": "OR V3.1 / M19 / עוד",
+      "area": "account",
+      "context": "account",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M20",
+      "nodeId": "26:433",
+      "width": 390,
+      "originalName": "OR V3.1 / M20 / הצהרת בריאות",
+      "area": "account",
+      "context": "account/health",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M21",
+      "nodeId": "26:456",
+      "width": 390,
+      "originalName": "OR V3.1 / M21 / אישור רפואי",
+      "area": "account",
+      "context": "account/medical upload",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M22",
+      "nodeId": "26:476",
+      "width": 390,
+      "originalName": "OR V3.1 / M22 / המסמך התקבל",
+      "area": "account",
+      "context": "account/upload feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M23",
+      "nodeId": "26:492",
+      "width": 390,
+      "originalName": "OR V3.1 / M23 / הצטרפות למסלול",
+      "area": "onboarding",
+      "context": "onboarding/plan",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M24",
+      "nodeId": "26:514",
+      "width": 390,
+      "originalName": "OR V3.1 / M24 / ברוכה הבאה",
+      "area": "onboarding",
+      "context": "onboarding/completion",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M25",
+      "nodeId": "26:528",
+      "width": 390,
+      "originalName": "OR V3.1 / M25 / הוספת מדידה",
+      "area": "progress",
+      "context": "progress/measurement action",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M26",
+      "nodeId": "26:553",
+      "width": 390,
+      "originalName": "OR V3.1 / M26 / המדידה נשמרה",
+      "area": "progress",
+      "context": "progress/save feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M27",
+      "nodeId": "26:567",
+      "width": 390,
+      "originalName": "OR V3.1 / M27 / העלאת תמונות",
+      "area": "progress",
+      "context": "progress/photos upload",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M28",
+      "nodeId": "26:590",
+      "width": 390,
+      "originalName": "OR V3.1 / M28 / השוואת תמונות",
+      "area": "progress",
+      "context": "progress/photos comparison",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M29",
+      "nodeId": "26:610",
+      "width": 390,
+      "originalName": "OR V3.1 / M29 / הצעת תפריט",
+      "area": "progress",
+      "context": "progress/nutrition suggestion",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M30",
+      "nodeId": "26:626",
+      "width": 390,
+      "originalName": "OR V3.1 / M30 / שינוי יום אימון",
+      "area": "calendar",
+      "context": "calendar/reschedule",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M31",
+      "nodeId": "26:647",
+      "width": 390,
+      "originalName": "OR V3.1 / M31 / המועד עודכן",
+      "area": "calendar",
+      "context": "calendar/save feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M32",
+      "nodeId": "26:661",
+      "width": 390,
+      "originalName": "OR V3.1 / M32 / אזכור אימון או תרגיל",
+      "area": "messages",
+      "context": "messages/mention picker",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M33",
+      "nodeId": "26:682",
+      "width": 390,
+      "originalName": "OR V3.1 / M33 / השאלון התקבל",
+      "area": "today",
+      "context": "today/check-in submitted state",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M34",
+      "nodeId": "26:696",
+      "width": 390,
+      "originalName": "OR V3.1 / M34 / בקשת שינוי מסלול",
+      "area": "account",
+      "context": "account/plan request",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M35",
+      "nodeId": "26:716",
+      "width": 390,
+      "originalName": "OR V3.1 / M35 / הבקשה התקבלה",
+      "area": "account",
+      "context": "account/request feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M36",
+      "nodeId": "26:730",
+      "width": 390,
+      "originalName": "OR V3.1 / M36 / פרטיות וזכויות",
+      "area": "account",
+      "context": "account/privacy",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M37",
+      "nodeId": "26:748",
+      "width": 390,
+      "originalName": "OR V3.1 / M37 / בקשה לגבי המידע שלי",
+      "area": "account",
+      "context": "account/privacy request",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M38",
+      "nodeId": "26:768",
+      "width": 390,
+      "originalName": "OR V3.1 / M38 / בקשת הפרטיות התקבלה",
+      "area": "account",
+      "context": "account/privacy request feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M39",
+      "nodeId": "26:782",
+      "width": 390,
+      "originalName": "OR V3.1 / M39 / העדפות פרטיות",
+      "area": "account",
+      "context": "account/privacy choices",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M40",
+      "nodeId": "26:805",
+      "width": 390,
+      "originalName": "OR V3.1 / M40 / הדגמת סקוואט",
+      "area": "workout",
+      "context": "workout/demo video",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M41",
+      "nodeId": "26:821",
+      "width": 390,
+      "originalName": "OR V3.1 / M41 / שחזור גישה לחשבון",
+      "area": "auth",
+      "context": "auth/recovery",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M42",
+      "nodeId": "26:836",
+      "width": 390,
+      "originalName": "OR V3.1 / M42 / בדקי את תיבת הדואר",
+      "area": "auth",
+      "context": "auth/recovery feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M43",
+      "nodeId": "26:850",
+      "width": 390,
+      "originalName": "OR V3.1 / M43 / האימון הושלם",
+      "area": "workout",
+      "context": "workout/complete confirmation",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M44",
+      "nodeId": "26:864",
+      "width": 390,
+      "originalName": "OR V3.1 / M44 / זכאות והסכמת הורה",
+      "area": "onboarding",
+      "context": "onboarding/guardian gate",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M45",
+      "nodeId": "26:880",
+      "width": 390,
+      "originalName": "OR V3.1 / M45 / לא הצלחנו לשמור",
+      "area": "contextual save error",
+      "context": "contextual save error",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M46",
+      "nodeId": "26:896",
+      "width": 390,
+      "originalName": "OR V3.1 / M46 / הודעה נשלחה",
+      "area": "messages",
+      "context": "messages/sent feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M47",
+      "nodeId": "26:910",
+      "width": 390,
+      "originalName": "OR V3.1 / M47 / אימון לפי תוכנית",
+      "area": "today",
+      "context": "today/plan",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M48",
+      "nodeId": "26:928",
+      "width": 390,
+      "originalName": "OR V3.1 / M48 / בדיקת שמירה וסנכרון",
+      "area": "workout",
+      "context": "workout/sync state",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "P01",
+      "nodeId": "26:944",
+      "width": 390,
+      "originalName": "OR V3.1 / P01 / מדיניות פרטיות",
+      "area": "public",
+      "context": "public/privacy",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "P02",
+      "nodeId": "26:962",
+      "width": 390,
+      "originalName": "OR V3.1 / P02 / תנאי השירות",
+      "area": "public",
+      "context": "public/terms",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "P03",
+      "nodeId": "26:978",
+      "width": 390,
+      "originalName": "OR V3.1 / P03 / עוגיות ואחסון",
+      "area": "public",
+      "context": "public/cookies",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "P04",
+      "nodeId": "26:992",
+      "width": 390,
+      "originalName": "OR V3.1 / P04 / הצהרת נגישות",
+      "area": "public",
+      "context": "public/accessibility",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "P05",
+      "nodeId": "26:1006",
+      "width": 390,
+      "originalName": "OR V3.1 / P05 / עזרה ויצירת קשר",
+      "area": "public",
+      "context": "public/support",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "P06",
+      "nodeId": "26:1028",
+      "width": 390,
+      "originalName": "OR V3.1 / P06 / הפנייה התקבלה",
+      "area": "public",
+      "context": "public/support confirmation",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM05",
+      "nodeId": "28:539",
+      "width": 390,
+      "originalName": "OR V3.1 / CM05 / דיווח כאב — נועה",
+      "area": "customers",
+      "context": "followup/pain detail",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM06",
+      "nodeId": "28:554",
+      "width": 390,
+      "originalName": "OR V3.1 / CM06 / פרופיל מתאמנת",
+      "area": "customers",
+      "context": "profile",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM07",
+      "nodeId": "28:569",
+      "width": 390,
+      "originalName": "OR V3.1 / CM07 / הזמנת מתאמן",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM08",
+      "nodeId": "28:584",
+      "width": 390,
+      "originalName": "OR V3.1 / CM08 / שאלון מעקב",
+      "area": "customers",
+      "context": "followup",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM09",
+      "nodeId": "28:599",
+      "width": 390,
+      "originalName": "OR V3.1 / CM09 / הודעות",
+      "area": "messages",
+      "context": "contextual detail/action in messages",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM10",
+      "nodeId": "28:614",
+      "width": 390,
+      "originalName": "OR V3.1 / CM10 / תוכניות אימון",
+      "area": "programs",
+      "context": "contextual detail/action in programs",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM11",
+      "nodeId": "28:629",
+      "width": 390,
+      "originalName": "OR V3.1 / CM11 / עריכת תוכנית",
+      "area": "programs",
+      "context": "contextual detail/action in programs",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM12",
+      "nodeId": "28:644",
+      "width": 390,
+      "originalName": "OR V3.1 / CM12 / מסגרות ומנויים",
+      "area": "customers",
+      "context": "membership/filtered list",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM13",
+      "nodeId": "28:659",
+      "width": 390,
+      "originalName": "OR V3.1 / CM13 / שינוי מועד",
+      "area": "calendar",
+      "context": "contextual detail/action in calendar",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM14",
+      "nodeId": "28:674",
+      "width": 390,
+      "originalName": "OR V3.1 / CM14 / מאגר תרגילים",
+      "area": "programs",
+      "context": "library",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM15",
+      "nodeId": "28:689",
+      "width": 390,
+      "originalName": "OR V3.1 / CM15 / חשבון ופרטיות",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M49",
+      "nodeId": "28:704",
+      "width": 390,
+      "originalName": "OR V3.1 / M49 / טיימר מנוחה",
+      "area": "workout",
+      "context": "workout/persistent timer",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M50",
+      "nodeId": "28:719",
+      "width": 390,
+      "originalName": "OR V3.1 / M50 / אישור סיום אימון",
+      "area": "workout",
+      "context": "workout/finish confirmation",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M51",
+      "nodeId": "28:734",
+      "width": 390,
+      "originalName": "OR V3.1 / M51 / שגיאה בשאלון",
+      "area": "today",
+      "context": "today/check-in error",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M52",
+      "nodeId": "28:749",
+      "width": 390,
+      "originalName": "OR V3.1 / M52 / חלבון — Basic",
+      "area": "progress",
+      "context": "progress/protein eligibility",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M53",
+      "nodeId": "28:764",
+      "width": 390,
+      "originalName": "OR V3.1 / M53 / שמירת אימון חלקי",
+      "area": "workout",
+      "context": "workout/partial confirmation",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M54",
+      "nodeId": "28:779",
+      "width": 390,
+      "originalName": "OR V3.1 / M54 / התחברות למאמנת",
+      "area": "onboarding",
+      "context": "onboarding/coach connection",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M55",
+      "nodeId": "28:794",
+      "width": 390,
+      "originalName": "OR V3.1 / M55 / פרטי ציוד והעדפות",
+      "area": "onboarding",
+      "context": "onboarding/equipment",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM16",
+      "nodeId": "28:809",
+      "width": 390,
+      "originalName": "OR V3.1 / CM16 / בדיקת מסמך רפואי",
+      "area": "customers",
+      "context": "followup/medical detail",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM17",
+      "nodeId": "28:824",
+      "width": 390,
+      "originalName": "OR V3.1 / CM17 / תור התראות",
+      "area": "home",
+      "context": "home/task queue expanded",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M56",
+      "nodeId": "29:592",
+      "width": 390,
+      "originalName": "OR V3.1 / M56 / הוספת סרטון טכניקה",
+      "area": "today",
+      "context": "today/check-in video upload",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "M57",
+      "nodeId": "29:610",
+      "width": 390,
+      "originalName": "OR V3.1 / M57 / דיווח חלבון נשמר",
+      "area": "progress",
+      "context": "progress/protein save feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM18",
+      "nodeId": "29:625",
+      "width": 390,
+      "originalName": "OR V3.1 / CM18 / מדידה ושיתוף נתונים",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C26",
+      "nodeId": "29:646",
+      "width": 1440,
+      "originalName": "OR V3.1 / C26 / הודעה נשלחה",
+      "area": "messages",
+      "context": "inline sent feedback",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C27",
+      "nodeId": "35:603",
+      "width": 1440,
+      "originalName": "OR V3.1 / C27 / כללי אימון וביטול",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM19",
+      "nodeId": "35:624",
+      "width": 390,
+      "originalName": "OR V3.1 / CM19 / כללי אימון וביטול",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C28",
+      "nodeId": "35:645",
+      "width": 1440,
+      "originalName": "OR V3.1 / C28 / הגבלת הזמנות ללקוחות",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM20",
+      "nodeId": "35:666",
+      "width": 390,
+      "originalName": "OR V3.1 / CM20 / הגבלת הזמנות ללקוחות",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C29",
+      "nodeId": "35:687",
+      "width": 1440,
+      "originalName": "OR V3.1 / C29 / מסלולים ומחירים",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM21",
+      "nodeId": "35:708",
+      "width": 390,
+      "originalName": "OR V3.1 / CM21 / מסלולים ומחירים",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C30",
+      "nodeId": "35:729",
+      "width": 1440,
+      "originalName": "OR V3.1 / C30 / שעות פעילות וזמינות",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM22",
+      "nodeId": "35:750",
+      "width": 390,
+      "originalName": "OR V3.1 / CM22 / שעות פעילות וזמינות",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C31",
+      "nodeId": "35:771",
+      "width": 1440,
+      "originalName": "OR V3.1 / C31 / דוחות העסק",
+      "area": "reports",
+      "context": "contextual detail/action in reports",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM23",
+      "nodeId": "35:792",
+      "width": 390,
+      "originalName": "OR V3.1 / CM23 / דוחות העסק",
+      "area": "reports",
+      "context": "contextual detail/action in reports",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C32",
+      "nodeId": "35:813",
+      "width": 1440,
+      "originalName": "OR V3.1 / C32 / תשלומים והכנת סליקה",
+      "area": "settings",
+      "context": "payment settings; inactive provider hidden",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM24",
+      "nodeId": "35:834",
+      "width": 390,
+      "originalName": "OR V3.1 / CM24 / תשלומים והכנת סליקה",
+      "area": "settings",
+      "context": "payment settings; inactive provider hidden",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C33",
+      "nodeId": "35:855",
+      "width": 1440,
+      "originalName": "OR V3.1 / C33 / סקירת שינוי בהגדרות",
+      "area": "settings",
+      "context": "settings/review",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM25",
+      "nodeId": "35:873",
+      "width": 390,
+      "originalName": "OR V3.1 / CM25 / סקירת שינוי בהגדרות",
+      "area": "settings",
+      "context": "settings/review",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C34",
+      "nodeId": "35:891",
+      "width": 1440,
+      "originalName": "OR V3.1 / C34 / אישור הגבלת הזמנות",
+      "area": "customers",
+      "context": "membership/restriction confirmation",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM26",
+      "nodeId": "35:909",
+      "width": 390,
+      "originalName": "OR V3.1 / CM26 / אישור הגבלת הזמנות",
+      "area": "customers",
+      "context": "membership/restriction confirmation",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C35",
+      "nodeId": "35:927",
+      "width": 1440,
+      "originalName": "OR V3.1 / C35 / חבילות לקראת סיום",
+      "area": "customers",
+      "context": "expiry",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM27",
+      "nodeId": "35:948",
+      "width": 390,
+      "originalName": "OR V3.1 / CM27 / חבילות לקראת סיום",
+      "area": "customers",
+      "context": "expiry",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C36",
+      "nodeId": "35:969",
+      "width": 1440,
+      "originalName": "OR V3.1 / C36 / רישום תשלום חיצוני",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM28",
+      "nodeId": "35:990",
+      "width": 390,
+      "originalName": "OR V3.1 / CM28 / רישום תשלום חיצוני",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM29",
+      "nodeId": "35:1086",
+      "width": 390,
+      "originalName": "OR V3.1 / CM29 / הגדרות העסק",
+      "area": "settings",
+      "context": "contextual detail/action in settings",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "DM47",
+      "nodeId": "41:672",
+      "width": 1440,
+      "originalName": "OR V3.1 / DM47 / אימון לפי תוכנית · 1440px",
+      "area": "today",
+      "context": "today/plan",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "DM07",
+      "nodeId": "41:691",
+      "width": 1440,
+      "originalName": "OR V3.1 / DM07 / ההתקדמות שלי · 1440px",
+      "area": "progress",
+      "context": "progress",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "DM11",
+      "nodeId": "41:710",
+      "width": 1440,
+      "originalName": "OR V3.1 / DM11 / לוח השנה שלי · 1440px",
+      "area": "calendar",
+      "context": "calendar",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "DM12",
+      "nodeId": "41:728",
+      "width": 1440,
+      "originalName": "OR V3.1 / DM12 / הודעות עם אור · 1440px",
+      "area": "messages",
+      "context": "messages",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "DM18",
+      "nodeId": "41:741",
+      "width": 1440,
+      "originalName": "OR V3.1 / DM18 / העדפות שימוש · 1440px",
+      "area": "account",
+      "context": "account/preferences",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "DM02",
+      "nodeId": "41:757",
+      "width": 1440,
+      "originalName": "OR V3.1 / DM02 / אימון גוף מלא · 1440px",
+      "area": "workout",
+      "context": "workout",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "DM10",
+      "nodeId": "41:779",
+      "width": 1440,
+      "originalName": "OR V3.1 / DM10 / איך עבר השבוע? · 1440px",
+      "area": "today",
+      "context": "today/check-in form",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "TM02",
+      "nodeId": "41:807",
+      "width": 768,
+      "originalName": "OR V3.1 / TM02 / אימון גוף מלא · 768px",
+      "area": "workout",
+      "context": "workout",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "TM10",
+      "nodeId": "41:829",
+      "width": 768,
+      "originalName": "OR V3.1 / TM10 / איך עבר השבוע? · 768px",
+      "area": "today",
+      "context": "today/check-in form",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "TM19",
+      "nodeId": "41:857",
+      "width": 768,
+      "originalName": "OR V3.1 / TM19 / עוד · 768px",
+      "area": "account",
+      "context": "account",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "TM07",
+      "nodeId": "41:870",
+      "width": 768,
+      "originalName": "OR V3.1 / TM07 / ההתקדמות שלי · 768px",
+      "area": "progress",
+      "context": "progress",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "TM47",
+      "nodeId": "41:889",
+      "width": 768,
+      "originalName": "OR V3.1 / TM47 / אימון לפי תוכנית · 768px",
+      "area": "today",
+      "context": "today/plan",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "TM11",
+      "nodeId": "41:908",
+      "width": 768,
+      "originalName": "OR V3.1 / TM11 / לוח השנה שלי · 768px",
+      "area": "calendar",
+      "context": "calendar",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "TM12",
+      "nodeId": "41:926",
+      "width": 768,
+      "originalName": "OR V3.1 / TM12 / הודעות עם אור · 768px",
+      "area": "messages",
+      "context": "messages",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "TM18",
+      "nodeId": "41:939",
+      "width": 768,
+      "originalName": "OR V3.1 / TM18 / העדפות שימוש · 768px",
+      "area": "account",
+      "context": "account/preferences",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "NM10",
+      "nodeId": "41:956",
+      "width": 320,
+      "originalName": "OR V3.1 / NM10 / איך עבר השבוע? · 320px",
+      "area": "today",
+      "context": "today/check-in form",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "NM19",
+      "nodeId": "41:984",
+      "width": 320,
+      "originalName": "OR V3.1 / NM19 / עוד · 320px",
+      "area": "account",
+      "context": "account",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "NM07",
+      "nodeId": "41:997",
+      "width": 320,
+      "originalName": "OR V3.1 / NM07 / ההתקדמות שלי · 320px",
+      "area": "progress",
+      "context": "progress",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "NM47",
+      "nodeId": "41:1016",
+      "width": 320,
+      "originalName": "OR V3.1 / NM47 / אימון לפי תוכנית · 320px",
+      "area": "today",
+      "context": "today/plan",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "NM02",
+      "nodeId": "41:1035",
+      "width": 320,
+      "originalName": "OR V3.1 / NM02 / אימון גוף מלא · 320px",
+      "area": "workout",
+      "context": "workout",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "NM11",
+      "nodeId": "41:1057",
+      "width": 320,
+      "originalName": "OR V3.1 / NM11 / לוח השנה שלי · 320px",
+      "area": "calendar",
+      "context": "calendar",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "NM12",
+      "nodeId": "41:1075",
+      "width": 320,
+      "originalName": "OR V3.1 / NM12 / הודעות עם אור · 320px",
+      "area": "messages",
+      "context": "messages",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "NM18",
+      "nodeId": "41:1088",
+      "width": 320,
+      "originalName": "OR V3.1 / NM18 / העדפות שימוש · 320px",
+      "area": "account",
+      "context": "account/preferences",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "KC12",
+      "nodeId": "41:1105",
+      "width": 768,
+      "originalName": "OR V3.1 / KC12 / הזמנת מתאמן · 768px",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "KCM04",
+      "nodeId": "41:1122",
+      "width": 768,
+      "originalName": "OR V3.1 / KCM04 / ניהול העסק · 768px",
+      "area": "more",
+      "context": "contextual detail/action in more",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "KC08",
+      "nodeId": "41:1133",
+      "width": 768,
+      "originalName": "OR V3.1 / KC08 / לוח השנה · 768px",
+      "area": "calendar",
+      "context": "contextual detail/action in calendar",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "KC02",
+      "nodeId": "41:1149",
+      "width": 768,
+      "originalName": "OR V3.1 / KC02 / המתאמנים שלי · 768px",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C37",
+      "nodeId": "41:1235",
+      "width": 1440,
+      "originalName": "OR V3.1 / C37 / חיפוש וסינון מתאמנים",
+      "area": "customers",
+      "context": "inline search/filter",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C38",
+      "nodeId": "41:1259",
+      "width": 1440,
+      "originalName": "OR V3.1 / C38 / חיפוש תרגיל",
+      "area": "programs",
+      "context": "inline search/filter",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C39",
+      "nodeId": "44:742",
+      "width": 1440,
+      "originalName": "OR V3.1 / C39 / ניהול לקוחות",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C40",
+      "nodeId": "44:774",
+      "width": 1440,
+      "originalName": "OR V3.1 / C40 / נועה לוי",
+      "area": "customers",
+      "context": "profile",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C41",
+      "nodeId": "44:802",
+      "width": 1440,
+      "originalName": "OR V3.1 / C41 / דוחות פיננסיים",
+      "area": "reports",
+      "context": "finance",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C42",
+      "nodeId": "44:829",
+      "width": 1440,
+      "originalName": "OR V3.1 / C42 / ייצוא לקוחות ל־Excel",
+      "area": "customers",
+      "context": "exportCustomers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C43",
+      "nodeId": "44:853",
+      "width": 1440,
+      "originalName": "OR V3.1 / C43 / ייצוא פיננסי ל־Excel",
+      "area": "reports",
+      "context": "exportFinance",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C44",
+      "nodeId": "44:877",
+      "width": 1440,
+      "originalName": "OR V3.1 / C44 / דוח לקוחות — מוכן בדוגמה",
+      "area": "customers",
+      "context": "exportCustomers/ready",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C45",
+      "nodeId": "44:891",
+      "width": 1440,
+      "originalName": "OR V3.1 / C45 / דוח פיננסי — מוכן בדוגמה",
+      "area": "reports",
+      "context": "exportFinance/ready",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C46",
+      "nodeId": "44:905",
+      "width": 1440,
+      "originalName": "OR V3.1 / C46 / לא ניתן להכין את הקובץ",
+      "area": "customers",
+      "context": "export/error",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C47",
+      "nodeId": "44:918",
+      "width": 1440,
+      "originalName": "OR V3.1 / C47 / אין לקוחות התואמים לסינון",
+      "area": "customers",
+      "context": "empty filtered state",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C48",
+      "nodeId": "44:931",
+      "width": 1440,
+      "originalName": "OR V3.1 / C48 / סינון ומיון לקוחות",
+      "area": "customers",
+      "context": "inline search/filter",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM30",
+      "nodeId": "44:961",
+      "width": 390,
+      "originalName": "OR V3.1 / CM30 / ניהול לקוחות",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM31",
+      "nodeId": "44:993",
+      "width": 390,
+      "originalName": "OR V3.1 / CM31 / נועה לוי",
+      "area": "customers",
+      "context": "profile",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM32",
+      "nodeId": "44:1019",
+      "width": 390,
+      "originalName": "OR V3.1 / CM32 / דוחות פיננסיים",
+      "area": "reports",
+      "context": "finance",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM33",
+      "nodeId": "44:1046",
+      "width": 390,
+      "originalName": "OR V3.1 / CM33 / ייצוא לקוחות ל־Excel",
+      "area": "customers",
+      "context": "exportCustomers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM34",
+      "nodeId": "44:1070",
+      "width": 390,
+      "originalName": "OR V3.1 / CM34 / ייצוא פיננסי ל־Excel",
+      "area": "reports",
+      "context": "exportFinance",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM35",
+      "nodeId": "44:1094",
+      "width": 390,
+      "originalName": "OR V3.1 / CM35 / דוח לקוחות — מוכן בדוגמה",
+      "area": "customers",
+      "context": "exportCustomers/ready",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM36",
+      "nodeId": "44:1108",
+      "width": 390,
+      "originalName": "OR V3.1 / CM36 / דוח פיננסי — מוכן בדוגמה",
+      "area": "reports",
+      "context": "exportFinance/ready",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM37",
+      "nodeId": "44:1122",
+      "width": 390,
+      "originalName": "OR V3.1 / CM37 / לא ניתן להכין את הקובץ",
+      "area": "customers",
+      "context": "export/error",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM38",
+      "nodeId": "44:1135",
+      "width": 390,
+      "originalName": "OR V3.1 / CM38 / אין לקוחות התואמים לסינון",
+      "area": "customers",
+      "context": "empty filtered state",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM39",
+      "nodeId": "44:1148",
+      "width": 390,
+      "originalName": "OR V3.1 / CM39 / סינון ומיון לקוחות",
+      "area": "customers",
+      "context": "inline search/filter",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K39",
+      "nodeId": "44:1178",
+      "width": 768,
+      "originalName": "OR V3.1 / K39 / ניהול לקוחות",
+      "area": "customers",
+      "context": "contextual detail/action in customers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K40",
+      "nodeId": "44:1210",
+      "width": 768,
+      "originalName": "OR V3.1 / K40 / נועה לוי",
+      "area": "customers",
+      "context": "profile",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K41",
+      "nodeId": "44:1230",
+      "width": 768,
+      "originalName": "OR V3.1 / K41 / דוחות פיננסיים",
+      "area": "reports",
+      "context": "finance",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K42",
+      "nodeId": "44:1255",
+      "width": 768,
+      "originalName": "OR V3.1 / K42 / ייצוא לקוחות ל־Excel",
+      "area": "customers",
+      "context": "exportCustomers",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K43",
+      "nodeId": "44:1279",
+      "width": 768,
+      "originalName": "OR V3.1 / K43 / ייצוא פיננסי ל־Excel",
+      "area": "reports",
+      "context": "exportFinance",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K44",
+      "nodeId": "44:1303",
+      "width": 768,
+      "originalName": "OR V3.1 / K44 / דוח לקוחות — מוכן בדוגמה",
+      "area": "customers",
+      "context": "exportCustomers/ready",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K45",
+      "nodeId": "44:1317",
+      "width": 768,
+      "originalName": "OR V3.1 / K45 / דוח פיננסי — מוכן בדוגמה",
+      "area": "reports",
+      "context": "exportFinance/ready",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K46",
+      "nodeId": "44:1331",
+      "width": 768,
+      "originalName": "OR V3.1 / K46 / לא ניתן להכין את הקובץ",
+      "area": "customers",
+      "context": "export/error",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K47",
+      "nodeId": "44:1344",
+      "width": 768,
+      "originalName": "OR V3.1 / K47 / אין לקוחות התואמים לסינון",
+      "area": "customers",
+      "context": "empty filtered state",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K48",
+      "nodeId": "44:1357",
+      "width": 768,
+      "originalName": "OR V3.1 / K48 / סינון ומיון לקוחות",
+      "area": "customers",
+      "context": "inline search/filter",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C49",
+      "nodeId": "46:949",
+      "width": 1440,
+      "originalName": "OR V3.1 / C49 / הורדת Excel — דוגמה",
+      "area": "customers",
+      "context": "exportCustomers/download",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "C50",
+      "nodeId": "46:962",
+      "width": 1440,
+      "originalName": "OR V3.1 / C50 / הורדת Excel — דוגמה",
+      "area": "reports",
+      "context": "exportFinance/download",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM40",
+      "nodeId": "46:975",
+      "width": 390,
+      "originalName": "OR V3.1 / CM40 / הורדת Excel — דוגמה",
+      "area": "customers",
+      "context": "exportCustomers/download",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "CM41",
+      "nodeId": "46:988",
+      "width": 390,
+      "originalName": "OR V3.1 / CM41 / הורדת Excel — דוגמה",
+      "area": "reports",
+      "context": "exportFinance/download",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K49",
+      "nodeId": "46:1001",
+      "width": 768,
+      "originalName": "OR V3.1 / K49 / הורדת Excel — דוגמה",
+      "area": "customers",
+      "context": "exportCustomers/download",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    },
+    {
+      "code": "K50",
+      "nodeId": "46:1014",
+      "width": 768,
+      "originalName": "OR V3.1 / K50 / הורדת Excel — דוגמה",
+      "area": "reports",
+      "context": "exportFinance/download",
+      "disposition": "retain as legacy reference; not standalone navigation by default"
+    }
+  ],
+  "currentReview": {
+    "status": "STRUCTURAL_REVIEW_CANDIDATE_NOT_CLIENT_APPROVED",
+    "date": "2026-12-01",
+    "inventory": "workspace-v4-review-inventory.json",
+    "activeFrames": 425,
+    "reachableFrames": 425,
+    "sameWidthActions": 1316,
+    "backActions": 405,
+    "unwiredNamedActions": 0,
+    "invalidTargets": 0,
+    "archivedDuplicates": 12,
+    "priorEvidenceHistorical": true,
+    "limitations": "Static/simulated design states; no actual input persistence, live timer/audio, real export, physical device, comprehensive accessibility, human validation or frontend approval."
+  }
+}

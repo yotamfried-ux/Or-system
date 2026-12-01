@@ -20,3 +20,6 @@ The owner chose local infrastructure for this stage. Hosted projects and release
 - The default Supabase Docker images exceeded the development host's storage quota. The vendor services were run separately on loopback for the evidence above. The repository CI is configured for a standard Docker-backed Supabase stack.
 - Created an AES-256-encrypted local archive for the synthetic database and file store, restored into a new PostgreSQL database and directory, matched table row counts and a Storage object checksum, then reran all 12 identity assertions on the restored database. No production restore or recovery timing target has been established.
 - Type checking, the production build, four Vitest assertions, and the npm dependency audit passed locally. Gitleaks uses a pinned, checksum-verified release in GitHub Actions.
+
+## V4 handoff — 2026-12-01
+Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. Historical executed evidence above remains unchanged. No new backend tests were run for this design handoff.

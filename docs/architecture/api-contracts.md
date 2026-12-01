@@ -54,3 +54,6 @@ A check-in accepts `weight_kg`, optional `average_steps` and `protein_grams`, in
 | `GET /api/internal/jobs` | Server bearer required. Returns `{jobs:[{job,ok}]}` with 200 for all successes, 503 on job failure. Membership runs ahead of engagement. Approved deletion runs independently and can resume after its lease. |
 
 The worker generates in-app records with stable recipient, kind, urgency, event UUID and deduplication key. Check-in/pain alerts and workout completion have transactional side effects. Channels beyond the in-app inbox, quiet hours and reminders for those channels require approved delivery policy and a provider. The worker holds no frontend state.
+
+## V4 handoff — 2026-12-01
+Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. V4 consolidates presentation, not API endpoints. Map each action to authorized commands and stable IDs; verify current implementation for later B/A/L/SEC requirements separately. Never use sample identity or fake confirmation as a contract.

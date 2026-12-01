@@ -28,3 +28,6 @@ RTK and Graphify were run directly from the disposable host's scratch space. Mai
 3. From the reviewed Engineering OS checkout, run `python3 tools/eos_capabilities.py setup --project OR_PATH --dry-run` and `python3 tools/eos_capabilities.py status --project OR_PATH --json`. Both commands ran on the OR checkout. The manager's aggregate readiness was false. Its setup plan targets Claude global hooks, different RTK and Graphify pins and MCP registration. The direct CLI qualification above is specific to this Codex host and version pair.
 
 The Engineering OS catalog recognizes every selected manifest name. Playwright MCP, Chrome DevTools MCP, UI UX Pro Max, Hallmark, Impeccable and shadcn MCP are selected for future browser or design work. React Bits was detected by the Engineering OS manager as a bundled CLI with API access unverified. Provider access and design readiness remain unverified. The backend's own database and API test runners are the verification path for this phase.
+
+## V4 handoff — 2026-12-01
+Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. Use the reusable [Engineering OS lesson](https://github.com/yotamfried-ux/Engineering-OS/blob/main/lessons-learned/product-experience/simple-front-smart-backstage.md); previous tooling qualifications remain scoped to recorded host and revision.

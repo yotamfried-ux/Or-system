@@ -55,3 +55,6 @@ Scheduled work uses bounded database transactions, unique business keys and in-a
 ## Build and verify
 
 Foundation establishes profiles, relationships, identity, grants, audit, notifications and private-development setup. Independent modules implement membership/consent, programs/workouts, progress/media/nutrition and check-in/communication against that contract. Verify with pgTAP on disposable Supabase, integration against Auth, REST and Storage, type checks, build, dependency audit and synthetic recovery. The original requirements and thresholds are in V1 and its traceability matrix.
+
+## V4 handoff — 2026-12-01
+Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. V4 uses one authorized customer identity and contextual tabs. RLS and policy boundaries remain unchanged. No duplicate domain or endpoint merely to mirror a design frame. Verify expansion requirements separately.

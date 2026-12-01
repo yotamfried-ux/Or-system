@@ -56,4 +56,7 @@ B01–B10 [requirements and tests](business-owner-controls-and-reports.md) exten
 ## Customer/Excel extension
 [B11–B15](customer-management-and-excel-export.md) extend B04,B06–B09,A01–A10,L03–L10,L24 and SEC04/05/07/09. Design coverage [evidence](../design/customer-excel-ux-validation.json), implementation NOT_STARTED; 36 new frames and 49 graph paths, no runtime export or human usability evidence.
 
-מזהים יציבים לשימוש בכרטיסי עבודה, Figma, בדיקות ו-PR. סטטוס הפיתוח המקומי והראיות מתועדים ב[מסירת הבקאנד](../architecture/verification.md). בדיקות הקבלה החזותיות והפיזיות עדיין ממתינות לאישור ולמימוש הממשק. מספרי סעיפים מתייחסים למקור שנשמר ב-V1.
+## V4 information architecture and simplicity
+[SUX01–SUX07](../design/workspace-v4.md#יעדי-קבלה-מוצעים-מחייבים-לבדיקה) cross-cut R01,R10–17,R22–30,N01–02,N04,N07–08,B01–B15,A01–A10,L01–L24,SEC01–SEC10. All prior requirements retained. [Map](../design/workspace-v4-manifest.json) covers all 198 previous frames as contexts/reference and 53 new coach states. Status: structural review candidate; [active inventory](../design/workspace-v4-review-inventory.json), 425/425 reachable, no named unwired or invalid targets; human/task/runtime acceptance NOT_TESTED.
+
+Backend branch-specific historical evidence: [verification](../architecture/verification.md). No new backend test execution in design review.

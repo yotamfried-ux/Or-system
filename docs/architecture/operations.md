@@ -30,3 +30,6 @@ Use encrypted backups under the target owner, with a policy-approved scope, expi
 For a synthetic local SQL drill, create an isolated target database on PostgreSQL 17, restore a custom archive using `pg_restore --exit-on-error`, then compare the seeded record and rerun pgTAP. Use the platform's documented recovery procedure for hosted Auth and managed schemas. To test full recovery, compare every fixture file checksum and repeat the authorized/unauthorized download tests. Record RPO/RTO measurements after a representative exercise. Use versioned forward migrations for corrective production changes.
 
 The owner needs GitHub, Supabase, Vercel, provider and backup access, the encrypted full-value ENV file, and an operator contact. Verify ownership and operational access before rotating developer credentials. The environment inventory lists names and intended access.
+
+## V4 handoff — 2026-12-01
+Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. Design prototype is not hosted infrastructure. No production or new provider activated in this review.
