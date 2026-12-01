@@ -7,7 +7,7 @@ import { createHmac, randomBytes } from "node:crypto";
 
 export interface EosConfig { url: URL; installation: string; key: Buffer }
 
-export function eosConfig(env: NodeJS.ProcessEnv = process.env): EosConfig | null {
+export function eosConfig(env: Record<string, string | undefined> = process.env): EosConfig | null {
   const { EOS_RECEIVER_URL: raw, EOS_INSTALLATION_CODE: installation, EOS_INSTALLATION_KEY: hex } = env;
   if (!raw || !installation || !hex || !/^[a-z0-9-]{1,48}$/.test(installation) || !/^[0-9a-f]{64,128}$/.test(hex)) return null;
   let url: URL;
