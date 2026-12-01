@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-01",
+  "frames": 162,
+  "links": 663,
+  "hit44": 663,
+  "invalid": 0,
+  "crossWidth": 0,
+  "rootOverflow": 0,
+  "newFrames": 29,
+  "newReachable": 29,
+  "newAutoLayout": 29,
+  "newNestedOverflow": 0,
+  "unwired": [
+    [
+      "S01",
+      "14:798",
+      "ללוח היום"
+    ],
+    [
+      "S01",
+      "14:804",
+      "ניסיון נוסף"
+    ],
+    [
+      "S01",
+      "14:810",
+      "חזרה"
+    ],
+    [
+      "S01",
+      "14:816",
+      "חזרה לבית"
+    ]
+  ],
+  "notes": 21,
+  "scope": "Adaptive entry previews, 51 unimplemented secondary actions listed, not complete multi-viewport task execution; real user time not measured."
+}

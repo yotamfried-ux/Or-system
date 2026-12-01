@@ -13,3 +13,6 @@ Adaptive both roles: desktop/tablet/mobile, safe-area and keyboard, real Android
 
 ## Business expansion and latest evidence — 2026-12-01
 [133-screen manifest](docs/design/figma-handoff-manifest.json), [business path/geometry evidence](docs/design/business-design-validation.json), [B01–B10](docs/specification/business-owner-controls-and-reports.md), [learning record](docs/design/ui-ux-learning.md). 21 new desktop/mobile settings and reports surfaces; all have vertical Auto Layout content and same-width reachability, 14 main components, 610/610 link targets >=44px. Reports separate from settings, editable controls and confirmed payment semantics still require full design states. Prior 112-screen/553 link snapshot retained as history. 24 cross-width transitions remain. No human timings; no approved frontend. Use semantic components, named actions, field variants and MCP handoff as specified.
+
+## Latest adaptive evidence
+[162-frame manifest](docs/design/figma-handoff-manifest.json) and [audit](docs/design/adaptive-handoff-validation.json). 0 cross-width links; 663/663 targets; 29 new Auto Layout content frames; 51 secondary action occurrences explicitly incomplete. These simplified adaptive entry previews supplement, not supersede, the canonical detailed flows; no human timing or full design approval.
