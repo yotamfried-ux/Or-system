@@ -207,6 +207,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `release_legal_hold_v1` | privacy rights, legal hold | owner+step-up |
 | `record_guardian_consent_v1` | minors, guardian identity | relationship coach |
 | `request_subject_export_v1` | all of the requester's own data incl. health answers (delivered only to the requester) | requester with approved access/export request |
+| `pi_build_due_v1` | aggregate report build (scheduled) | service |
 
 ## Other flows
 
