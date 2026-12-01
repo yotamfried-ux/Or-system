@@ -5,7 +5,8 @@ import { buildXlsx, type XlsxSheet } from "./xlsx";
 
 type Row = Record<string, unknown>;
 export interface ExportPayload {
-  kind: "customers" | "financial";
+  kind: "customers" | "financial" | "subject_access";
+  sections?: Record<string, Row[] | null>;
   columns: string[];
   filters: Record<string, unknown>;
   snapshot_at: string;
@@ -52,7 +53,34 @@ const major = (minor: unknown): number => {
   return minor / 100;
 };
 
+const sectionLabel: Record<string, string> = {
+  profile: "פרופיל", onboarding: "הצטרפות", memberships: "מנויים", payments: "תשלומים", consents: "הסכמות",
+  terms_signatures: "חתימות תקנון", health_declarations: "הצהרות בריאות", progress_metrics: "מדדים",
+  protein_entries: "חלבון", checkins: "צ'ק-אין", pain_reports: "דיווחי כאב", workouts: "אימונים",
+  chat_messages: "הודעות", media_files: "קבצים", privacy_requests: "בקשות פרטיות",
+};
+
+function subjectSheets(payload: ExportPayload): { sheets: XlsxSheet[]; rowCount: number } {
+  const sheets: XlsxSheet[] = [];
+  let rowCount = 0;
+  for (const [section, rows] of Object.entries(payload.sections ?? {})) {
+    const list = rows ?? [];
+    const headers = [...new Set(list.flatMap((r) => Object.keys(r)))];
+    rowCount += list.length;
+    sheets.push({
+      name: sectionLabel[section] ?? section,
+      headers: headers.length ? headers : ["אין נתונים"],
+      rows: list.map((r) => headers.map((h) => {
+        const v = r[h];
+        return v === null || v === undefined ? null : typeof v === "object" ? JSON.stringify(v) : (v as string | number | boolean);
+      })),
+    });
+  }
+  return { sheets, rowCount };
+}
+
 export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; rowCount: number } {
+  if (payload.kind === "subject_access") return subjectSheets(payload);
   if (payload.kind === "customers") {
     const cols = payload.columns.filter((c) => c in customerColumns);
     if (cols.length !== payload.columns.length) throw new Error("invalid_export_scope");
@@ -134,5 +162,35 @@ export function buildExportWorkbook(payload: ExportPayload): { bytes: Uint8Array
 
 export function exportFilename(kind: string, createdAt: string): string {
   const day = /^\d{4}-\d{2}-\d{2}/.exec(createdAt)?.[0] ?? "export";
-  return `or-${kind === "financial" ? "financial" : "customers"}-${day}.xlsx`;
+  const label = kind === "financial" ? "financial" : kind === "subject_access" ? "my-data" : "customers";
+  return `or-${label}-${day}.xlsx`;
+}
+
+type ServiceRpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
+
+// Server-side generation shared by business and subject-access exports.
+export async function generateExport(rpc: ServiceRpc, jobId: string):
+  Promise<{ ok: true; rowCount: number; downloadToken: string; expiresAt: string } | { ok: false; code: string; status: number }> {
+  const payload = await rpc("export_payload_v1", { p_job_id: jobId });
+  if (payload.error || !payload.data) {
+    await rpc("fail_export_v1", { p_job_id: jobId, p_code: "payload_unavailable" });
+    return { ok: false, code: "export_failed", status: 503 };
+  }
+  let built: { bytes: Uint8Array; rowCount: number };
+  try {
+    built = buildExportWorkbook(payload.data as ExportPayload);
+  } catch (error) {
+    const code = error instanceof Error && error.message === "export_too_large" ? "export_too_large" : "generation_failed";
+    await rpc("fail_export_v1", { p_job_id: jobId, p_code: code });
+    return { ok: false, code, status: code === "export_too_large" ? 413 : 503 };
+  }
+  const ready = await rpc("complete_export_v1", {
+    p_job_id: jobId, p_file_base64: Buffer.from(built.bytes).toString("base64"), p_row_count: built.rowCount,
+  });
+  if (ready.error || !ready.data) {
+    await rpc("fail_export_v1", { p_job_id: jobId, p_code: "store_failed" });
+    return { ok: false, code: "export_failed", status: 503 };
+  }
+  const data = ready.data as { download_token: string; expires_at: string };
+  return { ok: true, rowCount: built.rowCount, downloadToken: data.download_token, expiresAt: data.expires_at };
 }

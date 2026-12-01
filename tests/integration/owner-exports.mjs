@@ -110,6 +110,26 @@ test("owner exports require step-up and download exactly once", async (t) => {
     assert.deepEqual(Object.keys(readBook(Buffer.from(await download.arrayBuffer()))), ["סיכום", "תשלומים"]);
   });
 
+  await t.test("approved access request is delivered only to the requester", async () => {
+    const requestId = randomUUID();
+    ok(await trainee.client.rpc("submit_privacy_request_v1", { p_id: requestId, p_kind: "access" }), "submit");
+    const early = await call(`/api/v1/privacy-requests/${requestId}/export`, trainee.token, { id: randomUUID() });
+    assert.equal(early.status, 404, "not deliverable before approval");
+    ok(await owner.client.rpc("decide_privacy_request_v1", { p_id: requestId, p_decision: "approved", p_reason: "identity verified (synthetic)" }), "approve");
+    const ownerTry = await call(`/api/v1/privacy-requests/${requestId}/export`, stepped, { id: randomUUID() });
+    assert.equal(ownerTry.status, 404, "owner cannot generate the subject's file");
+    const created = await call(`/api/v1/privacy-requests/${requestId}/export`, trainee.token, { id: randomUUID() });
+    assert.equal(created.status, 201);
+    const job = await created.json();
+    assert.notEqual((await call(`/api/v1/exports/${job.id}/download`, stepped, { token: job.downloadToken })).status, 200, "owner cannot download it");
+    const download = await call(`/api/v1/exports/${job.id}/download`, trainee.token, { token: job.downloadToken });
+    assert.equal(download.status, 200);
+    assert.match(download.headers.get("content-disposition"), /or-my-data-/);
+    const book = readBook(Buffer.from(await download.arrayBuffer()));
+    assert.ok(book["פרופיל"] && book["בקשות פרטיות"], "subject sections present");
+    assert.equal(book["בקשות פרטיות"].rows[1][0].v, "access");
+  });
+
   await t.test("revoked owner grant is refused on the next call", async () => {
     ok(await admin.rpc("revoke_owner_v1", { p_profile_id: owner.user.id }), "revoke");
     const r = await call("/api/v1/exports", stepped, { ...exportBody, id: randomUUID() });

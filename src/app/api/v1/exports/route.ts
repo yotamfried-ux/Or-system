@@ -2,7 +2,7 @@
 // rate/concurrency limits and audit are enforced in the database; generation is
 // server-side and the file is stored only until its one-time download.
 import { z } from "zod";
-import { buildExportWorkbook, type ExportPayload } from "@/server/exports";
+import { generateExport } from "@/server/exports";
 import { bearerCredential, errorResponse, jsonResponse, rpcError } from "@/server/http";
 import { jobClient, userClient } from "@/server/supabase";
 
@@ -31,28 +31,10 @@ export async function POST(request: Request) {
   if (requested.error) return rpcError(requested.error);
   if (requested.data?.state !== "generating") return jsonResponse({ id: parsed.data.id, state: requested.data?.state });
 
-  const payload = await service.rpc("export_payload_v1", { p_job_id: parsed.data.id });
-  if (payload.error || !payload.data) {
-    await service.rpc("fail_export_v1", { p_job_id: parsed.data.id, p_code: "payload_unavailable" });
-    return errorResponse("export_failed", 503);
-  }
-  let built: { bytes: Uint8Array; rowCount: number };
-  try {
-    built = buildExportWorkbook(payload.data as ExportPayload);
-  } catch (error) {
-    const code = error instanceof Error && error.message === "export_too_large" ? "export_too_large" : "generation_failed";
-    await service.rpc("fail_export_v1", { p_job_id: parsed.data.id, p_code: code });
-    return errorResponse(code, code === "export_too_large" ? 413 : 503);
-  }
-  const ready = await service.rpc("complete_export_v1", {
-    p_job_id: parsed.data.id, p_file_base64: Buffer.from(built.bytes).toString("base64"), p_row_count: built.rowCount,
-  });
-  if (ready.error) {
-    await service.rpc("fail_export_v1", { p_job_id: parsed.data.id, p_code: "store_failed" });
-    return errorResponse("export_failed", 503);
-  }
+  const generated = await generateExport((fn, args) => service.rpc(fn, args), parsed.data.id);
+  if (!generated.ok) return errorResponse(generated.code, generated.status);
   return jsonResponse({
-    id: parsed.data.id, state: "ready", rowCount: built.rowCount,
-    downloadToken: ready.data.download_token, expiresAt: ready.data.expires_at,
+    id: parsed.data.id, state: "ready", rowCount: generated.rowCount,
+    downloadToken: generated.downloadToken, expiresAt: generated.expiresAt,
   }, 201);
 }
