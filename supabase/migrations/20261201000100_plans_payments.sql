@@ -73,7 +73,8 @@ alter table public.memberships
 
 create function or_private.plan_version_json(v public.plan_versions)
 returns jsonb language sql stable set search_path = '' as $$
-  select to_jsonb(v) - 'published_by' || jsonb_build_object(
+  select to_jsonb(v) - 'published_by' - case when coalesce(or_private.is_owner(), false) then '' else 'change_reason' end
+    || jsonb_build_object(
     'code', p.code, 'tier', p.tier, 'title', p.title)
   from public.plans p where p.id = v.plan_id
 $$;
@@ -123,7 +124,13 @@ begin
     raise exception using errcode = '22023', message = 'sessions_not_applicable';
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended('plan_version:' || p_version_id::text, 0));
+  perform 1 from public.plans where id = p_plan_id for update;
   select * into v from public.plan_versions where id = p_version_id for update;
+  if found and p_expected_revision is null and v.state = 'draft' and v.revision = 0 and v.plan_id = p_plan_id
+    and not exists (select 1 from jsonb_each(p_draft) e where to_jsonb(v)->e.key is distinct from e.value) then
+    return or_private.plan_version_json(v);
+  end if;
   begin
     if not found then
       if p_expected_revision is not null then raise exception using errcode = '40001', message = 'stale_revision'; end if;
@@ -234,6 +241,24 @@ $$;
 
 -- Starts a membership from a published plan version through the existing
 -- start_membership state machine, then records the signed price/term snapshot.
+create function or_private.catalog_active()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.plan_versions where state in ('published','retired'))
+$$;
+
+create or replace function public.start_membership_v1(
+  p_relationship_id uuid,p_membership_id uuid,p_tier text,p_starts_on date,p_initial_months integer,p_sessions integer default null
+)
+returns jsonb language plpgsql security invoker set search_path = '' as $$
+begin
+  if or_private.catalog_active() and not exists (
+    select 1 from public.memberships m where m.id = p_membership_id and m.relationship_id = p_relationship_id) then
+    raise exception using errcode = '22023', message = 'plan_required';
+  end if;
+  return or_private.start_membership(p_relationship_id,p_membership_id,p_tier,p_starts_on,p_initial_months,p_sessions);
+end;
+$$;
+
 create function or_private.start_membership_from_plan(
   p_relationship_id uuid, p_membership_id uuid, p_plan_version_id uuid, p_starts_on date
 )
@@ -255,7 +280,7 @@ begin
     if enrollment.plan_version_id is distinct from p_plan_version_id then
       raise exception using errcode = '23505', message = 'membership_request_conflict';
     end if;
-  elsif v.state <> 'published' or not v.available or p_starts_on is null
+  elsif v.state not in ('published','retired') or not v.available or p_starts_on is null
     or p_starts_on < v.effective_from or (v.effective_until is not null and p_starts_on >= v.effective_until) then
     raise exception using errcode = '22023', message = 'plan_not_offered';
   end if;
@@ -290,8 +315,8 @@ create table public.payment_records (
   foreign key (membership_id, relationship_id) references public.memberships(id, relationship_id),
   check ((reversed_at is null) = (reversed_by is null) and (reversed_at is null) = (reversal_reason is null))
 );
-create unique index payment_records_external_receipt on public.payment_records(method, external_reference)
-  where external_reference is not null;
+create unique index payment_records_external_receipt on public.payment_records(method, lower(external_reference))
+  where external_reference is not null and reversed_at is null;
 create index payment_records_received on public.payment_records(received_on, id);
 create index payment_records_relationship on public.payment_records(relationship_id, received_on desc);
 
@@ -312,12 +337,8 @@ create table public.payment_refunds (
 create index payment_refunds_payment on public.payment_refunds(payment_id);
 create index payment_refunds_date on public.payment_refunds(refunded_on, id);
 
--- Provider adapter configuration. Disabled until a provider is selected and O14 approved.
-create table or_private.payment_provider_settings (
-  provider text primary key check (provider ~ '^[a-z][a-z0-9_]{1,40}$'),
-  enabled boolean not null default false check (enabled = false),
-  updated_at timestamptz not null default now()
-);
+-- No payment provider exists in this release: checkout, webhooks and documents are
+-- absent (not merely disabled) until a provider is selected and O14 approved.
 
 -- Ledger rows are append-only; the only allowed update is the one-way reversal.
 create function or_private.lock_ledger_row()
@@ -354,8 +375,10 @@ declare
     'amount_minor', p_amount_minor, 'currency', p_currency, 'method', p_method,
     'external_reference', p_external_reference, 'received_on', p_received_on, 'note', p_note);
   p public.payment_records;
+  conflict_name text;
 begin
   perform or_private.require_owner(true);
+  perform pg_advisory_xact_lock(hashtextextended('payment:' || coalesce(p_payment_id::text,''), 0));
   select * into p from public.payment_records where id = p_payment_id;
   if found then
     if p.request <> input_data then raise exception using errcode = '23505', message = 'payment_request_conflict'; end if;
@@ -380,7 +403,12 @@ begin
       nullif(btrim(p_external_reference), ''), p_received_on, p_note, auth.uid(), input_data)
     returning * into p;
   exception
-    when unique_violation then raise exception using errcode = '23505', message = 'duplicate_external_receipt';
+    when unique_violation then
+      get stacked diagnostics conflict_name = constraint_name;
+      if conflict_name = 'payment_records_external_receipt' then
+        raise exception using errcode = '23505', message = 'duplicate_external_receipt';
+      end if;
+      raise exception using errcode = '23505', message = 'payment_request_conflict';
     when check_violation or not_null_violation then raise exception using errcode = '22023', message = 'invalid_payment_input';
   end;
   perform or_private.audit('payment_recorded', p_relationship_id, p_payment_id);
@@ -400,6 +428,7 @@ declare
   already bigint;
 begin
   perform or_private.require_owner(true);
+  perform pg_advisory_xact_lock(hashtextextended('refund:' || coalesce(p_refund_id::text,''), 0));
   select * into existing from public.payment_refunds where id = p_refund_id;
   if found then
     if existing.request <> input_data then raise exception using errcode = '23505', message = 'refund_request_conflict'; end if;
@@ -464,12 +493,6 @@ begin
 end;
 $$;
 
--- Webhook/provider entry point. Fails closed until a provider is enabled (never, in this migration).
-create function or_private.provider_enabled(p_provider text)
-returns boolean language sql stable security definer set search_path = '' as $$
-  select coalesce((select enabled from or_private.payment_provider_settings where provider = p_provider), false)
-$$;
-
 -- -------------------------------------------------------------- wrappers
 create function public.create_plan_v1(p_plan_id uuid, p_code text, p_tier text, p_title text)
 returns jsonb language sql security invoker set search_path = '' as $$ select or_private.create_plan(p_plan_id,p_code,p_tier,p_title) $$;
@@ -496,13 +519,11 @@ alter table public.plans enable row level security;
 alter table public.plan_versions enable row level security;
 alter table public.payment_records enable row level security;
 alter table public.payment_refunds enable row level security;
-alter table or_private.payment_provider_settings enable row level security;
-revoke all on public.plans, public.plan_versions, public.payment_records, public.payment_refunds,
-  or_private.payment_provider_settings from public, anon, authenticated;
+revoke all on public.plans, public.plan_versions, public.payment_records, public.payment_refunds from public, anon, authenticated;
 
 revoke all on function or_private.lock_plan_version(), or_private.lock_ledger_row(), or_private.plan_version_json(public.plan_versions),
-  or_private.payment_json(public.payment_records), or_private.provider_enabled(text) from public, anon, authenticated, service_role;
-grant execute on function or_private.provider_enabled(text) to service_role;
+  or_private.payment_json(public.payment_records) from public, anon, authenticated, service_role;
+grant execute on function or_private.catalog_active() to authenticated;
 grant execute on function
   or_private.create_plan(uuid,text,text,text), or_private.save_plan_draft(uuid,uuid,integer,jsonb),
   or_private.publish_plan_version(uuid,integer,text), or_private.retire_plan_version(uuid,date), or_private.list_plans(date),

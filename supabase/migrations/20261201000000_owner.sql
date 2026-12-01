@@ -18,15 +18,24 @@ returns boolean language sql stable security definer set search_path = '' as $$
   );
 $$;
 
--- Step-up: the JWT claim and the stored session must both be aal2, so a forged or
--- stale claim on an aal1 session is refused.
+-- Step-up (B15 reauthentication, E06 MFA): the JWT claim and the stored session
+-- must both be aal2, and a second factor must have been verified in the last
+-- 15 minutes (JWT amr entry). A forged claim on an aal1 session, or an old MFA
+-- login, is refused. has_live_session() already validated session_id.
 create function or_private.has_step_up()
 returns boolean language sql stable security definer set search_path = '' as $$
-  select or_private.has_live_session()
+  select coalesce(or_private.has_live_session(), false)
     and coalesce(auth.jwt()->>'aal','') = 'aal2'
     and exists (
       select 1 from auth.sessions s
-      where s.id = (auth.jwt()->>'session_id')::uuid and s.user_id = auth.uid() and s.aal = 'aal2'
+      where s.id::text = auth.jwt()->>'session_id' and s.user_id = auth.uid() and s.aal = 'aal2'
+    )
+    and exists (
+      select 1 from jsonb_array_elements(case when jsonb_typeof(auth.jwt()->'amr') = 'array' then auth.jwt()->'amr' else '[]'::jsonb end) a
+      where a->>'method' in ('totp','webauthn','phone')
+        and jsonb_typeof(a->'timestamp') = 'number'
+        and to_timestamp((a->>'timestamp')::double precision) >= now() - interval '15 minutes'
+        and to_timestamp((a->>'timestamp')::double precision) <= now() + interval '1 minute'
     );
 $$;
 

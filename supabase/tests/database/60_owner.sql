@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(16);
+select plan(19);
 
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data,raw_app_meta_data) values
  ('61000000-0000-4000-8000-000000000001','owner@example.test',now(),'{}','{}'),
@@ -31,14 +31,23 @@ select lives_ok($$select or_private.require_owner(false)$$,'owner passes the bas
 select throws_ok($$select or_private.require_owner(true)$$,'42501','step_up_required','aal1 session is refused for step-up work');
 
 -- Forged aal claim on an aal1 session is not enough
-select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000001","aal":"aal2"}',true);
+select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000001","aal":"aal2","amr":[{"method":"totp","timestamp":'||extract(epoch from now())::bigint||'}]}',true);
 select throws_ok($$select or_private.require_owner(true)$$,'42501','step_up_required','aal2 claim must match the stored session level');
 
-select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000011","aal":"aal2"}',true);
+select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000011","aal":"aal2","amr":[{"method":"totp","timestamp":'||extract(epoch from now())::bigint||'}]}',true);
 select lives_ok($$select or_private.require_owner(true)$$,'aal2 session passes step-up');
+select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000011","aal":"aal2","amr":[{"method":"totp","timestamp":'||(extract(epoch from now())::bigint-3600)||'}]}',true);
+select throws_ok($$select or_private.require_owner(true)$$,'42501','step_up_required','second factor older than 15 minutes requires reauthentication');
+select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000011","aal":"aal2","amr":[{"method":"password","timestamp":'||extract(epoch from now())::bigint||'}]}',true);
+select throws_ok($$select or_private.require_owner(true)$$,'42501','step_up_required','a fresh password login is not a second factor');
+reset role;
+delete from auth.sessions where id='62000000-0000-4000-8000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
+select throws_ok($$select or_private.require_owner(false)$$,'42501','owner_required','owner grant needs a live session');
 
 -- Metadata never confers ownership
-select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000002","session_id":"62000000-0000-4000-8000-000000000002","aal":"aal2","app_metadata":{"owner":true}}',true);
+select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000002","session_id":"62000000-0000-4000-8000-000000000002","aal":"aal2","amr":[{"method":"totp","timestamp":'||extract(epoch from now())::bigint||'}],"app_metadata":{"owner":true}}',true);
 select throws_ok($$select or_private.require_owner(false)$$,'42501','owner_required','coach without grant is not owner despite metadata');
 select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000003","session_id":"62000000-0000-4000-8000-000000000003","aal":"aal1"}',true);
 select throws_ok($$select or_private.require_owner(false)$$,'42501','owner_required','trainee is not owner');
@@ -50,7 +59,7 @@ reset role;
 set local role service_role;
 select lives_ok($$select public.revoke_owner_v1('61000000-0000-4000-8000-000000000001')$$,'operator can revoke');
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000011","aal":"aal2"}',true);
+select set_config('request.jwt.claims','{"sub":"61000000-0000-4000-8000-000000000001","session_id":"62000000-0000-4000-8000-000000000011","aal":"aal2","amr":[{"method":"totp","timestamp":'||extract(epoch from now())::bigint||'}]}',true);
 select throws_ok($$select or_private.require_owner(false)$$,'42501','owner_required','revoked grant is refused despite a live aal2 session');
 reset role;
 select is((select count(*) from or_private.audit_events where action='owner_revoked'),1::bigint,'revocation is audited');
