@@ -4,3 +4,6 @@ Mode: Operate. Premium, warm editorial precision; borrow Portfolio craft and Tor
 Coach: compact actionable queue with explicit reason/date/action, agenda alongside on desktop; empty queue does not push schedule down; all urgent health reports remain findable. Trainee: weekly personal path, next workout, clear tasks, all exercises in vertical scroll with prior results, editable sets, quick done, alternatives/bonus, manual persistent timer. No forced workout wizard.
 Adherence: individualized plan, rest and approved pause protected, partial completion truthful, original opt-in audio cues and visual equivalent, no unsafe incentives or shame. XP/quests/social policy pending approval.
 Adaptive both roles: desktop/tablet/mobile, safe-area and keyboard, real Android/iOS, readable density, RTL/bidi, no clipping. 320–1920 width checks, short height, zoom, reduced motion, WCAG 2.2 AA. States for every task; visible human status and recovery, not enum. Review all screens against actual jobs; no product frontend development until full design approved; independent backend development may proceed under V1 gates.
+
+## Current Figma review candidate
+[OR V3.1 — 38 editable screens and validation](docs/design/v3-1-figma-validation.md). Superseded screens removed on owner request. No frontend approval implied.
