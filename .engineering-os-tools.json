@@ -12,5 +12,6 @@
     "impeccable",
     "shadcn-mcp",
     "react-bits"
-  ]
+  ],
+  "qualification_doc": "docs/architecture/reuse-and-tooling.md"
 }

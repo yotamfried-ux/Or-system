@@ -11,3 +11,22 @@
 - [ניהול סודות ומסירה](docs/security/env-inventory.md)
 
 אין לפרסם נתוני לקוחות או סודות. Reuse First. אין פיתוח Frontend לפני אישור UI/UX מלא של הבעלים והלקוחה; Backend שאינו תלוי בעיצוב מותר לאחר תכנון וביקורת אבטחה.
+
+## פיתוח מקומי של הבקאנד
+
+נדרשים Node 24, Docker וכלי הלקוח של PostgreSQL 17. התקנה ובדיקה מקומית:
+
+```sh
+npm ci
+npm run db:start
+npm run test:db
+npm test
+npm run typecheck
+npm run build
+npm run test:integration
+```
+
+- [ארכיטקטורה והרשאות](docs/architecture/backend.md)
+- [חוזי API וסנכרון אימונים](docs/architecture/api-contracts.md)
+- [הפעלה, גיבוי ומסירה](docs/architecture/operations.md)
+- [שימוש חוזר ואימות כלים](docs/architecture/reuse-and-tooling.md)
