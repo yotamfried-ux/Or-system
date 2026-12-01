@@ -64,12 +64,13 @@ describe("export payload mapping (B13/B14)", () => {
     snapshot_at: "2026-12-01T10:00:00Z",
     report: {
       period: { from: "2026-11-01", to: "2026-11-30", time_zone: "Asia/Jerusalem" },
-      by_currency: { ILS: { received_gross_minor: 80000, refunded_minor: 10000, net_received_minor: 70000, contracted_minor: 120000, outstanding_minor: 50000, customer_credit_minor: 0 } },
-      unknown: { memberships_without_price: 2, payments_not_linked_to_membership: 0 },
+      by_currency: { ILS: { received_gross_minor: 80000, refunded_minor: 10000, net_received_minor: 70000, contracted_minor: 120000, outstanding_active_minor: 50000, outstanding_ended_minor: 0, customer_credit_minor: 0 } },
+      unknown: { memberships_without_price: 2, payments_not_linked_to_membership: 0, balances_unknown_renewal_price: 1, balances_unknown_tier_change: 0 },
       payments: [{ id: "p1", received_on: "2026-11-05", amount_minor: 50000, currency: "ILS", method: "cash", external_reference: null },
         { id: "p2", received_on: "2026-11-06", amount_minor: 30000, currency: "ILS", method: "bit", external_reference: "=X" }],
       refunds: [{ id: "r1", payment_id: "p2", refunded_on: "2026-11-07", amount_minor: 10000, currency: "ILS" }],
-      outstanding: [{ membership_id: "m1", tier: "personal", contracted_minor: 120000, paid_minor: 80000, refunded_minor: 10000, outstanding_minor: 50000, currency: "ILS" }],
+      outstanding: [{ membership_id: "m1", customer_name: "נועה", tier: "personal", membership_status: "active", contracted_minor: 120000, paid_minor: 80000, refunded_minor: 10000, outstanding_minor: 50000, currency: "ILS" },
+        { membership_id: "m2", customer_name: null, tier: "basic", membership_status: "active", contracted_minor: 30000, paid_minor: 60000, refunded_minor: 0, outstanding_minor: null, currency: "ILS" }],
     },
   };
 
@@ -85,6 +86,8 @@ describe("export payload mapping (B13/B14)", () => {
     expect(summary["מנויים ללא מחיר רשום (לא ידוע)"]).toBe(2);
     expect(book["תשלומים"].rows[1][4].v).toBe("לא נרשם");
     expect(book["תשלומים"].rows[2][4]).toEqual({ v: "'=X", t: "s" });
+    expect(book["יתרות פתוחות"].rows[2][6].v).toBe("לא ידוע");
+    expect(summary["יתרות לא ידועות — חידוש ללא מחיר"]).toBe(1);
   });
 
   it("customer workbook only emits allowlisted columns and rejects others", () => {

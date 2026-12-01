@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 grant usage on schema extensions to authenticated;
 grant execute on all functions in schema extensions to authenticated;
-select plan(45);
+select plan(61);
 create temp table base as select
   (select count(*) from public.coach_trainees) as rel,
   (select count(*) from public.coach_trainees r where not exists (select 1 from public.memberships m where m.relationship_id = r.id) and r.active) as onboarding,
@@ -110,7 +110,7 @@ insert into t select 'fin', financial_report_v1(pg_temp.d(-30),pg_temp.d(0));
 select is((select (v->'by_currency'->'ILS'->>'received_gross_minor')::bigint from t where k='fin'),80000::bigint,'gross received');
 select is((select (v->'by_currency'->'ILS'->>'refunded_minor')::bigint from t where k='fin'),10000::bigint,'refunds');
 select is((select (v->'by_currency'->'ILS'->>'net_received_minor')::bigint from t where k='fin'),70000::bigint,'net received before costs');
-select is((select (v->'by_currency'->'ILS'->>'outstanding_minor')::bigint from t where k='fin'),50000::bigint,'outstanding as of period end');
+select is((select (v->'by_currency'->'ILS'->>'outstanding_active_minor')::bigint from t where k='fin'),50000::bigint,'outstanding on active contracts as of period end');
 select is((select (v->'unknown'->>'memberships_without_price')::int from t where k='fin'),2,'memberships without a price are reported as unknown, not zero');
 
 -- ------------------------------------------------------------ B13–B15
@@ -133,6 +133,52 @@ select ok((claim_export_v1('98000000-0000-4000-8000-000000000001',(select v->>'d
 reset role;
 select is((select count(*) from or_private.export_jobs where file is not null),0::bigint,'temporary file deleted after download');
 select is((select count(*) from or_private.audit_events where action in ('export_requested','export_ready','export_downloaded')),3::bigint,'export lifecycle audited without content');
+
+-- ------------------------------------------------ review round 3 follow-ups
+-- Reproducibility: a reversal after the period end does not rewrite that period.
+update public.payment_records set reversed_at=now(), reversed_by='91000000-0000-4000-8000-000000000001', reversal_reason='typo'
+  where id='96000000-0000-4000-8000-000000000001';
+select is((or_private.financial_report_internal(or_private.today()-30, or_private.today()-1, null)->'by_currency'->'ILS'->>'received_gross_minor')::bigint,
+  80000::bigint,'closed period unchanged by a later reversal');
+select is((or_private.financial_report_internal(or_private.today()-30, or_private.today(), null)->'by_currency'->'ILS'->>'received_gross_minor')::bigint,
+  30000::bigint,'period including the reversal excludes it');
+-- Ended contracts are reported separately from active receivables.
+insert into public.memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status,price_minor,currency,plan_version_id) values
+ ('95000000-0000-4000-8000-000000000006','93000000-0000-4000-8000-000000000005','personal',or_private.today()-100,or_private.today()-10,3,'expired',20000,'ILS','94000000-0000-4000-8000-000000000002');
+select is((or_private.financial_report_internal(or_private.today()-30, or_private.today(), null)->'by_currency'->'ILS'->>'outstanding_ended_minor')::bigint,
+  20000::bigint,'ended contract balance is not mixed with active receivables');
+-- Renewed terms without a recorded price are unknown, not credit.
+insert into public.membership_events(membership_id,relationship_id,kind) values
+ ('95000000-0000-4000-8000-000000000003','93000000-0000-4000-8000-000000000003','renewed');
+select is((select count(*) from or_private.membership_balances_internal(or_private.today()) b
+  where b.membership_id='95000000-0000-4000-8000-000000000003' and b.balance_status='unknown_renewal_price' and b.outstanding_minor is null),1::bigint,
+  'renewed membership balance is reported as unknown');
+-- Service-only export functions are not callable by clients.
+set local role authenticated;
+do $$ begin perform pg_temp.actor('91000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','aal2'); end $$;
+select throws_ok($$select export_payload_v1('98000000-0000-4000-8000-000000000001')$$,'42501',null,'owner cannot read raw export payloads');
+select throws_ok($$select complete_export_v1('98000000-0000-4000-8000-000000000001','UEs=',1)$$,'42501',null,'owner cannot complete exports');
+select throws_ok($$select purge_exports_v1()$$,'42501',null,'clients cannot purge exports');
+select throws_ok($$select request_export_v1(gen_random_uuid(),'financial',jsonb_build_object('from',pg_temp.d(-30),'to',pg_temp.d(0),'tier','gold'),array['summary'])$$,
+  '22023','invalid_export_scope','invalid financial tier rejected at request');
+select lives_ok($$select request_export_v1('98000000-0000-4000-8000-000000000002','financial',jsonb_build_object('from',pg_temp.d(-30),'to',pg_temp.d(0)),array['summary','outstanding'])$$,
+  'financial export request');
+select lives_ok($$select request_export_v1('98000000-0000-4000-8000-000000000003','customers','{"query":"0501234567"}',array['name'])$$,'search export request');
+reset role;
+select is((select (export_payload_v1('98000000-0000-4000-8000-000000000002')->'report') - 'generated_at'),
+  or_private.financial_report_internal(or_private.today()-30, or_private.today(), null),'export payload equals the screen definition exactly');
+select ok((select bool_and(details::text not like '%0501234567%') from or_private.audit_events where action like 'export_%'),'audit details carry keys, never filter values');
+-- Another owner cannot see or claim this owner's jobs.
+insert into or_private.owner_grants(profile_id) values ('91000000-0000-4000-8000-000000000002');
+set local role authenticated;
+do $$ begin perform pg_temp.actor('91000000-0000-4000-8000-000000000002','92000000-0000-4000-8000-000000000002','aal2'); end $$;
+select throws_ok($$select export_status_v1('98000000-0000-4000-8000-000000000002')$$,'42501','export_unavailable','other owner cannot read job status');
+select throws_ok($$select request_export_v1('98000000-0000-4000-8000-000000000002','financial',jsonb_build_object('from',pg_temp.d(-30),'to',pg_temp.d(0)),array['summary','outstanding'])$$,
+  '42501','export_unavailable','other owner replaying a job id learns nothing');
+reset role;
+select public.fail_export_v1('98000000-0000-4000-8000-000000000003','generation_failed');
+select is((select filters from or_private.export_jobs where id='98000000-0000-4000-8000-000000000003'),'{}'::jsonb,'search text scrubbed when a job finishes');
+select is((select count(*) from or_private.audit_events where action='export_failed' and details->>'outcome'='generation_failed'),1::bigint,'failure outcome audited');
 
 select * from finish();
 rollback;

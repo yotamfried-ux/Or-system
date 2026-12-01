@@ -41,6 +41,12 @@ const customerColumns: Record<string, { header: string; value: (r: Row) => strin
   restricted: { header: "הגבלת הזמנות", value: (r) => Boolean(r.restricted) },
 };
 
+const localTime = (iso: string): string => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso
+    : new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" }).format(d);
+};
+
 const major = (minor: unknown): number => {
   if (typeof minor !== "number" || !Number.isSafeInteger(minor)) throw new Error("invalid_amount");
   return minor / 100;
@@ -62,7 +68,7 @@ export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; ro
         {
           name: "פרטי הייצוא",
           headers: ["שדה", "ערך"],
-          rows: [["נוצר בתאריך", payload.snapshot_at], ["מספר שורות", rows.length],
+          rows: [["נוצר בתאריך (שעון ישראל)", localTime(payload.snapshot_at)], ["מספר שורות", rows.length],
             ["סינון", JSON.stringify(payload.filters)]],
         },
       ],
@@ -81,12 +87,15 @@ export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; ro
         [currency, "החזרים", major(v.refunded_minor)],
         [currency, "התקבל נטו לפני עלויות", major(v.net_received_minor)],
         [currency, "ערך חוזים שנחתמו בתקופה", major(v.contracted_minor)],
-        [currency, "יתרה לגבייה בסוף התקופה", major(v.outstanding_minor)],
+        [currency, "יתרה לגבייה — מנויים פעילים (צפוי)", major(v.outstanding_active_minor)],
+        [currency, "יתרה לגבייה — מנויים שהסתיימו", major(v.outstanding_ended_minor)],
         [currency, "זיכוי ללקוחות", major(v.customer_credit_minor)],
       );
     }
     rows.push(["", "מנויים ללא מחיר רשום (לא ידוע)", report.unknown.memberships_without_price ?? 0]);
     rows.push(["", "תשלומים שלא שויכו למנוי", report.unknown.payments_not_linked_to_membership ?? 0]);
+    rows.push(["", "יתרות לא ידועות — חידוש ללא מחיר", report.unknown.balances_unknown_renewal_price ?? 0]);
+    rows.push(["", "יתרות לא ידועות — שינוי מסלול", report.unknown.balances_unknown_tier_change ?? 0]);
     sheets.push({ name: "סיכום", headers: ["מטבע", "מדד", "סכום"], rows });
   }
   if (wanted.has("payments")) {
@@ -107,9 +116,10 @@ export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; ro
   if (wanted.has("outstanding")) {
     sheets.push({
       name: "יתרות פתוחות",
-      headers: ["מזהה מנוי", "מסלול", "מחיר חוזה", "שולם", "הוחזר", "יתרה", "מטבע"],
-      rows: report.outstanding.map((o) => [o.membership_id as string, tierLabel[o.tier as string] ?? String(o.tier),
-        major(o.contracted_minor), major(o.paid_minor), major(o.refunded_minor), major(o.outstanding_minor), o.currency as string]),
+      headers: ["לקוח", "מסלול", "סטטוס מנוי", "מחיר חוזה", "שולם", "הוחזר", "יתרה", "מטבע"],
+      rows: report.outstanding.map((o) => [(o.customer_name as string | null) ?? "לא נרשם", tierLabel[o.tier as string] ?? String(o.tier),
+        String(o.membership_status), major(o.contracted_minor), major(o.paid_minor), major(o.refunded_minor),
+        o.outstanding_minor == null ? "לא ידוע" : major(o.outstanding_minor), o.currency as string]),
     });
   }
   if (sheets.length !== wanted.size) throw new Error("invalid_export_scope");

@@ -41,7 +41,7 @@ Source: `feat/v1-backend` at `517cc0cb90cd7532147ad8d67acba4138af3799b`, Node 24
 | B01–B04 settings, booking policy, restrictions | `20261201000200_business_settings.sql` | `80_business_settings.sql` 60 assertions | PROVEN (local) for implemented rules; see gaps |
 | B06–B08 dashboards/reports | `20261201000300_reports_exports.sql` | `90_reports_exports.sql` | PROVEN (local, synthetic fixtures) |
 | B11/B12 customers | same | `90_reports_exports.sql` | PROVEN (local) |
-| B13–B15 XLSX exports | same + `src/server/{xlsx,exports}.ts`, `/api/v1/exports/**` | vitest 10 (openpyxl readback), integration `owner-exports.mjs` 4 scenarios | PROVEN (local) |
+| B13–B15 XLSX exports | same + `src/server/{xlsx,exports}.ts`, `/api/v1/exports/**` | vitest 10 (openpyxl readback), integration `owner-exports.mjs` 4 scenarios; third independent review round applied | PROVEN (local) |
 
 Totals at this revision: pgTAP 452/452, vitest 10/10, integration 12/12 (2 suites), `npm audit` 0, Gitleaks history clean. Two independent review rounds (separate agent) on owner/ledger and settings; all important findings fixed and re-tested. Hosted environments: NOT TESTED (owner chose local stage).
 
@@ -51,3 +51,5 @@ Totals at this revision: pgTAP 452/452, vitest 10/10, integration 12/12 (2 suite
 - Contact columns (email/phone) are not exportable until a purpose-specific selection is approved (B13 "if approved").
 - Who receives the owner grant (ADR 0001).
 - Hosted Supabase must enable TOTP MFA to match local config.
+- Third review (reports/exports) applied: exact tier filter for sessions; tier-change replacements excluded from new/returning/sold (reported as `tier_changes`); ledger reversals are time-aware so closed periods are reproducible; receivables split into active (expected) and ended; balances after a renewal or tier change are reported as **unknown** (no renewal price or payment-transfer policy exists — owner decision needed, O03/O14); export audit carries kind, filter keys, columns, row count and outcome without values; search text scrubbed from finished jobs; DB-side 20 000-row cap; per-owner serialization of export requests. pgTAP 468/468.
+- Still open from that review: no test for session tier filter with real calendar rows, DST-boundary report fixtures, concurrent download claims at HTTP level, sort modes other than name, B11 "invited" listed only as a count (invitations hold no name by design).

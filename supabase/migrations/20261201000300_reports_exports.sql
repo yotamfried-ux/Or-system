@@ -6,6 +6,28 @@
 -- never selected here (ADR 0001, B13).
 
 -- --------------------------------------------------------------- helpers
+-- Structured, content-free audit details (B15: scope, count, outcome). Never values.
+alter table or_private.audit_events add column details jsonb
+  check (details is null or (jsonb_typeof(details) = 'object' and pg_column_size(details) <= 2048));
+
+create function or_private.audit_details(p_actor uuid, p_action text, p_subject uuid, p_details jsonb)
+returns void language sql security definer set search_path = '' as $$
+  insert into or_private.audit_events(actor_id, action, subject_id, details) values (p_actor, p_action, p_subject, p_details);
+$$;
+
+-- Memberships created by a tier change (linked through the 'changed' event result).
+create function or_private.tier_change_replacements()
+returns table(membership_id uuid) language sql stable security definer set search_path = '' as $$
+  select (e.result->'replacement'->>'id')::uuid from public.membership_events e
+  where e.kind = 'changed' and e.result->'replacement'->>'id' is not null
+$$;
+
+-- A ledger row counts for a report ending on p_to unless it was reversed on or before p_to (local date),
+-- so a later correction does not rewrite a closed period.
+create function or_private.live_on(p_reversed_at timestamptz, p_to date)
+returns boolean language sql immutable set search_path = '' as $$
+  select p_reversed_at is null or timezone('Asia/Jerusalem', p_reversed_at)::date > p_to
+$$;
 create function or_private.validate_period(p_from date, p_to date)
 returns void language plpgsql immutable set search_path = '' as $$
 begin
@@ -121,24 +143,36 @@ $$;
 
 -- ---------------------------------------------------------- B08 ledger math
 create function or_private.membership_balances_internal(p_as_of date)
-returns table(relationship_id uuid, membership_id uuid, tier text, currency text, contracted_minor bigint,
-  paid_minor bigint, refunded_minor bigint, outstanding_minor bigint, credit_minor bigint)
+returns table(relationship_id uuid, customer_name text, membership_id uuid, tier text, membership_status text, currency text,
+  contracted_minor bigint, paid_minor bigint, refunded_minor bigint, outstanding_minor bigint, credit_minor bigint,
+  balance_status text)
 language sql stable security definer set search_path = '' as $$
   with alloc as (
     select p.membership_id,
       sum(p.amount_minor) as paid,
       coalesce(sum((select coalesce(sum(r.amount_minor),0) from public.payment_refunds r
-        where r.payment_id = p.id and r.reversed_at is null and r.refunded_on <= p_as_of)),0) as refunded
+        where r.payment_id = p.id and or_private.live_on(r.reversed_at, p_as_of) and r.refunded_on <= p_as_of)),0) as refunded
     from public.payment_records p
-    where p.reversed_at is null and p.membership_id is not null and p.received_on <= p_as_of
+    where or_private.live_on(p.reversed_at, p_as_of) and p.membership_id is not null and p.received_on <= p_as_of
     group by p.membership_id
+  ), classified as (
+    select m.*, coalesce(a.paid,0)::bigint as paid, coalesce(a.refunded,0)::bigint as refunded,
+      case
+        when m.status = 'changed' then 'unknown_tier_change'
+        when exists (select 1 from public.membership_events e where e.membership_id = m.id and e.kind = 'renewed'
+          and timezone('Asia/Jerusalem', e.occurred_at)::date <= p_as_of) then 'unknown_renewal_price'
+        else 'known' end as balance_status
+    from public.memberships m left join alloc a on a.membership_id = m.id
+    where m.price_minor is not null and m.starts_on <= p_as_of
   )
-  select m.relationship_id, m.id, m.tier, m.currency, m.price_minor,
-    coalesce(a.paid,0)::bigint, coalesce(a.refunded,0)::bigint,
-    greatest(m.price_minor - (coalesce(a.paid,0) - coalesce(a.refunded,0)), 0)::bigint,
-    greatest((coalesce(a.paid,0) - coalesce(a.refunded,0)) - m.price_minor, 0)::bigint
-  from public.memberships m left join alloc a on a.membership_id = m.id
-  where m.price_minor is not null and m.starts_on <= p_as_of and m.status <> 'changed'
+  select c.relationship_id, coalesce(o.full_name, pr.display_name), c.id, c.tier, c.status, c.currency, c.price_minor, c.paid, c.refunded,
+    case when c.balance_status = 'known' then greatest(c.price_minor - (c.paid - c.refunded), 0) end::bigint,
+    case when c.balance_status = 'known' then greatest((c.paid - c.refunded) - c.price_minor, 0) end::bigint,
+    c.balance_status
+  from classified c
+  join public.coach_trainees r on r.id = c.relationship_id
+  join public.profiles pr on pr.id = r.trainee_id
+  left join public.onboarding o on o.relationship_id = c.relationship_id
 $$;
 
 create function or_private.customer_detail(p_relationship_id uuid)
@@ -215,13 +249,15 @@ begin
     'period', jsonb_build_object('from', p_from, 'to', p_to, 'time_zone', 'Asia/Jerusalem'),
     'customers', (select jsonb_build_object(
         'active', count(distinct m.relationship_id) filter (where m.starts_on <= p_to and m.ends_on > p_from and m.status <> 'changed'),
-        'new', count(distinct m.relationship_id) filter (where m.starts_on between p_from and p_to and not exists (
+        'new', count(distinct m.relationship_id) filter (where m.starts_on between p_from and p_to and not m.replacement and not exists (
           select 1 from public.memberships e where e.relationship_id = m.relationship_id and e.starts_on < m.starts_on)),
-        'returning', count(distinct m.relationship_id) filter (where m.starts_on between p_from and p_to and exists (
+        'returning', count(distinct m.relationship_id) filter (where m.starts_on between p_from and p_to and not m.replacement and exists (
           select 1 from public.memberships e where e.relationship_id = m.relationship_id and e.starts_on < m.starts_on)))
-      from public.memberships m where p_tier is null or m.tier = p_tier),
+      from (select mm.*, mm.id in (select membership_id from or_private.tier_change_replacements()) as replacement
+        from public.memberships mm) m where p_tier is null or m.tier = p_tier),
     'packages', (select jsonb_build_object(
-        'sold', count(*) filter (where m.starts_on between p_from and p_to),
+        'sold', count(*) filter (where m.starts_on between p_from and p_to and not m.replacement),
+        'tier_changes', count(*) filter (where m.starts_on between p_from and p_to and m.replacement),
         'active', count(*) filter (where m.status = 'active' and m.starts_on <= p_to and m.ends_on > p_from),
         'expiring', count(*) filter (where m.status = 'active' and m.ends_on between p_from and p_to),
         'ended', count(*) filter (where m.status in ('cancelled','expired') and m.ends_on between p_from and p_to),
@@ -229,7 +265,8 @@ begin
           where e.kind = 'renewed' and e.occurred_at >= b.from_at and e.occurred_at < b.to_at and (p_tier is null or mm.tier = p_tier)),
         'churned', count(*) filter (where m.status in ('cancelled','expired') and m.ends_on between p_from and p_to
           and not exists (select 1 from public.memberships n where n.relationship_id = m.relationship_id and n.starts_on >= m.ends_on)))
-      from public.memberships m where p_tier is null or m.tier = p_tier),
+      from (select mm.*, mm.id in (select membership_id from or_private.tier_change_replacements()) as replacement
+        from public.memberships mm) m where p_tier is null or m.tier = p_tier),
     'sessions', (select jsonb_build_object(
         'scheduled', count(*),
         'completed', count(*) filter (where c.state = 'completed'),
@@ -241,8 +278,10 @@ begin
         'definition_not_attended', 'planned_past_start_without_recorded_workout')
       from public.calendar_workouts c
       where c.scheduled_at >= b.from_at and c.scheduled_at < b.to_at
-        and (p_tier is null or or_private.booking_mode(c.relationship_id, c.scheduled_at) =
-          case p_tier when 'personal' then 'personal' when 'group' then 'group' else 'online' end)),
+        and (p_tier is null or exists (select 1 from public.memberships m where m.relationship_id = c.relationship_id
+          and m.tier = p_tier and m.status <> 'changed'
+          and m.starts_on <= timezone('Asia/Jerusalem', c.scheduled_at)::date
+          and m.ends_on > timezone('Asia/Jerusalem', c.scheduled_at)::date))),
     'group_utilization', (select case when cap is null then jsonb_build_object('status','unknown_capacity')
         else jsonb_build_object('status','known', 'capacity_per_session', cap, 'sessions', count(distinct g.id),
           'seats_filled', count(p.calendar_workout_id) filter (where p.removed_at is null),
@@ -289,9 +328,9 @@ begin
         select currency from public.payment_records union select currency from public.memberships where currency is not null
       ), pay as (
         select p.* from public.payment_records p left join public.memberships m on m.id = p.membership_id
-        where p.reversed_at is null and (p_tier is null or m.tier = p_tier)
+        where or_private.live_on(p.reversed_at, p_to) and (p_tier is null or m.tier = p_tier)
       ), ref as (
-        select r.*, p.currency from public.payment_refunds r join pay p on p.id = r.payment_id where r.reversed_at is null
+        select r.*, p.currency from public.payment_refunds r join pay p on p.id = r.payment_id where or_private.live_on(r.reversed_at, p_to)
       )
       select jsonb_object_agg(c.currency, jsonb_build_object(
         'received_gross_minor', (select coalesce(sum(amount_minor),0) from pay where currency = c.currency and received_on between p_from and p_to),
@@ -300,29 +339,36 @@ begin
           - (select coalesce(sum(amount_minor),0) from ref where currency = c.currency and refunded_on between p_from and p_to),
         'contracted_minor', (select coalesce(sum(price_minor),0) from public.memberships m where m.currency = c.currency
           and m.starts_on between p_from and p_to and m.status <> 'changed' and (p_tier is null or m.tier = p_tier)),
-        'outstanding_minor', (select coalesce(sum(outstanding_minor),0) from or_private.membership_balances_internal(p_to) b
-          where b.currency = c.currency and (p_tier is null or b.tier = p_tier)),
+        'outstanding_active_minor', (select coalesce(sum(outstanding_minor),0) from or_private.membership_balances_internal(p_to) b
+          where b.currency = c.currency and b.membership_status = 'active' and (p_tier is null or b.tier = p_tier)),
+        'outstanding_ended_minor', (select coalesce(sum(outstanding_minor),0) from or_private.membership_balances_internal(p_to) b
+          where b.currency = c.currency and b.membership_status in ('cancelled','expired') and (p_tier is null or b.tier = p_tier)),
         'customer_credit_minor', (select coalesce(sum(credit_minor),0) from or_private.membership_balances_internal(p_to) b
           where b.currency = c.currency and (p_tier is null or b.tier = p_tier))))
       from cur c), '{}'::jsonb),
     'unknown', jsonb_build_object(
       'memberships_without_price', (select count(*) from public.memberships m where m.price_minor is null
         and m.starts_on <= p_to and m.ends_on > p_from and (p_tier is null or m.tier = p_tier)),
-      'payments_not_linked_to_membership', (select count(*) from public.payment_records p where p.reversed_at is null
-        and p.membership_id is null and p.received_on between p_from and p_to)),
+      'payments_not_linked_to_membership', (select count(*) from public.payment_records p where or_private.live_on(p.reversed_at, p_to)
+        and p.membership_id is null and p.received_on between p_from and p_to and p_tier is null),
+      'balances_unknown_renewal_price', (select count(*) from or_private.membership_balances_internal(p_to) b
+        where b.balance_status = 'unknown_renewal_price' and (p_tier is null or b.tier = p_tier)),
+      'balances_unknown_tier_change', (select count(*) from or_private.membership_balances_internal(p_to) b
+        where b.balance_status = 'unknown_tier_change' and (p_tier is null or b.tier = p_tier))),
     'payments', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'relationship_id', p.relationship_id,
         'membership_id', p.membership_id, 'received_on', p.received_on, 'amount_minor', p.amount_minor, 'currency', p.currency,
         'method', p.method, 'external_reference', p.external_reference) order by p.received_on, p.id)
       from public.payment_records p left join public.memberships m on m.id = p.membership_id
-      where p.reversed_at is null and p.received_on between p_from and p_to and (p_tier is null or m.tier = p_tier)), '[]'::jsonb),
+      where or_private.live_on(p.reversed_at, p_to) and p.received_on between p_from and p_to and (p_tier is null or m.tier = p_tier)), '[]'::jsonb),
     'refunds', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'payment_id', r.payment_id, 'refunded_on', r.refunded_on,
         'amount_minor', r.amount_minor, 'currency', p.currency) order by r.refunded_on, r.id)
       from public.payment_refunds r join public.payment_records p on p.id = r.payment_id
       left join public.memberships m on m.id = p.membership_id
-      where r.reversed_at is null and p.reversed_at is null and r.refunded_on between p_from and p_to
+      where or_private.live_on(r.reversed_at, p_to) and or_private.live_on(p.reversed_at, p_to) and r.refunded_on between p_from and p_to
         and (p_tier is null or m.tier = p_tier)), '[]'::jsonb),
     'outstanding', coalesce((select jsonb_agg(to_jsonb(b) order by b.outstanding_minor desc, b.membership_id)
-      from or_private.membership_balances_internal(p_to) b where b.outstanding_minor > 0 and (p_tier is null or b.tier = p_tier)), '[]'::jsonb)
+      from or_private.membership_balances_internal(p_to) b
+      where (b.outstanding_minor > 0 or b.balance_status <> 'known') and (p_tier is null or b.tier = p_tier)), '[]'::jsonb)
   );
 end;
 $$;
@@ -371,9 +417,13 @@ declare
   j or_private.export_jobs;
 begin
   perform or_private.require_owner(true);
+  perform pg_advisory_xact_lock(hashtextextended('export_owner:' || auth.uid()::text, 0));
   select * into j from or_private.export_jobs where id = p_job_id;
+  if found and j.owner_id <> auth.uid() then
+    raise exception using errcode = '42501', message = 'export_unavailable';
+  end if;
   if found then
-    if j.owner_id <> auth.uid() or j.kind <> p_kind or j.filters <> p_filters or j.columns <> p_columns then
+    if j.kind <> p_kind or j.filters <> p_filters or j.columns <> p_columns then
       raise exception using errcode = '23505', message = 'export_request_conflict';
     end if;
     return jsonb_build_object('id', j.id, 'state', j.state);
@@ -397,6 +447,9 @@ begin
       perform 1 from or_private.customer_rows_internal(p_filters) limit 1;
     else
       perform or_private.validate_period((p_filters->>'from')::date, (p_filters->>'to')::date);
+      if p_filters ? 'tier' and (p_filters->>'tier') not in ('basic','premium','personal','group') then
+        raise exception using errcode = '22023', message = 'invalid_export_scope';
+      end if;
     end if;
   exception when invalid_datetime_format or datetime_field_overflow or invalid_text_representation then
     raise exception using errcode = '22023', message = 'invalid_export_scope';
@@ -408,7 +461,9 @@ begin
   end if;
   insert into or_private.export_jobs(id, owner_id, kind, filters, columns)
     values (p_job_id, auth.uid(), p_kind, p_filters, p_columns) returning * into j;
-  perform or_private.audit('export_requested', null, p_job_id);
+  perform or_private.audit_details(auth.uid(), 'export_requested', p_job_id, jsonb_build_object(
+    'kind', p_kind, 'filter_keys', (select coalesce(jsonb_agg(k order by k), '[]'::jsonb) from jsonb_object_keys(p_filters) k),
+    'columns', to_jsonb(p_columns)));
   return jsonb_build_object('id', j.id, 'state', j.state);
 end;
 $$;
@@ -428,6 +483,7 @@ begin
   if j.kind = 'customers' then
     select coalesce(jsonb_agg(x - 'email' - 'phone' - 'relationship_id' - 'membership_id' order by x->>'name' collate "C", x->>'relationship_id'), '[]'::jsonb)
       into rows from or_private.customer_rows_internal(j.filters) x;
+    if jsonb_array_length(rows) > 20000 then raise exception using errcode = '22023', message = 'export_too_large'; end if;
     return jsonb_build_object('kind', j.kind, 'columns', to_jsonb(j.columns), 'filters', j.filters,
       'snapshot_at', now(), 'rows', rows);
   end if;
@@ -453,7 +509,7 @@ begin
     row_count = p_row_count, token_digest = extensions.digest(token, 'sha256'),
     ready_at = clock_timestamp(), expires_at = clock_timestamp() + interval '10 minutes'
   where id = p_job_id;
-  insert into or_private.audit_events(actor_id, action, subject_id) values (j.owner_id, 'export_ready', p_job_id);
+  perform or_private.audit_details(j.owner_id, 'export_ready', p_job_id, jsonb_build_object('row_count', p_row_count));
   return jsonb_build_object('id', p_job_id, 'state', 'ready', 'row_count', p_row_count, 'download_token', token,
     'expires_at', clock_timestamp() + interval '10 minutes');
 end;
@@ -462,12 +518,13 @@ $$;
 create function or_private.fail_export(p_job_id uuid, p_code text)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
-  update or_private.export_jobs set state = 'failed', failure_code = coalesce(nullif(p_code,''),'export_failed'),
-    finished_at = clock_timestamp(), file = null
+  update or_private.export_jobs set state = 'failed',
+    failure_code = case when p_code ~ '^[a-z_]{1,64}$' then p_code else 'export_failed' end,
+    finished_at = clock_timestamp(), file = null, filters = filters - 'query'
   where id = p_job_id and state = 'generating';
   if found then
-    insert into or_private.audit_events(actor_id, action, subject_id)
-      select owner_id, 'export_failed', id from or_private.export_jobs where id = p_job_id;
+    perform or_private.audit_details((select owner_id from or_private.export_jobs where id = p_job_id), 'export_failed', p_job_id,
+      jsonb_build_object('outcome', (select failure_code from or_private.export_jobs where id = p_job_id)));
   end if;
 end;
 $$;
@@ -485,15 +542,16 @@ begin
     raise exception using errcode = '42501', message = 'export_unavailable';
   end if;
   if j.state = 'ready' and j.expires_at <= clock_timestamp() then
-    update or_private.export_jobs set state = 'expired', file = null, finished_at = clock_timestamp() where id = p_job_id;
+    update or_private.export_jobs set state = 'expired', file = null, filters = filters - 'query', finished_at = clock_timestamp() where id = p_job_id;
     perform or_private.audit('export_expired', null, p_job_id);
     return jsonb_build_object('id', p_job_id, 'state', 'expired');
   end if;
   if j.state <> 'ready' then
     return jsonb_build_object('id', p_job_id, 'state', j.state);
   end if;
-  update or_private.export_jobs set state = 'downloaded', file = null, finished_at = clock_timestamp() where id = p_job_id;
-  perform or_private.audit('export_downloaded', null, p_job_id);
+  update or_private.export_jobs set state = 'downloaded', file = null, filters = filters - 'query', finished_at = clock_timestamp()
+    where id = p_job_id;
+  perform or_private.audit_details(auth.uid(), 'export_downloaded', p_job_id, jsonb_build_object('row_count', j.row_count, 'outcome', 'delivered'));
   return jsonb_build_object('id', p_job_id, 'state', 'downloaded', 'kind', j.kind, 'row_count', j.row_count,
     'created_at', j.created_at, 'sha256', encode(j.file_sha256, 'hex'), 'file_base64', encode(j.file, 'base64'));
 end;
@@ -519,7 +577,7 @@ declare
 begin
   update or_private.export_jobs set state = case when state = 'ready' then 'expired' else 'failed' end,
     failure_code = case when state = 'generating' then 'generation_timeout' else failure_code end,
-    file = null, finished_at = clock_timestamp()
+    file = null, filters = filters - 'query', finished_at = clock_timestamp()
   where (state = 'ready' and expires_at <= now()) or (state = 'generating' and created_at <= now() - interval '10 minutes');
   get diagnostics n = row_count;
   return n;
@@ -552,6 +610,8 @@ returns void language sql security invoker set search_path = '' as $$ select or_
 create function public.purge_exports_v1()
 returns integer language sql security invoker set search_path = '' as $$ select or_private.purge_exports() $$;
 
+revoke all on function or_private.audit_details(uuid,text,uuid,jsonb), or_private.tier_change_replacements(),
+  or_private.live_on(timestamptz,date) from public, anon, authenticated, service_role;
 revoke all on function or_private.validate_period(date,date), or_private.local_bounds(date,date),
   or_private.customer_rows_internal(jsonb), or_private.membership_balances_internal(date),
   or_private.business_metrics_internal(date,date,text), or_private.financial_report_internal(date,date,text),
