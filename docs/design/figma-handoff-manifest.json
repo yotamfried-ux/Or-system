@@ -898,60 +898,246 @@
       "width": 1440,
       "height": 900,
       "layout": "NONE"
+    },
+    {
+      "code": "C27",
+      "nodeId": "35:603",
+      "name": "OR V3.1 / C27 / כללי אימון וביטול",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM19",
+      "nodeId": "35:624",
+      "name": "OR V3.1 / CM19 / כללי אימון וביטול",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C28",
+      "nodeId": "35:645",
+      "name": "OR V3.1 / C28 / הגבלת הזמנות ללקוחות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM20",
+      "nodeId": "35:666",
+      "name": "OR V3.1 / CM20 / הגבלת הזמנות ללקוחות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C29",
+      "nodeId": "35:687",
+      "name": "OR V3.1 / C29 / מסלולים ומחירים",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM21",
+      "nodeId": "35:708",
+      "name": "OR V3.1 / CM21 / מסלולים ומחירים",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C30",
+      "nodeId": "35:729",
+      "name": "OR V3.1 / C30 / שעות פעילות וזמינות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM22",
+      "nodeId": "35:750",
+      "name": "OR V3.1 / CM22 / שעות פעילות וזמינות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C31",
+      "nodeId": "35:771",
+      "name": "OR V3.1 / C31 / דוחות העסק",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM23",
+      "nodeId": "35:792",
+      "name": "OR V3.1 / CM23 / דוחות העסק",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C32",
+      "nodeId": "35:813",
+      "name": "OR V3.1 / C32 / תשלומים והכנת סליקה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM24",
+      "nodeId": "35:834",
+      "name": "OR V3.1 / CM24 / תשלומים והכנת סליקה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C33",
+      "nodeId": "35:855",
+      "name": "OR V3.1 / C33 / סקירת שינוי בהגדרות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM25",
+      "nodeId": "35:873",
+      "name": "OR V3.1 / CM25 / סקירת שינוי בהגדרות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C34",
+      "nodeId": "35:891",
+      "name": "OR V3.1 / C34 / אישור הגבלת הזמנות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM26",
+      "nodeId": "35:909",
+      "name": "OR V3.1 / CM26 / אישור הגבלת הזמנות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C35",
+      "nodeId": "35:927",
+      "name": "OR V3.1 / C35 / חבילות לקראת סיום",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM27",
+      "nodeId": "35:948",
+      "name": "OR V3.1 / CM27 / חבילות לקראת סיום",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "C36",
+      "nodeId": "35:969",
+      "name": "OR V3.1 / C36 / רישום תשלום חיצוני",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM28",
+      "nodeId": "35:990",
+      "name": "OR V3.1 / CM28 / רישום תשלום חיצוני",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM29",
+      "nodeId": "35:1086",
+      "name": "OR V3.1 / CM29 / הגדרות העסק",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
     }
   ],
   "components": [
     {
       "nodeId": "10:332",
-      "name": "OR / Icon / home"
+      "name": "OR / Icon / home",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:335",
-      "name": "OR / Icon / users"
+      "name": "OR / Icon / users",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:338",
-      "name": "OR / Icon / calendar"
+      "name": "OR / Icon / calendar",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:341",
-      "name": "OR / Icon / chat"
+      "name": "OR / Icon / chat",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:344",
-      "name": "OR / Icon / list"
+      "name": "OR / Icon / list",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:347",
-      "name": "OR / Icon / alert"
+      "name": "OR / Icon / alert",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:350",
-      "name": "OR / Icon / file"
+      "name": "OR / Icon / file",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:353",
-      "name": "OR / Icon / chart"
+      "name": "OR / Icon / chart",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:356",
-      "name": "OR / Icon / check"
+      "name": "OR / Icon / check",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:359",
-      "name": "OR / Icon / play"
+      "name": "OR / Icon / play",
+      "layout": "NONE"
     },
     {
       "nodeId": "10:360",
-      "name": "OR / Action / Primary"
+      "name": "OR / Action / Primary",
+      "layout": "HORIZONTAL"
     },
     {
       "nodeId": "10:362",
-      "name": "OR / Action / Secondary"
+      "name": "OR / Action / Secondary",
+      "layout": "HORIZONTAL"
     },
     {
       "nodeId": "10:364",
-      "name": "OR / List / Detail row"
+      "name": "OR / List / Detail row",
+      "layout": "VERTICAL"
+    },
+    {
+      "nodeId": "35:1081",
+      "name": "OR / Field / Text or number",
+      "layout": "VERTICAL"
     }
   ],
   "variables": [
@@ -1134,5 +1320,18 @@
     "nodeId": "12:451",
     "result": "React TSX, CSS variables, component definitions, temporary SVG asset links and screenshot returned; absolute layout requires adaptation"
   },
-  "implementationStatus": "NOT_STARTED"
+  "implementationStatus": "NOT_STARTED",
+  "latestAudit": {
+    "date": "2026-12-01",
+    "frames": 133,
+    "links": 610,
+    "hit44": 610,
+    "invalid": 0,
+    "crossWidth": 24,
+    "rootOverflow": 0,
+    "newFrames": 21,
+    "newAutoLayoutContent": 21,
+    "newReachableSameWidth": 21,
+    "newNestedOverflow": 0
+  }
 }
