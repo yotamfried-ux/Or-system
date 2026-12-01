@@ -12,3 +12,6 @@ Reference [legal specification](master-spec.md), [research/reuse](research-and-r
 | P1 L18,L19 | notifications exist, optional dispatch described; browser UI not built. | Model purposes/suppression/withdrawal and provider-independent gate; default no marketing, no external sensitive payload, fixture tests. Client network/storage/UX later. |
 | P1 L11,L12,L23 | design spec WCAG and Figma, not live. | Add legal routes/content contracts, accessible files/copy and contact intake Backend; actual Frontend keyboard/screen reader, physical device and legal audit only after design approval. |
 Test evidence: pgTAP, Auth/REST/Storage integration, unit tests and synthetic drills; actual runtime outcomes required. Legal counsel/owner must approve policies; no live data. No merge or code change by this documentation task.
+
+## Execution refinement
+Follow [E01–E14](engineering-completion.md) for exact tasks, reuse source and acceptance tests; [O01–O16](or-owner-actions.md) names client-owned policy dependencies. Drafts in [draft package](draft-package.md). Continue independent backend tasks with synthetic policies, no frontend before design approval, no production release until L24.

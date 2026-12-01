@@ -50,3 +50,6 @@
 מלאי סופי יכלול כל שדה, מקור, purpose, חובה/רשות, notice/version, basis, controller/holder, recipients, location, access, retention, deletion, legal hold, owner/evidence. אין להפעיל נתונים אמיתיים לפני סגירה.
 ## 5. שערים
 Backend: data inventory + privacy threat model לפני שינוי schema; TDD של L02–L10,L13–L21 הרלוונטיים; בדיקות synthetic DB/Auth/REST/Storage, fail closed, no cross-tenant, ללא ספק אמיתי לא מאושר. לא לטעון ש־UI או חוק עברו בדיקה מ-backend בלבד. Frontend: מסכי §3 + L11–L12 ומבחני משתמש/נגישות/צרכנות. Production: L24, כל ספק ותחולה נבדקו, runbook, ראיות ותיק מסירה; אין release לפני כן. עדכון בכל שינוי מדינה, ספק, שימוש חדש במידע, קטינים, שיווק, סליקה, AI, היקף מאגר או חוק.
+
+## 6. חלוקת אחריות (מחייבת)
+[O01–O16 — משימות אור](or-owner-actions.md) · [E01–E14 — משימות הצוות ומקורות שימוש חוזר](engineering-completion.md) · [טיוטות שהוכנו](draft-package.md). עובדות/החלטות עסק/אישור מומחה לפי תחולה באחריות אור לתיאום; טיוטות, קוד, הנגשה ובדיקות באחריות צוות. אין לחסום עבודה עצמאית ואין לשחרר מדיניות לא מאושרת. O/E אינם מחליפים L01–L24.
