@@ -30,3 +30,6 @@ After owner+client approval: use Figma MCP get_design_context per exact node + s
 
 ## Customer management and Excel handoff
 [B11–B15](../specification/customer-management-and-excel-export.md), [198-frame manifest](figma-handoff-manifest.json), [49-task evidence](customer-excel-ux-validation.json). Use C39–50, CM30–41, K39–50 as responsive design references; actual table/list, input, filters, permission, loading/error/expired and XLSX download contracts still required. Figma mock controls for error/empty examples are not production navigation; preserve actual source-of-truth and explicit scope. No frontend before approval.
+
+## V4 simplified workspace handoff (supersedes earlier navigation)
+Use [V4](workspace-v4.md) and [manifest](workspace-v4-manifest.json) as the target information architecture. Prior 198-frame manifest is historical detailed reference; map to one authorized customer identity, reusable components and contextual actions/states. 53 new coach frames are design variants, not routes. Do not ship legacy duplicate navigation or inert demo controls; finish tablet detail actions, actual inputs, contextual export and return-to-context, trainee consolidation, physical-device and user validation before frontend approval. No changes to backend scope, data authority or privacy gates.

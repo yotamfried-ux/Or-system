@@ -1900,5 +1900,20 @@
     "invalid": 0,
     "newFrames": 36,
     "newReachable": 36
+  },
+  "v4": {
+    "status": "REVIEW_CANDIDATE_PARTIAL_NOT_APPROVED",
+    "legacyFrameCount": 198,
+    "coachStateCount": 53,
+    "primaryDestinations": 6,
+    "secondarySettings": 1,
+    "manifest": "workspace-v4-manifest.json",
+    "policy": "workspace-v4.md",
+    "entryNodes": {
+      "desktop": "51:966",
+      "mobile": "51:2082",
+      "tablet": "51:3041"
+    },
+    "note": "Existing screens array is historical detailed reference, not canonical route inventory; V4 frames in separate map."
   }
 }

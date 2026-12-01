@@ -19,3 +19,6 @@ Adaptive both roles: desktop/tablet/mobile, safe-area and keyboard, real Android
 
 ## Customer and financial export design
 [Latest 198-frame manifest](docs/design/figma-handoff-manifest.json), [numerical UX audit](docs/design/customer-excel-ux-validation.json), [B11–B15](docs/specification/customer-management-and-excel-export.md). 36 new screens, 791/791 reaction targets, 49 paths, 22 unchanged. Visual proxy and structural evidence only, no complete interaction or final responsive approval. No actual .xlsx generated. Existing adaptive gaps persist.
+
+## V4 — approved information architecture, visual review pending
+[Workspace V4](docs/design/workspace-v4.md) supersedes prior navigation structure, not palette or full design approval. Six coach destinations + secondary settings; single customer profile, local tabs/filters/actions and one work queue. 53 editable Figma frames across 1440/390/768, 485 same-width links, 22 unresolved tablet details, 9 unsafe demo links disabled, no human or runtime evidence. [V4 map](docs/design/workspace-v4-manifest.json). Keep 198 earlier frames as legacy detail/state references; do not implement them as independent routes. No frontend before complete design approval.
