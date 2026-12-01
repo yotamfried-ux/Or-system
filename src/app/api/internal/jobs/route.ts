@@ -42,6 +42,8 @@ export async function GET(request: Request) {
     // Deletes only datasets with an approved retention policy (none approved yet, O08).
     // A07: sends at most one queued aggregate report per run; no-op unless enabled and approved.
     eos_export: async () => {
+      const built = await client.rpc("pi_build_due_v1");
+      if (built.error) return false;
       const outcome = await deliverNextReport((fn, args) => client.rpc(fn, args), eosConfig());
       return !outcome.attempted || outcome.status === 200 || outcome.status === 201;
     },

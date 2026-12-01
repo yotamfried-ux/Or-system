@@ -32,7 +32,7 @@ create table or_private.pi_settings (
   installation_code text check (installation_code ~ '^[a-z0-9-]{1,48}$'),
   release_group text not null default 'v1' check (release_group ~ '^[a-z0-9.-]{1,32}$'),
   k_threshold integer not null default 20 check (k_threshold >= 20),
-  approved_metrics text[] not null default '{}',
+  approved_metrics text[] not null default '{}' check (approved_metrics <@ array['paid_conversion','renewal_rate','churn_rate','refund_rate','task_success']),
   export_approved_at timestamptz,     -- operator, after O17 and anonymity review
   measurement_approved_at timestamptz, -- operator, after O17/O12 review
   updated_at timestamptz not null default now()
@@ -127,7 +127,7 @@ begin
   perform or_private.consume_rate('ux_event', 120);
   insert into or_private.pi_events(id, event_type, subject_id, props) values (p_id, p_event_type, auth.uid(), p_props)
     on conflict (id) do nothing;
-  return jsonb_build_object('recorded', true);
+  return jsonb_build_object('recorded', found);
 end;
 $$;
 
@@ -144,19 +144,28 @@ language sql stable security definer set search_path = '' as $$
     select c.trainee_id from cohort c where exists (select 1 from public.payment_records p where p.relationship_id = c.id
       and p.reversed_at is null and p.received_on >= p_start and p.received_on < p_end)
   ), ending as (
-    select m.relationship_id, m.id from public.memberships m where m.ends_on >= p_start and m.ends_on < p_end and m.status <> 'changed'
+    -- cohort by the ORIGINAL term end, so a renewal (which extends ends_on) stays in its window
+    select m.relationship_id, m.id, (m.starts_on + make_interval(months => m.initial_months))::date as term_end
+    from public.memberships m
+    where (m.starts_on + make_interval(months => m.initial_months))::date >= p_start
+      and (m.starts_on + make_interval(months => m.initial_months))::date < p_end and m.status <> 'changed'
   ), renewed as (
     select e.relationship_id from ending e where exists (select 1 from public.membership_events v where v.membership_id = e.id and v.kind = 'renewed')
-      or exists (select 1 from public.memberships n where n.relationship_id = e.relationship_id and n.starts_on >= (select ends_on from public.memberships where id = e.id))
+      or exists (select 1 from public.memberships n where n.relationship_id = e.relationship_id and n.id <> e.id and n.starts_on >= e.term_end)
   ), payers as (
     select distinct p.relationship_id from public.payment_records p where p.reversed_at is null and p.received_on >= p_start and p.received_on < p_end
   ), refunded as (
     select distinct p.relationship_id from public.payment_records p join public.payment_refunds f on f.payment_id = p.id
     where p.reversed_at is null and f.reversed_at is null and p.received_on >= p_start and p.received_on < p_end
+      and f.refunded_on >= p_start and f.refunded_on < p_end
   ), tasks as (
+    -- only people whose opt-in is still current
     select e.subject_id, e.event_type from or_private.pi_events e
     where e.event_type in ('task_started','task_completed') and timezone('Asia/Jerusalem', e.recorded_at)::date >= p_start
       and timezone('Asia/Jerusalem', e.recorded_at)::date < p_end
+      and or_private.current_consent(e.subject_id, 'local_measurement') = 'granted'
+  ), started as (select distinct subject_id from tasks where event_type = 'task_started'
+  ), succeeded as (select distinct t.subject_id from tasks t join started s on s.subject_id = t.subject_id where t.event_type = 'task_completed'
   )
   select 'paid_conversion', (select count(distinct trainee_id) from cohort), (select count(distinct trainee_id) from paid), (select count(distinct trainee_id) from cohort)
   union all
@@ -167,9 +176,7 @@ language sql stable security definer set search_path = '' as $$
   union all
   select 'refund_rate', (select count(*) from payers), (select count(*) from refunded), (select count(*) from payers)
   union all
-  select 'task_success', (select count(distinct subject_id) from tasks where event_type = 'task_started'),
-    (select count(distinct subject_id) from tasks where event_type = 'task_completed'),
-    (select count(distinct subject_id) from tasks where event_type = 'task_started')
+  select 'task_success', (select count(*) from started), (select count(*) from succeeded), (select count(*) from started)
 $$;
 
 -- ------------------------------------------------- A06 aggregation/queue
@@ -181,6 +188,7 @@ create table or_private.pi_reports (
   suppressed jsonb not null default '[]'::jsonb,
   state text not null check (state in ('queued','sent','failed','cancelled','suppressed')),
   attempts integer not null default 0,
+  claimed_until timestamptz,
   receiver_code text check (receiver_code ~ '^[a-z_]{1,40}$'),
   created_at timestamptz not null default now(),
   sent_at timestamptz,
@@ -190,16 +198,14 @@ alter table or_private.pi_reports enable row level security;
 
 -- Builds one fixed monthly window. Rows below k (or with a complement below k)
 -- are suppressed; only approved registry metrics; no overlapping windows.
-create function or_private.pi_build_report(p_window_start date)
-returns jsonb language plpgsql security definer set search_path = '' as $$
+create function or_private.pi_compose(p_window_start date)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare
   s or_private.pi_settings;
   w_end date;
   rows jsonb := '[]'::jsonb;
   dropped jsonb := '[]'::jsonb;
   c record;
-  body jsonb;
-  r or_private.pi_reports;
 begin
   select * into s from or_private.pi_settings;
   if p_window_start is null or extract(day from p_window_start) <> 1 then
@@ -208,11 +214,6 @@ begin
   w_end := (p_window_start + interval '1 month')::date;
   if w_end > or_private.today() then
     raise exception using errcode = '22023', message = 'window_not_closed';
-  end if;
-  select * into r from or_private.pi_reports where window_start = p_window_start and window_end = w_end;
-  if found then return jsonb_build_object('id', r.id, 'state', r.state, 'body', r.body, 'suppressed', r.suppressed); end if;
-  if exists (select 1 from or_private.pi_reports x where x.window_start < w_end and p_window_start < x.window_end) then
-    raise exception using errcode = '23505', message = 'overlapping_window';
   end if;
   for c in select * from or_private.pi_metric_counts(p_window_start, w_end) m where m.metric_id = any(s.approved_metrics) order by m.metric_id loop
     if c.eligible_distinct >= s.k_threshold and c.numerator >= s.k_threshold and c.denominator >= 2 * s.k_threshold
@@ -223,33 +224,79 @@ begin
       dropped := dropped || jsonb_build_array(c.metric_id);
     end if;
   end loop;
-  body := jsonb_build_object('schema_version', 1, 'installation_code', coalesce(s.installation_code, 'unconfigured'),
-    'window_start', p_window_start, 'window_end', w_end, 'release_group', s.release_group, 'rows', rows);
+  return jsonb_build_object('body', jsonb_build_object('schema_version', 1, 'installation_code', coalesce(s.installation_code, 'unconfigured'),
+    'window_start', p_window_start, 'window_end', w_end, 'release_group', s.release_group, 'rows', rows), 'suppressed', dropped);
+end;
+$$;
+
+-- Stores a window only while export is enabled and approved, so a build with
+-- export off can never lock a window as permanently suppressed.
+create function or_private.pi_build_report(p_window_start date)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  s or_private.pi_settings;
+  composed jsonb;
+  w_end date;
+  r or_private.pi_reports;
+begin
+  select * into s from or_private.pi_settings;
+  if not s.research_export_enabled or s.export_approved_at is null then
+    raise exception using errcode = '55000', message = 'export_disabled';
+  end if;
+  composed := or_private.pi_compose(p_window_start);
+  w_end := (p_window_start + interval '1 month')::date;
+  select * into r from or_private.pi_reports where window_start = p_window_start and window_end = w_end;
+  if found then return jsonb_build_object('id', r.id, 'state', r.state, 'body', r.body, 'suppressed', r.suppressed); end if;
+  if exists (select 1 from or_private.pi_reports x where x.window_start < w_end and p_window_start < x.window_end) then
+    raise exception using errcode = '23505', message = 'overlapping_window';
+  end if;
   insert into or_private.pi_reports(window_start, window_end, body, suppressed, state)
-    values (p_window_start, w_end, body, dropped,
-      case when jsonb_array_length(rows) = 0 or not s.research_export_enabled or s.export_approved_at is null then 'suppressed' else 'queued' end)
+    values (p_window_start, w_end, composed->'body', composed->'suppressed',
+      case when jsonb_array_length(composed->'body'->'rows') = 0 then 'suppressed' else 'queued' end)
     returning * into r;
   return jsonb_build_object('id', r.id, 'state', r.state, 'body', r.body, 'suppressed', r.suppressed);
+end;
+$$;
+
+-- Scheduled: build the last closed month once, only when export is enabled and approved.
+create function or_private.pi_build_due()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  last_month date := (date_trunc('month', or_private.today()::timestamp) - interval '1 month')::date;
+begin
+  if not (select research_export_enabled and export_approved_at is not null from or_private.pi_settings) then
+    return jsonb_build_object('built', false, 'reason', 'export_disabled');
+  end if;
+  if exists (select 1 from or_private.pi_reports where window_start = last_month) then
+    return jsonb_build_object('built', false, 'reason', 'already_built');
+  end if;
+  return jsonb_build_object('built', true, 'report', or_private.pi_build_report(last_month));
 end;
 $$;
 
 -- Owner preview of exactly what would leave OR for a window (built, not sent).
 create function or_private.pi_preview(p_window_start date)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  stored jsonb;
 begin
   perform or_private.require_owner(false);
-  return (select jsonb_build_object('body', r.body, 'suppressed', r.suppressed, 'state', r.state)
-    from or_private.pi_reports r where r.window_start = p_window_start);
+  select jsonb_build_object('body', r.body, 'suppressed', r.suppressed, 'state', r.state) into stored
+    from or_private.pi_reports r where r.window_start = p_window_start;
+  return coalesce(stored, or_private.pi_compose(p_window_start) || '{"state":"not_built"}'::jsonb);
 end;
 $$;
 
 -- Service-only adapter hooks (A07). Export runs only while enabled and approved.
+-- Lease-based claim so concurrent job runs never send the same report twice.
 create function or_private.pi_next_report()
-returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('id', r.id, 'body', r.body, 'installation_code', s.installation_code)
-  from or_private.pi_reports r cross join or_private.pi_settings s
-  where r.state = 'queued' and s.research_export_enabled and s.export_approved_at is not null and r.attempts < 10
-  order by r.window_start limit 1
+returns jsonb language sql volatile security definer set search_path = '' as $$
+  update or_private.pi_reports r set claimed_until = now() + interval '2 minutes'
+  where r.id = (select x.id from or_private.pi_reports x cross join or_private.pi_settings s
+    where x.state = 'queued' and s.research_export_enabled and s.export_approved_at is not null
+      and (x.claimed_until is null or x.claimed_until < now())
+    order by x.window_start limit 1 for update of x skip locked)
+  returning jsonb_build_object('id', r.id, 'body', r.body, 'installation_code', (select installation_code from or_private.pi_settings))
 $$;
 
 create function or_private.pi_record_delivery(p_id uuid, p_status integer, p_code text)
@@ -257,7 +304,8 @@ returns void language plpgsql security definer set search_path = '' as $$
 begin
   update or_private.pi_reports set attempts = attempts + 1,
     receiver_code = case when p_code ~ '^[a-z_]{1,40}$' then p_code else 'unknown' end,
-    state = case when p_status in (200, 201) then 'sent' when p_status in (409, 422, 403) then 'failed' else state end,
+    state = case when p_status in (200, 201) then 'sent' when p_status in (409, 422, 403) or attempts + 1 >= 10 then 'failed' else state end,
+    claimed_until = null,
     sent_at = case when p_status in (200, 201) then now() else sent_at end
   where id = p_id and state = 'queued';
   insert into or_private.audit_events(action, subject_id, details)
@@ -276,13 +324,18 @@ create function public.pi_preview_v1(p_window_start date)
 returns jsonb language sql stable security invoker set search_path = '' as $$ select or_private.pi_preview(p_window_start) $$;
 create function public.pi_build_report_v1(p_window_start date)
 returns jsonb language sql security invoker set search_path = '' as $$ select or_private.pi_build_report(p_window_start) $$;
+create function public.pi_build_due_v1()
+returns jsonb language sql security invoker set search_path = '' as $$ select or_private.pi_build_due() $$;
 create function public.pi_next_report_v1()
-returns jsonb language sql stable security invoker set search_path = '' as $$ select or_private.pi_next_report() $$;
+returns jsonb language sql volatile security invoker set search_path = '' as $$ select or_private.pi_next_report() $$;
 create function public.pi_record_delivery_v1(p_id uuid, p_status integer, p_code text)
 returns void language sql security invoker set search_path = '' as $$ select or_private.pi_record_delivery(p_id,p_status,p_code) $$;
 
 revoke all on or_private.pi_event_types, or_private.pi_settings, or_private.pi_events, or_private.pi_reports
   from public, anon, authenticated;
+revoke all on function or_private.pi_compose(date), or_private.pi_build_due(), public.pi_build_due_v1() from public, anon, authenticated, service_role;
+grant execute on function or_private.pi_build_due(), public.pi_build_due_v1() to service_role;
+grant execute on function or_private.pi_compose(date) to authenticated;
 revoke all on function or_private.pi_metric_counts(date,date), or_private.pi_build_report(date), or_private.pi_next_report(),
   or_private.pi_record_delivery(uuid,integer,text), public.pi_build_report_v1(date), public.pi_next_report_v1(),
   public.pi_record_delivery_v1(uuid,integer,text)
@@ -297,3 +350,22 @@ to authenticated;
 alter table or_private.job_runs drop constraint job_runs_job_check;
 alter table or_private.job_runs add constraint job_runs_job_check
   check (job in ('membership','engagement','media_deletion','export_purge','retention','eos_export'));
+
+-- Withdrawing local measurement erases that person's optional events.
+create function or_private.erase_measurement_on_withdrawal()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.purpose = 'local_measurement' and new.decision = 'withdrawn' then
+    delete from or_private.pi_events where subject_id = new.profile_id;
+  end if;
+  return new;
+end;
+$$;
+create trigger purpose_consents_erase_measurement after insert on public.purpose_consents
+for each row execute function or_private.erase_measurement_on_withdrawal();
+revoke all on function or_private.erase_measurement_on_withdrawal() from public, anon, authenticated, service_role;
+
+-- Optional events are a retention dataset (period still requires O08 approval).
+alter table or_private.retention_policies drop constraint retention_policies_dataset_check;
+alter table or_private.retention_policies add constraint retention_policies_dataset_check
+  check (dataset in ('notifications','export_jobs','rate_windows','pi_events'));

@@ -21,11 +21,10 @@ test("approved aggregate report reaches the EOS reference receiver exactly once"
     insert into public.payment_records(id,relationship_id,amount_minor,currency,method,received_on,recorded_by,request)
       select gen_random_uuid(), r.id, 10000, 'ILS', 'cash', '${windowStart}'::date + 5, r.coach_id, '{}'
       from (select * from public.coach_trainees where created_at = '${windowStart}'::date + interval '3 days' order by id limit 25) r;`);
-  const built = JSON.parse(sql(`select or_private.pi_build_report('${windowStart}')`));
-  assert.equal(built.state, "queued");
-  assert.deepEqual(built.body.rows, [{ metric_id: "paid_conversion", eligible_distinct: 60, numerator: 25, denominator: 60 }]);
-
+  // The scheduled job builds the last closed month itself and sends it.
   assert.equal((await runJobs()).status, 200);
+  const stored = JSON.parse(sql(`select body from or_private.pi_reports where window_start='${windowStart}'`));
+  assert.deepEqual(stored.rows, [{ metric_id: "paid_conversion", eligible_distinct: 60, numerator: 25, denominator: 60 }]);
   const received = await (await fetch(admin)).json();
   assert.equal(received.length, 1);
   assert.equal(received[0].status, 201);
@@ -37,5 +36,8 @@ test("approved aggregate report reaches the EOS reference receiver exactly once"
   assert.equal((await runJobs()).status, 200);
   assert.equal((await (await fetch(admin)).json()).length, 1, "sent report is not re-sent");
 
+  // Revocation: export off -> job stays quiet, no outbound traffic.
   sql(`update or_private.pi_settings set research_export_enabled=false;`);
+  assert.equal((await runJobs()).status, 200);
+  assert.equal((await (await fetch(admin)).json()).length, 1, "no outbound request after revocation");
 });

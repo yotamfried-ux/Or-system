@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(18);
+select plan(30);
 
 insert into auth.users(id,email,email_confirmed_at) values
  ('d1000000-0000-4000-8000-000000000001','owner@example.test',now()),
@@ -62,6 +62,46 @@ select is(public.pi_next_report_v1(),null,'nothing queued to send');
 set local role authenticated;
 select pg_temp.actor('d1000000-0000-4000-8000-000000000002','d2000000-0000-4000-8000-000000000002');
 select throws_ok($$select public.pi_next_report_v1()$$,'42501',null,'clients cannot read the export queue');
+
+-- Round 5 follow-ups
+reset role;
+-- 25 of the 30 cohort members pay in the window: 25/30 has complement 5 < k -> suppressed; add 30 more non-payers -> 25/60 queued.
+delete from or_private.pi_reports;
+insert into public.payment_records(id,relationship_id,amount_minor,currency,method,received_on,recorded_by,request)
+  select gen_random_uuid(), r.id, 1000, 'ILS', 'cash', (date_trunc('month', now()) - interval '1 month')::date + 5, 'd1000000-0000-4000-8000-000000000001', '{}'
+  from (select id from public.coach_trainees where coach_id='d1000000-0000-4000-8000-000000000001' order by id limit 25) r;
+select ok((or_private.pi_compose((date_trunc('month', now()) - interval '1 month')::date)->'suppressed') ? 'paid_conversion','complement below k is suppressed (25 of 30)');
+insert into auth.users(id,email) select ('d8000000-0000-4000-8000-'||lpad(g::text,12,'0'))::uuid, 'n'||g||'@example.test' from generate_series(1,30) g;
+insert into public.coach_trainees(coach_id,trainee_id,created_at)
+  select 'd1000000-0000-4000-8000-000000000001', ('d8000000-0000-4000-8000-'||lpad(g::text,12,'0'))::uuid,
+    (date_trunc('month', now()) - interval '1 month' + interval '2 days') from generate_series(1,30) g;
+set local role service_role;
+select is((public.pi_build_due_v1()->'report'->>'state'),'queued','scheduled build queues a report above k (25 of 60)');
+select is((public.pi_build_due_v1()->>'reason'),'already_built','a window is built once');
+select isnt(public.pi_next_report_v1(),null,'queued report is claimable');
+select is(public.pi_next_report_v1(),null,'a claimed report is not handed to a concurrent run');
+reset role;
+update or_private.pi_reports set claimed_until=null, attempts=9;
+create temp table rid as select id from or_private.pi_reports limit 1;
+grant select on rid to service_role;
+set local role service_role;
+select lives_ok($$select public.pi_record_delivery_v1((select id from rid),503,'http_503')$$,'tenth failed attempt recorded');
+reset role;
+select is((select state from or_private.pi_reports limit 1),'failed','attempt cap marks the report failed');
+update or_private.pi_reports set state='queued', attempts=0;
+set local role authenticated;
+select pg_temp.actor('d1000000-0000-4000-8000-000000000001','d2000000-0000-4000-8000-000000000001');
+select lives_ok($$select public.set_pi_controls_v1(null,false)$$,'owner revokes export');
+reset role;
+select is((select state from or_private.pi_reports limit 1),'cancelled','revocation cancels queued reports');
+set local role service_role;
+select throws_ok($$select public.pi_build_report_v1((date_trunc('month', now()) - interval '2 month')::date)$$,'55000','export_disabled','no build while export is off');
+reset role;
+set local role authenticated;
+select pg_temp.actor('d1000000-0000-4000-8000-000000000002','d2000000-0000-4000-8000-000000000002');
+select lives_ok($$select public.set_purpose_consent_v1(gen_random_uuid(),'local_measurement',false)$$,'trainee withdraws measurement consent');
+reset role;
+select is((select count(*) from or_private.pi_events where subject_id='d1000000-0000-4000-8000-000000000002'),0::bigint,'withdrawal erases the person''s optional events');
 
 select * from finish();
 rollback;

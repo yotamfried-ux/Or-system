@@ -7,13 +7,22 @@ import { createHmac, randomBytes } from "node:crypto";
 
 export interface EosConfig { url: URL; installation: string; key: Buffer }
 
+// Destination allowlist (A07): the receiver host must be listed in
+// EOS_RECEIVER_ALLOWED_HOSTS; IP literals are refused; plain-http loopback is
+// accepted only for local tests: never on Vercel (VERCEL_ENV is always set there).
 export function eosConfig(env: Record<string, string | undefined> = process.env): EosConfig | null {
   const { EOS_RECEIVER_URL: raw, EOS_INSTALLATION_CODE: installation, EOS_INSTALLATION_KEY: hex } = env;
   if (!raw || !installation || !hex || !/^[a-z0-9-]{1,48}$/.test(installation) || !/^[0-9a-f]{64,128}$/.test(hex)) return null;
   let url: URL;
   try { url = new URL(raw); } catch { return null; }
-  const loopback = env.OR_EOS_ALLOW_LOOPBACK === "1" && url.protocol === "http:" && url.hostname === "127.0.0.1";
-  if ((url.protocol !== "https:" && !loopback) || url.username || url.password || url.search || url.hash) return null;
+  if (url.username || url.password || url.search || url.hash || url.pathname !== "/v1/aggregate-reports") return null;
+  const loopback = env.OR_EOS_ALLOW_LOOPBACK === "1" && !env.VERCEL_ENV
+    && url.protocol === "http:" && url.hostname === "127.0.0.1";
+  if (!loopback) {
+    const allowed = (env.EOS_RECEIVER_ALLOWED_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+    const ipLiteral = /^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname) || url.hostname.startsWith("[");
+    if (url.protocol !== "https:" || ipLiteral || !allowed.includes(url.hostname.toLowerCase())) return null;
+  }
   return { url, installation, key: Buffer.from(hex, "hex") };
 }
 
@@ -47,7 +56,9 @@ export async function deliverNextReport(rpc: Rpc, config: EosConfig | null, fetc
       headers: { ...headers, "content-type": "application/json" },
     });
     status = response.status;
-    const parsed = (await response.json().catch(() => null)) as { code?: unknown } | null;
+    const text = (await response.text()).slice(0, 4096);
+    let parsed: { code?: unknown } | null = null;
+    try { parsed = JSON.parse(text) as { code?: unknown }; } catch { parsed = null; }
     code = typeof parsed?.code === "string" && /^[a-z_]{1,40}$/.test(parsed.code) ? parsed.code : `http_${status}`;
   } catch {
     // Receiver outage never affects the service; the report stays queued.

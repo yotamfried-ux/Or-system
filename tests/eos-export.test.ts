@@ -4,13 +4,19 @@ import { deliverNextReport, eosConfig, signEosReport } from "../src/server/eos-e
 const key = "ab".repeat(32);
 describe("EOS adapter configuration (A07)", () => {
   it("accepts only https receivers without credentials or query", () => {
-    expect(eosConfig({ EOS_RECEIVER_URL: "https://eos.example/v1/aggregate-reports", EOS_INSTALLATION_CODE: "or-prod", EOS_INSTALLATION_KEY: key })).not.toBeNull();
-    for (const url of ["http://eos.example/v1", "https://u:p@eos.example/v1", "https://eos.example/v1?x=1", "ftp://eos.example"]) {
-      expect(eosConfig({ EOS_RECEIVER_URL: url, EOS_INSTALLATION_CODE: "or-prod", EOS_INSTALLATION_KEY: key })).toBeNull();
+    const base = { EOS_INSTALLATION_CODE: "or-prod", EOS_INSTALLATION_KEY: key, EOS_RECEIVER_ALLOWED_HOSTS: "eos.example" };
+    expect(eosConfig({ ...base, EOS_RECEIVER_URL: "https://eos.example/v1/aggregate-reports" })).not.toBeNull();
+    for (const url of ["http://eos.example/v1/aggregate-reports", "https://u:p@eos.example/v1/aggregate-reports",
+      "https://eos.example/v1/aggregate-reports?x=1", "https://other.example/v1/aggregate-reports",
+      "https://10.0.0.5/v1/aggregate-reports", "https://eos.example/admin", "ftp://eos.example/v1/aggregate-reports"]) {
+      expect(eosConfig({ ...base, EOS_RECEIVER_URL: url })).toBeNull();
     }
-    expect(eosConfig({ EOS_RECEIVER_URL: "http://127.0.0.1:3310/v1", EOS_INSTALLATION_CODE: "or-prod", EOS_INSTALLATION_KEY: key })).toBeNull();
-    expect(eosConfig({ EOS_RECEIVER_URL: "https://eos.example/v1", EOS_INSTALLATION_CODE: "OR PROD", EOS_INSTALLATION_KEY: key })).toBeNull();
-    expect(eosConfig({ EOS_RECEIVER_URL: "https://eos.example/v1", EOS_INSTALLATION_CODE: "or-prod", EOS_INSTALLATION_KEY: "short" })).toBeNull();
+    const loop = { ...base, EOS_RECEIVER_URL: "http://127.0.0.1:3310/v1/aggregate-reports", OR_EOS_ALLOW_LOOPBACK: "1" };
+    expect(eosConfig(loop)).not.toBeNull();
+    expect(eosConfig({ ...loop, VERCEL_ENV: "production" })).toBeNull();
+    expect(eosConfig({ ...loop, VERCEL_ENV: "preview" })).toBeNull();
+    expect(eosConfig({ ...base, EOS_RECEIVER_URL: "https://eos.example/v1/aggregate-reports", EOS_INSTALLATION_CODE: "OR PROD" })).toBeNull();
+    expect(eosConfig({ ...base, EOS_RECEIVER_URL: "https://eos.example/v1/aggregate-reports", EOS_INSTALLATION_KEY: "short" })).toBeNull();
   });
 
   it("signs the exact body; any change alters the signature", () => {
@@ -31,7 +37,8 @@ describe("EOS adapter configuration (A07)", () => {
     };
     const fetchFail = (async () => { throw new Error("down"); }) as unknown as typeof fetch;
     expect((await deliverNextReport(rpc, null, fetchFail)).code).toBe("adapter_not_configured");
-    const cfg = eosConfig({ EOS_RECEIVER_URL: "https://eos.example/v1", EOS_INSTALLATION_CODE: "or-prod", EOS_INSTALLATION_KEY: key });
+    const cfg = eosConfig({ EOS_RECEIVER_URL: "https://eos.example/v1/aggregate-reports", EOS_INSTALLATION_CODE: "or-prod",
+      EOS_INSTALLATION_KEY: key, EOS_RECEIVER_ALLOWED_HOSTS: "eos.example" });
     const outcome = await deliverNextReport(rpc, cfg, fetchFail);
     expect(outcome).toEqual({ attempted: true, status: 0, code: "network_error" });
     expect(calls.at(-1)).toContain('"p_status":0');

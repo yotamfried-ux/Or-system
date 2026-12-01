@@ -218,6 +218,11 @@ begin
         delete from or_private.export_jobs where id in (select x.id from or_private.export_jobs x where x.created_at < cutoff and x.state <> 'generating'
           and not exists (select 1 from or_private.legal_holds h where h.profile_id = x.owner_id and h.released_at is null) limit lim);
       end if;
+    elsif pol.dataset = 'pi_events' then
+      select count(*) into n from or_private.pi_events x where x.recorded_at < cutoff;
+      if not p_dry_run then
+        delete from or_private.pi_events where id in (select x.id from or_private.pi_events x where x.recorded_at < cutoff limit lim);
+      end if;
     elsif pol.dataset = 'rate_windows' then
       select count(*) into n from (select 1 from or_private.rate_windows x where x.window_start < cutoff) q;
       if not p_dry_run then
