@@ -31,3 +31,23 @@ Source: `feat/v1-backend` at `517cc0cb90cd7532147ad8d67acba4138af3799b`, Node 24
 - PROVEN: `npm run test:integration` — 6 scenarios in 1 suite PASS (the node runner reports 7 including the suite wrapper; Auth, relationship isolation, concurrent sync, Storage signing, cron token, session revocation).
 - FAILED then FIXED: CI `backend` job failed at the Gitleaks step (3 findings, all `generic-api-key` on public Figma `fileKey` values in `docs/design/*.json`). Added `.gitleaks.toml` that extends the default rules and allowlists only a `"fileKey"` line inside `docs/design/*.json`. Local Gitleaks 8.30.1 over all history: no leaks; negative control (an API-key-shaped value in the same kind of file) is still detected.
 - Note: `scripts/local-db.mjs` hid the CLI output; on a cold host the first run failed while images were still pulling. A direct `supabase start` succeeded.
+
+## B-series backend — 2026-12-01 (branch `claude/great-johnson-p2etui` @ f03453e, local Docker Supabase)
+| Requirement | Implementation | Evidence (executed) | Status |
+|---|---|---|---|
+| ADR 0001 owner capability | `20261201000000_owner.sql` | `60_owner.sql` 19 assertions; mutation (JWT-only aal) fails suite; integration: real TOTP step-up, revocation immediate | PROVEN (local) |
+| B05 plans/prices | `20261201000100_plans_payments.sql` | `70_plans_payments.sql` | PROVEN (local) |
+| B09 manual ledger | same | `70_plans_payments.sql` (step-up, idempotency, duplicate receipt, refund ≤ received, reversal-only corrections) | PROVEN (local); provider/tax documents NOT IMPLEMENTED by design (O14) |
+| B01–B04 settings, booking policy, restrictions | `20261201000200_business_settings.sql` | `80_business_settings.sql` 60 assertions | PROVEN (local) for implemented rules; see gaps |
+| B06–B08 dashboards/reports | `20261201000300_reports_exports.sql` | `90_reports_exports.sql` | PROVEN (local, synthetic fixtures) |
+| B11/B12 customers | same | `90_reports_exports.sql` | PROVEN (local) |
+| B13–B15 XLSX exports | same + `src/server/{xlsx,exports}.ts`, `/api/v1/exports/**` | vitest 10 (openpyxl readback), integration `owner-exports.mjs` 4 scenarios | PROVEN (local) |
+
+Totals at this revision: pgTAP 452/452, vitest 10/10, integration 12/12 (2 suites), `npm audit` 0, Gitleaks history clean. Two independent review rounds (separate agent) on owner/ledger and settings; all important findings fixed and re-tested. Hosted environments: NOT TESTED (owner chose local stage).
+
+### Open gaps and decisions (not invented)
+- Existing hard-coded examples remain active: 24h personal reschedule notice (`require_reschedule_notice`) and 10/14 business-day cancellation notice in membership summary. They coexist with owner-published booking policy. O03 decision needed: keep, replace by policy, or remove.
+- Not implemented pending definition: operating hours/availability windows for booking (only stored in `membership_policies.operating_hours`), automatic no-show policy, minimum interval between bookings, coach double-booking prevention (calendar rows mix self-guided online workouts and in-person sessions; needs owner definition of which modes occupy the coach).
+- Contact columns (email/phone) are not exportable until a purpose-specific selection is approved (B13 "if approved").
+- Who receives the owner grant (ADR 0001).
+- Hosted Supabase must enable TOTP MFA to match local config.

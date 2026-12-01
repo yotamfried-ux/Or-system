@@ -60,3 +60,6 @@ B01–B10 [requirements and tests](business-owner-controls-and-reports.md) exten
 [SUX01–SUX07](../design/workspace-v4.md#יעדי-קבלה-מוצעים-מחייבים-לבדיקה) cross-cut R01,R10–17,R22–30,N01–02,N04,N07–08,B01–B15,A01–A10,L01–L24,SEC01–SEC10. All prior requirements retained. [Map](../design/workspace-v4-manifest.json) covers all 198 previous frames as contexts/reference and 53 new coach states. Status: structural review candidate; [active inventory](../design/workspace-v4-review-inventory.json), 425/425 reachable, no named unwired or invalid targets; human/task/runtime acceptance NOT_TESTED.
 
 Backend branch-specific historical evidence: [verification](../architecture/verification.md). No new backend test execution in design review.
+
+## Implementation status — 2026-12-01
+B01–B06, B07 (query logic), B08, B09 (manual ledger), B11–B15: implemented and PROVEN on local disposable Supabase with synthetic fixtures; see [verification](../architecture/verification.md#b-series-backend--2026-12-01-branch-claudegreat-johnson-p2etui--f03453e-local-docker-supabase) for evidence and open gaps (operating hours, no-show policy, intervals, double-booking definition, contact export approval, O03 decision on hard-coded notice examples). B10, A01–A10, E02–E10: NOT IMPLEMENTED (next). Frontend: none (design approval pending). Hosted: NOT TESTED.
