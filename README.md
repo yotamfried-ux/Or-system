@@ -11,3 +11,5 @@
 - [ניהול סודות ומסירה](docs/security/env-inventory.md)
 
 אין לפרסם נתוני לקוחות או סודות. Reuse First. אין פיתוח Frontend לפני אישור UI/UX מלא של הבעלים והלקוחה; Backend שאינו תלוי בעיצוב מותר לאחר תכנון וביקורת אבטחה.
+
+- [מפרט משפטי ופרטיות L01–L24](docs/legal/master-spec.md) · [מחקר ושימוש חוזר](docs/legal/research-and-reuse.md) · [הנחיות Backend](docs/legal/backend-handoff.md)
