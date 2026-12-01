@@ -23,3 +23,9 @@ To rotate runtime credentials, create a scoped replacement in the approved proje
 | `EOS_RECEIVER_ALLOWED_HOSTS` | Comma-separated hostname allowlist for the receiver (A07); IP literals refused | EOS operator | production | update with receiver host |
 | `OR_TEST_PYTHON` | Path to python with openpyxl for workbook readback tests | dev/CI only | dev, CI | n/a |
 Owner step-up uses Supabase TOTP MFA; enable TOTP in every hosted project (no secret involved).
+
+## Hosted infrastructure check (read-only) — 2026-12-01
+- Supabase (MCP, the developer's account): one organization with two projects, `sportreel` and `appointment-system-frankfurt` (Tori). **No Supabase project exists for OR**, and no OR code or configuration references either project. OR must get its own project, ideally in an organization owned by Or (or transferable), per the handover requirement; never reuse the existing projects.
+- The cloud session's network allowlist contains `hvfpblugxqxwmmqqksjs.supabase.co`, which is **not** in that organization. Its owner is unknown from here; OR does not use it and must not be pointed at it.
+- Vercel: no read access from this session; `vercel.json` has `git.deploymentEnabled: false`, so no Preview/Production deployments are created from Git. Project creation, environment separation (Development / Preview / Production with separate Supabase projects; Preview never connected to Production data) and ownership remain owner actions.
+- Nothing was created, modified or linked during this check.
