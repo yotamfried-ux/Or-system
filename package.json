@@ -17,7 +17,8 @@
     "db:start": "node scripts/local-db.mjs",
     "db:reset": "supabase db reset",
     "jobs:local": "node --env-file-if-exists=.env.local scripts/local-jobs.mjs",
-    "check:inventory": "node scripts/check-data-inventory.mjs"
+    "check:inventory": "node scripts/check-data-inventory.mjs",
+    "types:db": "supabase gen types typescript --schema public > src/types/database.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

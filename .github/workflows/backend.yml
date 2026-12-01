@@ -45,6 +45,10 @@ jobs:
       - run: npm run build
       - run: npm run db:start
       - run: npm run test:db
+      - name: Generated database types match the migrations
+        run: |
+          npm run types:db
+          git diff --exit-code -- src/types/database.ts
       - run: npm run test:integration
       - if: always()
         run: npm exec -- supabase stop --no-backup
