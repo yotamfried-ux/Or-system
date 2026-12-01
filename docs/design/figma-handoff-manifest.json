@@ -1538,6 +1538,54 @@
       "width": 768,
       "height": 1024,
       "layout": "NONE"
+    },
+    {
+      "code": "C49",
+      "nodeId": "46:949",
+      "name": "OR V3.1 / C49 / הורדת Excel — דוגמה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C50",
+      "nodeId": "46:962",
+      "name": "OR V3.1 / C50 / הורדת Excel — דוגמה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM40",
+      "nodeId": "46:975",
+      "name": "OR V3.1 / CM40 / הורדת Excel — דוגמה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM41",
+      "nodeId": "46:988",
+      "name": "OR V3.1 / CM41 / הורדת Excel — דוגמה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "K49",
+      "nodeId": "46:1001",
+      "name": "OR V3.1 / K49 / הורדת Excel — דוגמה",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K50",
+      "nodeId": "46:1014",
+      "name": "OR V3.1 / K50 / הורדת Excel — דוגמה",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
     }
   ],
   "components": [
@@ -1845,12 +1893,12 @@
   },
   "customerExportAudit": {
     "date": "2026-12-01",
-    "frames": 192,
-    "links": 772,
-    "hit44": 772,
+    "frames": 198,
+    "links": 791,
+    "hit44": 791,
     "crossWidth": 0,
     "invalid": 0,
-    "newFrames": 30,
-    "newReachable": 30
+    "newFrames": 36,
+    "newReachable": 36
   }
 }

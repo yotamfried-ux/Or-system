@@ -9,17 +9,17 @@
   "issues": [],
   "newFrames": 36,
   "newReachable": 36,
-  "newAutoLayout": 30,
-  "textCount": 3123,
-  "heebo": 3123,
-  "solidFills": 5173,
-  "boundFills": 4899,
-  "newText": 366,
-  "newHeebo": 366,
-  "newFills": 585,
-  "newBound": 585,
-  "contrastPairs": 366,
-  "contrastPass": 366,
+  "newAutoLayout": 36,
+  "textCount": 3172,
+  "heebo": 3172,
+  "solidFills": 5253,
+  "boundFills": 4979,
+  "newText": 414,
+  "newHeebo": 414,
+  "newFills": 663,
+  "newBound": 663,
+  "contrastPairs": 414,
+  "contrastPass": 414,
   "contrastUnknown": 0,
   "contrastIssues": [],
   "results": [
@@ -1926,5 +1926,6 @@
     "desktopFinanceReadyClicks": 4,
     "desktopFinanceRetryClicks": 6
   },
-  "scope": "Navigation audit final; visual counters from first expansion until final visual audit is appended."
+  "scope": "Final structural and navigation audit. Not actual form input, file creation, download, real user success or timing. Contrast is nearest opaque solid ancestor proxy for new text only, not full rendered accessibility audit.",
+  "minContrast": 6.783488483419632
 }
