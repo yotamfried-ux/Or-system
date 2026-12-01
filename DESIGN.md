@@ -16,3 +16,6 @@ Adaptive both roles: desktop/tablet/mobile, safe-area and keyboard, real Android
 
 ## Latest adaptive evidence
 [162-frame manifest](docs/design/figma-handoff-manifest.json) and [audit](docs/design/adaptive-handoff-validation.json). 0 cross-width links; 663/663 targets; 29 new Auto Layout content frames; 51 secondary action occurrences explicitly incomplete. These simplified adaptive entry previews supplement, not supersede, the canonical detailed flows; no human timing or full design approval.
+
+## Customer and financial export design
+[Latest 198-frame manifest](docs/design/figma-handoff-manifest.json), [numerical UX audit](docs/design/customer-excel-ux-validation.json), [B11–B15](docs/specification/customer-management-and-excel-export.md). 36 new screens, 791/791 reaction targets, 49 paths, 22 unchanged. Visual proxy and structural evidence only, no complete interaction or final responsive approval. No actual .xlsx generated. Existing adaptive gaps persist.
