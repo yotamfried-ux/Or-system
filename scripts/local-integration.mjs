@@ -19,8 +19,10 @@ if (!apiUrl || !database || !publishable || !service || !local.test(new URL(apiU
 
 const port = process.env.OR_TEST_APP_PORT ?? "3300";
 // A07/B10: synthetic EOS receiver (verbatim reference implementation) on loopback only.
-const now = new Date();
-const monthStart = (offset) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1)).toISOString().slice(0, 10);
+// Month boundaries in Asia/Jerusalem, matching the database's business dates.
+const [jy, jm] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit" })
+  .format(new Date()).split("-").map(Number);
+const monthStart = (offset) => new Date(Date.UTC(jy, jm - 1 + offset, 1)).toISOString().slice(0, 10);
 const eosKey = randomBytes(32).toString("hex");
 const eosPort = Number(process.env.OR_TEST_EOS_PORT ?? "3310");
 const eos = await startEosReceiver({ port: eosPort, installation: "or-fixture", keyHex: eosKey,
