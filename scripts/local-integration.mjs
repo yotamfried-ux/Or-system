@@ -39,7 +39,7 @@ try {
     }
   }
   if (!listening) throw new Error("The local API did not become ready.");
-  const args = ["--test", "tests/integration/backend.mjs"];
+  const args = ["--test", "tests/integration/backend.mjs", "tests/integration/owner-exports.mjs"];
   const tests = spawn(process.execPath, args, { env, stdio: "inherit" });
   process.exitCode = await new Promise((resolve, reject) => {
     tests.on("error", reject);

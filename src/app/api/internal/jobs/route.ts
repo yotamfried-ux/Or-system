@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 type JobClient = NonNullable<ReturnType<typeof jobClient>>;
-type Job = "membership" | "engagement" | "media_deletion";
+type Job = "membership" | "engagement" | "media_deletion" | "export_purge";
 
 async function deleteApprovedMedia(client: JobClient): Promise<boolean> {
   const { data, error } = await client.rpc("private_media_deletion_queue_v1", { p_limit: 15 });
@@ -37,6 +37,7 @@ export async function GET(request: Request) {
     membership: async () => !(await client.rpc("run_membership_jobs", { p_limit: 100 })).error,
     engagement: async () => !(await client.rpc("run_engagement_jobs")).error,
     media_deletion: () => deleteApprovedMedia(client),
+    export_purge: async () => !(await client.rpc("purge_exports_v1")).error,
   };
   const run = async (job: Job) => {
     const attemptedAt = new Date().toISOString();
@@ -54,6 +55,7 @@ export async function GET(request: Request) {
   const deletion = run("media_deletion");
   const membership = await run("membership");
   const engagement = await run("engagement");
-  const outcomes = [membership, engagement, await deletion];
+  const purge = await run("export_purge");
+  const outcomes = [membership, engagement, purge, await deletion];
   return jsonResponse({ jobs: outcomes }, outcomes.every(({ ok }) => ok) ? 200 : 503);
 }

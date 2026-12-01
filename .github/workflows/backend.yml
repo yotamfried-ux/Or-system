@@ -33,6 +33,8 @@ jobs:
           tar -xzf "$work/gitleaks.tgz" -C "$work" gitleaks
           "$work/gitleaks" git --redact --no-banner --log-opts="--all"
       - run: npm ci
+      - name: Independent workbook reader for export tests
+        run: python3 -m pip install --user openpyxl==3.1.5
       - run: npm audit --audit-level=high
       - run: npm test
       - run: npm run typecheck

@@ -44,3 +44,13 @@ export function jsonResponse(body: object, status = 200): Response {
 export function errorResponse(code: string, status: number): Response {
   return jsonResponse({ error: { code } }, status);
 }
+
+// Maps database errors to stable public codes; owner and step-up refusals are
+// distinguishable so a client can prompt for MFA, everything else stays opaque.
+export function rpcError(error: { code?: string; message?: string }): Response {
+  if (error.message === "step_up_required") return errorResponse("step_up_required", 403);
+  if (error.message === "owner_required") return errorResponse("owner_required", 403);
+  const status = providerStatus(error.code ?? "");
+  const safe = /^[a-z][a-z0-9_]{1,63}$/.test(error.message ?? "") && status !== 503 && status !== 404;
+  return errorResponse(safe ? (error.message as string) : status === 404 ? "not_found" : status === 401 ? "login_required" : "request_failed", status);
+}

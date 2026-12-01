@@ -577,3 +577,8 @@ grant execute on function
   public.financial_report_v1(date,date,text), public.request_export_v1(uuid,text,jsonb,text[]),
   public.claim_export_v1(uuid,text), public.export_status_v1(uuid)
 to authenticated;
+
+-- Scheduled purge of expired/abandoned export files (B15) gets its own heartbeat.
+alter table or_private.job_runs drop constraint job_runs_job_check;
+alter table or_private.job_runs add constraint job_runs_job_check
+  check (job in ('membership','engagement','media_deletion','export_purge'));

@@ -1,0 +1,128 @@
+// B13/B14: maps an authorised export payload (built in the database from the same
+// definitions as the owner screens) to workbook sheets. Money arrives as integer
+// minor units and is written as numeric major units; unknown is never written as 0.
+import { buildXlsx, type XlsxSheet } from "./xlsx";
+
+type Row = Record<string, unknown>;
+export interface ExportPayload {
+  kind: "customers" | "financial";
+  columns: string[];
+  filters: Record<string, unknown>;
+  snapshot_at: string;
+  rows?: Row[];
+  report?: {
+    period: { from: string; to: string; time_zone: string };
+    by_currency: Record<string, Record<string, number>>;
+    unknown: Record<string, number>;
+    payments: Row[];
+    refunds: Row[];
+    outstanding: Row[];
+  };
+}
+
+const statusLabel: Record<string, string> = {
+  active: "פעיל", frozen: "מוקפא", onboarding: "בהצטרפות", ended: "הסתיים",
+};
+const tierLabel: Record<string, string> = {
+  basic: "Basic", premium: "Premium", personal: "אישי", group: "קבוצתי",
+};
+const methodLabel: Record<string, string> = {
+  cash: "מזומן", bank_transfer: "העברה בנקאית", bit: "ביט", paybox: "פייבוקס",
+  check: "צ'ק", card_external: "כרטיס (חיצוני)", other: "אחר",
+};
+
+const customerColumns: Record<string, { header: string; value: (r: Row) => string | number | boolean | null }> = {
+  name: { header: "שם", value: (r) => (r.name as string | null) ?? "לא נרשם" },
+  plan: { header: "מסלול", value: (r) => (r.plan_title as string | null) ?? tierLabel[r.tier as string] ?? "לא נרשם" },
+  status: { header: "סטטוס", value: (r) => statusLabel[r.status as string] ?? String(r.status) },
+  starts_on: { header: "תאריך התחלה", value: (r) => (r.starts_on as string | null) ?? null },
+  ends_on: { header: "תאריך סיום", value: (r) => (r.ends_on as string | null) ?? null },
+  remaining_sessions: { header: "אימונים שנותרו", value: (r) => (r.remaining_sessions as number | null) ?? null },
+  restricted: { header: "הגבלת הזמנות", value: (r) => Boolean(r.restricted) },
+};
+
+const major = (minor: unknown): number => {
+  if (typeof minor !== "number" || !Number.isSafeInteger(minor)) throw new Error("invalid_amount");
+  return minor / 100;
+};
+
+export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; rowCount: number } {
+  if (payload.kind === "customers") {
+    const cols = payload.columns.filter((c) => c in customerColumns);
+    if (cols.length !== payload.columns.length) throw new Error("invalid_export_scope");
+    const rows = payload.rows ?? [];
+    return {
+      rowCount: rows.length,
+      sheets: [
+        {
+          name: "לקוחות",
+          headers: cols.map((c) => customerColumns[c].header),
+          rows: rows.map((r) => cols.map((c) => customerColumns[c].value(r))),
+        },
+        {
+          name: "פרטי הייצוא",
+          headers: ["שדה", "ערך"],
+          rows: [["נוצר בתאריך", payload.snapshot_at], ["מספר שורות", rows.length],
+            ["סינון", JSON.stringify(payload.filters)]],
+        },
+      ],
+    };
+  }
+
+  const report = payload.report;
+  if (!report) throw new Error("invalid_payload");
+  const sheets: XlsxSheet[] = [];
+  const wanted = new Set(payload.columns);
+  if (wanted.has("summary")) {
+    const rows: (string | number)[][] = [];
+    for (const [currency, v] of Object.entries(report.by_currency)) {
+      rows.push(
+        [currency, "התקבל (ברוטו)", major(v.received_gross_minor)],
+        [currency, "החזרים", major(v.refunded_minor)],
+        [currency, "התקבל נטו לפני עלויות", major(v.net_received_minor)],
+        [currency, "ערך חוזים שנחתמו בתקופה", major(v.contracted_minor)],
+        [currency, "יתרה לגבייה בסוף התקופה", major(v.outstanding_minor)],
+        [currency, "זיכוי ללקוחות", major(v.customer_credit_minor)],
+      );
+    }
+    rows.push(["", "מנויים ללא מחיר רשום (לא ידוע)", report.unknown.memberships_without_price ?? 0]);
+    rows.push(["", "תשלומים שלא שויכו למנוי", report.unknown.payments_not_linked_to_membership ?? 0]);
+    sheets.push({ name: "סיכום", headers: ["מטבע", "מדד", "סכום"], rows });
+  }
+  if (wanted.has("payments")) {
+    sheets.push({
+      name: "תשלומים",
+      headers: ["תאריך קבלה", "סכום", "מטבע", "אמצעי", "אסמכתא", "מזהה תשלום"],
+      rows: report.payments.map((p) => [p.received_on as string, major(p.amount_minor), p.currency as string,
+        methodLabel[p.method as string] ?? String(p.method), (p.external_reference as string | null) ?? "לא נרשם", p.id as string]),
+    });
+  }
+  if (wanted.has("refunds")) {
+    sheets.push({
+      name: "החזרים",
+      headers: ["תאריך החזר", "סכום", "מטבע", "מזהה תשלום"],
+      rows: report.refunds.map((r) => [r.refunded_on as string, major(r.amount_minor), r.currency as string, r.payment_id as string]),
+    });
+  }
+  if (wanted.has("outstanding")) {
+    sheets.push({
+      name: "יתרות פתוחות",
+      headers: ["מזהה מנוי", "מסלול", "מחיר חוזה", "שולם", "הוחזר", "יתרה", "מטבע"],
+      rows: report.outstanding.map((o) => [o.membership_id as string, tierLabel[o.tier as string] ?? String(o.tier),
+        major(o.contracted_minor), major(o.paid_minor), major(o.refunded_minor), major(o.outstanding_minor), o.currency as string]),
+    });
+  }
+  if (sheets.length !== wanted.size) throw new Error("invalid_export_scope");
+  const rowCount = report.payments.length + report.refunds.length + report.outstanding.length;
+  return { sheets, rowCount };
+}
+
+export function buildExportWorkbook(payload: ExportPayload): { bytes: Uint8Array; rowCount: number } {
+  const { sheets, rowCount } = payloadSheets(payload);
+  return { bytes: buildXlsx(sheets), rowCount };
+}
+
+export function exportFilename(kind: string, createdAt: string): string {
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(createdAt)?.[0] ?? "export";
+  return `or-${kind === "financial" ? "financial" : "customers"}-${day}.xlsx`;
+}
