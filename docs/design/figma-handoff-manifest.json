@@ -1298,6 +1298,294 @@
       "width": 1440,
       "height": 900,
       "layout": "NONE"
+    },
+    {
+      "code": "C39",
+      "nodeId": "44:742",
+      "name": "OR V3.1 / C39 / ניהול לקוחות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C40",
+      "nodeId": "44:774",
+      "name": "OR V3.1 / C40 / נועה לוי",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C41",
+      "nodeId": "44:802",
+      "name": "OR V3.1 / C41 / דוחות פיננסיים",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C42",
+      "nodeId": "44:829",
+      "name": "OR V3.1 / C42 / ייצוא לקוחות ל־Excel",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C43",
+      "nodeId": "44:853",
+      "name": "OR V3.1 / C43 / ייצוא פיננסי ל־Excel",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C44",
+      "nodeId": "44:877",
+      "name": "OR V3.1 / C44 / דוח לקוחות — מוכן בדוגמה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C45",
+      "nodeId": "44:891",
+      "name": "OR V3.1 / C45 / דוח פיננסי — מוכן בדוגמה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C46",
+      "nodeId": "44:905",
+      "name": "OR V3.1 / C46 / לא ניתן להכין את הקובץ",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C47",
+      "nodeId": "44:918",
+      "name": "OR V3.1 / C47 / אין לקוחות התואמים לסינון",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C48",
+      "nodeId": "44:931",
+      "name": "OR V3.1 / C48 / סינון ומיון לקוחות",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM30",
+      "nodeId": "44:961",
+      "name": "OR V3.1 / CM30 / ניהול לקוחות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM31",
+      "nodeId": "44:993",
+      "name": "OR V3.1 / CM31 / נועה לוי",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM32",
+      "nodeId": "44:1019",
+      "name": "OR V3.1 / CM32 / דוחות פיננסיים",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM33",
+      "nodeId": "44:1046",
+      "name": "OR V3.1 / CM33 / ייצוא לקוחות ל־Excel",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM34",
+      "nodeId": "44:1070",
+      "name": "OR V3.1 / CM34 / ייצוא פיננסי ל־Excel",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM35",
+      "nodeId": "44:1094",
+      "name": "OR V3.1 / CM35 / דוח לקוחות — מוכן בדוגמה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM36",
+      "nodeId": "44:1108",
+      "name": "OR V3.1 / CM36 / דוח פיננסי — מוכן בדוגמה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM37",
+      "nodeId": "44:1122",
+      "name": "OR V3.1 / CM37 / לא ניתן להכין את הקובץ",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM38",
+      "nodeId": "44:1135",
+      "name": "OR V3.1 / CM38 / אין לקוחות התואמים לסינון",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM39",
+      "nodeId": "44:1148",
+      "name": "OR V3.1 / CM39 / סינון ומיון לקוחות",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "K39",
+      "nodeId": "44:1178",
+      "name": "OR V3.1 / K39 / ניהול לקוחות",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K40",
+      "nodeId": "44:1210",
+      "name": "OR V3.1 / K40 / נועה לוי",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K41",
+      "nodeId": "44:1230",
+      "name": "OR V3.1 / K41 / דוחות פיננסיים",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K42",
+      "nodeId": "44:1255",
+      "name": "OR V3.1 / K42 / ייצוא לקוחות ל־Excel",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K43",
+      "nodeId": "44:1279",
+      "name": "OR V3.1 / K43 / ייצוא פיננסי ל־Excel",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K44",
+      "nodeId": "44:1303",
+      "name": "OR V3.1 / K44 / דוח לקוחות — מוכן בדוגמה",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K45",
+      "nodeId": "44:1317",
+      "name": "OR V3.1 / K45 / דוח פיננסי — מוכן בדוגמה",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K46",
+      "nodeId": "44:1331",
+      "name": "OR V3.1 / K46 / לא ניתן להכין את הקובץ",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K47",
+      "nodeId": "44:1344",
+      "name": "OR V3.1 / K47 / אין לקוחות התואמים לסינון",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K48",
+      "nodeId": "44:1357",
+      "name": "OR V3.1 / K48 / סינון ומיון לקוחות",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "C49",
+      "nodeId": "46:949",
+      "name": "OR V3.1 / C49 / הורדת Excel — דוגמה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C50",
+      "nodeId": "46:962",
+      "name": "OR V3.1 / C50 / הורדת Excel — דוגמה",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM40",
+      "nodeId": "46:975",
+      "name": "OR V3.1 / CM40 / הורדת Excel — דוגמה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "CM41",
+      "nodeId": "46:988",
+      "name": "OR V3.1 / CM41 / הורדת Excel — דוגמה",
+      "width": 390,
+      "height": 844,
+      "layout": "NONE"
+    },
+    {
+      "code": "K49",
+      "nodeId": "46:1001",
+      "name": "OR V3.1 / K49 / הורדת Excel — דוגמה",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "K50",
+      "nodeId": "46:1014",
+      "name": "OR V3.1 / K50 / הורדת Excel — דוגמה",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
     }
   ],
   "components": [
@@ -1602,5 +1890,15 @@
     ],
     "notes": 21,
     "scope": "Adaptive entry previews, 51 unimplemented secondary actions listed, not complete multi-viewport task execution; real user time not measured."
+  },
+  "customerExportAudit": {
+    "date": "2026-12-01",
+    "frames": 198,
+    "links": 791,
+    "hit44": 791,
+    "crossWidth": 0,
+    "invalid": 0,
+    "newFrames": 36,
+    "newReachable": 36
   }
 }

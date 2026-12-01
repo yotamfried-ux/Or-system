@@ -48,3 +48,5 @@
 - [ ] Design: complete 133-screen component/state/adaptive handoff, actual semantic controls, old hotspot and 24 cross-width review, report filters/chart/error and editable settings; owner/client approval before frontend. [Learning](../design/ui-ux-learning.md).
 - [ ] Mandatory direct EOS API integration A07/B10 with synthetic end-to-end tests; live export separate O17 and anonymity review. Central service not deployed.
 - [ ] [SEC01–SEC10](../security/security-qualification-plan.md): incremental boundary tests on built code; independent authorized staging pen-test and remediation/retest on final candidate before release; no test on mockup.
+
+- [ ] [B11–B15](../specification/customer-management-and-excel-export.md): owner CRM, private filtered XLSX customer and financial data, scoped audited download, reuse Tori code/tests, independent workbook parsing, authorization and export security. No live collection or frontend before approvals.
