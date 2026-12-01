@@ -1066,6 +1066,238 @@
       "width": 390,
       "height": 844,
       "layout": "NONE"
+    },
+    {
+      "code": "DM47",
+      "nodeId": "41:672",
+      "name": "OR V3.1 / DM47 / אימון לפי תוכנית · 1440px",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "DM07",
+      "nodeId": "41:691",
+      "name": "OR V3.1 / DM07 / ההתקדמות שלי · 1440px",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "DM11",
+      "nodeId": "41:710",
+      "name": "OR V3.1 / DM11 / לוח השנה שלי · 1440px",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "DM12",
+      "nodeId": "41:728",
+      "name": "OR V3.1 / DM12 / הודעות עם אור · 1440px",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "DM18",
+      "nodeId": "41:741",
+      "name": "OR V3.1 / DM18 / העדפות שימוש · 1440px",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "DM02",
+      "nodeId": "41:757",
+      "name": "OR V3.1 / DM02 / אימון גוף מלא · 1440px",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "DM10",
+      "nodeId": "41:779",
+      "name": "OR V3.1 / DM10 / איך עבר השבוע? · 1440px",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "TM02",
+      "nodeId": "41:807",
+      "name": "OR V3.1 / TM02 / אימון גוף מלא · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "TM10",
+      "nodeId": "41:829",
+      "name": "OR V3.1 / TM10 / איך עבר השבוע? · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "TM19",
+      "nodeId": "41:857",
+      "name": "OR V3.1 / TM19 / עוד · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "TM07",
+      "nodeId": "41:870",
+      "name": "OR V3.1 / TM07 / ההתקדמות שלי · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "TM47",
+      "nodeId": "41:889",
+      "name": "OR V3.1 / TM47 / אימון לפי תוכנית · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "TM11",
+      "nodeId": "41:908",
+      "name": "OR V3.1 / TM11 / לוח השנה שלי · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "TM12",
+      "nodeId": "41:926",
+      "name": "OR V3.1 / TM12 / הודעות עם אור · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "TM18",
+      "nodeId": "41:939",
+      "name": "OR V3.1 / TM18 / העדפות שימוש · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "NM10",
+      "nodeId": "41:956",
+      "name": "OR V3.1 / NM10 / איך עבר השבוע? · 320px",
+      "width": 320,
+      "height": 760,
+      "layout": "NONE"
+    },
+    {
+      "code": "NM19",
+      "nodeId": "41:984",
+      "name": "OR V3.1 / NM19 / עוד · 320px",
+      "width": 320,
+      "height": 760,
+      "layout": "NONE"
+    },
+    {
+      "code": "NM07",
+      "nodeId": "41:997",
+      "name": "OR V3.1 / NM07 / ההתקדמות שלי · 320px",
+      "width": 320,
+      "height": 760,
+      "layout": "NONE"
+    },
+    {
+      "code": "NM47",
+      "nodeId": "41:1016",
+      "name": "OR V3.1 / NM47 / אימון לפי תוכנית · 320px",
+      "width": 320,
+      "height": 760,
+      "layout": "NONE"
+    },
+    {
+      "code": "NM02",
+      "nodeId": "41:1035",
+      "name": "OR V3.1 / NM02 / אימון גוף מלא · 320px",
+      "width": 320,
+      "height": 760,
+      "layout": "NONE"
+    },
+    {
+      "code": "NM11",
+      "nodeId": "41:1057",
+      "name": "OR V3.1 / NM11 / לוח השנה שלי · 320px",
+      "width": 320,
+      "height": 760,
+      "layout": "NONE"
+    },
+    {
+      "code": "NM12",
+      "nodeId": "41:1075",
+      "name": "OR V3.1 / NM12 / הודעות עם אור · 320px",
+      "width": 320,
+      "height": 760,
+      "layout": "NONE"
+    },
+    {
+      "code": "NM18",
+      "nodeId": "41:1088",
+      "name": "OR V3.1 / NM18 / העדפות שימוש · 320px",
+      "width": 320,
+      "height": 760,
+      "layout": "NONE"
+    },
+    {
+      "code": "KC12",
+      "nodeId": "41:1105",
+      "name": "OR V3.1 / KC12 / הזמנת מתאמן · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "KCM04",
+      "nodeId": "41:1122",
+      "name": "OR V3.1 / KCM04 / ניהול העסק · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "KC08",
+      "nodeId": "41:1133",
+      "name": "OR V3.1 / KC08 / לוח השנה · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "KC02",
+      "nodeId": "41:1149",
+      "name": "OR V3.1 / KC02 / המתאמנים שלי · 768px",
+      "width": 768,
+      "height": 1024,
+      "layout": "NONE"
+    },
+    {
+      "code": "C37",
+      "nodeId": "41:1235",
+      "name": "OR V3.1 / C37 / חיפוש וסינון מתאמנים",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
+    },
+    {
+      "code": "C38",
+      "nodeId": "41:1259",
+      "name": "OR V3.1 / C38 / חיפוש תרגיל",
+      "width": 1440,
+      "height": 900,
+      "layout": "NONE"
     }
   ],
   "components": [
@@ -1333,5 +1565,42 @@
     "newAutoLayoutContent": 21,
     "newReachableSameWidth": 21,
     "newNestedOverflow": 0
+  },
+  "adaptiveAudit": {
+    "date": "2026-12-01",
+    "frames": 162,
+    "links": 663,
+    "hit44": 663,
+    "invalid": 0,
+    "crossWidth": 0,
+    "rootOverflow": 0,
+    "newFrames": 29,
+    "newReachable": 29,
+    "newAutoLayout": 29,
+    "newNestedOverflow": 0,
+    "unwired": [
+      [
+        "S01",
+        "14:798",
+        "ללוח היום"
+      ],
+      [
+        "S01",
+        "14:804",
+        "ניסיון נוסף"
+      ],
+      [
+        "S01",
+        "14:810",
+        "חזרה"
+      ],
+      [
+        "S01",
+        "14:816",
+        "חזרה לבית"
+      ]
+    ],
+    "notes": 21,
+    "scope": "Adaptive entry previews, 51 unimplemented secondary actions listed, not complete multi-viewport task execution; real user time not measured."
   }
 }
