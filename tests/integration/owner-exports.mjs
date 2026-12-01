@@ -48,7 +48,7 @@ function readBook(bytes) {
   const dir = mkdtempSync(join(tmpdir(), "or-int-"));
   const file = join(dir, "book.xlsx");
   writeFileSync(file, bytes);
-  return JSON.parse(execFileSync("python3", ["-I", "tests/tools/read_xlsx.py", file], { encoding: "utf8" }));
+  return JSON.parse(execFileSync(process.env.OR_TEST_PYTHON ?? "python3", ["-I", "tests/tools/read_xlsx.py", file], { encoding: "utf8" }));
 }
 
 test("owner exports require step-up and download exactly once", async (t) => {

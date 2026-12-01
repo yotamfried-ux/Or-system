@@ -34,7 +34,10 @@ jobs:
           "$work/gitleaks" git --redact --no-banner --log-opts="--all"
       - run: npm ci
       - name: Independent workbook reader for export tests
-        run: python3 -m pip install --user openpyxl==3.1.5
+        run: |
+          python3 -m venv "$RUNNER_TEMP/xlsx"
+          "$RUNNER_TEMP/xlsx/bin/pip" install --disable-pip-version-check openpyxl==3.1.5
+          echo "OR_TEST_PYTHON=$RUNNER_TEMP/xlsx/bin/python" >> "$GITHUB_ENV"
       - run: npm audit --audit-level=high
       - run: npm test
       - run: npm run typecheck

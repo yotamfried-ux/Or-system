@@ -13,7 +13,7 @@ function readBack(bytes: Uint8Array): Record<string, { rtl: boolean; frozen: str
   const dir = mkdtempSync(join(tmpdir(), "or-xlsx-"));
   const file = join(dir, "book.xlsx");
   writeFileSync(file, bytes);
-  const result = spawnSync("python3", ["-I", join(__dirname, "tools", "read_xlsx.py"), file], { encoding: "utf8" });
+  const result = spawnSync(process.env.OR_TEST_PYTHON ?? "python3", ["-I", join(__dirname, "tools", "read_xlsx.py"), file], { encoding: "utf8" });
   if (result.status !== 0) throw new Error(result.stderr);
   return JSON.parse(result.stdout);
 }
