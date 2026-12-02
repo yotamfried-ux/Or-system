@@ -16,3 +16,4 @@ test-results/
 # Local review harness (synthetic credentials, never commit)
 .review-credentials.local.json
 docs/frontend/evidence/raw/
+.next*/

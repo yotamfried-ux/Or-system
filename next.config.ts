@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
-// SEC05: API-only deployment for now (no product frontend before design approval).
-// Strict defaults; revisit CSP when approved UI routes are added.
+// SEC05: strict API headers; UI pages get a nonce-based CSP from src/proxy.ts.
+const apiCsp = [{ key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" }];
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "no-referrer" },
@@ -15,8 +14,15 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Lets parallel review servers use separate build directories (local only).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Keep repository agent instructions authoritative (no auto-appended block).
+  agentRules: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/api/:path*", headers: apiCsp },
+    ];
   },
 };
 
