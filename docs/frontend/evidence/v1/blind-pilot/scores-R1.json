@@ -1,0 +1,251 @@
+{
+ "reviewer": "R1",
+ "candidates": [
+  {
+   "id": "C8AC6",
+   "rubricB": null,
+   "landing65": {
+    "taste": 8,
+    "composition": 8,
+    "originality": 6,
+    "typography": 8,
+    "consistency": 8,
+    "total": 49
+   },
+   "hardFails": [],
+   "evidence": {
+    "taste": "landing_1440: light cream canvas, human photography hero + trainers group shot, large serif headings, distinct annual/monthly plan cards - close to R01",
+    "composition": "landing_1440: alternating image/text bands (mindset, testimonial) with generous whitespace; rhythm slightly repetitive mid-page",
+    "originality": "landing_1440: polished but genre-typical premium fitness template (serif + brown pill buttons); little graphic motif or playful shapes per R02",
+    "typography": "landing_1440: refined condensed serif display ('Strong Feels Different Here') paired with small sans body; body copy small at 390",
+    "consistency": "landing_390: same tokens, buttons and type hierarchy carried cleanly to phone; ticker bar crops at edges by design"
+   },
+   "strongest": "Editorial photography-led composition with calm whitespace and a clear plan-card section",
+   "weakest": "Generic premium-fitness palette (brown/cream) with no distinctive motif; English LTR so not directly comparable to Hebrew RTL needs"
+  },
+  {
+   "id": "CD0C1",
+   "rubricB": {
+    "taste": 8,
+    "composition": 7,
+    "originality": 7,
+    "usability": 7,
+    "typography": 7,
+    "interaction": 6,
+    "responsiveness": 7,
+    "accessibility": 6,
+    "consistency": 8,
+    "total": 71.0
+   },
+   "landing65": {
+    "taste": 7,
+    "composition": 6,
+    "originality": 7,
+    "typography": 7,
+    "consistency": 8,
+    "total": 44.5
+   },
+   "hardFails": [
+    "Possible (likely capture artifact): fixed bottom tab bar overlays mid-page content in trainee-today_390 and coach-today_390 full-page stills ('השבוע שלך' card and attention list partly covered)"
+   ],
+   "evidence": {
+    "taste": "landing_1440: cream canvas with sky-blue services band, periwinkle card and burgundy plans band (R02 palette) plus yellow-sun arch motif; trainee-today_1440 sun/horizon hero card echoes R03 editorial hero",
+    "composition": "trainee-today_1440: asymmetric hero card vs week/tasks column works; landing_1440 hero is lopsided with a placeholder arch and large dead gaps around the 'about' strip",
+    "originality": "Recurring yellow half-sun on horizon line used in logo, hero, week dot and today badge - a real brand motif, though cards are otherwise standard",
+    "usability": "coach-today_1440: prioritized 'needs attention' list numbered 1-4 with clear per-row actions and KPI tiles; all today sessions show identical 22:03 time which hurts scannability",
+    "typography": "Serif Hebrew display headings ('אימונים שמתאימים לחיים שלך', 'בוקר טוב, אור') over clean sans body; body text on landing small and grey",
+    "interaction": "Clear pill buttons, active yellow nav state, filled vs outline secondary buttons, segmented phone/email toggle in landing form; no hover/focus visible (capped)",
+    "responsiveness": "390 versions reflow cleanly to single column with bottom tab bar; KPI tiles become 2x2; bottom bar overlays content in full-page capture",
+    "accessibility": "coach-today_1440: urgent item uses red + warning icon + word 'דחוף'; good dark-on-light contrast, generous targets; light grey metadata text weak",
+    "consistency": "Same sun logo, yellow active pill, card radius and serif headings across landing, trainee and coach screens"
+   },
+   "strongest": "Coherent brand system (sun-horizon motif, cream/sky/periwinkle/burgundy) carried across all three surfaces with correct medical urgency treatment",
+   "weakest": "Landing hero relies on an empty placeholder arch and loose spacing; dashboards are tidy but somewhat generic card grids"
+  },
+  {
+   "id": "CE20F",
+   "rubricB": {
+    "taste": 8,
+    "composition": 7,
+    "originality": 7,
+    "usability": 7,
+    "typography": 7,
+    "interaction": 6,
+    "responsiveness": 7,
+    "accessibility": 6,
+    "consistency": 8,
+    "total": 71.0
+   },
+   "landing65": {
+    "taste": 7,
+    "composition": 6,
+    "originality": 7,
+    "typography": 7,
+    "consistency": 8,
+    "total": 44.5
+   },
+   "hardFails": [
+    "Possible (likely capture artifact): fixed bottom tab bar overlays mid-page content in trainee-today_390 and coach-today_390 full-page stills ('השבוע שלך' card and attention list partly covered)"
+   ],
+   "evidence": {
+    "taste": "landing_1440: cream canvas with sky-blue services band, periwinkle card and burgundy plans band (R02 palette) plus yellow-sun arch motif; trainee-today_1440 sun/horizon hero card echoes R03 editorial hero",
+    "composition": "trainee-today_1440: asymmetric hero card vs week/tasks column works; landing_1440 hero is lopsided with a placeholder arch and large dead gaps around the 'about' strip",
+    "originality": "Recurring yellow half-sun on horizon line used in logo, hero, week dot and today badge - a real brand motif, though cards are otherwise standard",
+    "usability": "coach-today_1440: prioritized 'needs attention' list numbered 1-4 with clear per-row actions and KPI tiles; all today sessions show identical 22:03 time which hurts scannability",
+    "typography": "Serif Hebrew display headings ('אימונים שמתאימים לחיים שלך', 'בוקר טוב, אור') over clean sans body; body text on landing small and grey",
+    "interaction": "Clear pill buttons, active yellow nav state, filled vs outline secondary buttons, segmented phone/email toggle in landing form; no hover/focus visible (capped)",
+    "responsiveness": "390 versions reflow cleanly to single column with bottom tab bar; KPI tiles become 2x2; bottom bar overlays content in full-page capture",
+    "accessibility": "coach-today_1440: urgent item uses red + warning icon + word 'דחוף'; good dark-on-light contrast, generous targets; light grey metadata text weak",
+    "consistency": "Same sun logo, yellow active pill, card radius and serif headings across landing, trainee and coach screens"
+   },
+   "strongest": "Coherent brand system (sun-horizon motif, cream/sky/periwinkle/burgundy) carried across all three surfaces with correct medical urgency treatment",
+   "weakest": "Landing hero relies on an empty placeholder arch and loose spacing; dashboards are tidy but somewhat generic card grids (All six screens visually identical to CD0C1; scored identically for consistency.)"
+  },
+  {
+   "id": "C623E",
+   "rubricB": {
+    "taste": 8,
+    "composition": 8,
+    "originality": 8,
+    "usability": 5,
+    "typography": 8,
+    "interaction": 6,
+    "responsiveness": 2,
+    "accessibility": 3,
+    "consistency": 7,
+    "total": 67.5
+   },
+   "landing65": {
+    "taste": 8,
+    "composition": 8,
+    "originality": 8,
+    "typography": 8,
+    "consistency": 7,
+    "total": 51.5
+   },
+   "hardFails": [
+    "coach-today_390: dark navy sidebar panel renders over ~2/3 of the content; headings, KPI labels, client names and attention-list names become dark-on-navy and unreadable (broken layout + unreadable text)",
+    "landing_390: plans comparison table is clipped at the left edge (Premium column cut off) - overflow",
+    "Possible capture artifact: fixed bottom tab bar overlays mid-content in trainee-today_390 and coach-today_390"
+   ],
+   "evidence": {
+    "taste": "coach-today_1440: dark navy sidebar vs bright canvas, week bar chart + client x day grid, blue/yellow accents and large serif 'בוקר טוב, אור' - closest to R03; trainee-today_1440 circular segmented week ring echoes R03 timer",
+    "composition": "trainee-today_1440: asymmetric hero (big serif workout title left, large ring right) with real scale variation; landing_1440 alternates cream / navy numbered-services band / table rhythm",
+    "originality": "Segmented day-ring as signature device used in landing hero mock, trainee hero and status; numbered 01/02/03 serif list in navy band; sun logo",
+    "usability": "coach-today_1440: attention queue + per-client weekly adherence grid with legend is genuinely useful; coach-today_390 is unusable because the sidebar overlays the content",
+    "typography": "Large high-contrast Hebrew serif headlines ('אימונים שמתאימים לחיים שלך', 'אימון A · רגליים וגב') with clean sans body and tabular figures in grid",
+    "interaction": "Filled vs outline pills, yellow active nav, highlighted today column in grid, phone/email segmented toggle; states legible but no focus/hover visible (capped)",
+    "responsiveness": "trainee-today_390 reflows well (ring stacks above title), but coach-today_390 is broken by the overlaid navy drawer and landing_390 plan table clips",
+    "accessibility": "Urgent item uses red + warning icon + word 'דחוף' with red rule; but coach-today_390 dark-on-navy text fails contrast; grid cells small targets",
+    "consistency": "Ring motif, sun logo, yellow pill and serif headings consistent across landing, trainee and coach; landing hero card previews the trainee app accurately"
+   },
+   "strongest": "Most editorial, R03-like system: navy sidebar, circular weekly ring, big serif titles and an information-rich coach adherence grid at desktop",
+   "weakest": "Phone coach screen is broken (sidebar overlay makes most text unreadable) and landing plan table overflows at 390"
+  },
+  {
+   "id": "C05F7",
+   "rubricB": null,
+   "landing65": {
+    "taste": 9,
+    "composition": 7,
+    "originality": 5,
+    "typography": 6,
+    "consistency": 7,
+    "total": 45.5
+   },
+   "hardFails": [
+    "landing_1440 and landing_390: floating template-marketplace promo badge overlaps and hides body copy of the 'Personalized Coaching' card",
+    "Template filler testimonials/'Over 200+ reviews' claim (unverifiable stock copy; acceptable for a reference template, would be fabricated in a product)"
+   ],
+   "evidence": {
+    "taste": "landing_1440: very light canvas, human photography, large modern headings, light-blue cards with flower motif, distinct service cards and dark pill CTAs - essentially the R01 brief",
+    "composition": "landing_1440: calm centered sections and a nice photo/lime-card hero trio, but long repetitive 6-portrait team grid and uniform centered stacking",
+    "originality": "landing_1440: competent template look (lime + powder blue, petal motif) but generic and model-stock imagery with near-identical faces",
+    "typography": "landing_1440: clean neutral grotesk headings ('Revitalize your body and spirit') with little scale contrast; body text small and grey",
+    "consistency": "landing_390: reflows coherently to one column with same cards and pills; hero card text clipped behind promo badge"
+   },
+   "strongest": "Calm, light, photo-led composition with soft blue cards and a petal motif - matches the trainer's stated taste closely",
+   "weakest": "Generic template personality, repetitive stock portraits and an overlay badge obscuring hero-card copy"
+  },
+  {
+   "id": "CF50D",
+   "rubricB": {
+    "taste": 8,
+    "composition": 7,
+    "originality": 8,
+    "usability": 6,
+    "typography": 8,
+    "interaction": 5,
+    "responsiveness": 4,
+    "accessibility": 5,
+    "consistency": 8,
+    "total": 69.0
+   },
+   "landing65": {
+    "taste": 8,
+    "composition": 7,
+    "originality": 8,
+    "typography": 8,
+    "consistency": 7,
+    "total": 50.0
+   },
+   "hardFails": [
+    "coach-today_390: burgundy sidebar panel bleeds behind the page; date and 'בוקר טוב, אור' greeting render dark-on-burgundy and are barely readable (broken layout)",
+    "landing_390: plans comparison table clipped at the left edge (Premium column cut off) - overflow",
+    "Possible capture artifact: fixed bottom tab bar overlays content mid-page in trainee-today_390 and coach-today_390"
+   ],
+   "evidence": {
+    "taste": "landing_1440: sky-blue hero with cream organic blob, burgundy services band, periwinkle steps band, cream about - direct echo of R02 palette/juxtaposition; coach-today_1440 dark burgundy sidebar vs bright canvas per R03",
+    "composition": "landing_1440: bold full-bleed colour bands with huge headings give strong rhythm; trainee-today_1440 yellow hero + segmented week strip is clear but lower half (בהמשך/מחכה לך) feels sparse",
+    "originality": "Heavy black Hebrew display type over flat colour blocks and blob shapes gives a poster-like, recognisable identity distinct from template SaaS cards",
+    "usability": "coach-today_1440: three columns (requires handling / today / week) with large counts are scannable; trainee-today primary CTA obvious; mobile coach header broken; all sessions 22:03",
+    "typography": "Very heavy display Hebrew ('היום', 'אימונים שמתאימים לחיים שלך') with strong scale contrast vs light sans body; small grey body copy in table/landing",
+    "interaction": "Square dark primary vs outline secondary buttons, yellow active nav, highlighted today row/tile; affordances adequate but plain, no states beyond active (capped)",
+    "responsiveness": "Landing and trainee reflow well to 390 (week strip fits 7 tiles); coach-today_390 sidebar bleed and landing plan table clip",
+    "accessibility": "Urgent item uses red + warning icon + word 'דחוף'; good contrast on most blocks, but large red 'דרוש טיפול' header block applies alarm colour to non-urgent items and mobile greeting contrast fails",
+    "consistency": "Same palette blocks, heavy display face, sun logo and square buttons across landing, trainee and coach"
+   },
+   "strongest": "Bold, poster-like brand with the R02 cream/sky/periwinkle/burgundy palette and expressive heavy Hebrew display type",
+   "weakest": "Sparse lower halves of app screens, over-broad red header for the attention list, and mobile coach/landing-table overflow defects"
+  },
+  {
+   "id": "C8FBA",
+   "rubricB": {
+    "taste": 7,
+    "composition": 6,
+    "originality": 6,
+    "usability": 6,
+    "typography": 7,
+    "interaction": 6,
+    "responsiveness": 7,
+    "accessibility": 6,
+    "consistency": 6,
+    "total": 63.5
+   },
+   "landing65": {
+    "taste": 6,
+    "composition": 6,
+    "originality": 6,
+    "typography": 7,
+    "consistency": 8,
+    "total": 41.0
+   },
+   "hardFails": [
+    "Possible (likely capture artifact): fixed bottom tab bar overlays content mid-page in trainee-today_390 ('מחכה לך' card) and coach-today_390 (attention list item 2)"
+   ],
+   "evidence": {
+    "taste": "landing_1440: light cream canvas, sky/periwinkle service cards and a single burgundy Premium plan card - calm but the palette is used sparingly so it reads mostly neutral; less R03 richness in app screens",
+    "composition": "trainee-today_1440: hero card motif is a clipped pale arc with a band cutting through it (no sun), and the page ends early with large empty area; coach-today_1440 sidebar placed on the LEFT, against RTL reading order",
+    "originality": "Sun logo and arch hero placeholder present, but the motif is weakened/inconsistent in the trainee hero; otherwise standard card dashboard",
+    "usability": "coach-today_1440: numbered attention queue with actions and KPI tiles is clear; no week overview on coach desk; trainee-today lacks a 'next session' block; date shown as ISO 2026-12-01 next to Hebrew dates",
+    "typography": "Serif Hebrew display headings with clean sans body, good hierarchy; body copy small/grey on landing",
+    "interaction": "Filled vs outline pill buttons, yellow active nav, phone/email segmented toggle; no hover/focus visible (capped)",
+    "responsiveness": "390 versions reflow cleanly to single column, KPI 2x2 grid and bottom tab bar; no overflow beyond fixed-bar capture overlap",
+    "accessibility": "coach-today_1440: urgent item red + warning icon + word 'דחוף'; good text contrast; light grey meta text weak",
+    "consistency": "Sun logo, yellow pill and card style shared, but nav position flips (left sidebar on coach vs RTL), mixed date formats and hero motif differs from landing"
+   },
+   "strongest": "Clean, calm, readable dashboards with correct urgency treatment and solid phone reflow",
+   "weakest": "Diluted brand expression: muted landing, broken/clipped sun motif in trainee hero, LTR-style left sidebar on the coach desk and sparse screens"
+  }
+ ]
+}

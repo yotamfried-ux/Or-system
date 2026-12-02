@@ -275,3 +275,24 @@ Owner decision after I2: complete the screens and actions the core journeys need
   - The I1 worktree got `devIndicators: false` so captures are comparable (capture condition only).
   - The Momentus and FORM landings come from shots-v2.
   - All images were re-encoded identically as JPEG under random IDs, in shuffled order, with I2 duplicated under a second ID. The key is kept outside the package.
+
+### V-round 1 pilot (1 blind reviewer): invalidated, kept as evidence
+Raw files are in `evidence/v1/blind-pilot/`, with the ID key, decoded below.
+
+| | I1 | I2 | I2 duplicate | H-B | H-C | Momentus | FORM |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Rubric B /100 | 63.5 | 71.0 | 71.0 | 67.5 | 69.0 | — | — |
+| Landing /65 | 41.0 | 44.5 | 44.5 | **51.5** | 50.0 | 45.5 | 49.0 |
+
+- **Self-consistency:** the duplicate got identical scores.
+- **Why invalidated:**
+  - **Real defects in both variants at 390:**
+    - The rail's background band was painted behind the coach content, because the variant CSS was not limited to ≥1024px. Text sat dark on navy or burgundy.
+    - The plans table was cut off.
+  - **Capture artifact for every candidate:** full-page stills put the fixed bottom bar mid-page.
+- **Fixes:**
+  - Rail band only at ≥1024px.
+  - Stacked plan blocks below 700px.
+  - The capture now grows the viewport to the document height before the still.
+- **After the fixes:** gates re-run (axe 0 and sweep 92/92 for both variants), every candidate recaptured, and the package rebuilt with new IDs, a new shuffle and a different duplicate (H-B) for the panel.
+- **Data artifact the pilot noticed, identical for every candidate:** all of today's coach sessions read the same time. The seed schedules "today" relative to the seeding moment.
