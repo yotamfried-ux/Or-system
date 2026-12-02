@@ -181,3 +181,4 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
   .btn:active { transform: none; }
   .skeleton { animation: none; }
 }
+.queue__what svg, .banner p svg, .tile span svg { display: inline; vertical-align: -3px; }

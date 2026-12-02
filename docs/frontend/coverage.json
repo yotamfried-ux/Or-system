@@ -1,0 +1,1222 @@
+{
+ "generated": "2026-12-02",
+ "statuses": {
+  "NI": "NOT_IMPLEMENTED",
+  "IU": "IMPLEMENTED_UNTESTED",
+  "IT": "IMPLEMENTED_E2E_TESTED",
+  "BO": "BACKEND_ONLY",
+  "BL": "BLOCKED",
+  "NA": "NOT_APPLICABLE_FRONTEND"
+ },
+ "note": "IMPLEMENTED_E2E_TESTED requires a Playwright test asserting authoritative DB/RPC state; BACKEND_ONLY means no UI by design.",
+ "rows": [
+  {
+   "id": "R01",
+   "title": "RTL, both roles on every device",
+   "area": "shell",
+   "routes": "/, /app, /coach",
+   "rpcs": "—",
+   "slice": "foundation",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "R02",
+   "title": "Onboarding identity fields",
+   "area": "onboarding",
+   "routes": "/onboarding",
+   "rpcs": "save_onboarding_v1",
+   "slice": "trainee-onboarding",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R03",
+   "title": "Onboarding motivation",
+   "area": "onboarding",
+   "routes": "/onboarding",
+   "rpcs": "save_onboarding_v1",
+   "slice": "trainee-onboarding",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R04",
+   "title": "Level/frequency/duration/location/equipment",
+   "area": "onboarding",
+   "routes": "/onboarding",
+   "rpcs": "save_onboarding_v1",
+   "slice": "trainee-onboarding",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R05",
+   "title": "Goals and exercise preferences",
+   "area": "onboarding",
+   "routes": "/onboarding",
+   "rpcs": "save_onboarding_v1",
+   "slice": "trainee-onboarding",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R06",
+   "title": "Health declaration, signature, 2y validity, clearance",
+   "area": "health",
+   "routes": "/onboarding, /app/account/health, /coach/clients/[id]",
+   "rpcs": "submit_health_v1, submit_medical_clearance_v1, review_medical_clearance_v1, health_status_v1",
+   "slice": "trainee-onboarding",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R07",
+   "title": "Online membership terms (Basic/Premium)",
+   "area": "membership",
+   "routes": "/app/account, /coach/clients/[id]",
+   "rpcs": "membership_summary_v1, membership_rights_v1",
+   "slice": "membership",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R08",
+   "title": "Personal training terms",
+   "area": "membership",
+   "routes": "/app/account, /coach/clients/[id]",
+   "rpcs": "membership_summary_v1",
+   "slice": "membership",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R09",
+   "title": "Tier terms + disclaimer acceptance",
+   "area": "consent",
+   "routes": "/onboarding",
+   "rpcs": "accept_terms_v1",
+   "slice": "trainee-onboarding",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R10",
+   "title": "Classification, templates, every program as template",
+   "area": "programs",
+   "routes": "/coach/programs",
+   "rpcs": "publish_program_v1, clone_program_v1",
+   "slice": "coach-programs",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R11",
+   "title": "Sets/reps/rest required; RPE/RIR/notes optional",
+   "area": "programs",
+   "routes": "/coach/programs/[id]",
+   "rpcs": "publish_program_v1",
+   "slice": "coach-programs",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R12",
+   "title": "Regular/superset/drop/giant grouping",
+   "area": "programs+workout",
+   "routes": "/coach/programs/[id], /app/workout/[id]",
+   "rpcs": "publish_program_v1",
+   "slice": "coach-programs",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "R13",
+   "title": "Exercise demo videos + review",
+   "area": "programs",
+   "routes": "/coach/programs?tab=exercises",
+   "rpcs": "add_exercise_video_v1, approve_exercise_video_v1",
+   "slice": "coach-programs",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R14",
+   "title": "Vertical list of the whole workout",
+   "area": "workout",
+   "routes": "/app/workout/[id]",
+   "rpcs": "open_workout_v1",
+   "slice": "trainee-workout",
+   "status": "IMPLEMENTED_E2E_TESTED",
+   "tests": [
+    "tests/e2e/trainee-workout.spec.ts"
+   ]
+  },
+  {
+   "id": "R15",
+   "title": "Per-set kg/reps, previous values, quick done",
+   "area": "workout",
+   "routes": "/app/workout/[id]",
+   "rpcs": "sync_workout_v1, prior_exercise_performance_v1",
+   "slice": "trainee-workout",
+   "status": "IMPLEMENTED_E2E_TESTED",
+   "tests": [
+    "tests/e2e/trainee-workout.spec.ts"
+   ]
+  },
+  {
+   "id": "R16",
+   "title": "Manual persistent rest timer",
+   "area": "workout",
+   "routes": "/app/workout/[id]",
+   "rpcs": "—",
+   "slice": "trainee-workout",
+   "status": "IMPLEMENTED_E2E_TESTED",
+   "tests": [
+    "tests/e2e/trainee-workout.spec.ts"
+   ]
+  },
+  {
+   "id": "R17",
+   "title": "Alternative and bonus exercises",
+   "area": "workout",
+   "routes": "/app/workout/[id]",
+   "rpcs": "sync_workout_v1 (swap, bonus)",
+   "slice": "trainee-workout",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "R18",
+   "title": "Body metrics, optional body fat",
+   "area": "progress",
+   "routes": "/app/progress, /coach/clients/[id]",
+   "rpcs": "record_progress_metrics_v1, progress_period_summary_v1",
+   "slice": "trainee-progress",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R19",
+   "title": "Monthly 3-angle photos and comparison",
+   "area": "progress",
+   "routes": "/app/progress/photos",
+   "rpcs": "reserve_private_media_v1, finalize_private_media_v1, private_media_download_v1",
+   "slice": "trainee-progress",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R20",
+   "title": "Optional menu generator with disclaimer",
+   "area": "nutrition",
+   "routes": "/app/progress/nutrition",
+   "rpcs": "suggest_menu_v1, nutrition_settings_v1",
+   "slice": "trainee-progress",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R21",
+   "title": "Protein target and tracking (Premium mandatory)",
+   "area": "nutrition",
+   "routes": "/app/progress/nutrition",
+   "rpcs": "record_protein_v1, set_nutrition_preferences_v1",
+   "slice": "trainee-progress",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R22",
+   "title": "Check-in cadence per tier/person",
+   "area": "checkin",
+   "routes": "/coach/clients/[id], /coach/settings",
+   "rpcs": "configure_checkin_v1",
+   "slice": "coach-clients",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R23",
+   "title": "Check-in metrics vs previous",
+   "area": "checkin",
+   "routes": "/app/checkin/[id]",
+   "rpcs": "submit_checkin_v1",
+   "slice": "trainee-checkin",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R24",
+   "title": "1–5 scores; 1–2 raises alert",
+   "area": "checkin",
+   "routes": "/app/checkin/[id], /coach",
+   "rpcs": "submit_checkin_v1",
+   "slice": "trainee-checkin",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R25",
+   "title": "Pain report with immediate alert, technique video",
+   "area": "health-alert",
+   "routes": "/app/workout/[id], /coach",
+   "rpcs": "report_pain_v1",
+   "slice": "trainee-workout",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "R26",
+   "title": "Two open check-in questions",
+   "area": "checkin",
+   "routes": "/app/checkin/[id]",
+   "rpcs": "submit_checkin_v1",
+   "slice": "trainee-checkin",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R27",
+   "title": "Calendar view and moving workouts",
+   "area": "calendar",
+   "routes": "/app/calendar, /coach/calendar",
+   "rpcs": "schedule_workout_v1, move_workout_v1, cancel_workout_v1, trainee_cancel_workout_v1",
+   "slice": "calendar",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R28",
+   "title": "Chat with exercise/workout mentions",
+   "area": "chat",
+   "routes": "/app/messages, /coach/messages",
+   "rpcs": "send_chat_message_v1",
+   "slice": "messages",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "R29",
+   "title": "Coach weekly dashboard and alerts",
+   "area": "coach-today",
+   "routes": "/coach",
+   "rpcs": "notifications, coach_weekly_summary_v1, mark_notification_read_v1",
+   "slice": "coach-today",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "R30",
+   "title": "Membership start/end, balance, freezes",
+   "area": "membership",
+   "routes": "/coach/clients/[id]",
+   "rpcs": "start_membership_from_plan_v1, change_membership_v1, membership_summary_v1",
+   "slice": "membership",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "N01",
+   "title": "Task-oriented premium UX, human status, no yellow medical",
+   "area": "design system",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "foundation",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "N02",
+   "title": "Adherence: path, rest not failure, partial shown partial",
+   "area": "trainee",
+   "routes": "/app, /app/workout/[id]",
+   "rpcs": "—",
+   "slice": "trainee-home",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "N03",
+   "title": "Reuse First + skills",
+   "area": "tooling",
+   "routes": "—",
+   "rpcs": "—",
+   "slice": "foundation",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "N04",
+   "title": "Supabase/RLS, cross-access blocked",
+   "area": "all",
+   "routes": "all",
+   "rpcs": "RLS",
+   "slice": "foundation",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "N05",
+   "title": "Offline, duplicates, versions, recovery",
+   "area": "workout",
+   "routes": "/app/workout/[id]",
+   "rpcs": "sync_workout_v1",
+   "slice": "trainee-workout",
+   "status": "IMPLEMENTED_E2E_TESTED",
+   "tests": [
+    "tests/e2e/trainee-workout.spec.ts"
+   ]
+  },
+  {
+   "id": "N06",
+   "title": "Private ENV, inventory",
+   "area": "ops",
+   "routes": "—",
+   "rpcs": "—",
+   "slice": "foundation",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "N07",
+   "title": "Privacy, accessibility, measurement, handover",
+   "area": "QA",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "N08",
+   "title": "Design approval before production",
+   "area": "gate",
+   "routes": "—",
+   "rpcs": "—",
+   "slice": "gate",
+   "status": "BLOCKED",
+   "tests": []
+  },
+  {
+   "id": "P01",
+   "title": "Product principle (V1 §7)",
+   "area": "principle",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "P02",
+   "title": "Product principle (V1 §7)",
+   "area": "principle",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "P03",
+   "title": "Product principle (V1 §7)",
+   "area": "principle",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "P04",
+   "title": "Product principle (V1 §7)",
+   "area": "principle",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "P05",
+   "title": "Product principle (V1 §7)",
+   "area": "principle",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "P06",
+   "title": "Product principle (V1 §7)",
+   "area": "principle",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "P07",
+   "title": "Product principle (V1 §7)",
+   "area": "principle",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "P08",
+   "title": "Product principle (V1 §7)",
+   "area": "principle",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "B01",
+   "title": "Owner settings hub",
+   "area": "owner-settings",
+   "routes": "/coach/settings",
+   "rpcs": "business_settings_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B02",
+   "title": "Booking policy enforcement",
+   "area": "owner-settings",
+   "routes": "/coach/settings/booking",
+   "rpcs": "save/preview/publish_business_setting_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B03",
+   "title": "Versioned policy editor",
+   "area": "owner-settings",
+   "routes": "/coach/settings/booking",
+   "rpcs": "preview_business_setting_v1, publish_business_setting_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B04",
+   "title": "Restrict/restore customer bookings",
+   "area": "owner-clients",
+   "routes": "/coach/clients/[id]",
+   "rpcs": "restrict_bookings_v1, lift_booking_restriction_v1",
+   "slice": "coach-clients",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B05",
+   "title": "Plan catalog with immutable versions",
+   "area": "owner-settings",
+   "routes": "/coach/settings/plans",
+   "rpcs": "create_plan_v1, save_plan_draft_v1, publish_plan_version_v1, retire_plan_version_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B06",
+   "title": "Membership dashboard",
+   "area": "owner-reports",
+   "routes": "/coach/reports",
+   "rpcs": "membership_dashboard_v1",
+   "slice": "owner-reports",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B07",
+   "title": "Business reports route",
+   "area": "owner-reports",
+   "routes": "/coach/reports",
+   "rpcs": "business_report_v1",
+   "slice": "owner-reports",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B08",
+   "title": "Financial reports",
+   "area": "owner-reports",
+   "routes": "/coach/reports?tab=finance",
+   "rpcs": "financial_report_v1",
+   "slice": "owner-reports",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B09",
+   "title": "Manual payment ledger with step-up",
+   "area": "owner-reports",
+   "routes": "/coach/clients/[id]?tab=membership",
+   "rpcs": "record_payment_v1, record_refund_v1, reverse_ledger_entry_v1",
+   "slice": "owner-reports",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B10",
+   "title": "Owner dashboard separate from EOS research",
+   "area": "owner-reports",
+   "routes": "/coach/reports",
+   "rpcs": "pi_preview_v1",
+   "slice": "owner-reports",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B11",
+   "title": "Owner customer management",
+   "area": "owner-clients",
+   "routes": "/coach/clients",
+   "rpcs": "owner_customers_v1",
+   "slice": "coach-clients",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B12",
+   "title": "Customer business detail",
+   "area": "owner-clients",
+   "routes": "/coach/clients/[id]",
+   "rpcs": "owner_customer_detail_v1",
+   "slice": "coach-clients",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B13",
+   "title": "Customer XLSX export",
+   "area": "owner-clients",
+   "routes": "/coach/clients",
+   "rpcs": "POST /api/v1/exports",
+   "slice": "coach-clients",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B14",
+   "title": "Financial XLSX export",
+   "area": "owner-reports",
+   "routes": "/coach/reports",
+   "rpcs": "POST /api/v1/exports",
+   "slice": "owner-reports",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "B15",
+   "title": "Export state flow with step-up",
+   "area": "owner",
+   "routes": "/coach/clients, /coach/reports",
+   "rpcs": "/api/v1/exports/**",
+   "slice": "owner-reports",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "A01",
+   "title": "Event registry",
+   "area": "product-intelligence",
+   "routes": "/coach/settings/measurement",
+   "rpcs": "pi_controls_v1, set_pi_controls_v1, record_ux_event_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "A02",
+   "title": "Measurement choices",
+   "area": "product-intelligence",
+   "routes": "/app/account/privacy, /coach/settings/measurement",
+   "rpcs": "set_purpose_consent_v1, pi_controls_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "A03",
+   "title": "Local event ingestion",
+   "area": "product-intelligence",
+   "routes": "/coach/settings/measurement",
+   "rpcs": "pi_controls_v1, set_pi_controls_v1, record_ux_event_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "A04",
+   "title": "Source-of-truth metrics",
+   "area": "product-intelligence",
+   "routes": "/coach/settings/measurement",
+   "rpcs": "pi_controls_v1, set_pi_controls_v1, record_ux_event_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "A05",
+   "title": "UX/perf instrumentation",
+   "area": "product-intelligence",
+   "routes": "/coach/settings/measurement",
+   "rpcs": "pi_controls_v1, set_pi_controls_v1, record_ux_event_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "A06",
+   "title": "Aggregate jobs",
+   "area": "product-intelligence",
+   "routes": "/coach/settings/measurement",
+   "rpcs": "pi_controls_v1, set_pi_controls_v1, record_ux_event_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "A07",
+   "title": "EOS export (off until O17)",
+   "area": "product-intelligence",
+   "routes": "/coach/settings/measurement",
+   "rpcs": "pi_controls_v1, set_pi_controls_v1, record_ux_event_v1",
+   "slice": "owner-settings",
+   "status": "BLOCKED",
+   "tests": []
+  },
+  {
+   "id": "A08",
+   "title": "Marketing CRM (needs approval)",
+   "area": "product-intelligence",
+   "routes": "/coach/settings/measurement",
+   "rpcs": "pi_controls_v1, set_pi_controls_v1, record_ux_event_v1",
+   "slice": "owner-settings",
+   "status": "BLOCKED",
+   "tests": []
+  },
+  {
+   "id": "A09",
+   "title": "Owner report/handover",
+   "area": "product-intelligence",
+   "routes": "/coach/settings/measurement",
+   "rpcs": "pi_controls_v1, set_pi_controls_v1, record_ux_event_v1",
+   "slice": "owner-settings",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "A10",
+   "title": "Human UX studies",
+   "area": "product-intelligence",
+   "routes": "/coach/settings/measurement",
+   "rpcs": "pi_controls_v1, set_pi_controls_v1, record_ux_event_v1",
+   "slice": "owner-settings",
+   "status": "BLOCKED",
+   "tests": []
+  },
+  {
+   "id": "L01",
+   "title": "Business identity, consumer, tax",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L02",
+   "title": "Privacy notice §11",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L03",
+   "title": "Amendment 13 classification",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L04",
+   "title": "Health/sensitive data",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L05",
+   "title": "Versions and consents",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L06",
+   "title": "Data subject rights",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L07",
+   "title": "Retention and deletion",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L08",
+   "title": "Processors and transfers",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L09",
+   "title": "Security regulations",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L10",
+   "title": "Security incidents",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L11",
+   "title": "Israeli accessibility",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L12",
+   "title": "Accessibility statement and service",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L13",
+   "title": "Consumer protection",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L14",
+   "title": "Terms, signature, contracting",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L15",
+   "title": "Medical fitness for sport",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L16",
+   "title": "Minors",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L17",
+   "title": "Nutrition professional limits",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L18",
+   "title": "Cookies and device privacy",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L19",
+   "title": "Marketing",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L20",
+   "title": "Copyright and AI",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L21",
+   "title": "Payments and tax",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L22",
+   "title": "Delivery and service",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L23",
+   "title": "Truthful marketing and safe use",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "L24",
+   "title": "Release gate",
+   "area": "legal",
+   "routes": "/privacy, /terms, /accessibility, /app/account/privacy",
+   "rpcs": "published_content_v1, my_consents_v1, submit_privacy_request_v1",
+   "slice": "legal-privacy",
+   "status": "BLOCKED",
+   "tests": []
+  },
+  {
+   "id": "LP01",
+   "title": "Public RTL landing, mobile-first",
+   "area": "landing",
+   "routes": "/",
+   "rpcs": "landing_page_v1",
+   "slice": "landing",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "LP02",
+   "title": "Approved plan projection",
+   "area": "landing",
+   "routes": "/",
+   "rpcs": "landing_page_v1",
+   "slice": "landing",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "LP03",
+   "title": "Owner landing editor under settings",
+   "area": "landing-admin",
+   "routes": "/coach/settings/landing",
+   "rpcs": "landing_admin_v1, save_landing_draft_v1, preview_landing_v1",
+   "slice": "landing",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "LP04",
+   "title": "Draft→publish/unpublish/restore",
+   "area": "landing-admin",
+   "routes": "/coach/settings/landing",
+   "rpcs": "publish_landing_v1, unpublish_landing_v1, restore_landing_version_v1",
+   "slice": "landing",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "LP05",
+   "title": "Inquiry without account + owner inbox",
+   "area": "landing",
+   "routes": "/, /coach/settings/landing/leads",
+   "rpcs": "POST /api/v1/leads, landing_leads_v1, set_lead_status_v1",
+   "slice": "landing",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "LP06",
+   "title": "Legal/consent/content on public page",
+   "area": "landing",
+   "routes": "/privacy, /terms, /accessibility",
+   "rpcs": "published_content_v1",
+   "slice": "landing",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "LP07",
+   "title": "SEO and sharing",
+   "area": "landing",
+   "routes": "/, /sitemap.xml, /robots.txt",
+   "rpcs": "landing_page_v1",
+   "slice": "landing",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "LP08",
+   "title": "Isolated public projection, RLS/storage",
+   "area": "landing",
+   "routes": "/api/v1/landing/media/[name]",
+   "rpcs": "landing_page_v1",
+   "slice": "landing",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "SEC01",
+   "title": "Threat model",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SEC02",
+   "title": "Static checks",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SEC03",
+   "title": "Auth/session/MFA",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SEC04",
+   "title": "RLS/object isolation",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SEC05",
+   "title": "Input/output web attacks",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SEC06",
+   "title": "Business-logic abuse",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SEC07",
+   "title": "Privacy/export/telemetry boundaries",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SEC08",
+   "title": "Infra/ops security",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SEC09",
+   "title": "Independent adversarial campaign",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "BLOCKED",
+   "tests": []
+  },
+  {
+   "id": "SEC10",
+   "title": "Release decision",
+   "area": "security",
+   "routes": "all",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "BLOCKED",
+   "tests": []
+  },
+  {
+   "id": "SUX01",
+   "title": "Six coach destinations + settings",
+   "area": "workspace V4",
+   "routes": "/coach/**",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "SUX02",
+   "title": "Common tasks in 1–2 transitions",
+   "area": "workspace V4",
+   "routes": "/coach/**",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SUX03",
+   "title": "Canonical profile/list, context kept",
+   "area": "workspace V4",
+   "routes": "/coach/**",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SUX04",
+   "title": "Local search/filter/export states",
+   "area": "workspace V4",
+   "routes": "/coach/**",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SUX05",
+   "title": "Prioritized deduped queue",
+   "area": "workspace V4",
+   "routes": "/coach/**",
+   "rpcs": "—",
+   "slice": "coach-today",
+   "status": "IMPLEMENTED_UNTESTED",
+   "tests": []
+  },
+  {
+   "id": "SUX06",
+   "title": "Progressive disclosure, a11y, widths",
+   "area": "workspace V4",
+   "routes": "/coach/**",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  },
+  {
+   "id": "SUX07",
+   "title": "Route justification",
+   "area": "workspace V4",
+   "routes": "/coach/**",
+   "rpcs": "—",
+   "slice": "qualification",
+   "status": "NOT_IMPLEMENTED",
+   "tests": []
+  }
+ ]
+}

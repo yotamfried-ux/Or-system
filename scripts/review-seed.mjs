@@ -153,7 +153,7 @@ async function main() {
     await call(or.client, "start_membership_from_plan_v1", { p_relationship_id: rel[k], p_membership_id: membership[k], p_plan_version_id: planVersion[startPlan[k]], p_starts_on: iso(addDays(startOffset[k])) });
   }
   // maya: health declaration expired (synthetic: declaration signed >2 years ago)
-  sql(`update public.health_declarations set signed_at = now() - interval '2 years 10 days' where relationship_id=${q(rel.maya)}`);
+  sql(`set session_replication_role = replica; update public.health_declarations set signed_at = now() - interval '2 years 10 days', expires_on = current_date - 10 where relationship_id=${q(rel.maya)}; set session_replication_role = origin;`);
 
   // ---------------------------------------------------------------- exercise library, alternatives, videos
   const ex = {};

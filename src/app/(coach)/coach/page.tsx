@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { requireCoach } from "@/lib/session";
+import { attentionQueue, coachClients, todayAgenda, weekSnapshot } from "@/lib/coach";
+import { formatDate, formatTime } from "@/lib/dates";
+import { Icon } from "@/components/ui/icons";
+import { Ring } from "@/components/ui/brand";
+import { HandledButton } from "./handled-button";
+import "./today.css";
+
+export const metadata = { title: "היום שלי" };
+
+const timeAgo = (iso?: string) => {
+  if (!iso) return "";
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 60) return `לפני ${Math.max(1, m)} דק׳`;
+  const h = Math.round(m / 60); if (h < 24) return `לפני ${h} שע׳`;
+  return formatDate(iso, { day: "numeric", month: "numeric" });
+};
+
+export default async function CoachToday() {
+  const s = await requireCoach();
+  const clients = await coachClients();
+  const [queue, agenda, snap] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients)]);
+  const urgent = queue.filter((q) => q.urgent).length;
+  return (
+    <div className="stack" style={{ gap: 20 }}>
+      <header className="page-head">
+        <div><p className="meta">{formatDate(new Date())}</p><h1>בוקר טוב{s.displayName ? `, ${s.displayName.split(" ")[0]}` : ""}</h1></div>
+        <div className="row"><Link className="btn btn--quiet" href="/coach/clients?invite=1"><Icon name="plus" />הזמנת מתאמנת</Link><Link className="btn btn--primary" href="/coach/calendar?new=1"><Icon name="calendar" />שיבוץ אימון</Link></div>
+      </header>
+
+      <section className="tiles" aria-label="תמונת מצב שבועית">
+        {urgent > 0 ? <a className="tile tile--urgent" href="#queue"><span><Icon name="alert" size={16} /> דחוף לטיפול</span><b>{urgent}</b></a> : <div className="tile"><span>דחוף לטיפול</span><b>0</b></div>}
+        <div className="tile tile--sky"><span>מפגשים היום</span><b>{agenda.length}</b></div>
+        <div className="tile tile--lilac ct-ringtile"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={64} stroke={7} tone="ink" label={<b className="num" style={{ fontSize: 17 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></div>
+        <Link className="tile" href="/coach/clients"><span>מתאמנות פעילות</span><b>{snap.active}</b></Link>
+      </section>
+
+      <div className="ct-grid">
+        <section className="panel" id="queue" aria-labelledby="q-t">
+          <div className="panel-title"><h2 id="q-t">דורש את תשומת ליבך</h2><span className="meta">לפי דחיפות · {queue.length}</span></div>
+          {queue.length === 0 ? (
+            <div className="empty"><Icon name="check" size={28} /><h3>אין כרגע משהו שמחכה לך</h3><p>דיווחי כאב, שאלונים ומסגרות שמסתיימות יופיעו כאן.</p></div>
+          ) : (
+            <ol className="queue">
+              {queue.map((q) => (
+                <li key={q.key} className={q.urgent ? "is-urgent" : ""}>
+                  <span className="queue__n" aria-hidden="true" />
+                  <div>
+                    <div className="queue__who">{q.who}</div>
+                    <div className="queue__what">{q.urgent && <><Icon name="alert" size={16} /> <b>דחוף · </b></>}{q.what}</div>
+                    {q.when && <div className="queue__when">{timeAgo(q.when)}</div>}
+                  </div>
+                  <div className="queue__act row">
+                    <Link className={`btn btn--sm ${q.urgent ? "btn--primary" : "btn--quiet"}`} href={q.href}>{q.action}</Link>
+                    {q.notificationIds.length > 0 && !q.urgent && <HandledButton ids={q.notificationIds} />}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+
+        <section className="panel" aria-labelledby="ag-t">
+          <div className="panel-title"><h2 id="ag-t">היום</h2><Link href="/coach/calendar" className="meta">ללוח השנה</Link></div>
+          {agenda.length === 0 ? <p className="muted">אין מפגשים מתוכננים להיום.</p> : (
+            <ul className="ct-agenda">
+              {agenda.map((e) => (
+                <li key={e.id} className={e.kind === "group" ? "is-group" : ""}>
+                  <time className="num" dateTime={e.at}>{formatTime(e.at)}</time>
+                  <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : "אימון אישי"}{e.state === "completed" ? " · בוצע" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
