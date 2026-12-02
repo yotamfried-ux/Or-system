@@ -40,7 +40,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
       <header className="page-head">
         <div><h1>הלקוחות שלי</h1><p>רשימה אחת לכל המתאמנות, עם מה שחשוב עכשיו.</p></div>
         <div className="row">
-          {s.caps.owner && <Link className="btn btn--quiet" href="/coach/reports?export=customers"><Icon name="download" />ייצוא לאקסל</Link>}
+          {s.caps.owner && <Link className="btn btn--quiet" href="/coach/reports#export"><Icon name="download" />ייצוא לאקסל</Link>}
           <InviteDialog defaultOpen={sp.invite === "1"} />
         </div>
       </header>

@@ -1,0 +1,42 @@
+"use client";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { membershipRequest, privacyRequest } from "./actions";
+
+export function CancellationButton({ id, revision, pending: isPending, deadline }: { id: string; revision: number; pending: boolean; deadline: string | null }) {
+  const router = useRouter(); const [busy, start] = useTransition(); const [err, setErr] = useState<string | null>(null); const [open, setOpen] = useState(false);
+  const action = isPending ? "withdraw_cancellation" : "request_cancellation";
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger asChild><button className="btn btn--quiet">{isPending ? "ביטול בקשת הסיום" : "בקשה לסיום המסגרת"}</button></Dialog.Trigger>
+      <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
+        <Dialog.Content className="dialog" dir="rtl">
+          <Dialog.Title>{isPending ? "לבטל את בקשת הסיום?" : "לשלוח בקשה לסיום המסגרת?"}</Dialog.Title>
+          <Dialog.Description className="muted">{isPending ? "המסגרת תמשיך כרגיל." : "הבקשה נשמרת עם תאריך היום. מועד ההודעה המוקדמת והתנאים נקבעים לפי התקנון שנחתם; אור תחזור אלייך לגבי ההמשך."}{deadline && isPending ? ` מועד אחרון לפי התקנון: ${deadline.split("-").reverse().join(".")}.` : ""}</Dialog.Description>
+          {err && <p className="banner banner--urgent" role="alert" style={{ marginTop: 12 }}>{err}</p>}
+          <div className="dialog-actions">
+            <button className="btn btn--primary" disabled={busy} onClick={() => start(async () => { setErr(null); const r = await membershipRequest(id, revision, action); if (r.ok) { setOpen(false); router.refresh(); } else setErr(r.message); })}>{busy ? "שולחת…" : isPending ? "כן, להמשיך במסגרת" : "שליחת הבקשה"}</button>
+            <Dialog.Close asChild><button className="btn btn--ghost">חזרה</button></Dialog.Close>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+const kindLabel: [string, string][] = [["access", "עיון במידע שנשמר עליי"], ["export", "קבלת עותק של המידע"], ["correction", "תיקון מידע"], ["deletion", "מחיקת מידע"], ["restriction", "הגבלת השימוש"], ["objection", "התנגדות לשימוש"]];
+export function PrivacyForm() {
+  const router = useRouter(); const [busy, start] = useTransition();
+  const [kind, setKind] = useState("access"); const [details, setDetails] = useState(""); const [confirm, setConfirm] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!confirm) { setConfirm(true); return; } start(async () => { const r = await privacyRequest(kind, details); setMsg({ ok: r.ok, text: r.ok ? "הבקשה נשלחה. התשובה תגיע בתוך המועד הקבוע בחוק." : r.message }); setConfirm(false); if (r.ok) { setDetails(""); router.refresh(); } }); }}>
+      <div className="field"><label htmlFor="pr-kind">סוג הבקשה</label><select id="pr-kind" className="select" value={kind} onChange={(e) => { setKind(e.target.value); setConfirm(false); }}>{kindLabel.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+      <div className="field"><label htmlFor="pr-det">פרטים <span className="meta">(רשות)</span></label><textarea id="pr-det" className="textarea" maxLength={2000} value={details} onChange={(e) => setDetails(e.target.value)} /></div>
+      {confirm && <p className="banner banner--info" role="status">לשלוח בקשת “{kindLabel.find(([k]) => k === kind)?.[1]}”? לחצי שוב לאישור.</p>}
+      {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
+      <div className="row"><button className="btn btn--primary" disabled={busy}>{busy ? "שולחת…" : confirm ? "אישור ושליחה" : "שליחת בקשה"}</button>{confirm && <button type="button" className="btn btn--quiet" onClick={() => setConfirm(false)}>ביטול</button>}</div>
+    </form>
+  );
+}

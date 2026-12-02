@@ -192,3 +192,5 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .btn--strong { background: var(--surface); border: 2px solid var(--ink); color: var(--ink); }
 .btn--strong:hover { background: var(--surface-2); }
 .pg-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .pg-sum { min-height: 44px; display: flex; align-items: center; font-weight: 650; cursor: pointer; }
+.hf-q { border: 0; border-top: 1px solid var(--line); padding: 12px 0 0; margin: 0; display: grid; gap: 8px; } .hf-q legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.rp-h { font-size: 18px; margin-bottom: 10px; }

@@ -1,5 +1,39 @@
-import { NotBuilt } from "@/components/ui/not-built";
+import { redirect } from "next/navigation";
+import { requireTrainee } from "@/lib/session";
+import { supabaseServer } from "@/lib/supabase/server";
+import { must } from "@/lib/supabase/must";
+import { activeHealth, activeTerms } from "@/lib/onboarding";
+import { Wordmark } from "@/components/ui/brand";
+import { Wizard } from "./wizard";
+import "./onboarding.css";
+
 export const metadata = { title: "הצטרפות" };
-export default function Page() {
-  return <NotBuilt title="הצטרפות" ids="R02–R06, R09, U15" what={["פרטים, מוטיבציה והעדפות אימון", "הצהרת בריאות עם חתימה", "תקנון המסלול והבהרת אחריות"]} back={{ href: "/login", label: "לכניסה" }} />;
+
+export default async function Onboarding() {
+  const s = await requireTrainee();
+  if (!s.relationshipId) return <main id="main" className="ob"><div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3><p>פתחי את קישור ההזמנה שקיבלת.</p></div></main>;
+  const supabase = await supabaseServer();
+  const ob = must(await supabase.from("onboarding").select("*").eq("relationship_id", s.relationshipId).maybeSingle(), true) as Record<string, unknown> | null;
+  if (ob?.completed_at) redirect("/app");
+  const [mem, health, decl, consents] = await Promise.all([
+    supabase.from("memberships").select("tier").eq("relationship_id", s.relationshipId).eq("status", "active").maybeSingle(),
+    activeHealth(),
+    supabase.from("health_declarations").select("content_version_id, expires_on").eq("relationship_id", s.relationshipId).order("signed_at", { ascending: false }).limit(1),
+    supabase.from("consents").select("content_version_id").eq("relationship_id", s.relationshipId),
+  ]);
+  const assignedTier = (mem.data?.tier as string | undefined) ?? null;
+  const termsByTier = Object.fromEntries(await Promise.all(["basic", "premium", "personal", "group"].map(async (t) => [t, await activeTerms(t)] as const)));
+  const today = new Date().toISOString().slice(0, 10);
+  const d = decl.data?.[0];
+  const healthDone = !!(d && health && d.content_version_id === health.id && d.expires_on > today);
+  const tier = assignedTier ?? (ob?.tier as string | undefined) ?? null;
+  const termsDone = !!(tier && termsByTier[tier] && (consents.data ?? []).some((c) => c.content_version_id === termsByTier[tier]!.id));
+  const initial = { ...(ob ?? {}), full_name: ob?.full_name ?? s.displayName ?? "", equipment_text: ((ob?.equipment as string[] | undefined) ?? []).join(", ") };
+  return (
+    <main id="main" className="ob">
+      <Wordmark size={30} />
+      <header><h1 className="display ob-title">ברוכה הבאה</h1><p className="muted">שלושה שלבים קצרים, ואז אור תבנה לך תוכנית. אפשר לעצור ולחזור; הפרטים נשמרים.</p></header>
+      <Wizard initial={initial} revision={Number(ob?.revision ?? 0)} assignedTier={assignedTier} health={health} healthDone={healthDone} termsByTier={termsByTier} termsDone={termsDone} />
+    </main>
+  );
 }
