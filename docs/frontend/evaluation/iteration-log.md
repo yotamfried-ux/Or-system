@@ -52,4 +52,29 @@ Each entry records the gap, its root cause, the change, and before/after evidenc
   - `typecheck` skipped `.tsx` files.
   - Fixed `+02:00` offsets broke date math around DST.
   - Fixes: `vitest.config.ts`, tsconfig now includes tsx, and Intl-based date helpers with DST unit tests. Failed reads now raise an error state instead of showing an empty list.
-- **Independent visual review of I1:** pending (`../evidence/daybreak-i1/review.md`).
+- **Independent visual review of I1** ([review.md](../evidence/daybreak-i1/review.md), fresh agent, frozen rubrics, n=0 users):
+
+| Measure | Daybreak I1 | Best prior |
+|---|---:|---:|
+| Rubric A (EOS) | 62.25 | Tempo 64.0 |
+| Rubric B (OR visual) | 66.25 | Tempo 61.5 |
+| Landing, matched /65 | 44.5 | Momentus 46.0, FORM 44.5 |
+
+  - Totals are **diagnostic only**: a hard fail was open (builder unreachable in the capture, see below). Target 95 and +10 over benchmark: **not met**.
+  - Top engineering items: builder/navigation and a Hebrew 404; NOT TESTED evidence (keyboard, reduced motion, width sweep, motion); desktop workout layout and save-state wording; dashboard primary and week horizon; landing bands and mobile menu; clients adherence horizon and chip tone; trainee hero; typography.
+  - Items only Or can close: real photography; approved copy.
+- **Measurement defects found after the review:**
+  - `capture-core.mjs` picked the "מאגר תרגילים" tab link (then a 404) instead of a program row, so the reviewer never saw the builder. Fix: select a link whose path is a program UUID; the tool now throws if none exists.
+  - U17 asserted an absolute invitation count of 1, but the fixture had already created the existing trainee's invitation (received 2). Fix: assert before + 1. The UI flow itself worked.
+  - The I1 captures in `daybreak-i1/` were re-taken after these fixes (no UI change in between). `3-program-builder-*.png` there is new and **was not reviewed**. I2 captures go to `daybreak-i2/`.
+- **UX measurement, I1** (automated real-browser runs, both projects; raw rows in `evidence/raw/ux-measurements.jsonl`, not human times):
+
+| Task | Clicks | Keys | Navigations | Verified in DB |
+|---|---:|---:|---:|---|
+| U01 start today's workout | 1 | 0 | 1 | session row created |
+| U05 finish workout (4 sets) | 6 | 0 | 0 | state = completed |
+| U17 invite a trainee | 2 | email length + 0 | 0 | +1 invitation |
+| U18 build, publish, assign | 4 | 1 + Hebrew name | 3 | assignment row |
+| T32 visitor inquiry | 2 | 16 | 2 | lead row |
+
+  - Limitation: `pressSequentially` with Hebrew characters does not emit countable keydown events, so Hebrew typing is under-counted.
