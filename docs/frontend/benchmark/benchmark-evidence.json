@@ -1,0 +1,1798 @@
+{
+ "frozen_at": "2026-12-02",
+ "method": {
+  "summary": "Public pages only. Playwright 1.63.0 headless Chromium 158.0.8127.36. Per URL: 1440x900 full-page JPEG q60 (clipped to 6000px height) and 390x844 viewport JPEG q60 (deviceScaleFactor 1, mobile emulation at 390). DOM facts via page.evaluate; LCP via PerformanceObserver (lab).",
+  "network": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+  "no_login_no_forms_no_paywall_bypass": true,
+  "not_measured_policy": "Task clicks/times for app flows behind accounts are NOT MEASURED; no value invented.",
+  "sandbox_note": "Some third-party hosts (cdn.prod.website-files.com, cdn.shopify.com, YouTube) were blocked by the sandbox proxy."
+ },
+ "references": [
+  {
+   "id": "BM01",
+   "product": "Hevy Coach",
+   "urls": [
+    "https://hevycoach.com/features/client-management/",
+    "https://hevycoach.com/features/workout-builder/",
+    "https://hevycoach.com/features/client-app/"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM01a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://hevycoach.com/features/client-management/",
+      "error": null
+     },
+     "BM01b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://hevycoach.com/features/workout-builder/",
+      "error": null
+     },
+     "BM01c": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://hevycoach.com/features/client-app/",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public marketing/feature pages",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "coach manages clients",
+    "assign a program to many clients",
+    "build workouts/programs",
+    "client logs workouts in app"
+   ],
+   "design_principles": [
+    "feature-per-page marketing; one clear primary CTA (\"Start 30 day trial\") repeated",
+    "plain-language jobs: assign programs, drag-and-drop builder, replaces spreadsheets"
+   ],
+   "interaction_structure": "Marketing site nav: Home/Product/Pricing/Resources/About + Sign Up/Log In/Get Started. Product claims: assign program to many clients, drag-and-drop exercise library, summary section, client app that logs workouts (page text).",
+   "information_hierarchy": "H1 states the job (\"The Ultimate Fitness Client Management Software\" / \"Workout Builder\"); trial CTA with \"No credit card required\" right below.",
+   "content_and_trust": "Pricing link in header; trial offer and no-card statement are visible claims on page; not verified.",
+   "accessibility_localization": "html lang en-US, ltr only; no RTL.",
+   "strengths": [
+    "direct statement of coach jobs",
+    "trial CTA in first viewport at 390 (187x46px) and 1440"
+   ],
+   "weaknesses": [
+    "no Hebrew/RTL",
+    "claims not verifiable without account; long pages (up to ~18900px at 1440)"
+   ],
+   "measured": {
+    "BM01a": {
+     "html_lang": "en-US",
+     "html_dir": "ltr",
+     "title": "Client Management for Coaches and Personal Trainers - Hevy Coach",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 6610,
+     "top_nav_links_visible_1440": 5,
+     "top_nav_links_visible_390": 1,
+     "cta_in_first_viewport_1440": [
+      "Pricing 84x46px",
+      "Sign Up 60x20px",
+      "Get Started 88x20px",
+      "Start 30 day trial 127x20px"
+     ],
+     "cta_in_first_viewport_390": [
+      "Sign Up 104x39px",
+      "Start 30 day trial 187x46px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 2804,
+     "lcp_ms_lab_390": 556,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 18900
+    },
+    "BM01b": {
+     "html_lang": "en-US",
+     "html_dir": "ltr",
+     "title": "Workout Builder for Coaches and Personal Trainers - Hevy Coach",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 7,
+     "top_nav_links_visible_390": 1,
+     "cta_in_first_viewport_1440": [
+      "Pricing 84x46px",
+      "Get Started 131x39px",
+      "Start 30 day trial 187x46px"
+     ],
+     "cta_in_first_viewport_390": [
+      "Sign Up 104x39px",
+      "Start 30 day trial 187x46px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 524,
+     "lcp_ms_lab_390": 532,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 9324
+    },
+    "BM01c": {
+     "html_lang": "en-US",
+     "html_dir": "ltr",
+     "title": "Client App For Coaches and Trainers - Hevy Coach",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 5,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [
+      "Pricing 84x50px",
+      "Get Started 131x39px"
+     ],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 592,
+     "lcp_ms_lab_390": 64,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 13931
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "task clicks/time/errors in the app",
+     "reason": "Hevy Coach app: requires account/app/paid access; public marketing page only. No app task metric invented."
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM01a-hevycoach-clients-1440.jpg",
+    "docs/frontend/benchmark/shots/BM01a-hevycoach-clients-390.jpg",
+    "docs/frontend/benchmark/shots/BM01b-hevycoach-builder-1440.jpg",
+    "docs/frontend/benchmark/shots/BM01b-hevycoach-builder-390.jpg",
+    "docs/frontend/benchmark/shots/BM01c-hevycoach-clientapp-1440.jpg",
+    "docs/frontend/benchmark/shots/BM01c-hevycoach-clientapp-390.jpg"
+   ],
+   "limitations": "Marketing copy only; app screens seen only as page imagery which was not inspected pixel-by-pixel."
+  },
+  {
+   "id": "BM02",
+   "product": "Everfit",
+   "urls": [
+    "https://everfit.io/remote-coaching/",
+    "https://everfit.io/pricing/",
+    "https://www.youtube.com/watch?v=lsbnfCyTxMM"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM02a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://everfit.io/remote-coaching/",
+      "error": null
+     },
+     "BM02b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://everfit.io/pricing/",
+      "error": null
+     },
+     "BM02c": {
+      "accessed": false,
+      "http_status": null,
+      "url": "https://www.youtube.com/watch?v=lsbnfCyTxMM",
+      "error": "1440: page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.youtube.com/watch?v=lsbnfCyTxMM; 390: page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.youtube.com/watch?v=lsbnfCyTxMM; "
+     }
+    }
+   },
+   "access_level": "public marketing/pricing pages; YouTube walkthrough NOT accessed",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "onboard client quickly",
+    "deliver online/at-home training",
+    "compare plans"
+   ],
+   "design_principles": [
+    "inline lead capture on landing (first name, last name, e-mail, \"Try for free\")",
+    "plans with monthly/annual toggle (SAVE 16% shown)"
+   ],
+   "interaction_structure": "Header: Features, Resources, Pricing, Sign in, Start free trial. Landing includes an inline sign-up form (text). Pricing page offers Starter (free forever, up to 5 clients per page text) and other plans with monthly/annual toggle.",
+   "information_hierarchy": "H1 benefit statement, form directly below; pricing page plan cards.",
+   "content_and_trust": "Free-plan limit stated in text; not verified.",
+   "accessibility_localization": "lang en-US ltr.",
+   "strengths": [
+    "0-click free trial form on landing",
+    "transparent client-limit pricing"
+   ],
+   "weaknesses": [
+    "no RTL",
+    "LCP 3792ms lab on landing at 1440 (above 2.5s target in this lab condition only)"
+   ],
+   "measured": {
+    "BM02a": {
+     "html_lang": "en-US",
+     "html_dir": "ltr",
+     "title": "Remote Coaching - Everfit | #1 Fitness and Wellness Coaching Platform",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 6,
+     "top_nav_links_visible_390": 1,
+     "cta_in_first_viewport_1440": [
+      "PRICING 53x13px",
+      "START FREE TRIAL 175x43px"
+     ],
+     "cta_in_first_viewport_390": [
+      "Start free trial 122x56px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 3792,
+     "lcp_ms_lab_390": 1216,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 3396
+    },
+    "BM02b": {
+     "html_lang": "en-US",
+     "html_dir": "ltr",
+     "title": "Pricing | Online Personal Training Software for Remote Training Business",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 6,
+     "top_nav_links_visible_390": 1,
+     "cta_in_first_viewport_1440": [
+      "PRICING 53x13px",
+      "START FREE TRIAL 175x43px",
+      "START TRAINING NOW 240x47px",
+      "START FREE TRIAL 240x47px"
+     ],
+     "cta_in_first_viewport_390": [
+      "Start free trial 128x40px",
+      "START TRAINING NOW 294x48px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 1628,
+     "lcp_ms_lab_390": 824,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 4920
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "task clicks/time/errors in the app",
+     "reason": "Everfit app: requires account/app/paid access; public marketing page only. No app task metric invented."
+    },
+    {
+     "metric": "YouTube public walkthrough",
+     "reason": "not accessed: network tunnel refused (ERR_TUNNEL_CONNECTION_FAILED)"
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM02a-everfit-remote-1440.jpg",
+    "docs/frontend/benchmark/shots/BM02a-everfit-remote-390.jpg",
+    "docs/frontend/benchmark/shots/BM02b-everfit-pricing-1440.jpg",
+    "docs/frontend/benchmark/shots/BM02b-everfit-pricing-390.jpg"
+   ],
+   "limitations": "YouTube evidence absent, so coach/trainee handoff flows are NOT observed."
+  },
+  {
+   "id": "BM03",
+   "product": "TrueCoach",
+   "urls": [
+    "https://truecoach.co/features/"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM03": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://truecoach.co/features/",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public marketing page",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "build workouts from templates and video library",
+    "track progress"
+   ],
+   "design_principles": [
+    "feature sections: workout generator with templates, video library, drag-and-drop"
+   ],
+   "interaction_structure": "Header: Specialties, Features, Partner Perks, Pricing, Resources, Login, Sign up.",
+   "information_hierarchy": "H1 \"TRUECOACH FEATURES\" then sections per tool.",
+   "content_and_trust": "\"#1 software for personal trainers\" is a self-claim, unverified.",
+   "accessibility_localization": "lang en-GB ltr; keyboard-equivalent for drag/reorder NOT verified.",
+   "strengths": [
+    "video library + templates stated as core"
+   ],
+   "weaknesses": [
+    "promo banner (Black Friday playbook) competes with sign-up CTA at 390 (only playbook link in first viewport)"
+   ],
+   "measured": {
+    "BM03": {
+     "html_lang": "en-GB",
+     "html_dir": "ltr",
+     "title": "TrueCoach Features, TrueCoach Product Features - Workout Builder, Exercise Library, Mobile",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 8,
+     "top_nav_links_visible_390": 1,
+     "cta_in_first_viewport_1440": [
+      "Download the Free Playbook 177x16px",
+      "PRICING 96x22px",
+      "SIGN UP 142x42px"
+     ],
+     "cta_in_first_viewport_390": [
+      "Download the Free Playbook 153x14px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 1944,
+     "lcp_ms_lab_390": 552,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 8514
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "task clicks/time/errors in the app",
+     "reason": "TrueCoach app: requires account/app/paid access; public marketing page only. No app task metric invented."
+    },
+    {
+     "metric": "keyboard equivalent of drag/reorder",
+     "reason": "builder is behind login"
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM03-truecoach-features-1440.jpg",
+    "docs/frontend/benchmark/shots/BM03-truecoach-features-390.jpg"
+   ],
+   "limitations": "Marketing page only."
+  },
+  {
+   "id": "BM04",
+   "product": "Hevy (athlete app)",
+   "urls": [
+    "https://www.hevyapp.com/features/track-workouts/",
+    "https://www.hevyapp.com/features/",
+    "https://www.hevyapp.com/features/live-activity/"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM04a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.hevyapp.com/features/track-workouts/",
+      "error": null
+     },
+     "BM04b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.hevyapp.com/features/",
+      "error": null
+     },
+     "BM04c": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.hevyapp.com/features/live-activity/",
+      "error": null
+     }
+    }
+   },
+   "access_level": "BM04a public feature page; BM04b/BM04c blocked by anti-bot interstitial (not bypassed)",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "log sets fast",
+    "see previous values",
+    "rest timer"
+   ],
+   "design_principles": [
+    "feature page explaining logging variables",
+    "routines, improvised workouts"
+   ],
+   "interaction_structure": "BM04a text: build improvised workouts, use routines, adjust training variables. No app interaction observed.",
+   "information_hierarchy": "H1 \"Log & Track Workouts\"; long page (~30227px at 1440).",
+   "content_and_trust": "—",
+   "accessibility_localization": "lang en-US ltr.",
+   "strengths": [
+    "feature page names logging controls"
+   ],
+   "weaknesses": [
+    "BM04b features and BM04c live-activity pages not readable (verification wall)"
+   ],
+   "measured": {
+    "BM04a": {
+     "html_lang": "en-US",
+     "html_dir": "ltr",
+     "title": "How to Log & Track Workouts Easier and Faster - Hevy App",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 0,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [
+      "Sign Up 100x49px"
+     ],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 2172,
+     "lcp_ms_lab_390": 160,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 30227
+    },
+    "BM04b": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "One moment, please...",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "note": "page content not usable: anti-bot interstitial \"Please wait while your request is being verified\" (not bypassed)"
+    },
+    "BM04c": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "One moment, please...",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "note": "page content not usable: anti-bot interstitial \"Please wait while your request is being verified\" (not bypassed)"
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "task clicks/time/errors in the app",
+     "reason": "Hevy app: requires account/app/paid access; public marketing page only. No app task metric invented."
+    },
+    {
+     "metric": "BM04b/BM04c content",
+     "reason": "anti-bot verification interstitial; not bypassed"
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM04a-hevy-track-1440.jpg",
+    "docs/frontend/benchmark/shots/BM04a-hevy-track-390.jpg",
+    "docs/frontend/benchmark/shots/BM04b-hevy-features-1440.jpg",
+    "docs/frontend/benchmark/shots/BM04b-hevy-features-390.jpg",
+    "docs/frontend/benchmark/shots/BM04c-hevy-live-1440.jpg",
+    "docs/frontend/benchmark/shots/BM04c-hevy-live-390.jpg"
+   ],
+   "limitations": "No evidence of actual prior-value display or rest timer behaviour was observed; only copy."
+  },
+  {
+   "id": "BM05",
+   "product": "Future",
+   "urls": [
+    "https://future.co/app",
+    "https://future.co/"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM05a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://future.co/app",
+      "error": null
+     },
+     "BM05b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://future.co/",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public marketing pages",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "connect with a coach",
+    "guided training plan",
+    "see health picture"
+   ],
+   "design_principles": [
+    "3-step \"what is Future\" explainer",
+    "price anchored on landing (\"Plans start at $179/month\")"
+   ],
+   "interaction_structure": "Minimal header; Get Started CTA repeated. Steps: Understand your health, Get a plan built for you, See your progress.",
+   "information_hierarchy": "H1 \"Health is human. Your care should be too.\"; price + member-count claim near CTA.",
+   "content_and_trust": "Claims \"Trusted by 100,000+ members\", \"Credentialed experts only\", \"Cancel anytime\" (text, unverified; version of positioning as of 2026-12-02).",
+   "accessibility_localization": "lang en ltr.",
+   "strengths": [
+    "price visible with zero clicks",
+    "clear 3-step journey"
+   ],
+   "weaknesses": [
+    "positioning is blood work/DEXA oriented, only partly comparable"
+   ],
+   "measured": {
+    "BM05a": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Download the App | Future",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 3,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [
+      "Get Started 132x52px"
+     ],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 1140,
+     "lcp_ms_lab_390": 724,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 1293
+    },
+    "BM05b": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Online Health Coach with Blood Work & DEXA | Future",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 1,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [
+      "Get Started 110x41px",
+      "Get Started 141x54px"
+     ],
+     "cta_in_first_viewport_390": [
+      "Get Started 141x54px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 1288,
+     "lcp_ms_lab_390": 972,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 7147
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "task clicks/time/errors in the app",
+     "reason": "Future app: requires account/app/paid access; public marketing page only. No app task metric invented."
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM05a-future-app-1440.jpg",
+    "docs/frontend/benchmark/shots/BM05a-future-app-390.jpg",
+    "docs/frontend/benchmark/shots/BM05b-future-home-1440.jpg",
+    "docs/frontend/benchmark/shots/BM05b-future-home-390.jpg"
+   ],
+   "limitations": "Positioning differs from OR (health diagnostics); treated as reference domain only."
+  },
+  {
+   "id": "BM06",
+   "product": "Headspace",
+   "urls": [
+    "https://www.headspace.com/app",
+    "https://www.headspace.com/content"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM06a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.headspace.com/app",
+      "error": null
+     },
+     "BM06b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.headspace.com/content",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public marketing and content preview pages",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "daily next step",
+    "calm routines"
+   ],
+   "design_principles": [
+    "numbered content categories (1 Guided meditations ... 4 Expert-led programs)",
+    "promo banner with single CTA"
+   ],
+   "interaction_structure": "Nav: For You/For Business/For Providers/Our Plans/Resources; Log in; Get 50% off CTA.",
+   "information_hierarchy": "Hero benefit statement then numbered features; library preview with categories Meditate, Sleep, Focus, Kids & Families, Courses.",
+   "content_and_trust": "50%-off promotion (Cyber Monday) visible as banner and CTA.",
+   "accessibility_localization": "lang en ltr.",
+   "strengths": [
+    "simple reassuring tone, clear categories"
+   ],
+   "weaknesses": [
+    "no H1 on landing DOM (BM06a h1 empty)",
+    "promo-led CTA"
+   ],
+   "measured": {
+    "BM06a": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Mental Wellness App: Meditation & Sleep - Headspace",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 9,
+     "top_nav_links_visible_390": 1,
+     "cta_in_first_viewport_1440": [
+      "Our Plans 71x18px"
+     ],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 756,
+     "lcp_ms_lab_390": 544,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 7819
+    },
+    "BM06b": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Explore Headspace: Free Previews of Meditations, Music & Sleep Tools",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 9,
+     "top_nav_links_visible_390": 1,
+     "cta_in_first_viewport_1440": [
+      "Our Plans 71x18px"
+     ],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 2104,
+     "lcp_ms_lab_390": 480,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 6805
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "task clicks/time/errors in the app",
+     "reason": "Headspace app: requires account/app/paid access; public marketing page only. No app task metric invented."
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM06a-headspace-app-1440.jpg",
+    "docs/frontend/benchmark/shots/BM06a-headspace-app-390.jpg",
+    "docs/frontend/benchmark/shots/BM06b-headspace-content-1440.jpg",
+    "docs/frontend/benchmark/shots/BM06b-headspace-content-390.jpg"
+   ],
+   "limitations": "Not a fitness-efficacy comparator; visual language only seen via screenshots."
+  },
+  {
+   "id": "BM07",
+   "product": "FORM (live site) and Lustre case study",
+   "urls": [
+    "https://joinform.com/",
+    "https://joinform.com/pages/programs",
+    "https://www.lustre.nyc/portfolio-form/form"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM07a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://joinform.com/",
+      "error": null
+     },
+     "BM07b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://joinform.com/pages/programs",
+      "error": null
+     },
+     "BM07c": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.lustre.nyc/portfolio-form/form",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public live site and agency case study",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "join/start free trial",
+    "browse programs"
+   ],
+   "design_principles": [
+    "full-bleed photography with centred serif headline and a white pill CTA",
+    "price/offer in hero (Black Friday: $99 per year)",
+    "uppercase tracked section labels (e.g. \"THE SUPPORT YOU DESERVE\")"
+   ],
+   "interaction_structure": "Nav: Movements, Nutrition, Mindfulness, Community, About, Shop; JOIN FORM/SHOP FORM tabs at the top; hero CTA \"Start Your Free Trial\" 202x44px at 390.",
+   "information_hierarchy": "Promo bar, hero (photo + headline + CTA), then off-white section with serif paragraph.",
+   "content_and_trust": "Case study states FORM was founded by Sami Clarke and branded by Lustre (agency text).",
+   "accessibility_localization": "lang en ltr; hero text white on photography - contrast not measured.",
+   "strengths": [
+    "strong photographic hero, one CTA"
+   ],
+   "weaknesses": [
+    "promotional pricing dominates hero in this snapshot; Shopify CDN blocked so some assets may be missing",
+    "white-on-photo text contrast not measured"
+   ],
+   "measured": {
+    "BM07a": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "FORM",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 7,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [
+      "JOIN FORM 118x40px",
+      "START YOUR FREE TRIAL 236x40px",
+      "Start Your Free Trial 242x44px"
+     ],
+     "cta_in_first_viewport_390": [
+      "JOIN FORM 195x40px",
+      "Start Your Free Trial 202x44px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 852,
+     "lcp_ms_lab_390": 636,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 7959
+    },
+    "BM07b": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Programs – FORM",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 7,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [
+      "JOIN FORM 118x40px",
+      "START YOUR FREE TRIAL 236x40px"
+     ],
+     "cta_in_first_viewport_390": [
+      "JOIN FORM 195x40px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 508,
+     "lcp_ms_lab_390": 576,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 11077
+    },
+    "BM07c": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Lustre 2025",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 3,
+     "top_nav_links_visible_390": 3,
+     "cta_in_first_viewport_1440": [
+      "Contact 50x17px",
+      "Contact 50x17px"
+     ],
+     "cta_in_first_viewport_390": [
+      "Contact 50x17px",
+      "Contact 50x17px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 612,
+     "lcp_ms_lab_390": 592,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 3800
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "task clicks/time/errors in the app",
+     "reason": "FORM app: requires account/app/paid access; public marketing page only. No app task metric invented."
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM07a-form-home-1440.jpg",
+    "docs/frontend/benchmark/shots/BM07a-form-home-390.jpg",
+    "docs/frontend/benchmark/shots/BM07b-form-programs-1440.jpg",
+    "docs/frontend/benchmark/shots/BM07b-form-programs-390.jpg",
+    "docs/frontend/benchmark/shots/BM07c-form-lustre-1440.jpg",
+    "docs/frontend/benchmark/shots/BM07c-form-lustre-390.jpg"
+   ],
+   "limitations": "cdn.shopify.com blocked: some FORM imagery/CSS may be missing; hero rendered with photography at 390 but other sections not verified"
+  },
+  {
+   "id": "BM08",
+   "product": "POSTURE live and eeze case study",
+   "urls": [
+    "https://www.thisisposture.com/en",
+    "https://www.eeze.studio/portfolio/posture"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM08a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.thisisposture.com/en",
+      "error": null
+     },
+     "BM08b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.eeze.studio/portfolio/posture",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public live site and agency case study (case study contains design work by an agency; distinguish from live)",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "book a class",
+    "buy credits/membership",
+    "find a studio"
+   ],
+   "design_principles": [
+    "persistent \"Book a Class\" CTA in header (99x38px at 390)",
+    "offer ribbon at top",
+    "membership/credits/privates tiers listed"
+   ],
+   "interaction_structure": "Header: Menu + Book a Class; sections: Our Locations, Join Us Online, Membership / Credits / Privates (single credits, credit packs, monthly subscription).",
+   "information_hierarchy": "Offer banner, studio finder, membership tiers.",
+   "content_and_trust": "\"3 classes for 250 AED\" new-customer offer (text).",
+   "accessibility_localization": "lang en ltr.",
+   "strengths": [
+    "book CTA always reachable",
+    "case study states the earlier site lacked structure and booking clarity (agency claim)"
+   ],
+   "weaknesses": [
+    "LCP lab ~2.0s at both widths (acceptable) but nav text not exposed in DOM"
+   ],
+   "measured": {
+    "BM08a": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "POSTURE. Pilates, Yoga & Wellness Club",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 0,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [
+      "Book a Class 100x22px"
+     ],
+     "cta_in_first_viewport_390": [
+      "Book a Class 99x38px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 2044,
+     "lcp_ms_lab_390": 2016,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 8479
+    },
+    "BM08b": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Posture Pilates Studio in Dubai | eeze.studio",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 3,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [
+      "CONTACT 215x15px"
+     ],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 1268,
+     "lcp_ms_lab_390": 264,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 8120
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "task clicks/time/errors in the app",
+     "reason": "Posture booking flow: requires account/app/paid access; public marketing page only. No app task metric invented."
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM08a-posture-home-1440.jpg",
+    "docs/frontend/benchmark/shots/BM08a-posture-home-390.jpg",
+    "docs/frontend/benchmark/shots/BM08b-posture-eeze-1440.jpg",
+    "docs/frontend/benchmark/shots/BM08b-posture-eeze-390.jpg"
+   ],
+   "limitations": "Did not enter the booking flow (public pages only, no forms submitted)."
+  },
+  {
+   "id": "BM09",
+   "product": "Reps (Hebrew)",
+   "urls": [
+    "https://www.reps.co.il/"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM09": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.reps.co.il/",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public marketing page, Hebrew",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "studio management: calendar, memberships, CRM, payments, trainee app",
+    "start free trial / book demo"
+   ],
+   "design_principles": [
+    "Hebrew RTL SaaS landing: bold blue accent on white, big two-line headline with accent colour on second line",
+    "primary CTA \"14 ימי ניסיון חינם\" plus secondary \"תיאום הדגמה\"",
+    "product mockups (laptop + phone) in first scroll"
+   ],
+   "interaction_structure": "Desktop nav (1440): יכולות, למי זה מתאים, מחירים, רפי העוזר החכם, צרו קשר, התחילו בחינם, התחברות. At 390 nav collapses into \"תפריט\"; after opening it, מחירים and צרו קשר are visible.",
+   "information_hierarchy": "Headline, one-sentence value, two stacked CTAs, product mockups, then feature sections with sample UI cards (calendar, attendance, CRM, payments).",
+   "content_and_trust": "Sample UI with fictional names; \"14 days free\" claim; accessibility floating button and WhatsApp floating button at 390.",
+   "accessibility_localization": "html lang=he dir=rtl observed; floating accessibility widget present.",
+   "strengths": [
+    "RTL done natively; both CTAs full-width 320x52px at 390",
+    "accessibility entry point visible"
+   ],
+   "weaknesses": [
+    "two floating widgets (accessibility, WhatsApp) overlay content at 390 bottom corners",
+    "long page 17223px"
+   ],
+   "measured": {
+    "BM09": {
+     "html_lang": "he",
+     "html_dir": "rtl",
+     "title": "מערכת לניהול מתאמנים לסטודיו ולמאמני כושר | Reps",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 5,
+     "top_nav_links_visible_390": 1,
+     "cta_in_first_viewport_1440": [
+      "מחירים 77x40px"
+     ],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 2028,
+     "lcp_ms_lab_390": 488,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 17223
+    },
+    "BM09_hebrew_cta_geometry": {
+     "method": "Playwright targeted check of visible links/buttons fully inside the first viewport",
+     "1440": [
+      "מחירים 77x40",
+      "צרו קשר 85x40",
+      "התחילו בחינם 128x40",
+      "14 ימי ניסיון חינם 240x52",
+      "תיאום הדגמה 155x52"
+     ],
+     "390": [
+      "התחילו בחינם 120x40",
+      "תפריט 96x40",
+      "14 ימי ניסיון חינם 320x52",
+      "תיאום הדגמה 320x52"
+     ],
+     "clicks_to_pricing": "1 at 1440 (link visible); 2 at 390 (open תפריט then מחירים; link visible after menu click was verified in DOM, navigation not followed)",
+     "clicks_to_contact": "1 at 1440; 2 at 390 (same method)"
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "Reps app task metrics",
+     "reason": "account required"
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM09-reps-1440.jpg",
+    "docs/frontend/benchmark/shots/BM09-reps-390.jpg"
+   ],
+   "limitations": "Only the landing page; no trial/demo form opened or submitted."
+  },
+  {
+   "id": "BM10",
+   "product": "Duolingo blog (path, streak, milestone)",
+   "urls": [
+    "https://blog.duolingo.com/new-duolingo-home-screen-design/",
+    "https://blog.duolingo.com/how-duolingo-streak-builds-habit/",
+    "https://blog.duolingo.com/streak-milestone-design-animation/"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM10a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://blog.duolingo.com/new-duolingo-home-screen-design/",
+      "error": null
+     },
+     "BM10b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://blog.duolingo.com/how-duolingo-streak-builds-habit/",
+      "error": null
+     },
+     "BM10c": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://blog.duolingo.com/streak-milestone-design-animation/",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public blog posts (design write-ups, not the product)",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "sustain adherence safely"
+   ],
+   "design_principles": [
+    "single learning path as home",
+    "streaks with research rationale",
+    "animated milestone"
+   ],
+   "interaction_structure": "Editorial articles; no product UI observed.",
+   "information_hierarchy": "Article H1, byline, date (2022 posts).",
+   "content_and_trust": "Statements are Duolingo-authored claims about learning, not fitness.",
+   "accessibility_localization": "lang en ltr.",
+   "strengths": [
+    "public explanation of why design choices exist"
+   ],
+   "weaknesses": [
+    "2022 articles; learning not exercise; gamification applicability to health is hypothesis only (see OR research)"
+   ],
+   "measured": {
+    "BM10a": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "The Science Behind Duolingo's Home Screen Redesign",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 0,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 696,
+     "lcp_ms_lab_390": 416,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 7568
+    },
+    "BM10b": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "The Duolingo Streak Uses Habit Research to Keep You Motivated",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 0,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 456,
+     "lcp_ms_lab_390": 236,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 4347
+    },
+    "BM10c": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Animating the Duolingo Streak - Duolingo Blog",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 0,
+     "top_nav_links_visible_390": 0,
+     "cta_in_first_viewport_1440": [],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 456,
+     "lcp_ms_lab_390": 340,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 4498
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "any product interaction",
+     "reason": "blog only; no account/app access"
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM10a-duolingo-path-1440.jpg",
+    "docs/frontend/benchmark/shots/BM10a-duolingo-path-390.jpg",
+    "docs/frontend/benchmark/shots/BM10b-duolingo-streak-1440.jpg",
+    "docs/frontend/benchmark/shots/BM10b-duolingo-streak-390.jpg",
+    "docs/frontend/benchmark/shots/BM10c-duolingo-milestone-1440.jpg",
+    "docs/frontend/benchmark/shots/BM10c-duolingo-milestone-390.jpg"
+   ],
+   "limitations": "Used for principles only."
+  },
+  {
+   "id": "BM11",
+   "product": "Tori/Portfolio owned source evidence",
+   "urls": [
+    "docs/research/v3-reference-products.md"
+   ],
+   "accessed": {
+    "any_page_loaded": false,
+    "pages": {},
+    "note": "repository documents, not a browser target; not re-verified in this pass (pinned blob hashes listed in the source doc not re-checked)"
+   },
+   "access_level": "owned repository documents",
+   "date": "2026-12-02",
+   "platform": "n/a",
+   "user_jobs": [],
+   "design_principles": [],
+   "interaction_structure": "",
+   "information_hierarchy": "",
+   "content_and_trust": "",
+   "accessibility_localization": "",
+   "strengths": [],
+   "weaknesses": [],
+   "measured": {},
+   "not_measured": [
+    {
+     "metric": "all",
+     "reason": "out of scope of this browser capture; sources/licences not verified here"
+    }
+   ],
+   "screenshots": [],
+   "limitations": "Not captured."
+  },
+  {
+   "id": "BM12",
+   "product": "Momentus (Webflow template) and Temlis listing",
+   "urls": [
+    "https://momentus-template.webflow.io/home/home-v3",
+    "https://momentus-template.webflow.io/pricing",
+    "https://temlis.com/templates/momentus"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM12a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://momentus-template.webflow.io/home/home-v3",
+      "error": null
+     },
+     "BM12b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://momentus-template.webflow.io/pricing",
+      "error": null
+     },
+     "BM12c": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://temlis.com/templates/momentus",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public live template demo (rendered UNSTYLED in this run) and public marketplace listing with preview imagery",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "join / start for free",
+    "see plans",
+    "contact studio",
+    "meet trainers"
+   ],
+   "design_principles": [
+    "art direction can only be observed from the Temlis preview image in this run (see README)",
+    "plan cards in page text: Starter $14, Basic $29 (\"Start My 15-day Trial\"), Premium $139 (per user per month) - template placeholder copy",
+    "plan CTA wording varies (Contact vs Start My 15-day Trial)"
+   ],
+   "interaction_structure": "DOM nav (live demo): Home 1-3, Pages (Contact V.1-3, Service V.1-3), Trainers, Pricing, Blog, \"Join now\". Hero text: \"Revitalize your body and spirit\"; buttons Join Member / Start for free.",
+   "information_hierarchy": "Hero, services (yoga classes, fitness training, wellness workshops), team, pricing with three plans and \"Why choose us?\" sections (text order).",
+   "content_and_trust": "All copy and prices are template placeholders; no real proof.",
+   "accessibility_localization": "html lang en ltr; Temlis listing BM12c measured normally (overflow 0 at 390).",
+   "strengths": [
+    "clear plan tiers and CTA per tier",
+    "preview imagery shows the calm photographic mood the client referenced (OR-R01)"
+   ],
+   "weaknesses": [
+    "live demo not renderable here (CSS host blocked)",
+    "template pricing in BM12c ($59/quarter, $149/year, $399 lifetime) is the price of buying the template, NOT Momentus plan prices"
+   ],
+   "measured": {
+    "BM12a": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Momentus - Webflow HTML website template",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "layout_measurements": "INVALID (stylesheet blocked)",
+     "lcp_ms_lab_1440": 340,
+     "lcp_ms_lab_390": 292,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 33678
+    },
+    "BM12b": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Pricing",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "layout_measurements": "INVALID (stylesheet blocked)",
+     "lcp_ms_lab_1440": 220,
+     "lcp_ms_lab_390": 192,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 15648
+    },
+    "BM12c": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Momentus — Wellness website template for AI",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 6,
+     "top_nav_links_visible_390": 5,
+     "cta_in_first_viewport_1440": [
+      "SEE PLANS 84x29px"
+     ],
+     "cta_in_first_viewport_390": [
+      "SEE PLANS 84x29px",
+      "SEE PLANS 159x30px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 1876,
+     "lcp_ms_lab_390": 820,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 900
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "layout, CTA sizes, overflow, nav count for BM12a/BM12b",
+     "reason": "cdn.prod.website-files.com (Webflow CSS/images/fonts) blocked by the sandbox proxy: live Momentus pages rendered UNSTYLED; layout/size/overflow/CTA-size measurements on BM12a/BM12b are INVALID and are excluded"
+    },
+    {
+     "metric": "colours/type as rendered by the live template",
+     "reason": "CSS blocked; only Temlis preview image observed"
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM12a-momentus-home-v3-1440.jpg",
+    "docs/frontend/benchmark/shots/BM12a-momentus-home-v3-390.jpg",
+    "docs/frontend/benchmark/shots/BM12b-momentus-pricing-1440.jpg",
+    "docs/frontend/benchmark/shots/BM12b-momentus-pricing-390.jpg",
+    "docs/frontend/benchmark/shots/BM12c-momentus-temlis-1440.jpg",
+    "docs/frontend/benchmark/shots/BM12c-momentus-temlis-390.jpg"
+   ],
+   "limitations": "cdn.prod.website-files.com (Webflow CSS/images/fonts) blocked by the sandbox proxy: live Momentus pages rendered UNSTYLED; layout/size/overflow/CTA-size measurements on BM12a/BM12b are INVALID and are excluded"
+  },
+  {
+   "id": "BM13",
+   "product": "Apple Fitness+, Nike Training Club, Linear",
+   "urls": [
+    "https://www.apple.com/apple-fitness-plus/",
+    "https://www.nike.com/ntc-app",
+    "https://linear.app/"
+   ],
+   "accessed": {
+    "any_page_loaded": true,
+    "pages": {
+     "BM13a": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.apple.com/apple-fitness-plus/",
+      "error": null
+     },
+     "BM13b": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://www.nike.com/ntc-app",
+      "error": null
+     },
+     "BM13c": {
+      "accessed": true,
+      "http_status": 200,
+      "url": "https://linear.app/",
+      "error": null
+     }
+    }
+   },
+   "access_level": "public marketing pages",
+   "date": "2026-12-02",
+   "platform": "headless Chromium 158.0.8127.36 (Playwright 1.63.0), Linux",
+   "user_jobs": [
+    "start a workout",
+    "fast operational flow (Linear)"
+   ],
+   "design_principles": [
+    "Apple: hero with \"Try it free\", 12 workout types, durations 5-45 min, custom plans",
+    "Linear: dense product demo, nav Product/Resources/Customers/Pricing/Now/Contact/Docs"
+   ],
+   "interaction_structure": "Apple nav 15 links at 1440, 4 at 390. Linear 3 visible nav links at both widths.",
+   "information_hierarchy": "Apple H1 \"Apple Fitness+\" then benefit lines; Linear H1 long product statement.",
+   "content_and_trust": "Claims are vendor text.",
+   "accessibility_localization": "Apple lang en-US; Nike lang en-US; Linear lang en.",
+   "strengths": [
+    "Apple: personalised recommendations and short sessions stated"
+   ],
+   "weaknesses": [
+    "Nike NTC page threw client-side exception in headless Chromium (no content)",
+    "Linear: scrollWidth exceeded viewport by 2329px at 390 (document.documentElement.scrollWidth - innerWidth); likely off-screen animated content, not verified visually"
+   ],
+   "measured": {
+    "BM13a": {
+     "html_lang": "en-US",
+     "html_dir": "ltr",
+     "title": "Apple Fitness+ - Apple",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 0,
+     "horizontal_overflow_px_1440": 0,
+     "top_nav_links_visible_1440": 15,
+     "top_nav_links_visible_390": 4,
+     "cta_in_first_viewport_1440": [],
+     "cta_in_first_viewport_390": [],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 764,
+     "lcp_ms_lab_390": 436,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 12943
+    },
+    "BM13b": {
+     "html_lang": "en-US",
+     "html_dir": "ltr",
+     "title": "Application error: a client-side exception has occurred",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "note": "page content not usable: page rendered \"Application error: a client-side exception\" in headless Chromium"
+    },
+    "BM13c": {
+     "html_lang": "en",
+     "html_dir": "ltr",
+     "title": "Linear – The system for product development",
+     "method": "Playwright page.evaluate on loaded DOM, headless Chromium 158.0.8127.36",
+     "horizontal_overflow_px_390": 2329,
+     "horizontal_overflow_px_1440": 2460,
+     "top_nav_links_visible_1440": 3,
+     "top_nav_links_visible_390": 3,
+     "cta_in_first_viewport_1440": [
+      "Pricing 46x17px",
+      "Contact 50x17px",
+      "Sign up 49x17px"
+     ],
+     "cta_in_first_viewport_390": [
+      "Pricing 46x17px",
+      "Contact 50x17px",
+      "Sign up 49x17px"
+     ],
+     "cta_regex_note": "CTA = visible <a>/<button> with short text matching pricing/plans/join/book/start/trial/contact/download keywords (Hebrew keywords not included in the general run); first viewport = fully inside 1440x900 / 390x844",
+     "lcp_ms_lab_1440": 2052,
+     "lcp_ms_lab_390": 1924,
+     "lcp_conditions": "lab run from a cloud container through an agent proxy, no CPU/network throttling, single run, cold cache, 2.5s settle after load; NOT field data",
+     "doc_height_px_1440": 16587
+    }
+   },
+   "not_measured": [
+    {
+     "metric": "NTC page content",
+     "reason": "application error page"
+    },
+    {
+     "metric": "in-app interactions (all three)",
+     "reason": "account/app/paid"
+    },
+    {
+     "metric": "accessibility audit (axe/keyboard/screen reader)",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "human usability, comprehension, trust",
+     "reason": "not run in this evidence pass (public marketing page only; lab LCP is the only perf value)"
+    },
+    {
+     "metric": "INP, CLS",
+     "reason": "not measured; only lab LCP collected"
+    }
+   ],
+   "screenshots": [
+    "docs/frontend/benchmark/shots/BM13a-apple-fitness-1440.jpg",
+    "docs/frontend/benchmark/shots/BM13a-apple-fitness-390.jpg",
+    "docs/frontend/benchmark/shots/BM13b-nike-ntc-1440.jpg",
+    "docs/frontend/benchmark/shots/BM13b-nike-ntc-390.jpg",
+    "docs/frontend/benchmark/shots/BM13c-linear-1440.jpg",
+    "docs/frontend/benchmark/shots/BM13c-linear-390.jpg"
+   ],
+   "limitations": "Nike excluded from comparison. No claim about Linear user flows."
+  }
+ ],
+ "task_matrix": [
+  {
+   "task_id": "T01",
+   "task": "log a set with prior values visible",
+   "or_task_ids": [
+    "U04",
+    "U05"
+   ],
+   "comparators": [
+    {
+     "id": "BM04",
+     "status": "NOT MEASURED",
+     "reason": "Hevy app requires account; page text only"
+    },
+    {
+     "id": "BM01",
+     "status": "NOT MEASURED",
+     "reason": "client app behind account"
+    },
+    {
+     "id": "BM05",
+     "status": "NOT MEASURED",
+     "reason": "app behind paid account"
+    },
+    {
+     "id": "BM13",
+     "status": "NOT MEASURED",
+     "reason": "NTC page errored; Apple Fitness+ requires subscription/device"
+    }
+   ],
+   "note": "U04/U05 exist only as Figma navigation-graph click counts (U04=1, U05=3), not browser-measured"
+  },
+  {
+   "task_id": "T02",
+   "task": "assign a program to a client",
+   "or_task_ids": [
+    "U18"
+   ],
+   "comparators": [
+    {
+     "id": "BM01",
+     "status": "NOT MEASURED",
+     "reason": "coach account required"
+    },
+    {
+     "id": "BM02",
+     "status": "NOT MEASURED",
+     "reason": "coach account required (free trial would require sign-up; not done)"
+    },
+    {
+     "id": "BM03",
+     "status": "NOT MEASURED",
+     "reason": "coach account required"
+    }
+   ]
+  },
+  {
+   "task_id": "T03",
+   "task": "invite a client",
+   "or_task_ids": [
+    "U17"
+   ],
+   "comparators": [
+    {
+     "id": "BM01",
+     "status": "NOT MEASURED",
+     "reason": "coach account required"
+    },
+    {
+     "id": "BM02",
+     "status": "NOT MEASURED",
+     "reason": "coach account required"
+    },
+    {
+     "id": "BM03",
+     "status": "NOT MEASURED",
+     "reason": "coach account required"
+    }
+   ]
+  },
+  {
+   "task_id": "T04",
+   "task": "report pain / health concern to coach",
+   "or_task_ids": [
+    "U16"
+   ],
+   "comparators": [
+    {
+     "id": "BM01",
+     "status": "NOT MEASURED",
+     "reason": "no public flow"
+    },
+    {
+     "id": "BM02",
+     "status": "NOT MEASURED",
+     "reason": "no public flow"
+    }
+   ]
+  },
+  {
+   "task_id": "T05",
+   "task": "send inquiry from public site (clicks from landing to contact/inquiry CTA)",
+   "or_task_ids": [],
+   "comparators": [
+    {
+     "id": "BM09",
+     "status": "MEASURED",
+     "value": "1 click at 1440 (צרו קשר link in first viewport); 2 at 390 (תפריט then צרו קשר); first-viewport CTA at 390: 14 ימי ניסיון חינם 320x52px",
+     "method": "Playwright DOM/geometry; navigation not followed, form not opened"
+    },
+    {
+     "id": "BM07",
+     "status": "MEASURED",
+     "value": "\"Start Your Free Trial\" visible in first viewport at 390 (202x44px) and 1440 (242x44px): 1 click to trial entry; no contact link in nav list",
+     "method": "Playwright geometry"
+    },
+    {
+     "id": "BM08",
+     "status": "MEASURED",
+     "value": "\"Book a Class\" visible in first viewport at 390 (99x38px) and 1440 (100x22px); contact not tested",
+     "method": "Playwright geometry"
+    },
+    {
+     "id": "BM02",
+     "status": "MEASURED",
+     "value": "0 clicks to sign-up form (inline form on landing per page text); \"Start free trial\" 122x56px at 390",
+     "method": "Playwright text+geometry"
+    },
+    {
+     "id": "BM12",
+     "status": "NOT MEASURED",
+     "reason": "live template rendered unstyled; layout measurements invalid"
+    },
+    {
+     "id": "BM01",
+     "status": "NOT MEASURED",
+     "reason": "no contact route examined"
+    }
+   ]
+  },
+  {
+   "task_id": "T06",
+   "task": "find plan/pricing info from landing",
+   "or_task_ids": [],
+   "comparators": [
+    {
+     "id": "BM01",
+     "status": "MEASURED",
+     "value": "Pricing link visible in header at 1440 (84x46px); at 390 not in first viewport",
+     "method": "Playwright geometry; link click not followed"
+    },
+    {
+     "id": "BM02",
+     "status": "MEASURED",
+     "value": "PRICING link visible at 1440 (53x13px, text link); at 390 not in first viewport",
+     "method": "Playwright geometry"
+    },
+    {
+     "id": "BM03",
+     "status": "MEASURED",
+     "value": "PRICING link visible at 1440 (96x22px)",
+     "method": "Playwright geometry"
+    },
+    {
+     "id": "BM05",
+     "status": "MEASURED",
+     "value": "0 clicks: \"Plans start at $179/month\" in landing text",
+     "method": "page text"
+    },
+    {
+     "id": "BM07",
+     "status": "MEASURED",
+     "value": "0 clicks: promotional price \"$99\" in hero",
+     "method": "page text"
+    },
+    {
+     "id": "BM09",
+     "status": "MEASURED",
+     "value": "1 click at 1440; 2 clicks at 390 (menu then מחירים)",
+     "method": "Playwright targeted run"
+    },
+    {
+     "id": "BM06",
+     "status": "MEASURED",
+     "value": "\"Our Plans\" link visible at 1440 (71x18px)",
+     "method": "Playwright geometry"
+    },
+    {
+     "id": "BM12",
+     "status": "NOT MEASURED",
+     "reason": "CSS blocked; DOM text shows \"Pricing\" nav link but visibility/size not valid"
+    }
+   ]
+  },
+  {
+   "task_id": "T07",
+   "task": "horizontal overflow at 390 on public landing",
+   "or_task_ids": [],
+   "comparators": [
+    {
+     "id": "BM01",
+     "status": "MEASURED",
+     "value": "0 px",
+     "method": "document.documentElement.scrollWidth - innerWidth at 390"
+    },
+    {
+     "id": "BM02",
+     "status": "MEASURED",
+     "value": "0 px",
+     "method": "document.documentElement.scrollWidth - innerWidth at 390"
+    },
+    {
+     "id": "BM03",
+     "status": "MEASURED",
+     "value": "0 px",
+     "method": "document.documentElement.scrollWidth - innerWidth at 390"
+    },
+    {
+     "id": "BM05",
+     "status": "MEASURED",
+     "value": "0 px",
+     "method": "document.documentElement.scrollWidth - innerWidth at 390"
+    },
+    {
+     "id": "BM07",
+     "status": "MEASURED",
+     "value": "0 px",
+     "method": "document.documentElement.scrollWidth - innerWidth at 390"
+    },
+    {
+     "id": "BM08",
+     "status": "MEASURED",
+     "value": "0 px",
+     "method": "document.documentElement.scrollWidth - innerWidth at 390"
+    },
+    {
+     "id": "BM09",
+     "status": "MEASURED",
+     "value": "0 px",
+     "method": "document.documentElement.scrollWidth - innerWidth at 390"
+    },
+    {
+     "id": "BM13-Linear",
+     "status": "MEASURED",
+     "value": "2329 px",
+     "method": "document.documentElement.scrollWidth - innerWidth at 390"
+    }
+   ]
+  }
+ ]
+}
