@@ -18,6 +18,8 @@ const config: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Keep repository agent instructions authoritative (no auto-appended block).
   agentRules: false,
+  // Local review stack is served on 127.0.0.1.
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

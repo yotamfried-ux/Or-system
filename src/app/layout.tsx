@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/noto-sans-hebrew";
+import "@fontsource-variable/noto-serif-hebrew";
 import "./globals.css";
+import "@/styles/ds.css";
 
 export const metadata: Metadata = {
   title: { default: "OR", template: "%s · OR" },
@@ -14,7 +17,10 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="he" dir="rtl">
-      <body>{children}</body>
+      <body>
+        <a className="skip" href="#main">דילוג לתוכן</a>
+        {children}
+      </body>
     </html>
   );
 }

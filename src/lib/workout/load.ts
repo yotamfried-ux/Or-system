@@ -13,11 +13,19 @@ export type LoadedWorkout = {
   title: string; scheduledAt: string; items: WorkoutItem[]; bonuses: { exerciseId: string; name: string }[];
 };
 
-/** Opens (idempotently) the session for a calendar workout and reads canonical state under RLS. */
-export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWorkout | { error: string }> {
+/**
+ * Reads the canonical session for a calendar workout under RLS. Read-only: it
+ * never opens a session (opening is an explicit trainee action, startWorkout).
+ */
+export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWorkout | { error: string } | { notStarted: true; title: string; scheduledAt: string }> {
   const supabase = await supabaseServer();
-  const { data: session, error } = await supabase.rpc("open_workout_v1", { p_calendar_workout_id: calendarWorkoutId });
-  if (error || !session) return { error: error?.message ?? "unavailable" };
+  const { data: session, error } = await supabase.from("workout_sessions").select("id, state, revision, relationship_id").eq("calendar_workout_id", calendarWorkoutId).maybeSingle();
+  if (error) return { error: error.message };
+  if (!session) {
+    const { data: c } = await supabase.from("calendar_workouts").select("id, scheduled_at, workout_key, assignment_id, state").eq("id", calendarWorkoutId).maybeSingle();
+    if (!c) return { error: "not_found" };
+    return { notStarted: true, title: await nameFor(c.assignment_id, c.workout_key), scheduledAt: c.scheduled_at };
+  }
   const s = session as unknown as { id: string; state: LoadedWorkout["state"]; revision: number; relationship_id: string };
 
   const [{ data: cal }, { data: items }, { data: sets }] = await Promise.all([
@@ -26,15 +34,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
     supabase.from("workout_sets").select("item_id, ordinal, prescribed_reps, rest_seconds, rpe, rir, notes, weight_kg, reps, completed").eq("session_id", s.id).order("ordinal"),
   ]);
 
-  let title = "האימון שלך";
-  if (cal?.assignment_id) {
-    const { data: a } = await supabase.from("program_assignments").select("program_id, program_version").eq("id", cal.assignment_id).single();
-    if (a) {
-      const { data: v } = await supabase.from("program_versions").select("workouts").eq("program_id", a.program_id).eq("version", a.program_version).single();
-      const w = (v?.workouts as { key: string; name: string }[] | undefined)?.find((x) => x.key === cal.workout_key);
-      if (w) title = w.name;
-    }
-  }
+  const title = cal ? await nameFor(cal.assignment_id, cal.workout_key) : "האימון שלך";
 
   const exerciseIds = [...new Set((items ?? []).map((i) => i.prescribed_exercise_id))];
   const [{ data: alts }, { data: videos }, { data: bonuses }] = await Promise.all([
@@ -64,4 +64,12 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
     })),
     bonuses: (bonuses ?? []).map((b) => ({ exerciseId: b.exercise_id, name: nameOf.get(b.exercise_id) ?? "תרגיל בונוס" })),
   };
+}
+
+export async function nameFor(assignmentId: string, key: string) {
+  const supabase = await supabaseServer();
+  const { data: a } = await supabase.from("program_assignments").select("program_id, program_version").eq("id", assignmentId).maybeSingle();
+  if (!a) return "האימון שלך";
+  const { data: v } = await supabase.from("program_versions").select("workouts").eq("program_id", a.program_id).eq("version", a.program_version).maybeSingle();
+  return (v?.workouts as { key: string; name: string }[] | undefined)?.find((x) => x.key === key)?.name ?? "האימון שלך";
 }
