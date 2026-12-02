@@ -296,3 +296,7 @@ Raw files are in `evidence/v1/blind-pilot/`, with the ID key, decoded below.
   - The capture now grows the viewport to the document height before the still.
 - **After the fixes:** gates re-run (axe 0 and sweep 92/92 for both variants), every candidate recaptured, and the package rebuilt with new IDs, a new shuffle and a different duplicate (H-B) for the panel.
 - **Data artifact the pilot noticed, identical for every candidate:** all of today's coach sessions read the same time. The seed schedules "today" relative to the seeding moment.
+- **Panel run 2 (reviewer P1): invalidated by my own capture fix.**
+  - **What went wrong:** growing the viewport to the document height stretched every `100dvh` hero into thousands of empty pixels. The reviewer saw "3000px of empty blue" on product landings, so their landing scores fell to 32–42. The benchmarks were unaffected, since they were captured separately. This is an evaluation-condition failure, not a design result. Raw files are in `evidence/v1/blind-run2/`.
+  - **Fix:** the viewport stays normal, and each fixed bar is pinned to its anchored document edge just before the still.
+- **Before the final panel:** H-B now shows the urgent queue first on phone and tablet; it had appeared below the heatmap. This was visible in the recapture. The package was rebuilt with new IDs, a new shuffle, and H-C as the hidden duplicate.

@@ -78,3 +78,4 @@
 .vb-cellsvg { width: 28px; height: 28px; vertical-align: middle; }
 @media (max-width: 700px) { .vb-cellsvg { width: 20px; height: 20px; } }
 .vb-chart { margin: 0 0 8px; } .vb-chart svg { width: 100%; height: auto; display: block; } .vb-chart__n { font: 600 15px var(--font-ui); fill: var(--ink); } .vb-chart__d { font: 500 15px var(--font-ui); fill: var(--ink-2); }
+@media (max-width: 1199px) { .vb-desk__side { order: -1; } } /* urgent queue first on phone/tablet */
