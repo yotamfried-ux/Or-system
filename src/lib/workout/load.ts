@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
+import { DataError } from "@/lib/supabase/must";
 
 export type WorkoutSet = { ordinal: number; prescribedReps: number; restSeconds: number; rpe: number | null; rir: number | null; notes: string | null; weightKg: number | null; reps: number | null; completed: boolean };
 export type WorkoutItem = {
@@ -28,12 +29,14 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
   }
   const s = session as unknown as { id: string; state: LoadedWorkout["state"]; revision: number; relationship_id: string };
 
-  const [{ data: cal }, { data: items }, { data: sets }] = await Promise.all([
+  const [calR, itemsR, setsR] = await Promise.all([
     supabase.from("calendar_workouts").select("id, scheduled_at, workout_key, assignment_id").eq("id", calendarWorkoutId).single(),
     supabase.from("workout_items").select("id, group_order, exercise_order, group_type, kind, exercise_id, prescribed_exercise_id, display_name, instructions").eq("session_id", s.id).order("group_order").order("exercise_order"),
     supabase.from("workout_sets").select("item_id, ordinal, prescribed_reps, rest_seconds, rpe, rir, notes, weight_kg, reps, completed").eq("session_id", s.id).order("ordinal"),
   ]);
 
+  for (const r of [calR, itemsR, setsR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  const cal = calR.data, items = itemsR.data, sets = setsR.data;
   const title = cal ? await nameFor(cal.assignment_id, cal.workout_key) : "האימון שלך";
 
   const exerciseIds = [...new Set((items ?? []).map((i) => i.prescribed_exercise_id))];

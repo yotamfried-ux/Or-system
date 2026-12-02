@@ -24,10 +24,24 @@ export function formatDate(d: Date | string, opts: Intl.DateTimeFormatOptions = 
 export const formatTime = (d: Date | string) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(d));
 export const formatShortDate = (d: Date | string) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric" }).format(new Date(d));
 
-/** UTC instant bounds of a local date range (inclusive dates). */
-export function localRangeToUtc(startDate: string, endDate: string) {
-  // Israel is UTC+2/+3; widen by a day each side and filter by localDate afterwards for exactness.
-  const from = new Date(startDate + "T00:00:00Z"); from.setUTCDate(from.getUTCDate() - 1);
-  const to = new Date(endDate + "T23:59:59Z"); to.setUTCDate(to.getUTCDate() + 1);
-  return { from: from.toISOString(), to: to.toISOString() };
+/** Offset (minutes east of UTC) of `tz` at the given instant, from Intl (DST-correct). */
+export function tzOffsetMinutes(instant: Date, tz = TZ): number {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    .formatToParts(instant).filter((p) => p.type !== "literal").map((p) => [p.type, Number(p.value)]));
+  const asUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+  return Math.round((asUtc - instant.getTime()) / 60000);
+}
+
+/** The UTC instant of local midnight at the start of `isoDate` in `tz` (handles DST days). */
+export function localMidnightUtc(isoDate: string, tz = TZ): Date {
+  const guess = new Date(isoDate + "T00:00:00Z");
+  let t = guess.getTime() - tzOffsetMinutes(guess, tz) * 60000;
+  t = guess.getTime() - tzOffsetMinutes(new Date(t), tz) * 60000; // re-evaluate at the candidate instant
+  return new Date(t);
+}
+
+/** Exact UTC bounds [from, to) of an inclusive local date range. */
+export function localRangeToUtc(startDate: string, endDate: string, tz = TZ) {
+  const end = new Date(endDate + "T00:00:00Z"); end.setUTCDate(end.getUTCDate() + 1);
+  return { from: localMidnightUtc(startDate, tz).toISOString(), to: localMidnightUtc(end.toISOString().slice(0, 10), tz).toISOString() };
 }

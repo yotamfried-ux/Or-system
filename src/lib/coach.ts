@@ -1,4 +1,5 @@
 import "server-only";
+import { must } from "./supabase/must";
 import { supabaseServer } from "./supabase/server";
 import { localDate, localRangeToUtc, weekRange } from "./dates";
 
@@ -6,7 +7,7 @@ export type Client = { relationshipId: string; traineeId: string; name: string; 
 
 export async function coachClients(): Promise<Client[]> {
   const supabase = await supabaseServer();
-  const { data: rels } = await supabase.from("coach_trainees").select("id, trainee_id, active").order("created_at");
+  const rels = must(await supabase.from("coach_trainees").select("id, trainee_id, active").order("created_at"), true);
   const ids = (rels ?? []).map((r) => r.trainee_id);
   const { data: profiles } = ids.length ? await supabase.from("profiles").select("id, display_name").in("id", ids) : { data: [] as { id: string; display_name: string | null }[] };
   const name = new Map((profiles ?? []).map((p) => [p.id, p.display_name ?? "מתאמנת"]));
@@ -20,7 +21,7 @@ export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_o
 export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
   const supabase = await supabaseServer();
   const byRel = new Map(clients.map((c) => [c.relationshipId, c]));
-  const { data: notes } = await supabase.from("notifications").select("id, relationship_id, kind, urgency, dedupe_key, created_at").is("read_at", null).in("kind", ["pain_reported", "checkin_low_score", "checkin_overdue"]).order("created_at", { ascending: false }).limit(200);
+  const notes = must(await supabase.from("notifications").select("id, relationship_id, kind, urgency, dedupe_key, created_at").is("read_at", null).in("kind", ["pain_reported", "checkin_low_score", "checkin_overdue"]).order("created_at", { ascending: false }).limit(200), true);
   const items: QueueItem[] = [];
   const painIds = (notes ?? []).filter((n) => n.kind === "pain_reported").map((n) => n.dedupe_key.split(":")[1]).filter(Boolean);
   const { data: pains } = painIds.length ? await supabase.from("pain_reports").select("id, notes, created_at, relationship_id").in("id", painIds) : { data: [] as { id: string; notes: string; created_at: string; relationship_id: string }[] };
@@ -40,7 +41,7 @@ export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
     }
   }
   const soon = new Date(); soon.setDate(soon.getDate() + 14);
-  const { data: ending } = await supabase.from("memberships").select("relationship_id, ends_on, remaining_sessions, tier").eq("status", "active").lte("ends_on", localDate(soon));
+  const ending = must(await supabase.from("memberships").select("relationship_id, ends_on, remaining_sessions, tier").eq("status", "active").lte("ends_on", localDate(soon)), true);
   for (const m of ending ?? []) {
     const c = byRel.get(m.relationship_id); if (!c) continue;
     items.push({ key: `membership:${m.relationship_id}`, kind: "membership_ending", urgent: false, relationshipId: c.relationshipId, who: c.name,
@@ -61,8 +62,8 @@ export async function todayAgenda(clients: Client[]) {
   const r = localRangeToUtc(w.today, w.today);
   const byRel = new Map(clients.map((c) => [c.relationshipId, c.name]));
   const [{ data: cal }, { data: groups }] = await Promise.all([
-    supabase.from("calendar_workouts").select("id, relationship_id, scheduled_at, state, workout_key").gte("scheduled_at", r.from).lte("scheduled_at", r.to).neq("state", "cancelled").order("scheduled_at"),
-    supabase.from("group_sessions").select("id, label, scheduled_at, state").gte("scheduled_at", r.from).lte("scheduled_at", r.to).eq("state", "planned").order("scheduled_at"),
+    supabase.from("calendar_workouts").select("id, relationship_id, scheduled_at, state, workout_key").gte("scheduled_at", r.from).lt("scheduled_at", r.to).neq("state", "cancelled").order("scheduled_at"),
+    supabase.from("group_sessions").select("id, label, scheduled_at, state").gte("scheduled_at", r.from).lt("scheduled_at", r.to).eq("state", "planned").order("scheduled_at"),
   ]);
   const ev = [
     ...(cal ?? []).filter((c) => localDate(c.scheduled_at) === w.today).map((c) => ({ id: c.id, at: c.scheduled_at, title: byRel.get(c.relationship_id) ?? "מתאמנת", kind: "individual" as const, state: c.state, href: `/coach/clients/${c.relationship_id}?tab=training` })),
@@ -74,7 +75,7 @@ export async function todayAgenda(clients: Client[]) {
 export async function weekSnapshot(clients: Client[]) {
   const supabase = await supabaseServer();
   const w = weekRange(); const r = localRangeToUtc(w.start, w.end);
-  const { data: cal } = await supabase.from("calendar_workouts").select("scheduled_at, state").gte("scheduled_at", r.from).lte("scheduled_at", r.to);
+  const cal = must(await supabase.from("calendar_workouts").select("scheduled_at, state").gte("scheduled_at", r.from).lt("scheduled_at", r.to), true);
   const inWeek = (cal ?? []).filter((c) => w.days.includes(localDate(c.scheduled_at)) && c.state !== "cancelled");
   const { count: checkinsOpen } = await supabase.from("checkins").select("id", { count: "exact", head: true }).neq("status", "submitted");
   return { planned: inWeek.length, completed: inWeek.filter((c) => c.state === "completed").length, partial: inWeek.filter((c) => c.state === "partial").length, active: clients.filter((c) => c.active).length, checkinsOpen: checkinsOpen ?? 0 };

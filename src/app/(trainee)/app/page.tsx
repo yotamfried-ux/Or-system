@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { DataError, must } from "@/lib/supabase/must";
 import { redirect } from "next/navigation";
 import { requireTrainee } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
-import { dayShort, formatDate, formatTime, localDate, localRangeToUtc, weekRange } from "@/lib/dates";
+import { dayShort, formatDate, formatTime, localDate, localMidnightUtc, localRangeToUtc, weekRange } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Ring, Sunrise } from "@/components/ui/brand";
 import { StartWorkoutButton } from "./start-button";
@@ -15,18 +16,20 @@ export default async function TraineeHome() {
   const s = await requireTrainee();
   if (!s.relationshipId) return <NoRelationship />;
   const supabase = await supabaseServer();
-  const { data: ob } = await supabase.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle();
+  const ob = must(await supabase.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
   if (!ob?.completed_at) redirect("/onboarding");
 
   const week = weekRange();
   const range = localRangeToUtc(week.start, week.end);
-  const [{ data: cal }, { data: upcoming }, { data: checkins }, { data: lastCoach }, health] = await Promise.all([
-    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lte("scheduled_at", range.to).order("scheduled_at"),
-    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", new Date(week.today + "T00:00:00+02:00").toISOString()).order("scheduled_at").limit(1),
+  const [calR, upcomingR, checkinsR, lastCoachR, health] = await Promise.all([
+    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
+    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(1),
     supabase.from("checkins").select("id, status, scheduled_date, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
     supabase.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
     supabase.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
   ]);
+  for (const r of [calR, upcomingR, checkinsR, lastCoachR, health]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  const cal = calR.data, upcoming = upcomingR.data, checkins = checkinsR.data, lastCoach = lastCoachR.data;
   const thisWeek = ((cal ?? []) as Cal[]).filter((c) => week.days.includes(localDate(c.scheduled_at)));
   const planned = thisWeek.filter((c) => c.state !== "cancelled").length;
   const done = thisWeek.filter((c) => c.state === "completed").length;
@@ -110,9 +113,9 @@ function firstName(n: string | null) { return n?.split(" ")[0] ?? ""; }
 
 async function workoutName(c: Cal) {
   const supabase = await supabaseServer();
-  const { data: a } = await supabase.from("program_assignments").select("program_id, program_version").eq("id", c.assignment_id).single();
+  const a = must(await supabase.from("program_assignments").select("program_id, program_version").eq("id", c.assignment_id).single(), true);
   if (!a) return "האימון שלך";
-  const { data: v } = await supabase.from("program_versions").select("workouts").eq("program_id", a.program_id).eq("version", a.program_version).single();
+  const v = must(await supabase.from("program_versions").select("workouts").eq("program_id", a.program_id).eq("version", a.program_version).single(), true);
   return (v?.workouts as { key: string; name: string }[] | undefined)?.find((w) => w.key === c.workout_key)?.name ?? "האימון שלך";
 }
 
