@@ -39,7 +39,8 @@ export default async function TraineeHome() {
   const names = await Promise.all([next, ...later].map((c) => (c ? workoutName(c) : Promise.resolve(null))));
   const nextName = names[0];
   const isToday = !!next && localDate(next.scheduled_at) === week.today;
-  const healthState = (health.data as { declaration?: { state?: string } } | null)?.declaration?.state;
+  // health_status_v1 returns { state, declaration_id, expires_on } (or_private.health_status)
+  const healthState = (health.data as { state?: string } | null)?.state;
 
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -47,8 +48,8 @@ export default async function TraineeHome() {
         <div><p className="meta">{formatDate(new Date())}</p><h1>היי {firstName(s.displayName)}</h1></div>
       </header>
 
-      {healthState === "expired" && (
-        <p className="banner banner--urgent" role="status"><Icon name="alert" />הצהרת הבריאות שלך אינה בתוקף. <Link href="/app/account">לחידוש ההצהרה בחשבון</Link></p>
+      {(healthState === "declaration_expired" || healthState === "declaration_required") && (
+        <p className="banner banner--urgent" role="status"><Icon name="alert" />{healthState === "declaration_required" ? "עוד לא נחתמה הצהרת בריאות." : "הצהרת הבריאות שלך אינה בתוקף."} <Link href="/app/account">לחידוש ההצהרה בחשבון</Link></p>
       )}
 
       <div className="th-grid">

@@ -33,7 +33,7 @@ export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
     seen.add(dedupe);
     if (n.kind === "pain_reported") {
       const p = pains?.find((x) => x.id === n.dedupe_key.split(":")[1]);
-      items.push({ key: `pain:${n.id}`, kind: "pain", urgent: true, relationshipId: c.relationshipId, who: c.name, what: `דיווח כאב: ${p?.notes ?? "פרטים בדיווח"}`, when: n.created_at, href: `/coach/clients/${c.relationshipId}?tab=tracking&pain=${p?.id ?? ""}`, action: "לצפייה בדיווח", notificationIds: [n.id] });
+      items.push({ key: `pain:${n.id}`, kind: "pain", urgent: true, relationshipId: c.relationshipId, who: c.name, what: `דיווח כאב: ${p?.notes ?? "פרטים בדיווח"}`, when: n.created_at, href: `/coach/clients/${c.relationshipId}?pain=${p?.id ?? ""}#pain-${p?.id ?? ""}`, action: "לצפייה בדיווח", notificationIds: [n.id] });
     } else if (n.kind === "checkin_low_score") {
       items.push({ key: dedupe, kind: "checkin_low", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "ציון 1–2 בשאלון המעקב", when: n.created_at, href: `/coach/clients/${c.relationshipId}?tab=tracking`, action: "לשאלון", notificationIds: [n.id] });
     } else {
@@ -47,11 +47,9 @@ export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
     items.push({ key: `membership:${m.relationship_id}`, kind: "membership_ending", urgent: false, relationshipId: c.relationshipId, who: c.name,
       what: `המסגרת מסתיימת ב-${m.ends_on.split("-").reverse().join(".")}${m.remaining_sessions !== null ? ` · נותרו ${m.remaining_sessions} אימונים` : ""}`, href: `/coach/clients/${c.relationshipId}?tab=membership`, action: "למסגרת", notificationIds: [] });
   }
-  const health = await Promise.all(clients.filter((c) => c.active).map(async (c) => ({ c, h: (await supabase.rpc("health_status_v1", { p_relationship_id: c.relationshipId })).data as { declaration?: { state?: string }; clearance?: { state?: string } } | null })));
-  for (const { c, h } of health) {
-    if (h?.declaration?.state === "expired") items.push({ key: `health:${c.relationshipId}`, kind: "health_expired", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "הצהרת הבריאות פגה — נדרש חידוש", href: `/coach/clients/${c.relationshipId}?tab=tracking`, action: "לפרטי הבריאות", notificationIds: [] });
-    if (h?.clearance?.state === "pending_review") items.push({ key: `clear:${c.relationshipId}`, kind: "health_clearance", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "אישור רפואי ממתין לבדיקה", href: `/coach/clients/${c.relationshipId}?tab=tracking`, action: "לבדיקה", notificationIds: [] });
-  }
+  // Health declarations and clearances are trainee-only by backend policy (RLS + health_status_v1 checks
+  // is_relationship_trainee; clearance review is service_role only). The coach queue therefore shows no
+  // health items; the earlier call here always failed with relationship_unavailable and was silently ignored.
   const rank = { pain: 0, health_clearance: 1, checkin_low: 2, health_expired: 3, membership_ending: 4, checkin_overdue: 5 };
   return items.sort((a, b) => rank[a.kind] - rank[b.kind]);
 }

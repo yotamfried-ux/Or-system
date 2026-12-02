@@ -45,3 +45,17 @@ export function localRangeToUtc(startDate: string, endDate: string, tz = TZ) {
   const end = new Date(endDate + "T00:00:00Z"); end.setUTCDate(end.getUTCDate() + 1);
   return { from: localMidnightUtc(startDate, tz).toISOString(), to: localMidnightUtc(end.toISOString().slice(0, 10), tz).toISOString() };
 }
+
+/** UTC instant of a local wall-clock time ("HH:MM") on `isoDate` in `tz` (DST-correct, same method as localMidnightUtc). */
+export function localDateTimeUtc(isoDate: string, hhmm: string, tz = TZ): Date {
+  const [h, m] = hhmm.split(":").map(Number);
+  const guess = new Date(`${isoDate}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00Z`);
+  let t = guess.getTime() - tzOffsetMinutes(guess, tz) * 60000;
+  t = guess.getTime() - tzOffsetMinutes(new Date(t), tz) * 60000;
+  return new Date(t);
+}
+
+/** Adds whole days to an ISO date string. */
+export function addDaysIso(isoDate: string, days: number): string {
+  const d = new Date(isoDate + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10);
+}

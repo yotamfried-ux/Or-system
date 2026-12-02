@@ -1,0 +1,28 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { recordMetrics } from "./actions";
+
+const circ: [string, string][] = [["waist", "מותן"], ["hips", "ירכיים"], ["chest", "חזה"], ["arm", "זרוע"], ["thigh", "ירך"]];
+
+export function MetricsForm({ today }: { today: string }) {
+  const router = useRouter(); const [pending, start] = useTransition();
+  const [v, setV] = useState<Record<string, string>>({ date: today });
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const n = (k: string) => (v[k] ?? "").trim() === "" ? null : Number(v[k].replace(",", "."));
+  const field = (k: string, label: string, mode: "decimal" | "numeric" = "decimal") => (
+    <div className="field" key={k}><label htmlFor={`m-${k}`}>{label}</label><input id={`m-${k}`} className="input num" inputMode={mode} value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></div>
+  );
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); setMsg(null);
+      const c: Record<string, number> = {}; for (const [k] of circ) { const x = n(k); if (x !== null) c[k] = x; }
+      start(async () => { const r = await recordMetrics({ date: v.date, weight: n("weight"), steps: n("steps"), bodyFat: n("bodyFat"), circumferences: c });
+        setMsg({ ok: r.ok, text: r.ok ? "המדידה נשמרה." : r.message }); if (r.ok) { setV({ date: v.date }); router.refresh(); } }); }}>
+      <div className="field" style={{ maxWidth: 220 }}><label htmlFor="m-date">תאריך המדידה</label><input id="m-date" type="date" className="input" value={v.date} max={today} onChange={(e) => setV({ ...v, date: e.target.value })} /></div>
+      <div className="pg-grid">{field("weight", "משקל (ק״ג)")}{field("steps", "צעדים", "numeric")}{field("bodyFat", "אחוז שומן (רשות)")}</div>
+      <details><summary className="pg-sum">היקפים בס״מ (רשות)</summary><div className="pg-grid" style={{ marginTop: 10 }}>{circ.map(([k, l]) => field(k, l))}</div></details>
+      {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
+      <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending}>{pending ? "שומרת…" : "שמירת המדידה"}</button>
+    </form>
+  );
+}

@@ -26,3 +26,10 @@ describe("Asia/Jerusalem date helpers", () => {
     expect(localDate("2026-12-05T21:30:00Z")).toBe("2026-12-05");
   });
 });
+
+import { localDateTimeUtc, addDaysIso } from "../src/lib/dates";
+describe("localDateTimeUtc", () => {
+  it("18:00 in Jerusalem winter (UTC+2) is 16:00Z", () => expect(localDateTimeUtc("2026-12-10", "18:00").toISOString()).toBe("2026-12-10T16:00:00.000Z"));
+  it("18:00 in Jerusalem summer (UTC+3) is 15:00Z", () => expect(localDateTimeUtc("2026-07-10", "18:00").toISOString()).toBe("2026-07-10T15:00:00.000Z"));
+  it("adds days across a month end", () => expect(addDaysIso("2026-11-29", 3)).toBe("2026-12-02"));
+});

@@ -191,3 +191,4 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 /* strong secondary: an outlined action that still reads as the next step, without competing with the page's single filled primary */
 .btn--strong { background: var(--surface); border: 2px solid var(--ink); color: var(--ink); }
 .btn--strong:hover { background: var(--surface-2); }
+.pg-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .pg-sum { min-height: 44px; display: flex; align-items: center; font-weight: 650; cursor: pointer; }

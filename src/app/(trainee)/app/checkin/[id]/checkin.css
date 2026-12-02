@@ -1,0 +1,11 @@
+.ck-legend { font-weight: 700; font-size: 18px; padding: 0; }
+.ck-form fieldset { border: 1px solid var(--line); margin: 0; }
+.ck-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.ck-scale { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+.ck-scale:first-of-type { border-top: 0; }
+.ck-scale__l { font-weight: 650; }
+.ck-scale__opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.ck-scale__opts .choice span { min-width: 48px; justify-content: center; }
+.ck-scale__ends { display: flex; justify-content: space-between; gap: 8px; }
+.ck-check { display: flex; gap: 10px; align-items: center; min-height: 44px; font-weight: 600; }
+.ck-check input { width: 22px; height: 22px; }
