@@ -12,7 +12,7 @@ import "./landing.css";
 type Service = { kind: "online" | "personal" | "group"; title: string; body?: string };
 type Plan = { code: string; tier: string; title: string; contract_months: number; session_count?: number; renewal: string; freeze_allowed: boolean; response_cadence?: string; price_minor?: number; currency?: string };
 type Content = { hero?: { eyebrow?: string; title?: string; subtitle?: string; cta_label?: string }; about?: { title?: string; body?: string; approach?: string }; contact?: { area?: string; hours?: string } };
-type Props = { v: "b" | "c"; c: Content; plans: Plan[]; version: number; services: Service[]; sections: string[] };
+type Props = { v: "a" | "b" | "c"; c: Content; plans: Plan[]; version: number; services: Service[]; sections: string[] };
 const ils = (minor: number, cur = "ILS") => new Intl.NumberFormat("he-IL", { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(minor / 100);
 const steps = [["משאירות פרטים", "שם ודרך חזרה. בלי חשבון ובלי שאלון בריאות בשלב הזה."], ["שיחת היכרות", "מדברות על המטרות, על השגרה ועל מה שמתאים לך."], ["מצטרפות לאפליקציה", "הזמנה, פרטים והצהרת בריאות — ותוכנית שנבנית בשבילך."]];
 const faq = [["צריך לפתוח חשבון כדי לפנות?", "לא. משאירות שם ודרך חזרה, וזהו. חשבון נפתח רק אם מחליטות להצטרף."], ["צריך למלא הצהרת בריאות כדי לפנות?", "לא. הצהרת הבריאות נחתמת רק בהצטרפות, בתוך האפליקציה, ונשמרת באופן פרטי."]];
@@ -67,6 +67,12 @@ function Contact({ c, plans }: Pick<Props, "c" | "plans">) {
   );
 }
 
+/** Temporary AI-generated image with a visible label (never presented as Or, her studio or clients). */
+function Img({ src }: { src: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <><img src={src} alt="" decoding="async" /><figcaption className="tmp-label">תמונה זמנית</figcaption></>;
+}
+
 function Foot({ version }: { version: number }) {
   return <footer className="vl-foot"><Wordmark size={22} /><nav aria-label="מידע משפטי" className="row"><Link href="/privacy">פרטיות</Link><Link href="/terms">תנאי שימוש</Link><Link href="/accessibility">נגישות</Link><Link href="/login">כניסה למתאמנות</Link></nav><p className="vl-small">גרסת דף <bdi className="num">{version}</bdi> · סביבת בדיקה, תוכן לדוגמה עד לאישור אור.</p></footer>;
 }
@@ -94,6 +100,65 @@ function ProductShot() {
 export function LandingAlt(props: Props) {
   const { v, c, plans, version, services, sections } = props;
   const cta = c.hero?.cta_label || "לשיחת היכרות";
+  if (v === "a") {
+    const svcImg: Record<string, string> = { online: "/temp-imagery/stilllife.jpg", personal: "/temp-imagery/barbell.jpg", group: "/temp-imagery/group.jpg" };
+    const tone = ["is-sky", "is-cream", "is-peri"];
+    return (
+      <div className="vla">
+        <Nav c={c} sections={sections} plans={plans} />
+        <main id="main">
+          <section className="vla-hero" aria-labelledby="vl-hero">
+            <figure className="vla-hero__img"><Img src="/temp-imagery/hero-hands.jpg" /></figure>
+            <div className="vla-hero__copy">
+              {c.hero?.eyebrow && <p className="vla-eyebrow">{c.hero.eyebrow}</p>}
+              <h1 id="vl-hero" className="vla-h1">{c.hero?.title}</h1>
+              {c.hero?.subtitle && <p className="vl-lead">{c.hero.subtitle}</p>}
+              <div className="row" style={{ gap: 12 }}><a className="btn btn--sun vl-cta" href="#contact">{cta}<Icon name="arrow" /></a>{plans.length > 0 && <a className="btn btn--quiet" href="#plans">למסלולים</a>}</div>
+              <ul className="vlb-facts"><li>בלי לפתוח חשבון</li><li>בלי שאלון בריאות כדי לפנות</li><li>אור חוזרת אלייך אישית</li></ul>
+            </div>
+          </section>
+          {sections.includes("services") && services.length > 0 && (
+            <section className="vla-services" id="services" aria-labelledby="vl-svc">
+              <h2 id="vl-svc" className="vl-h2 vla-pad">איך אפשר להתאמן איתי</h2>
+              {services.map((s, i) => (
+                <article key={s.kind + i} className={`vla-row ${i % 2 ? "is-flip" : ""}`}>
+                  <figure className="vla-row__img"><Img src={svcImg[s.kind] ?? "/temp-imagery/studio.jpg"} /></figure>
+                  <div className={`vla-row__copy ${tone[i % 3]}`}><span className="vla-row__n num">0{i + 1}</span><h3>{s.title}</h3>{s.body && <p>{s.body}</p>}<a href="#contact" className="vla-link">לשיחת היכרות על {s.title}<Icon name="arrow" size={16} /></a></div>
+                </article>
+              ))}
+            </section>
+          )}
+          <section className="vla-how vla-pad" id="how" aria-labelledby="vl-how">
+            <h2 id="vl-how" className="vl-h2">איך מתחילות</h2>
+            <ol className="vla-steps">{steps.map(([t, b], i) => <li key={t}><span className="vla-steps__n num">{i + 1}</span><div><h3>{t}</h3><p>{b}</p></div></li>)}</ol>
+          </section>
+          {sections.includes("about") && c.about?.body && (
+            <section className="vla-about" aria-labelledby="vl-about">
+              <figure className="vla-about__img"><Img src="/temp-imagery/floor.jpg" /></figure>
+              <div className="vla-about__copy"><h2 id="vl-about" className="vl-h2">{c.about.title || "נעים להכיר"}</h2><p className="vl-lead">{c.about.body}</p>{c.about.approach && <p className="vl-small">{c.about.approach}</p>}</div>
+            </section>
+          )}
+          {plans.length > 0 && (
+            <section className="vla-plans vla-pad" id="plans" aria-labelledby="vl-plans">
+              <h2 id="vl-plans" className="vl-h2">מסלולים</h2>
+              <div className="vla-plans__grid">{plans.map((p, i) => (
+                <article key={p.code} className={`vla-plan ${i === plans.length - 1 && plans.length > 1 ? "is-deep" : ""}`}>
+                  <h3><Bidi text={p.title} /></h3>
+                  <dl><div><dt>התחייבות</dt><dd><bdi className="num">{p.contract_months}</bdi> חודשים{p.renewal === "monthly" ? ", ואז חידוש חודשי" : ""}</dd></div>
+                    <div><dt>זמן מענה</dt><dd>{p.response_cadence ?? "—"}</dd></div>
+                    <div><dt>הקפאה</dt><dd>{p.freeze_allowed ? "לפי תנאי המסלול" : "ללא"}</dd></div></dl>
+                  <p className="vla-plan__price">{p.price_minor !== undefined ? <bdi className="num">{ils(p.price_minor, p.currency)}</bdi> : "המחיר נמסר בשיחת ההיכרות"}</p>
+                  <a className="btn vla-plan__btn" href="#contact">שאלה על המסלול</a>
+                </article>))}</div>
+              <p className="vl-small">תנאי המסלול המלאים מופיעים בתקנון שנחתם בהצטרפות.</p>
+            </section>
+          )}
+          <Contact c={c} plans={plans} />
+        </main>
+        <Foot version={version} />
+      </div>
+    );
+  }
   if (v === "b") return (
     <div className="vlb">
       <Nav c={c} sections={sections} plans={plans} />

@@ -11,7 +11,8 @@ for (const c of cands) {
     if (v) await ctx.addCookies([{ name: "or_v", value: v, url: base }]);
     const p = await ctx.newPage();
     if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach)/); }
-    await p.goto(base + path); await p.waitForLoadState("networkidle"); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
+    await p.goto(base + path); await p.waitForLoadState("networkidle"); await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } scrollTo(0, 0); await Promise.all([...document.images].map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))); await Promise.all([...document.images].map((i) => i.decode().catch(() => null))); }); await p.waitForTimeout(600);
     // Full-page stills paint position:fixed bars at the first-viewport position (mid-page). Pin each fixed bar to the
     // document edge it is anchored to, without changing the viewport (dvh-based layouts must keep their real size).
     await p.evaluate(() => { const H = document.documentElement.scrollHeight;

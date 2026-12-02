@@ -86,9 +86,9 @@ function Heatmap({ rows, days }: { rows: ClientRow[]; days: Snap["days"] }) {
   );
 }
 
-export function CoachTodayAlt({ v, name, queue, agenda, snap, rows }: { v: "b" | "c"; name: string; queue: QueueItem[]; agenda: Agenda; snap: Snap; rows: ClientRow[] }) {
+export function CoachTodayAlt({ v, name, queue, agenda, snap, rows }: { v: "a" | "b" | "c"; name: string; queue: QueueItem[]; agenda: Agenda; snap: Snap; rows: ClientRow[] }) {
   const urgent = queue.filter((q) => q.urgent).length;
-  if (v === "b") return (
+  if (v === "a" || v === "b") return (
     <div className="vb-desk">
       <header className="vb-desk__head">
         <div><p className="num">{formatDate(new Date())}</p><h1>בוקר טוב{name ? `, ${name}` : ""}</h1></div>

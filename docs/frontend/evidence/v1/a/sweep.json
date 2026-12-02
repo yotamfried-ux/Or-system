@@ -1,0 +1,651 @@
+{
+ "measuredAt": "2026-12-02T21:52:43.627Z",
+ "checks": 92,
+ "failing": 0,
+ "rows": [
+  {
+   "width": 320,
+   "path": "/coach",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/clients",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/clients/:id",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/clients/:id?tab=training",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/clients/:id?tab=tracking",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/clients/:id?tab=membership",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/messages",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/messages/:id",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/calendar",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/reports",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/settings",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/programs",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/coach/programs/exercises",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/app",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/app/messages",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/app/calendar",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/app/progress",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/app/account",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/app/account/health",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/onboarding",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/login",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 320,
+   "path": "/privacy",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/clients",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/clients/:id",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/clients/:id?tab=training",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/clients/:id?tab=tracking",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/clients/:id?tab=membership",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/messages",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/messages/:id",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/calendar",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/reports",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/settings",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/programs",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/coach/programs/exercises",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/app",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/app/messages",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/app/calendar",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/app/progress",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/app/account",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/app/account/health",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/onboarding",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/login",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 390,
+   "path": "/privacy",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/clients",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/clients/:id",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/clients/:id?tab=training",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/clients/:id?tab=tracking",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/clients/:id?tab=membership",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/messages",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/messages/:id",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/calendar",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/reports",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/settings",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/programs",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/coach/programs/exercises",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/app",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/app/messages",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/app/calendar",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/app/progress",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/app/account",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/app/account/health",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/onboarding",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/login",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 768,
+   "path": "/privacy",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/clients",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/clients/:id",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/clients/:id?tab=training",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/clients/:id?tab=tracking",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/clients/:id?tab=membership",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/messages",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/messages/:id",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/calendar",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/reports",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/settings",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/programs",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/coach/programs/exercises",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/app",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/app/messages",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/app/calendar",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/app/progress",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/app/account",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/app/account/health",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/onboarding",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/login",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  },
+  {
+   "width": 1440,
+   "path": "/privacy",
+   "scroll": 0,
+   "oob": 0,
+   "clippedNumeric": []
+  }
+ ]
+}

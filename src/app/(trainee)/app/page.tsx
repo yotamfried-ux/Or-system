@@ -45,7 +45,7 @@ export default async function TraineeHome() {
   const healthState = (health.data as { state?: string } | null)?.state;
 
   const v = await variant();
-  if (v === "b" || v === "c") {
+  if (v === "a" || v === "b" || v === "c") {
     const data: TodayData = {
       firstName: firstName(s.displayName), today: week.today, planned, done, partial, healthState: healthState ?? null,
       days: week.days.map((d) => { const items = thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled"); return { date: d, count: items.length, ...dayState(items, d, week.today) }; }),

@@ -43,3 +43,19 @@ html[data-v="c"] .rail .wordmark { color: #fff !important; }
 html[data-v="c"] .rail__who, html[data-v="c"] .rail__foot .btn { color: #ead3d9; }
 html[data-v="c"] .rail__foot { border-color: #6a3a4b; }
 html[data-v="c"] .btn { border-radius: 4px; }
+
+/* ---------- H-A "Editorial Light": photo-led, borderless, light display serif, light rail ---------- */
+html[data-v="a"] {
+  --canvas: #f4f3ef; --surface: #fffefb; --surface-2: #eae8e1; --ink: #17162b; --ink-2: #47455b; --ink-3: #5c5a6e;
+  --line: #e3e0d8; --line-strong: #c6c2b7; --sun: #ffd13d; --sky: #d4e5f6; --sky-2: #9cbfe6; --lilac: #dfdaf6; --lilac-2: #a597e2; --plum: #4a2338; --peri: #b9c6e8;
+  --rail: #fffefb; --rail-ink: #17162b;
+  --font-ui: "Rubik Variable", "Rubik", system-ui, sans-serif;
+  --font-display: "Frank Ruhl Libre Variable", "Frank Ruhl Libre", serif;
+  --r-panel: 20px;
+}
+html[data-v="a"] .panel { border-color: transparent; box-shadow: none; }
+html[data-v="a"] .page-head h1, html[data-v="a"] h1 { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.015em; }
+html[data-v="a"] .rail { border: 0; box-shadow: 1px 0 0 var(--line); }
+html[data-v="a"] .rail a.navlink[aria-current="page"] { background: var(--ink); color: #fff; }
+html[data-v="a"] .tnav { border-bottom-color: transparent; }
+.tmp-label { position: absolute; inset-inline-start: 10px; top: 10px; z-index: 2; background: rgba(23, 22, 43, .72); color: #fff; font: 600 11.5px var(--font-ui); padding: 3px 8px; border-radius: 999px; }

@@ -49,7 +49,7 @@ export default async function Landing() {
   const services = (c.services ?? []).filter((s) => s.visible !== false);
   const sections = c.sections ?? ["about", "services", "plans", "contact"];
   const v = await variant();
-  if (v === "b" || v === "c") return <LandingAlt v={v} c={c} plans={p.plans} version={p.version} services={services} sections={sections} />;
+  if (v === "a" || v === "b" || v === "c") return <LandingAlt v={v} c={c} plans={p.plans} version={p.version} services={services} sections={sections} />;
   return (
     <div className="lp">
       <header className="lp-nav">

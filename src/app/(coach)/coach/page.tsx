@@ -26,7 +26,7 @@ export default async function CoachToday() {
   const [queue, agenda, snap] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients)]);
   const urgent = queue.filter((q) => q.urgent).length;
   const v = await variant();
-  if (v === "b" || v === "c") {
+  if (v === "a" || v === "b" || v === "c") {
     const rows = await clientRows();
     return <CoachTodayAlt v={v} name={s.displayName?.split(" ")[0] ?? ""} queue={queue} agenda={agenda} snap={snap} rows={rows.filter((r) => r.active)} />;
   }

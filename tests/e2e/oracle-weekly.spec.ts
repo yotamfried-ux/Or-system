@@ -38,7 +38,7 @@ test("weekly adherence numbers agree across DB, trainee home, coach list, after 
   // 2–4. trainee UI, then after reload
   await login(page, trainee);
   // Same expected numbers in every review variant; only the markup differs.
-  const V = process.env.OR_V ?? "i2";
+  const V0 = process.env.OR_V || "i2"; const V = V0 === "a" ? "b" : V0; // H-A reuses the H-B week instruments
   const weekTotal = V === "b" ? ".vb-dial__center" : V === "c" ? ".vc-week__sum" : ".ring__label";
   const weekDays = V === "b" ? ".vb-weektext" : V === "c" ? ".vc-weektext" : ".horizon";
   await expect(page.locator(weekTotal).first()).toContainText("1/3");

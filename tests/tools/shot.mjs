@@ -8,7 +8,8 @@ for (const w of widths.split(",").map(Number)) {
   await ctx.addCookies([{ name: "or_v", value: v, url: base }]);
   const p = await ctx.newPage();
   if (role !== "anon") { const a = cred.accounts[role]; await p.goto(base + "/login"); await p.fill("#email", a.email); await p.fill("#password", a.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach|onboarding)/); }
-  await p.goto(base + path.replace(":noa", cred.relationships.noa)); await p.waitForLoadState("networkidle"); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
+  await p.goto(base + path.replace(":noa", cred.relationships.noa)); await p.waitForLoadState("networkidle"); await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } scrollTo(0, 0); await Promise.all([...document.images].map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))); await Promise.all([...document.images].map((i) => i.decode().catch(() => null))); }); await p.waitForTimeout(400);
   await p.screenshot({ path: `${out}-${w}.png`, fullPage: fold !== "--fold" });
   await ctx.close();
 }

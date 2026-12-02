@@ -72,8 +72,28 @@ function Dial({ d }: { d: TodayData }) {
   );
 }
 
-export function TraineeTodayAlt({ v, d }: { v: "b" | "c"; d: TodayData }) {
+export function TraineeTodayAlt({ v, d }: { v: "a" | "b" | "c"; d: TodayData }) {
   const n = d.next;
+  if (v === "a") return (
+    <div className="va-today">
+      <HealthBanner s={d.healthState} />
+      <section className="va-hero" aria-labelledby="t-next">
+        <figure className="va-hero__img">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/temp-imagery/studio.jpg" alt="" /><figcaption className="tmp-label">תמונה זמנית</figcaption></figure>
+        <div className="va-hero__copy">
+          <p className="va-hello">היי {d.firstName} · <span className="num">{formatDate(new Date(), { weekday: "long", day: "numeric", month: "long" })}</span></p>
+          {n ? <>
+            <p className={`vb-kicker ${n.isToday ? "is-now" : ""}`}>{n.isToday ? "האימון של היום" : `האימון הבא · ${formatDate(n.at, { weekday: "long" })}`}</p>
+            <h1 id="t-next" className="va-title">{n.name}</h1>
+            <p className="vb-when num">{!n.isToday && <>{formatShortDate(n.at)} · </>}{formatTime(n.at)}</p>
+            <StartWorkoutButton calendarWorkoutId={n.id} resume={n.resume} />
+          </> : <><h1 id="t-next" className="va-title">אין אימון מתוכנן כרגע</h1><p>כשאור תשבץ אימון, הוא יופיע כאן.</p></>}
+        </div>
+      </section>
+      {d.note && <blockquote className="vb-quote va-quote"><p>{d.note}</p><footer>— אור, <Link href="/app/messages">בהודעות</Link></footer></blockquote>}
+      <section className="va-week" aria-label="השבוע"><Dial d={d} /><WeekText d={d} className="vb-weektext" /></section>
+      <div className="vb-cols"><Later d={d} /><Tasks d={d} /></div>
+    </div>
+  );
   if (v === "b") return (
     <div className="vb-today">
       <header className="vb-head"><p className="num">{formatDate(new Date())}</p><h1>היי {d.firstName}</h1></header>
