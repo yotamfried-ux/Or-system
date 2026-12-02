@@ -212,3 +212,31 @@ Owner decision after I2: complete the screens and actions the core journeys need
 | Group sessions | T30 | **NOT BUILT** |
 | Coach PI controls | U20 | **NOT BUILT** |
 | Real export download | T26 | **NOT TESTED in e2e**: it needs the owner's TOTP |
+
+## V-round 1 — frozen before any alternative is built or scored (2026-12-02)
+- **Basis:** [visual-research-v2.md](../research/visual-research-v2.md), the measured root cause. Ranked:
+  1. No imagery.
+  2. One bordered panel for everything.
+  3. Flat type hierarchy in the app and at 390.
+  4. Exploration that only changed the skin, then refinement that locked the structure in.
+  5. Data shown as text, not drawn.
+- **Candidates:** H-B "Light as data" and H-C "Poster fields". Each is built as a review-only variant on the real routes and data. Scope: landing, trainee Today and coach Today, at 390 and 1440.
+  - H-A "Editorial Light" is **BLOCKED: imagery**. Licensed photo hosts can't be reached from this environment (the licence page is unreadable here, and the internal search endpoint was refused). AI generation would spend Figma credits, which is not authorized. H-A will not be scored with empty slots.
+- **Structural check before review:** each variant must move the numbers its hypothesis targets (bordered share, largest element in the first viewport, type ratio at 390, data-viz share), measured with the research script. A variant that does not move them is fixed or dropped before review.
+- **Blind panel:**
+  - Seeded once; Noa's workout opened once beforehand.
+  - I1 (own commit), I2 (own commit), H-B and H-C captured back to back with the same tool and widths.
+  - Momentus and FORM come from shots-v2.
+  - Random IDs, shuffled order, one duplicated image for self-consistency.
+  - At least 3 fresh reviewers on one frozen prompt with the existing Rubric B weights and the landing /65. Reviewers get no access to `docs/frontend/**` or git history.
+- **Separate measures:**
+  - **Visual:** Rubric B, plus the landing /65.
+  - **Functional:** completeness gate plus corpus tasks passing.
+  - **Efficiency:** clicks, keys and navigations per task, per variant.
+- **Meaningful gain:** a variant's mean Rubric B must beat I2's mean by **≥5 points and by more than the reviewers' spread** (max−min across reviewers for that candidate).
+  - "+10 over benchmark" is assessed only on the landing /65 (Momentus, FORM).
+  - App-screen benchmark comparison is **NOT MEASURED**: no clean capture of a comparable app exists.
+- **Decision rule:**
+  - If a variant clears the bar, extend it to the remaining core screens and the F1 pages.
+  - If none clears it, change the approach (for example imagery-led H-A once images exist, or a different structure). Re-tuning the same variants does not count.
+  - No fusion of directions before scores exist.
