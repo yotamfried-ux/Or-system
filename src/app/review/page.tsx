@@ -1,0 +1,49 @@
+import { notFound } from "next/navigation";
+import { reviewDeployment, variantsEnabled } from "@/lib/variant";
+import { Wordmark } from "@/components/ui/brand";
+import { demoLogin } from "./actions";
+import "./review.css";
+
+export const metadata = { title: "גרסת בדיקה", robots: { index: false, follow: false } };
+
+export default async function ReviewHome({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  if (!(reviewDeployment() || process.env.NODE_ENV !== "production")) notFound();
+  const sp = await searchParams;
+  return (
+    <main id="main" className="rv">
+      <Wordmark size={34} />
+      <header className="rv-head">
+        <h1 className="display">גרסת בדיקה של המערכת</h1>
+        <p>זו סביבת בדיקה עם נתונים מומצאים בלבד: אין כאן לקוחות אמיתיים, תשלומים או שליחת הודעות. הטקסטים שבסוגריים מרובעים ממתינים לנוסח שלך, והתמונות זמניות (נוצרו ב-AI, בלי פנים) עד שיהיו צילומים שלך.</p>
+      </header>
+
+      <section className="rv-card" aria-labelledby="rv-designs">
+        <h2 id="rv-designs">ארבעה כיווני עיצוב</h2>
+        <p>בכל מסך יש בפינה סרגל קטן להחלפת הכיוון. ההבדלים מופיעים בעיקר בדף הנחיתה, במסך ״היום״ של המתאמנת ובמסך ״היום״ של המאמנת.</p>
+        <ul className="rv-list">
+          <li><b>נוכחי</b> — הגרסה שנבנתה עד עכשיו: שמש וקשתות, כרטיסים בהירים.</li>
+          <li><b>A · צילום</b> — מובל צילום, טיפוגרפיה עדינה, בלי מסגרות.</li>
+          <li><b>B · נתונים</b> — השבוע כמכשיר מדידה: חוגה עגולה, גרפים וטבלת שבוע לכל מתאמנת.</li>
+          <li><b>C · פוסטרים</b> — שדות צבע מלאים וטיפוגרפיה גדולה בהשראת הפלטה שאהבת.</li>
+        </ul>
+        {variantsEnabled() && <div className="row">{[["i2", "נוכחי"], ["a", "A"], ["b", "B"], ["c", "C"]].map(([v, l]) => <a key={v} className="btn btn--quiet" href={`/review/variant?v=${v}&next=/`}>דף הנחיתה · {l}</a>)}</div>}
+      </section>
+
+      <section className="rv-card" aria-labelledby="rv-demo">
+        <h2 id="rv-demo">כניסה לדמו</h2>
+        {sp.error && <p className="banner banner--urgent" role="alert">הכניסה לדמו לא הצליחה. נסי שוב בעוד רגע.</p>}
+        <div className="rv-roles">
+          <form action={demoLogin.bind(null, "coach")}><button className="btn btn--primary">כמאמנת (בעלת העסק)</button><span>לוח היום, לקוחות, תוכניות, לוח שנה, הודעות ודוחות</span></form>
+          <form action={demoLogin.bind(null, "trainee")}><button className="btn btn--primary">כמתאמנת (נועה)</button><span>האימון של היום, ביצוע אימון, שאלון, התקדמות</span></form>
+          <form action={demoLogin.bind(null, "newbie")}><button className="btn btn--quiet">כמתאמנת חדשה</button><span>תהליך ההצטרפות: פרטים, הצהרת בריאות ותקנון</span></form>
+        </div>
+        <p className="meta">כל הפעולות בדמו אמיתיות מול השרת, אבל על נתונים מומצאים. אפשר ללחוץ על הכול.</p>
+      </section>
+
+      <section className="rv-card" aria-labelledby="rv-open">
+        <h2 id="rv-open">מה עוד לא בנוי</h2>
+        <p>תמונות התקדמות, עורך דף הנחיתה ועורך מדיניות ההזמנות, תשלומים ואימונים קבוצתיים. אישור רפואי נבדק כרגע רק על ידי מפעיל המערכת.</p>
+      </section>
+    </main>
+  );
+}

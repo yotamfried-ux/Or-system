@@ -324,3 +324,25 @@ Raw scores, the ID key and the decoded table are in `evidence/v1/blind-final/`. 
   - **What the evidence points to:** imagery is root cause #1 and the reviewers' stated landing penalty. The next approach is the imagery-led H-A, which is BLOCKED until licensed or owner-approved images are available.
   - **Worth keeping from H-B as an instrument candidate, not a direction:** the coach week chart plus client × day heatmap, and the trainee day dial. Reviewers named them as the strongest R03 fit. Its weakness: chart labels about 9px at 390, on the edge of readable.
 - **Data artifact visible to all reviewers, identical for every candidate:** all of today's sessions show the same time, because the seed schedules relative to the moment of seeding. Not counted.
+
+## H-A built, plus review-deployment preparation (2026-12-02/03)
+- **H-A "Editorial Light"** is built now that the owner approved Figma AI credits.
+  - **Imagery:** 6 temporary AI images (no faces, no text) in `public/temp-imagery/` with a manifest. Each is labelled "תמונה זמנית" on the page.
+  - **Landing:** full-bleed photo hero, alternating photo and colour rows, distinct plan cards with one inverted.
+  - **Trainee:** photo header plus week dial.
+  - **Coach:** the H-B desk on a light canvas.
+  - **Gates:** axe 0, sweep 92/92, completeness 0, keyboard clean, e2e 32/32. The oracle run that first failed had crossed local midnight and passed after midnight.
+  - **Blind panel for H-A:** NOT YET RUN.
+- **Review deployment mode:**
+  - `REVIEW_DEPLOYMENT=on` enables the variant switcher on a deployed build: a thin in-flow strip at the top. A first version was fixed-position and covered buttons on mobile, which e2e caught.
+  - `/review` gives Or an explanation and one-click demo logins on synthetic accounts.
+  - The seed accepts a remote project only when it is explicitly named (`OR_SEED_REMOTE_REF`) and both its URLs match.
+  - Deployment check `tests/tools/review-deploy-check.mjs`: 42/42 against a real production build (`next build` + `next start`).
+- **Defects found:**
+  - The variant switch redirect became an absolute `localhost` URL in production, so the cookie was lost. Replaced by a relative client refresh.
+  - A stale production server held port 3200 and served an old build during the first checks.
+- **Evidence correction:** earlier "production build passed" notes came through an output-condensing shell wrapper that short-circuited `next build` (215 ms, "1 route"). Those builds may not have run. A real build (`rtk proxy npx next build`) now succeeds on this revision. Earlier claims count as NOT VERIFIED.
+- **Backend for the preview:** a new paid Supabase project `or-review` (ref `efmzcvjrhrfuttqjtwro`, eu-central-1, owner-approved).
+  - Migrations and the seed run there via the handoff prompt `docs/deploy/vercel-review-prompt.md`. The owner chose to delegate the Vercel/Supabase-token steps to another agent.
+  - Status: **BLOCKED** until that agent runs the steps and returns a URL.
+- **UX note:** U18 failed once under full-suite load (publish confirmation not shown in time) and passed on rerun. Recorded as **FLAKY**.

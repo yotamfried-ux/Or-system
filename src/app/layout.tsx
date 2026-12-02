@@ -3,7 +3,8 @@ import "@fontsource-variable/noto-sans-hebrew";
 import "@fontsource-variable/noto-serif-hebrew";
 import "./globals.css";
 import "@/styles/ds.css";
-import { variant } from "@/lib/variant";
+import { variant, variantsEnabled } from "@/lib/variant";
+import { ReviewBar } from "@/components/review/review-bar";
 import "@/components/variants/variants.css";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="he" dir="rtl" data-v={v}>
       <body>
         <a className="skip" href="#main">דילוג לתוכן</a>
+        {variantsEnabled() && <ReviewBar current={v} />}
         {children}
       </body>
     </html>

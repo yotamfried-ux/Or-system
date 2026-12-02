@@ -1,0 +1,6 @@
+.rv { max-width: 820px; margin: 0 auto; padding: 32px 16px 120px; display: grid; gap: 20px; }
+.rv-head { display: grid; gap: 10px; } .rv-head h1 { font-size: clamp(32px, 6vw, 48px); } .rv-head p { color: var(--ink-2); font-size: 18px; }
+.rv-card { background: var(--surface); border-radius: var(--r-panel); padding: 24px; display: grid; gap: 14px; }
+.rv-card h2 { font-size: 22px; }
+.rv-list { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+.rv-roles { display: grid; gap: 12px; } .rv-roles form { display: grid; gap: 4px; justify-items: start; } .rv-roles span { color: var(--ink-3); font-size: 14px; }

@@ -13,8 +13,13 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const secret = process.env.SUPABASE_SECRET_KEY;
 const db = process.env.OR_REVIEW_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
-if (!url || !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(url)) throw new Error("Refusing to seed: NEXT_PUBLIC_SUPABASE_URL must be a local loopback URL");
-if (!/@(127\.0\.0\.1|localhost):/.test(db)) throw new Error("Refusing to seed: database URL must be local");
+// Local by default. A remote REVIEW project is allowed only with an explicit opt-in naming that project's ref,
+// and both the API URL and the database URL must point at that same project (never another product's project).
+const remoteRef = process.env.OR_SEED_REMOTE_REF;
+const isLocal = !!url && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(url) && /@(127\.0\.0\.1|localhost):/.test(db);
+const isApprovedRemote = !!remoteRef && /^[a-z0-9]{20}$/.test(remoteRef) && url === `https://${remoteRef}.supabase.co` && db.includes(remoteRef);
+if (!isLocal && !isApprovedRemote) throw new Error("Refusing to seed: use the local stack, or set OR_SEED_REMOTE_REF to the review project's ref with matching NEXT_PUBLIC_SUPABASE_URL and OR_REVIEW_DB_URL");
+if (isApprovedRemote) console.log(`Seeding REMOTE review project ${remoteRef} with synthetic data only.`);
 
 const opts = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 const admin = createClient(url, secret, opts);
@@ -34,7 +39,8 @@ import { totp } from "./review-seed-totp.mjs";
 const credentials = { note: "SYNTHETIC local review accounts. Not real people. Do not reuse anywhere.", accounts: {} };
 
 async function account(label, email, name, coach = false) {
-  const password = `Review-${label}-${randomUUID().slice(0, 8)}!`;
+  // A shared demo password (from the environment, never committed) lets the review deployment offer one-click demo logins.
+  const password = process.env.REVIEW_DEMO_PASSWORD || `Review-${label}-${randomUUID().slice(0, 8)}!`;
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (error) throw new Error(`create ${label}: ${error.message}`);
   if (coach) sql(`update public.profiles set role='coach' where id=${q(data.user.id)}`);
