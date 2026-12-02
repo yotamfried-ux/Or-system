@@ -1,0 +1,282 @@
+[
+ {
+  "path": "/coach",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs/new",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs/615e8422-a274-4580-b9e6-f95b0f687449",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=training",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=tracking",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=membership",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/messages",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/messages/dbc880e0-81c5-4a15-89e2-770a492a5c6b",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/calendar",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/reports",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/settings",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs/exercises",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/app",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/app/workout/7d464d08-7699-4125-afd5-d820a40604cd",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/app/messages",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/app/calendar",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/app/progress",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/app/account",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/app/account/health",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/app/checkin/935c3324-2f9b-4f38-be4c-05197655ef4e",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/onboarding",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/login",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/privacy",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/no-such-page",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs/new",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs/615e8422-a274-4580-b9e6-f95b0f687449",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=training",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=tracking",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=membership",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/messages",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/messages/dbc880e0-81c5-4a15-89e2-770a492a5c6b",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/calendar",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/reports",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/settings",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs/exercises",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/app",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/app/workout/7d464d08-7699-4125-afd5-d820a40604cd",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/app/messages",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/app/calendar",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/app/progress",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/app/account",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/app/account/health",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/app/checkin/935c3324-2f9b-4f38-be4c-05197655ef4e",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/onboarding",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/login",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/privacy",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/no-such-page",
+  "width": 1440,
+  "violations": []
+ }
+]

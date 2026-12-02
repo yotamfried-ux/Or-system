@@ -1,0 +1,45 @@
+/* Review-only design variants (V-round 1). Scoped by html[data-v]; never active unless REVIEW_VARIANTS=on. */
+
+/* ---------- H-B "Light as data": warm paper, dark rail, borderless planes, data drawn ---------- */
+html[data-v="b"] {
+  --canvas: #f5f3ec; --surface: #fffdf8; --surface-2: #ebe7dc; --ink: #14132a; --ink-2: #45435a; --ink-3: #5e5b70;
+  --line: #e2ddd0; --line-strong: #c4bfb1; --sun: #ffc83a; --sky: #cfe2f6; --sky-2: #8fb6e4; --lilac: #dcd5f6; --lilac-2: #9d8ee0;
+  --rail: #16152b; --rail-ink: #e8e6f2;
+  --font-ui: "Rubik Variable", "Rubik", system-ui, sans-serif;
+  --font-display: "Frank Ruhl Libre Variable", "Frank Ruhl Libre", serif;
+  --r-panel: 18px;
+}
+html[data-v="b"] body { font-weight: 400; }
+html[data-v="b"] .panel { border-color: transparent; box-shadow: none; }
+html[data-v="b"] .page-head h1, html[data-v="b"] h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+html[data-v="b"] .rail { background: var(--rail); color: var(--rail-ink); border: 0; }
+html[data-v="b"] .shell--coach { background: linear-gradient(var(--rail), var(--rail)) right top / 248px 100% no-repeat, var(--canvas); }
+html[data-v="b"] .rail a.navlink { color: #c9c6dc; }
+html[data-v="b"] .rail a.navlink:hover { background: #26253f; color: #fff; }
+html[data-v="b"] .rail a.navlink[aria-current="page"] { background: var(--sun); color: var(--ink); }
+html[data-v="b"] .rail .wordmark { color: #fff !important; }
+html[data-v="b"] .rail__who, html[data-v="b"] .rail__foot .btn { color: #c9c6dc; }
+html[data-v="b"] .rail__foot { border-color: #2c2b45; }
+html[data-v="b"] .tnav { background: var(--canvas); border-bottom-color: transparent; }
+
+/* ---------- H-C "Poster fields": flat colour fields, poster type, burgundy rail ---------- */
+html[data-v="c"] {
+  --canvas: #f6f2e4; --surface: #fffcf2; --surface-2: #ece6d3; --ink: #1d1a24; --ink-2: #433e4a; --ink-3: #4b4552;
+  --line: #e2dbc6; --line-strong: #c7bfa6; --sun: #ffd23f; --sky: #a9c8e8; --sky-2: #7fa9d6; --lilac: #c9cdec; --lilac-2: #8fa3d1; --plum: #4a2230;
+  --peri: #8fa3d1; --rail: #4a2230; --rail-ink: #f6e9ec;
+  --font-ui: "Assistant Variable", "Assistant", system-ui, sans-serif;
+  --font-display: "Suez One", serif;
+  --r-panel: 4px; --r-row: 4px;
+}
+html[data-v="c"] body { font-size: 17px; }
+html[data-v="c"] .panel { border-color: transparent; box-shadow: none; }
+html[data-v="c"] .page-head h1, html[data-v="c"] h1 { font-family: var(--font-display); font-weight: 400; }
+html[data-v="c"] .rail { background: var(--rail); color: var(--rail-ink); border: 0; }
+html[data-v="c"] .shell--coach { background: linear-gradient(var(--rail), var(--rail)) right top / 248px 100% no-repeat, var(--canvas); }
+html[data-v="c"] .rail a.navlink { color: #ead3d9; border-radius: 4px; }
+html[data-v="c"] .rail a.navlink:hover { background: #5e2d3e; color: #fff; }
+html[data-v="c"] .rail a.navlink[aria-current="page"] { background: var(--sun); color: var(--ink); }
+html[data-v="c"] .rail .wordmark { color: #fff !important; }
+html[data-v="c"] .rail__who, html[data-v="c"] .rail__foot .btn { color: #ead3d9; }
+html[data-v="c"] .rail__foot { border-color: #6a3a4b; }
+html[data-v="c"] .btn { border-radius: 4px; }

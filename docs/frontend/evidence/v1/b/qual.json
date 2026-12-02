@@ -1,0 +1,368 @@
+{
+ "measuredAt": "2026-12-02T17:57:56.449Z",
+ "results": [
+  {
+   "route": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Rubik Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": []
+   },
+   "keyboard": {
+    "stops": 20,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "הלקוחות שלי",
+     "הודעה",
+     "שיבוץ אימון"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/coach/calendar",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Rubik Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": []
+   },
+   "keyboard": {
+    "stops": 28,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "השבוע הקודם",
+     "השבוע",
+     "השבוע הבא"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/coach/messages/dbc880e0-81c5-4a15-89e2-770a492a5c6b",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": null,
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": []
+   },
+   "keyboard": {
+    "stops": 12,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "הודעות",
+     "לפרופיל",
+     "הודעה לנועה"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/coach/reports",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Rubik Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": []
+   },
+   "keyboard": {
+    "stops": 21,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "מתאריך",
+     "עד תאריך",
+     "עדכון"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/app/account",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Rubik Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": []
+   },
+   "keyboard": {
+    "stops": 12,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "אור · היום",
+     "היום",
+     "התקדמות"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/app/progress",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Rubik Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": []
+   },
+   "keyboard": {
+    "stops": 12,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "אור · היום",
+     "היום",
+     "התקדמות"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/onboarding",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Rubik Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": []
+   },
+   "keyboard": {
+    "stops": 30,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "אור · היום",
+     "היום",
+     "התקדמות"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/coach",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Rubik Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": [
+     "Frank Ruhl Libre Variable",
+     "Rubik Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 31,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "הזמנת מתאמנת",
+     "שיבוץ אימון",
+     "1 דחוף לטיפול"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/coach/clients",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": null,
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": []
+   },
+   "keyboard": {
+    "stops": 23,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "ייצוא לאקסל",
+     "הזמנת מתאמנת",
+     "חיפוש לפי שם"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/coach/programs/615e8422-a274-4580-b9e6-f95b0f687449",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Rubik Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": []
+   },
+   "keyboard": {
+    "stops": 60,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "שם התוכנית",
+     "שיוך אחרי פרסום",
+     "פרסום גרסה 2"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/app",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Frank Ruhl Libre Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": [
+     "Frank Ruhl Libre Variable",
+     "Rubik Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 11,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "אור · היום",
+     "היום",
+     "התקדמות"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/app/workout/7d464d08-7699-4125-afd5-d820a40604cd",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Rubik Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": [
+     "Frank Ruhl Libre Variable",
+     "Rubik Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 54,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "אור · היום",
+     "היום",
+     "התקדמות"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/",
+   "fonts": {
+    "h1": "Frank Ruhl Libre Variable",
+    "h2": "Frank Ruhl Libre Variable",
+    "body": "Rubik Variable",
+    "serifLoaded": false,
+    "sansLoaded": false,
+    "loadedFaces": [
+     "Frank Ruhl Libre Variable",
+     "Rubik Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 24,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "אור · דף הבית",
+     "שירותים",
+     "איך מתחילות"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  }
+ ]
+}

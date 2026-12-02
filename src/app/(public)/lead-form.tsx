@@ -30,7 +30,7 @@ export function LeadForm({ plans }: { plans: { code: string; title: string }[] }
         const body = await res.json().catch(() => ({}));
         if (res.status === 201) return setState({ kind: "sent", receivedAt: body.receivedAt });
         if (res.status === 400) return setState({ kind: "error", field: body?.error?.field, message: body?.error?.field === "contact" ? (kind === "phone" ? "מספר הטלפון לא נראה תקין." : "כתובת האימייל לא נראית תקינה.") : body?.error?.field === "name" ? "נא לכתוב שם (לפחות 2 תווים)." : "יש שדה שלא מולא כראוי." });
-        if (res.status === 429) return setState({ kind: "error", message: "נשלחו כבר כמה פניות מהמכשיר הזה. אפשר לנסות שוב בעוד שעה, או לפנות באינסטגרם." });
+        if (res.status === 429) return setState({ kind: "error", message: "נשלחו כבר כמה פניות מהמכשיר הזה. אפשר לנסות שוב בעוד שעה." });
         setState({ kind: "error", message: "הפנייה לא נשלחה. הפרטים נשארו בטופס — אפשר לנסות שוב." });
       } catch {
         setState({ kind: "error", message: "אין חיבור כרגע. הפרטים נשארו בטופס — אפשר לנסות שוב." });

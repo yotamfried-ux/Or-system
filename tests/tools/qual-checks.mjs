@@ -11,7 +11,7 @@ const R = JSON.parse(readFileSync(".review-credentials.local.json", "utf8")).rel
 const routes = [[cred.owner, `/coach/clients/${R.noa}`], [cred.owner, "/coach/calendar"], [cred.owner, `/coach/messages/${R.noa}`], [cred.owner, "/coach/reports"], [cred.trainee_noa, "/app/account"], [cred.trainee_noa, "/app/progress"], [cred.trainee_new, "/onboarding"], [cred.owner, "/coach"], [cred.owner, "/coach/clients"], [cred.owner, "PROGRAM"], [cred.trainee_noa, "/app"], [cred.trainee_noa, "WORKOUT"], [null, "/"]];
 const b = await chromium.launch(); const results = [];
 async function open(acc, path, opts = {}) {
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem", ...opts }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem", ...opts }); if (process.env.OR_V) await ctx.addCookies([{ name: "or_v", value: process.env.OR_V, url: "http://127.0.0.1:3100" }]); const p = await ctx.newPage();
   if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach|onboarding)/); }
   if (path === "PROGRAM") { await p.goto(base + "/coach/programs"); const hs = await p.locator("a[href^='/coach/programs/']").evaluateAll((as) => as.map((a) => a.getAttribute("href"))); path = hs.find((h) => /^\/coach\/programs\/[0-9a-f-]{36}$/.test(h)); }
   if (path === "WORKOUT") { await p.goto(base + "/app"); const s = p.getByRole("button", { name: /התחלת אימון|חזרה לאימון/ }); if (await s.count()) { await s.click(); await p.waitForURL(/\/app\/workout\//); } path = new URL(p.url()).pathname; }

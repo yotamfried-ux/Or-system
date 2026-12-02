@@ -6,6 +6,8 @@ import { Icon } from "@/components/ui/icons";
 import { Bidi } from "@/components/ui/bidi";
 import { LeadForm } from "./lead-form";
 import "./landing.css";
+import { variant } from "@/lib/variant";
+import { LandingAlt } from "@/components/variants/landing";
 
 type Service = { kind: "online" | "personal" | "group"; title: string; body?: string; visible?: boolean };
 type Plan = { code: string; tier: string; title: string; contract_months: number; session_count?: number; renewal: string; freeze_allowed: boolean; response_cadence?: string; note?: string; price_minor?: number; currency?: string };
@@ -46,6 +48,8 @@ export default async function Landing() {
   const hero = photo("hero");
   const services = (c.services ?? []).filter((s) => s.visible !== false);
   const sections = c.sections ?? ["about", "services", "plans", "contact"];
+  const v = await variant();
+  if (v === "b" || v === "c") return <LandingAlt v={v} c={c} plans={p.plans} version={p.version} services={services} sections={sections} />;
   return (
     <div className="lp">
       <header className="lp-nav">

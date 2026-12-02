@@ -72,6 +72,9 @@ test("U18 build, publish and assign a one-exercise program", async ({ page }) =>
 test("T32 visitor sends an inquiry from the landing page", async ({ page }) => {
   await instrument(page);
   test.skip(sql(`select count(*) from landing_state where live_version_id is not null`) === "0", "landing not published in this stack");
+  // Test isolation: the lead endpoint allows 5 inquiries per device per hour and every run shares 127.0.0.1;
+  // remove only this test's own earlier synthetic leads ("פונה xxxx"), never other data.
+  sql(`delete from landing_leads where name ~ '^פונה [0-9a-f]{4}$'`);
   await page.goto("/");
   const end = await begin(page);
   await page.getByRole("link", { name: /לשיחת היכרות/ }).first().click();

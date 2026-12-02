@@ -22,6 +22,7 @@ a { color: var(--link); }
 .muted { color: var(--ink-2); }
 .meta { color: var(--ink-3); font-size: 14px; }
 .stack { display: grid; gap: var(--s4); }
+.stack > * { min-width: 0; } /* grid items must not grow to their min-content width (narrow screens) */
 .stack-sm { display: grid; gap: var(--s2); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .spread { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s3); }
@@ -150,6 +151,7 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
   .dtable tr { padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .dtable td { border: 0; padding: 2px 0; }
   .dtable td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-3); font-size: 14px; }
+  .dtable { table-layout: fixed; } .dtable td { min-width: 0; overflow-wrap: anywhere; }
 }
 
 /* ---------------------------------------------------------------- arc / ring / weekly horizon */

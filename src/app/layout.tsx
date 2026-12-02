@@ -4,6 +4,7 @@ import "@fontsource-variable/noto-serif-hebrew";
 import "./globals.css";
 import "@/styles/ds.css";
 import { variant } from "@/lib/variant";
+import "@/components/variants/variants.css";
 
 export const metadata: Metadata = {
   title: { default: "OR", template: "%s · OR" },

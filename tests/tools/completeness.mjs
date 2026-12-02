@@ -13,7 +13,7 @@ const roles = [
 const b = await chromium.launch(); const report = [];
 for (const [role, acc, starts] of roles) {
   for (const w of [390, 1440]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem" }); const p = await ctx.newPage();
+    const ctx = await b.newContext({ viewport: { width: w, height: 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem" }); if (process.env.OR_V) await ctx.addCookies([{ name: "or_v", value: process.env.OR_V, url: "http://127.0.0.1:3100" }]); const p = await ctx.newPage();
     if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach)/); }
     const targets = new Map();
     for (const s of starts) {

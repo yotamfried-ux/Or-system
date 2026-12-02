@@ -7,6 +7,8 @@ import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidn
 import { Icon } from "@/components/ui/icons";
 import { Ring, Sunrise } from "@/components/ui/brand";
 import { StartWorkoutButton } from "./start-button";
+import { variant } from "@/lib/variant";
+import { TraineeTodayAlt, type TodayData } from "@/components/variants/trainee-today";
 
 export const metadata = { title: "היום" };
 
@@ -41,6 +43,19 @@ export default async function TraineeHome() {
   const isToday = !!next && localDate(next.scheduled_at) === week.today;
   // health_status_v1 returns { state, declaration_id, expires_on } (or_private.health_status)
   const healthState = (health.data as { state?: string } | null)?.state;
+
+  const v = await variant();
+  if (v === "b" || v === "c") {
+    const data: TodayData = {
+      firstName: firstName(s.displayName), today: week.today, planned, done, partial, healthState: healthState ?? null,
+      days: week.days.map((d) => { const items = thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled"); return { date: d, count: items.length, ...dayState(items, d, week.today) }; }),
+      next: next ? { id: next.id, at: next.scheduled_at, name: nextName ?? "האימון שלך", resume: next.state === "in_progress", isToday } : null,
+      later: later.map((c, i) => ({ id: c.id, at: c.scheduled_at, name: names[i + 1] ?? "אימון" })),
+      note: lastCoach?.[0]?.body ?? null,
+      checkin: checkins?.[0] ? { id: checkins[0].id, overdue: checkins[0].status === "overdue", date: checkins[0].scheduled_date } : null,
+    };
+    return <TraineeTodayAlt v={v} d={data} />;
+  }
 
   return (
     <div className="stack" style={{ gap: 20 }}>

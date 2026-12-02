@@ -22,7 +22,7 @@ export async function begin(page: Page) {
   return async (task: string, role: string, extra: Record<string, unknown> = {}) => {
     const c = await page.evaluate(() => (window as unknown as { __ux: { clicks: number; keys: number; scrolls: number } }).__ux);
     page.off("framenavigated", onNav as never);
-    const row = { task, role, project: test.info().project.name, viewport: page.viewportSize(), clicks: c.clicks, keys: c.keys, scrolls: c.scrolls, navigations: navs, automatedMs: Date.now() - t0, errors: 0, retries: 0, outcome: "verified_in_db", measuredAt: new Date().toISOString(), ...extra };
+    const row = { task, role, project: test.info().project.name, viewport: page.viewportSize(), clicks: c.clicks, keys: c.keys, scrolls: c.scrolls, navigations: navs, automatedMs: Date.now() - t0, errors: 0, retries: 0, outcome: "verified_in_db", variant: process.env.OR_V || "i2", measuredAt: new Date().toISOString(), ...extra };
     mkdirSync("docs/frontend/evidence/raw", { recursive: true });
     appendFileSync(OUT, JSON.stringify(row) + "\n");
     return row;

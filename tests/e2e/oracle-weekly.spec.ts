@@ -37,14 +37,18 @@ test("weekly adherence numbers agree across DB, trainee home, coach list, after 
 
   // 2–4. trainee UI, then after reload
   await login(page, trainee);
-  const ring = page.locator(".ring__label").first();
-  await expect(ring).toContainText("1/3");
-  await expect(page.locator(".horizon")).toContainText("חלקי");
+  // Same expected numbers in every review variant; only the markup differs.
+  const V = process.env.OR_V ?? "i2";
+  const weekTotal = V === "b" ? ".vb-dial__center" : V === "c" ? ".vc-week__sum" : ".ring__label";
+  const weekDays = V === "b" ? ".vb-weektext" : V === "c" ? ".vc-weektext" : ".horizon";
+  await expect(page.locator(weekTotal).first()).toContainText("1/3");
+  await expect(page.locator(weekDays)).toContainText("חלקי");
   await page.reload();
-  await expect(page.locator(".ring__label").first()).toContainText("1/3");
+  await expect(page.locator(weekTotal).first()).toContainText("1/3");
 
   // 5–6. coach list (new session, other role) shows the same numbers for this trainee only
-  const coachPage = await (await browser.newContext({ locale: "he-IL", timezoneId: TZ })).newPage();
+  const variantState = process.env.OR_V ? { cookies: [{ name: "or_v", value: process.env.OR_V, domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" as const }], origins: [] } : undefined;
+  const coachPage = await (await browser.newContext({ locale: "he-IL", timezoneId: TZ, storageState: variantState })).newPage();
   await login(coachPage, coach);
   await coachPage.goto("/coach/clients");
   const row = coachPage.getByRole("row", { name: new RegExp(trainee.name) });
@@ -54,16 +58,29 @@ test("weekly adherence numbers agree across DB, trainee home, coach list, after 
   await expect(row.locator(".cl-week__days li.is-today")).toHaveClass(/is-partial/);
   await expect(row.locator(".cl-week__days li.is-rest")).toHaveCount(6);
 
-  // 5b. coach dashboard week horizon (same fixture; this coach has no other trainees)
+  // 5b. coach dashboard week (same fixture; this coach has no other trainees)
   await coachPage.goto("/coach");
   const week = coachPage.locator("#week");
-  await expect(week.locator(".panel-title .meta")).toHaveText("1 בוצעו · 1 חלקי · 3 מתוכננים");
-  const today = week.locator("li.is-today");
-  await expect(today.locator(".ct-week__txt")).toHaveText("3 אימונים · 1 בוצע · 1 חלקי");
-  await expect(today.locator(".ct-week__bar i.is-done")).toHaveCount(1);
-  await expect(today.locator(".ct-week__bar i.is-partial")).toHaveCount(1);
-  await expect(today.locator(".ct-week__bar i")).toHaveCount(3);
-  await expect(week.locator("li.is-rest")).toHaveCount(6);
+  if (V === "b") {
+    await expect(coachPage.locator(".vb-strip")).toContainText("1/3 אימונים בוצעו השבוע · 1 חלקי");
+    await expect(week.locator(".vb-chart svg")).toHaveAttribute("aria-label", new RegExp(`${"[^;]*"}: 3 מתוכננים, 1 בוצעו, 1 חלקי`));
+    await expect(week.locator(".vb-heat tbody tr")).toHaveCount(1);
+    await expect(week.locator(".vb-heat tbody tr td.is-today")).toContainText("חלקי");
+    await expect(week.locator(".vb-heat tbody tr")).toContainText("1/3");
+  } else if (V === "c") {
+    await expect(week.locator(".vc-band__n")).toHaveText("1/3");
+    await expect(week.locator(".vc-days li.is-today")).toContainText("3 אימונים · 1 בוצע · 1 חלקי");
+    await expect(week.locator(".vc-days li")).toHaveCount(7);
+    await expect(week.locator(".vc-days li", { hasText: "אין אימונים" })).toHaveCount(6);
+  } else {
+    await expect(week.locator(".panel-title .meta")).toHaveText("1 בוצעו · 1 חלקי · 3 מתוכננים");
+    const today = week.locator("li.is-today");
+    await expect(today.locator(".ct-week__txt")).toHaveText("3 אימונים · 1 בוצע · 1 חלקי");
+    await expect(today.locator(".ct-week__bar i.is-done")).toHaveCount(1);
+    await expect(today.locator(".ct-week__bar i.is-partial")).toHaveCount(1);
+    await expect(today.locator(".ct-week__bar i")).toHaveCount(3);
+    await expect(week.locator("li.is-rest")).toHaveCount(6);
+  }
 
   // 7. cross-role: the trainee cannot read another relationship's calendar
   const other = await coachAndTrainee();

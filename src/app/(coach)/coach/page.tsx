@@ -6,6 +6,9 @@ import { Icon } from "@/components/ui/icons";
 import { Ring } from "@/components/ui/brand";
 import { HandledButton } from "./handled-button";
 import "./today.css";
+import { variant } from "@/lib/variant";
+import { clientRows } from "@/lib/clients";
+import { CoachTodayAlt } from "@/components/variants/coach-today";
 
 export const metadata = { title: "היום שלי" };
 
@@ -22,6 +25,11 @@ export default async function CoachToday() {
   const clients = await coachClients();
   const [queue, agenda, snap] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients)]);
   const urgent = queue.filter((q) => q.urgent).length;
+  const v = await variant();
+  if (v === "b" || v === "c") {
+    const rows = await clientRows();
+    return <CoachTodayAlt v={v} name={s.displayName?.split(" ")[0] ?? ""} queue={queue} agenda={agenda} snap={snap} rows={rows.filter((r) => r.active)} />;
+  }
   return (
     <div className="stack" style={{ gap: 20 }}>
       <header className="page-head">
