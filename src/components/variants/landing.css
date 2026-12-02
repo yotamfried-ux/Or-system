@@ -91,3 +91,9 @@
 .vlc .vl-contact { padding: 0; }
 .vlc .vl-faq details { border-color: rgba(29, 26, 36, .25); }
 .vlc .lp-form { background: var(--canvas); border: 0; border-radius: 4px; }
+.vl-plans-cards { display: none; list-style: none; margin: 0; padding: 0; gap: 20px; }
+.vl-plans-cards h3 { font: 400 26px var(--font-display); margin-bottom: 8px; }
+.vl-plans-cards dl { margin: 0; display: grid; } .vl-plans-cards dl div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.vl-plans-cards dt { color: var(--ink-3); } .vl-plans-cards dd { margin: 0; }
+@media (max-width: 700px) { .vl-plans-scroll { display: none; } .vl-plans-cards { display: grid; } .vl-plans-wrap { overflow: visible; } }
+.vl-plans-scroll { overflow-x: auto; }

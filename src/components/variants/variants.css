@@ -13,7 +13,7 @@ html[data-v="b"] body { font-weight: 400; }
 html[data-v="b"] .panel { border-color: transparent; box-shadow: none; }
 html[data-v="b"] .page-head h1, html[data-v="b"] h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
 html[data-v="b"] .rail { background: var(--rail); color: var(--rail-ink); border: 0; }
-html[data-v="b"] .shell--coach { background: linear-gradient(var(--rail), var(--rail)) right top / 248px 100% no-repeat, var(--canvas); }
+@media (min-width: 1024px) { html[data-v="b"] .shell--coach { background: linear-gradient(var(--rail), var(--rail)) right top / 248px 100% no-repeat, var(--canvas); } } /* rail band only where the rail exists (fix: was painted behind content at 390) */
 html[data-v="b"] .rail a.navlink { color: #c9c6dc; }
 html[data-v="b"] .rail a.navlink:hover { background: #26253f; color: #fff; }
 html[data-v="b"] .rail a.navlink[aria-current="page"] { background: var(--sun); color: var(--ink); }
@@ -35,7 +35,7 @@ html[data-v="c"] body { font-size: 17px; }
 html[data-v="c"] .panel { border-color: transparent; box-shadow: none; }
 html[data-v="c"] .page-head h1, html[data-v="c"] h1 { font-family: var(--font-display); font-weight: 400; }
 html[data-v="c"] .rail { background: var(--rail); color: var(--rail-ink); border: 0; }
-html[data-v="c"] .shell--coach { background: linear-gradient(var(--rail), var(--rail)) right top / 248px 100% no-repeat, var(--canvas); }
+@media (min-width: 1024px) { html[data-v="c"] .shell--coach { background: linear-gradient(var(--rail), var(--rail)) right top / 248px 100% no-repeat, var(--canvas); } } /* rail band only where the rail exists (fix: was painted behind content at 390) */
 html[data-v="c"] .rail a.navlink { color: #ead3d9; border-radius: 4px; }
 html[data-v="c"] .rail a.navlink:hover { background: #5e2d3e; color: #fff; }
 html[data-v="c"] .rail a.navlink[aria-current="page"] { background: var(--sun); color: var(--ink); }

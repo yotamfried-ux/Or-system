@@ -35,14 +35,20 @@ function Nav({ c, sections, plans }: Pick<Props, "c" | "sections" | "plans">) {
 function PlansTable({ plans }: { plans: Plan[] }) {
   if (!plans.length) return null;
   return (
-    <div className="vl-plans-wrap" role="region" aria-label="השוואת מסלולים" tabIndex={0}><table className="vl-plans"><caption className="sr-only">השוואת מסלולים</caption>
+    <div className="vl-plans-wrap"><div className="vl-plans-scroll" role="region" aria-label="השוואת מסלולים" tabIndex={0}><table className="vl-plans"><caption className="sr-only">השוואת מסלולים</caption>
       <thead><tr><th scope="col"><span className="sr-only">תנאי</span></th>{plans.map((p) => <th key={p.code} scope="col"><Bidi text={p.title} /></th>)}</tr></thead>
       <tbody>
         <tr><th scope="row">התחייבות</th>{plans.map((p) => <td key={p.code}><bdi className="num">{p.contract_months}</bdi> חודשים{p.renewal === "monthly" ? ", ואז חידוש חודשי" : ""}</td>)}</tr>
         <tr><th scope="row">זמן מענה</th>{plans.map((p) => <td key={p.code}>{p.response_cadence ?? "—"}</td>)}</tr>
         <tr><th scope="row">הקפאה</th>{plans.map((p) => <td key={p.code}>{p.freeze_allowed ? "לפי תנאי המסלול" : "ללא"}</td>)}</tr>
         <tr><th scope="row">מחיר</th>{plans.map((p) => <td key={p.code}>{p.price_minor !== undefined ? <bdi className="num">{ils(p.price_minor, p.currency)}</bdi> : "נמסר בשיחת ההיכרות"}</td>)}</tr>
-      </tbody></table>
+      </tbody></table></div>
+      {/* narrow screens: the same terms as one block per plan (the table above is hidden there) */}
+      <ul className="vl-plans-cards">{plans.map((p) => <li key={p.code}><h3><Bidi text={p.title} /></h3><dl>
+        <div><dt>התחייבות</dt><dd><bdi className="num">{p.contract_months}</bdi> חודשים{p.renewal === "monthly" ? ", ואז חידוש חודשי" : ""}</dd></div>
+        <div><dt>זמן מענה</dt><dd>{p.response_cadence ?? "—"}</dd></div>
+        <div><dt>הקפאה</dt><dd>{p.freeze_allowed ? "לפי תנאי המסלול" : "ללא"}</dd></div>
+        <div><dt>מחיר</dt><dd>{p.price_minor !== undefined ? <bdi className="num">{ils(p.price_minor, p.currency)}</bdi> : "נמסר בשיחת ההיכרות"}</dd></div></dl></li>)}</ul>
       <p className="vl-small">תנאי המסלול המלאים מופיעים בתקנון שנחתם בהצטרפות.</p></div>
   );
 }
