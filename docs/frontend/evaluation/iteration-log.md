@@ -154,3 +154,61 @@ Scope held to the six core screens, the shell and the 404 page (user instruction
   - [OR] Real photos (about +6 on B).
   - [OR] Approved copy and plan terms.
   - [ENG] Landing recomposition and display typography.
+
+## F1 — functional completeness of the core journeys (2026-12-02)
+Owner decision after I2: complete the screens and actions the core journeys need. Nothing is hidden or disabled to pass a gate. Daybreak is no longer binding; the new pages use the existing tokens with minimal styling, and the loaders live in `src/lib` so new art directions can recompose the same data.
+
+**Measure 1: functional completeness.** These are tracked separately from visual quality and UX efficiency.
+
+| Measure | Before F1 | After F1 |
+|---|---:|---:|
+| Unbuilt targets reachable from the core screens, per role (`tests/tools/completeness.mjs`) | 11 | **0** |
+| Corpus tasks passing end to end with a DB assertion | 5 (U01, U05, U17, U18, T32) + oracle | **13** (adds U07, U08, U10, U12, U15, U16, U21, T29) |
+| e2e tests (both projects) | 16 | **32/32 pass** |
+| Built routes rendering without an error boundary or JS error (`smoke-routes.mjs`) | — | 18/18 |
+
+**Built in this round:**
+- **Coach:**
+  - Client profile: pain-report detail, "mark as read", open chat, schedule, tabs, and starting a membership from the plan catalog (T24, owner).
+  - Messages (inbox and thread, idempotent send).
+  - Calendar: week view, schedule, move, cancel.
+  - Reports: business report, plus the real customers export with TOTP step-up and a one-time download.
+  - Settings: display name, landing status, leads inbox with status changes (T33), booking policy view.
+  - Exercise library: create, edit, archive.
+- **Trainee:**
+  - Check-in, mirroring the server validation and protein mode.
+  - Calendar: move and cancel within the booking policy.
+  - Progress: measurements and history.
+  - Account: cancellation request and withdrawal, health renewal, consents, privacy request.
+  - Onboarding: details, health declaration, terms, complete.
+
+**Defects found while building:**
+- `health_status_v1` returns `{state, declaration_id, expires_on}`, but trainee home read `declaration.state === "expired"`. The expired-declaration banner had never appeared. Fixed.
+- The coach attention queue called `health_status_v1`, which is trainee-only. The call always failed with `relationship_unavailable` and the error was swallowed, so the health items never existed. Removed. By backend policy the coach cannot see health declarations: the RLS read policy is trainee-only, and clearance review is `service_role` only.
+- Onboarding step 1 saved without an email. The server checks required fields only on completion, so the gap appeared at the last step. Fixed: the account email is prefilled, and step 1 validates the same fields the server requires.
+- At 320px the trainee calendar rows overflowed by 3px. Fixed.
+- **Measurement-tool defects, my own:**
+  - The keyboard checker keyed elements by their first 120 characters of HTML, so identical checkboxes collided and traversal stopped early. It also flagged native date/time segments as traps. Fixed with a unique key per element and segment awareness. The I2 keyboard numbers may have been cut short by the same bug, so treat them as lower bounds.
+  - Two journey tests raced a pending server action. Fixed by waiting for the server-confirmed state.
+
+**Gates on this revision:**
+- axe: 0 violations in 56 scans (28 routes × 390/1440).
+- Width sweep: 92 route × width checks at 320/390/768/1440, with 0 overflow, 0 out-of-bounds elements and 0 clipped numeric fields.
+- Keyboard: 13 screens, no missing focus indicator or name, no traps.
+- Reduced motion: clean.
+- Links: 42, 0 broken. 404 page branded.
+- Lint and typecheck: clean.
+
+**Not complete (honest states, not hidden):**
+
+| Item | Task | State |
+|---|---|---|
+| Coach review of medical clearances | T35 | **BLOCKED** by backend design (service role only; health data is trainee-only) |
+| Consent changes | U13 | **BLOCKED by policy**: every optional purpose is inactive until legal approval. The page says so. |
+| Progress photos | U09 | **NOT BUILT**: the private-media upload flow is not connected; the page states it and collects nothing |
+| Landing content editor | T31 | **NOT BUILT**; stated on the settings page |
+| Booking-policy editor | T28 | **NOT BUILT**; stated on the settings page |
+| Payments ledger UI | T25 | **NOT BUILT** |
+| Group sessions | T30 | **NOT BUILT** |
+| Coach PI controls | U20 | **NOT BUILT** |
+| Real export download | T26 | **NOT TESTED in e2e**: it needs the owner's TOTP |

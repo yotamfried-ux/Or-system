@@ -26,7 +26,12 @@ export function Wizard({ initial, revision: rev0, assignedTier, health, healthDo
         : <input id={`ob-${k}`} className="input" type={opts.type ?? "text"} inputMode={opts.mode} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} />}</div>
   );
   const terms = termsByTier[String(d.tier)] ?? null;
+  // Mirrors the server's completion check (save_onboarding_v1: onboarding_fields_required) so gaps surface on this step, not at the end.
+  const required: [string, string][] = [["full_name", "שם מלא"], ["age_years", "גיל"], ["email", "אימייל"], ["phone", "טלפון"], ["city", "עיר"], ["preferred_address", "איך לפנות אלייך"], ["tier", "מסלול"], ["motivation", "מה הביא אותך"], ["daily_routine", "יום רגיל"], ["previous_experience", "ניסיון קודם"], ["workouts_per_week", "אימונים בשבוע"], ["workout_minutes", "אורך אימון"], ["training_location", "איפה מתאמנות"]];
   const saveDetails = () => start(async () => { setErr(null);
+    const missing = required.filter(([k]) => !String(d[k] ?? "").trim()).map(([, l]) => l);
+    if (!arr("goals").length) missing.push("מטרות"); if (!arr("training_levels").length) missing.push("ניסיון באימונים");
+    if (missing.length) { setErr(`חסר: ${missing.join(", ")}.`); return; }
     const patch: Draft = { full_name: d.full_name, age_years: d.age_years === "" || d.age_years == null ? null : Number(d.age_years), email: d.email, phone: d.phone, preferred_address: d.preferred_address, city: d.city, tier: d.tier || null,
       motivation: d.motivation, daily_routine: d.daily_routine, previous_experience: d.previous_experience, training_levels: arr("training_levels"), workouts_per_week: Number(d.workouts_per_week) || null,
       workout_minutes: Number(d.workout_minutes) || null, training_location: d.training_location || null, equipment: String(d.equipment_text ?? (arr("equipment").join(", "))).split(",").map((x) => x.trim()).filter(Boolean), goals: arr("goals"), exercise_preferences: d.exercise_preferences ?? null };

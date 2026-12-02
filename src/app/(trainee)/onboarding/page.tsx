@@ -28,7 +28,8 @@ export default async function Onboarding() {
   const healthDone = !!(d && health && d.content_version_id === health.id && d.expires_on > today);
   const tier = assignedTier ?? (ob?.tier as string | undefined) ?? null;
   const termsDone = !!(tier && termsByTier[tier] && (consents.data ?? []).some((c) => c.content_version_id === termsByTier[tier]!.id));
-  const initial = { ...(ob ?? {}), full_name: ob?.full_name ?? s.displayName ?? "", equipment_text: ((ob?.equipment as string[] | undefined) ?? []).join(", ") };
+  const { data: u } = await supabase.auth.getUser();
+  const initial = { ...(ob ?? {}), full_name: ob?.full_name ?? s.displayName ?? "", email: ob?.email ?? u.user?.email ?? "", equipment_text: ((ob?.equipment as string[] | undefined) ?? []).join(", ") };
   return (
     <main id="main" className="ob">
       <Wordmark size={30} />

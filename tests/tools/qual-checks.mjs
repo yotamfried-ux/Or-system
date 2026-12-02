@@ -7,11 +7,12 @@ import { chromium } from "playwright";
 import { readFileSync, writeFileSync } from "node:fs";
 const [, , out = "docs/frontend/evidence/qual.json", base = "http://127.0.0.1:3100"] = process.argv;
 const cred = JSON.parse(readFileSync(".review-credentials.local.json", "utf8")).accounts;
-const routes = [[cred.owner, "/coach"], [cred.owner, "/coach/clients"], [cred.owner, "PROGRAM"], [cred.trainee_noa, "/app"], [cred.trainee_noa, "WORKOUT"], [null, "/"]];
+const R = JSON.parse(readFileSync(".review-credentials.local.json", "utf8")).relationships;
+const routes = [[cred.owner, `/coach/clients/${R.noa}`], [cred.owner, "/coach/calendar"], [cred.owner, `/coach/messages/${R.noa}`], [cred.owner, "/coach/reports"], [cred.trainee_noa, "/app/account"], [cred.trainee_noa, "/app/progress"], [cred.trainee_new, "/onboarding"], [cred.owner, "/coach"], [cred.owner, "/coach/clients"], [cred.owner, "PROGRAM"], [cred.trainee_noa, "/app"], [cred.trainee_noa, "WORKOUT"], [null, "/"]];
 const b = await chromium.launch(); const results = [];
 async function open(acc, path, opts = {}) {
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem", ...opts }); const p = await ctx.newPage();
-  if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach)/); }
+  if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach|onboarding)/); }
   if (path === "PROGRAM") { await p.goto(base + "/coach/programs"); const hs = await p.locator("a[href^='/coach/programs/']").evaluateAll((as) => as.map((a) => a.getAttribute("href"))); path = hs.find((h) => /^\/coach\/programs\/[0-9a-f-]{36}$/.test(h)); }
   if (path === "WORKOUT") { await p.goto(base + "/app"); const s = p.getByRole("button", { name: /התחלת אימון|חזרה לאימון/ }); if (await s.count()) { await s.click(); await p.waitForURL(/\/app\/workout\//); } path = new URL(p.url()).pathname; }
   else await p.goto(base + path);
@@ -29,7 +30,7 @@ for (const [acc, route] of routes) {
   });
   // keyboard traversal
   await p.mouse.click(5, 5); await p.keyboard.press("Home");
-  const stops = []; const seen = new Set(); let trap = false;
+  const stops = []; const seen = new Set(); let trap = false; let segHops = 0;
   for (let i = 0; i < 60; i++) {
     await p.keyboard.press("Tab");
     const s = await p.evaluate(() => {
@@ -40,10 +41,12 @@ for (const [acc, route] of routes) {
       const visible = ring(e) || (e.parentElement ? ring(e.parentElement) : false);
       const lbl = (e.id && document.querySelector(`label[for="${e.id}"]`)?.textContent) || e.closest("label")?.textContent || (e.getAttribute("aria-labelledby") || "").split(" ").map((i) => document.getElementById(i)?.textContent ?? "").join(" ");
       const name = (e.getAttribute("aria-label") || lbl || e.textContent || e.getAttribute("title") || "").trim().slice(0, 40);
-      return { tag: e.tagName.toLowerCase(), name, visibleIndicator: visible, onScreen: r.width > 0 && r.height > 0, key: e.outerHTML.slice(0, 120) };
+      return { tag: e.tagName.toLowerCase(), name, visibleIndicator: visible, onScreen: r.width > 0 && r.height > 0, key: (() => { const w = window; w.__qk ??= new WeakMap(); w.__qn ??= 0; if (!w.__qk.has(e)) w.__qk.set(e, ++w.__qn); return String(w.__qk.get(e)); })(), segmented: /^(date|time|datetime-local)$/.test(e.getAttribute("type") ?? "") };
     });
     if (!s) break;
-    if (seen.has(s.key) && stops.length > 3 && stops.at(-1).key === s.key) { trap = true; break; }
+    // native date/time inputs keep focus while Tab walks their day/month/year segments: not a trap
+    if (stops.at(-1)?.key === s.key) { if (s.segmented && ++segHops < 6) continue; trap = true; break; }
+    segHops = 0;
     if (seen.has(s.key) && stops[0]?.key === s.key) break; // wrapped around
     seen.add(s.key); stops.push(s);
   }

@@ -1,38 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { appendFileSync, mkdirSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { begin, instrument } from "./ux";
 import { coachAndTrainee, login, rpc, sql, workoutToday } from "./fixtures";
 
 // UX efficiency measurement (frozen corpus docs/frontend/evaluation/task-corpus.json).
 // Counts real input events in the browser between task start and the authoritative
 // end condition (asserted in the DB). Times are AUTOMATED execution times, not human times.
-const OUT = "docs/frontend/evidence/raw/ux-measurements.jsonl";
-
-async function instrument(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __ux: { clicks: number; keys: number; scrolls: number } };
-    w.__ux = JSON.parse(sessionStorage.getItem("__ux") ?? '{"clicks":0,"keys":0,"scrolls":0}');
-    const save = () => sessionStorage.setItem("__ux", JSON.stringify(w.__ux));
-    addEventListener("pointerdown", () => { w.__ux.clicks++; save(); }, true);
-    addEventListener("keydown", (e) => { if (e.key.length === 1 || ["Enter", "Backspace", "Tab"].includes(e.key)) { w.__ux.keys++; save(); } }, true);
-    let last = 0; addEventListener("wheel", () => { const t = Date.now(); if (t - last > 400) { w.__ux.scrolls++; save(); } last = t; }, { capture: true, passive: true });
-  });
-}
-async function begin(page: Page) {
-  await page.evaluate(() => { sessionStorage.setItem("__ux", '{"clicks":0,"keys":0,"scrolls":0}'); (window as unknown as { __ux: object }).__ux = { clicks: 0, keys: 0, scrolls: 0 }; });
-  let navs = 0; const onNav = (f: { parentFrame(): unknown }) => { if (!f.parentFrame()) navs++; };
-  page.on("framenavigated", onNav as never);
-  const t0 = Date.now();
-  return async (task: string, role: string, extra: Record<string, unknown> = {}) => {
-    const c = await page.evaluate(() => (window as unknown as { __ux: { clicks: number; keys: number; scrolls: number } }).__ux);
-    page.off("framenavigated", onNav as never);
-    const row = { task, role, project: test.info().project.name, viewport: page.viewportSize(), clicks: c.clicks, keys: c.keys, scrolls: c.scrolls, navigations: navs, automatedMs: Date.now() - t0, errors: 0, retries: 0, outcome: "verified_in_db", measuredAt: new Date().toISOString(), ...extra };
-    mkdirSync("docs/frontend/evidence/raw", { recursive: true });
-    appendFileSync(OUT, JSON.stringify(row) + "\n");
-    return row;
-  };
-}
-
 test("U01 start today's workout", async ({ page }) => {
   await instrument(page);
   const { coach, trainee, relationshipId } = await coachAndTrainee();
