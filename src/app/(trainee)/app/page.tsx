@@ -48,7 +48,7 @@ export default async function TraineeHome() {
       </header>
 
       {healthState === "expired" && (
-        <p className="banner banner--urgent" role="status"><Icon name="alert" />הצהרת הבריאות שלך אינה בתוקף. <Link href="/app/account/health">לחידוש ההצהרה</Link></p>
+        <p className="banner banner--urgent" role="status"><Icon name="alert" />הצהרת הבריאות שלך אינה בתוקף. <Link href="/app/account">לחידוש ההצהרה בחשבון</Link></p>
       )}
 
       <div className="th-grid">

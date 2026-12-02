@@ -129,3 +129,28 @@ Scope held to the six core screens, the shell and the 404 page (user instruction
   - a motion video;
   - performance budgets;
   - Or's own photos and approved copy (owner items).
+
+### I2 independent review ([review.md](../evidence/daybreak-i2/review.md); fresh agent, I1 scores withheld)
+
+| Measure | I1 (reviewer 1) | I2 (reviewer 2) |
+|---|---:|---:|
+| Rubric A | 62.25 | 60.5 |
+| Rubric B | 66.25 | 59.25 |
+| Landing, matched /65: Daybreak | 44.5 | 37.75 |
+| Landing /65: Momentus | 46.0 | 46.75 |
+| Landing /65: FORM | 44.5 | 46.00 |
+
+- **Reading the deltas honestly:** the two rounds were scored by different reviewers.
+  - The engineering evidence improved on every axis that was measured: axe coverage, keyboard, reduced motion, sweep, oracle.
+  - The scores still did **not** improve, and the landing page fell further behind both references, about 9 points behind the best. Momentus's and FORM's own scores held steady across reviewers, so the drop is not only reviewer variance.
+  - **No improvement can be claimed.** Targets not met: ≥95, and +10 over benchmark.
+- **New hard fails** (the I1 reviewer did not raise these, but they were already present in I1):
+  - **H1:** core-screen actions lead to honest "not built" pages. These include the primary "שיבוץ אימון", the pain-report follow-up (client profile), check-in, export, and 4 of 6 coach and 4 of 5 trainee nav items. **Open**, because fixing it means building more screens (see report).
+  - **H2:** the expired-health banner linked to a missing route (404). **Fixed:** it now points to the account page.
+  - **H3:** at 320px the builder's number fields clipped "120" to "0", and the page-level probe could not see it. **Fixed:** two fields per row with visible captions. The probe now also counts clipped field values: before 17, after 0 numeric. The one remaining hit is a free-text note that scrolls inside its field.
+- **Top changes in the review:**
+  - [ENG] Finish or hide placeholder actions.
+  - [ENG] Pain report reachable on mobile from the timer bar.
+  - [OR] Real photos (about +6 on B).
+  - [OR] Approved copy and plan terms.
+  - [ENG] Landing recomposition and display typography.

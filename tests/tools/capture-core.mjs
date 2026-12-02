@@ -15,7 +15,9 @@ const overflowProbe = () => {
     while (a) { const s = getComputedStyle(a); if (/auto|scroll|hidden|clip/.test(s.overflowX)) { const ar = a.getBoundingClientRect(); if (ar.right <= w + 1 && ar.left >= -1) { clipped = true; break; } } a = a.parentElement; }
     if (!clipped && (r.right > w + 1 || r.left < -1)) bad.push(e.tagName.toLowerCase() + "." + [...e.classList].join("."));
   }
-  return { scroll: document.documentElement.scrollWidth - innerWidth, elements: bad.slice(0, 5), count: bad.length };
+  // value text cut off inside a field (e.g. "120" shown as "0"): page-level scroll cannot see this
+  const clipped = [...document.querySelectorAll("input:not([type=hidden]):not([type=radio]):not([type=checkbox]), select")].filter((e) => e.getBoundingClientRect().width && e.scrollWidth > e.clientWidth + 1).map((e) => (e.id || e.className) + "=" + (e.value ?? ""));
+  return { scroll: document.documentElement.scrollWidth - innerWidth, elements: bad.slice(0, 5), count: bad.length, clippedInputs: clipped.length, clippedSample: clipped.slice(0, 3) };
 };
 const results = [];
 const b = await chromium.launch();
@@ -47,4 +49,4 @@ for (const w of widths) {
 }
 await b.close();
 writeFileSync(`${out}/capture.json`, JSON.stringify(results, null, 1));
-for (const r of results) console.log(r.screen, r.width, "overflow:", r.overflow.scroll, r.overflow.count, r.overflow.elements.join(" "));
+for (const r of results) console.log(r.screen, r.width, "overflow:", r.overflow.scroll, r.overflow.count, r.overflow.elements.join(" "), "clippedInputs:", r.overflow.clippedInputs, r.overflow.clippedSample.join(" "));
