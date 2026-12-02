@@ -39,7 +39,9 @@
    },
    "docHeight": 10744,
    "failedRequests": [],
-   "failedRequestCount": 0
+   "failedRequestCount": 0,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM12-home-v3",
@@ -73,7 +75,9 @@
    },
    "docHeight": 9081,
    "failedRequests": [],
-   "failedRequestCount": 0
+   "failedRequestCount": 0,
+   "visualReview": "OK",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM12-home-v1",
@@ -114,7 +118,9 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 1
+   "failedRequestCount": 1,
+   "visualReview": "PARTIAL: hero background video (xmlm-tvsy-xdlb.n7c.xano.io) blocked, so the white hero text sits on an empty canvas in the fold; rest of page styled. DOM geometry valid (video box = 100% of fold), pixel stats for the fold are NOT representative.",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM12-home-v1",
@@ -156,7 +162,9 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 1
+   "failedRequestCount": 1,
+   "visualReview": "PARTIAL: hero background video (xmlm-tvsy-xdlb.n7c.xano.io) blocked, so the white hero text sits on an empty canvas in the fold; rest of page styled. DOM geometry valid (video box = 100% of fold), pixel stats for the fold are NOT representative.",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM12-pricing",
@@ -189,7 +197,9 @@
    },
    "docHeight": 6793,
    "failedRequests": [],
-   "failedRequestCount": 0
+   "failedRequestCount": 0,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM12-pricing",
@@ -223,7 +233,9 @@
    },
    "docHeight": 4393,
    "failedRequests": [],
-   "failedRequestCount": 0
+   "failedRequestCount": 0,
+   "visualReview": "OK: full page styled; Temlis template-promo overlay fixed bottom-right is part of the live template page",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM12-service-1",
@@ -256,7 +268,9 @@
    },
    "docHeight": 5297,
    "failedRequests": [],
-   "failedRequestCount": 0
+   "failedRequestCount": 0,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM12-service-1",
@@ -290,7 +304,9 @@
    },
    "docHeight": 4246,
    "failedRequests": [],
-   "failedRequestCount": 0
+   "failedRequestCount": 0,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM12-contact-1",
@@ -323,7 +339,9 @@
    },
    "docHeight": 1803,
    "failedRequests": [],
-   "failedRequestCount": 0
+   "failedRequestCount": 0,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM12-contact-1",
@@ -357,7 +375,9 @@
    },
    "docHeight": 1162,
    "failedRequests": [],
-   "failedRequestCount": 0
+   "failedRequestCount": 0,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true",
+   "note": "Live Webflow template; fixed Temlis promo widget appears bottom-right in captures"
   },
   {
    "id": "BM07-form-home",
@@ -493,7 +513,8 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 79
+   "failedRequestCount": 79,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true"
   },
   {
    "id": "BM07-form-home",
@@ -629,7 +650,8 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 80
+   "failedRequestCount": 80,
+   "visualReview": "OK: styled, photography loads; only third-party trackers/widgets blocked"
   },
   {
    "id": "BM07-form-programs",
@@ -764,7 +786,8 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 73
+   "failedRequestCount": 73,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true"
   },
   {
    "id": "BM07-form-programs",
@@ -899,7 +922,8 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 72
+   "failedRequestCount": 72,
+   "visualReview": "OK: full program grid with photography"
   },
   {
    "id": "BM07-form-trainers",
@@ -1034,7 +1058,8 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 74
+   "failedRequestCount": 74,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true"
   },
   {
    "id": "BM07-form-trainers",
@@ -1169,7 +1194,8 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 72
+   "failedRequestCount": 72,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true"
   },
   {
    "id": "BM07-lustre-case",
@@ -1288,7 +1314,8 @@
      "err": "net::ERR_ABORTED"
     }
    ],
-   "failedRequestCount": 15
+   "failedRequestCount": 15,
+   "visualReview": "not individually reviewed; stylesLoaded heuristic true"
   },
   {
    "id": "BM07-lustre-case",
@@ -1402,7 +1429,8 @@
      "err": "net::ERR_ABORTED"
     }
    ],
-   "failedRequestCount": 14
+   "failedRequestCount": 14,
+   "visualReview": "OK: styled; 1 third-party stylesheet + scripts blocked, layout intact"
   },
   {
    "id": "BM01-hevycoach-clients",
@@ -1514,7 +1542,8 @@
      "status": 415
     }
    ],
-   "failedRequestCount": 22
+   "failedRequestCount": 22,
+   "visualReview": "NOT VISUALLY REVIEWED; treat as PARTIAL (stylesheets ERR_ABORTED / images 415 in failedRequests)"
   },
   {
    "id": "BM01-hevycoach-clients",
@@ -1625,7 +1654,8 @@
      "status": 415
     }
    ],
-   "failedRequestCount": 21
+   "failedRequestCount": 21,
+   "visualReview": "PARTIAL: header/nav unstyled and logo missing (Elementor/theme CSS ERR_ABORTED, images HTTP 415); hero body styled"
   },
   {
    "id": "BM01-hevycoach-builder",
@@ -1737,7 +1767,8 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 18
+   "failedRequestCount": 18,
+   "visualReview": "NOT VISUALLY REVIEWED; treat as PARTIAL (stylesheets ERR_ABORTED / images 415 in failedRequests)"
   },
   {
    "id": "BM01-hevycoach-builder",
@@ -1817,7 +1848,8 @@
      "status": 415
     }
    ],
-   "failedRequestCount": 9
+   "failedRequestCount": 9,
+   "visualReview": "DEGRADED: largely unstyled (Elementor CSS ERR_ABORTED); product screenshot visible"
   },
   {
    "id": "BM01-hevycoach-clientapp",
@@ -1890,7 +1922,8 @@
      "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
     }
    ],
-   "failedRequestCount": 7
+   "failedRequestCount": 7,
+   "visualReview": "NOT VISUALLY REVIEWED; treat as PARTIAL (stylesheets ERR_ABORTED / images 415 in failedRequests)"
   },
   {
    "id": "BM01-hevycoach-clientapp",
@@ -1937,7 +1970,8 @@
      "status": 415
     }
    ],
-   "failedRequestCount": 2
+   "failedRequestCount": 2,
+   "visualReview": "OK on retry (first attempt returned a 'One moment, please...' bot-challenge page)"
   },
   {
    "id": "BM01-hevycoach-home",
@@ -2030,7 +2064,8 @@
      "status": 415
     }
    ],
-   "failedRequestCount": 11
+   "failedRequestCount": 11,
+   "visualReview": "NOT VISUALLY REVIEWED; treat as PARTIAL (stylesheets ERR_ABORTED / images 415 in failedRequests)"
   },
   {
    "id": "BM01-hevycoach-home",
@@ -2139,7 +2174,148 @@
      "status": 415
     }
    ],
-   "failedRequestCount": 17
+   "failedRequestCount": 17,
+   "visualReview": "DEGRADED: header and typography unstyled; first attempt was a bot-challenge page"
+  },
+  {
+   "id": "BM09-reps-home",
+   "ref": "BM09",
+   "url": "https://www.reps.co.il/",
+   "width": 390,
+   "timestamp": "2026-12-02T17:15:26.910Z",
+   "files": {
+    "fold": "BM09-reps-home-390-fold.jpg",
+    "full": "BM09-reps-home-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "connect.facebook.net",
+    "www.googletagmanager.com",
+    "us-assets.i.posthog.com",
+    "us.i.posthog.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 35,
+   "title": "מערכת לניהול מתאמנים לסטודיו ולמאמני כושר | Reps",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 3,
+    "bodyFont": "\"Google Sans\", system-ui, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Google Sans"
+    ],
+    "title": "מערכת לניהול מתאמנים לסטודיו ולמאמני כושר | Reps"
+   },
+   "docHeight": 21319,
+   "failedRequests": [
+    {
+     "url": "https://connect.facebook.net/en_US/fbevents.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=AW-18590356627",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://us-assets.i.posthog.com/array/phc_1rvJ5q36bwHGAWFHytcKv5Z3FkmAp7ZY1RQ74NgolOC/config.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://us.i.posthog.com/flags/?v=2&config=true&ip=0&_=1796231730602&ver=1.334.1&compression=base64",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://us-assets.i.posthog.com/array/phc_1rvJ5q36bwHGAWFHytcKv5Z3FkmAp7ZY1RQ74NgolOC/config?ip=0&_=1796231730863&ver=1.334.1",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 5
+  },
+  {
+   "id": "BM09-reps-home",
+   "ref": "BM09",
+   "url": "https://www.reps.co.il/",
+   "width": 1440,
+   "timestamp": "2026-12-02T17:16:04.170Z",
+   "files": {
+    "fold": "BM09-reps-home-1440-fold.jpg",
+    "full": "BM09-reps-home-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "www.googletagmanager.com",
+    "connect.facebook.net",
+    "us-assets.i.posthog.com",
+    "us.i.posthog.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 27,
+   "title": "מערכת לניהול מתאמנים לסטודיו ולמאמני כושר | Reps",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 3,
+    "bodyFont": "\"Google Sans\", system-ui, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Google Sans"
+    ],
+    "title": "מערכת לניהול מתאמנים לסטודיו ולמאמני כושר | Reps"
+   },
+   "docHeight": 17359,
+   "failedRequests": [
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=AW-18590356627",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.facebook.net/en_US/fbevents.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://us-assets.i.posthog.com/array/phc_1rvJ5q36bwHGAWFHytcKv5Z3FkmAp7ZY1RQ74NgolOC/config.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://us.i.posthog.com/flags/?v=2&config=true&ip=0&_=1796231766867&ver=1.334.1&compression=base64",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://us-assets.i.posthog.com/array/phc_1rvJ5q36bwHGAWFHytcKv5Z3FkmAp7ZY1RQ74NgolOC/config?ip=0&_=1796231767139&ver=1.334.1",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 5
   }
+ ],
+ "not_available": [
+  {
+   "ref": "OR-R02 innaura studio",
+   "status": "NOT AVAILABLE",
+   "reason": "no URL in the repo docs (frontend-benchmark-qualification.md gives palette/motif only); not searched externally to avoid sending project context"
+  },
+  {
+   "ref": "OR-R03 DAY productivity mockup",
+   "status": "NOT AVAILABLE",
+   "reason": "spec states original public URL unverified; no image of the mockup in the repo"
+  }
+ ],
+ "blocked_or_degraded": [
+  "BM01 Hevy Coach: CSS ERR_ABORTED + images HTTP 415 on most captures; builder-1440 and home-1440 DEGRADED; bot challenge on first attempt for clientapp-1440 and home (both widths), resolved on retry",
+  "BM12 home-v1: hero video host xmlm-tvsy-xdlb.n7c.xano.io blocked (media request failed)",
+  "BM07: third-party trackers/widgets blocked (klaviyo, nosto, gorgias, clarity...) - no visual impact observed",
+  "Lustre case study: cdn.jsdelivr.net / cdnjs / code.jquery.com / googletagmanager blocked; layout intact"
  ]
 }

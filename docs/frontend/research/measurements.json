@@ -228,6 +228,13 @@
     },
     "chromaticPixelShare": 0.164,
     "luminanceSD": 76.9
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.009,
+    "sizesLE20px": 5,
+    "sizesGT20px": 5,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.06
    }
   },
   "BM12-home-v3@1440": {
@@ -453,6 +460,13 @@
     },
     "chromaticPixelShare": 0.126,
     "luminanceSD": 63.8
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.01,
+    "sizesLE20px": 5,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.06
    }
   },
   "BM12-home-v1@390": {
@@ -685,6 +699,13 @@
     },
     "chromaticPixelShare": 0.116,
     "luminanceSD": 79.6
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.024,
+    "sizesLE20px": 4,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0
    }
   },
   "BM12-home-v1@1440": {
@@ -919,6 +940,13 @@
     },
     "chromaticPixelShare": 0.076,
     "luminanceSD": 70.9
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.024,
+    "sizesLE20px": 4,
+    "sizesGT20px": 6,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0
    }
   },
   "BM12-pricing@390": {
@@ -1145,6 +1173,13 @@
     },
     "chromaticPixelShare": 0.08,
     "luminanceSD": 85.9
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.013,
+    "sizesLE20px": 3,
+    "sizesGT20px": 3,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.06
    }
   },
   "BM12-pricing@1440": {
@@ -1372,6 +1407,13 @@
     },
     "chromaticPixelShare": 0.07,
     "luminanceSD": 74.7
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.013,
+    "sizesLE20px": 3,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.06
    }
   },
   "BM12-service-1@390": {
@@ -1594,6 +1636,13 @@
     },
     "chromaticPixelShare": 0.023,
     "luminanceSD": 88.4
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.016,
+    "sizesLE20px": 2,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0
    }
   },
   "BM12-service-1@1440": {
@@ -1816,6 +1865,13 @@
     },
     "chromaticPixelShare": 0.016,
     "luminanceSD": 83.2
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.015,
+    "sizesLE20px": 2,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0
    }
   },
   "BM12-contact-1@390": {
@@ -2035,6 +2091,13 @@
     },
     "chromaticPixelShare": 0.211,
     "luminanceSD": 89.2
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.081,
+    "sizesLE20px": 2,
+    "sizesGT20px": 1,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.33
    }
   },
   "BM12-contact-1@1440": {
@@ -2258,6 +2321,13 @@
     },
     "chromaticPixelShare": 0.23,
     "luminanceSD": 89.2
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.076,
+    "sizesLE20px": 2,
+    "sizesGT20px": 1,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.3
    }
   },
   "BM07-form-home@390": {
@@ -2473,6 +2543,13 @@
     },
     "chromaticPixelShare": 0.177,
     "luminanceSD": 83.7
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0,
+    "sizesLE20px": 8,
+    "sizesGT20px": 3,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.07
    }
   },
   "BM07-form-home@1440": {
@@ -2688,6 +2765,13 @@
     },
     "chromaticPixelShare": 0.199,
     "luminanceSD": 81
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0,
+    "sizesLE20px": 7,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.04
    }
   },
   "BM07-form-programs@390": {
@@ -2897,6 +2981,13 @@
     },
     "chromaticPixelShare": 0.201,
     "luminanceSD": 79.4
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0,
+    "sizesLE20px": 4,
+    "sizesGT20px": 1,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.12
    }
   },
   "BM07-form-programs@1440": {
@@ -3106,6 +3197,13 @@
     },
     "chromaticPixelShare": 0.162,
     "luminanceSD": 72.4
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0,
+    "sizesLE20px": 4,
+    "sizesGT20px": 1,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.11
    }
   },
   "BM07-form-trainers@390": {
@@ -3296,6 +3394,13 @@
     },
     "chromaticPixelShare": 0.12,
     "luminanceSD": 65.1
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0,
+    "sizesLE20px": 4,
+    "sizesGT20px": 2,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.25
    }
   },
   "BM07-form-trainers@1440": {
@@ -3487,6 +3592,13 @@
     },
     "chromaticPixelShare": 0.135,
     "luminanceSD": 61
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0,
+    "sizesLE20px": 5,
+    "sizesGT20px": 2,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.2
    }
   },
   "BM07-lustre-case@390": {
@@ -3700,6 +3812,13 @@
     },
     "chromaticPixelShare": 0.147,
     "luminanceSD": 94.4
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0,
+    "sizesLE20px": 7,
+    "sizesGT20px": 2,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.43
    }
   },
   "BM07-lustre-case@1440": {
@@ -3911,6 +4030,13 @@
     },
     "chromaticPixelShare": 0.179,
     "luminanceSD": 101.6
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0,
+    "sizesLE20px": 4,
+    "sizesGT20px": 3,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.43
    }
   },
   "BM01-hevycoach-clients@390": {
@@ -4168,6 +4294,13 @@
     },
     "chromaticPixelShare": 0.001,
     "luminanceSD": 15
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.025,
+    "sizesLE20px": 5,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.39
    }
   },
   "BM01-hevycoach-clients@1440": {
@@ -4408,6 +4541,13 @@
     },
     "chromaticPixelShare": 0.002,
     "luminanceSD": 36.3
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.025,
+    "sizesLE20px": 4,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.25
    }
   },
   "BM01-hevycoach-builder@390": {
@@ -4636,6 +4776,13 @@
     },
     "chromaticPixelShare": 0.01,
     "luminanceSD": 27.3
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.066,
+    "sizesLE20px": 4,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.82
    }
   },
   "BM01-hevycoach-builder@1440": {
@@ -4850,6 +4997,13 @@
     },
     "chromaticPixelShare": 0.01,
     "luminanceSD": 21.4
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.068,
+    "sizesLE20px": 2,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.77
    }
   },
   "BM01-hevycoach-clientapp@390": {
@@ -5102,6 +5256,13 @@
     },
     "chromaticPixelShare": 0.013,
     "luminanceSD": 70.6
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.055,
+    "sizesLE20px": 4,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.26
    }
   },
   "BM01-hevycoach-clientapp@1440": {
@@ -5346,6 +5507,13 @@
     },
     "chromaticPixelShare": 0.007,
     "luminanceSD": 64.8
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.058,
+    "sizesLE20px": 4,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.25
    }
   },
   "BM01-hevycoach-home@390": {
@@ -5595,6 +5763,13 @@
     },
     "chromaticPixelShare": 0.017,
     "luminanceSD": 83.8
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.067,
+    "sizesLE20px": 8,
+    "sizesGT20px": 1,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.59
    }
   },
   "BM01-hevycoach-home@1440": {
@@ -5817,6 +5992,528 @@
     },
     "chromaticPixelShare": 0.013,
     "luminanceSD": 24.6
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.045,
+    "sizesLE20px": 6,
+    "sizesGT20px": 4,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 1
+   }
+  },
+  "BM09-reps-home@390": {
+   "url": "https://www.reps.co.il/",
+   "ref": "BM09",
+   "width": 390,
+   "capturedAt": "2026-12-02T17:15:26.910Z",
+   "files": {
+    "fold": "BM09-reps-home-390-fold.jpg",
+    "full": "BM09-reps-home-390-full.jpg"
+   },
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 21319,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 34,
+    "maxText": "\u05db\u05dc \u05de\u05d4 \u05e9\u05d4\u05e1\u05d8\u05d5\u05d3\u05d9\u05d5 \u05e9\u05dc\u05db\u05dd \u05e6\u05e8\u05d9\u05da",
+    "scaleRatio": 2.13,
+    "distinctSizesAll": 17,
+    "distinctSizesSignificant": 10,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     19,
+     21,
+     27,
+     31
+    ],
+    "distinctFamilies": 1,
+    "families": [
+     {
+      "family": "Google Sans",
+      "shareChars": 1
+     }
+    ],
+    "weights": [
+     [
+      "500",
+      0.687
+     ],
+     [
+      "600",
+      0.223
+     ],
+     [
+      "700",
+      0.09
+     ]
+    ],
+    "totalChars": 8465
+   },
+   "firstViewport": {
+    "largestElementShare": 0.291,
+    "largestElementKind": "img",
+    "largestElementLabel": "",
+    "largestMediaShare": 0.291,
+    "largestMediaKind": "img",
+    "largestTextBlockShare": 0.094,
+    "largestTextBlockFs": 16
+   },
+   "imagery": {
+    "mediaShareFull": 0.224,
+    "mediaShareFirstViewport": 0.347,
+    "rasterShareFull": 0.11,
+    "rasterShareFirstViewport": 0.347,
+    "svgIllustrationShareFull": 0.117,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 60,
+     "bgImage": 3,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 8,
+     "svgIconLT48": 122
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 53,
+    "instances": 166,
+    "top": [
+     [
+      "-|0010:rgb(228, 230, 235)|0px|-|",
+      23
+     ],
+     [
+      "#ffffff|-|24px|sh|",
+      19
+     ],
+     [
+      "#ffffff|-|0px|-|",
+      14
+     ],
+     [
+      "-|-|28px|sh|",
+      12
+     ],
+     [
+      "#0f1f5c|-|22px|-|",
+      9
+     ],
+     [
+      "#ffffff|-|22px|sh|",
+      6
+     ],
+     [
+      "#2563eb|-|14px|-|",
+      4
+     ],
+     [
+      "-|-|22px|sh|",
+      4
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 4,
+    "cards": 34,
+    "shareFull": 0.178,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.501,
+    "ratioFirstViewport": 0.436,
+    "textCoverFull": 0.225
+   },
+   "lineLength": {
+    "blocks": 25,
+    "medianChars": 33.8,
+    "meanChars": 33.9
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 10,
+     "significant": 9,
+     "top": [
+      [
+       "#0b0d12",
+       0.629
+      ],
+      [
+       "#5b6270",
+       0.161
+      ],
+      [
+       "#2563eb",
+       0.079
+      ],
+      [
+       "#111b21",
+       0.038
+      ],
+      [
+       "#1d4ed8",
+       0.037
+      ],
+      [
+       "#ffffff",
+       0.037
+      ],
+      [
+       "#1b2437",
+       0.007
+      ],
+      [
+       "#5b6b75",
+       0.007
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.83
+    },
+    "background": {
+     "distinct": 22,
+     "significant": 9,
+     "top": [
+      [
+       "#ffffff",
+       0.708
+      ],
+      [
+       "#fafafb",
+       0.104
+      ],
+      [
+       "#0f1f5c",
+       0.058
+      ],
+      [
+       "#f5f5f7",
+       0.057
+      ],
+      [
+       "#f1f3f7",
+       0.032
+      ],
+      [
+       "#000000",
+       0.01
+      ],
+      [
+       "#efeae2",
+       0.008
+      ],
+      [
+       "#2563eb",
+       0.006
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.83
+    }
+   },
+   "pixelFold": {
+    "sampledPx": [
+     390,
+     844
+    ],
+    "colorBins4bit_ge0_1pct": 30,
+    "colorBins4bit_ge1pct": 3,
+    "colorfulnessHS": 59.8,
+    "saturation": {
+     "mean": 0.097,
+     "sd": 0.255,
+     "p05": 0,
+     "p95": 0.843,
+     "spreadP95minusP05": 0.843
+    },
+    "chromaticPixelShare": 0.104,
+    "luminanceSD": 61.1
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     19679
+    ],
+    "colorBins4bit_ge0_1pct": 38,
+    "colorBins4bit_ge1pct": 6,
+    "colorfulnessHS": 26.4,
+    "saturation": {
+     "mean": 0.053,
+     "sd": 0.138,
+     "p05": 0,
+     "p95": 0.299,
+     "spreadP95minusP05": 0.299
+    },
+    "chromaticPixelShare": 0.051,
+    "luminanceSD": 52.6
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.313,
+    "sizesLE20px": 7,
+    "sizesGT20px": 3,
+    "serifCharShare": 0.0,
+    "borderedShareOfTop8SurfaceTreatments": 0.25
+   }
+  },
+  "BM09-reps-home@1440": {
+   "url": "https://www.reps.co.il/",
+   "ref": "BM09",
+   "width": 1440,
+   "capturedAt": "2026-12-02T17:16:04.170Z",
+   "files": {
+    "fold": "BM09-reps-home-1440-fold.jpg",
+    "full": "BM09-reps-home-1440-full.jpg"
+   },
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 17359,
+   "type": {
+    "bodyPx": 17,
+    "maxPx": 52,
+    "maxText": "\u05db\u05dc \u05de\u05d4 \u05e9\u05d4\u05e1\u05d8\u05d5\u05d3\u05d9\u05d5 \u05e9\u05dc\u05db\u05dd \u05e6\u05e8\u05d9\u05da",
+    "scaleRatio": 3.06,
+    "distinctSizesAll": 18,
+    "distinctSizesSignificant": 11,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     35,
+     44
+    ],
+    "distinctFamilies": 1,
+    "families": [
+     {
+      "family": "Google Sans",
+      "shareChars": 1
+     }
+    ],
+    "weights": [
+     [
+      "500",
+      0.673
+     ],
+     [
+      "600",
+      0.226
+     ],
+     [
+      "700",
+      0.101
+     ]
+    ],
+    "totalChars": 8610
+   },
+   "firstViewport": {
+    "largestElementShare": 0.274,
+    "largestElementKind": "img",
+    "largestElementLabel": "",
+    "largestMediaShare": 0.274,
+    "largestMediaKind": "img",
+    "largestTextBlockShare": 0.036,
+    "largestTextBlockFs": 18
+   },
+   "imagery": {
+    "mediaShareFull": 0.176,
+    "mediaShareFirstViewport": 0.282,
+    "rasterShareFull": 0.095,
+    "rasterShareFirstViewport": 0.282,
+    "svgIllustrationShareFull": 0.088,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 74,
+     "bgImage": 3,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 10,
+     "svgIconLT48": 141
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 58,
+    "instances": 188,
+    "top": [
+     [
+      "-|0010:rgb(228, 230, 235)|0px|-|",
+      23
+     ],
+     [
+      "#0f1f5c|-|22px|-|",
+      18
+     ],
+     [
+      "#ffffff|-|24px|sh|",
+      16
+     ],
+     [
+      "#ffffff|-|0px|-|",
+      14
+     ],
+     [
+      "-|-|28px|sh|",
+      12
+     ],
+     [
+      "#f1f3f7|-|30px|-|",
+      8
+     ],
+     [
+      "#ffffff|-|22px|sh|",
+      7
+     ],
+     [
+      "-|-|18px|sh|",
+      5
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 4,
+    "cards": 33,
+    "shareFull": 0.068,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.679,
+    "ratioFirstViewport": 0.596,
+    "textCoverFull": 0.103
+   },
+   "lineLength": {
+    "blocks": 22,
+    "medianChars": 41,
+    "meanChars": 41.4
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 10,
+     "significant": 9,
+     "top": [
+      [
+       "#0b0d12",
+       0.582
+      ],
+      [
+       "#5b6270",
+       0.161
+      ],
+      [
+       "#2563eb",
+       0.084
+      ],
+      [
+       "#ffffff",
+       0.074
+      ],
+      [
+       "#111b21",
+       0.04
+      ],
+      [
+       "#1d4ed8",
+       0.039
+      ],
+      [
+       "#1b2437",
+       0.007
+      ],
+      [
+       "#5b6b75",
+       0.007
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.83
+    },
+    "background": {
+     "distinct": 21,
+     "significant": 6,
+     "top": [
+      [
+       "#ffffff",
+       0.757
+      ],
+      [
+       "#fafafb",
+       0.119
+      ],
+      [
+       "#0f1f5c",
+       0.041
+      ],
+      [
+       "#f1f3f7",
+       0.03
+      ],
+      [
+       "#f5f5f7",
+       0.03
+      ],
+      [
+       "#000000",
+       0.013
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.72
+    }
+   },
+   "pixelFold": {
+    "sampledPx": [
+     480,
+     300
+    ],
+    "colorBins4bit_ge0_1pct": 27,
+    "colorBins4bit_ge1pct": 3,
+    "colorfulnessHS": 30.1,
+    "saturation": {
+     "mean": 0.034,
+     "sd": 0.137,
+     "p05": 0,
+     "p95": 0.122,
+     "spreadP95minusP05": 0.122
+    },
+    "chromaticPixelShare": 0.031,
+    "luminanceSD": 42.6
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     4103
+    ],
+    "colorBins4bit_ge0_1pct": 33,
+    "colorBins4bit_ge1pct": 5,
+    "colorfulnessHS": 18.6,
+    "saturation": {
+     "mean": 0.038,
+     "sd": 0.106,
+     "p05": 0,
+     "p95": 0.194,
+     "spreadP95minusP05": 0.194
+    },
+    "chromaticPixelShare": 0.035,
+    "luminanceSD": 44.6
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.327,
+    "sizesLE20px": 9,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.0,
+    "borderedShareOfTop8SurfaceTreatments": 0.22
    }
   }
  },
@@ -6074,6 +6771,13 @@
     },
     "chromaticPixelShare": 0.032,
     "luminanceSD": 31.7
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.495,
+    "sizesLE20px": 7,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.025,
+    "borderedShareOfTop8SurfaceTreatments": 0.76
    }
   },
   "2-clients@390": {
@@ -6325,6 +7029,13 @@
     },
     "chromaticPixelShare": 0.017,
     "luminanceSD": 35.7
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.67,
+    "sizesLE20px": 6,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.028,
+    "borderedShareOfTop8SurfaceTreatments": 0.65
    }
   },
   "3-program-builder@390": {
@@ -6552,6 +7263,13 @@
     },
     "chromaticPixelShare": 0.003,
     "luminanceSD": 24.7
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.816,
+    "sizesLE20px": 7,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.016,
+    "borderedShareOfTop8SurfaceTreatments": 0.98
    }
   },
   "4-trainee-home@390": {
@@ -6783,6 +7501,13 @@
     },
     "chromaticPixelShare": 0.034,
     "luminanceSD": 37.4
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.475,
+    "sizesLE20px": 6,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.062,
+    "borderedShareOfTop8SurfaceTreatments": 0.73
    }
   },
   "5-active-workout@390": {
@@ -7021,6 +7746,13 @@
     },
     "chromaticPixelShare": 0.057,
     "luminanceSD": 46.9
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.336,
+    "sizesLE20px": 7,
+    "sizesGT20px": 0,
+    "serifCharShare": 0,
+    "borderedShareOfTop8SurfaceTreatments": 0.95
    }
   },
   "6-landing@390": {
@@ -7275,6 +8007,13 @@
     },
     "chromaticPixelShare": 0.076,
     "luminanceSD": 56.4
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.348,
+    "sizesLE20px": 6,
+    "sizesGT20px": 5,
+    "serifCharShare": 0.084,
+    "borderedShareOfTop8SurfaceTreatments": 0.74
    }
   },
   "1-coach-dashboard@1440": {
@@ -7525,6 +8264,13 @@
     },
     "chromaticPixelShare": 0.023,
     "luminanceSD": 20.9
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.513,
+    "sizesLE20px": 6,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.023,
+    "borderedShareOfTop8SurfaceTreatments": 0.63
    }
   },
   "2-clients@1440": {
@@ -7758,6 +8504,13 @@
     },
     "chromaticPixelShare": 0.016,
     "luminanceSD": 25.2
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.537,
+    "sizesLE20px": 5,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.018,
+    "borderedShareOfTop8SurfaceTreatments": 0.85
    }
   },
   "3-program-builder@1440": {
@@ -7984,6 +8737,13 @@
     },
     "chromaticPixelShare": 0.006,
     "luminanceSD": 18.4
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.276,
+    "sizesLE20px": 6,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.015,
+    "borderedShareOfTop8SurfaceTreatments": 0.97
    }
   },
   "4-trainee-home@1440": {
@@ -8221,6 +8981,13 @@
     },
     "chromaticPixelShare": 0.02,
     "luminanceSD": 24.3
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.479,
+    "sizesLE20px": 6,
+    "sizesGT20px": 4,
+    "serifCharShare": 0.069,
+    "borderedShareOfTop8SurfaceTreatments": 0.67
    }
   },
   "5-active-workout@1440": {
@@ -8471,6 +9238,13 @@
     },
     "chromaticPixelShare": 0.025,
     "luminanceSD": 28
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.356,
+    "sizesLE20px": 7,
+    "sizesGT20px": 0,
+    "serifCharShare": 0.002,
+    "borderedShareOfTop8SurfaceTreatments": 0.95
    }
   },
   "6-landing@1440": {
@@ -8722,6 +9496,13 @@
     },
     "chromaticPixelShare": 0.11,
     "luminanceSD": 62.9
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.348,
+    "sizesLE20px": 6,
+    "sizesGT20px": 6,
+    "serifCharShare": 0.084,
+    "borderedShareOfTop8SurfaceTreatments": 0.73
    }
   }
  },
@@ -8960,6 +9741,13 @@
     },
     "chromaticPixelShare": 0.015,
     "luminanceSD": 36.9
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.497,
+    "sizesLE20px": 7,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.027,
+    "borderedShareOfTop8SurfaceTreatments": 0.86
    }
   },
   "8-coach-calendar@390": {
@@ -9198,6 +9986,13 @@
     },
     "chromaticPixelShare": 0.021,
     "luminanceSD": 39.1
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.41,
+    "sizesLE20px": 5,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.019,
+    "borderedShareOfTop8SurfaceTreatments": 0.71
    }
   },
   "9-coach-messages@390": {
@@ -9406,6 +10201,13 @@
     },
     "chromaticPixelShare": 0.002,
     "luminanceSD": 22.7
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.281,
+    "sizesLE20px": 3,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.028,
+    "borderedShareOfTop8SurfaceTreatments": 0.9
    }
   },
   "10-trainee-calendar@390": {
@@ -9610,6 +10412,13 @@
     },
     "chromaticPixelShare": 0.001,
     "luminanceSD": 26.3
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.633,
+    "sizesLE20px": 4,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.018,
+    "borderedShareOfTop8SurfaceTreatments": 0.89
    }
   },
   "11-trainee-messages@390": {
@@ -9830,6 +10639,13 @@
     },
     "chromaticPixelShare": 0.003,
     "luminanceSD": 26.3
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.169,
+    "sizesLE20px": 4,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.047,
+    "borderedShareOfTop8SurfaceTreatments": 0.57
    }
   },
   "12-trainee-progress@390": {
@@ -10043,6 +10859,13 @@
     },
     "chromaticPixelShare": 0.008,
     "luminanceSD": 31.4
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.296,
+    "sizesLE20px": 5,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.013,
+    "borderedShareOfTop8SurfaceTreatments": 0.95
    }
   },
   "13-trainee-account@390": {
@@ -10260,6 +11083,13 @@
     },
     "chromaticPixelShare": 0.007,
     "luminanceSD": 31.6
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.203,
+    "sizesLE20px": 5,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.007,
+    "borderedShareOfTop8SurfaceTreatments": 0.95
    }
   },
   "14-trainee-checkin@390": {
@@ -10481,6 +11311,13 @@
     },
     "chromaticPixelShare": 0.018,
     "luminanceSD": 37.1
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.541,
+    "sizesLE20px": 5,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.02,
+    "borderedShareOfTop8SurfaceTreatments": 0.98
    }
   },
   "15-onboarding@390": {
@@ -10703,6 +11540,13 @@
     },
     "chromaticPixelShare": 0.005,
     "luminanceSD": 28
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.826,
+    "sizesLE20px": 5,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.026,
+    "borderedShareOfTop8SurfaceTreatments": 0.97
    }
   },
   "7-client-profile@1440": {
@@ -10943,6 +11787,13 @@
     },
     "chromaticPixelShare": 0.012,
     "luminanceSD": 20.7
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.525,
+    "sizesLE20px": 7,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.024,
+    "borderedShareOfTop8SurfaceTreatments": 0.79
    }
   },
   "8-coach-calendar@1440": {
@@ -11177,6 +12028,13 @@
     },
     "chromaticPixelShare": 0.011,
     "luminanceSD": 21.7
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.441,
+    "sizesLE20px": 5,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.018,
+    "borderedShareOfTop8SurfaceTreatments": 0.68
    }
   },
   "9-coach-messages@1440": {
@@ -11393,6 +12251,13 @@
     },
     "chromaticPixelShare": 0.008,
     "luminanceSD": 12.2
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.348,
+    "sizesLE20px": 3,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.024,
+    "borderedShareOfTop8SurfaceTreatments": 0.62
    }
   },
   "10-trainee-calendar@1440": {
@@ -11609,6 +12474,13 @@
     },
     "chromaticPixelShare": 0.004,
     "luminanceSD": 13.5
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.636,
+    "sizesLE20px": 3,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.025,
+    "borderedShareOfTop8SurfaceTreatments": 0.8
    }
   },
   "11-trainee-messages@1440": {
@@ -11845,6 +12717,13 @@
     },
     "chromaticPixelShare": 0.004,
     "luminanceSD": 13.9
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.178,
+    "sizesLE20px": 3,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.057,
+    "borderedShareOfTop8SurfaceTreatments": 0.5
    }
   },
   "12-trainee-progress@1440": {
@@ -12075,6 +12954,13 @@
     },
     "chromaticPixelShare": 0.006,
     "luminanceSD": 17.7
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.325,
+    "sizesLE20px": 5,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.018,
+    "borderedShareOfTop8SurfaceTreatments": 0.94
    }
   },
   "13-trainee-account@1440": {
@@ -12299,6 +13185,13 @@
     },
     "chromaticPixelShare": 0.004,
     "luminanceSD": 15.9
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.207,
+    "sizesLE20px": 4,
+    "sizesGT20px": 1,
+    "serifCharShare": 0.011,
+    "borderedShareOfTop8SurfaceTreatments": 0.9
    }
   },
   "14-trainee-checkin@1440": {
@@ -12524,6 +13417,13 @@
     },
     "chromaticPixelShare": 0.011,
     "luminanceSD": 26
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.542,
+    "sizesLE20px": 4,
+    "sizesGT20px": 2,
+    "serifCharShare": 0.026,
+    "borderedShareOfTop8SurfaceTreatments": 0.98
    }
   },
   "15-onboarding@1440": {
@@ -12750,6 +13650,13 @@
     },
     "chromaticPixelShare": 0.002,
     "luminanceSD": 15.3
+   },
+   "derived": {
+    "heavyWeightCharShare_ge600": 0.827,
+    "sizesLE20px": 4,
+    "sizesGT20px": 3,
+    "serifCharShare": 0.032,
+    "borderedShareOfTop8SurfaceTreatments": 0.97
    }
   }
  },
@@ -12793,6 +13700,4348 @@
     "14-trainee-checkin 1440 ok",
     "15-onboarding 1440 ok"
    ]
+  },
+  "metric_definitions": {
+   "type.scaleRatio": "largest font-size of a visible element with >=2 chars of direct text / body size (the size carrying most characters)",
+   "type.distinctSizesSignificant": "rounded px sizes carrying >=0.5% of visible characters",
+   "firstViewport.largestElementShare": "area of the single largest content leaf (text block bbox, img/video/canvas/iframe, bg-image element, svg>=48px, or filled surface <90% viewport) clipped to the first viewport / viewport area",
+   "imagery.*Share": "union area on an 8px grid of raster media (img/video/canvas/iframe/bg-image) and svg>=48px, full page and first viewport",
+   "surfaces.distinctTreatments": "distinct (background colour, border sides+colour, radius, shadow, bg-image) keys among visible elements >=2000px2 that have a bg, border, shadow or bg-image",
+   "cardGrid": "sibling groups of >=3 elements with an identical surface key (bordered, shadowed, or filled with radius>=8) and widths within 15%; union area share. Alternating colours (as Momentus uses) are NOT counted.",
+   "whitespace.ratio*": "1 - union(text line boxes, media, svg, form controls) share; panel/card backgrounds count as whitespace",
+   "lineLength": "characters per rendered line for leaf text blocks >=60 chars and <=22px",
+   "colorDom": "computed text colours weighted by characters, background colours weighted by element area; significant = >=0.5%",
+   "pixel*": "canvas analysis of fold PNG (480px wide sample) and full-page JPEG (360px wide): 4-bit colour bins >=0.1%/1% of pixels, Hasler-Suesstrunk colourfulness, HSV saturation stats, share of pixels with saturation>0.25 and max>40, luminance SD",
+   "derived.heavyWeightCharShare_ge600": "share of visible characters set at font-weight >=600",
+   "derived.borderedShareOfTop8SurfaceTreatments": "among instances of the 8 most frequent surface treatments, share that carry a visible border (form controls included)"
+  }
+ },
+ "motion_probe": {
+  "BM12-home-v3": {
+   "url": "https://momentus-template.webflow.io/home/home-v3",
+   "atTop": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 44,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 17,
+    "autoplayVideo": 0,
+    "sticky": 0
+   },
+   "midScroll400ms": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 44,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 17,
+    "autoplayVideo": 0,
+    "sticky": 0
+   }
+  },
+  "BM12-pricing": {
+   "url": "https://momentus-template.webflow.io/pricing",
+   "atTop": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 45,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 10,
+    "autoplayVideo": 0,
+    "sticky": 0
+   },
+   "midScroll400ms": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 45,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 10,
+    "autoplayVideo": 0,
+    "sticky": 0
+   }
+  },
+  "BM07-form-home": {
+   "url": "https://joinform.com/",
+   "atTop": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 456,
+    "elementsWithCssAnimation": 7,
+    "cssAnimationNames": [
+     "rotator",
+     "dash",
+     "marquee",
+     "mmfadeOut"
+    ],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 4
+   },
+   "midScroll400ms": {
+    "runningAnimations": 9,
+    "totalAnimations": 9,
+    "elementsWithTransition": 456,
+    "elementsWithCssAnimation": 7,
+    "cssAnimationNames": [
+     "rotator",
+     "dash",
+     "marquee",
+     "mmfadeOut"
+    ],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 4
+   }
+  },
+  "BM07-form-programs": {
+   "url": "https://joinform.com/pages/programs",
+   "atTop": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 271,
+    "elementsWithCssAnimation": 4,
+    "cssAnimationNames": [
+     "rotator",
+     "dash",
+     "mmfadeOut"
+    ],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 4
+   },
+   "midScroll400ms": {
+    "runningAnimations": 149,
+    "totalAnimations": 149,
+    "elementsWithTransition": 271,
+    "elementsWithCssAnimation": 4,
+    "cssAnimationNames": [
+     "rotator",
+     "dash",
+     "mmfadeOut"
+    ],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 4
+   }
+  },
+  "BM07-lustre-case": {
+   "url": "https://www.lustre.nyc/portfolio-form/form",
+   "atTop": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 7,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 0,
+    "autoplayVideo": 3,
+    "sticky": 0
+   },
+   "midScroll400ms": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 7,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 0,
+    "autoplayVideo": 3,
+    "sticky": 0
+   }
+  },
+  "BM01-hevycoach-clientapp": {
+   "url": "https://hevycoach.com/features/client-app/",
+   "atTop": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 310,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 0
+   },
+   "midScroll400ms": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 310,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 0
+   }
+  },
+  "BM09-reps-home": {
+   "url": "https://www.reps.co.il/",
+   "atTop": {
+    "runningAnimations": 19,
+    "totalAnimations": 20,
+    "elementsWithTransition": 359,
+    "elementsWithCssAnimation": 29,
+    "cssAnimationNames": [
+     "enter-up",
+     "enter-rise",
+     "voice-bar",
+     "typing-dots",
+     "loop-rtl",
+     "enter"
+    ],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 1
+   },
+   "midScroll400ms": {
+    "runningAnimations": 20,
+    "totalAnimations": 23,
+    "elementsWithTransition": 359,
+    "elementsWithCssAnimation": 29,
+    "cssAnimationNames": [
+     "enter-up",
+     "enter-rise",
+     "voice-bar",
+     "typing-dots",
+     "loop-rtl",
+     "enter"
+    ],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 1
+   }
+  },
+  "DB-6-landing": {
+   "url": "local Daybreak landing",
+   "atTop": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 8,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 1
+   },
+   "midScroll400ms": {
+    "runningAnimations": 0,
+    "totalAnimations": 0,
+    "elementsWithTransition": 8,
+    "elementsWithCssAnimation": 0,
+    "cssAnimationNames": [],
+    "webflowIx": 0,
+    "autoplayVideo": 0,
+    "sticky": 1
+   }
+  },
+  "_method": "1440x900, after networkidle; probe at top and 400ms after jumping to mid-page. Counts: document.getAnimations(), elements with transition-duration>0, CSS animation names, [data-w-id] (Webflow IX2 scroll/hover interactions driven by JS, invisible to getAnimations), video[autoplay], position:sticky."
+ },
+ "direction_studies_I0": {
+  "petal-landing@390": {
+   "url": "/review/directions/petal/landing",
+   "width": 390,
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 4010,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 40,
+    "maxText": "\u05d0\u05d9\u05de\u05d5\u05e0\u05d9\u05dd \u05e9\u05de\u05ea\u05d0\u05d9\u05de\u05d9\u05dd \u05dc\u05d7\u05d9\u05d9\u05dd \u05e9\u05dc\u05da",
+    "scaleRatio": 2.5,
+    "distinctSizesAll": 10,
+    "distinctSizesSignificant": 10,
+    "sizesSignificant": [
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     22,
+     26,
+     30,
+     40
+    ],
+    "distinctFamilies": 1,
+    "families": [
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 1
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.531
+     ],
+     [
+      "600",
+      0.312
+     ],
+     [
+      "750",
+      0.123
+     ],
+     [
+      "700",
+      0.034
+     ]
+    ],
+    "totalChars": 1156
+   },
+   "firstViewport": {
+    "largestElementShare": 0.08,
+    "largestElementKind": "text:p",
+    "largestElementLabel": "\u05ea\u05d5\u05db\u05e0\u05d9\u05ea \u05d0\u05d9\u05e9\u05d9\u05ea, \u05dc\u05d9\u05d5\u05d5\u05d9 \u05d0\u05d5\u05e0\u05dc\u05d9\u05d9\u05df \u05d5\u05d0",
+    "largestMediaShare": 0.06,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.08,
+    "largestTextBlockFs": 17
+   },
+   "imagery": {
+    "mediaShareFull": 0.022,
+    "mediaShareFirstViewport": 0.069,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.022,
+    "svgIllustrationShareFirstViewport": 0.069,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 2,
+     "svgIconLT48": 4
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 15,
+    "instances": 28,
+    "top": [
+     [
+      "-|1000:rgb(222, 222, 217)|0px|-|",
+      5
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+      3
+     ],
+     [
+      "-|1000:rgb(21, 21, 21)|0px|-|",
+      3
+     ],
+     [
+      "#ffffff|1111:rgb(222, 222, 217)|12px|-|",
+      3
+     ],
+     [
+      "-|1111:rgb(255, 255, 255)|999px|-|",
+      2
+     ],
+     [
+      "#151515|1111:rgb(21, 21, 21)|999px|-|",
+      2
+     ],
+     [
+      "-|1111:rgb(21, 21, 21)|999px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 2,
+    "cards": 7,
+    "shareFull": 0.552,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.724,
+    "ratioFirstViewport": 0.728,
+    "textCoverFull": 0.208
+   },
+   "lineLength": {
+    "blocks": 5,
+    "medianChars": 32.5,
+    "meanChars": 34
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 5,
+     "significant": 5,
+     "top": [
+      [
+       "#4b4b48",
+       0.432
+      ],
+      [
+       "#151515",
+       0.317
+      ],
+      [
+       "#ffffff",
+       0.127
+      ],
+      [
+       "#2b2d00",
+       0.091
+      ],
+      [
+       "#12253d",
+       0.033
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 8,
+     "significant": 7,
+     "top": [
+      [
+       "#f3f3f0",
+       0.694
+      ],
+      [
+       "#fcfcfa",
+       0.132
+      ],
+      [
+       "#151515",
+       0.053
+      ],
+      [
+       "#e3f06a",
+       0.05
+      ],
+      [
+       "#cfe0f3",
+       0.027
+      ],
+      [
+       "#b8c2ec",
+       0.023
+      ],
+      [
+       "#ffffff",
+       0.02
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.82
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     3702
+    ],
+    "colorBins4bit_ge0_1pct": 43,
+    "colorBins4bit_ge1pct": 12,
+    "colorfulnessHS": 38.7,
+    "saturation": {
+     "mean": 0.087,
+     "sd": 0.151,
+     "p05": 0,
+     "p95": 0.56,
+     "spreadP95minusP05": 0.56
+    },
+    "chromaticPixelShare": 0.074,
+    "luminanceSD": 61.4
+   }
+  },
+  "petal-landing@1440": {
+   "url": "/review/directions/petal/landing",
+   "width": 1440,
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 2768,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 92,
+    "maxText": "\u05d0\u05d9\u05de\u05d5\u05e0\u05d9\u05dd \u05e9\u05de\u05ea\u05d0\u05d9\u05de\u05d9\u05dd \u05dc\u05d7\u05d9\u05d9\u05dd \u05e9\u05dc\u05da",
+    "scaleRatio": 5.75,
+    "distinctSizesAll": 11,
+    "distinctSizesSignificant": 11,
+    "sizesSignificant": [
+     13,
+     14,
+     15,
+     16,
+     18,
+     20,
+     22,
+     26,
+     34,
+     52,
+     92
+    ],
+    "distinctFamilies": 1,
+    "families": [
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 1
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.52
+     ],
+     [
+      "600",
+      0.306
+     ],
+     [
+      "750",
+      0.12
+     ],
+     [
+      "700",
+      0.033
+     ],
+     [
+      "550",
+      0.021
+     ]
+    ],
+    "totalChars": 1181
+   },
+   "firstViewport": {
+    "largestElementShare": 0.106,
+    "largestElementKind": "text:h1",
+    "largestElementLabel": "\u05d0\u05d9\u05de\u05d5\u05e0\u05d9\u05dd \u05e9\u05de\u05ea\u05d0\u05d9\u05de\u05d9\u05dd \u05dc\u05d7\u05d9\u05d9\u05dd \u05e9\u05dc\u05da",
+    "largestMediaShare": 0.015,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.106,
+    "largestTextBlockFs": 92
+   },
+   "imagery": {
+    "mediaShareFull": 0.009,
+    "mediaShareFirstViewport": 0.029,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.009,
+    "svgIllustrationShareFirstViewport": 0.029,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 2,
+     "svgIconLT48": 4
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 15,
+    "instances": 28,
+    "top": [
+     [
+      "-|1000:rgb(222, 222, 217)|0px|-|",
+      5
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+      3
+     ],
+     [
+      "-|1000:rgb(21, 21, 21)|0px|-|",
+      3
+     ],
+     [
+      "#ffffff|1111:rgb(222, 222, 217)|12px|-|",
+      3
+     ],
+     [
+      "-|1111:rgb(255, 255, 255)|999px|-|",
+      2
+     ],
+     [
+      "#151515|1111:rgb(21, 21, 21)|999px|-|",
+      2
+     ],
+     [
+      "-|1111:rgb(21, 21, 21)|999px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 2,
+    "cards": 7,
+    "shareFull": 0.465,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.831,
+    "ratioFirstViewport": 0.806,
+    "textCoverFull": 0.13
+   },
+   "lineLength": {
+    "blocks": 5,
+    "medianChars": 33.5,
+    "meanChars": 37.1
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 6,
+     "significant": 6,
+     "top": [
+      [
+       "#4b4b48",
+       0.423
+      ],
+      [
+       "#151515",
+       0.311
+      ],
+      [
+       "#ffffff",
+       0.124
+      ],
+      [
+       "#2b2d00",
+       0.089
+      ],
+      [
+       "#12253d",
+       0.032
+      ],
+      [
+       "#d9d9d4",
+       0.021
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 8,
+     "significant": 7,
+     "top": [
+      [
+       "#f3f3f0",
+       0.809
+      ],
+      [
+       "#fcfcfa",
+       0.084
+      ],
+      [
+       "#151515",
+       0.044
+      ],
+      [
+       "#e3f06a",
+       0.022
+      ],
+      [
+       "#ffffff",
+       0.015
+      ],
+      [
+       "#b8c2ec",
+       0.012
+      ],
+      [
+       "#cfe0f3",
+       0.012
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.82
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     692
+    ],
+    "colorBins4bit_ge0_1pct": 30,
+    "colorBins4bit_ge1pct": 7,
+    "colorfulnessHS": 24.4,
+    "saturation": {
+     "mean": 0.047,
+     "sd": 0.1,
+     "p05": 0,
+     "p95": 0.214,
+     "spreadP95minusP05": 0.214
+    },
+    "chromaticPixelShare": 0.028,
+    "luminanceSD": 54.5
+   }
+  },
+  "petal-coach@390": {
+   "url": "/review/directions/petal/coach",
+   "width": 390,
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 1522,
+   "type": {
+    "bodyPx": 15,
+    "maxPx": 30,
+    "maxText": "\u05d1\u05d5\u05e7\u05e8 \u05d8\u05d5\u05d1, \u05d0\u05d5\u05e8",
+    "scaleRatio": 2,
+    "distinctSizesAll": 8,
+    "distinctSizesSignificant": 8,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     18,
+     20,
+     30
+    ],
+    "distinctFamilies": 1,
+    "families": [
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 1
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.374
+     ],
+     [
+      "700",
+      0.301
+     ],
+     [
+      "600",
+      0.21
+     ],
+     [
+      "550",
+      0.115
+     ]
+    ],
+    "totalChars": 538
+   },
+   "firstViewport": {
+    "largestElementShare": 0.432,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+    "largestMediaShare": 0,
+    "largestMediaKind": null,
+    "largestTextBlockShare": 0.022,
+    "largestTextBlockFs": 30
+   },
+   "imagery": {
+    "mediaShareFull": 0,
+    "mediaShareFirstViewport": 0,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 0,
+     "svgIconLT48": 10
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 14,
+    "instances": 21,
+    "top": [
+     [
+      "-|1000:rgb(222, 222, 217)|0px|-|",
+      3
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|999px|-|",
+      3
+     ],
+     [
+      "#151515|1111:rgb(21, 21, 21)|999px|-|",
+      2
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+      2
+     ],
+     [
+      "#f3f3ef|-|18px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f3f3f0|-|0px|-|",
+      1
+     ],
+     [
+      "#e3f06a|1111:rgb(222, 222, 217)|18px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 1,
+    "cards": 3,
+    "shareFull": 0.241,
+    "shareFirstViewport": 0.197
+   },
+   "whitespace": {
+    "ratioFull": 0.787,
+    "ratioFirstViewport": 0.765,
+    "textCoverFull": 0.203
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 9,
+     "significant": 9,
+     "top": [
+      [
+       "#151515",
+       0.327
+      ],
+      [
+       "#4b4b48",
+       0.296
+      ],
+      [
+       "#ffffff",
+       0.095
+      ],
+      [
+       "#b42318",
+       0.072
+      ],
+      [
+       "#6b6b67",
+       0.058
+      ],
+      [
+       "#102a43",
+       0.046
+      ],
+      [
+       "#d7d7d2",
+       0.041
+      ],
+      [
+       "#2b2d00",
+       0.037
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 10,
+     "significant": 7,
+     "top": [
+      [
+       "#f3f3f0",
+       0.516
+      ],
+      [
+       "#fcfcfa",
+       0.308
+      ],
+      [
+       "#151515",
+       0.051
+      ],
+      [
+       "#f3f3ef",
+       0.037
+      ],
+      [
+       "#cfe0f3",
+       0.037
+      ],
+      [
+       "#e3f06a",
+       0.023
+      ],
+      [
+       "#b8c2ec",
+       0.019
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.82
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     1405
+    ],
+    "colorBins4bit_ge0_1pct": 40,
+    "colorBins4bit_ge1pct": 7,
+    "colorfulnessHS": 29.8,
+    "saturation": {
+     "mean": 0.056,
+     "sd": 0.124,
+     "p05": 0,
+     "p95": 0.263,
+     "spreadP95minusP05": 0.263
+    },
+    "chromaticPixelShare": 0.049,
+    "luminanceSD": 66.4
+   }
+  },
+  "petal-coach@1440": {
+   "url": "/review/directions/petal/coach",
+   "width": 1440,
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 900,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 48,
+    "maxText": "\u05d1\u05d5\u05e7\u05e8 \u05d8\u05d5\u05d1, \u05d0\u05d5\u05e8",
+    "scaleRatio": 3,
+    "distinctSizesAll": 9,
+    "distinctSizesSignificant": 8,
+    "sizesSignificant": [
+     13,
+     14,
+     15,
+     16,
+     18,
+     20,
+     40,
+     48
+    ],
+    "distinctFamilies": 1,
+    "families": [
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 1
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.35
+     ],
+     [
+      "700",
+      0.282
+     ],
+     [
+      "550",
+      0.214
+     ],
+     [
+      "600",
+      0.151
+     ],
+     [
+      "750",
+      0.003
+     ]
+    ],
+    "totalChars": 575
+   },
+   "firstViewport": {
+    "largestElementShare": 0.211,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+    "largestMediaShare": 0,
+    "largestMediaKind": null,
+    "largestTextBlockShare": 0.014,
+    "largestTextBlockFs": 48
+   },
+   "imagery": {
+    "mediaShareFull": 0,
+    "mediaShareFirstViewport": 0,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 0,
+     "svgIconLT48": 13
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 14,
+    "instances": 21,
+    "top": [
+     [
+      "-|1000:rgb(222, 222, 217)|0px|-|",
+      3
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|999px|-|",
+      3
+     ],
+     [
+      "#151515|1111:rgb(21, 21, 21)|999px|-|",
+      2
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+      2
+     ],
+     [
+      "#f3f3ef|-|18px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f3f3f0|-|0px|-|",
+      1
+     ],
+     [
+      "#151515|-|28px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 1,
+    "cards": 3,
+    "shareFull": 0.12,
+    "shareFirstViewport": 0.12
+   },
+   "whitespace": {
+    "ratioFull": 0.874,
+    "ratioFirstViewport": 0.874,
+    "textCoverFull": 0.118
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 9,
+     "significant": 9,
+     "top": [
+      [
+       "#151515",
+       0.306
+      ],
+      [
+       "#4b4b48",
+       0.277
+      ],
+      [
+       "#ffffff",
+       0.092
+      ],
+      [
+       "#d9d9d4",
+       0.092
+      ],
+      [
+       "#b42318",
+       0.068
+      ],
+      [
+       "#6b6b67",
+       0.054
+      ],
+      [
+       "#102a43",
+       0.043
+      ],
+      [
+       "#2b2d00",
+       0.042
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 10,
+     "significant": 7,
+     "top": [
+      [
+       "#f3f3f0",
+       0.6
+      ],
+      [
+       "#fcfcfa",
+       0.192
+      ],
+      [
+       "#151515",
+       0.115
+      ],
+      [
+       "#cfe0f3",
+       0.028
+      ],
+      [
+       "#f3f3ef",
+       0.025
+      ],
+      [
+       "#e3f06a",
+       0.021
+      ],
+      [
+       "#b8c2ec",
+       0.015
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.82
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     225
+    ],
+    "colorBins4bit_ge0_1pct": 28,
+    "colorBins4bit_ge1pct": 6,
+    "colorfulnessHS": 26.3,
+    "saturation": {
+     "mean": 0.045,
+     "sd": 0.107,
+     "p05": 0,
+     "p95": 0.215,
+     "spreadP95minusP05": 0.215
+    },
+    "chromaticPixelShare": 0.037,
+    "luminanceSD": 85.2
+   }
+  },
+  "petal-home@390": {
+   "url": "/review/directions/petal/home",
+   "width": 390,
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 988,
+   "type": {
+    "bodyPx": 15,
+    "maxPx": 30,
+    "maxText": "\u05d4\u05d9\u05d9 \u05e0\u05d5\u05e2\u05d4",
+    "scaleRatio": 2,
+    "distinctSizesAll": 8,
+    "distinctSizesSignificant": 8,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     20,
+     26,
+     30
+    ],
+    "distinctFamilies": 1,
+    "families": [
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 1
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.426
+     ],
+     [
+      "700",
+      0.226
+     ],
+     [
+      "600",
+      0.211
+     ],
+     [
+      "500",
+      0.087
+     ],
+     [
+      "550",
+      0.05
+     ]
+    ],
+    "totalChars": 380
+   },
+   "firstViewport": {
+    "largestElementShare": 0.23,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+    "largestMediaShare": 0.138,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.036,
+    "largestTextBlockFs": 15
+   },
+   "imagery": {
+    "mediaShareFull": 0.124,
+    "mediaShareFirstViewport": 0.145,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.124,
+    "svgIllustrationShareFirstViewport": 0.145,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 1,
+     "svgIconLT48": 14
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 9,
+    "instances": 13,
+    "top": [
+     [
+      "#e3f06a|-|999px|-|",
+      2
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+      2
+     ],
+     [
+      "#f3f3ef|-|18px|-|",
+      2
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|999px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f3f3f0|-|0px|-|",
+      1
+     ],
+     [
+      "#ffffff/0.70|-|18px|-|",
+      1
+     ],
+     [
+      "#151515|1111:rgb(21, 21, 21)|999px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 0,
+    "cards": 0,
+    "shareFull": 0,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.683,
+    "ratioFirstViewport": 0.63,
+    "textCoverFull": 0.207
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 8,
+     "significant": 8,
+     "top": [
+      [
+       "#4b4b48",
+       0.263
+      ],
+      [
+       "#0f2135",
+       0.197
+      ],
+      [
+       "#151515",
+       0.192
+      ],
+      [
+       "#6b6b67",
+       0.126
+      ],
+      [
+       "#d7d7d2",
+       0.066
+      ],
+      [
+       "#ffffff",
+       0.058
+      ],
+      [
+       "#24405e",
+       0.05
+      ],
+      [
+       "#2b2d00",
+       0.047
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 7,
+     "significant": 7,
+     "top": [
+      [
+       "#f3f3f0",
+       0.585
+      ],
+      [
+       "#fcfcfa",
+       0.249
+      ],
+      [
+       "#f3f3ef",
+       0.069
+      ],
+      [
+       "#151515",
+       0.047
+      ],
+      [
+       "#ffffff",
+       0.032
+      ],
+      [
+       "#e3f06a",
+       0.01
+      ],
+      [
+       "#1b1a2e",
+       0.007
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.82
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     912
+    ],
+    "colorBins4bit_ge0_1pct": 36,
+    "colorBins4bit_ge1pct": 11,
+    "colorfulnessHS": 24.3,
+    "saturation": {
+     "mean": 0.064,
+     "sd": 0.101,
+     "p05": 0,
+     "p95": 0.27,
+     "spreadP95minusP05": 0.27
+    },
+    "chromaticPixelShare": 0.068,
+    "luminanceSD": 59.9
+   }
+  },
+  "petal-home@1440": {
+   "url": "/review/directions/petal/home",
+   "width": 1440,
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 900,
+   "type": {
+    "bodyPx": 15,
+    "maxPx": 48,
+    "maxText": "\u05d4\u05d9\u05d9 \u05e0\u05d5\u05e2\u05d4",
+    "scaleRatio": 3.2,
+    "distinctSizesAll": 8,
+    "distinctSizesSignificant": 8,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     20,
+     36,
+     48
+    ],
+    "distinctFamilies": 1,
+    "families": [
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 1
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.426
+     ],
+     [
+      "700",
+      0.226
+     ],
+     [
+      "600",
+      0.211
+     ],
+     [
+      "500",
+      0.087
+     ],
+     [
+      "550",
+      0.05
+     ]
+    ],
+    "totalChars": 380
+   },
+   "firstViewport": {
+    "largestElementShare": 0.08,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+    "largestMediaShare": 0.037,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.011,
+    "largestTextBlockFs": 36
+   },
+   "imagery": {
+    "mediaShareFull": 0.039,
+    "mediaShareFirstViewport": 0.039,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.039,
+    "svgIllustrationShareFirstViewport": 0.039,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 1,
+     "svgIconLT48": 14
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 9,
+    "instances": 13,
+    "top": [
+     [
+      "#e3f06a|-|999px|-|",
+      2
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|28px|-|",
+      2
+     ],
+     [
+      "#f3f3ef|-|18px|-|",
+      2
+     ],
+     [
+      "#fcfcfa|1111:rgb(222, 222, 217)|999px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f3f3f0|-|0px|-|",
+      1
+     ],
+     [
+      "#ffffff/0.70|-|18px|-|",
+      1
+     ],
+     [
+      "#151515|1111:rgb(21, 21, 21)|999px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 0,
+    "cards": 0,
+    "shareFull": 0,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.869,
+    "ratioFirstViewport": 0.869,
+    "textCoverFull": 0.081
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 8,
+     "significant": 8,
+     "top": [
+      [
+       "#4b4b48",
+       0.263
+      ],
+      [
+       "#0f2135",
+       0.197
+      ],
+      [
+       "#151515",
+       0.192
+      ],
+      [
+       "#6b6b67",
+       0.126
+      ],
+      [
+       "#d7d7d2",
+       0.066
+      ],
+      [
+       "#ffffff",
+       0.058
+      ],
+      [
+       "#24405e",
+       0.05
+      ],
+      [
+       "#2b2d00",
+       0.047
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 7,
+     "significant": 6,
+     "top": [
+      [
+       "#f3f3f0",
+       0.763
+      ],
+      [
+       "#fcfcfa",
+       0.117
+      ],
+      [
+       "#151515",
+       0.058
+      ],
+      [
+       "#f3f3ef",
+       0.035
+      ],
+      [
+       "#ffffff",
+       0.015
+      ],
+      [
+       "#e3f06a",
+       0.01
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.82
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     225
+    ],
+    "colorBins4bit_ge0_1pct": 24,
+    "colorBins4bit_ge1pct": 11,
+    "colorfulnessHS": 23.7,
+    "saturation": {
+     "mean": 0.058,
+     "sd": 0.094,
+     "p05": 0.008,
+     "p95": 0.253,
+     "spreadP95minusP05": 0.245
+    },
+    "chromaticPixelShare": 0.051,
+    "luminanceSD": 55.7
+   }
+  },
+  "daybook-landing@390": {
+   "url": "/review/directions/daybook/landing",
+   "width": 390,
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 3297,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 34,
+    "maxText": "\u05d0\u05d9\u05de\u05d5\u05e0\u05d9\u05dd \u05e9\u05de\u05ea\u05d0\u05d9\u05de\u05d9\u05dd \u05dc\u05d7\u05d9\u05d9\u05dd \u05e9\u05dc\u05da",
+    "scaleRatio": 2.13,
+    "distinctSizesAll": 11,
+    "distinctSizesSignificant": 9,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     22,
+     34
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "IBM Plex Sans Hebrew",
+      "shareChars": 0.884
+     },
+     {
+      "family": "Noto Serif Hebrew Variable",
+      "shareChars": 0.105
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.012
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.571
+     ],
+     [
+      "600",
+      0.4
+     ],
+     [
+      "500",
+      0.024
+     ],
+     [
+      "700",
+      0.005
+     ]
+    ],
+    "totalChars": 928
+   },
+   "firstViewport": {
+    "largestElementShare": 0.446,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#14213d|-|999px 999px 24px 24px|-|",
+    "largestMediaShare": 0.446,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.078,
+    "largestTextBlockFs": 18
+   },
+   "imagery": {
+    "mediaShareFull": 0.122,
+    "mediaShareFirstViewport": 0.459,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.122,
+    "svgIllustrationShareFirstViewport": 0.459,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 1,
+     "svgIconLT48": 7
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 12,
+    "instances": 24,
+    "top": [
+     [
+      "-|1000:rgb(223, 228, 238)|0px|-|",
+      6
+     ],
+     [
+      "#ffffff|1111:rgb(223, 228, 238)|14px|-|",
+      4
+     ],
+     [
+      "#ffffff|1111:rgb(154, 163, 182)|10px|-|",
+      3
+     ],
+     [
+      "#14213d|1111:rgb(20, 33, 61)|999px|-|",
+      2
+     ],
+     [
+      "#ffffff|1111:rgb(20, 33, 61)|14px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f6f7fb|-|0px|-|",
+      1
+     ],
+     [
+      "-|1111:rgba(0, 0, 0, 0)|999px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 2,
+    "cards": 8,
+    "shareFull": 0.636,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.648,
+    "ratioFirstViewport": 0.365,
+    "textCoverFull": 0.175
+   },
+   "lineLength": {
+    "blocks": 2,
+    "medianChars": 33.5,
+    "meanChars": 32.4
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 6,
+     "significant": 6,
+     "top": [
+      [
+       "#4b5568",
+       0.512
+      ],
+      [
+       "#14213d",
+       0.331
+      ],
+      [
+       "#ffffff",
+       0.057
+      ],
+      [
+       "#38425a",
+       0.043
+      ],
+      [
+       "#1f4fc4",
+       0.033
+      ],
+      [
+       "#4a3800",
+       0.024
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 7,
+     "significant": 4,
+     "top": [
+      [
+       "#f6f7fb",
+       0.643
+      ],
+      [
+       "#ffffff",
+       0.237
+      ],
+      [
+       "#14213d",
+       0.101
+      ],
+      [
+       "#fff4cc",
+       0.008
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     3043
+    ],
+    "colorBins4bit_ge0_1pct": 32,
+    "colorBins4bit_ge1pct": 3,
+    "colorfulnessHS": 17.5,
+    "saturation": {
+     "mean": 0.106,
+     "sd": 0.219,
+     "p05": 0,
+     "p95": 0.683,
+     "spreadP95minusP05": 0.683
+    },
+    "chromaticPixelShare": 0.131,
+    "luminanceSD": 73.4
+   }
+  },
+  "daybook-landing@1440": {
+   "url": "/review/directions/daybook/landing",
+   "width": 1440,
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 2532,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 58,
+    "maxText": "\u05d0\u05d9\u05de\u05d5\u05e0\u05d9\u05dd \u05e9\u05de\u05ea\u05d0\u05d9\u05de\u05d9\u05dd \u05dc\u05d7\u05d9\u05d9\u05dd \u05e9\u05dc\u05da",
+    "scaleRatio": 3.63,
+    "distinctSizesAll": 11,
+    "distinctSizesSignificant": 9,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     28,
+     58
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "IBM Plex Sans Hebrew",
+      "shareChars": 0.884
+     },
+     {
+      "family": "Noto Serif Hebrew Variable",
+      "shareChars": 0.105
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.012
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.571
+     ],
+     [
+      "600",
+      0.4
+     ],
+     [
+      "500",
+      0.024
+     ],
+     [
+      "700",
+      0.005
+     ]
+    ],
+    "totalChars": 928
+   },
+   "firstViewport": {
+    "largestElementShare": 0.167,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#14213d|-|999px 999px 24px 24px|-|",
+    "largestMediaShare": 0.167,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.048,
+    "largestTextBlockFs": 58
+   },
+   "imagery": {
+    "mediaShareFull": 0.061,
+    "mediaShareFirstViewport": 0.172,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.061,
+    "svgIllustrationShareFirstViewport": 0.172,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 1,
+     "svgIconLT48": 7
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 12,
+    "instances": 24,
+    "top": [
+     [
+      "-|1000:rgb(223, 228, 238)|0px|-|",
+      6
+     ],
+     [
+      "#ffffff|1111:rgb(223, 228, 238)|14px|-|",
+      4
+     ],
+     [
+      "#ffffff|1111:rgb(154, 163, 182)|10px|-|",
+      3
+     ],
+     [
+      "#14213d|1111:rgb(20, 33, 61)|999px|-|",
+      2
+     ],
+     [
+      "#ffffff|1111:rgb(20, 33, 61)|14px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f6f7fb|-|0px|-|",
+      1
+     ],
+     [
+      "-|1111:rgba(0, 0, 0, 0)|999px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 2,
+    "cards": 8,
+    "shareFull": 0.48,
+    "shareFirstViewport": 0.145
+   },
+   "whitespace": {
+    "ratioFull": 0.833,
+    "ratioFirstViewport": 0.754,
+    "textCoverFull": 0.074
+   },
+   "lineLength": {
+    "blocks": 2,
+    "medianChars": 47,
+    "meanChars": 40.3
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 6,
+     "significant": 6,
+     "top": [
+      [
+       "#4b5568",
+       0.512
+      ],
+      [
+       "#14213d",
+       0.331
+      ],
+      [
+       "#ffffff",
+       0.057
+      ],
+      [
+       "#38425a",
+       0.043
+      ],
+      [
+       "#1f4fc4",
+       0.033
+      ],
+      [
+       "#4a3800",
+       0.024
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 7,
+     "significant": 4,
+     "top": [
+      [
+       "#f6f7fb",
+       0.796
+      ],
+      [
+       "#ffffff",
+       0.132
+      ],
+      [
+       "#14213d",
+       0.062
+      ],
+      [
+       "#fff4cc",
+       0.006
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     633
+    ],
+    "colorBins4bit_ge0_1pct": 18,
+    "colorBins4bit_ge1pct": 2,
+    "colorfulnessHS": 12.9,
+    "saturation": {
+     "mean": 0.065,
+     "sd": 0.16,
+     "p05": 0,
+     "p95": 0.678,
+     "spreadP95minusP05": 0.678
+    },
+    "chromaticPixelShare": 0.067,
+    "luminanceSD": 53.3
+   }
+  },
+  "daybook-coach@390": {
+   "url": "/review/directions/daybook/coach",
+   "width": 390,
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 1745,
+   "type": {
+    "bodyPx": 15,
+    "maxPx": 52,
+    "maxText": "17",
+    "scaleRatio": 3.47,
+    "distinctSizesAll": 11,
+    "distinctSizesSignificant": 9,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     22,
+     34
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "IBM Plex Sans Hebrew",
+      "shareChars": 0.921
+     },
+     {
+      "family": "Noto Serif Hebrew Variable",
+      "shareChars": 0.061
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.017
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.54
+     ],
+     [
+      "600",
+      0.332
+     ],
+     [
+      "700",
+      0.093
+     ],
+     [
+      "500",
+      0.035
+     ]
+    ],
+    "totalChars": 635
+   },
+   "firstViewport": {
+    "largestElementShare": 0.203,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#fef1ef|1111:rgb(241, 179, 172)|14px|-|",
+    "largestMediaShare": 0.094,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.054,
+    "largestTextBlockFs": 18
+   },
+   "imagery": {
+    "mediaShareFull": 0.049,
+    "mediaShareFirstViewport": 0.102,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.049,
+    "svgIllustrationShareFirstViewport": 0.102,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 1,
+     "svgIconLT48": 9
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 10,
+    "instances": 14,
+    "top": [
+     [
+      "#ffffff|1111:rgb(223, 228, 238)|14px|-|",
+      3
+     ],
+     [
+      "-|1111:rgb(20, 33, 61)|999px|-|",
+      3
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f6f7fb|-|0px|-|",
+      1
+     ],
+     [
+      "-|0010:rgb(20, 33, 61)|0px|-|",
+      1
+     ],
+     [
+      "#fef1ef|1111:rgb(241, 179, 172)|14px|-|",
+      1
+     ],
+     [
+      "#14213d|1111:rgb(20, 33, 61)|999px|-|",
+      1
+     ],
+     [
+      "#fff4cc|-|12px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 1,
+    "cards": 3,
+    "shareFull": 0.289,
+    "shareFirstViewport": 0.095
+   },
+   "whitespace": {
+    "ratioFull": 0.657,
+    "ratioFirstViewport": 0.623,
+    "textCoverFull": 0.202
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 7,
+     "significant": 7,
+     "top": [
+      [
+       "#4b5568",
+       0.472
+      ],
+      [
+       "#14213d",
+       0.285
+      ],
+      [
+       "#1f4fc4",
+       0.099
+      ],
+      [
+       "#5b1d17",
+       0.05
+      ],
+      [
+       "#ffffff",
+       0.044
+      ],
+      [
+       "#c9d2e4",
+       0.035
+      ],
+      [
+       "#b42318",
+       0.014
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.76
+    },
+    "background": {
+     "distinct": 8,
+     "significant": 6,
+     "top": [
+      [
+       "#f6f7fb",
+       0.669
+      ],
+      [
+       "#ffffff",
+       0.186
+      ],
+      [
+       "#fef1ef",
+       0.066
+      ],
+      [
+       "#14213d",
+       0.038
+      ],
+      [
+       "#fff4cc",
+       0.026
+      ],
+      [
+       "#e8eefc",
+       0.008
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     1611
+    ],
+    "colorBins4bit_ge0_1pct": 37,
+    "colorBins4bit_ge1pct": 4,
+    "colorfulnessHS": 24.4,
+    "saturation": {
+     "mean": 0.081,
+     "sd": 0.178,
+     "p05": 0,
+     "p95": 0.683,
+     "spreadP95minusP05": 0.683
+    },
+    "chromaticPixelShare": 0.078,
+    "luminanceSD": 56.3
+   }
+  },
+  "daybook-coach@1440": {
+   "url": "/review/directions/daybook/coach",
+   "width": 1440,
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 993,
+   "type": {
+    "bodyPx": 15,
+    "maxPx": 58,
+    "maxText": "\u05d1\u05d5\u05e7\u05e8 \u05d8\u05d5\u05d1, \u05d0\u05d5\u05e8",
+    "scaleRatio": 3.87,
+    "distinctSizesAll": 11,
+    "distinctSizesSignificant": 9,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     28,
+     58
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "IBM Plex Sans Hebrew",
+      "shareChars": 0.925
+     },
+     {
+      "family": "Noto Serif Hebrew Variable",
+      "shareChars": 0.059
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.016
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.523
+     ],
+     [
+      "600",
+      0.317
+     ],
+     [
+      "700",
+      0.083
+     ],
+     [
+      "500",
+      0.077
+     ]
+    ],
+    "totalChars": 690
+   },
+   "firstViewport": {
+    "largestElementShare": 0.189,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#14213d|-|0px|-|",
+    "largestMediaShare": 0.024,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.017,
+    "largestTextBlockFs": 58
+   },
+   "imagery": {
+    "mediaShareFull": 0.022,
+    "mediaShareFirstViewport": 0.025,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.022,
+    "svgIllustrationShareFirstViewport": 0.025,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 1,
+     "svgIconLT48": 12
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 12,
+    "instances": 16,
+    "top": [
+     [
+      "#ffffff|1111:rgb(223, 228, 238)|14px|-|",
+      3
+     ],
+     [
+      "-|1111:rgb(20, 33, 61)|999px|-|",
+      3
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f6f7fb|-|0px|-|",
+      1
+     ],
+     [
+      "#14213d|-|0px|-|",
+      1
+     ],
+     [
+      "#ffffff/0.12|-|12px|-|",
+      1
+     ],
+     [
+      "-|1000:rgba(255, 255, 255, 0.14)|0px|-|",
+      1
+     ],
+     [
+      "-|0010:rgb(20, 33, 61)|0px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 1,
+    "cards": 3,
+    "shareFull": 0.163,
+    "shareFirstViewport": 0.165
+   },
+   "whitespace": {
+    "ratioFull": 0.842,
+    "ratioFirstViewport": 0.827,
+    "textCoverFull": 0.12
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 8,
+     "significant": 8,
+     "top": [
+      [
+       "#4b5568",
+       0.435
+      ],
+      [
+       "#14213d",
+       0.262
+      ],
+      [
+       "#1f4fc4",
+       0.091
+      ],
+      [
+       "#d9e0ee",
+       0.068
+      ],
+      [
+       "#ffffff",
+       0.049
+      ],
+      [
+       "#5b1d17",
+       0.046
+      ],
+      [
+       "#b6c0d6",
+       0.035
+      ],
+      [
+       "#b42318",
+       0.013
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.76
+    },
+    "background": {
+     "distinct": 8,
+     "significant": 5,
+     "top": [
+      [
+       "#f6f7fb",
+       0.702
+      ],
+      [
+       "#14213d",
+       0.123
+      ],
+      [
+       "#ffffff",
+       0.112
+      ],
+      [
+       "#fef1ef",
+       0.041
+      ],
+      [
+       "#fff4cc",
+       0.014
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     248
+    ],
+    "colorBins4bit_ge0_1pct": 27,
+    "colorBins4bit_ge1pct": 3,
+    "colorfulnessHS": 22.2,
+    "saturation": {
+     "mean": 0.144,
+     "sd": 0.248,
+     "p05": 0,
+     "p95": 0.683,
+     "spreadP95minusP05": 0.683
+    },
+    "chromaticPixelShare": 0.183,
+    "luminanceSD": 81.2
+   }
+  },
+  "daybook-home@390": {
+   "url": "/review/directions/daybook/home",
+   "width": 390,
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 1185,
+   "type": {
+    "bodyPx": 13,
+    "maxPx": 34,
+    "maxText": "\u05d4\u05d9\u05d9 \u05e0\u05d5\u05e2\u05d4",
+    "scaleRatio": 2.62,
+    "distinctSizesAll": 10,
+    "distinctSizesSignificant": 10,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     18,
+     20,
+     22,
+     24,
+     34
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "IBM Plex Sans Hebrew",
+      "shareChars": 0.731
+     },
+     {
+      "family": "Noto Serif Hebrew Variable",
+      "shareChars": 0.243
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.026
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.467
+     ],
+     [
+      "600",
+      0.367
+     ],
+     [
+      "700",
+      0.166
+     ]
+    ],
+    "totalChars": 428
+   },
+   "firstViewport": {
+    "largestElementShare": 0.285,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#14213d|-|20px|-|",
+    "largestMediaShare": 0.028,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.044,
+    "largestTextBlockFs": 20
+   },
+   "imagery": {
+    "mediaShareFull": 0.023,
+    "mediaShareFirstViewport": 0.033,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.023,
+    "svgIllustrationShareFirstViewport": 0.033,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 1,
+     "svgIconLT48": 12
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 8,
+    "instances": 10,
+    "top": [
+     [
+      "#ffffff|1111:rgb(223, 228, 238)|14px|-|",
+      2
+     ],
+     [
+      "-|1111:rgb(20, 33, 61)|999px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f6f7fb|-|0px|-|",
+      1
+     ],
+     [
+      "#14213d|-|20px|-|",
+      1
+     ],
+     [
+      "#f5b700|1111:rgb(245, 183, 0)|999px|-|",
+      1
+     ],
+     [
+      "#ffffff|0100:rgb(20, 33, 61)|14px 0px 0px 14px|-|",
+      1
+     ],
+     [
+      "-|1000:rgb(223, 228, 238)|0px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 0,
+    "cards": 0,
+    "shareFull": 0,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.735,
+    "ratioFirstViewport": 0.737,
+    "textCoverFull": 0.213
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 7,
+     "significant": 7,
+     "top": [
+      [
+       "#14213d",
+       0.411
+      ],
+      [
+       "#4b5568",
+       0.381
+      ],
+      [
+       "#ffffff",
+       0.079
+      ],
+      [
+       "#c3cce0",
+       0.044
+      ],
+      [
+       "#1f4fc4",
+       0.042
+      ],
+      [
+       "#f5b700",
+       0.028
+      ],
+      [
+       "#38425a",
+       0.014
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 7,
+     "significant": 7,
+     "top": [
+      [
+       "#f6f7fb",
+       0.658
+      ],
+      [
+       "#ffffff",
+       0.152
+      ],
+      [
+       "#14213d",
+       0.138
+      ],
+      [
+       "#f5b700",
+       0.027
+      ],
+      [
+       "#eceff5",
+       0.01
+      ],
+      [
+       "#e8eefc",
+       0.008
+      ],
+      [
+       "#1b1a2e",
+       0.006
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     1094
+    ],
+    "colorBins4bit_ge0_1pct": 34,
+    "colorBins4bit_ge1pct": 4,
+    "colorfulnessHS": 46.7,
+    "saturation": {
+     "mean": 0.17,
+     "sd": 0.293,
+     "p05": 0,
+     "p95": 0.727,
+     "spreadP95minusP05": 0.727
+    },
+    "chromaticPixelShare": 0.21,
+    "luminanceSD": 81
+   }
+  },
+  "daybook-home@1440": {
+   "url": "/review/directions/daybook/home",
+   "width": 1440,
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 1176,
+   "type": {
+    "bodyPx": 13,
+    "maxPx": 58,
+    "maxText": "\u05d4\u05d9\u05d9 \u05e0\u05d5\u05e2\u05d4",
+    "scaleRatio": 4.46,
+    "distinctSizesAll": 10,
+    "distinctSizesSignificant": 10,
+    "sizesSignificant": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     18,
+     20,
+     24,
+     28,
+     58
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "IBM Plex Sans Hebrew",
+      "shareChars": 0.731
+     },
+     {
+      "family": "Noto Serif Hebrew Variable",
+      "shareChars": 0.243
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.026
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.467
+     ],
+     [
+      "600",
+      0.367
+     ],
+     [
+      "700",
+      0.166
+     ]
+    ],
+    "totalChars": 428
+   },
+   "firstViewport": {
+    "largestElementShare": 0.103,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#14213d|-|20px|-|",
+    "largestMediaShare": 0.007,
+    "largestMediaKind": "svg",
+    "largestTextBlockShare": 0.01,
+    "largestTextBlockFs": 58
+   },
+   "imagery": {
+    "mediaShareFull": 0.006,
+    "mediaShareFirstViewport": 0.008,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0.006,
+    "svgIllustrationShareFirstViewport": 0.008,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 1,
+     "svgIconLT48": 12
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 8,
+    "instances": 10,
+    "top": [
+     [
+      "#ffffff|1111:rgb(223, 228, 238)|14px|-|",
+      2
+     ],
+     [
+      "-|1111:rgb(20, 33, 61)|999px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f6f7fb|-|0px|-|",
+      1
+     ],
+     [
+      "#14213d|-|20px|-|",
+      1
+     ],
+     [
+      "#f5b700|1111:rgb(245, 183, 0)|999px|-|",
+      1
+     ],
+     [
+      "#ffffff|0100:rgb(20, 33, 61)|14px 0px 0px 14px|-|",
+      1
+     ],
+     [
+      "-|1000:rgb(223, 228, 238)|0px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 0,
+    "cards": 0,
+    "shareFull": 0,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.918,
+    "ratioFirstViewport": 0.916,
+    "textCoverFull": 0.069
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 7,
+     "significant": 7,
+     "top": [
+      [
+       "#14213d",
+       0.411
+      ],
+      [
+       "#4b5568",
+       0.381
+      ],
+      [
+       "#ffffff",
+       0.079
+      ],
+      [
+       "#c3cce0",
+       0.044
+      ],
+      [
+       "#1f4fc4",
+       0.042
+      ],
+      [
+       "#f5b700",
+       0.028
+      ],
+      [
+       "#38425a",
+       0.014
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    },
+    "background": {
+     "distinct": 7,
+     "significant": 4,
+     "top": [
+      [
+       "#f6f7fb",
+       0.847
+      ],
+      [
+       "#14213d",
+       0.069
+      ],
+      [
+       "#ffffff",
+       0.062
+      ],
+      [
+       "#f5b700",
+       0.014
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     294
+    ],
+    "colorBins4bit_ge0_1pct": 14,
+    "colorBins4bit_ge1pct": 3,
+    "colorfulnessHS": 30.1,
+    "saturation": {
+     "mean": 0.079,
+     "sd": 0.194,
+     "p05": 0.004,
+     "p95": 0.683,
+     "spreadP95minusP05": 0.679
+    },
+    "chromaticPixelShare": 0.08,
+    "luminanceSD": 53.1
+   }
+  },
+  "tempo-landing@390": {
+   "url": "/review/directions/tempo/landing",
+   "width": 390,
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 3746,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 43,
+    "maxText": "\u05d0\u05d9\u05de\u05d5\u05e0\u05d9\u05dd \u05e9\u05de\u05ea\u05d0\u05d9\u05de\u05d9\u05dd \u05dc\u05d7\u05d9\u05d9\u05dd \u05e9\u05dc\u05da",
+    "scaleRatio": 2.69,
+    "distinctSizesAll": 13,
+    "distinctSizesSignificant": 11,
+    "sizesSignificant": [
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     26,
+     27,
+     32,
+     43
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "Assistant Variable",
+      "shareChars": 0.806
+     },
+     {
+      "family": "Secular One",
+      "shareChars": 0.183
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.011
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.574
+     ],
+     [
+      "800",
+      0.235
+     ],
+     [
+      "700",
+      0.181
+     ],
+     [
+      "600",
+      0.009
+     ]
+    ],
+    "totalChars": 994
+   },
+   "firstViewport": {
+    "largestElementShare": 0.755,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#0e2b23|0010:rgb(245, 240, 230)|0px|-|",
+    "largestMediaShare": 0,
+    "largestMediaKind": null,
+    "largestTextBlockShare": 0.108,
+    "largestTextBlockFs": 43
+   },
+   "imagery": {
+    "mediaShareFull": 0,
+    "mediaShareFirstViewport": 0,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 0,
+     "svgIconLT48": 8
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 22,
+    "instances": 38,
+    "top": [
+     [
+      "#0e2b23|-|0px|-|",
+      5
+     ],
+     [
+      "#f5f0e6|-|0px|-|",
+      4
+     ],
+     [
+      "#c6f135|1111:rgb(14, 43, 35)|6px|-|",
+      3
+     ],
+     [
+      "-|0010:rgb(245, 240, 230)|0px|-|",
+      3
+     ],
+     [
+      "#ffffff|1111:rgb(107, 123, 116)|6px|-|",
+      3
+     ],
+     [
+      "#c6f135|-|0px|-|",
+      2
+     ],
+     [
+      "#ff7a45|-|0px|-|",
+      2
+     ],
+     [
+      "#ffd60a|-|0px|-|",
+      2
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 1,
+    "cards": 3,
+    "shareFull": 0.07,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.721,
+    "ratioFirstViewport": 0.792,
+    "textCoverFull": 0.22
+   },
+   "lineLength": {
+    "blocks": 2,
+    "medianChars": 47,
+    "meanChars": 40.3
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 7,
+     "significant": 7,
+     "top": [
+      [
+       "#0e2b23",
+       0.402
+      ],
+      [
+       "#f5f0e6",
+       0.296
+      ],
+      [
+       "#4d5f58",
+       0.114
+      ],
+      [
+       "#b9cbc3",
+       0.095
+      ],
+      [
+       "#c6f135",
+       0.042
+      ],
+      [
+       "#146b43",
+       0.04
+      ],
+      [
+       "#ffffff",
+       0.011
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.87
+    },
+    "background": {
+     "distinct": 10,
+     "significant": 9,
+     "top": [
+      [
+       "#f5f0e6",
+       0.597
+      ],
+      [
+       "#0e2b23",
+       0.146
+      ],
+      [
+       "#c6f135",
+       0.061
+      ],
+      [
+       "#e4ddcb",
+       0.06
+      ],
+      [
+       "#fffcf5",
+       0.043
+      ],
+      [
+       "#ff7a45",
+       0.038
+      ],
+      [
+       "#ffd60a",
+       0.027
+      ],
+      [
+       "#173d32",
+       0.017
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     3458
+    ],
+    "colorBins4bit_ge0_1pct": 48,
+    "colorBins4bit_ge1pct": 12,
+    "colorfulnessHS": 75.8,
+    "saturation": {
+     "mean": 0.43,
+     "sd": 0.324,
+     "p05": 0.032,
+     "p95": 0.785,
+     "spreadP95minusP05": 0.754
+    },
+    "chromaticPixelShare": 0.548,
+    "luminanceSD": 92.9
+   }
+  },
+  "tempo-landing@1440": {
+   "url": "/review/directions/tempo/landing",
+   "width": 1440,
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 3309,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 86,
+    "maxText": "\u05d0\u05d9\u05de\u05d5\u05e0\u05d9\u05dd \u05e9\u05de\u05ea\u05d0\u05d9\u05de\u05d9\u05dd \u05dc\u05d7\u05d9\u05d9\u05dd \u05e9\u05dc\u05da",
+    "scaleRatio": 5.38,
+    "distinctSizesAll": 14,
+    "distinctSizesSignificant": 12,
+    "sizesSignificant": [
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     26,
+     27,
+     32,
+     52,
+     86
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "Assistant Variable",
+      "shareChars": 0.806
+     },
+     {
+      "family": "Secular One",
+      "shareChars": 0.183
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.011
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.574
+     ],
+     [
+      "800",
+      0.235
+     ],
+     [
+      "700",
+      0.181
+     ],
+     [
+      "600",
+      0.009
+     ]
+    ],
+    "totalChars": 994
+   },
+   "firstViewport": {
+    "largestElementShare": 0.806,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#0e2b23|0010:rgb(245, 240, 230)|0px|-|",
+    "largestMediaShare": 0,
+    "largestMediaKind": null,
+    "largestTextBlockShare": 0.088,
+    "largestTextBlockFs": 86
+   },
+   "imagery": {
+    "mediaShareFull": 0,
+    "mediaShareFirstViewport": 0,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 0,
+     "svgIconLT48": 8
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 22,
+    "instances": 38,
+    "top": [
+     [
+      "#0e2b23|-|0px|-|",
+      5
+     ],
+     [
+      "#f5f0e6|-|0px|-|",
+      4
+     ],
+     [
+      "#c6f135|1111:rgb(14, 43, 35)|6px|-|",
+      3
+     ],
+     [
+      "-|0010:rgb(245, 240, 230)|0px|-|",
+      3
+     ],
+     [
+      "#ffffff|1111:rgb(107, 123, 116)|6px|-|",
+      3
+     ],
+     [
+      "#c6f135|-|0px|-|",
+      2
+     ],
+     [
+      "#ff7a45|-|0px|-|",
+      2
+     ],
+     [
+      "#ffd60a|-|0px|-|",
+      2
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 1,
+    "cards": 3,
+    "shareFull": 0.037,
+    "shareFirstViewport": 0
+   },
+   "whitespace": {
+    "ratioFull": 0.869,
+    "ratioFirstViewport": 0.89,
+    "textCoverFull": 0.099
+   },
+   "lineLength": {
+    "blocks": 2,
+    "medianChars": 47,
+    "meanChars": 40.3
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 7,
+     "significant": 7,
+     "top": [
+      [
+       "#0e2b23",
+       0.402
+      ],
+      [
+       "#f5f0e6",
+       0.296
+      ],
+      [
+       "#4d5f58",
+       0.114
+      ],
+      [
+       "#b9cbc3",
+       0.095
+      ],
+      [
+       "#c6f135",
+       0.042
+      ],
+      [
+       "#146b43",
+       0.04
+      ],
+      [
+       "#ffffff",
+       0.011
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.87
+    },
+    "background": {
+     "distinct": 10,
+     "significant": 9,
+     "top": [
+      [
+       "#f5f0e6",
+       0.637
+      ],
+      [
+       "#0e2b23",
+       0.14
+      ],
+      [
+       "#e4ddcb",
+       0.064
+      ],
+      [
+       "#fffcf5",
+       0.044
+      ],
+      [
+       "#c6f135",
+       0.041
+      ],
+      [
+       "#ff7a45",
+       0.028
+      ],
+      [
+       "#ffd60a",
+       0.021
+      ],
+      [
+       "#173d32",
+       0.018
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     827
+    ],
+    "colorBins4bit_ge0_1pct": 37,
+    "colorBins4bit_ge1pct": 9,
+    "colorfulnessHS": 60.5,
+    "saturation": {
+     "mean": 0.374,
+     "sd": 0.317,
+     "p05": 0.039,
+     "p95": 0.767,
+     "spreadP95minusP05": 0.728
+    },
+    "chromaticPixelShare": 0.486,
+    "luminanceSD": 93.3
+   }
+  },
+  "tempo-coach@390": {
+   "url": "/review/directions/tempo/coach",
+   "width": 390,
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 1817,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 38,
+    "maxText": "17",
+    "scaleRatio": 2.38,
+    "distinctSizesAll": 12,
+    "distinctSizesSignificant": 11,
+    "sizesSignificant": [
+     12,
+     14,
+     15,
+     16,
+     17,
+     19,
+     24,
+     30,
+     32,
+     38,
+     48
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "Assistant Variable",
+      "shareChars": 0.865
+     },
+     {
+      "family": "Secular One",
+      "shareChars": 0.118
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.016
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.484
+     ],
+     [
+      "800",
+      0.338
+     ],
+     [
+      "700",
+      0.178
+     ]
+    ],
+    "totalChars": 669
+   },
+   "firstViewport": {
+    "largestElementShare": 0.279,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#0e2b23|1010:rgba(198, 241, 53, 0.55)|6px|-|",
+    "largestMediaShare": 0,
+    "largestMediaKind": null,
+    "largestTextBlockShare": 0.034,
+    "largestTextBlockFs": 16
+   },
+   "imagery": {
+    "mediaShareFull": 0,
+    "mediaShareFirstViewport": 0,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 0,
+     "svgIconLT48": 16
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 16,
+    "instances": 27,
+    "top": [
+     [
+      "#fffcf5|0110:rgb(14, 43, 35)|0px|-|",
+      6
+     ],
+     [
+      "-|1000:rgba(0, 0, 0, 0)|0px|-|",
+      4
+     ],
+     [
+      "#0e2b23|1111:rgba(0, 0, 0, 0)|6px|-|",
+      3
+     ],
+     [
+      "-|0010:rgb(14, 43, 35)|0px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f5f0e6|-|0px|-|",
+      1
+     ],
+     [
+      "#c6f135|-|6px|-|",
+      1
+     ],
+     [
+      "#f5f0e6|0010:rgb(14, 43, 35)|0px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 2,
+    "cards": 6,
+    "shareFull": 0.419,
+    "shareFirstViewport": 0.295
+   },
+   "whitespace": {
+    "ratioFull": 0.673,
+    "ratioFirstViewport": 0.609,
+    "textCoverFull": 0.23
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 7,
+     "significant": 7,
+     "top": [
+      [
+       "#0e2b23",
+       0.441
+      ],
+      [
+       "#b9cbc3",
+       0.205
+      ],
+      [
+       "#4d5f58",
+       0.16
+      ],
+      [
+       "#f5f0e6",
+       0.072
+      ],
+      [
+       "#a8201a",
+       0.045
+      ],
+      [
+       "#c6f135",
+       0.042
+      ],
+      [
+       "#ffffff",
+       0.036
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.87
+    },
+    "background": {
+     "distinct": 7,
+     "significant": 6,
+     "top": [
+      [
+       "#f5f0e6",
+       0.541
+      ],
+      [
+       "#fffcf5",
+       0.216
+      ],
+      [
+       "#0e2b23",
+       0.175
+      ],
+      [
+       "#fce4e0",
+       0.045
+      ],
+      [
+       "#a8201a",
+       0.011
+      ],
+      [
+       "#c6f135",
+       0.009
+      ]
+     ],
+     "satMin": 0.43,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     1677
+    ],
+    "colorBins4bit_ge0_1pct": 43,
+    "colorBins4bit_ge1pct": 9,
+    "colorfulnessHS": 37.6,
+    "saturation": {
+     "mean": 0.284,
+     "sd": 0.306,
+     "p05": 0.032,
+     "p95": 0.744,
+     "spreadP95minusP05": 0.713
+    },
+    "chromaticPixelShare": 0.333,
+    "luminanceSD": 96.9
+   }
+  },
+  "tempo-coach@1440": {
+   "url": "/review/directions/tempo/coach",
+   "width": 1440,
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 1076,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 67,
+    "maxText": "17",
+    "scaleRatio": 4.19,
+    "distinctSizesAll": 12,
+    "distinctSizesSignificant": 10,
+    "sizesSignificant": [
+     14,
+     15,
+     16,
+     17,
+     19,
+     24,
+     30,
+     48,
+     52,
+     67
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "Assistant Variable",
+      "shareChars": 0.872
+     },
+     {
+      "family": "Secular One",
+      "shareChars": 0.112
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.016
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.46
+     ],
+     [
+      "800",
+      0.321
+     ],
+     [
+      "700",
+      0.219
+     ]
+    ],
+    "totalChars": 704
+   },
+   "firstViewport": {
+    "largestElementShare": 0.186,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#0e2b23|-|0px|-|",
+    "largestMediaShare": 0,
+    "largestMediaKind": null,
+    "largestTextBlockShare": 0.016,
+    "largestTextBlockFs": 52
+   },
+   "imagery": {
+    "mediaShareFull": 0,
+    "mediaShareFirstViewport": 0,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 0,
+     "svgIconLT48": 18
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 17,
+    "instances": 29,
+    "top": [
+     [
+      "#fffcf5|0110:rgb(14, 43, 35)|0px|-|",
+      6
+     ],
+     [
+      "-|0100:rgb(245, 240, 230)|6px|-|",
+      5
+     ],
+     [
+      "#0e2b23|1111:rgba(0, 0, 0, 0)|6px|-|",
+      3
+     ],
+     [
+      "-|0010:rgb(14, 43, 35)|0px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f5f0e6|-|0px|-|",
+      1
+     ],
+     [
+      "#c6f135|-|6px|-|",
+      1
+     ],
+     [
+      "#0e2b23|-|0px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 2,
+    "cards": 6,
+    "shareFull": 0.224,
+    "shareFirstViewport": 0.268
+   },
+   "whitespace": {
+    "ratioFull": 0.852,
+    "ratioFirstViewport": 0.826,
+    "textCoverFull": 0.127
+   },
+   "lineLength": {
+    "blocks": 0,
+    "medianChars": null,
+    "meanChars": null
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 7,
+     "significant": 7,
+     "top": [
+      [
+       "#0e2b23",
+       0.426
+      ],
+      [
+       "#b9cbc3",
+       0.172
+      ],
+      [
+       "#4d5f58",
+       0.152
+      ],
+      [
+       "#f5f0e6",
+       0.139
+      ],
+      [
+       "#a8201a",
+       0.043
+      ],
+      [
+       "#ffffff",
+       0.034
+      ],
+      [
+       "#c6f135",
+       0.034
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.87
+    },
+    "background": {
+     "distinct": 7,
+     "significant": 5,
+     "top": [
+      [
+       "#f5f0e6",
+       0.569
+      ],
+      [
+       "#0e2b23",
+       0.264
+      ],
+      [
+       "#fffcf5",
+       0.121
+      ],
+      [
+       "#fce4e0",
+       0.026
+      ],
+      [
+       "#c6f135",
+       0.016
+      ]
+     ],
+     "satMin": 0.43,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     269
+    ],
+    "colorBins4bit_ge0_1pct": 39,
+    "colorBins4bit_ge1pct": 5,
+    "colorfulnessHS": 37,
+    "saturation": {
+     "mean": 0.349,
+     "sd": 0.315,
+     "p05": 0.039,
+     "p95": 0.721,
+     "spreadP95minusP05": 0.682
+    },
+    "chromaticPixelShare": 0.462,
+    "luminanceSD": 99.8
+   }
+  },
+  "tempo-home@390": {
+   "url": "/review/directions/tempo/home",
+   "width": 390,
+   "viewport": [
+    390,
+    844
+   ],
+   "docHeight": 1645,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 42,
+    "maxText": "\u05d4\u05d9\u05d9 \u05e0\u05d5\u05e2\u05d4",
+    "scaleRatio": 2.63,
+    "distinctSizesAll": 9,
+    "distinctSizesSignificant": 9,
+    "sizesSignificant": [
+     14,
+     15,
+     16,
+     17,
+     19,
+     24,
+     27,
+     32,
+     42
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "Assistant Variable",
+      "shareChars": 0.77
+     },
+     {
+      "family": "Secular One",
+      "shareChars": 0.208
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.022
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.6
+     ],
+     [
+      "800",
+      0.242
+     ],
+     [
+      "700",
+      0.158
+     ]
+    ],
+    "totalChars": 505
+   },
+   "firstViewport": {
+    "largestElementShare": 0.298,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#0e2b23|1010:rgba(198, 241, 53, 0.55)|6px|-|",
+    "largestMediaShare": 0,
+    "largestMediaKind": null,
+    "largestTextBlockShare": 0.035,
+    "largestTextBlockFs": 32
+   },
+   "imagery": {
+    "mediaShareFull": 0,
+    "mediaShareFirstViewport": 0,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 0,
+     "svgIconLT48": 11
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 13,
+    "instances": 19,
+    "top": [
+     [
+      "#d6e5d4|1111:rgb(214, 229, 212)|6px|-|",
+      3
+     ],
+     [
+      "-|0010:rgb(14, 43, 35)|0px|-|",
+      2
+     ],
+     [
+      "#0e2b23|1111:rgb(14, 43, 35)|6px|-|",
+      2
+     ],
+     [
+      "#fffcf5|0110:rgb(14, 43, 35)|0px|-|",
+      2
+     ],
+     [
+      "-|1111:rgb(14, 43, 35)|6px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f5f0e6|-|0px|-|",
+      1
+     ],
+     [
+      "#0e2b23|1010:rgba(198, 241, 53, 0.55)|6px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 1,
+    "cards": 3,
+    "shareFull": 0.098,
+    "shareFirstViewport": 0.121
+   },
+   "whitespace": {
+    "ratioFull": 0.747,
+    "ratioFirstViewport": 0.777,
+    "textCoverFull": 0.227
+   },
+   "lineLength": {
+    "blocks": 1,
+    "medianChars": 42,
+    "meanChars": 42
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 9,
+     "significant": 9,
+     "top": [
+      [
+       "#0e2b23",
+       0.347
+      ],
+      [
+       "#4d5f58",
+       0.222
+      ],
+      [
+       "#b9cbc3",
+       0.121
+      ],
+      [
+       "#2d4a3b",
+       0.083
+      ],
+      [
+       "#0f3d28",
+       0.073
+      ],
+      [
+       "#f5f0e6",
+       0.063
+      ],
+      [
+       "#1c3a2a",
+       0.042
+      ],
+      [
+       "#c6f135",
+       0.028
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.87
+    },
+    "background": {
+     "distinct": 9,
+     "significant": 8,
+     "top": [
+      [
+       "#f5f0e6",
+       0.611
+      ],
+      [
+       "#0e2b23",
+       0.129
+      ],
+      [
+       "#fffcf5",
+       0.072
+      ],
+      [
+       "#d6e5d4",
+       0.053
+      ],
+      [
+       "#dcebdd",
+       0.051
+      ],
+      [
+       "#ff7a45",
+       0.039
+      ],
+      [
+       "#ffd60a",
+       0.022
+      ],
+      [
+       "#c6f135",
+       0.02
+      ]
+     ],
+     "satMin": 0.25,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     1518
+    ],
+    "colorBins4bit_ge0_1pct": 41,
+    "colorBins4bit_ge1pct": 11,
+    "colorfulnessHS": 69.4,
+    "saturation": {
+     "mean": 0.267,
+     "sd": 0.311,
+     "p05": 0.039,
+     "p95": 0.78,
+     "spreadP95minusP05": 0.741
+    },
+    "chromaticPixelShare": 0.295,
+    "luminanceSD": 79.8
+   }
+  },
+  "tempo-home@1440": {
+   "url": "/review/directions/tempo/home",
+   "width": 1440,
+   "viewport": [
+    1440,
+    900
+   ],
+   "docHeight": 1294,
+   "type": {
+    "bodyPx": 16,
+    "maxPx": 74,
+    "maxText": "\u05d4\u05d9\u05d9 \u05e0\u05d5\u05e2\u05d4",
+    "scaleRatio": 4.63,
+    "distinctSizesAll": 9,
+    "distinctSizesSignificant": 9,
+    "sizesSignificant": [
+     14,
+     15,
+     16,
+     17,
+     19,
+     24,
+     27,
+     52,
+     74
+    ],
+    "distinctFamilies": 3,
+    "families": [
+     {
+      "family": "Assistant Variable",
+      "shareChars": 0.77
+     },
+     {
+      "family": "Secular One",
+      "shareChars": 0.208
+     },
+     {
+      "family": "Noto Sans Hebrew Variable",
+      "shareChars": 0.022
+     }
+    ],
+    "weights": [
+     [
+      "400",
+      0.6
+     ],
+     [
+      "800",
+      0.242
+     ],
+     [
+      "700",
+      0.158
+     ]
+    ],
+    "totalChars": 505
+   },
+   "firstViewport": {
+    "largestElementShare": 0.131,
+    "largestElementKind": "surface",
+    "largestElementLabel": "#0e2b23|1010:rgba(198, 241, 53, 0.55)|6px|-|",
+    "largestMediaShare": 0,
+    "largestMediaKind": null,
+    "largestTextBlockShare": 0.023,
+    "largestTextBlockFs": 52
+   },
+   "imagery": {
+    "mediaShareFull": 0,
+    "mediaShareFirstViewport": 0,
+    "rasterShareFull": 0,
+    "rasterShareFirstViewport": 0,
+    "svgIllustrationShareFull": 0,
+    "svgIllustrationShareFirstViewport": 0,
+    "counts": {
+     "img": 0,
+     "bgImage": 0,
+     "video": 0,
+     "canvas": 0,
+     "svgIllustrationGE48": 0,
+     "svgIconLT48": 11
+    }
+   },
+   "surfaces": {
+    "distinctTreatments": 13,
+    "instances": 19,
+    "top": [
+     [
+      "#d6e5d4|1111:rgb(214, 229, 212)|6px|-|",
+      3
+     ],
+     [
+      "-|0010:rgb(14, 43, 35)|0px|-|",
+      2
+     ],
+     [
+      "#0e2b23|1111:rgb(14, 43, 35)|6px|-|",
+      2
+     ],
+     [
+      "#fffcf5|0110:rgb(14, 43, 35)|0px|-|",
+      2
+     ],
+     [
+      "-|1111:rgb(14, 43, 35)|6px|-|",
+      2
+     ],
+     [
+      "#1b1a2e|-|8px|-|",
+      1
+     ],
+     [
+      "#f5f0e6|-|0px|-|",
+      1
+     ],
+     [
+      "#0e2b23|1010:rgba(198, 241, 53, 0.55)|6px|-|",
+      1
+     ]
+    ]
+   },
+   "cardGrid": {
+    "groups": 1,
+    "cards": 3,
+    "shareFull": 0.031,
+    "shareFirstViewport": 0.045
+   },
+   "whitespace": {
+    "ratioFull": 0.894,
+    "ratioFirstViewport": 0.886,
+    "textCoverFull": 0.098
+   },
+   "lineLength": {
+    "blocks": 1,
+    "medianChars": 42,
+    "meanChars": 42
+   },
+   "colorDom": {
+    "text": {
+     "distinct": 9,
+     "significant": 9,
+     "top": [
+      [
+       "#0e2b23",
+       0.347
+      ],
+      [
+       "#4d5f58",
+       0.222
+      ],
+      [
+       "#b9cbc3",
+       0.121
+      ],
+      [
+       "#2d4a3b",
+       0.083
+      ],
+      [
+       "#0f3d28",
+       0.073
+      ],
+      [
+       "#f5f0e6",
+       0.063
+      ],
+      [
+       "#1c3a2a",
+       0.042
+      ],
+      [
+       "#c6f135",
+       0.028
+      ]
+     ],
+     "satMin": 0,
+     "satMax": 0.87
+    },
+    "background": {
+     "distinct": 9,
+     "significant": 8,
+     "top": [
+      [
+       "#f5f0e6",
+       0.78
+      ],
+      [
+       "#0e2b23",
+       0.086
+      ],
+      [
+       "#fffcf5",
+       0.037
+      ],
+      [
+       "#dcebdd",
+       0.029
+      ],
+      [
+       "#d6e5d4",
+       0.023
+      ],
+      [
+       "#ff7a45",
+       0.021
+      ],
+      [
+       "#c6f135",
+       0.015
+      ],
+      [
+       "#ffd60a",
+       0.009
+      ]
+     ],
+     "satMin": 0.25,
+     "satMax": 1
+    }
+   },
+   "pixelFull": {
+    "sampledPx": [
+     360,
+     324
+    ],
+    "colorBins4bit_ge0_1pct": 28,
+    "colorBins4bit_ge1pct": 7,
+    "colorfulnessHS": 46.5,
+    "saturation": {
+     "mean": 0.157,
+     "sd": 0.233,
+     "p05": 0.047,
+     "p95": 0.721,
+     "spreadP95minusP05": 0.674
+    },
+    "chromaticPixelShare": 0.147,
+    "luminanceSD": 61
+   }
   }
  }
 }
