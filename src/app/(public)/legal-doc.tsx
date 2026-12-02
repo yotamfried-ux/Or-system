@@ -14,7 +14,7 @@ export async function LegalDoc({ kind, title }: { kind: "privacy_notice" | "acce
   }
   return (
     <div style={{ width: "min(780px, calc(100% - 32px))", margin: "0 auto", padding: "24px 0 64px" }}>
-      <Link href="/" aria-label="לדף הבית" style={{ textDecoration: "none" }}><Wordmark size={28} /></Link>
+      <Link href="/" aria-label="אור · לדף הבית" style={{ textDecoration: "none" }}><Wordmark size={28} /></Link>
       <main id="main" className="stack" style={{ marginTop: 32 }}>
         <h1 className="display" style={{ fontSize: "clamp(30px, 5vw, 44px)" }}>{doc?.content.title ?? title}</h1>
         {doc ? (

@@ -76,8 +76,8 @@ export function Builder({ programId, initialName, initialWorkouts, version, libr
         <section className="stack" aria-label="מבנה האימונים">
           <div className="tabs" role="tablist" aria-label="אימונים בתוכנית">
             {workouts.map((x, i) => <button key={x.uid} role="tab" aria-selected={i === active} onClick={() => setActive(i)}>אימון <bdi>{x.key}</bdi></button>)}
-            <button onClick={() => { const key = String.fromCharCode(65 + workouts.length); setWorkouts((a) => [...a, { uid: uid(), key, name: `אימון ${key}`, classification: "full_body", groups: [] }]); setActive(workouts.length); }}><Icon name="plus" size={16} /> אימון</button>
           </div>
+          <button className="btn btn--sm btn--quiet" style={{ justifySelf: "start" }} onClick={() => { const key = String.fromCharCode(65 + workouts.length); setWorkouts((a) => [...a, { uid: uid(), key, name: `אימון ${key}`, classification: "full_body", groups: [] }]); setActive(workouts.length); }}><Icon name="plus" size={16} /> הוספת אימון לתוכנית</button>
 
           {w && (
             <div className="panel stack" role="tabpanel">

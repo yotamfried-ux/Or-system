@@ -101,12 +101,15 @@ export default async function TraineeHome() {
 }
 
 function dayState(items: Cal[], d: string, today: string) {
-  if (items.some((c) => c.state === "completed")) return { key: "done", label: "בוצע" };
-  if (items.some((c) => c.state === "partial")) return { key: "partial", label: "חלקי" };
-  if (d === today && items.length) return { key: "today", label: "היום" };
-  if (items.length && d < today) return { key: "missed", label: "לא בוצע" };
-  if (items.length) return { key: "planned", label: "מתוכנן" };
-  return { key: "rest", label: "מנוחה" };
+  // N02: partial is always visible as partial; a day is "done" only when every workout was completed.
+  const n = items.length, c = items.filter((x) => x.state === "completed").length, p = items.filter((x) => x.state === "partial").length;
+  const tally = [c ? `${c} בוצע` : null, p ? `${p} חלקי` : null].filter(Boolean).join(" · ");
+  if (!n) return { key: "rest", label: "מנוחה" };
+  if (d === today && c + p < n) return { key: "today", label: tally ? `היום · ${tally}` : "היום" };
+  if (c === n) return { key: "done", label: "בוצע" };
+  if (c + p > 0) return { key: "partial", label: tally };
+  if (d < today) return { key: "missed", label: "לא בוצע" };
+  return { key: "planned", label: "מתוכנן" };
 }
 
 function firstName(n: string | null) { return n?.split(" ")[0] ?? ""; }
