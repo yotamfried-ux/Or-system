@@ -1,0 +1,2145 @@
+{
+ "method": {
+  "tool": "Playwright 1.63.0, headless Chromium 158.0.8127.36",
+  "viewports": "390x844 (isMobile, hasTouch, DPR 1, Android Chrome UA) and 1440x900 (DPR 1, desktop Chrome UA)",
+  "procedure": "goto waitUntil=networkidle (60s, fallback load) -> document.fonts.ready -> scroll whole page in 0.7-viewport steps with 300ms pauses -> wait 1500ms -> scroll to top -> wait 800ms -> networkidle (10s best effort) -> fold screenshot (viewport) + full-page JPEG q70 -> DOM measurement (measure.js) -> pixel stats on fold PNG and full-page JPEG",
+  "stylesLoadedHeuristic": "document.styleSheets with >=1 accessible-or-crossorigin sheet AND body font-family not a UA default serif AND >=5 elements using flex/grid",
+  "network": "cloud container through agent proxy; no throttling; single run; cold cache; lab, not field",
+  "scripts": "scratchpad capture-bench.js + measure.js + pixel.js (not in repo)"
+ },
+ "captures": [
+  {
+   "id": "BM12-home-v3",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/home/home-v3",
+   "width": 390,
+   "timestamp": "2026-12-02T12:39:33.229Z",
+   "files": {
+    "fold": "BM12-home-v3-390-fold.jpg",
+    "full": "BM12-home-v3-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 17,
+   "title": "Momentus - Webflow HTML website template",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter"
+    ],
+    "title": "Momentus - Webflow HTML website template"
+   },
+   "docHeight": 10744,
+   "failedRequests": [],
+   "failedRequestCount": 0
+  },
+  {
+   "id": "BM12-home-v3",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/home/home-v3",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:39:44.058Z",
+   "files": {
+    "fold": "BM12-home-v3-1440-fold.jpg",
+    "full": "BM12-home-v3-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 13,
+   "title": "Momentus - Webflow HTML website template",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "webflow-icons",
+     "Inter"
+    ],
+    "title": "Momentus - Webflow HTML website template"
+   },
+   "docHeight": 9081,
+   "failedRequests": [],
+   "failedRequestCount": 0
+  },
+  {
+   "id": "BM12-home-v1",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/",
+   "width": 390,
+   "timestamp": "2026-12-02T12:39:52.757Z",
+   "files": {
+    "fold": "BM12-home-v1-390-fold.jpg",
+    "full": "BM12-home-v1-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "xmlm-tvsy-xdlb.n7c.xano.io"
+   ],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 17,
+   "title": "Momentus - Webflow HTML website template",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 5,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter"
+    ],
+    "title": "Momentus - Webflow HTML website template"
+   },
+   "docHeight": 10749,
+   "failedRequests": [
+    {
+     "url": "https://xmlm-tvsy-xdlb.n7c.xano.io/vault/qf5vuDOI/Z3jTu0e-Q-JIG3SMmIeYDu1q9S8/GgUB1g../Gen-4+Turbo+subtle+movements%2C+stretching%2C+hands+up+4214181903+4K.mp4",
+     "type": "media",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 1
+  },
+  {
+   "id": "BM12-home-v1",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:40:04.549Z",
+   "files": {
+    "fold": "BM12-home-v1-1440-fold.jpg",
+    "full": "BM12-home-v1-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "xmlm-tvsy-xdlb.n7c.xano.io"
+   ],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 11,
+   "title": "Momentus - Webflow HTML website template",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 5,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "webflow-icons",
+     "Inter"
+    ],
+    "title": "Momentus - Webflow HTML website template"
+   },
+   "docHeight": 7584,
+   "failedRequests": [
+    {
+     "url": "https://xmlm-tvsy-xdlb.n7c.xano.io/vault/qf5vuDOI/Z3jTu0e-Q-JIG3SMmIeYDu1q9S8/GgUB1g../Gen-4+Turbo+subtle+movements%2C+stretching%2C+hands+up+4214181903+4K.mp4",
+     "type": "media",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 1
+  },
+  {
+   "id": "BM12-pricing",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/pricing",
+   "width": 390,
+   "timestamp": "2026-12-02T12:40:12.490Z",
+   "files": {
+    "fold": "BM12-pricing-390-fold.jpg",
+    "full": "BM12-pricing-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 11,
+   "title": "Pricing",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter"
+    ],
+    "title": "Pricing"
+   },
+   "docHeight": 6793,
+   "failedRequests": [],
+   "failedRequestCount": 0
+  },
+  {
+   "id": "BM12-pricing",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/pricing",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:40:20.658Z",
+   "files": {
+    "fold": "BM12-pricing-1440-fold.jpg",
+    "full": "BM12-pricing-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 6,
+   "title": "Pricing",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "webflow-icons",
+     "Inter"
+    ],
+    "title": "Pricing"
+   },
+   "docHeight": 4393,
+   "failedRequests": [],
+   "failedRequestCount": 0
+  },
+  {
+   "id": "BM12-service-1",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/services/service-1",
+   "width": 390,
+   "timestamp": "2026-12-02T12:40:26.644Z",
+   "files": {
+    "fold": "BM12-service-1-390-fold.jpg",
+    "full": "BM12-service-1-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 8,
+   "title": "Service 1",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter"
+    ],
+    "title": "Service 1"
+   },
+   "docHeight": 5297,
+   "failedRequests": [],
+   "failedRequestCount": 0
+  },
+  {
+   "id": "BM12-service-1",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/services/service-1",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:40:33.734Z",
+   "files": {
+    "fold": "BM12-service-1-1440-fold.jpg",
+    "full": "BM12-service-1-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 6,
+   "title": "Service 1",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "webflow-icons",
+     "Inter"
+    ],
+    "title": "Service 1"
+   },
+   "docHeight": 4246,
+   "failedRequests": [],
+   "failedRequestCount": 0
+  },
+  {
+   "id": "BM12-contact-1",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/contact/contact-1",
+   "width": 390,
+   "timestamp": "2026-12-02T12:40:39.733Z",
+   "files": {
+    "fold": "BM12-contact-1-390-fold.jpg",
+    "full": "BM12-contact-1-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 2,
+   "title": "Contact 1",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter"
+    ],
+    "title": "Contact 1"
+   },
+   "docHeight": 1803,
+   "failedRequests": [],
+   "failedRequestCount": 0
+  },
+  {
+   "id": "BM12-contact-1",
+   "ref": "BM12",
+   "url": "https://momentus-template.webflow.io/contact/contact-1",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:40:44.813Z",
+   "files": {
+    "fold": "BM12-contact-1-1440-fold.jpg",
+    "full": "BM12-contact-1-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 1,
+   "title": "Contact 1",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Inter, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "webflow-icons",
+     "Inter"
+    ],
+    "title": "Contact 1"
+   },
+   "docHeight": 1162,
+   "failedRequests": [],
+   "failedRequestCount": 0
+  },
+  {
+   "id": "BM07-form-home",
+   "ref": "BM07",
+   "url": "https://joinform.com/",
+   "width": 390,
+   "timestamp": "2026-12-02T12:40:49.199Z",
+   "files": {
+    "fold": "BM07-form-home-390-fold.jpg",
+    "full": "BM07-form-home-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "connect.nosto.com",
+    "adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net",
+    "refer.joinform.com",
+    "www.clarity.ms",
+    "shopify-extension.getredo.com",
+    "a.klaviyo.com",
+    "cdn-static.okendo.io",
+    "shop.app",
+    "cdn.506.io",
+    "content.9gtb.com",
+    "config.gorgias.chat",
+    "static.klaviyo.com",
+    "config.gorgias.help",
+    "otlp-http-production.shopifysvc.com",
+    "joinform.com",
+    "cdn.jsdelivr.net",
+    "extensions.shopifycdn.com",
+    "d3p29gcwgas9m8.cloudfront.net",
+    "www.googletagmanager.com",
+    "s.pinimg.com",
+    "cdn.nfcube.com",
+    "dr4qe3ddw9y32.cloudfront.net",
+    "static.myshlf.us",
+    "connect.facebook.net",
+    "survey.survicate.com",
+    "ct.pinterest.com",
+    "data.replo.app",
+    "analytics.tiktok.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 13,
+   "title": "FORM",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 28,
+    "bodyFont": "alt-riviera, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "feature-display-condensed",
+     "alt-riviera"
+    ],
+    "title": "FORM"
+   },
+   "docHeight": 8050,
+   "failedRequests": [
+    {
+     "url": "https://connect.nosto.com/script/shopify/market/nosto.js?merchant=shopify-58647216311&market=232947895&locale=en",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net/frontendInjection.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://refer.joinform.com/core.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.clarity.ms/tag/qqvr7trtuv?ref=shopify",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shopify-extension.getredo.com/v/2.271190/main.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://a.klaviyo.com/media/js/onsite/onsite.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn-static.okendo.io/reviews-widget-plus/js/okendo-reviews.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/checkouts/internal/preloads.js?locale=en-US&default_configuration_id=9638215863&shop_id=58647216311",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.506.io/eg/script.js?shop=form-sami-clarke.myshopify.com&v=12",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://content.9gtb.com/loader.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.chat/bundle-loader/shopify/form-sami-clarke.myshopify.com",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://static.klaviyo.com/onsite/js/XKSkSp/klaviyo.js?company_id=XKSkSp",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.help/api/contact-forms/replace-mailto-script.js?shopName=form-sami-clarke",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://otlp-http-production.shopifysvc.com/v1/metrics",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/pay/hop?analytics_trace_id=2118335c-4b60-468c-abd7-049558201fe0&target_origin=https%3A%2F%2Fjoinform.com&client_handle=form-sami-clarke.myshopi",
+     "type": "document",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 79
+  },
+  {
+   "id": "BM07-form-home",
+   "ref": "BM07",
+   "url": "https://joinform.com/",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:41:17.282Z",
+   "files": {
+    "fold": "BM07-form-home-1440-fold.jpg",
+    "full": "BM07-form-home-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "refer.joinform.com",
+    "shop.app",
+    "config.gorgias.help",
+    "a.klaviyo.com",
+    "connect.nosto.com",
+    "content.9gtb.com",
+    "cdn-static.okendo.io",
+    "adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net",
+    "config.gorgias.chat",
+    "www.clarity.ms",
+    "shopify-extension.getredo.com",
+    "static.klaviyo.com",
+    "cdn.506.io",
+    "cdn.jsdelivr.net",
+    "otlp-http-production.shopifysvc.com",
+    "joinform.com",
+    "extensions.shopifycdn.com",
+    "s.pinimg.com",
+    "d3p29gcwgas9m8.cloudfront.net",
+    "dr4qe3ddw9y32.cloudfront.net",
+    "www.googletagmanager.com",
+    "cdn.nfcube.com",
+    "static.myshlf.us",
+    "analytics.tiktok.com",
+    "survey.survicate.com",
+    "connect.facebook.net",
+    "ct.pinterest.com",
+    "data.replo.app"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 12,
+   "title": "FORM",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 28,
+    "bodyFont": "alt-riviera, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "feature-display-condensed",
+     "alt-riviera"
+    ],
+    "title": "FORM"
+   },
+   "docHeight": 8109,
+   "failedRequests": [
+    {
+     "url": "https://refer.joinform.com/core.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/checkouts/internal/preloads.js?locale=en-US&default_configuration_id=9638215863&shop_id=58647216311",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.help/api/contact-forms/replace-mailto-script.js?shopName=form-sami-clarke",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://a.klaviyo.com/media/js/onsite/onsite.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.nosto.com/script/shopify/market/nosto.js?merchant=shopify-58647216311&market=232947895&locale=en",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://content.9gtb.com/loader.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn-static.okendo.io/reviews-widget-plus/js/okendo-reviews.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net/frontendInjection.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.chat/bundle-loader/shopify/form-sami-clarke.myshopify.com",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.clarity.ms/tag/qqvr7trtuv?ref=shopify",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/pay/session?v=1&token=582876c6-03af-492c-a14d-13e361f26d4c&shop_id=58647216311",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shopify-extension.getredo.com/v/2.271190/main.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://static.klaviyo.com/onsite/js/XKSkSp/klaviyo.js?company_id=XKSkSp",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.506.io/eg/script.js?shop=form-sami-clarke.myshopify.com&v=12",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/@appmate/wishlist@5.29.0/app-loader.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 80
+  },
+  {
+   "id": "BM07-form-programs",
+   "ref": "BM07",
+   "url": "https://joinform.com/pages/programs",
+   "width": 390,
+   "timestamp": "2026-12-02T12:42:10.606Z",
+   "files": {
+    "fold": "BM07-form-programs-390-fold.jpg",
+    "full": "BM07-form-programs-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "refer.joinform.com",
+    "content.9gtb.com",
+    "connect.nosto.com",
+    "config.gorgias.help",
+    "cdn.506.io",
+    "www.clarity.ms",
+    "static.klaviyo.com",
+    "shopify-extension.getredo.com",
+    "config.gorgias.chat",
+    "shop.app",
+    "cdn-static.okendo.io",
+    "adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net",
+    "a.klaviyo.com",
+    "otlp-http-production.shopifysvc.com",
+    "cdn.jsdelivr.net",
+    "extensions.shopifycdn.com",
+    "s.pinimg.com",
+    "www.googletagmanager.com",
+    "cdn.nfcube.com",
+    "d3p29gcwgas9m8.cloudfront.net",
+    "static.myshlf.us",
+    "dr4qe3ddw9y32.cloudfront.net",
+    "survey.survicate.com",
+    "ct.pinterest.com",
+    "connect.facebook.net",
+    "analytics.tiktok.com",
+    "data.replo.app"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 39,
+   "title": "Programs – FORM",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 23,
+    "bodyFont": "alt-riviera, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "feature-display-condensed",
+     "alt-riviera"
+    ],
+    "title": "Programs – FORM"
+   },
+   "docHeight": 23396,
+   "failedRequests": [
+    {
+     "url": "https://refer.joinform.com/core.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://content.9gtb.com/loader.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.nosto.com/script/shopify/market/nosto.js?merchant=shopify-58647216311&market=232947895&locale=en",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.help/api/contact-forms/replace-mailto-script.js?shopName=form-sami-clarke",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.506.io/eg/script.js?shop=form-sami-clarke.myshopify.com&v=12",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.clarity.ms/tag/qqvr7trtuv?ref=shopify",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://static.klaviyo.com/onsite/js/XKSkSp/klaviyo.js?company_id=XKSkSp",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shopify-extension.getredo.com/v/2.271190/main.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.chat/bundle-loader/shopify/form-sami-clarke.myshopify.com",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/checkouts/internal/preloads.js?locale=en-US&default_configuration_id=9638215863&shop_id=58647216311",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn-static.okendo.io/reviews-widget-plus/js/okendo-reviews.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net/frontendInjection.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://a.klaviyo.com/media/js/onsite/onsite.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/pay/hop?analytics_trace_id=40c34955-f209-46b9-b578-0d133786d5ad&target_origin=https%3A%2F%2Fjoinform.com&client_handle=form-sami-clarke.myshopi",
+     "type": "document",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/pay/session?v=1&token=07a8d751-ffa5-4575-888d-6f09f72b4130&shop_id=58647216311",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 73
+  },
+  {
+   "id": "BM07-form-programs",
+   "ref": "BM07",
+   "url": "https://joinform.com/pages/programs",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:42:47.915Z",
+   "files": {
+    "fold": "BM07-form-programs-1440-fold.jpg",
+    "full": "BM07-form-programs-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "content.9gtb.com",
+    "shopify-extension.getredo.com",
+    "a.klaviyo.com",
+    "static.klaviyo.com",
+    "refer.joinform.com",
+    "config.gorgias.chat",
+    "shop.app",
+    "adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net",
+    "cdn.506.io",
+    "connect.nosto.com",
+    "config.gorgias.help",
+    "www.clarity.ms",
+    "cdn-static.okendo.io",
+    "otlp-http-production.shopifysvc.com",
+    "cdn.jsdelivr.net",
+    "extensions.shopifycdn.com",
+    "www.googletagmanager.com",
+    "static.myshlf.us",
+    "cdn.nfcube.com",
+    "dr4qe3ddw9y32.cloudfront.net",
+    "d3p29gcwgas9m8.cloudfront.net",
+    "s.pinimg.com",
+    "survey.survicate.com",
+    "connect.facebook.net",
+    "ct.pinterest.com",
+    "analytics.tiktok.com",
+    "data.replo.app"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 17,
+   "title": "Programs – FORM",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 23,
+    "bodyFont": "alt-riviera, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "feature-display-condensed",
+     "alt-riviera"
+    ],
+    "title": "Programs – FORM"
+   },
+   "docHeight": 11077,
+   "failedRequests": [
+    {
+     "url": "https://content.9gtb.com/loader.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shopify-extension.getredo.com/v/2.271190/main.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://a.klaviyo.com/media/js/onsite/onsite.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://static.klaviyo.com/onsite/js/XKSkSp/klaviyo.js?company_id=XKSkSp",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://refer.joinform.com/core.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.chat/bundle-loader/shopify/form-sami-clarke.myshopify.com",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/checkouts/internal/preloads.js?locale=en-US&default_configuration_id=9638215863&shop_id=58647216311",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net/frontendInjection.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.506.io/eg/script.js?shop=form-sami-clarke.myshopify.com&v=12",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.nosto.com/script/shopify/market/nosto.js?merchant=shopify-58647216311&market=232947895&locale=en",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.help/api/contact-forms/replace-mailto-script.js?shopName=form-sami-clarke",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.clarity.ms/tag/qqvr7trtuv?ref=shopify",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn-static.okendo.io/reviews-widget-plus/js/okendo-reviews.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/pay/session?v=1&token=1efcce94-24cd-402e-b8f9-fd84d85a49e5&shop_id=58647216311",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://otlp-http-production.shopifysvc.com/v1/metrics",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 72
+  },
+  {
+   "id": "BM07-form-trainers",
+   "ref": "BM07",
+   "url": "https://joinform.com/pages/trainers",
+   "width": 390,
+   "timestamp": "2026-12-02T12:43:15.851Z",
+   "files": {
+    "fold": "BM07-form-trainers-390-fold.jpg",
+    "full": "BM07-form-trainers-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "cdn.506.io",
+    "shopify-extension.getredo.com",
+    "a.klaviyo.com",
+    "refer.joinform.com",
+    "config.gorgias.chat",
+    "cdn-static.okendo.io",
+    "content.9gtb.com",
+    "static.klaviyo.com",
+    "www.clarity.ms",
+    "connect.nosto.com",
+    "shop.app",
+    "adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net",
+    "config.gorgias.help",
+    "otlp-http-production.shopifysvc.com",
+    "cdn.jsdelivr.net",
+    "extensions.shopifycdn.com",
+    "d3p29gcwgas9m8.cloudfront.net",
+    "cdn.nfcube.com",
+    "www.googletagmanager.com",
+    "dr4qe3ddw9y32.cloudfront.net",
+    "static.myshlf.us",
+    "s.pinimg.com",
+    "ct.pinterest.com",
+    "connect.facebook.net",
+    "data.replo.app",
+    "analytics.tiktok.com",
+    "survey.survicate.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 6,
+   "title": "Meet FORM’s Trainers",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 21,
+    "bodyFont": "alt-riviera, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "feature-display-condensed",
+     "alt-riviera"
+    ],
+    "title": "Meet FORM’s Trainers"
+   },
+   "docHeight": 3965,
+   "failedRequests": [
+    {
+     "url": "https://cdn.506.io/eg/script.js?shop=form-sami-clarke.myshopify.com&v=12",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shopify-extension.getredo.com/v/2.271190/main.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://a.klaviyo.com/media/js/onsite/onsite.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://refer.joinform.com/core.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.chat/bundle-loader/shopify/form-sami-clarke.myshopify.com",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn-static.okendo.io/reviews-widget-plus/js/okendo-reviews.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://content.9gtb.com/loader.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://static.klaviyo.com/onsite/js/XKSkSp/klaviyo.js?company_id=XKSkSp",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.clarity.ms/tag/qqvr7trtuv?ref=shopify",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.nosto.com/script/shopify/market/nosto.js?merchant=shopify-58647216311&market=232947895&locale=en",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/checkouts/internal/preloads.js?locale=en-US&default_configuration_id=9638215863&shop_id=58647216311",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/pay/session?v=1&token=c4b7e1f1-d17c-4142-812a-c9b63359af23&shop_id=58647216311",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net/frontendInjection.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.help/api/contact-forms/replace-mailto-script.js?shopName=form-sami-clarke",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/pay/hop?analytics_trace_id=7efe445c-a8b2-4c9a-9e31-0faa9ad95bab&target_origin=https%3A%2F%2Fjoinform.com&client_handle=form-sami-clarke.myshopi",
+     "type": "document",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 74
+  },
+  {
+   "id": "BM07-form-trainers",
+   "ref": "BM07",
+   "url": "https://joinform.com/pages/trainers",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:43:41.079Z",
+   "files": {
+    "fold": "BM07-form-trainers-1440-fold.jpg",
+    "full": "BM07-form-trainers-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "shop.app",
+    "static.klaviyo.com",
+    "adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net",
+    "shopify-extension.getredo.com",
+    "refer.joinform.com",
+    "a.klaviyo.com",
+    "config.gorgias.help",
+    "www.clarity.ms",
+    "content.9gtb.com",
+    "connect.nosto.com",
+    "cdn.506.io",
+    "config.gorgias.chat",
+    "cdn-static.okendo.io",
+    "otlp-http-production.shopifysvc.com",
+    "cdn.jsdelivr.net",
+    "extensions.shopifycdn.com",
+    "cdn.nfcube.com",
+    "static.myshlf.us",
+    "dr4qe3ddw9y32.cloudfront.net",
+    "d3p29gcwgas9m8.cloudfront.net",
+    "s.pinimg.com",
+    "www.googletagmanager.com",
+    "data.replo.app",
+    "survey.survicate.com",
+    "connect.facebook.net",
+    "analytics.tiktok.com",
+    "ct.pinterest.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 3,
+   "title": "Meet FORM’s Trainers",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 21,
+    "bodyFont": "alt-riviera, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "feature-display-condensed",
+     "alt-riviera"
+    ],
+    "title": "Meet FORM’s Trainers"
+   },
+   "docHeight": 2667,
+   "failedRequests": [
+    {
+     "url": "https://shop.app/checkouts/internal/preloads.js?locale=en-US&default_configuration_id=9638215863&shop_id=58647216311",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://static.klaviyo.com/onsite/js/XKSkSp/klaviyo.js?company_id=XKSkSp",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://adsagentclientafd-b7hqhjdrf3fpeqh2.b01.azurefd.net/frontendInjection.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shopify-extension.getredo.com/v/2.271190/main.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://refer.joinform.com/core.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://a.klaviyo.com/media/js/onsite/onsite.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.help/api/contact-forms/replace-mailto-script.js?shopName=form-sami-clarke",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.clarity.ms/tag/qqvr7trtuv?ref=shopify",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://content.9gtb.com/loader.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.nosto.com/script/shopify/market/nosto.js?merchant=shopify-58647216311&market=232947895&locale=en",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.506.io/eg/script.js?shop=form-sami-clarke.myshopify.com&v=12",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://config.gorgias.chat/bundle-loader/shopify/form-sami-clarke.myshopify.com",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://shop.app/pay/session?v=1&token=4bb3611e-a837-40b3-876b-5d4c75a988d7&shop_id=58647216311",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn-static.okendo.io/reviews-widget-plus/js/okendo-reviews.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://otlp-http-production.shopifysvc.com/v1/metrics",
+     "type": "fetch",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 72
+  },
+  {
+   "id": "BM07-lustre-case",
+   "ref": "BM07",
+   "url": "https://www.lustre.nyc/portfolio-form/form",
+   "width": 390,
+   "timestamp": "2026-12-02T12:44:06.852Z",
+   "files": {
+    "fold": "BM07-lustre-case-390-fold.jpg",
+    "full": "BM07-lustre-case-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "cdn.jsdelivr.net",
+    "www.google.com",
+    "www.googletagmanager.com",
+    "bzrcdn.openai.com",
+    "code.jquery.com",
+    "cdnjs.cloudflare.com",
+    "ipinfo.io",
+    "connect.facebook.net",
+    "cdn.prod.website-files.com"
+   ],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 12,
+   "title": "Lustre 2025",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Suisseintl, sans-serif",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Suisseintl"
+    ],
+    "title": "Lustre 2025"
+   },
+   "docHeight": 7638,
+   "failedRequests": [
+    {
+     "url": "https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css",
+     "type": "stylesheet",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.google.com/recaptcha/api.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=AW-882186808",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://code.jquery.com/jquery-2.2.4.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdnjs.cloudflare.com/ajax/libs/raphael/2.1.0/raphael-min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/gsap.min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/Observer.min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://ipinfo.io/?callback=jQuery3510029194687729822033_1796215447436&_=1796215447437",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtm.js?id=GTM-T22HKHK",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.facebook.net/en_US/fbevents.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.prod.website-files.com/67ae162170c86d25d8b3e059%2F68da5a69e806b331a663c15f_Desktop%20Form%202%20%281%29-transcode.mp4",
+     "type": "media",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://cdn.prod.website-files.com/67ae162170c86d25d8b3e059%2F68da5d427e572f841f9185cd_Desktop%20Form%201%20%281%29-transcode.mp4",
+     "type": "media",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://cdn.prod.website-files.com/67ae162170c86d25d8b3e059%2F68da5a69e806b331a663c15f_Desktop%20Form%202%20%281%29-transcode.mp4",
+     "type": "media",
+     "err": "net::ERR_ABORTED"
+    }
+   ],
+   "failedRequestCount": 15
+  },
+  {
+   "id": "BM07-lustre-case",
+   "ref": "BM07",
+   "url": "https://www.lustre.nyc/portfolio-form/form",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:44:31.232Z",
+   "files": {
+    "fold": "BM07-lustre-case-1440-fold.jpg",
+    "full": "BM07-lustre-case-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "www.google.com",
+    "cdn.jsdelivr.net",
+    "cdnjs.cloudflare.com",
+    "www.googletagmanager.com",
+    "code.jquery.com",
+    "bzrcdn.openai.com",
+    "connect.facebook.net",
+    "ipinfo.io",
+    "cdn.prod.website-files.com"
+   ],
+   "substitutions": [
+    "jquery-3.5.1.min.js from d3e54v103j8qbb.cloudfront.net (proxy-blocked) served from npm registry tarball jquery@3.5.1, sha256 f7f6a589...6e3d (same version/library)"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 12,
+   "title": "Lustre 2025",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 4,
+    "bodyFont": "Suisseintl, sans-serif",
+    "flexGridEls": 42,
+    "fontsLoaded": [
+     "Suisseintl"
+    ],
+    "title": "Lustre 2025"
+   },
+   "docHeight": 8414,
+   "failedRequests": [
+    {
+     "url": "https://www.google.com/recaptcha/api.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css",
+     "type": "stylesheet",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdnjs.cloudflare.com/ajax/libs/raphael/2.1.0/raphael-min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=AW-882186808",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/gsap.min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://code.jquery.com/jquery-2.2.4.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/Observer.min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://bzrcdn.openai.com/sdk/oaiq.min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.facebook.net/en_US/fbevents.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://ipinfo.io/?callback=jQuery3510576562602660477_1796215471637&_=1796215471638",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtm.js?id=GTM-T22HKHK",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://cdn.prod.website-files.com/67ae162170c86d25d8b3e059%2F68da5a69e806b331a663c15f_Desktop%20Form%202%20%281%29-transcode.mp4",
+     "type": "media",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://cdn.prod.website-files.com/67ae162170c86d25d8b3e059%2F68da5d427e572f841f9185cd_Desktop%20Form%201%20%281%29-transcode.mp4",
+     "type": "media",
+     "err": "net::ERR_ABORTED"
+    }
+   ],
+   "failedRequestCount": 14
+  },
+  {
+   "id": "BM01-hevycoach-clients",
+   "ref": "BM01",
+   "url": "https://hevycoach.com/features/client-management/",
+   "width": 390,
+   "timestamp": "2026-12-02T12:44:54.950Z",
+   "files": {
+    "fold": "BM01-hevycoach-clients-390-fold.jpg",
+    "full": "BM01-hevycoach-clients-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "hevycoach.com",
+    "www.googletagmanager.com",
+    "connect.facebook.net"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 11,
+   "title": "Client Management for Coaches and Personal Trainers - Hevy Coach",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 39,
+    "bodyFont": "Roboto",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter",
+     "Roboto",
+     "Font Awesome 5 Free"
+    ],
+    "title": "Client Management for Coaches and Personal Trainers - Hevy Coach"
+   },
+   "docHeight": 27623,
+   "failedRequests": [
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/widget-options/assets/css/widget-options.css",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/swiper/v8/css/swiper.min.css?ver=8.4.5",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/global.css?ver=1728635523",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-153.css?ver=1795795361",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/css/frontend-lite.min.css?ver=3.12.1",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-includes/css/dashicons.min.css?ver=7.1.5",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/fontawesome.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/regular.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/brands.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/css/widget-icon-list.min.css",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/img-9-768x512.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=G-HDYCZK3Q05",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.facebook.net/en_US/fbevents.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=AW-10893796206",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/img-13-768x512.png",
+     "type": "image",
+     "status": 415
+    }
+   ],
+   "failedRequestCount": 22
+  },
+  {
+   "id": "BM01-hevycoach-clients",
+   "ref": "BM01",
+   "url": "https://hevycoach.com/features/client-management/",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:45:05.486Z",
+   "files": {
+    "fold": "BM01-hevycoach-clients-1440-fold.jpg",
+    "full": "BM01-hevycoach-clients-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "hevycoach.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 30,
+   "title": "Client Management for Coaches and Personal Trainers - Hevy Coach",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 38,
+    "bodyFont": "Roboto",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter",
+     "Roboto",
+     "Catamaran-Regular",
+     "Font Awesome 5 Free"
+    ],
+    "title": "Client Management for Coaches and Personal Trainers - Hevy Coach"
+   },
+   "docHeight": 19765,
+   "failedRequests": [
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/complianz-gdpr/assets/css/cookieblocker.min.css?ver=1780900517",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min.css?ver=5.18.0",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/swiper/v8/css/swiper.min.css?ver=8.4.5",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/global.css?ver=1728635523",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-153.css?ver=1795795361",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-28.css?ver=1728654129",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-includes/css/dashicons.min.css?ver=7.1.5",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/brands.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/themes/zita/css/zita-menu.css?ver=1.0.0",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2023/04/hevy-coach-logo-1.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/css/widget-icon-box.min.css",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/img-14-768x512.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/Untitled-design-1-768x516.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/img-14-768x512.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/pete-s.jpeg",
+     "type": "image",
+     "status": 415
+    }
+   ],
+   "failedRequestCount": 21
+  },
+  {
+   "id": "BM01-hevycoach-builder",
+   "ref": "BM01",
+   "url": "https://hevycoach.com/features/workout-builder/",
+   "width": 390,
+   "timestamp": "2026-12-02T12:45:20.117Z",
+   "files": {
+    "fold": "BM01-hevycoach-builder-390-fold.jpg",
+    "full": "BM01-hevycoach-builder-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "hevycoach.com",
+    "connect.facebook.net",
+    "www.googletagmanager.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 29,
+   "title": "Workout Builder for Coaches and Personal Trainers - Hevy Coach",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 39,
+    "bodyFont": "Roboto",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter",
+     "Roboto",
+     "Font Awesome 5 Free"
+    ],
+    "title": "Workout Builder for Coaches and Personal Trainers - Hevy Coach"
+   },
+   "docHeight": 17408,
+   "failedRequests": [
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/header-footer-elementor/assets/css/header-footer-elementor.css?ver=1.6.13",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/complianz-gdpr/assets/css/cookieblocker.min.css?ver=1780900517",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/swiper/v8/css/swiper.min.css?ver=8.4.5",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-9.css?ver=1728635523",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-2625.css?ver=1742375688",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/header-footer-elementor/inc/widgets-css/frontend.css?ver=1.6.13",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/themes/zita/third-party/font-awesome/css/font-awesome.css?ver=4.7.0",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/themes/zita/css/zita-menu.css?ver=1.0.0",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/fontawesome.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/solid.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/css/widget-icon-list.min.css",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/image.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/image-2.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://connect.facebook.net/en_US/fbevents.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=G-HDYCZK3Q05",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 18
+  },
+  {
+   "id": "BM01-hevycoach-builder",
+   "ref": "BM01",
+   "url": "https://hevycoach.com/features/workout-builder/",
+   "width": 1440,
+   "timestamp": "2026-12-02T12:45:35.058Z",
+   "files": {
+    "fold": "BM01-hevycoach-builder-1440-fold.jpg",
+    "full": "BM01-hevycoach-builder-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "hevycoach.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 19,
+   "title": "Workout Builder for Coaches and Personal Trainers - Hevy Coach",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 38,
+    "bodyFont": "Roboto",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter",
+     "Roboto",
+     "Font Awesome 5 Free"
+    ],
+    "title": "Workout Builder for Coaches and Personal Trainers - Hevy Coach"
+   },
+   "docHeight": 12652,
+   "failedRequests": [
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/complianz-gdpr/assets/css/cookieblocker.min.css?ver=1780900517",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/css/frontend-lite.min.css?ver=3.12.1",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-9.css?ver=1728635523",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-2625.css?ver=1742375688",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-153.css?ver=1795795361",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/themes/zita/css/zita-menu.css?ver=1.0.0",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/brands.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/regular.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/img-21-768x512.png",
+     "type": "image",
+     "status": 415
+    }
+   ],
+   "failedRequestCount": 9
+  },
+  {
+   "id": "BM01-hevycoach-clientapp",
+   "ref": "BM01",
+   "url": "https://hevycoach.com/features/client-app/",
+   "width": 390,
+   "timestamp": "2026-12-02T17:06:45.097Z",
+   "files": {
+    "fold": "BM01-hevycoach-clientapp-390-fold.jpg",
+    "full": "BM01-hevycoach-clientapp-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "hevycoach.com",
+    "www.googletagmanager.com",
+    "connect.facebook.net"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 36,
+   "title": "Client App For Coaches and Trainers - Hevy Coach",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 38,
+    "bodyFont": "Roboto",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter",
+     "Roboto",
+     "Font Awesome 5 Free",
+     "Font Awesome 5 Brands"
+    ],
+    "title": "Client App For Coaches and Trainers - Hevy Coach"
+   },
+   "docHeight": 21826,
+   "failedRequests": [
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/swiper/v8/css/swiper.min.css?ver=8.4.5",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=G-HDYCZK3Q05",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=AW-10893796206",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://connect.facebook.net/en_US/fbevents.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/img-22-1-768x512.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/05/img-3-768x512.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=G-HDYCZK3Q05",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    }
+   ],
+   "failedRequestCount": 7
+  },
+  {
+   "id": "BM01-hevycoach-clientapp",
+   "ref": "BM01",
+   "url": "https://hevycoach.com/features/client-app/",
+   "width": 1440,
+   "timestamp": "2026-12-02T17:07:04.187Z",
+   "files": {
+    "fold": "BM01-hevycoach-clientapp-1440-fold.jpg",
+    "full": "BM01-hevycoach-clientapp-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "hevycoach.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 18,
+   "title": "Client App For Coaches and Trainers - Hevy Coach",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 38,
+    "bodyFont": "Roboto",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter",
+     "Roboto",
+     "FontAwesome",
+     "Font Awesome 5 Free",
+     "Font Awesome 5 Brands"
+    ],
+    "title": "Client App For Coaches and Trainers - Hevy Coach"
+   },
+   "docHeight": 11948,
+   "failedRequests": [
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/solid.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/07/Untitled-design-1-768x512.png",
+     "type": "image",
+     "status": 415
+    }
+   ],
+   "failedRequestCount": 2
+  },
+  {
+   "id": "BM01-hevycoach-home",
+   "ref": "BM01",
+   "url": "https://hevycoach.com/",
+   "width": 390,
+   "timestamp": "2026-12-02T17:07:14.913Z",
+   "files": {
+    "fold": "BM01-hevycoach-home-390-fold.jpg",
+    "full": "BM01-hevycoach-home-390-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "connect.facebook.net",
+    "www.googletagmanager.com",
+    "hevycoach.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 38,
+   "title": "Hevy Coach - The Best Personal Training Software for Coaches",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 42,
+    "bodyFont": "Roboto",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter",
+     "Roboto",
+     "Font Awesome 5 Brands",
+     "Font Awesome 5 Free"
+    ],
+    "title": "Hevy Coach - The Best Personal Training Software for Coaches"
+   },
+   "docHeight": 23250,
+   "failedRequests": [
+    {
+     "url": "https://connect.facebook.net/en_US/fbevents.js",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=G-HDYCZK3Q05",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=AW-10893796206",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://www.googletagmanager.com/gtag/js?id=G-HDYCZK3Q05",
+     "type": "script",
+     "err": "net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/02/Software-Advice-HevyCoach-1-286x300.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/07/client-management-1-768x384.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2023/07/advanced-tracking-768x384.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2023/07/exercise-library-768x384.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/10/client-app-768x384.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2023/11/start-hevy-300x239.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2023/04/download-googleplay-2.svg",
+     "type": "image",
+     "status": 415
+    }
+   ],
+   "failedRequestCount": 11
+  },
+  {
+   "id": "BM01-hevycoach-home",
+   "ref": "BM01",
+   "url": "https://hevycoach.com/",
+   "width": 1440,
+   "timestamp": "2026-12-02T17:07:33.538Z",
+   "files": {
+    "fold": "BM01-hevycoach-home-1440-fold.jpg",
+    "full": "BM01-hevycoach-home-1440-full.jpg"
+   },
+   "failures": [],
+   "blockedHosts": [
+    "hevycoach.com"
+   ],
+   "waitUntil": "networkidle",
+   "httpStatus": 200,
+   "scrollSteps": 22,
+   "title": "Hevy Coach - The Best Personal Training Software for Coaches",
+   "stylesLoaded": true,
+   "styleProbe": {
+    "sheets": 39,
+    "bodyFont": "Roboto",
+    "flexGridEls": 51,
+    "fontsLoaded": [
+     "Inter",
+     "Roboto"
+    ],
+    "title": "Hevy Coach - The Best Personal Training Software for Coaches"
+   },
+   "docHeight": 14381,
+   "failedRequests": [
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/complianz-gdpr/assets/css/cookieblocker.min.css?ver=1780900517",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min.css?ver=5.18.0",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-9.css?ver=1728635523",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-11.css?ver=1794297648",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/elementor/css/post-28.css?ver=1728654129",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-includes/css/dashicons.min.css?ver=7.1.5",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/fontawesome.min.css?ver=5.15.3",
+     "type": "stylesheet",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/02/elevated-coaching-1.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2023/04/feature-clients-1-768x596.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2023/04/feature-progress-1-768x596.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/02/Capterra-HevyCoach-1-300x96.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/02/G2-HevyCoach-Badge-1-300x96.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/07/client-management-1-768x384.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2023/07/exercise-library-768x384.png",
+     "type": "image",
+     "status": 415
+    },
+    {
+     "url": "https://hevycoach.com/wp-content/uploads/2024/10/client-app-768x384.png",
+     "type": "image",
+     "status": 415
+    }
+   ],
+   "failedRequestCount": 17
+  }
+ ]
+}
