@@ -300,3 +300,27 @@ Raw files are in `evidence/v1/blind-pilot/`, with the ID key, decoded below.
   - **What went wrong:** growing the viewport to the document height stretched every `100dvh` hero into thousands of empty pixels. The reviewer saw "3000px of empty blue" on product landings, so their landing scores fell to 32–42. The benchmarks were unaffected, since they were captured separately. This is an evaluation-condition failure, not a design result. Raw files are in `evidence/v1/blind-run2/`.
   - **Fix:** the viewport stays normal, and each fixed bar is pinned to its anchored document edge just before the still.
 - **Before the final panel:** H-B now shows the urgent queue first on phone and tablet; it had appeared below the heatmap. This was visible in the recapture. The package was rebuilt with new IDs, a new shuffle, and H-C as the hidden duplicate.
+
+### V-round 1: final blind panel (3 reviewers, identical conditions). Result: no candidate clears the bar
+Raw scores, the ID key and the decoded table are in `evidence/v1/blind-final/`. Spread = max−min across F1–F3.
+
+| Candidate | Rubric B (F1/F2/F3) | Mean | Spread | Landing /65 (F1/F2/F3) | Mean |
+|---|---|---:|---:|---|---:|
+| I1 | 70 / 70 / 66 | 68.7 | 4.0 | 48 / 44.5 / 40.5 | 44.3 |
+| **I2** | 74 / 74 / 73.5 | **73.8** | 0.5 | 50 / 48 / 48 | **48.7** |
+| H-B "Light as data" | 77 / 75 / 76.5 | **76.2** | 2.0 | 48.5 / 45.5 / 48.5 | 47.5 |
+| H-C "Poster fields" | 72.5 / 72.5 / 75.5 | 73.5 | 3.0 | 47 / 47 / 52 | 48.7 |
+| H-C hidden duplicate | 72.5 / 72.5 / 75.5 | 73.5 | 3.0 | 47 / 47 / 52 | 48.7 |
+| Momentus (benchmark) | — | — | — | 48.5 / 47 / 45.5 | 47.0 |
+| FORM (benchmark) | — | — | — | 48.5 / 48.5 / 48.5 | 48.5 |
+
+- **Self-consistency:** every reviewer gave the hidden duplicate the same scores as its original.
+- **Decision rule (frozen beforehand):** a gain over I2 must be ≥5 and larger than the spread.
+  - **H-B:** +2.3 over I2. Larger than the spread (2.0) but under 5, so **FAIL**. All three reviewers ranked it first on Rubric B, as the closest fit to R03.
+  - **H-C:** −0.3, so **FAIL**.
+- **Landing against the benchmarks:** every candidate sits within ±1.2 of FORM and Momentus. **The +10 target is not met by anything.** The reviewers' common reason: no imagery, and plans shown as a bare table.
+- **Ceiling of the method:** Rubric B caps interaction at 6/10 and accessibility at 7/10 from stills. The best Rubric B any candidate can reach from screenshots is therefore about 94.5, so ≥95 cannot be demonstrated this way. It needs evidence beyond stills: motion recordings, interaction videos, or real users.
+- **Consequence under the rule:** the approach changes. H-B and H-C are not re-tuned and not extended.
+  - **What the evidence points to:** imagery is root cause #1 and the reviewers' stated landing penalty. The next approach is the imagery-led H-A, which is BLOCKED until licensed or owner-approved images are available.
+  - **Worth keeping from H-B as an instrument candidate, not a direction:** the coach week chart plus client × day heatmap, and the trainee day dial. Reviewers named them as the strongest R03 fit. Its weakness: chart labels about 9px at 390, on the edge of readable.
+- **Data artifact visible to all reviewers, identical for every candidate:** all of today's sessions show the same time, because the seed schedules relative to the moment of seeding. Not counted.
