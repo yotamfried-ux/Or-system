@@ -245,3 +245,6 @@
 .d-petal .form small { color: var(--ink-2); font-weight: 400; }
 .d-petal .l-foot { padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
 .d-petal .l-foot a { min-height: 44px; display: inline-flex; align-items: center; }
+/* fix (2026-12-02): chips wrap with words visible; card cells never force width */
+.d-petal .chip { white-space: normal; max-width: 100%; }
+@media (max-width: 760px) { .d-petal .ctable tr { grid-template-columns: minmax(0, 1fr) auto; } .d-petal .ctable td { min-width: 0; overflow-wrap: anywhere; } }

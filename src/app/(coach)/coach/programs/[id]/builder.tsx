@@ -1,0 +1,165 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useMemo, useState, useTransition } from "react";
+import { Icon } from "@/components/ui/icons";
+import { classifications, groupLabels, groupProblem, groupRule, setProblem, toPayload, validate, type ExerciseRx, type Group, type GroupType, type SetRx, type Workout } from "@/lib/programs/model";
+import { publishProgram } from "../actions";
+
+type Lib = { id: string; name: string; category: string };
+const uid = () => crypto.randomUUID();
+const defaultSets = (): SetRx[] => [{ reps: 10, rest_seconds: 90 }, { reps: 10, rest_seconds: 90 }, { reps: 10, rest_seconds: 90 }];
+const num = (v: string): number | "" => (v.trim() === "" ? "" : Number(v));
+
+export function Builder({ programId, initialName, initialWorkouts, version, library, clients }: {
+  programId: string; initialName: string; initialWorkouts: Workout[]; version: number; library: Lib[]; clients: { relationshipId: string; name: string }[];
+}) {
+  const router = useRouter();
+  const [name, setName] = useState(initialName);
+  const [workouts, setWorkouts] = useState<Workout[]>(initialWorkouts.length ? initialWorkouts : [{ uid: uid(), key: "A", name: "אימון A", classification: "full_body", groups: [] }]);
+  const [active, setActive] = useState(0);
+  const [query, setQuery] = useState("");
+  const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [assignTo, setAssignTo] = useState("");
+  const [pending, start] = useTransition();
+  const w = workouts[active];
+  const problems = useMemo(() => validate(name, workouts), [name, workouts]);
+  const results = library.filter((l) => !query || l.name.includes(query) || l.category.includes(query)).slice(0, 40);
+
+  function patchWorkout(fn: (w: Workout) => Workout) { setWorkouts((all) => all.map((x, i) => (i === active ? fn(x) : x))); setMsg(null); }
+  function patchGroup(gi: number, fn: (g: Group) => Group) { patchWorkout((x) => ({ ...x, groups: x.groups.map((g, i) => (i === gi ? fn(g) : g)) })); }
+  function patchExercise(gi: number, ei: number, fn: (e: ExerciseRx) => ExerciseRx) { patchGroup(gi, (g) => ({ ...g, exercises: g.exercises.map((e, i) => (i === ei ? fn(e) : e)) })); }
+  function move<T>(arr: T[], i: number, d: -1 | 1) { const j = i + d; if (j < 0 || j >= arr.length) return arr; const c = [...arr]; [c[i], c[j]] = [c[j], c[i]]; return c; }
+
+  function addExercise(l: Lib) {
+    // Append to the last linked group if it still needs exercises, otherwise start a regular group.
+    patchWorkout((x) => {
+      const last = x.groups.at(-1);
+      const needsMore = last && ((last.type === "superset" && last.exercises.length < 2) || (last.type === "giant_set" && last.exercises.length < 12 && last.exercises.length < 4));
+      const ex: ExerciseRx = { uid: uid(), exercise_id: l.id, name: l.name, sets: defaultSets() };
+      if (needsMore && last) return { ...x, groups: x.groups.map((g) => (g === last ? { ...g, exercises: [...g.exercises, ex] } : g)) };
+      return { ...x, groups: [...x.groups, { uid: uid(), type: "regular", exercises: [ex] }] };
+    });
+  }
+
+  function save() {
+    if (problems.length) { setMsg({ kind: "error", text: "יש לתקן את הנקודות שמסומנות לפני פרסום." }); return; }
+    start(async () => {
+      const r = await publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null);
+      if (r.ok) { setMsg({ kind: "ok", text: `גרסה ${r.data.version} פורסמה${assignTo ? " ושויכה" : ""}. מתאמנות עם גרסה קודמת ממשיכות איתה עד שיוך חדש.` }); router.replace(`/coach/programs/${programId}`); router.refresh(); }
+      else setMsg({ kind: "error", text: r.message });
+    });
+  }
+
+  return (
+    <div className="pb">
+      <header className="page-head">
+        <div className="stack-sm" style={{ flex: "1 1 320px" }}>
+          <p className="meta">{version ? <>גרסה מפורסמת אחרונה: <bdi className="num">{version}</bdi> · פרסום יוצר גרסה <bdi className="num">{version + 1}</bdi></> : "תוכנית חדשה · טיוטה במכשיר עד הפרסום"}</p>
+          <label className="sr-only" htmlFor="pname">שם התוכנית</label>
+          <input id="pname" className="pb-title" value={name} onChange={(e) => { setName(e.target.value); setMsg(null); }} placeholder="שם התוכנית" maxLength={160} />
+        </div>
+        <div className="row">
+          <label className="sr-only" htmlFor="assign">שיוך אחרי פרסום</label>
+          <select id="assign" className="select" style={{ width: "auto", minWidth: 200 }} value={assignTo} onChange={(e) => setAssignTo(e.target.value)}>
+            <option value="">בלי שיוך עכשיו</option>
+            {clients.map((c) => <option key={c.relationshipId} value={c.relationshipId}>לשייך ל{c.name}</option>)}
+          </select>
+          <button className="btn btn--primary" onClick={save} disabled={pending} aria-describedby="pb-status">{pending ? "מפרסמת…" : `פרסום גרסה ${version + 1}`}</button>
+        </div>
+      </header>
+
+      <div id="pb-status" aria-live="polite">
+        {msg && <p className={`banner ${msg.kind === "ok" ? "banner--ok" : "banner--urgent"}`} role={msg.kind === "ok" ? "status" : "alert"}><Icon name={msg.kind === "ok" ? "check" : "alert"} />{msg.text}</p>}
+      </div>
+
+      <div className="pb-grid">
+        <section className="stack" aria-label="מבנה האימונים">
+          <div className="tabs" role="tablist" aria-label="אימונים בתוכנית">
+            {workouts.map((x, i) => <button key={x.uid} role="tab" aria-selected={i === active} onClick={() => setActive(i)}>אימון <bdi>{x.key}</bdi></button>)}
+            <button onClick={() => { const key = String.fromCharCode(65 + workouts.length); setWorkouts((a) => [...a, { uid: uid(), key, name: `אימון ${key}`, classification: "full_body", groups: [] }]); setActive(workouts.length); }}><Icon name="plus" size={16} /> אימון</button>
+          </div>
+
+          {w && (
+            <div className="panel stack" role="tabpanel">
+              <div className="pb-wmeta">
+                <div className="field"><label htmlFor="wname">שם האימון</label><input id="wname" className="input" value={w.name} onChange={(e) => patchWorkout((x) => ({ ...x, name: e.target.value }))} maxLength={160} /></div>
+                <div className="field"><label htmlFor="wclass">סיווג</label><select id="wclass" className="select" value={w.classification} onChange={(e) => patchWorkout((x) => ({ ...x, classification: e.target.value }))}>{classifications.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+                <div className="field"><label htmlFor="wkey">מזהה</label><input id="wkey" className="input ltr" value={w.key} onChange={(e) => patchWorkout((x) => ({ ...x, key: e.target.value.toUpperCase() }))} maxLength={16} /></div>
+              </div>
+
+              {w.groups.length === 0 && <div className="empty"><Icon name="dumbbell" size={28} /><h3>עדיין אין תרגילים</h3><p>בחרי תרגיל מהמאגר כדי להתחיל.</p></div>}
+
+              {w.groups.map((g, gi) => {
+                const gp = groupProblem(g);
+                return (
+                  <section key={g.uid} className={`pb-group ${g.type !== "regular" ? "pb-group--linked" : ""}`} aria-label={`קבוצה ${gi + 1}: ${groupLabels[g.type]}`}>
+                    <div className="pb-group__head">
+                      <div className="row">
+                        <span className="pb-group__n num">{gi + 1}</span>
+                        <label className="sr-only" htmlFor={`gt-${g.uid}`}>סוג הקבוצה</label>
+                        <select id={`gt-${g.uid}`} className="select pb-select" value={g.type} onChange={(e) => patchGroup(gi, (x) => ({ ...x, type: e.target.value as GroupType }))}>
+                          {(Object.keys(groupLabels) as GroupType[]).map((t) => <option key={t} value={t}>{groupLabels[t]}</option>)}
+                        </select>
+                        <span className="meta">{groupRule[g.type]}</span>
+                      </div>
+                      <div className="row">
+                        <button className="iconbtn" aria-label={`הזזת קבוצה ${gi + 1} למעלה`} onClick={() => patchWorkout((x) => ({ ...x, groups: move(x.groups, gi, -1) }))}><Icon name="up" /></button>
+                        <button className="iconbtn" aria-label={`הזזת קבוצה ${gi + 1} למטה`} onClick={() => patchWorkout((x) => ({ ...x, groups: move(x.groups, gi, 1) }))}><Icon name="down" /></button>
+                        {gi > 0 && <button className="btn btn--sm btn--ghost" onClick={() => patchWorkout((x) => { const prev = x.groups[gi - 1]; const merged: Group = { ...prev, type: prev.type === "regular" ? "superset" : prev.type, exercises: [...prev.exercises, ...g.exercises] }; return { ...x, groups: x.groups.filter((_, i) => i !== gi).map((y, i) => (i === gi - 1 ? merged : y)) }; })}><Icon name="link" size={16} />צירוף לקבוצה הקודמת</button>}
+                      </div>
+                    </div>
+                    {gp && <p className="pb-warn" role="note"><Icon name="info" size={16} />{gp}</p>}
+                    {g.exercises.map((e, ei) => (
+                      <article key={e.uid} className="pb-ex">
+                        <div className="spread">
+                          <h3 className="pb-ex__name">{e.name}</h3>
+                          <div className="row">
+                            {g.exercises.length > 1 && <><button className="iconbtn" aria-label={`הזזת ${e.name} למעלה בקבוצה`} onClick={() => patchGroup(gi, (x) => ({ ...x, exercises: move(x.exercises, ei, -1) }))}><Icon name="up" /></button><button className="iconbtn" aria-label={`פיצול ${e.name} לקבוצה נפרדת`} onClick={() => patchWorkout((x) => { const grp = x.groups[gi]; const rest = grp.exercises.filter((_, i) => i !== ei); const groups = [...x.groups]; groups.splice(gi, 1, { ...grp, exercises: rest }, { uid: uid(), type: "regular", exercises: [e] }); return { ...x, groups }; })}><Icon name="x" /></button></>}
+                            <button className="iconbtn" aria-label={`הסרת ${e.name}`} onClick={() => patchWorkout((x) => ({ ...x, groups: x.groups.map((y, i) => (i === gi ? { ...y, exercises: y.exercises.filter((_, j) => j !== ei) } : y)).filter((y) => y.exercises.length) }))}><Icon name="trash" /></button>
+                          </div>
+                        </div>
+                        <div className="pb-sets" role="table" aria-label={`סטים של ${e.name}`}>
+                          <div className="pb-set pb-set--head" role="row"><span role="columnheader">סט</span><span role="columnheader">חזרות</span><span role="columnheader">מנוחה (שנ׳)</span><span role="columnheader">RPE</span><span role="columnheader">RIR</span><span role="columnheader">הערה</span><span role="columnheader"><span className="sr-only">הסרה</span></span></div>
+                          {e.sets.map((s, si) => {
+                            const sp = setProblem(s);
+                            const field = (k: keyof SetRx, label: string, mode: "numeric" | "decimal" | "text" = "numeric") => (
+                              <label className="pb-cell" role="cell"><span className="sr-only">{label}, סט {si + 1}</span>
+                                <input className="input num" inputMode={mode === "text" ? undefined : mode} value={(s[k] as string | number | undefined) ?? ""} aria-invalid={sp && (k === "reps" || k === "rest_seconds") ? true : undefined}
+                                  onChange={(ev) => patchExercise(gi, ei, (x) => ({ ...x, sets: x.sets.map((y, j) => (j === si ? { ...y, [k]: mode === "text" ? ev.target.value : num(ev.target.value) } : y)) }))} />
+                              </label>
+                            );
+                            return (
+                              <div key={si} className="pb-set" role="row">
+                                <span role="cell" className="num pb-set__n">{si + 1}</span>
+                                {field("reps", "חזרות")}{field("rest_seconds", "מנוחה בשניות")}{field("rpe", "RPE (רשות)", "decimal")}{field("rir", "RIR (רשות)")}{field("notes", "הערה למתאמנת (רשות)", "text")}
+                                <span role="cell"><button className="iconbtn" aria-label={`הסרת סט ${si + 1}`} disabled={e.sets.length <= 1} onClick={() => patchExercise(gi, ei, (x) => ({ ...x, sets: x.sets.filter((_, j) => j !== si) }))}><Icon name="x" /></button></span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <button className="btn btn--sm btn--quiet" onClick={() => patchExercise(gi, ei, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets.at(-1) ?? { reps: 10, rest_seconds: 90 }) }] }))}><Icon name="plus" size={16} />סט</button>
+                      </article>
+                    ))}
+                  </section>
+                );
+              })}
+            </div>
+          )}
+          {problems.length > 0 && (
+            <div className="banner banner--warn" role="note"><Icon name="info" /><div><b>לפני פרסום:</b><ul style={{ margin: "4px 0 0", paddingInlineStart: 18 }}>{problems.slice(0, 6).map((p) => <li key={p}>{p}</li>)}</ul></div></div>
+          )}
+        </section>
+
+        <aside className="panel pb-lib" aria-labelledby="lib-t">
+          <h2 id="lib-t" style={{ fontSize: 18, marginBottom: 8 }}>מאגר תרגילים</h2>
+          <label className="sr-only" htmlFor="libq">חיפוש תרגיל</label>
+          <input id="libq" className="input" type="search" placeholder="חיפוש לפי שם או אזור" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <p className="meta" style={{ margin: "8px 0" }}>לחיצה מוסיפה לאימון <bdi>{w?.key}</bdi>. אם הקבוצה האחרונה היא סופר-סט או ג׳ייאנט-סט שעוד לא מלאה, התרגיל מצטרף אליה.</p>
+          {library.length === 0 ? <p className="muted">המאגר ריק. אפשר להוסיף תרגילים בלשונית מאגר התרגילים.</p> : (
+            <ul className="pb-libl">{results.map((l) => <li key={l.id}><button onClick={() => addExercise(l)}><span><b>{l.name}</b><span className="meta">{l.category}</span></span><Icon name="plus" /></button></li>)}</ul>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

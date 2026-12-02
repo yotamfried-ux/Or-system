@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { requireCoach } from "@/lib/session";
+import { clientRows, tierLabel, type ClientRow } from "@/lib/clients";
+import { formatShortDate } from "@/lib/dates";
+import { Icon, type IconName } from "@/components/ui/icons";
+import { InviteDialog } from "./invite-dialog";
+import "./clients.css";
+
+export const metadata = { title: "הלקוחות שלי" };
+
+const filters = [
+  { key: "all", label: "הכול" },
+  { key: "attention", label: "דורשות טיפול" },
+  { key: "ending", label: "מסגרת מסתיימת" },
+  { key: "inactive", label: "לא פעילות" },
+] as const;
+type FilterKey = (typeof filters)[number]["key"];
+
+const chip: Record<ClientRow["signals"][number]["key"], [string, IconName]> = {
+  pain: ["chip chip--urgent", "alert"], checkin_low: ["chip chip--warn", "file"], checkin_due: ["chip", "file"], ending: ["chip chip--schedule", "clock"], health: ["chip chip--urgent", "heart"], none: ["chip chip--ok", "check"],
+};
+
+function matches(r: ClientRow, f: FilterKey) {
+  if (f === "attention") return r.signals.some((s) => s.key === "pain" || s.key === "checkin_low");
+  if (f === "ending") return r.signals.some((s) => s.key === "ending");
+  if (f === "inactive") return !r.active;
+  return r.active;
+}
+
+export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; invite?: string }> }) {
+  const s = await requireCoach();
+  const sp = await searchParams;
+  const f = (filters.find((x) => x.key === sp.f)?.key ?? "all") as FilterKey;
+  const q = (sp.q ?? "").trim();
+  const rows = await clientRows();
+  const visible = rows.filter((r) => matches(r, f) && (!q || r.name.includes(q)));
+  const count = (k: FilterKey) => rows.filter((r) => matches(r, k)).length;
+  return (
+    <div className="stack" style={{ gap: 20 }}>
+      <header className="page-head">
+        <div><h1>הלקוחות שלי</h1><p>רשימה אחת לכל המתאמנות, עם מה שחשוב עכשיו.</p></div>
+        <div className="row">
+          {s.caps.owner && <Link className="btn btn--quiet" href="/coach/reports?export=customers"><Icon name="download" />ייצוא לאקסל</Link>}
+          <InviteDialog defaultOpen={sp.invite === "1"} />
+        </div>
+      </header>
+
+      <form className="cl-search" role="search" action="/coach/clients">
+        <label className="sr-only" htmlFor="q">חיפוש לפי שם</label>
+        <Icon name="search" />
+        <input id="q" name="q" type="search" defaultValue={q} placeholder="חיפוש לפי שם" className="cl-search__input" />
+        {f !== "all" && <input type="hidden" name="f" value={f} />}
+        <button className="btn btn--sm btn--quiet" type="submit">חיפוש</button>
+      </form>
+
+      <nav className="cl-filters" aria-label="סינון">
+        {filters.map((x) => (
+          <Link key={x.key} href={`/coach/clients?f=${x.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className="cl-filter" aria-current={x.key === f ? "true" : undefined}>
+            {x.label}<span className="num">{count(x.key)}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <section className="panel panel--flush" aria-label="רשימת מתאמנות">
+        {visible.length === 0 ? (
+          <div className="empty"><Icon name="users" size={28} /><h3>{q ? `אין תוצאות עבור “${q}”` : "אין מתאמנות בסינון הזה"}</h3>{rows.length === 0 && <p>אפשר להזמין מתאמנת ראשונה בכפתור ההזמנה.</p>}</div>
+        ) : (
+          <table className="dtable">
+            <caption className="sr-only">מתאמנות, מסלול, התקדמות השבוע וסיום מסגרת</caption>
+            <thead><tr><th scope="col">שם</th><th scope="col">מה חשוב עכשיו</th><th scope="col">מסלול</th><th scope="col">השבוע</th><th scope="col">אימון אחרון</th><th scope="col">סיום מסגרת</th></tr></thead>
+            <tbody>
+              {visible.map((r) => (
+                <tr key={r.relationshipId}>
+                  <td><Link className="rowlink" href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link></td>
+                  <td>
+                    <div className="row cl-signals">
+                      {(r.signals.length ? r.signals : [{ key: "none" as const, label: "הכול בסדר" }]).map((sg) => { const [cls, icon] = chip[sg.key]; return <span key={sg.key} className={cls}><Icon name={icon} size={15} />{sg.label}</span>; })}
+                    </div>
+                  </td>
+                  <td data-label="מסלול">{r.tier ? tierLabel[r.tier] : "אין מסגרת פעילה"}{r.remaining !== null ? <span className="meta"> · נותרו <bdi className="num">{r.remaining}</bdi></span> : null}</td>
+                  <td data-label="השבוע"><span className="num"><bdi>{r.weekDone}/{r.weekPlanned}</bdi></span> אימונים</td>
+                  <td data-label="אימון אחרון">{r.lastWorkoutAt ? <bdi className="num">{formatShortDate(r.lastWorkoutAt)}</bdi> : "עוד לא"}</td>
+                  <td data-label="סיום מסגרת">{r.endsOn ? <bdi className="num">{r.endsOn.split("-").reverse().join(".")}</bdi> : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </div>
+  );
+}

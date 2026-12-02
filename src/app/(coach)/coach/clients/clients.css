@@ -1,0 +1,10 @@
+.cl-search { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 6px 0 16px; padding-inline-start: 16px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--line-strong); }
+.cl-search:focus-within { border-color: var(--link); box-shadow: 0 0 0 3px rgba(43, 85, 174, .2); }
+.cl-search__input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 16px; min-height: 48px; }
+.cl-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.cl-filter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+.cl-filter .num { font-size: 13px; color: var(--ink-3); }
+.cl-filter[aria-current="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.cl-filter[aria-current="true"] .num { color: #d8d6e6; }
+.cl-signals { gap: 6px; }
+@media (max-width: 760px) { .dtable td:first-child { padding-top: 6px; } .cl-signals { margin: 2px 0 6px; } }
