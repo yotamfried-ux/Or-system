@@ -80,11 +80,16 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `or_private.pi_settings` | Product Intelligence switches and approvals (default off) | — | system | owner via RPC | n/a |
 | `or_private.pi_events` | Optional local UX events (only with approval + user opt-in) | subject_id (pseudonymous local), coarse enums only; no free text | trainee / coach | service only | pending O08 |
 | `or_private.pi_reports` | Aggregate k-suppressed reports for EOS (no identifiers, no money) | — | system | owner preview via RPC | pending O08 |
+| `public.landing_drafts` | LP03 landing page draft (single owner draft) | public business text and contact details intended for publication | owner | no direct read; owner via landing_admin_v1 / preview_landing_v1 | until replaced; history in versions |
+| `public.landing_versions` | LP04 immutable published landing snapshots | published business text, owner-approved plan projection (price only when opted in); published_by (staff) | owner | no direct read; visitors read only the live snapshot via landing_page_v1 | append-only; pending O08 |
+| `public.landing_state` | LP04 live version pointer and revision | changed_by (staff) | owner | no direct read; owner via landing_admin_v1 | singleton |
+| `public.landing_leads` | LP05 public contact inquiries | name, phone or email, optional plan and message (CONTACT); source_hash = server HMAC of client address, no raw IP | visitor | owner only via landing_leads_v1; service role inserts via the /api/v1/leads route | pending O08 (lead retention policy) |
 
 ## Storage and files
 
 | Object | Purpose | Personal / sensitive fields | Who can read | Retention |
 |---|---|---|---|---|
+| bucket `landing-media` (private, 5 MB, jpeg, png, webp) | LP03/LP06 owner-approved public landing photos; object `landing/<uuid>.<ext>` | photos of Or approved for publication (no trainee media) | owner insert/read/delete (not while live); visitors only via the server route after confirming the object is referenced by the live snapshot | pending O08 |
 | bucket `or-progress-photos` (private, 10 MB, jpeg, png, webp, heic, heif) | Progress photos; object name = `private_media.id` | **SENSITIVE-HEALTH**: body images | trainee uploads only through a reservation (media_insert_reserved_object); read via private_media_download_v1 and a server-issued signed URL (owner trainee, or coach if shared); no direct SELECT policy | pending O08 |
 | bucket `or-technique-videos` (private, 50 MB, mp4, quicktime, webm) | Technique videos; object name = `private_media.id` | personal video of trainee | same pattern; coach only if shared | pending O08 |
 | bucket `or-medical-documents` (private, 12 MB, pdf, jpeg, png) | Medical clearance documents; object name = `private_media.id` | **SENSITIVE-HEALTH** | trainee only; never shared to coach | pending O08 |
@@ -209,6 +214,16 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `request_subject_export_v1` | all of the requester's own data incl. health answers (delivered only to the requester) | requester with approved access/export request |
 | `pi_build_due_v1` | aggregate report build (scheduled) | service |
 | `change_membership_to_plan_v1` | membership, price snapshot | relationship coach |
+| `landing_admin_v1` | public content draft, lead count | owner |
+| `save_landing_draft_v1` | public content draft | owner |
+| `preview_landing_v1` | public content draft, plan projection | owner |
+| `publish_landing_v1` | public content, approved plan projection | owner |
+| `unpublish_landing_v1` | publication state | owner |
+| `restore_landing_version_v1` | public content history | owner |
+| `landing_leads_v1` | contact (lead name, phone/email, message) | owner |
+| `set_lead_status_v1` | contact lead status | owner |
+| `landing_page_v1` | published public content only | anyone (anon) |
+| `submit_lead_v1` | contact (lead) | service role via server route only |
 
 ## Other flows
 

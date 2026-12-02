@@ -11,7 +11,8 @@ select is_empty($$select p.oid::regprocedure::text from pg_proc p join pg_namesp
   'every SECURITY DEFINER function pins search_path');
 select results_eq($$select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname in ('public','or_private') and has_function_privilege('anon', p.oid, 'EXECUTE') order by 1$$,
-  $$values ('published_content_v1(text,text)')$$,'anonymous callers can execute only the published legal documents reader');
+  $$values ('landing_page_v1()'),('published_content_v1(text,text)')$$,
+  'anonymous callers can execute only the published legal documents reader and the live landing projection (LP01/LP08)');
 select is_empty($$select n.nspname||'.'||c.relname||':'||pr from pg_class c join pg_namespace n on n.oid=c.relnamespace,
   unnest(array['INSERT','UPDATE','DELETE','TRUNCATE']) pr
   where n.nspname in ('public','or_private') and c.relkind='r' and has_table_privilege('authenticated', c.oid, pr)$$,

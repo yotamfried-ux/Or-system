@@ -441,6 +441,86 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"landing_drafts": {
+                  Row: {
+                    "content": NonNullable<Json>,"id": number,"revision": number,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content"?: NonNullable<Json>,"id"?: number,"revision"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"id"?: number,"revision"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "landing_drafts_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"landing_leads": {
+                  Row: {
+                    "close_reason": string | null,"contact": string,"contact_kind": string,"created_at": string,"id": string,"landing_version": number | null,"message": string | null,"name": string,"notice_version": number,"plan_code": string | null,"source_hash": string,"status": string,"status_changed_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "close_reason"?: string | null,"contact": string,"contact_kind": string,"created_at"?: string,"id": string,"landing_version"?: number | null,"message"?: string | null,"name": string,"notice_version": number,"plan_code"?: string | null,"source_hash": string,"status"?: string,"status_changed_at"?: string | null
+                  }
+                  Update: {
+                    "close_reason"?: string | null,"contact"?: string,"contact_kind"?: string,"created_at"?: string,"id"?: string,"landing_version"?: number | null,"message"?: string | null,"name"?: string,"notice_version"?: number,"plan_code"?: string | null,"source_hash"?: string,"status"?: string,"status_changed_at"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"landing_state": {
+                  Row: {
+                    "changed_at": string,"changed_by": string | null,"id": number,"live_version_id": string | null,"revision": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_at"?: string,"changed_by"?: string | null,"id"?: number,"live_version_id"?: string | null,"revision"?: number
+                  }
+                  Update: {
+                    "changed_at"?: string,"changed_by"?: string | null,"id"?: number,"live_version_id"?: string | null,"revision"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "landing_state_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "landing_state_live_version_id_fkey"
+      columns: ["live_version_id"]
+isOneToOne: false
+      referencedRelation: "landing_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"landing_versions": {
+                  Row: {
+                    "content": NonNullable<Json>,"content_sha256": string,"draft_revision": number,"id": string,"plans": NonNullable<Json>,"published_at": string,"published_by": string,"restored_from": number | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"content_sha256": string,"draft_revision": number,"id": string,"plans"?: NonNullable<Json>,"published_at"?: string,"published_by": string,"restored_from"?: number | null,"version": number
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"content_sha256"?: string,"draft_revision"?: number,"id"?: string,"plans"?: NonNullable<Json>,"published_at"?: string,"published_by"?: string,"restored_from"?: number | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "landing_versions_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"medical_clearances": {
                   Row: {
                     "accepted_on": string | null,"declaration_id": string,"id": string,"issued_on": string,"media_id": string,"medical_policy_version": number | null,"physician_limit_on": string | null,"relationship_id": string,"renewal_due_on": string | null,"review_state": string,"reviewed_at": string | null,"submitted_at": string,"valid_until": string | null
@@ -1421,6 +1501,15 @@ isOneToOne: false
 "health_status_v1":
 { Args: { "p_relationship_id": string }; Returns: Json
                            },
+"landing_admin_v1":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"landing_leads_v1":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
+                           },
+"landing_page_v1":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "lift_booking_restriction_v1":
 { Args: { "p_id": string,"p_reason": string }; Returns: Json
                            },
@@ -1531,6 +1620,9 @@ isOneToOne: false
 "preview_business_setting_v1":
 { Args: { "p_version_id": string }; Returns: Json
                            },
+"preview_landing_v1":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "prior_exercise_performance_v1":
 { Args: { "p_item_id": string,"p_session_id": string }; Returns: {
               "exercise_order": number,"item_order": number,"past_at": string,"past_session_id": string,"reps": number,"set_ordinal": number,"weight_kg": number
@@ -1556,6 +1648,9 @@ isOneToOne: false
                            },
 "publish_business_setting_v1":
 { Args: { "p_effective_from": string,"p_expected_revision": number,"p_reason": string,"p_version_id": string }; Returns: Json
+                           },
+"publish_landing_v1":
+{ Args: { "p_expected_revision": number,"p_request_id": string }; Returns: Json
                            },
 "publish_plan_version_v1":
 { Args: { "p_expected_revision": number,"p_reason": string,"p_version_id": string }; Returns: Json
@@ -1711,6 +1806,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"restore_landing_version_v1":
+{ Args: { "p_expected_state_revision": number,"p_request_id": string,"p_version": number }; Returns: Json
+                           },
 "restrict_bookings_v1":
 { Args: { "p_actions": (string)[],"p_ends_at"?: string,"p_id": string,"p_reason": string,"p_relationship_id": string,"p_starts_at"?: string }; Returns: Json
                            },
@@ -1775,6 +1873,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"save_landing_draft_v1":
+{ Args: { "p_content": Json,"p_expected_revision": number }; Returns: Json
+                           },
 "save_onboarding_v1":
 { Args: { "p_complete"?: boolean,"p_expected_revision": number,"p_patch": Json,"p_relationship_id": string }; Returns: {
               "age_years": number | null,
@@ -1867,6 +1968,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_lead_status_v1":
+{ Args: { "p_close_reason"?: string,"p_lead_id": string,"p_status": string }; Returns: Json
+                           },
 "set_nutrition_preferences_v1":
 { Args: { "p_menu_enabled"?: boolean,"p_optional_protein_enabled": boolean,"p_relationship_id": string,"p_target_grams": number,"p_technique_video_enabled"?: boolean }; Returns: {
               "daily_protein_target_grams": number | null,
@@ -1970,6 +2074,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"submit_lead_v1":
+{ Args: { "p_contact": string,"p_contact_kind": string,"p_lead_id": string,"p_message": string,"p_name": string,"p_notice_version": number,"p_plan_code": string,"p_source_hash": string }; Returns: Json
+                           },
 "submit_medical_clearance_v1":
 { Args: { "p_declaration_id": string,"p_issued_on": string,"p_media_id": string,"p_relationship_id": string }; Returns: {
               "accepted_on": string | null,
@@ -2021,6 +2128,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"unpublish_landing_v1":
+{ Args: { "p_expected_state_revision": number }; Returns: Json
+                           },
 "withdraw_privacy_request_v1":
 { Args: { "p_id": string }; Returns: Json
                            },
