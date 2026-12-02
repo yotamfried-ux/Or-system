@@ -240,3 +240,38 @@ Owner decision after I2: complete the screens and actions the core journeys need
   - If a variant clears the bar, extend it to the remaining core screens and the F1 pages.
   - If none clears it, change the approach (for example imagery-led H-A once images exist, or a different structure). Re-tuning the same variants does not count.
   - No fusion of directions before scores exist.
+
+### V-round 1: build and structural evidence (before the panel)
+- **Built:** H-B and H-C, on the landing, trainee Today and coach Today. Both run on the real routes, loaders and actions behind the review-only cookie (`src/lib/variant.ts`, `src/components/variants/*`). I2 remains the default.
+- **Structural check** (`tests/tools/variant-metrics.mjs`, using the research measure; raw in `evidence/v1/variant-metrics.json`). The largest first-viewport element is a share of the viewport, with its type in brackets.
+
+| Surface @ width | Metric | I2 | H-B | H-C |
+|---|---|---:|---:|---:|
+| trainee @390 | type ratio | 2.0 | 2.86 | **6.88** |
+| trainee @390 | largest first-viewport element | 0.20 (panel) | **0.39 (SVG dial)** | **0.58 (colour field)** |
+| trainee @1440 | type ratio | 3.14 | 4.25 | **12.9** |
+| coach @390 | drawn data (SVG ≥48px) share | 0 | **0.057** | 0 |
+| coach @1440 | drawn data share | 0.003 | **0.087** | 0 |
+| landing @1440 | type ratio | 5.25 | 7.75 | **11.0** |
+| all six | boxed containers (four-side border, not a pill control) | 3–10 | **0** (landing: 4 form inputs only) | 3–7 (square buttons and inputs only) |
+
+  - **Not met:**
+    - The landing still has 17–21 distinct surface treatments, against targets of ≤12 (H-B) and ≤8 (H-C). The nav, lead form and footer are shared.
+    - The H-B landing's largest first-viewport element is 0.23 (product shot), against a target of 0.35.
+    - H-C's colour field fills the whole viewport, and the research metric deliberately ignores elements over 90% of the viewport.
+  - Measurement note: the first bordered-share computation counted row hairlines and pill buttons as boxes. It was replaced by a boxed-container count.
+- **Gates per variant (same revision):**
+  - Completeness: 0 unbuilt targets for H-B and H-C.
+  - axe: 0 violations, after fixes for H-B (scroll region not focusable) and H-C (contrast of secondary text on its darker sky).
+  - Width sweep: 92/92 pass under each variant. A real defect surfaced here: `.stack` grid items grew to their min-content width at 320px with the wider fonts. Fixed globally with `min-width: 0`.
+  - Keyboard: clean. e2e: 32/32 per variant. The oracle is variant-aware: same hand-computed numbers, variant markup.
+- **Efficiency per variant** (clicks/keys/navigations per corpus task): identical across I2, H-B and H-C for all 14 measured tasks. The variants change composition, not flows.
+- **Defects found along the way:**
+  - The lead rate-limit message told visitors to "contact on Instagram", but no handle exists (it was removed as unapproved). The copy is fixed.
+  - T32 shared the 5-per-hour lead limit across runs from 127.0.0.1. The test now deletes only its own earlier synthetic leads.
+- **Blind round conditions:**
+  - One reseed, and Noa's workout opened once beforehand.
+  - Captured back to back with `tests/tools/blind-capture.mjs`: I1 (commit `0e49e87`, own server), I2 (commit `3d0b298`, own server), H-B and H-C (current, cookie), with reduced motion and identical viewports.
+  - The I1 worktree got `devIndicators: false` so captures are comparable (capture condition only).
+  - The Momentus and FORM landings come from shots-v2.
+  - All images were re-encoded identically as JPEG under random IDs, in shuffled order, with I2 duplicated under a second ID. The key is kept outside the package.
