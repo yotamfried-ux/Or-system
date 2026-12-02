@@ -55,6 +55,7 @@ export function Builder({ programId, initialName, initialWorkouts, version, libr
       <header className="page-head">
         <div className="stack-sm" style={{ flex: "1 1 320px" }}>
           <p className="meta">{version ? <>גרסה מפורסמת אחרונה: <bdi className="num">{version}</bdi> · פרסום יוצר גרסה <bdi className="num">{version + 1}</bdi></> : "תוכנית חדשה · טיוטה במכשיר עד הפרסום"}</p>
+          <h1 className="sr-only">{isNewTitle(name)}</h1>
           <label className="sr-only" htmlFor="pname">שם התוכנית</label>
           <input id="pname" className="pb-title" value={name} onChange={(e) => { setName(e.target.value); setMsg(null); }} placeholder="שם התוכנית" maxLength={160} />
         </div>
@@ -75,7 +76,7 @@ export function Builder({ programId, initialName, initialWorkouts, version, libr
       <div className="pb-grid">
         <section className="stack" aria-label="מבנה האימונים">
           <div className="tabs" role="tablist" aria-label="אימונים בתוכנית">
-            {workouts.map((x, i) => <button key={x.uid} role="tab" aria-selected={i === active} onClick={() => setActive(i)}>אימון <bdi>{x.key}</bdi></button>)}
+            {workouts.map((x, i) => <button key={x.uid} role="tab" aria-selected={i === active} onClick={() => setActive(i)}>{"אימון\u00a0"}<bdi>{x.key}</bdi></button>)}
           </div>
           <button className="btn btn--sm btn--quiet" style={{ justifySelf: "start" }} onClick={() => { const key = String.fromCharCode(65 + workouts.length); setWorkouts((a) => [...a, { uid: uid(), key, name: `אימון ${key}`, classification: "full_body", groups: [] }]); setActive(workouts.length); }}><Icon name="plus" size={16} /> הוספת אימון לתוכנית</button>
 
@@ -163,3 +164,5 @@ export function Builder({ programId, initialName, initialWorkouts, version, libr
     </div>
   );
 }
+
+const isNewTitle = (name: string) => (name.trim() ? `עריכת תוכנית: ${name.trim()}` : "תוכנית חדשה");

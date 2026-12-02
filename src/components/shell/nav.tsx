@@ -7,7 +7,9 @@ export type NavItem = { href: string; label: string; short?: string; icon: IconN
 
 function isCurrent(path: string, item: NavItem) {
   const base = item.match ?? item.href;
-  return base === "/coach" || base === "/app" ? path === base : path === base || path.startsWith(base + "/");
+  // "Today" also owns the workout it launches; other home-level paths belong to their own tab.
+  if (base === "/app") return path === base || path.startsWith("/app/workout/");
+  return base === "/coach" ? path === base : path === base || path.startsWith(base + "/");
 }
 
 export function NavLinks({ items, className }: { items: NavItem[]; className: string }) {

@@ -101,8 +101,8 @@ async function main() {
 
   // ---------------------------------------------------------------- plan catalog (B05)
   const plans = [
-    ["basic-3m", "basic", "ליווי Basic · 3 חודשים", 3, null, false, "מענה תוך יומיים בימי עבודה", 59000],
-    ["premium-6m", "premium", "ליווי Premium · 6 חודשים", 6, null, true, "מענה באותו יום עבודה", 149000],
+    ["basic-3m", "basic", "ליווי Basic · 3 חודשים", 3, null, false, "[זמן מענה — ימתין לאישור אור]", 59000],
+    ["premium-6m", "premium", "ליווי Premium · 6 חודשים", 6, null, true, "[זמן מענה — ימתין לאישור אור]", 149000],
     ["personal-10", "personal", "אימונים אישיים · 10 מפגשים", 3, 10, false, null, 250000],
   ];
   const planVersion = {};
@@ -196,18 +196,24 @@ async function main() {
   await call(or.client, "set_trainee_bonus_v1", { p_relationship_id: rel.noa, p_exercise_id: ex.glute_bridge, p_prescription: [{ reps: 12, rest_seconds: 60 }, { reps: 12, rest_seconds: 60 }] }).catch((e) => console.warn("bonus:", e.message));
 
   // ---------------------------------------------------------------- history: completed sessions for prior values
-  async function completeWorkout(k, dayOffset, key, kg, outcome = "completed", fraction = 1) {
+  // Synthetic per-exercise loads by set ordinal (kg; null = bodyweight). The drop set drops ~20% per round.
+  const loads = { squat: [50, 52.5, 55, 55], row: [12, 12, 12], cable_ext: [15, 15, 15], legpress: [80, 64, 51], bench_incline: [12, 12, 14], ohp: [8, 8], pulldown: [35, 35], side_plank: [null, null], lunge: [8, 8] };
+  const loadFor = Object.fromEntries(Object.entries(loads).map(([k, v]) => [ex[k], v]));
+  const round = (x) => Math.round(x * 2) / 2;
+  async function completeWorkout(k, dayOffset, key, scale, outcome = "completed", fraction = 1) {
     const cw = randomUUID();
     await call(or.client, "schedule_workout_v1", { p_id: cw, p_assignment_id: assign[k], p_workout_key: key, p_scheduled_at: soon(), p_time_zone: TZ });
     const session = await call(trainees[k].client, "open_workout_v1", { p_calendar_workout_id: cw });
     const sid = session.session_id ?? session.id;
     const { data: sets, error } = await trainees[k].client.from("workout_sets").select("item_id, ordinal, prescribed_reps").eq("session_id", sid).order("item_id").order("ordinal");
     if (error) throw new Error(`sets: ${error.message}`);
+    const { data: items } = await trainees[k].client.from("workout_items").select("id, exercise_id").eq("session_id", sid);
+    const exOf = Object.fromEntries((items ?? []).map((i) => [i.id, i.exercise_id]));
     let rev = session.revision ?? 0;
     const limit = Math.round(sets.length * fraction);
     for (const s of sets.slice(0, limit)) {
       const r = await call(trainees[k].client, "sync_workout_v1", { p_session_id: sid, p_operation_id: randomUUID(), p_base_revision: rev,
-        p_command: { type: "set", item_id: s.item_id, ordinal: s.ordinal, completed: true, weight_kg: kg, reps: s.prescribed_reps } });
+        p_command: { type: "set", item_id: s.item_id, ordinal: s.ordinal, completed: true, reps: s.prescribed_reps, ...(() => { const base = loadFor[exOf[s.item_id]]?.[s.ordinal - 1]; return base == null ? {} : { weight_kg: round(base * scale) }; })() } });
       rev = r.revision;
     }
     await call(trainees[k].client, "sync_workout_v1", { p_session_id: sid, p_operation_id: randomUUID(), p_base_revision: rev, p_command: { type: "finish", outcome } });
@@ -216,11 +222,11 @@ async function main() {
     sql(`set session_replication_role = replica; update public.calendar_workouts set scheduled_at=${q(when)} where id=${q(cw)}; update public.workout_sessions set started_at=${q(when)}::timestamptz, finished_at=${q(when)}::timestamptz + interval '55 minutes' where id=${q(sid)}; set session_replication_role = origin;`);
     return cw;
   }
-  const noaPast = await completeWorkout("noa", -7, "A", 55);
-  await completeWorkout("noa", -5, "B", 8);
-  await completeWorkout("noa", -2, "A", 57.5);
-  await completeWorkout("dana", -6, "A", 30, "partial", 0.5);
-  await completeWorkout("liat", -1, "A", 40);
+  const noaPast = await completeWorkout("noa", -7, "A", 0.95);
+  await completeWorkout("noa", -5, "B", 1);
+  await completeWorkout("noa", -2, "A", 1);
+  await completeWorkout("dana", -6, "A", 0.6, "partial", 0.5);
+  await completeWorkout("liat", -1, "A", 0.8);
 
   // upcoming and today
   const noaToday = randomUUID();
@@ -262,7 +268,7 @@ async function main() {
       { kind: "group", title: "אימונים קבוצתיים", body: "קבוצות קטנות לכוח וכושר, בזמנים קבועים." },
     ],
     plans: [{ code: "basic-3m", show_price: false }, { code: "premium-6m", show_price: false }],
-    contact: { instagram: "or.training.review", area: "תל אביב והסביבה" },
+    contact: { area: "[אזור הפעילות — ימתין לאישור אור]" }, // no social handle until Or provides her own
     seo: { title: "אור · אימונים וליווי אישי", description: "אימוני כוח, ליווי אונליין ואימונים קבוצתיים. השאירי פרטים לשיחת היכרות." },
     sections: ["about", "services", "plans", "contact"],
   };

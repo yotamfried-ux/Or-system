@@ -52,9 +52,9 @@ test("U05 finish a workout with all sets done", async ({ page }) => {
   await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: w.calendarId });
   await login(page, trainee);
   await page.goto(`/app/workout/${w.calendarId}`);
-  await expect(page.getByText("סקוואט בדיקה")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "סקוואט בדיקה" })).toBeVisible();
   const end = await begin(page);
-  for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: /^בוצע\?/ }).first().click(); await expect(page.getByRole("status").filter({ hasText: "נשמר" }).first()).toBeVisible(); }
+  for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: /^בוצע\?/ }).first().click(); await expect(page.getByRole("status").filter({ hasText: "נשמר בשרת" }).first()).toBeVisible(); }
   await page.getByRole("button", { name: "סיום אימון" }).click();
   await page.getByRole("button", { name: "סיום ושמירה" }).click();
   await expect(page.getByRole("status").filter({ hasText: "האימון נשמר כמושלם" })).toBeVisible();

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { clientRows, tierLabel, type ClientRow } from "@/lib/clients";
-import { formatShortDate } from "@/lib/dates";
+import { dayShort, formatShortDate } from "@/lib/dates";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { InviteDialog } from "./invite-dialog";
 import "./clients.css";
@@ -17,7 +17,7 @@ const filters = [
 type FilterKey = (typeof filters)[number]["key"];
 
 const chip: Record<ClientRow["signals"][number]["key"], [string, IconName]> = {
-  pain: ["chip chip--urgent", "alert"], checkin_low: ["chip chip--warn", "file"], checkin_due: ["chip", "file"], ending: ["chip chip--schedule", "clock"], health: ["chip chip--urgent", "heart"], none: ["chip chip--ok", "check"],
+  pain: ["chip chip--urgent", "alert"], checkin_low: ["chip chip--info", "file"], checkin_due: ["chip", "file"], ending: ["chip chip--schedule", "clock"], health: ["chip chip--urgent", "heart"], none: ["chip chip--ok", "check"],
 };
 
 function matches(r: ClientRow, f: FilterKey) {
@@ -77,16 +77,31 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
                       {(r.signals.length ? r.signals : [{ key: "none" as const, label: "הכול בסדר" }]).map((sg) => { const [cls, icon] = chip[sg.key]; return <span key={sg.key} className={cls}><Icon name={icon} size={15} />{sg.label}</span>; })}
                     </div>
                   </td>
-                  <td data-label="מסלול">{r.tier ? tierLabel[r.tier] : "אין מסגרת פעילה"}{r.remaining !== null ? <span className="meta"> · נותרו <bdi className="num">{r.remaining}</bdi></span> : null}</td>
-                  <td data-label="השבוע"><span className="num"><bdi>{r.weekDone}/{r.weekPlanned}</bdi></span> אימונים</td>
-                  <td data-label="אימון אחרון">{r.lastWorkoutAt ? <bdi className="num">{formatShortDate(r.lastWorkoutAt)}</bdi> : "עוד לא"}</td>
-                  <td data-label="סיום מסגרת">{r.endsOn ? <bdi className="num">{r.endsOn.split("-").reverse().join(".")}</bdi> : "—"}</td>
+                  <td data-label="מסלול" className="cl-detail">{r.tier ? tierLabel[r.tier] : "אין מסגרת פעילה"}{r.remaining !== null ? <span className="meta"> · נותרו <bdi className="num">{r.remaining}</bdi></span> : null}</td>
+                  <td data-label="השבוע"><WeekMarks days={r.weekDays} done={r.weekDone} planned={r.weekPlanned} /></td>
+                  <td data-label="אימון אחרון" className="cl-detail">{r.lastWorkoutAt ? <bdi className="num">{formatShortDate(r.lastWorkoutAt)}</bdi> : "עוד לא"}</td>
+                  <td data-label="סיום מסגרת" className="cl-detail">{r.endsOn ? <bdi className="num">{r.endsOn.split("-").reverse().join(".")}</bdi> : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </section>
+    </div>
+  );
+}
+
+/** 7-day horizon. Shape carries state (filled = done, half = partial, ring = planned, ring+slash = missed, dash = no workout); the text count is always shown. */
+function WeekMarks({ days, done, planned }: { days: ClientRow["weekDays"]; done: number; planned: number }) {
+  return (
+    <div className="cl-week">
+      <ol className="cl-week__days" aria-hidden="true">
+        {days.map((d) => {
+          const state = d.planned === 0 ? "rest" : d.done === d.planned ? "done" : d.done + d.partial > 0 ? "partial" : d.past ? "missed" : "planned";
+          return <li key={d.date} className={`is-${state}${d.today ? " is-today" : ""}`}><span>{dayShort(d.date)}</span><i /></li>;
+        })}
+      </ol>
+      <span className="cl-week__txt"><bdi className="num">{done}/{planned}</bdi> אימונים</span>
     </div>
   );
 }

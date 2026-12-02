@@ -8,7 +8,9 @@ const b = await chromium.launch(); const res = [];
 async function scan(acc, paths, w) {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, locale: "he-IL" }); const p = await ctx.newPage();
   if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach)/); }
-  for (const path of paths) {
+  for (let path of paths) {
+    if (path === "PROGRAM") { await p.goto(base + "/coach/programs"); const hs = await p.locator("a[href^='/coach/programs/']").evaluateAll((as) => as.map((a) => a.getAttribute("href"))); path = hs.find((h) => /^\/coach\/programs\/[0-9a-f-]{36}$/.test(h)); }
+    if (path === "WORKOUT") { await p.goto(base + "/app"); const s = p.getByRole("button", { name: /התחלת אימון|חזרה לאימון/ }); if (await s.count()) { await s.click(); await p.waitForURL(/\/app\/workout\//); } path = new URL(p.url()).pathname; }
     await p.goto(base + path); await p.waitForLoadState("networkidle");
     const r = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude("nextjs-portal").analyze();
     res.push({ path, width: w, violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, sample: v.nodes[0]?.target?.join(" ") })) });
@@ -16,9 +18,9 @@ async function scan(acc, paths, w) {
   await ctx.close();
 }
 for (const w of [390, 1440]) {
-  await scan(cred.owner, ["/coach", "/coach/clients", "/coach/programs", "/coach/programs/new"], w);
-  await scan(cred.trainee_noa, ["/app"], w);
-  await scan(null, ["/", "/login", "/privacy"], w);
+  await scan(cred.owner, ["/coach", "/coach/clients", "/coach/programs", "/coach/programs/new", "PROGRAM"], w);
+  await scan(cred.trainee_noa, ["/app", "WORKOUT"], w);
+  await scan(null, ["/", "/login", "/privacy", "/no-such-page"], w);
 }
 await b.close();
 mkdirSync(out.split("/").slice(0, -1).join("/"), { recursive: true }); writeFileSync(out, JSON.stringify(res, null, 1));

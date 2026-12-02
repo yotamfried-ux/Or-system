@@ -1,5 +1,6 @@
 .pb-title { width: 100%; font-family: var(--font-display); font-weight: 650; font-size: clamp(26px, 3.6vw, 40px); border: 0; border-bottom: 2px dashed var(--line-strong); background: transparent; padding: 4px 0; color: var(--ink); }
-.pb-title:focus { outline: none; border-bottom-color: var(--link); }
+.pb-title:focus { outline: none; border-bottom: 3px solid var(--link); }
+.pb-title:focus-visible { box-shadow: 0 6px 0 -3px rgba(43, 85, 174, .25); }
 .pb-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1100px) { .pb-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } .pb-lib { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow: auto; } }
 .pb-wmeta { display: grid; gap: 12px; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(70px, .6fr); }

@@ -8,3 +8,16 @@
 .cl-filter[aria-current="true"] .num { color: #d8d6e6; }
 .cl-signals { gap: 6px; }
 @media (max-width: 760px) { .dtable td:first-child { padding-top: 6px; } .cl-signals { margin: 2px 0 6px; } }
+.cl-week { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cl-week__days { list-style: none; margin: 0; padding: 0; display: flex; gap: 3px; }
+.cl-week__days li { display: grid; justify-items: center; gap: 3px; width: 22px; font-size: 11px; color: var(--ink-3); font-weight: 600; }
+.cl-week__days li.is-today span { color: var(--ink); text-decoration: underline 2px var(--sun); text-underline-offset: 3px; }
+.cl-week__days i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); position: relative; }
+.cl-week__days .is-done i { background: var(--ink); }
+.cl-week__days .is-partial i { background: linear-gradient(to left, var(--ink) 50%, transparent 50%); }
+.cl-week__days .is-missed i { border-color: var(--ink-3); }
+.cl-week__days .is-missed i::after { content: ""; position: absolute; inset: 5px -2px auto; height: 1.5px; background: var(--ink-3); transform: rotate(-45deg); }
+.cl-week__days .is-rest i { border: 0; height: 1.5px; width: 10px; margin-block: 6px; border-radius: 0; background: var(--line-strong); }
+.cl-week__txt { font-size: 14px; white-space: nowrap; }
+/* Compact mobile card: name, chips, the week; plan/last/ends live on the client page. */
+@media (max-width: 760px) { .dtable td.cl-detail { display: none; } }

@@ -20,6 +20,8 @@ const config: NextConfig = {
   agentRules: false,
   // Local review stack is served on 127.0.0.1.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
+  // The dev badge overlays review captures.
+  devIndicators: false,
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

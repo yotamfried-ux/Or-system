@@ -6,6 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase/browser";
 import { WorkoutQueue, type QueuedOp, type SendResult, type WorkoutCommand } from "@/lib/workout/queue";
 import type { LoadedWorkout, WorkoutItem, WorkoutSet } from "@/lib/workout/load";
 import { Icon } from "@/components/ui/icons";
+import { Ring } from "@/components/ui/brand";
 import { reportPain } from "./actions";
 
 type SyncState = "saved" | "pending" | "offline" | "error" | "conflict";
@@ -121,7 +122,7 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
           <a className="btn btn--quiet btn--sm" href="/app" aria-label="חזרה לדף הבית (האימון נשמר)"><Icon name="back" />חזרה</a>
           <div className="wk-top__progress">
             <div className="spread" style={{ fontSize: 14, fontWeight: 600 }}>
-              <span>{initial.title}</span>
+              <h1 className="wk-title">{initial.title}</h1>
               <span className="num" aria-live="polite"><bdi>{doneCount}/{allSets.length}</bdi> סטים</span>
             </div>
             <div className="bar" role="progressbar" aria-label="התקדמות באימון" aria-valuemin={0} aria-valuemax={allSets.length} aria-valuenow={doneCount}><span style={{ width: `${allSets.length ? (doneCount / allSets.length) * 100 : 0}%` }} /></div>
@@ -130,6 +131,7 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
         </div>
       </div>
 
+      <div className="wk-layout">
       <div className="wk-body">
         {sync === "offline" && <p className="banner banner--warn" role="status"><Icon name="cloudOff" />אין חיבור. האימון נשמר במכשיר ויסונכרן כשהחיבור יחזור.</p>}
         {sync === "error" && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{errorMsg === "storage" ? "השינוי לא נשמר במכשיר (אין מקום פנוי). נסי שוב." : "השינוי לא נשמר. "}<button className="btn btn--sm btn--quiet" onClick={() => void flush()}>לנסות שוב</button></p>}
@@ -195,18 +197,28 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
           </section>
         )}
 
-        <div className="wk-end">
-          <FinishDialog done={doneCount} total={allSets.length} onFinish={(outcome) => enqueue({ type: "finish", outcome })} />
-          <PainDialog calendarWorkoutId={initial.calendarWorkoutId} />
-          <p className="meta" style={{ textAlign: "center" }}>אפשר לעצור באמצע. אימון חלקי נשמר ונספר כחלקי.</p>
-        </div>
       </div>
 
+      <aside className="wk-side" aria-label="סיכום האימון">
+        <div className="wk-side__card">
+          <Ring value={doneCount} max={Math.max(1, allSets.length)} size={88} stroke={8} tone="ink" label={<b className="num" style={{ fontSize: 20 }}><bdi>{doneCount}/{allSets.length}</bdi></b>} />
+          <div className="stack-sm">
+            <p className="wk-side__k">{current ? "עכשיו" : "כל הסטים סומנו"}</p>
+            {current && <p className="wk-side__v">{current.i.name} · סט <bdi className="num">{current.s.ordinal}</bdi> · <bdi className="num">{current.s.prescribedReps}</bdi> חזרות</p>}
+          </div>
+        </div>
       <div className="wk-timer" role="region" aria-label="טיימר מנוחה">
         <span className="wk-timer__time num" aria-live={timer.left === 0 && timer.wasRunning ? "polite" : "off"}><bdi>{fmt(timer.left)}</bdi></span>
         <span className="wk-timer__label">{timer.left === 0 && timer.wasRunning ? "המנוחה הסתיימה" : <>מנוחה · מתוכנן <bdi className="num">{fmt(timer.planned)}</bdi></>}</span>
         <button className="btn btn--sm btn--sun" onClick={timer.toggle} aria-pressed={timer.running}><Icon name={timer.running ? "pause" : "play"} />{timer.running ? "עצירה" : "הפעלה"}</button>
         <button className="iconbtn wk-timer__reset" onClick={timer.reset} aria-label="איפוס טיימר"><Icon name="reset" /></button>
+      </div>
+        <div className="wk-end">
+          <FinishDialog done={doneCount} total={allSets.length} onFinish={(outcome) => enqueue({ type: "finish", outcome })} />
+          <PainDialog calendarWorkoutId={initial.calendarWorkoutId} />
+          <p className="meta" style={{ textAlign: "center" }}>אפשר לעצור באמצע. אימון חלקי נשמר ונספר כחלקי.</p>
+        </div>
+      </aside>
       </div>
     </div>
   );
@@ -249,9 +261,9 @@ function useRestTimer(initialPlanned: number) {
 
 function SyncBadge({ sync, pending }: { sync: SyncState; pending: number }) {
   const map = {
-    saved: ["status-line status-line--ok", "cloud", "נשמר"],
-    pending: ["status-line status-line--pending", "cloud", "שומרת…"],
-    offline: ["status-line status-line--pending", "cloudOff", `נשמר במכשיר (${pending})`],
+    saved: ["status-line status-line--ok", "cloud", "נשמר בשרת"],
+    pending: ["status-line status-line--pending", "cloud", "נשמר במכשיר · שולחת לשרת…"],
+    offline: ["status-line status-line--pending", "cloudOff", `נשמר במכשיר בלבד · ${pending} ממתינים לחיבור`],
     error: ["status-line status-line--error", "alert", "לא נשמר"],
     conflict: ["status-line status-line--pending", "info", "נדרשת בחירה"],
   } as const;

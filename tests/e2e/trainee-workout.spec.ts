@@ -11,12 +11,12 @@ test("trainee starts a workout, marks sets and finishes partially; DB agrees aft
   expect(sql(`select count(*) from workout_sessions where calendar_workout_id='${w.calendarId}'`)).toBe("0");
   await page.getByRole("button", { name: /התחלת אימון/ }).click();
   await page.waitForURL(`**/app/workout/${w.calendarId}`);
-  await expect(page.getByText("סקוואט בדיקה")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "סקוואט בדיקה" })).toBeVisible();
 
   await page.getByLabel("משקל בקילוגרם, סט 1").first().fill("42.5");
   await page.getByLabel("משקל בקילוגרם, סט 1").first().blur();
   await page.getByRole("button", { name: /בוצע\?.*סט 1/ }).first().click();
-  await expect(page.getByRole("status").filter({ hasText: "נשמר" }).first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "נשמר בשרת" }).first()).toBeVisible();
   await expect.poll(() => sql(`select ws.weight_kg::text||'|'||ws.completed from workout_sets ws join workout_sessions s on s.id=ws.session_id join workout_items i on i.session_id=s.id and i.id=ws.item_id where s.calendar_workout_id='${w.calendarId}' and i.display_name='סקוואט בדיקה' and ws.ordinal=1`)).toBe("42.5|true");
 
   await page.reload();
@@ -37,7 +37,7 @@ test("offline: a set is saved on the device and synced exactly once after reconn
   await login(page, trainee);
   await page.getByRole("button", { name: /התחלת אימון/ }).click();
   await page.waitForURL(`**/app/workout/${w.calendarId}`);
-  await expect(page.getByText("סקוואט בדיקה")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "סקוואט בדיקה" })).toBeVisible();
   await context.setOffline(true);
   await page.getByRole("button", { name: /בוצע\?.*סט 2/ }).first().click();
   await expect(page.getByText("אין חיבור. האימון נשמר במכשיר")).toBeVisible();

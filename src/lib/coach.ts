@@ -78,5 +78,10 @@ export async function weekSnapshot(clients: Client[]) {
   const cal = must(await supabase.from("calendar_workouts").select("scheduled_at, state").gte("scheduled_at", r.from).lt("scheduled_at", r.to), true);
   const inWeek = (cal ?? []).filter((c) => w.days.includes(localDate(c.scheduled_at)) && c.state !== "cancelled");
   const { count: checkinsOpen } = await supabase.from("checkins").select("id", { count: "exact", head: true }).neq("status", "submitted");
-  return { planned: inWeek.length, completed: inWeek.filter((c) => c.state === "completed").length, partial: inWeek.filter((c) => c.state === "partial").length, active: clients.filter((c) => c.active).length, checkinsOpen: checkinsOpen ?? 0 };
+  // Per local day (Sunday-first). Cancelled workouts are excluded, like the weekly totals.
+  const days = w.days.map((date) => {
+    const d = inWeek.filter((c) => localDate(c.scheduled_at) === date);
+    return { date, planned: d.length, completed: d.filter((c) => c.state === "completed").length, partial: d.filter((c) => c.state === "partial").length, isToday: date === w.today, isPast: date < w.today };
+  });
+  return { planned: inWeek.length, completed: inWeek.filter((c) => c.state === "completed").length, partial: inWeek.filter((c) => c.state === "partial").length, active: clients.filter((c) => c.active).length, checkinsOpen: checkinsOpen ?? 0, days };
 }

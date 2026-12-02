@@ -7,6 +7,8 @@ import { localDate, localRangeToUtc, weekRange } from "./dates";
 export type ClientRow = Client & {
   tier: string | null; endsOn: string | null; remaining: number | null; membershipStatus: string | null;
   weekPlanned: number; weekDone: number; lastWorkoutAt: string | null;
+  /** Sunday-first local days of this week; counts exclude cancelled workouts. */
+  weekDays: { date: string; planned: number; done: number; partial: number; past: boolean; today: boolean }[];
   signals: { key: "pain" | "checkin_low" | "checkin_due" | "ending" | "health" | "none"; label: string }[];
 };
 
@@ -37,6 +39,7 @@ export async function clientRows(): Promise<ClientRow[]> {
     return {
       ...cl, tier: mem?.tier ?? null, endsOn: mem?.ends_on ?? null, remaining: mem?.remaining_sessions ?? null, membershipStatus: mem?.status ?? null,
       weekPlanned: week.length, weekDone: week.filter((x) => x.state === "completed").length,
+      weekDays: w.days.map((date) => { const d = week.filter((x) => localDate(x.scheduled_at) === date); return { date, planned: d.length, done: d.filter((x) => x.state === "completed").length, partial: d.filter((x) => x.state === "partial").length, past: date < w.today, today: date === w.today }; }),
       lastWorkoutAt: l.find((x) => x.relationship_id === cl.relationshipId)?.finished_at ?? null, signals,
     };
   });

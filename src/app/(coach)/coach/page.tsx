@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { attentionQueue, coachClients, todayAgenda, weekSnapshot } from "@/lib/coach";
-import { formatDate, formatTime } from "@/lib/dates";
+import { dayShort, formatDate, formatTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Ring } from "@/components/ui/brand";
 import { HandledButton } from "./handled-button";
@@ -31,9 +31,9 @@ export default async function CoachToday() {
 
       <section className="tiles" aria-label="תמונת מצב שבועית">
         {urgent > 0 ? <a className="tile tile--urgent" href="#queue"><span><Icon name="alert" size={16} /> דחוף לטיפול</span><b>{urgent}</b></a> : <div className="tile"><span>דחוף לטיפול</span><b>0</b></div>}
-        <div className="tile tile--sky"><span>מפגשים היום</span><b>{agenda.length}</b></div>
-        <div className="tile tile--lilac ct-ringtile"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={64} stroke={7} tone="ink" label={<b className="num" style={{ fontSize: 17 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></div>
-        <Link className="tile" href="/coach/clients"><span>מתאמנות פעילות</span><b>{snap.active}</b></Link>
+        <a className="tile tile--sky" href="#agenda"><span>מפגשים היום</span><b>{agenda.length}</b></a>
+        <a className="tile tile--lilac ct-ringtile" href="#week"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={64} stroke={7} tone="ink" label={<b className="num" style={{ fontSize: 17 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></a>
+        <Link className="tile" href="/coach/clients?f=all"><span>מתאמנות פעילות</span><b>{snap.active}</b></Link>
       </section>
 
       <div className="ct-grid">
@@ -52,7 +52,7 @@ export default async function CoachToday() {
                     {q.when && <div className="queue__when">{timeAgo(q.when)}</div>}
                   </div>
                   <div className="queue__act row">
-                    <Link className={`btn btn--sm ${q.urgent ? "btn--primary" : "btn--quiet"}`} href={q.href}>{q.action}</Link>
+                    <Link className={`btn btn--sm ${q.urgent ? "btn--strong" : "btn--quiet"}`} href={q.href}>{q.action}</Link>
                     {q.notificationIds.length > 0 && !q.urgent && <HandledButton ids={q.notificationIds} />}
                   </div>
                 </li>
@@ -61,7 +61,8 @@ export default async function CoachToday() {
           )}
         </section>
 
-        <section className="panel" aria-labelledby="ag-t">
+        <div className="stack" style={{ gap: 16 }}>
+        <section className="panel" id="agenda" aria-labelledby="ag-t">
           <div className="panel-title"><h2 id="ag-t">היום</h2><Link href="/coach/calendar" className="meta">ללוח השנה</Link></div>
           {agenda.length === 0 ? <p className="muted">אין מפגשים מתוכננים להיום.</p> : (
             <ul className="ct-agenda">
@@ -74,6 +75,20 @@ export default async function CoachToday() {
             </ul>
           )}
         </section>
+
+        <section className="panel" id="week" aria-labelledby="wk-t">
+          <div className="panel-title"><h2 id="wk-t">השבוע</h2><span className="meta"><bdi className="num">{snap.completed}</bdi> בוצעו{snap.partial ? <> · <bdi className="num">{snap.partial}</bdi> חלקי</> : null} · <bdi className="num">{snap.planned}</bdi> מתוכננים</span></div>
+          <ol className="ct-week">
+            {snap.days.map((d) => (
+              <li key={d.date} className={`${d.isToday ? "is-today" : ""} ${d.planned === 0 ? "is-rest" : ""}`} aria-current={d.isToday ? "date" : undefined}>
+                <span className="ct-week__day">{dayShort(d.date)}<small className="num">{Number(d.date.slice(8))}.{Number(d.date.slice(5, 7))}</small></span>
+                <span className="ct-week__bar" aria-hidden="true">{Array.from({ length: d.planned }, (_, i) => <i key={i} className={i < d.completed ? "is-done" : i < d.completed + d.partial ? "is-partial" : ""} />)}</span>
+                <span className="ct-week__txt">{d.planned === 0 ? "אין אימונים" : <><bdi className="num">{d.planned}</bdi> {d.planned === 1 ? "אימון" : "אימונים"}{d.completed ? <> · <bdi className="num">{d.completed}</bdi> בוצע</> : null}{d.partial ? <> · <bdi className="num">{d.partial}</bdi> חלקי</> : null}</>}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        </div>
       </div>
     </div>
   );

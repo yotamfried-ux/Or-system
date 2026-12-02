@@ -11,3 +11,7 @@ for (const acc of [cred.owner, cred.trainee_noa, null]) {
   await ctx.close();
 }
 await b.close(); console.log("checked", checked, "broken", bad.length); for (const x of bad) console.log(x);
+// An unknown URL must answer 404 with the branded Hebrew page (not a 200 or the framework default).
+{ const b2 = await chromium.launch(); const p = await (await b2.newContext()).newPage();
+  const r = await p.goto(base + "/no-such-page-" + Date.now()); const ok = r.status() === 404 && (await p.locator("h1").innerText()).includes("העמוד הזה לא נמצא") && (await p.getAttribute("html", "dir")) === "rtl";
+  console.log("404 page:", r.status(), ok ? "branded Hebrew RTL" : "NOT BRANDED"); if (!ok) process.exitCode = 1; await b2.close(); }

@@ -57,8 +57,19 @@ export default async function Landing() {
           <a href="#faq">שאלות</a>
         </nav>
         <div className="lp-nav__actions">
-          <Link className="btn btn--sm btn--ghost" href="/login">כניסה למתאמנות</Link>
+          <Link className="btn btn--sm btn--ghost lp-nav__login" href="/login">כניסה למתאמנות</Link>
           <a className="btn btn--sm btn--sun" href="#contact">{c.hero?.cta_label || "לשיחת היכרות"}</a>
+          {/* Mobile menu: native disclosure, works without JS. */}
+          <details className="lp-menu">
+            <summary className="iconbtn" aria-label="תפריט"><Icon name="list" /></summary>
+            <nav aria-label="ניווט באתר (נייד)" className="lp-menu__panel">
+              {sections.includes("services") && <a href="#services">שירותים</a>}
+              <a href="#how">איך מתחילות</a>
+              {sections.includes("plans") && p.plans.length > 0 && <a href="#plans">מסלולים</a>}
+              <a href="#faq">שאלות</a>
+              <Link className="btn btn--quiet" href="/login"><Icon name="user" />כניסה למתאמנות</Link>
+            </nav>
+          </details>
         </div>
       </header>
 
@@ -79,11 +90,12 @@ export default async function Landing() {
             </ul>
           </div>
           <div className="lp-hero__art" aria-hidden={hero ? undefined : true}>
-            <svg className="lp-arcs" viewBox="0 0 520 520" aria-hidden="true" focusable="false">
-              <circle cx="260" cy="300" r="250" fill="none" stroke="var(--sky-2)" strokeWidth="1.5" />
-              <circle cx="260" cy="300" r="200" fill="none" stroke="var(--lilac-2)" strokeWidth="1.5" />
-              <path d="M70 300a190 190 0 0 1 380 0z" fill="var(--sun)" />
-              <path d="M30 300h460" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+            {/* Every arc sits fully inside the viewBox (no cropped edges). */}
+            <svg className="lp-arcs" viewBox="0 0 560 560" aria-hidden="true" focusable="false">
+              <circle cx="280" cy="296" r="244" fill="none" stroke="var(--sky-2)" strokeWidth="1.5" />
+              <circle cx="280" cy="296" r="196" fill="none" stroke="var(--lilac-2)" strokeWidth="1.5" />
+              <path d="M94 296a186 186 0 0 1 372 0z" fill="var(--sun)" />
+              <path d="M24 296h512" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
             </svg>
             {hero ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -105,7 +117,7 @@ export default async function Landing() {
         )}
 
         {sections.includes("services") && services.length > 0 && (
-          <section className="lp-section" id="services" aria-labelledby="svc-t">
+          <section className="lp-section lp-band lp-band--sky" id="services" aria-labelledby="svc-t">
             <h2 id="svc-t" className="lp-h2">איך אפשר להתאמן איתי</h2>
             <div className="lp-services">
               {services.map((s, i) => (
@@ -129,7 +141,7 @@ export default async function Landing() {
         </section>
 
         {sections.includes("plans") && p.plans.length > 0 && (
-          <section className="lp-section" id="plans" aria-labelledby="plans-t">
+          <section className="lp-section lp-band lp-band--plum" id="plans" aria-labelledby="plans-t">
             <h2 id="plans-t" className="lp-h2">מסלולים</h2>
             <div className="lp-plans">
               {p.plans.map((pl, i) => (
@@ -151,15 +163,6 @@ export default async function Landing() {
           </section>
         )}
 
-        <section className="lp-section" id="faq" aria-labelledby="faq-t">
-          <h2 id="faq-t" className="lp-h2">שאלות שעולות לפני שפונים</h2>
-          <div className="lp-faq">
-            <details><summary>צריך לפתוח חשבון כדי לפנות?</summary><p>לא. משאירות שם ודרך חזרה, וזהו. חשבון נפתח רק אם מחליטות להצטרף.</p></details>
-            <details><summary>צריך למלא הצהרת בריאות כדי לפנות?</summary><p>לא. הצהרת הבריאות נחתמת רק בהצטרפות, בתוך האפליקציה, ונשמרת באופן פרטי.</p></details>
-            <details><summary>מה קורה עם הפרטים שאני משאירה?</summary><p>הם משמשים רק כדי לחזור אלייך לגבי הפנייה, ולא נשלחים אלייך דיוורים שיווקיים. <Link href="/privacy">מדיניות הפרטיות</Link></p></details>
-          </div>
-        </section>
-
         {sections.includes("contact") && (
           <section className="lp-section lp-contact" id="contact" aria-labelledby="ct-t">
             <div className="stack">
@@ -170,6 +173,14 @@ export default async function Landing() {
                 {c.contact?.area && <li><Icon name="home" size={18} />{c.contact.area}</li>}
                 {c.contact?.hours && <li><Icon name="clock" size={18} />{c.contact.hours}</li>}
               </ul>
+              <div id="faq" className="lp-faq-wrap">
+                <h3 className="lp-h3">שאלות שעולות לפני שפונים</h3>
+                <div className="lp-faq">
+                <details><summary>צריך לפתוח חשבון כדי לפנות?</summary><p>לא. משאירות שם ודרך חזרה, וזהו. חשבון נפתח רק אם מחליטות להצטרף.</p></details>
+                <details><summary>צריך למלא הצהרת בריאות כדי לפנות?</summary><p>לא. הצהרת הבריאות נחתמת רק בהצטרפות, בתוך האפליקציה, ונשמרת באופן פרטי.</p></details>
+                <details><summary>מה קורה עם הפרטים שאני משאירה?</summary><p>הם משמשים רק כדי לחזור אלייך לגבי הפנייה, ולא נשלחים אלייך דיוורים שיווקיים. <Link href="/privacy">מדיניות הפרטיות</Link></p></details>
+              </div>
+              </div>
             </div>
             <LeadForm plans={p.plans.map((x) => ({ code: x.code, title: x.title }))} />
           </section>

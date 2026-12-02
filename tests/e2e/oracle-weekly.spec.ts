@@ -7,6 +7,9 @@ import { coachAndTrainee, login, rpc, sql, TZ, workoutToday } from "./fixtures";
 //   3 workouts scheduled for this trainee later today (same local week),
 //   W1 completed (4/4 sets), W2 partial (1/4 sets), W3 untouched.
 //   => week "1/3" on trainee home and in the coach client list; W2 counted as partial, not done.
+//   Per-day (I2): today = 3 planned, 1 done, 1 partial; the other 6 days of the week have no workouts
+//   (fresh coach and trainee). Today's client-row mark is "partial"; the dashboard's today row reads
+//   "3 אימונים · 1 בוצע · 1 חלקי" with segments done/partial/open, and the week header "1 בוצעו · 1 חלקי · 3 מתוכננים".
 test("weekly adherence numbers agree across DB, trainee home, coach list, after reload", async ({ page, browser }) => {
   const { coach, trainee, relationshipId } = await coachAndTrainee();
   const w1 = await workoutToday(coach, relationshipId);
@@ -46,6 +49,21 @@ test("weekly adherence numbers agree across DB, trainee home, coach list, after 
   await coachPage.goto("/coach/clients");
   const row = coachPage.getByRole("row", { name: new RegExp(trainee.name) });
   await expect(row).toContainText("1/3");
+  const marks = row.locator(".cl-week__days li");
+  await expect(marks).toHaveCount(7);
+  await expect(row.locator(".cl-week__days li.is-today")).toHaveClass(/is-partial/);
+  await expect(row.locator(".cl-week__days li.is-rest")).toHaveCount(6);
+
+  // 5b. coach dashboard week horizon (same fixture; this coach has no other trainees)
+  await coachPage.goto("/coach");
+  const week = coachPage.locator("#week");
+  await expect(week.locator(".panel-title .meta")).toHaveText("1 בוצעו · 1 חלקי · 3 מתוכננים");
+  const today = week.locator("li.is-today");
+  await expect(today.locator(".ct-week__txt")).toHaveText("3 אימונים · 1 בוצע · 1 חלקי");
+  await expect(today.locator(".ct-week__bar i.is-done")).toHaveCount(1);
+  await expect(today.locator(".ct-week__bar i.is-partial")).toHaveCount(1);
+  await expect(today.locator(".ct-week__bar i")).toHaveCount(3);
+  await expect(week.locator("li.is-rest")).toHaveCount(6);
 
   // 7. cross-role: the trainee cannot read another relationship's calendar
   const other = await coachAndTrainee();

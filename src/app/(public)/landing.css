@@ -72,3 +72,32 @@
 .lp-foot { width: var(--lp-w); margin: 0 auto; padding: 32px 0 48px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
 .lp-foot nav a { min-height: 44px; display: inline-flex; align-items: center; color: var(--ink-2); }
 .lp-unpub { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; padding: 24px; }
+
+/* I2: full-bleed bands give the page rhythm (sky = services, plum = plans). box-shadow + clip-path paint edge to edge without widening the scroll area. */
+.lp-band { --band: var(--sky); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); border-top: 0; }
+.lp-band + .lp-section { border-top: 0; }
+.lp-band--sky { --band: var(--sky); }
+.lp-band--sky .svc { background: var(--surface); border-color: transparent; }
+.lp-band--sky .svc--lilac { background: var(--lilac); }
+.lp-band--sky .svc p { color: var(--ink-2); }
+.lp-band--sky .svc__icon { background: var(--sky); }
+.lp-band--plum { --band: var(--plum); color: #fffefb; }
+.lp-band--plum .lp-h2 { color: #fffefb; }
+.lp-band--plum .meta { color: #eadbe3; }
+.lp-band--plum .plan { border-color: transparent; color: var(--ink); }
+.lp-band--plum .plan--deep { background: var(--lilac); color: var(--ink); }
+.lp-band--plum .plan--deep .btn { color: var(--ink); border-color: var(--ink); }
+.lp-band--plum .plan--deep .plan__note { color: var(--ink-2); }
+.lp-h3 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin: 20px 0 12px; }
+.lp-faq-wrap { scroll-margin-top: 90px; }
+/* mobile menu */
+.lp-menu { position: relative; }
+.lp-menu summary { list-style: none; cursor: pointer; }
+.lp-menu summary::-webkit-details-marker { display: none; }
+.lp-menu__panel { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); width: min(280px, calc(100vw - 32px)); display: grid; gap: 2px; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow); }
+.lp-menu__panel a:not(.btn) { min-height: 48px; display: flex; align-items: center; padding: 0 12px; border-radius: var(--r-row); color: var(--ink); text-decoration: none; font-weight: 600; }
+.lp-menu__panel .btn { margin-top: 6px; }
+@media (min-width: 900px) { .lp-menu { display: none; } }
+@media (max-width: 899px) { .lp-nav__login { display: none; } }
+/* I2: the portrait arch rises out of the sun instead of covering it (sun stays legible on both sides). */
+.lp-photo { inset-inline: 29%; width: 42%; top: 12%; height: 50%; bottom: auto; }
