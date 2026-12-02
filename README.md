@@ -1,5 +1,5 @@
 # OR-system
-מערכת אימונים וליווי בעברית. **Backend-first — פיתוח בקאנד ותשתיות בדיקה מאושר; הפרונט ממתין לאישור עיצוב.** כל האפיון המקורי כלול בגרסה הראשונה.
+מערכת אימונים וליווי בעברית. **פיתוח Backend ו-Frontend מלא לבחינה בסביבה מבודדת מאושר; אישור עיצוב ושחרור לייצור עדיין נדרשים.** כל האפיון המקורי כלול בגרסה הראשונה.
 
 - [אפיון מרכזי](docs/specification/V1.md)
 - [מסמך המקור](docs/specification/original.md)
@@ -10,7 +10,7 @@
 - [תהליך Anti-Slop](docs/design/anti-slop-workflow.md) · [מניפסט כלים](.engineering-os-tools.json)
 - [ניהול סודות ומסירה](docs/security/env-inventory.md)
 
-אין לפרסם נתוני לקוחות או סודות. Reuse First. אין פיתוח Frontend לפני אישור UI/UX מלא של הבעלים והלקוחה; Backend שאינו תלוי בעיצוב מותר לאחר תכנון וביקורת אבטחה.
+אין לפרסם נתוני לקוחות או סודות. Reuse First. פיתוח מועמד Frontend לבחינה מותר לפי V1 §24 בלבד; אישור UI/UX של הבעלים והלקוחה ושערי שחרור נשארים תנאי לייצור. Backend שאינו תלוי בעיצוב מותר לאחר תכנון וביקורת אבטחה.
 
 - [מפרט משפטי ופרטיות L01–L24](docs/legal/master-spec.md) · [מחקר ושימוש חוזר](docs/legal/research-and-reuse.md) · [הנחיות Backend](docs/legal/backend-handoff.md)
 
@@ -34,5 +34,8 @@ npm run test:integration
 - [שימוש חוזר ואימות כלים](docs/architecture/reuse-and-tooling.md)
 
 ## עיצוב ומסירת פיתוח
-- [מועמד V4 לאישור](docs/design/workspace-v4.md) · [מפת פריימים פעילה](docs/design/workspace-v4-review-inventory.json) · [מדריך סקירה ללקוחה](docs/design/client-review-v4.md) · [מסירת Frontend](docs/design/figma-to-frontend-handoff.md).
-- מסמכי Backend משקפים ראיות בענף `feat/v1-backend` ב־`01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`; אין להסיק שקוד הענף מוזג ל-main או שהבדיקות הורצו מחדש. פיתוח Frontend ושחרור ממתינים לאישור.
+- [V6 Editorial Wellness — קטלוג Figma פעיל](https://www.figma.com/design/6q5VANaMje3bBBSWcn91Mx?node-id=83-1665) · [החלטות וראיות V6](DESIGN.md) · [מבנה מידע V4 מחייב](docs/design/workspace-v4.md) · [מסירת Frontend](docs/design/figma-to-frontend-handoff.md). מלאי V4 נשמר כראיה היסטורית, לא כמלאי הפעיל.
+- דף נחיתה ציבורי ועריכה/פרסום על ידי אור: LP01–LP08 ב-[V1 §23](docs/specification/V1.md). Backend-first ושערי אישור UI/UX ושחרור נשמרים.
+- מסמכי Backend משקפים ראיות בענף `feat/v1-backend` ב־`01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`; אין להסיק שקוד הענף מוזג ל-main או שהבדיקות הורצו מחדש. מועמד Frontend לבחינה מאושר לפי §24; שחרור לייצור ממתין לאישור.
+
+- [חוזה הבנצ'מרקים והסמכת מועמד Frontend](docs/specification/frontend-benchmark-qualification.md) · [V1 §24](docs/specification/V1.md#frontend-review-candidate). V9 HTML הוצא מבסיס המימוש; הפיגמה נשמרת כראיה היסטורית.
