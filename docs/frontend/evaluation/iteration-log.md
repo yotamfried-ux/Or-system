@@ -369,10 +369,36 @@ The owner asked to keep all four designs (current I2, A, B, C) and improve each 
 - **H-B Data:** the Rubik strong weight is 500, figures are tabular, and section heads are quiet. Heat-map dates are now 12px. Inputs are hairline.
 - **H-C Poster:** Assistant body at 450 and strong text at 700–800, so it holds up next to Suez One. Suez One is kept to poster sizes only. The attention band is a soft red field with a red rule and figure, no longer a fully saturated alarm block.
 
-**Gates on this revision:** typecheck PASS, unit 27/27 PASS. axe: 0 violations on 56 page×width checks in each of i2, a, b and c. Route sweep 92/92 per design. Completeness: 0 unbuilt targets. e2e and production build: see the commit message and PR.
+**Review strip on phones.** A first attempt used one scrollable row, which pushed the "view as" buttons off-screen; the advisor caught it. It is now two rows (designs, roles). At 360 and 390, all 9 controls are inside the viewport with no overlaps, at 74px tall (it was about 140px).
+
+**Type audit before → after** (distinct size/weight/family combinations; text under 13px):
+- i2: 50 → 51. Under 13px, only tab-bar labels (12px) and day-state words (11.5px) remain.
+- A: 58 → 62. B: 58 → 63. The count rose because the new 500 strong weight now sits alongside 600/700 that are still used in component CSS. Chart labels went from about 7.7px to 12.5px or more, and heat-map dates from 10.8px to 12px.
+- C: 55 → 54.
+- Open item: collapse component-level 600/650/700 into each design's strong weight. The count is not yet reduced, and this is not claimed as fixed.
+
+**Against the frozen benchmarks** (own review, not blind or independent). Compared with `benchmark/shots-v2` BM01 Hevy Coach (client app), BM07 FORM and BM09 Reps (landing):
+- **I2:** the cleanest of the four, but the hero card (gradient plus sun) is still the most generic. The landing still shows the "photo of Or" placeholder art. Remaining: an owned hero.
+- **H-A:** the strongest editorial impression, at the level of FORM's photo-led hero. It depends on temporary photos; real photos of Or are required before launch. On the trainee screen, the photo pushes the workout title to mid-screen.
+- **H-B:** the ring is a distinctive, owned element that no benchmark has. The light display headline (300) is elegant but less forceful than the benchmarks' bold heads.
+- **H-C:** the closest to the benchmarks' bold, single-message heads (Reps, Hevy), with a clear poster identity. The coach desk is dense; the band colours carry the hierarchy.
+
+**Defect found by the gates and fixed (not a regression from this round).** T29 (coach schedules from the calendar) failed intermittently on desktop, 1 in 5–6 runs.
+- Root cause, proven by logging the action input: the test filled the date before React hydrated the form, React reset the date to today, 10:30 was already past, and the database rejected it as `invalid_workout_schedule`.
+- The test now waits for network idle before filling. This is a sync step only, with no assertion change.
+- Users now get a clear message for a past time ("המועד שנבחר כבר עבר…") instead of the generic error.
+- T29 passed 12/12 in isolation after the fix.
+
+**Gates on this revision.**
+- typecheck PASS; unit tests 27/27 PASS; lint NOT TESTED (eslint has no working config in the repo).
+- axe: 0 violations on 56 page×width checks per design (i2, a, b, c).
+- Route sweep: 92/92 per design. Completeness: 0 unbuilt targets per design.
+- Production build (`rtk proxy npx next build`): compiled successfully. A clean `next start` on :3200 passed review-deploy-check 42/42.
+- e2e per design: see the next line.
 
 ## Owner decision: Excel export without an authenticator code (2026-12-03)
 The owner decided that the customers and financial Excel exports must work without an authenticator-app (TOTP) step-up.
 - Migration `20261203000000_export_without_step_up.sql` redefines `or_private.request_export` and `claim_export` with `require_owner(false)`. A live owner session is still required, and scope validation, rate limits and audit are unchanged.
 - The pgTAP assertion was updated to the new contract (an export without step-up reaches scope validation), and the panel no longer asks for a code.
 - Every other step-up-guarded owner action (plans, payments, rights, subject access) is unchanged.
+- e2e per design, final run after the T29 fix: i2 32/32, A 32/32, B 32/32, C 32/32 PASS. Before the fix, the first runs of i2 and B were 31/32 (T29 FLAKY, root cause above).

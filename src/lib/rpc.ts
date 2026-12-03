@@ -15,6 +15,7 @@ const messages: Record<string, string> = {
   booking_horizon: "המועד רחוק מדי. בחרו מועד קרוב יותר.",
   group_capacity_reached: "הקבוצה מלאה.",
   rate_limited: "נשלחו יותר מדי בקשות. נסו שוב בעוד כמה דקות.",
+  invalid_workout_schedule: "המועד שנבחר כבר עבר. בחרו תאריך ושעה עתידיים.",
   invalid_landing_content: "יש שדה עם תוכן לא תקין. בדקו שאין סימני < או > ושאורך הטקסט מתאים.",
   landing_incomplete: "כדי לפרסם צריך לפחות כותרת ראשית.",
   onboarding_consents_required: "כדי לסיים צריך לחתום על הצהרת הבריאות ולאשר את התקנון.",

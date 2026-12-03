@@ -14,12 +14,12 @@ You are deploying a **review preview** of the OR web app (Next.js 16 + Supabase)
 ## 1. Supabase backend (project already created)
 - Organization: the one that contains the projects `sportreel` and `appointment-system-frankfurt`.
 - **Use only the project `or-review`, ref `efmzcvjrhrfuttqjtwro`, region eu-central-1.** Never touch any other project. They belong to other products.
-1. Link the project and apply all 17 migrations in `supabase/migrations`, in order:
+1. Link the project and apply all 18 migrations in `supabase/migrations`, in order:
    ```
    npx supabase link --project-ref efmzcvjrhrfuttqjtwro
    npx supabase db push
    ```
-   Confirm afterwards that `npx supabase migration list` shows all 17 as applied remotely, the last being `20261202000000_landing_page`.
+   Confirm afterwards that `npx supabase migration list` shows all 18 as applied remotely, the last being `20261203000000_export_without_step_up`.
 2. In the Supabase dashboard for `or-review`, go to Authentication → Providers → Email.
    - Keep email/password enabled.
    - Leave "Confirm email" as is: the seed creates confirmed users.
@@ -51,7 +51,7 @@ node scripts/review-seed.mjs
 - Do **not** run `npm run review:seed`: it resets a local database.
 - Expected output ends with `Seeded synthetic review data. Accounts: owner, trainee_noa, …`.
 - The script writes `.review-credentials.local.json` locally. Do not commit or upload it.
-- The demo data is dated relative to the day it is seeded ("today's workout", "this week"). To refresh it later, run `npx supabase db reset --linked`, which wipes only `or-review`. Then repeat step 1.1 if needed, and step 2.
+- The demo data is dated relative to the day it is seeded ("today's workout", "this week"). Today's sessions are pinned to 18:00, 19:00 and 20:00 Israel time; seed before 18:00 so they still read as upcoming. To refresh it later, run `npx supabase db reset --linked`, which wipes only `or-review`. Then repeat step 1.1 if needed, and step 2.
 
 ## 3. Vercel preview
 `vercel.json` sets `git.deploymentEnabled: false`, so deploy with the CLI from the checkout.
@@ -98,3 +98,13 @@ If any check fails, fix the configuration (env values, migrations, seed, protect
 - Anything you could not complete.
 
 Do not include any key or password in the report.
+
+---
+
+## Redeploy (an existing or-review deployment, after new commits on the branch)
+Run these from the checkout. Use the same env values as the first deployment, and never print them.
+1. `git fetch origin claude/frontend-review-candidate && git checkout claude/frontend-review-candidate && git pull --ff-only && npm ci`
+2. `npx supabase link --project-ref efmzcvjrhrfuttqjtwro`, then `npx supabase db push`. This applies new migrations only. Confirm the list ends with `20261203000000_export_without_step_up`.
+3. Refresh the demo data: run `npx supabase db reset --linked`. It wipes **only** `or-review`; confirm the ref before you answer yes. Then run the seed command from section 2 again with the **same** `REVIEW_DEMO_PASSWORD` that is set in Vercel. Best before 18:00 Israel time.
+4. `npx vercel deploy --prod`
+5. `node tests/tools/review-deploy-check.mjs https://or-review.vercel.app` must print `42/42 passed`.

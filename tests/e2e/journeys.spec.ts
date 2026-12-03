@@ -43,6 +43,7 @@ test("T29 coach schedules a workout for a trainee from the calendar", async ({ p
   await login(page, coach);
   const end = await begin(page);
   await page.goto(`/coach/calendar?w=${day}&rel=${relationshipId}`);
+  await page.waitForLoadState("networkidle"); // sync only: filling before hydration lets React reset the date to its default (today 10:30 = past)
   await page.getByLabel("תאריך").first().fill(day);
   await page.getByLabel("שעה").first().fill("10:30");
   await page.getByRole("button", { name: "שיבוץ", exact: true }).click();
