@@ -21,7 +21,7 @@ export default async function TraineeProgress() {
       <section className="panel panel--flush" aria-labelledby="hist-t">
         <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="hist-t">היסטוריה</h2>{delta !== null && <span className="meta">שינוי במשקל מאז <bdi className="num">{formatShortDate(w[w.length - 1].measured_on + "T12:00:00Z")}</bdi>: <bdi className="num">{delta > 0 ? "+" : ""}{delta.toFixed(1)}</bdi> ק״ג</span>}</div>
         {rows.length === 0 ? <p className="muted" style={{ padding: 16 }}>עוד אין מדידות.</p> : (
-          <table className="dtable"><caption className="sr-only">מדידות לפי תאריך</caption>
+          <table className="dtable dtable--compact"><caption className="sr-only">מדידות לפי תאריך</caption>
             <thead><tr><th scope="col">תאריך</th><th scope="col">משקל</th><th scope="col">צעדים</th><th scope="col">היקפים</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.measured_on}><td><bdi className="num">{formatShortDate(r.measured_on + "T12:00:00Z")}</bdi></td><td data-label="משקל">{r.weight_kg !== null ? <><bdi className="num">{r.weight_kg}</bdi> ק״ג</> : "—"}</td><td data-label="צעדים"><bdi className="num">{r.steps ?? "—"}</bdi></td>
               <td data-label="היקפים">{Object.entries((r.circumferences_cm ?? {}) as Record<string, number>).map(([k, x]) => `${circLabel[k] ?? k} ${Number(x).toFixed(1)}`).join(" · ") || "—"}</td></tr>)}</tbody></table>

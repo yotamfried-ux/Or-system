@@ -37,13 +37,13 @@ function Timeline({ agenda }: { agenda: Agenda }) {
 
 /** Week chart: planned (sky) vs done (ink) vs partial (lilac) per day, RTL (Sunday on the right). Numbers are in the visible labels. */
 function WeekChart({ days }: { days: Snap["days"] }) {
-  const max = Math.max(1, ...days.map((d) => d.planned)); const W = 700, H = 150, bw = 56, gap = (W - 7 * bw) / 6;
+  const max = Math.max(1, ...days.map((d) => d.planned)); const W = 700, H = 150, T = 30, bw = 56, gap = (W - 7 * bw) / 6; // T: headroom so the tallest bar's label is not clipped
   return (
     <figure className="vb-chart">
-      <svg viewBox={`0 0 ${W} ${H + 40}`} role="img" aria-label={days.map((d) => `${dayShort(d.date)}: ${d.planned} מתוכננים, ${d.completed} בוצעו${d.partial ? `, ${d.partial} חלקי` : ""}`).join("; ")}>
+      <svg viewBox={`0 ${-T} ${W} ${H + 40 + T}`} role="img" aria-label={days.map((d) => `${dayShort(d.date)}: ${d.planned} מתוכננים, ${d.completed} בוצעו${d.partial ? `, ${d.partial} חלקי` : ""}`).join("; ")}>
         {days.map((d, i) => { const x = W - bw - i * (bw + gap); const h = (d.planned / max) * H; const hd = (d.completed / max) * H; const hp = (d.partial / max) * H;
           return <g key={d.date}>
-            {d.isToday && <rect x={x - 8} y={0} width={bw + 16} height={H + 40} rx="10" fill="rgba(255,200,58,.18)" />}
+            {d.isToday && <rect x={x - 8} y={-T} width={bw + 16} height={H + 40 + T} rx="10" fill="rgba(255,200,58,.18)" />}
             <rect x={x} y={H - h} width={bw} height={Math.max(h, 2)} rx="6" fill="var(--sky)" />
             <rect x={x} y={H - hd} width={bw} height={hd} rx="6" fill="var(--ink)" />
             {hp > 0 && <rect x={x} y={H - hd - hp} width={bw} height={hp} fill="var(--lilac-2)" />}

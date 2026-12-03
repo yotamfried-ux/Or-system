@@ -346,3 +346,33 @@ Raw scores, the ID key and the decoded table are in `evidence/v1/blind-final/`. 
   - Migrations and the seed run there via the handoff prompt `docs/deploy/vercel-review-prompt.md`. The owner chose to delegate the Vercel/Supabase-token steps to another agent.
   - Status: **BLOCKED** until that agent runs the steps and returns a URL.
 - **UX note:** U18 failed once under full-suite load (publish confirmation not shown in time) and passed on rerun. Recorded as **FLAKY**.
+
+## UI round 2: each design refined on its own terms (owner request: font and finish)
+The owner asked to keep all four designs (current I2, A, B, C) and improve each one separately, so the client can choose what to keep from each.
+
+**Root cause of the font complaint (measured, `tests/tools/type-audit.mjs`).**
+- Before the root-layout fix, the A, B and C fonts loaded only on three screens. Every other screen fell back to system fonts.
+- Each design used 50 to 58 distinct size/weight/family combinations. Body text ran at 13, 13.5, 14, 15 and 16px in up to four weights each, including a non-standard 650.
+- Text under 13px appeared in places: H-B/H-A chart labels at about 7.7px on phones (the SVG viewBox scaling), and heat-map dates at 10.8px.
+
+**Shared fixes (all designs).**
+- Fonts load app-wide.
+- Text rendering: smoothing and kerning, with Hebrew body line-height 1.55.
+- The review strip is one scrollable row on phones. It went from about 140px to about 44px.
+- Measurement history is a compact card grid on phones instead of a tall label list.
+- The client-profile summary cards are equal height.
+- The H-B/H-A week chart labels are no longer clipped (the tallest bar's label sat at y<0). On phones they are now 12.5px or larger.
+
+**Per design.**
+- **I2 Daybreak:** serif display at 600 with tighter tracking, and calmer section heads.
+- **H-A Editorial:** light serif (300) only at 40px and above, 400 below. Section heads use the editorial serif at 500. The Rubik strong weight is 500, because 600+ reads heavy in Hebrew. Inputs are hairline. On phones, the hero photo fades into the page so the overlapping H1 and eyebrow stay legible.
+- **H-B Data:** the Rubik strong weight is 500, figures are tabular, and section heads are quiet. Heat-map dates are now 12px. Inputs are hairline.
+- **H-C Poster:** Assistant body at 450 and strong text at 700–800, so it holds up next to Suez One. Suez One is kept to poster sizes only. The attention band is a soft red field with a red rule and figure, no longer a fully saturated alarm block.
+
+**Gates on this revision:** typecheck PASS, unit 27/27 PASS. axe: 0 violations on 56 page×width checks in each of i2, a, b and c. Route sweep 92/92 per design. Completeness: 0 unbuilt targets. e2e and production build: see the commit message and PR.
+
+## Owner decision: Excel export without an authenticator code (2026-12-03)
+The owner decided that the customers and financial Excel exports must work without an authenticator-app (TOTP) step-up.
+- Migration `20261203000000_export_without_step_up.sql` redefines `or_private.request_export` and `claim_export` with `require_owner(false)`. A live owner session is still required, and scope validation, rate limits and audit are unchanged.
+- The pgTAP assertion was updated to the new contract (an export without step-up reaches scope validation), and the panel no longer asks for a code.
+- Every other step-up-guarded owner action (plans, payments, rights, subject access) is unchanged.
