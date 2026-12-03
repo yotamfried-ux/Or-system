@@ -1,4 +1,4 @@
-// ADR 0001, B13–B15: owner step-up with real TOTP, server-side XLSX generation,
+// ADR 0001, B13–B15 (owner decision 2026-12-03: exports need a live owner session, no TOTP step-up — migration 20261203000000): server-side XLSX generation,
 // one-time download and independent workbook readback against local Supabase.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -51,7 +51,7 @@ function readBook(bytes) {
   return JSON.parse(execFileSync(process.env.OR_TEST_PYTHON ?? "python3", ["-I", "tests/tools/read_xlsx.py", file], { encoding: "utf8" }));
 }
 
-test("owner exports require step-up and download exactly once", async (t) => {
+test("owner exports need an owner (no step-up) and download exactly once", async (t) => {
   const owner = await account("owner", true);
   const trainee = await account("trainee");
   ok(await admin.rpc("grant_owner_v1", { p_profile_id: owner.user.id }), "grant owner");
@@ -59,10 +59,13 @@ test("owner exports require step-up and download exactly once", async (t) => {
   ok(await trainee.client.rpc("accept_invitation_v1", { p_token: invite.token }), "accept");
   const exportBody = { id: randomUUID(), kind: "customers", filters: {}, columns: ["name", "status", "remaining_sessions"] };
 
-  await t.test("aal1 owner and non-owners are refused", async () => {
-    const r1 = await call("/api/v1/exports", owner.token, exportBody);
-    assert.equal(r1.status, 403);
-    assert.equal((await r1.json()).error.code, "step_up_required");
+  await t.test("aal1 owner may export without step-up; non-owners are refused", async () => {
+    const r1 = await call("/api/v1/exports", owner.token, { ...exportBody, id: randomUUID() });
+    assert.equal(r1.status, 201);
+    const j1 = await r1.json();
+    assert.equal(j1.state, "ready");
+    const d1 = await call(`/api/v1/exports/${j1.id}/download`, owner.token, { token: j1.downloadToken });
+    assert.equal(d1.status, 200);
     const r2 = await call("/api/v1/exports", trainee.token, { ...exportBody, id: randomUUID() });
     assert.equal(r2.status, 403);
     assert.equal((await r2.json()).error.code, "owner_required");
