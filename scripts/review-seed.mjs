@@ -239,8 +239,14 @@ async function main() {
   await call(or.client, "schedule_workout_v1", { p_id: noaToday, p_assignment_id: assign.noa, p_workout_key: "A", p_scheduled_at: laterToday(18), p_time_zone: TZ });
   await call(or.client, "schedule_workout_v1", { p_id: randomUUID(), p_assignment_id: assign.noa, p_workout_key: "B", p_scheduled_at: at(2, 18), p_time_zone: TZ });
   await call(or.client, "schedule_workout_v1", { p_id: randomUUID(), p_assignment_id: assign.dana, p_workout_key: "B", p_scheduled_at: at(1, 7, 30), p_time_zone: TZ });
-  await call(or.client, "schedule_workout_v1", { p_id: randomUUID(), p_assignment_id: assign.liat, p_workout_key: "B", p_scheduled_at: laterToday(19), p_time_zone: TZ });
-  await call(or.client, "schedule_workout_v1", { p_id: randomUUID(), p_assignment_id: assign.shachar, p_workout_key: "A", p_scheduled_at: laterToday(20), p_time_zone: TZ });
+  const liatToday = randomUUID(), shacharToday = randomUUID();
+  await call(or.client, "schedule_workout_v1", { p_id: liatToday, p_assignment_id: assign.liat, p_workout_key: "B", p_scheduled_at: laterToday(19), p_time_zone: TZ });
+  await call(or.client, "schedule_workout_v1", { p_id: shacharToday, p_assignment_id: assign.shachar, p_workout_key: "A", p_scheduled_at: laterToday(20), p_time_zone: TZ });
+  // Synthetic: the API only schedules in the future, so seeding late in the day would put all of "today" at the same
+  // fallback time. Pin today's sessions to realistic local times (DST-correct, computed in Asia/Jerusalem).
+  for (const [id, hh] of [[noaToday, "18:00"], [liatToday, "19:00"], [shacharToday, "20:00"]]) {
+    sql(`set session_replication_role = replica; update public.calendar_workouts set scheduled_at = (((now() at time zone '${TZ}')::date + time '${hh}') at time zone '${TZ}') where id=${q(id)}; set session_replication_role = origin;`);
+  }
   const group = randomUUID();
   await call(or.client, "create_group_session_v1", { p_id: group, p_label: "קבוצת בוקר · כוח", p_scheduled_at: at(1, 9), p_time_zone: TZ });
   await call(or.client, "enroll_group_session_v1", { p_group_session_id: group, p_assignment_id: assign.liat, p_workout_key: "A", p_request_id: randomUUID() }).catch((e) => console.warn("group enroll:", e.message));
