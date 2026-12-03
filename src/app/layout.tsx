@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/noto-sans-hebrew";
 import "@fontsource-variable/noto-serif-hebrew";
+// Review design directions A/B/C: loaded app-wide (browsers fetch only the faces a page uses). Previously only the three
+// redesigned screens imported them, so every other page fell back to system fonts.
+import "@fontsource-variable/frank-ruhl-libre";
+import "@fontsource-variable/rubik";
+import "@fontsource/suez-one";
+import "@fontsource-variable/assistant";
 import "./globals.css";
 import "@/styles/ds.css";
 import { variant, variantsEnabled } from "@/lib/variant";
