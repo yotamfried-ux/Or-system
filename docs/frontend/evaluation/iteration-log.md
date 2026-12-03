@@ -379,7 +379,7 @@ The owner asked to keep all four designs (current I2, A, B, C) and improve each 
 
 **Against the frozen benchmarks** (own review, not blind or independent). Compared with `benchmark/shots-v2` BM01 Hevy Coach (client app), BM07 FORM and BM09 Reps (landing):
 - **I2:** the cleanest of the four, but the hero card (gradient plus sun) is still the most generic. The landing still shows the "photo of Or" placeholder art. Remaining: an owned hero.
-- **H-A:** the strongest editorial impression, at the level of FORM's photo-led hero. It depends on temporary photos; real photos of Or are required before launch. On the trainee screen, the photo pushes the workout title to mid-screen.
+- **H-A:** the strongest editorial impression, at the level of FORM's photo-led hero. It depends on temporary photos; real photos of Or are required before launch. On the trainee screen the photo pushed the workout title to mid-screen. Fixed: on phones the photo height is capped, so the title, start button and Or's note are in the first view.
 - **H-B:** the ring is a distinctive, owned element that no benchmark has. The light display headline (300) is elegant but less forceful than the benchmarks' bold heads.
 - **H-C:** the closest to the benchmarks' bold, single-message heads (Reps, Hevy), with a clear poster identity. The coach desk is dense; the band colours carry the hierarchy.
 
@@ -402,3 +402,4 @@ The owner decided that the customers and financial Excel exports must work witho
 - The pgTAP assertion was updated to the new contract (an export without step-up reaches scope validation), and the panel no longer asks for a code.
 - Every other step-up-guarded owner action (plans, payments, rights, subject access) is unchanged.
 - e2e per design, final run after the T29 fix: i2 32/32, A 32/32, B 32/32, C 32/32 PASS. Before the fix, the first runs of i2 and B were 31/32 (T29 FLAKY, root cause above).
+- axe re-run after the two-row strip and the H-A photo cap: 0 violations on 56 page×width checks per design (i2, a, b, c).

@@ -89,3 +89,4 @@
 .va-week { display: grid; gap: 16px; justify-items: center; }
 .va-week .vb-dial { width: min(100%, 340px); }
 @media (min-width: 900px) { .va-week { grid-template-columns: 340px minmax(0, 1fr); align-items: center; justify-items: stretch; } }
+@media (max-width: 899px) { .va-hero__img { aspect-ratio: auto; height: clamp(150px, 24vh, 210px); } } /* phones: keep the workout title and start button in the first view */
