@@ -9,7 +9,7 @@ const b = await chromium.launch(); const rows = [];
 for (const v of vs.split(",")) for (const w of [390, 1440]) for (const [name, role, path] of surfaces) {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 800 ? 844 : 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem" });
   await ctx.addCookies([{ name: "or_v", value: v, url: base }]); const p = await ctx.newPage();
-  if (role) { const a = cred.accounts[role]; await p.goto(base + "/login"); await p.fill("#email", a.email); await p.fill("#password", a.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach)/); }
+  if (role) { const a = cred.accounts[role]; await p.goto(base + "/login"); await p.fill("#email", a.email); await p.fill("#password", a.password); await p.click("form:has(#email) button[type=submit]"); await p.waitForURL(/\/(app|coach)/); }
   await p.goto(base + path); await p.waitForLoadState("networkidle"); await p.evaluate(() => document.fonts.ready);
   const m = await p.evaluate(`(${measure.toString()})()`);
   const bordered = m.surfaces.top.reduce((a, t) => a + (/border/.test(JSON.stringify(t)) && !/border:\s*0|none/.test(JSON.stringify(t)) ? 0 : 0), 0);

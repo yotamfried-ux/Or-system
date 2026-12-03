@@ -61,7 +61,7 @@ export default async function Landing() {
           <a href="#faq">שאלות</a>
         </nav>
         <div className="lp-nav__actions">
-          <Link className="btn btn--sm btn--ghost lp-nav__login" href="/login">כניסה למתאמנות</Link>
+          <Link className="btn btn--sm btn--ghost lp-nav__login" href="/login">כניסה</Link>
           <a className="btn btn--sm btn--sun" href="#contact">{c.hero?.cta_label || "לשיחת היכרות"}</a>
           {/* Mobile menu: native disclosure, works without JS. */}
           <details className="lp-menu">
@@ -71,7 +71,7 @@ export default async function Landing() {
               <a href="#how">איך מתחילות</a>
               {sections.includes("plans") && p.plans.length > 0 && <a href="#plans">מסלולים</a>}
               <a href="#faq">שאלות</a>
-              <Link className="btn btn--quiet" href="/login"><Icon name="user" />כניסה למתאמנות</Link>
+              <Link className="btn btn--quiet" href="/login"><Icon name="user" />כניסה</Link>
             </nav>
           </details>
         </div>
@@ -193,7 +193,7 @@ export default async function Landing() {
 
       <footer className="lp-foot">
         <Wordmark size={22} />
-        <nav aria-label="מידע משפטי" className="row"><Link href="/privacy">פרטיות</Link><Link href="/terms">תנאי שימוש</Link><Link href="/accessibility">נגישות</Link><Link href="/login">כניסה למתאמנות</Link></nav>
+        <nav aria-label="מידע משפטי" className="row"><Link href="/privacy">פרטיות</Link><Link href="/terms">תנאי שימוש</Link><Link href="/accessibility">נגישות</Link><Link href="/login">כניסה</Link></nav>
         <p className="meta">גרסת דף <bdi className="num">{p.version}</bdi> · סביבת בדיקה, תוכן לדוגמה עד לאישור אור.</p>
       </footer>
     </div>
@@ -206,7 +206,7 @@ function Unpublished() {
       <Wordmark size={40} />
       <h1 className="display">הדף עוד לא פורסם</h1>
       <p className="muted">אם את מתאמנת קיימת, אפשר להיכנס לחשבון.</p>
-      <Link className="btn btn--primary" href="/login">כניסה למתאמנות</Link>
+      <Link className="btn btn--primary" href="/login">כניסה</Link>
     </main>
   );
 }

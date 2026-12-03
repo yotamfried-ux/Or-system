@@ -24,7 +24,7 @@ const b = await chromium.launch();
 async function session(acc, w) {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 800 ? 844 : 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem" });
   const p = await ctx.newPage();
-  if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach)/, { timeout: 30000 }); }
+  if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("form:has(#email) button[type=submit]"); await p.waitForURL(/\/(app|coach)/, { timeout: 30000 }); }
   return { ctx, p };
 }
 async function shot(p, name, w) {

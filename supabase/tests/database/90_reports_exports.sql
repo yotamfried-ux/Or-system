@@ -114,7 +114,9 @@ select is((select (v->'by_currency'->'ILS'->>'outstanding_active_minor')::bigint
 select is((select (v->'unknown'->>'memberships_without_price')::int from t where k='fin'),2,'memberships without a price are reported as unknown, not zero');
 
 -- ------------------------------------------------------------ B13–B15
-select throws_ok($$select request_export_v1(gen_random_uuid(),'customers','{}',array['name'])$$,'42501','step_up_required','export requires step-up');
+-- Owner decision 2026-12-03 (migration 20261203000000): exports no longer need TOTP step-up. An aal1 owner session now
+-- passes authorization and reaches scope validation (owner-only is still enforced, see the non-owner check below).
+select throws_ok($$select request_export_v1(gen_random_uuid(),'customers','{}',array['name','email'])$$,'22023','invalid_export_scope','export without step-up reaches scope validation (no step_up_required)');
 do $$ begin perform pg_temp.actor('91000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','aal2'); end $$;
 select throws_ok($$select request_export_v1(gen_random_uuid(),'customers','{}',array['name','email'])$$,'22023','invalid_export_scope','contact columns are not exportable');
 select throws_ok($$select request_export_v1(gen_random_uuid(),'customers','{"health":true}',array['name'])$$,'22023','invalid_export_scope','unknown filter rejected');

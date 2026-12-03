@@ -5,6 +5,7 @@ import "./globals.css";
 import "@/styles/ds.css";
 import { variant, variantsEnabled } from "@/lib/variant";
 import { ReviewBar } from "@/components/review/review-bar";
+import { getSession } from "@/lib/session";
 import "@/components/variants/variants.css";
 
 export const metadata: Metadata = {
@@ -19,13 +20,22 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 // names) are isolated where they appear.
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const v = await variant();
+  // Review mode only: which demo role is signed in, for the "view as" buttons.
+  const reviewRole = variantsEnabled() ? await currentDemoRole() : "visitor";
   return (
     <html lang="he" dir="rtl" data-v={v}>
       <body>
         <a className="skip" href="#main">דילוג לתוכן</a>
-        {variantsEnabled() && <ReviewBar current={v} />}
+        {variantsEnabled() && <ReviewBar current={v} role={reviewRole} />}
         {children}
       </body>
     </html>
   );
+}
+
+async function currentDemoRole(): Promise<"visitor" | "coach" | "trainee" | "newbie"> {
+  const s = await getSession().catch(() => null);
+  if (!s) return "visitor";
+  if (s.role === "coach") return "coach";
+  return s.relationshipId && (s.displayName ?? "").startsWith("רוני") ? "newbie" : "trainee";
 }

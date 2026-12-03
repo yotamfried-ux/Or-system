@@ -59,8 +59,12 @@ html[data-v="a"] .rail { border: 0; box-shadow: 1px 0 0 var(--line); }
 html[data-v="a"] .rail a.navlink[aria-current="page"] { background: var(--ink); color: #fff; }
 html[data-v="a"] .tnav { border-bottom-color: transparent; }
 .tmp-label { position: absolute; inset-inline-start: 10px; top: 10px; z-index: 2; background: rgba(23, 22, 43, .72); color: #fff; font: 600 11.5px var(--font-ui); padding: 3px 8px; border-radius: 999px; }
-/* review-only design switcher: a thin in-flow strip at the very top (never overlays page controls) */
-.review-bar { position: relative; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 4px 12px; background: #17162b; font-family: system-ui, sans-serif; }
-.review-bar a { color: #e8e6f2; text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 4px 9px; border-radius: 8px; min-height: 28px; display: inline-flex; align-items: center; }
-.review-bar a[aria-current="true"] { background: #ffd13d; color: #17162b; }
-.review-bar__home { color: #ffd13d !important; margin-inline-end: auto; }
+/* review-only navigation strip: in flow at the very top (never overlays page controls) */
+.review-bar { position: relative; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 12px; background: #17162b; font-family: system-ui, sans-serif; }
+.review-bar__group { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.review-bar__label { color: #a9a6c2; font-size: 12px; font-weight: 600; margin-inline-end: 2px; }
+.review-bar a, .review-bar button { color: #e8e6f2; background: transparent; border: 0; text-decoration: none; font: 600 12.5px system-ui, sans-serif; padding: 5px 9px; border-radius: 8px; min-height: 30px; display: inline-flex; align-items: center; cursor: pointer; }
+.review-bar a:hover, .review-bar button:hover { background: #2c2b45; }
+.review-bar a[aria-current="true"], .review-bar button[aria-current="true"] { background: #ffd13d; color: #17162b; }
+.review-bar form { display: inline; margin: 0; }
+.review-bar__home { color: #ffd13d !important; }

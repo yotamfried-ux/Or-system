@@ -20,7 +20,7 @@ const probe = () => {
 const b = await chromium.launch(); const rows = [];
 for (const w of widthsArg.split(",").map(Number)) for (const [acc, paths] of roles) {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem" }); if (process.env.OR_V) await ctx.addCookies([{ name: "or_v", value: process.env.OR_V, url: "http://127.0.0.1:3100" }]); const p = await ctx.newPage();
-  if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach|onboarding)/); }
+  if (acc) { await p.goto(base + "/login"); await p.fill("#email", acc.email); await p.fill("#password", acc.password); await p.click("form:has(#email) button[type=submit]"); await p.waitForURL(/\/(app|coach|onboarding)/); }
   for (const path of paths) { await p.goto(base + path); await p.waitForLoadState("networkidle"); rows.push({ width: w, path: path.replace(/[0-9a-f-]{36}/, ":id"), ...(await p.evaluate(probe)) }); }
   await ctx.close();
 }

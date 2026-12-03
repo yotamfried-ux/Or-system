@@ -3,7 +3,7 @@ const cred = JSON.parse(readFileSync(".review-credentials.local.json","utf8")).a
 const b = await chromium.launch(); const bad=[]; let checked=0;
 for (const acc of [cred.owner, cred.trainee_noa, null]) {
   const ctx = await b.newContext(); const p = await ctx.newPage();
-  if (acc) { await p.goto(base+"/login"); await p.fill("#email",acc.email); await p.fill("#password",acc.password); await p.click("button[type=submit]"); await p.waitForURL(/\/(app|coach)/); }
+  if (acc) { await p.goto(base+"/login"); await p.fill("#email",acc.email); await p.fill("#password",acc.password); await p.click("form:has(#email) button[type=submit]"); await p.waitForURL(/\/(app|coach)/); }
   const start = acc ? (acc===cred.owner?["/coach","/coach/clients","/coach/programs"]:["/app"]) : ["/","/login","/privacy"];
   const seen=new Set();
   for (const s of start) { await p.goto(base+s); const hrefs = await p.$$eval("a[href^='/']", as=>as.map(a=>a.getAttribute("href"))); for (const h of hrefs) seen.add(h.split("#")[0]); }

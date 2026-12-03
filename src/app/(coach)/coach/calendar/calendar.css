@@ -13,3 +13,9 @@
 .cal-item.is-partial { background: var(--lilac); }
 .cal-item time { font-weight: 700; }
 .cal-item div { display: grid; min-width: 0; } .cal-item a { color: var(--ink); font-weight: 650; text-decoration: none; }
+/* Equal card anatomy so the "שינוי" buttons line up across days: the description is fixed to two lines */
+@media (min-width: 1200px) {
+  .cal-item { align-content: start; grid-template-rows: auto auto auto; }
+  .cal-item div .meta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; line-height: 1.45; }
+  .cal-item > .btn, .cal-item > button { justify-self: stretch; }
+}

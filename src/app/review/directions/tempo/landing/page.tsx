@@ -22,7 +22,7 @@ export default function LandingPage() {
     <div className="t-land">
       <header className="t-lhead">
         <Brand onInk />
-        <Link href="/review/directions/tempo/home" className="t-btn t-btn--onink t-btn--sm">כניסה למתאמנות</Link>
+        <Link href="/review/directions/tempo/home" className="t-btn t-btn--onink t-btn--sm">כניסה</Link>
       </header>
       <main id="main">
         <section className="t-lhero" aria-labelledby="h1">
@@ -92,7 +92,7 @@ export default function LandingPage() {
       </main>
       <footer className="t-lfoot">
         <Brand onInk />
-        <Link href="/review/directions/tempo/home" className="t-link t-link--onink">כניסה למתאמנות</Link>
+        <Link href="/review/directions/tempo/home" className="t-link t-link--onink">כניסה</Link>
       </footer>
     </div>
   );

@@ -23,10 +23,10 @@ function Nav({ c, sections, plans }: Pick<Props, "c" | "sections" | "plans">) {
       <Link href="/" aria-label="אור · דף הבית" className="vl-nav__brand"><Wordmark size={30} /></Link>
       <nav aria-label="ניווט באתר" className="vl-nav__links">{sections.includes("services") && <a href="#services">שירותים</a>}<a href="#how">איך מתחילות</a>{plans.length > 0 && <a href="#plans">מסלולים</a>}<a href="#contact">שאלות ופנייה</a></nav>
       <div className="vl-nav__actions">
-        <Link className="btn btn--sm btn--ghost vl-nav__login" href="/login">כניסה למתאמנות</Link>
+        <Link className="btn btn--sm btn--ghost vl-nav__login" href="/login">כניסה</Link>
         <a className="btn btn--sm btn--sun" href="#contact">{c.hero?.cta_label || "לשיחת היכרות"}</a>
         <details className="lp-menu"><summary className="iconbtn" aria-label="תפריט"><Icon name="list" /></summary>
-          <nav aria-label="ניווט באתר (נייד)" className="lp-menu__panel"><a href="#services">שירותים</a><a href="#how">איך מתחילות</a><a href="#plans">מסלולים</a><a href="#contact">שאלות ופנייה</a><Link className="btn btn--quiet" href="/login"><Icon name="user" />כניסה למתאמנות</Link></nav></details>
+          <nav aria-label="ניווט באתר (נייד)" className="lp-menu__panel"><a href="#services">שירותים</a><a href="#how">איך מתחילות</a><a href="#plans">מסלולים</a><a href="#contact">שאלות ופנייה</a><Link className="btn btn--quiet" href="/login"><Icon name="user" />כניסה</Link></nav></details>
       </div>
     </header>
   );
@@ -74,7 +74,7 @@ function Img({ src }: { src: string }) {
 }
 
 function Foot({ version }: { version: number }) {
-  return <footer className="vl-foot"><Wordmark size={22} /><nav aria-label="מידע משפטי" className="row"><Link href="/privacy">פרטיות</Link><Link href="/terms">תנאי שימוש</Link><Link href="/accessibility">נגישות</Link><Link href="/login">כניסה למתאמנות</Link></nav><p className="vl-small">גרסת דף <bdi className="num">{version}</bdi> · סביבת בדיקה, תוכן לדוגמה עד לאישור אור.</p></footer>;
+  return <footer className="vl-foot"><Wordmark size={22} /><nav aria-label="מידע משפטי" className="row"><Link href="/privacy">פרטיות</Link><Link href="/terms">תנאי שימוש</Link><Link href="/accessibility">נגישות</Link><Link href="/login">כניסה</Link></nav><p className="vl-small">גרסת דף <bdi className="num">{version}</bdi> · סביבת בדיקה, תוכן לדוגמה עד לאישור אור.</p></footer>;
 }
 
 /** Product illustration for H-B: the real Today instrument, drawn with clearly labelled example values. */

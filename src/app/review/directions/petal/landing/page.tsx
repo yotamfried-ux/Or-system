@@ -10,7 +10,7 @@ export default function Page() {
         <a className="l-brand" href="#top"><Petal state="brand" size={28} />OR</a>
         <div className="l-links"><a href="#services">שירותים</a><a href="#how">איך זה עובד</a><a href="#plans">מסלולים</a></div>
         <div style={{ display: "flex", gap: 6 }}>
-          <a className="btn btn--sm" href="#login">כניסה למתאמנות</a>
+          <a className="btn btn--sm" href="#login">כניסה</a>
           <a className="btn btn--sm btn--zest" href="#contact">לשיחת היכרות</a>
         </div>
       </nav>

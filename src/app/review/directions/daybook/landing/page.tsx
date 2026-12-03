@@ -13,7 +13,7 @@ export default function LandingPage() {
       <div className="db-lwrap">
         <header className="db-lhead">
           <Brand />
-          <Link href={href("home")} className="db-btn is-ghost">כניסה למתאמנות</Link>
+          <Link href={href("home")} className="db-btn is-ghost">כניסה</Link>
         </header>
 
         <main id="main">
@@ -90,7 +90,7 @@ export default function LandingPage() {
           </section>
         </main>
 
-        <footer className="db-foot"><p>אור · אימוני כוח וליווי אישי · <Link href={href("home")}>כניסה למתאמנות</Link></p></footer>
+        <footer className="db-foot"><p>אור · אימוני כוח וליווי אישי · <Link href={href("home")}>כניסה</Link></p></footer>
       </div>
     </div>
   );
