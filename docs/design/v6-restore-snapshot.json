@@ -1,0 +1,21 @@
+{
+  "purpose": "Restore point for the V6 file before the in-place redesign. A named Figma version cannot be created via the API in this runtime; use Figma version history at or before the timestamp below, plus these values.",
+  "fileKey_ref": "see figma-handoff-manifest.json",
+  "taken_at": "2026-12-01T16:39:34.598Z",
+  "page": "OR · V6 Editorial Wellness (0:1)",
+  "variables_OR_Colors_Light_rgb01": {
+    "canvas": [0.9804,0.9804,0.9686], "white": [1,1,1], "ink": [0.2745,0.1412,0.1647], "muted": [0.3882,0.2784,0.2941],
+    "blue": [0.6706,0.7961,0.9137], "pale": [0.898,0.9373,0.9725], "sand": [0.851,0.8353,0.8157], "peach": [0.9725,0.9686,0.902],
+    "yellow": [1,0.9451,0.7216], "dark": [0.2745,0.1412,0.1647], "green": [0.1294,0.4039,0.2784], "red": [0.6078,0.2039,0.2039],
+    "control/border": [0.5255,0.4667,0.4824], "periwinkle": [0.5882,0.6706,0.8235]
+  },
+  "main_components": {
+    "OR / Action / Primary": "10:360 170x46", "OR / Action / Secondary": "10:362 150x46",
+    "OR / List / Detail row": "10:364 310x65", "OR / Field / Text or number": "35:1081 354x116",
+    "OR / Icon / *": "10:332..10:359 20x20 (home, users, calendar, chat, list, alert, file, chart, check, play)"
+  },
+  "text_styles": [],
+  "all_text_font": "Heebo",
+  "sections": 39,
+  "baseline_metrics": "v6-baseline-metrics.json"
+}

@@ -1,0 +1,2 @@
+-- Reproducible synthetic fixtures are isolated in the transaction-based test suite.
+-- A new local environment is otherwise empty.

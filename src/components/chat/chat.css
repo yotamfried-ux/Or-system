@@ -1,0 +1,10 @@
+.chat { display: grid; gap: 12px; }
+.chat__list { list-style: none; margin: 0; padding: 12px; display: grid; gap: 8px; align-content: start; max-height: min(62dvh, 640px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); }
+.chat__empty { color: var(--ink-3); text-align: center; padding: 24px; }
+.chat__msg { max-width: min(78%, 560px); justify-self: start; background: var(--surface-2); border-radius: 18px 18px 18px 6px; padding: 10px 14px; display: grid; gap: 4px; }
+.chat__msg.is-mine { justify-self: end; background: var(--sky); border-radius: 18px 18px 6px 18px; }
+.chat__msg p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat__msg time { font-size: 12.5px; color: var(--ink-3); }
+.chat__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.chat__input { min-height: 52px; resize: vertical; }
+.chat__err { grid-column: 1 / -1; color: var(--urgent); font-weight: 600; }

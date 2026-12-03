@@ -1,5 +1,7 @@
 # OR Figma → Frontend handoff (required after approval)
 [Live Figma](https://www.figma.com/design/6q5VANaMje3bBBSWcn91Mx) · [machine-readable inventory](figma-handoff-manifest.json) · [task evidence](ux-task-paths.json). Current review candidate: 112 screens, 13 main components, 13 color variables; 0 Auto Layout frames in prior structural audit; 553 navigation reactions >=44px, 24 cross-width transitions still open. Not final design acceptance.
+
+> **2026-12-01 Wellness Fusion redesign:** colour variables were renamed to semantic tokens, the font changed from Heebo to Rubik + Frank Ruhl Libre, and 14 component sets were added. Use the [token rename map](redesign-report.md#token-rename-map-frontend-contract) and [DESIGN.md](../../DESIGN.md). Older counts below are historical.
 ## Proven extraction
 Figma MCP get_design_context on M01 (12:451), clientLanguages typescript,css and clientFrameworks react,nextjs returned React/TSX component definitions, CSS variables, SVG asset references and screenshot; get_code_connect_map returned {}. Extraction succeeded, not full conversion; asset URLs ephemeral, not committed. No Code Connect installed/published, no frontend started. Official https://developers.figma.com/docs/figma-mcp-server/ ; https://developers.figma.com/docs/figma-mcp-server/code-connect-integration/ . Use the figma-design-to-code skill before every context call; no screenshot as implementation.
 ## Workflow / implementation gate

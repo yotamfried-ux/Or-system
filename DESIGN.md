@@ -1,4 +1,21 @@
-# OR — Design direction V3 (proposal, not approved)
+# OR — Design
+
+## Frontend review candidate — 2026-12-02 (active)
+Per [V1 §24](docs/specification/V1.md#frontend-review-candidate) and the [benchmark contract](docs/specification/frontend-benchmark-qualification.md), a new visual identity is developed in the real frontend (branch `claude/frontend-review-candidate`). The Wellness Fusion Figma work below, V9 HTML and Stitch are **historical evidence for coverage only**; their palette, tokens and components are not a foundation. The new design system is documented in [docs/frontend/design-system.md](docs/frontend/design-system.md).
+
+## Wellness Fusion Figma redesign — 2026-12-01 (historical)
+One active UI/UX version in Figma file `6q5VANaMje3bBBSWcn91Mx`; start at "00 · התחלה כאן" → "מסלול סקירה קצר". Evidence: [redesign report](docs/design/redesign-report.md), [decision](docs/design/direction-decision.md), [directions review](docs/design/directions-review.md), [result review](docs/design/redesign-review.md), [before](docs/design/v6-baseline-metrics.json) / [after](docs/design/redesign-after-metrics.json), [research](docs/research/ui-ux-redesign-research.md).
+- **Colour:** light page `#FAFAF7`, paper cards `#FFFDF8`, meaning tiles cream `#F8F7E6` (people), sky `#ABCBE9` (schedule / hero), smoky `#96ABD2` (progress); bordeaux `#46242A` for text and the single primary action.
+- **Banana `#FFF1B8` = "focus now" only.** It marks the current set, today, the soonest attention item, and the landing CTA. It is never a background for medical, pain or legal content.
+- **Urgent:** red `#B42318` + icon + words. Never colour alone.
+- **Type:** Frank Ruhl Libre for greetings and headings (≥22px); Rubik for UI and data (tabular figures). 17 text styles, 10 sizes.
+- **Shape:** radius 8 / 12 / 20 / pill, bound to variables. Spacing on a 4px scale. Targets ≥44px; primary ≥48px.
+- **Components** (14 sets, with states): Action Primary/Secondary/Filter chip/Stepper, Chip Status, Tile Meaning, List Attention row / Detail row, Workout Set row, Week Day, Nav Item, Feedback Banner, State Placeholder (empty/loading/error), Dialog Confirm, Field.
+- **Motion:** 150–250 ms state changes; reduced motion = no transforms. Prototype wiring of motion is BLOCKED in this runtime; see the report.
+- Not approved: the direction, the photo, the copy, prices, legal text, frontend start.
+
+## History (superseded)
+### V3 notes (historical)
 Canonical requirements: [V1 §§7–8](docs/specification/V1.md). V3 supersedes V2. See [research](docs/research/v3-reference-products.md), [anti-slop](docs/design/anti-slop-workflow.md), [palette](design/palette.json).
 Mode: Operate. Premium, warm editorial precision; borrow Portfolio craft and Tori operational conventions, not their brands. Ivory, espresso, restrained pastel blue, quiet rose text/icon for urgent health. No yellow report background, no color-only status. Yellow is retained only in original reference palette. Typography and final token pairs need approval and contrast tests.
 Coach: compact actionable queue with explicit reason/date/action, agenda alongside on desktop; empty queue does not push schedule down; all urgent health reports remain findable. Trainee: weekly personal path, next workout, clear tasks, all exercises in vertical scroll with prior results, editable sets, quick done, alternatives/bonus, manual persistent timer. No forced workout wizard.

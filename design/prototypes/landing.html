@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="דף הנחיתה של אור: אימונים אישיים, ליווי אונליין ואימונים קבוצתיים. עיבוד עיצובי בלבד.">
+<title>אור · אימונים וליווי אישי</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--or-border-subtle); }
+  .logo { font: 700 28px/1 var(--or-font-display); }
+  .hero { display: grid; gap: 24px; margin: 24px 0; padding: 24px; background: var(--or-tile-cream); border: 1px solid var(--or-border-subtle); border-radius: var(--or-radius-lg); }
+  .hero h1 { font-size: clamp(36px, 7vw, 56px); line-height: 1.1; }
+  .hero p { margin: 0; color: var(--or-text-secondary); max-width: 52ch; }
+  .photo { min-height: 240px; border-radius: var(--or-radius-lg); background: var(--or-tile-sky); display: grid; place-items: center; text-align: center; padding: 16px; }
+  .photo span { font-size: 14px; }
+  section { padding: 64px 0; border-bottom: 1px solid var(--or-border-subtle); }
+  .eyebrow { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--or-text-secondary); }
+  h2 { font-size: clamp(30px, 3.6vw, 52px); margin-bottom: 12px; }
+  .services { list-style: none; margin: 0; padding: 0; }
+  .services li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--or-border-subtle); }
+  .services strong { display: block; font-size: 18px; }
+  .services span { color: var(--or-text-secondary); font-size: 14px; }
+  .plans { display: grid; gap: 16px; }
+  .plan { border-radius: var(--or-radius-lg); padding: 24px; display: grid; gap: 12px; }
+  .plan.basic { background: var(--or-tile-sky); }
+  .plan.premium { background: var(--or-action-primary); color: var(--or-text-on-primary); }
+  .plan h3 { margin: 0; font: 700 26px/1.2 var(--or-font-display); }
+  .plan p { margin: 0; font-size: 14px; }
+  form { display: grid; gap: 16px; max-width: 560px; }
+  label { display: grid; gap: 8px; font-weight: 600; font-size: 14px; }
+  input { min-height: 48px; border-radius: var(--or-radius-md); border: 1px solid var(--or-border-control); padding: 0 12px; font: inherit; background: var(--or-surface-card); }
+  .hint { font-weight: 400; color: var(--or-text-secondary); font-size: 12px; }
+  footer { padding: 24px 0 40px; font-size: 14px; color: var(--or-text-secondary); }
+  @media (min-width: 768px) { .hero { grid-template-columns: 1fr 1fr; padding: 40px; align-items: center; } .plans { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="logo">OR.</span><a class="btn" href="#login" style="display:inline-flex;align-items:center;text-decoration:none">כניסה למתאמנות</a></header>
+  <main>
+    <div class="hero">
+      <div>
+        <h1>אימונים בקצב שלך.</h1>
+        <p>תוכנית אימונים אישית, ליווי אונליין ואימונים בסטודיו, עם מקום לשגרה, למטרות ולהתקדמות שלך.</p>
+        <p style="margin-top:20px"><a class="btn btn-focus" href="#contact" style="display:inline-flex;align-items:center;text-decoration:none">נדבר על המסלול שמתאים לך</a></p>
+      </div>
+      <div class="photo" role="img" aria-label="מקום לתמונה מאושרת של אור"><span>מקום לתמונה מאושרת של אור</span></div>
+    </div>
+    <section aria-labelledby="about"><h2 id="about">אני אור.</h2><p>[כאן ייכנס הסיפור האישי של אור, ההכשרה והגישה שלה, בנוסח שהיא תאשר.]</p></section>
+    <section aria-labelledby="svc"><h2 id="svc">מה מתאים לך?</h2>
+      <ul class="services">
+        <li><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v11H8l-4 3z"/></svg><div><strong>ליווי אונליין</strong><span>תוכנית אימונים ומעקב בהתאם למסלול.</span></div></li>
+        <li><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><div><strong>אימון אישי</strong><span>אימון אישי בתיאום עם אור.</span></div></li>
+        <li><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .6 3 2.3 3 5"/></svg><div><strong>אימונים קבוצתיים</strong><span>אימונים בקבוצה בהתאם לזמינות ולמסגרת.</span></div></li>
+      </ul>
+    </section>
+    <section aria-labelledby="plans"><h2 id="plans">בחרי את רמת הליווי שלך</h2>
+      <div class="plans">
+        <article class="plan basic"><h3>Basic</h3><p>תוכנית אימונים וליווי בהתאם לתנאי המסלול.</p><p>מחיר ותנאים יפורסמו לאחר אישור אור.</p><a class="btn btn-primary" href="#contact" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">התעניינות במסלול</a></article>
+        <article class="plan premium"><h3>Premium</h3><p>ליווי מורחב ומעקב לפי תנאי המסלול.</p><p>מחיר ותנאים יפורסמו לאחר אישור אור.</p><a class="btn" href="#contact" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">התעניינות במסלול</a></article>
+      </div>
+    </section>
+    <section id="contact" aria-labelledby="ct"><h2 id="ct">בואי נדבר.</h2><p>השאירי שם ודרך חזרה. אין צורך לפתוח חשבון או למסור מידע רפואי.</p>
+      <form><label>שם מלא<input name="name" autocomplete="name" required></label><label>טלפון או אימייל<input name="contact" autocomplete="email" required><span class="hint">הפרטים ישמשו לחזרה בנוגע לפנייה בלבד.</span></label><button class="btn btn-primary" type="submit">שליחת פנייה (הדגמה)</button></form>
+    </section>
+  </main>
+  <footer>OR. · פרטיות · נגישות · תנאי שירות. אב־טיפוס בלבד: הטקסטים, התמונות והמחירים טעונים אישור.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-01",
+  "figmaFile": "6q5VANaMje3bBBSWcn91Mx",
+  "version": "V6 Editorial Wellness (before redesign)",
+  "script": "scripts/figma-audit.js (identical code re-run after redesign)",
+  "structural": {"frames":440,"duplicateScreenKeys":6,"texts":6610,"textStylePct":0,"fonts":{"Heebo":6610},"distinctFontSizes":31,"distinctRadii":8,"radii":[4,7,8,10,12,16,20,24],"distinctEffects":0,
+    "contrast":{"checked":6610,"fail":9,"note":"all 9 on the landing Premium card at three widths; nearest-opaque-ancestor proxy may miss a sibling background layer — verify visually"},
+    "rtl":{"issuesHebrewLeftAligned":0},"touch":{"dsActionInstances":1332,"under44":0},
+    "designSystem":{"instances":1702,"distinctMainComponents":9,"localComponents":14,"colorVariables":14,"solidFills":3739,"boundFillPct":100},"overflowRootChildren":0},
+  "navigation": {
+    "status": "RECORDED, not re-measured",
+    "reason": "The Figma interactivity API (getInteractionsAsync/createInteractionAsync) is not available in this MCP runtime, and the legacy reactions API may not be used; existing prototype links cannot be read.",
+    "recordedFrom": ["docs/design/ux-task-paths.json (22 frozen paths, 66 minimum transitions)", "docs/design/customer-excel-ux-validation.json (49 checkpoint paths)", "DESIGN.md V6 evidence: 440/440 reachable, 12 starting points, 1,760 reactions, 81 catalog links"]
+  },
+  "visual": "screenshots reviewed: owner home 1440 (51:966), trainee today 390 (59:1838), workout 390 (63:2970), landing 390 (103:1786); scored with docs/design/redesign-rubric.md in docs/design/directions-review.md"
+}

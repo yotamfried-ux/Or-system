@@ -1,0 +1,92 @@
+/* shared variant building blocks (unboxed sections, rows, timeline) */
+.vt-sec { display: grid; gap: 10px; align-content: start; }
+.vt-sec__h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.vt-sec__h h2 { font-size: 22px; }
+.vt-muted { color: var(--ink-3); }
+.vt-rows { list-style: none; margin: 0; padding: 0; }
+.vt-rows li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.vt-rows li span { display: grid; } .vt-rows small { color: var(--ink-3); font-size: 14px; }
+.vt-timeline { list-style: none; margin: 0; padding: 0 22px 0 0; position: relative; }
+.vt-timeline::before { content: ""; position: absolute; inset-block: 8px; inset-inline-start: 6px; width: 2px; background: var(--line-strong); }
+.vt-timeline li { position: relative; display: grid; gap: 2px; padding: 8px 0 14px; }
+.vt-timeline li::before { content: ""; position: absolute; inset-inline-start: -22px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--sky-2); border: 2px solid var(--canvas); }
+.vt-timeline__when .num { color: var(--ink-3); font-size: 14px; }
+.vt-timeline__what { font-weight: 600; }
+
+/* ---------- H-B ---------- */
+.vb-today { display: grid; gap: 28px; }
+.vb-head p { color: var(--ink-3); font-size: 15px; }
+.vb-head h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; }
+.vb-hero { display: grid; gap: 20px; align-items: center; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .vb-hero { grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr); gap: 48px; } }
+.vb-dial { position: relative; margin: 0; width: min(100%, 440px); justify-self: center; aspect-ratio: 1; }
+.vb-dial svg { width: 100%; height: 100%; display: block; }
+.vb-dial__inner { fill: var(--surface); }
+.vb-dial__seg { fill: none; stroke-width: 26; stroke-linecap: butt; stroke: var(--surface-2); }
+.vb-dial__seg.is-done { stroke: var(--ink); } .vb-dial__seg.is-partial { stroke: var(--lilac-2); } .vb-dial__seg.is-today { stroke: var(--sun); }
+.vb-dial__seg.is-planned { stroke: var(--sky-2); } .vb-dial__seg.is-missed { stroke: var(--line-strong); stroke-dasharray: 4 5; } .vb-dial__seg.is-rest { stroke: var(--surface-2); }
+.vb-dial__day { font: 600 13px var(--font-ui); text-anchor: middle; fill: var(--ink-2); }
+.vb-dial__seg.is-done + .vb-dial__day { fill: #fff; }
+.vb-dial__center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 2px; color: var(--ink-2); font-size: 15px; }
+.vb-num { font: 500 clamp(72px, 22vw, 112px)/0.9 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink); letter-spacing: -0.03em; }
+.vb-num__of { font-size: 0.42em; color: var(--ink-3); letter-spacing: 0; }
+.vb-hero__copy { display: grid; gap: 12px; align-content: center; }
+.vb-kicker { font-weight: 600; font-size: 15px; color: var(--ink-2); display: inline-flex; gap: 8px; align-items: center; }
+.vb-kicker.is-now::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgba(255, 200, 58, .3); }
+.vb-title { font: 400 clamp(40px, 7vw, 68px)/1.02 var(--font-display); letter-spacing: -0.015em; }
+.vb-when { font-size: 18px; color: var(--ink-2); }
+.vb-hero__copy .btn { justify-self: start; min-height: 56px; padding: 0 28px; font-size: 17px; }
+.vb-quote { margin: 12px 0 0; padding: 0 18px 0 0; border-inline-start: 3px solid var(--sky-2); }
+.vb-quote p { font: 400 21px/1.45 var(--font-display); color: var(--ink); }
+.vb-quote footer { color: var(--ink-3); font-size: 14px; margin-top: 4px; }
+.vb-weektext { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 13px; color: var(--ink-3); }
+.vb-weektext b { display: block; color: var(--ink); font-size: 14px; }
+.vb-weektext li[aria-current="date"] b { text-decoration: underline 3px var(--sun); text-underline-offset: 4px; }
+.vb-cols { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .vb-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; } }
+
+/* ---------- H-C ---------- */
+.vc-today { display: grid; gap: 24px; }
+.vc-field { position: relative; overflow: hidden; margin-inline: -16px; padding: 28px 20px 32px; display: grid; gap: 8px; min-height: 58dvh; align-content: end; color: var(--ink); }
+@media (min-width: 900px) { .vc-field { margin-inline: 0; padding: 48px; min-height: 480px; border-radius: 4px; } }
+.vc-field.is-now { background: var(--sun); } .vc-field.is-schedule { background: var(--sky); } .vc-field.is-rest { background: var(--surface-2); }
+.vc-field > * { position: relative; z-index: 1; }
+.vc-hello { font-weight: 600; font-size: 16px; }
+.vc-big { font: 400 clamp(96px, 30vw, 220px)/0.82 var(--font-display); letter-spacing: -0.02em; margin: 8px 0 4px; }
+.vc-title { font: 400 clamp(28px, 5vw, 44px)/1.1 var(--font-display); }
+.vc-when { font-size: 20px; font-weight: 600; }
+.vc-cta .btn { min-height: 56px; padding: 0 28px; font-size: 18px; background: var(--ink); color: #fff; border-color: var(--ink); }
+.vc-shape { position: absolute !important; z-index: 0 !important; inset-inline-start: -12%; top: -14%; width: 62%; max-width: 420px; fill: var(--canvas); opacity: .55; }
+.vc-field.is-now .vc-shape { fill: #fff3c4; opacity: .9; }
+.vc-note { font-size: 19px; padding-inline-start: 14px; border-inline-start: 6px solid var(--peri); }
+.vc-week { display: grid; gap: 10px; }
+.vc-week__sum { font: 400 26px var(--font-display); } .vc-week__sum .num { font-size: 34px; }
+.vc-weektext { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.vc-weektext li { display: grid; gap: 4px; padding: 10px 2px; text-align: center; font-size: 12.5px; background: var(--surface-2); }
+.vc-weektext b { font: 400 20px var(--font-display); }
+.vc-weektext .is-done { background: var(--ink); color: #fff; } .vc-weektext .is-partial { background: var(--lilac); }
+.vc-weektext .is-today { background: var(--sun); } .vc-weektext .is-planned { background: var(--sky); }
+.vc-weektext .is-missed { background: transparent; box-shadow: inset 0 0 0 2px var(--line-strong); }
+.vc-cols { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .vc-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; } }
+.vc-today .vt-sec__h h2 { font: 400 28px var(--font-display); }
+@media (max-width: 899px) { .vc-field { margin-top: -20px; } }
+
+/* ---------- H-A ---------- */
+.va-today { display: grid; gap: 28px; }
+.va-hero { position: relative; display: grid; margin-inline: -16px; margin-top: -20px; }
+@media (min-width: 900px) { .va-hero { margin-inline: 0; margin-top: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: 24px; overflow: hidden; background: var(--surface); } }
+.va-hero__img { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; }
+@media (min-width: 900px) { .va-hero__img { aspect-ratio: auto; min-height: 460px; order: 2; } }
+.va-hero__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.va-hero__img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--canvas) 0%, transparent 38%); }
+@media (min-width: 900px) { .va-hero__img::after { background: linear-gradient(to left, var(--surface) 0%, transparent 30%); } }
+.va-hero__copy { display: grid; gap: 12px; align-content: center; padding: 0 20px 8px; margin-top: -56px; position: relative; z-index: 1; }
+@media (min-width: 900px) { .va-hero__copy { margin-top: 0; padding: 48px; } }
+.va-hello { color: var(--ink-2); font-size: 15px; }
+.va-title { font: 300 clamp(44px, 8vw, 76px)/1 var(--font-display); letter-spacing: -0.02em; }
+.va-hero__copy .btn { justify-self: start; min-height: 56px; padding: 0 28px; font-size: 17px; }
+.va-week { display: grid; gap: 16px; justify-items: center; }
+.va-week .vb-dial { width: min(100%, 340px); }
+@media (min-width: 900px) { .va-week { grid-template-columns: 340px minmax(0, 1fr); align-items: center; justify-items: stretch; } }
+@media (max-width: 899px) { .va-hero__img { aspect-ratio: auto; height: clamp(150px, 24vh, 210px); } } /* phones: keep the workout title and start button in the first view */

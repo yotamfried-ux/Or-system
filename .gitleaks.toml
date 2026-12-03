@@ -1,0 +1,12 @@
+# Extends the default gitleaks rules. The only allowlisted values are public
+# Figma design-file identifiers ("fileKey") in design manifests: they identify a
+# shared design file and are not credentials. Everything else stays scanned.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public Figma design-file identifiers in design manifests"
+condition = "AND"
+paths = ['''^docs/design/[^/]+\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"fileKey"\s*:\s*"[A-Za-z0-9]{10,64}",?\s*$''']

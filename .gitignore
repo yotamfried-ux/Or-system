@@ -7,3 +7,13 @@
 .vercel/
 node_modules/
 .next/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+playwright-report/
+test-results/
+
+# Local review harness (synthetic credentials, never commit)
+.review-credentials.local.json
+docs/frontend/evidence/raw/
+.next*/

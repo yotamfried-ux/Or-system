@@ -1,0 +1,28 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { loadWorkout } from "@/lib/workout/load";
+import { formatDate, formatTime } from "@/lib/dates";
+import { StartWorkoutButton } from "../../start-button";
+import { WorkoutScreen } from "./workout-screen";
+import "./workout.css";
+
+export const metadata = { title: "אימון" };
+
+export default async function WorkoutPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const w = await loadWorkout(id);
+  if ("error" in w) notFound();
+  if ("notStarted" in w) {
+    return (
+      <div className="panel stack" style={{ maxWidth: 560 }}>
+        <h1 className="display" style={{ fontSize: 30 }}>{w.title}</h1>
+        <p className="muted">{formatDate(w.scheduledAt)} · <bdi className="num">{formatTime(w.scheduledAt)}</bdi></p>
+        <p>האימון עוד לא התחיל. כשתתחילי, כל התרגילים יופיעו ברשימה אחת והסימונים יישמרו גם בלי חיבור.</p>
+        <StartWorkoutButton calendarWorkoutId={id} resume={false} />
+        <Link href="/app">חזרה לדף הבית</Link>
+      </div>
+    );
+  }
+  return <WorkoutScreen initial={w} />;
+}

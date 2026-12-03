@@ -1,0 +1,82 @@
+[
+ {
+  "path": "/coach",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs/new",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/app",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/login",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/privacy",
+  "width": 390,
+  "violations": []
+ },
+ {
+  "path": "/coach",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/clients",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/coach/programs/new",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/app",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/login",
+  "width": 1440,
+  "violations": []
+ },
+ {
+  "path": "/privacy",
+  "width": 1440,
+  "violations": []
+ }
+]

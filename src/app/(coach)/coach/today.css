@@ -1,0 +1,24 @@
+.ct-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .ct-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; } }
+.ct-ringtile { flex-direction: row; align-items: center; }
+.ct-agenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ct-agenda li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; border-radius: var(--r-row); background: var(--surface-2); }
+.ct-agenda li.is-group { background: var(--sky); }
+.ct-agenda time { font-weight: 700; font-size: 17px; }
+.ct-agenda li div { display: grid; }
+.ct-agenda a { color: var(--ink); font-weight: 700; text-decoration: none; min-height: 28px; }
+.ct-agenda a:hover { text-decoration: underline; }
+a.tile { text-decoration: none; color: inherit; }
+a.tile:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+/* Week horizon: one row per day; each planned workout is a segment (filled = done, half = partial, outline = not yet). Text always states the counts. */
+.ct-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ct-week li { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-areas: "day bar" "day txt"; gap: 2px 12px; align-items: center; padding: 8px 10px; border-radius: var(--r-row); }
+.ct-week li.is-today { background: var(--sun); }
+.ct-week li.is-rest .ct-week__txt { color: var(--ink-3); }
+.ct-week__day { grid-area: day; display: grid; font-weight: 700; }
+.ct-week__day small { font-weight: 500; color: var(--ink-2); font-size: 13px; }
+.ct-week__bar { grid-area: bar; display: flex; gap: 4px; min-height: 10px; }
+.ct-week__bar i { width: 28px; height: 10px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; }
+.ct-week__bar i.is-done { background: var(--ink); }
+.ct-week__bar i.is-partial { background: linear-gradient(to left, var(--ink) 50%, transparent 50%); }
+.ct-week__txt { grid-area: txt; font-size: 14px; }

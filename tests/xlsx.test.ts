@@ -1,0 +1,103 @@
+// Adapted from Tori tests/unit/xlsx.test.ts @ 57f30cb (same owner); OR adds an
+// independent reader (openpyxl) instead of only inspecting our own XML.
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { buildExportWorkbook, payloadSheets, type ExportPayload } from "../src/server/exports";
+import { buildXlsx, sanitizeCellText, XLSX_MIME } from "../src/server/xlsx";
+
+type Cell = { v: unknown; t: string };
+function readBack(bytes: Uint8Array): Record<string, { rtl: boolean; frozen: string | null; rows: Cell[][] }> {
+  const dir = mkdtempSync(join(tmpdir(), "or-xlsx-"));
+  const file = join(dir, "book.xlsx");
+  writeFileSync(file, bytes);
+  const result = spawnSync(process.env.OR_TEST_PYTHON ?? "python3", ["-I", join(__dirname, "tools", "read_xlsx.py"), file], { encoding: "utf8" });
+  if (result.status !== 0) throw new Error(result.stderr);
+  return JSON.parse(result.stdout);
+}
+
+describe("buildXlsx", () => {
+  it("produces a workbook an independent reader opens: RTL, frozen header, Hebrew, numbers", () => {
+    const book = readBack(buildXlsx([
+      { name: "לקוחות", headers: ["שם", "יתרה", "טלפון"], rows: [["נועה כהן", 12.5, "0501234567"], ["Avi", 0, "+972-50"]] },
+    ]));
+    const sheet = book["לקוחות"];
+    expect(sheet.rtl).toBe(true);
+    expect(sheet.frozen).toBe("A2");
+    expect(sheet.rows[1][0].v).toBe("נועה כהן");
+    expect(sheet.rows[1][1]).toEqual({ v: 12.5, t: "n" });
+    expect(sheet.rows[2][1]).toEqual({ v: 0, t: "n" });
+    expect(sheet.rows[1][2]).toEqual({ v: "0501234567", t: "s" }); // leading zero preserved as text
+    expect(XLSX_MIME).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  });
+
+  it("stores malicious text as inert strings, never formulas", () => {
+    const payloads = ["=HYPERLINK(\"http://evil.example\",\"x\")", " =1+1", "＝SUM(A1)", "+cmd|' /C calc'!A0", "@SUM(1)", "-2+3"];
+    const book = readBack(buildXlsx([{ name: "x", headers: ["v"], rows: payloads.map((p) => [p]) }]));
+    const cells = book.x.rows.slice(1).map((r) => r[0]);
+    for (const [i, cell] of cells.entries()) {
+      expect(cell.t).toBe("s");
+      expect(String(cell.v)).toBe(`'${payloads[i]}`);
+    }
+  });
+
+  it("escapes XML, strips control characters and unpaired surrogates", () => {
+    const book = readBack(buildXlsx([{ name: "x", headers: ["v"], rows: [["<a>&\"'\u0001\uD800ok"]] }]));
+    expect(book.x.rows[1][0].v).toBe("<a>&\"'ok");
+  });
+
+  it("deduplicates and sanitizes sheet names, and enforces limits", () => {
+    const book = readBack(buildXlsx([
+      { name: "a/b", headers: ["h"], rows: [] }, { name: "a b", headers: ["h"], rows: [] }, { name: "A B", headers: ["h"], rows: [] },
+    ]));
+    expect(Object.keys(book)).toEqual(["a b", "a b (2)", "A B (3)"]);
+    expect(() => buildXlsx([{ name: "big", headers: ["h"], rows: Array.from({ length: 20001 }, () => ["x"]) }])).toThrow("export_too_large");
+    expect(sanitizeCellText("x".repeat(40000)).length).toBe(32766);
+  });
+});
+
+describe("export payload mapping (B13/B14)", () => {
+  const financial: ExportPayload = {
+    kind: "financial", columns: ["summary", "payments", "refunds", "outstanding"], filters: { from: "2026-11-01", to: "2026-11-30" },
+    snapshot_at: "2026-12-01T10:00:00Z",
+    report: {
+      period: { from: "2026-11-01", to: "2026-11-30", time_zone: "Asia/Jerusalem" },
+      by_currency: { ILS: { received_gross_minor: 80000, refunded_minor: 10000, net_received_minor: 70000, contracted_minor: 120000, outstanding_active_minor: 50000, outstanding_ended_minor: 0, customer_credit_minor: 0 } },
+      unknown: { memberships_without_price: 2, payments_not_linked_to_membership: 0, balances_unknown_renewal_price: 1, balances_unknown_tier_change: 0 },
+      payments: [{ id: "p1", received_on: "2026-11-05", amount_minor: 50000, currency: "ILS", method: "cash", external_reference: null },
+        { id: "p2", received_on: "2026-11-06", amount_minor: 30000, currency: "ILS", method: "bit", external_reference: "=X" }],
+      refunds: [{ id: "r1", payment_id: "p2", refunded_on: "2026-11-07", amount_minor: 10000, currency: "ILS" }],
+      outstanding: [{ membership_id: "m1", customer_name: "נועה", tier: "personal", membership_status: "active", contracted_minor: 120000, paid_minor: 80000, refunded_minor: 10000, outstanding_minor: 50000, currency: "ILS" },
+        { membership_id: "m2", customer_name: null, tier: "basic", membership_status: "active", contracted_minor: 30000, paid_minor: 60000, refunded_minor: 0, outstanding_minor: null, currency: "ILS" }],
+    },
+  };
+
+  it("financial workbook totals reconcile exactly with the source rows", () => {
+    const book = readBack(buildExportWorkbook(financial).bytes);
+    expect(Object.keys(book)).toEqual(["סיכום", "תשלומים", "החזרים", "יתרות פתוחות"]);
+    const summary = Object.fromEntries(book["סיכום"].rows.slice(1).map((r) => [r[1].v, r[2].v]));
+    const paid = book["תשלומים"].rows.slice(1).reduce((s, r) => s + Number(r[1].v), 0);
+    const refunded = book["החזרים"].rows.slice(1).reduce((s, r) => s + Number(r[1].v), 0);
+    expect(summary["התקבל (ברוטו)"]).toBe(paid);
+    expect(summary["החזרים"]).toBe(refunded);
+    expect(summary["התקבל נטו לפני עלויות"]).toBe(paid - refunded);
+    expect(summary["מנויים ללא מחיר רשום (לא ידוע)"]).toBe(2);
+    expect(book["תשלומים"].rows[1][4].v).toBe("לא נרשם");
+    expect(book["תשלומים"].rows[2][4]).toEqual({ v: "'=X", t: "s" });
+    expect(book["יתרות פתוחות"].rows[2][6].v).toBe("לא ידוע");
+    expect(summary["יתרות לא ידועות — חידוש ללא מחיר"]).toBe(1);
+  });
+
+  it("customer workbook only emits allowlisted columns and rejects others", () => {
+    const payload: ExportPayload = { kind: "customers", columns: ["name", "status", "remaining_sessions"], filters: {}, snapshot_at: "x",
+      rows: [{ name: "נועה", status: "active", remaining_sessions: 0, email: "secret@example.test" }] };
+    const { sheets, rowCount } = payloadSheets(payload);
+    expect(rowCount).toBe(1);
+    expect(sheets[0].headers).toEqual(["שם", "סטטוס", "אימונים שנותרו"]);
+    expect(JSON.stringify(sheets)).not.toContain("secret@example.test");
+    expect(() => payloadSheets({ ...payload, columns: ["name", "email"] })).toThrow("invalid_export_scope");
+    expect(() => payloadSheets({ ...financial, report: { ...financial.report!, payments: [{ amount_minor: 1.5 }] } })).toThrow("invalid_amount");
+  });
+});

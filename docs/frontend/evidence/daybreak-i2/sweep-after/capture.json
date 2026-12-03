@@ -1,0 +1,136 @@
+[
+ {
+  "screen": "1-coach-dashboard",
+  "width": 320,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "2-clients",
+  "width": 320,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "3-program-builder",
+  "width": 320,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 1,
+   "clippedSample": [
+    "input num=הורדה של 20% בכל סבב"
+   ]
+  }
+ },
+ {
+  "screen": "4-trainee-home",
+  "width": 320,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "5-active-workout",
+  "width": 320,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "6-landing",
+  "width": 320,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "1-coach-dashboard",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "2-clients",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "3-program-builder",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "4-trainee-home",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "5-active-workout",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ },
+ {
+  "screen": "6-landing",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0,
+   "clippedInputs": 0,
+   "clippedSample": []
+  }
+ }
+]

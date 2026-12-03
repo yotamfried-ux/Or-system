@@ -1,0 +1,419 @@
+{
+ "measuredAt": "2026-12-02T12:32:21.591Z",
+ "unbuiltTargets": 11,
+ "list": [
+  "owner /coach/settings",
+  "owner /coach/calendar",
+  "owner /coach/clients/:id",
+  "owner /coach/messages",
+  "owner /coach/reports",
+  "owner /coach/programs/exercises",
+  "trainee /app/progress",
+  "trainee /app/calendar",
+  "trainee /app/messages",
+  "trainee /app/account",
+  "trainee /app/checkin/:id"
+ ],
+ "raw": [
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/settings",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/calendar?new=1",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=tracking&pain=121b08c2-f415-41c2-986a-e7e01db2b48e",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/6a3c8d38-057b-4850-964c-9b647d057aa6?tab=tracking",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/e9eeeb33-fbbd-4ba9-80b7-b6f525cd0079?tab=membership",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/6a3c8d38-057b-4850-964c-9b647d057aa6?tab=membership",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/calendar",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=training",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/95f4277b-70da-4582-befa-f850023d6220?tab=training",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/e9eeeb33-fbbd-4ba9-80b7-b6f525cd0079?tab=training",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/messages",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/reports",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/reports?export=customers",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/6a3c8d38-057b-4850-964c-9b647d057aa6",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/e9eeeb33-fbbd-4ba9-80b7-b6f525cd0079",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/e7b57dac-47b4-4d85-8c28-9cf26f0fab1a",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/95f4277b-70da-4582-befa-f850023d6220",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/clients/e8542833-7469-4108-a406-49a95049578c",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 390,
+   "target": "/coach/programs/exercises",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/settings",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/calendar?new=1",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=tracking&pain=121b08c2-f415-41c2-986a-e7e01db2b48e",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/6a3c8d38-057b-4850-964c-9b647d057aa6?tab=tracking",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/e9eeeb33-fbbd-4ba9-80b7-b6f525cd0079?tab=membership",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/6a3c8d38-057b-4850-964c-9b647d057aa6?tab=membership",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/calendar",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b?tab=training",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/95f4277b-70da-4582-befa-f850023d6220?tab=training",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/e9eeeb33-fbbd-4ba9-80b7-b6f525cd0079?tab=training",
+   "from": "/coach",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/messages",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/reports",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/reports?export=customers",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/dbc880e0-81c5-4a15-89e2-770a492a5c6b",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/6a3c8d38-057b-4850-964c-9b647d057aa6",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/e9eeeb33-fbbd-4ba9-80b7-b6f525cd0079",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/e7b57dac-47b4-4d85-8c28-9cf26f0fab1a",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/95f4277b-70da-4582-befa-f850023d6220",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/clients/e8542833-7469-4108-a406-49a95049578c",
+   "from": "/coach/clients",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "owner",
+   "width": 1440,
+   "target": "/coach/programs/exercises",
+   "from": "/coach/programs",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 390,
+   "target": "/app/progress",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 390,
+   "target": "/app/calendar",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 390,
+   "target": "/app/messages",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 390,
+   "target": "/app/account",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 390,
+   "target": "/app/checkin/935c3324-2f9b-4f38-be4c-05197655ef4e",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 1440,
+   "target": "/app/progress",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 1440,
+   "target": "/app/calendar",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 1440,
+   "target": "/app/messages",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 1440,
+   "target": "/app/account",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  },
+  {
+   "role": "trainee",
+   "width": 1440,
+   "target": "/app/checkin/935c3324-2f9b-4f38-be4c-05197655ef4e",
+   "from": "/app",
+   "status": 200,
+   "notBuilt": true
+  }
+ ]
+}

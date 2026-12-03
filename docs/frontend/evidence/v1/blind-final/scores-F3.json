@@ -1,0 +1,239 @@
+{
+ "reviewer": "F3",
+ "candidates": [
+  {
+   "id": "Q4413",
+   "rubricB": {
+    "taste": 8,
+    "composition": 7,
+    "originality": 7,
+    "usability": 8,
+    "typography": 7,
+    "interaction": 6,
+    "responsiveness": 8,
+    "accessibility": 7,
+    "consistency": 8,
+    "total": 73.5
+   },
+   "landing65": {
+    "taste": 8,
+    "composition": 7,
+    "originality": 7,
+    "typography": 7,
+    "consistency": 8,
+    "total": 48
+   },
+   "hardFails": [],
+   "evidence": {
+    "taste": "landing 1440: cream canvas, sky-blue services band, periwinkle card, burgundy plans band, yellow sun motif - close to R01/R02 palette and calm open feel",
+    "composition": "trainee-today 1440: asymmetric hero card with sun horizon vs week ring + inbox column; landing has clear section rhythm but hero is a dashed photo placeholder",
+    "originality": "sun-over-horizon motif carried into logo, hero, today marker and week ring - ownable but simple",
+    "usability": "coach-today 1440: prioritized 'requires attention' list numbered with one CTA each, KPI tiles, today/week columns; all sessions show identical 22:03 time (data oddity)",
+    "typography": "serif display headings (Hebrew) with clean sans body; good scale contrast on landing h1, small meta text a bit light",
+    "interaction": "visible pill buttons, selected yellow nav pill, segmented phone/email toggle, accordion FAQ rows; no motion evidence (capped 6)",
+    "responsiveness": "390 screens reflow to single column with bottom tab bar on both apps; KPI tiles 2x2 on coach 390",
+    "accessibility": "urgent item red + warning icon + word 'דחוף'; good contrast mostly; some grey meta text low contrast",
+    "consistency": "same tokens, sun mark, pill buttons and card radii across landing, trainee and coach"
+   },
+   "strongest": "Coherent warm palette and sun motif applied consistently, with explicit medical-urgency treatment in coach desk",
+   "weakest": "Landing hero dominated by placeholder; app screens are tidy but somewhat generic card grids with sparse visual richness"
+  },
+  {
+   "id": "QC8DD",
+   "rubricB": {
+    "taste": 7,
+    "composition": 6,
+    "originality": 6,
+    "usability": 7,
+    "typography": 7,
+    "interaction": 6,
+    "responsiveness": 7,
+    "accessibility": 7,
+    "consistency": 7,
+    "total": 66
+   },
+   "landing65": {
+    "taste": 6,
+    "composition": 6,
+    "originality": 6,
+    "typography": 7,
+    "consistency": 7,
+    "total": 40.5
+   },
+   "hardFails": [],
+   "evidence": {
+    "taste": "landing 1440: cream canvas with periwinkle/sky cards and one burgundy premium card, but sections separated only by hairlines - less of R01's alternating light/dark band rhythm",
+    "composition": "landing 1440: long uniform stack of hairline-divided sections; trainee-today 1440 hero's sun arc is cropped into a plain circle and right column ends early leaving empty space",
+    "originality": "sun mark in logo and today marker; hero motif weakened to a generic pale circle on trainee screens",
+    "usability": "coach-today 1440: prioritized attention list with filled primary CTA on the urgent item; no week overview; trainee shows ISO date '2026-12-01' instead of localized date; all sessions at 22:03",
+    "typography": "serif Hebrew display headings with clean sans body, good hierarchy, same quality as peer system",
+    "interaction": "filled dark CTA vs outline secondaries, yellow active nav pill, segmented toggle, FAQ accordions; no motion evidence (cap 6)",
+    "responsiveness": "390 reflows cleanly, bottom tab bars; but coach 1440 sidebar placed on the left, odd for an RTL product",
+    "accessibility": "urgent tile and item use red + warning icon + word 'דחוף'; generally good contrast, small grey meta text",
+    "consistency": "shared tokens and components across three screens; navigation side differs from RTL expectation"
+   },
+   "strongest": "Clean, consistent system with clear urgent-item treatment and strong primary CTA on coach desk",
+   "weakest": "Flatter landing rhythm and weakened hero motif; RTL sidebar placed on left; less content density than needed on desktop"
+  },
+  {
+   "id": "Q42B3",
+   "rubricB": null,
+   "landing65": {
+    "taste": 7,
+    "composition": 8,
+    "originality": 7,
+    "typography": 8,
+    "consistency": 8,
+    "total": 48.5
+   },
+   "hardFails": [],
+   "evidence": {
+    "taste": "landing 1440: light cream canvas, abundant human photography, distinct plan cards, purposeful CTAs - strong R01 match, but brown/cream palette lacks the blue/periwinkle accents and organic shapes of R02",
+    "composition": "landing 1440: confident alternation of full-bleed photo bands, split image/text rows, plan cards and recipe grid with good pacing",
+    "originality": "landing 1440: polished editorial wellness brand, though the condensed-serif + lifestyle-photo formula is common in the category",
+    "typography": "landing 1440: elegant condensed serif headlines with italic accents ('Who Move With You') and small-caps eyebrows; body copy small at 390",
+    "consistency": "landing 390/1440: same type, palette and button style throughout; mobile hero text over busy photo is weaker in contrast"
+   },
+   "strongest": "Photography-led editorial composition with refined serif typography and clear plan cards",
+   "weakest": "Generic premium-wellness formula, warm brown palette away from the blue/burgundy taste cues; small body text and text over photos on phone"
+  },
+  {
+   "id": "Q92A1",
+   "rubricB": {
+    "taste": 8,
+    "composition": 8,
+    "originality": 8,
+    "usability": 7,
+    "typography": 8,
+    "interaction": 6,
+    "responsiveness": 8,
+    "accessibility": 6,
+    "consistency": 8,
+    "total": 75.5
+   },
+   "landing65": {
+    "taste": 8,
+    "composition": 8,
+    "originality": 8,
+    "typography": 8,
+    "consistency": 8,
+    "total": 52
+   },
+   "hardFails": [],
+   "evidence": {
+    "taste": "landing 1440: full-bleed alternation sky blue hero with cream organic blob, burgundy services, periwinkle steps, cream about - closest to R01 alternating bands and R02 palette; coach 1440 dark burgundy sidebar echoes R03",
+    "composition": "landing 1440: poster-scale hero type vs small body, oversized step numerals; trainee-today 1440 big yellow 'היום' hero block with week strip as full-width colour tiles - strong scale variation",
+    "originality": "heavy black Hebrew display, colour-blocked square panels and organic blob give an ownable, editorial identity rather than template cards",
+    "usability": "coach-today 1440: three colour-headed columns (attention/today/week) with counts; but the whole 'דורש טיפול 4' header is red although only one item is medical-urgent, diluting the signal; pricing as comparison table is clear; all sessions at 22:03",
+    "typography": "very heavy display Hebrew headlines with strong hierarchy and clean sans body; heading weight may feel loud relative to 'calm' brief",
+    "interaction": "filled dark primary vs outline secondary buttons, yellow active nav, highlighted today rows, segmented toggle; no motion evidence (cap 6)",
+    "responsiveness": "390 versions keep the colour blocks and stack columns cleanly with bottom tab bar; hero type scales well",
+    "accessibility": "urgent item has red + warning icon + word, but the 'דחוף' tag is very small; white-on-red header readable; link-blue underlines visible",
+    "consistency": "same square-cornered blocks, palette, heavy type and buttons across landing, trainee and coach"
+   },
+   "strongest": "Bold, distinctive colour-blocked editorial identity with real scale contrast that matches the R01/R02/R03 cues",
+   "weakest": "Loud heavy type and saturated blocks lean away from calm; red column header over-applies urgency colour; tiny urgent tag"
+  },
+  {
+   "id": "Q0732",
+   "rubricB": {
+    "taste": 8,
+    "composition": 8,
+    "originality": 8,
+    "usability": 8,
+    "typography": 8,
+    "interaction": 6,
+    "responsiveness": 7,
+    "accessibility": 6,
+    "consistency": 8,
+    "total": 76.5
+   },
+   "landing65": {
+    "taste": 7,
+    "composition": 8,
+    "originality": 7,
+    "typography": 8,
+    "consistency": 8,
+    "total": 48.5
+   },
+   "hardFails": [
+    "borderline: coach-today 390 bar-chart and client-matrix labels very small (~9px) - near unreadable, not broken"
+   ],
+   "evidence": {
+    "taste": "coach-today 1440: dark navy sidebar vs bright canvas, large serif title, circular functional ring on trainee - strongest R03 match; landing light canvas with navy band, but little of R02's playful organic shapes or periwinkle/burgundy",
+    "composition": "trainee-today 1440: asymmetric split of editorial workout title vs large segmented week ring; coach 1440 attention column vs bar chart + client x day matrix gives functional rhythm",
+    "originality": "landing 1440 uses a product-preview card (1/3 ring, coach note bubble) as hero visual instead of a photo placeholder; segmented weekday ring is an ownable motif",
+    "usability": "coach-today 1440: KPI strip, prioritized attention list with red rule on urgent, weekly matrix per client with legend; trainee 1440 day strip duplicates ring labels; all sessions at 22:03",
+    "typography": "elegant light serif Hebrew display paired with clean sans body and large numeric '1/3' - clear scale variation",
+    "interaction": "filled primary vs outline secondary pills, today column highlighted, legend states (done/partial/planned/missed); no motion (cap 6)",
+    "responsiveness": "390 trainee places ring first, pushing workout CTA below fold; coach 390 squeezes matrix into tiny type - works but cramped",
+    "accessibility": "urgent: red + warning icon + 'דחוף' word + red rule; but matrix/legend text tiny at 390 and grey day label on navy segment low contrast",
+    "consistency": "same serif/sans pairing, ring motif, navy/yellow/blue accents across landing, trainee and coach"
+   },
+   "strongest": "Functional visual richness close to the R03 reference: navy sidebar, editorial serif, circular week ring and per-client week matrix",
+   "weakest": "Palette leans navy/yellow and misses the warm organic R02 playfulness; dense coach matrix becomes tiny at phone width"
+  },
+  {
+   "id": "Q0B73",
+   "rubricB": {
+    "taste": 8,
+    "composition": 8,
+    "originality": 8,
+    "usability": 7,
+    "typography": 8,
+    "interaction": 6,
+    "responsiveness": 8,
+    "accessibility": 6,
+    "consistency": 8,
+    "total": 75.5
+   },
+   "landing65": {
+    "taste": 8,
+    "composition": 8,
+    "originality": 8,
+    "typography": 8,
+    "consistency": 8,
+    "total": 52
+   },
+   "hardFails": [],
+   "evidence": {
+    "taste": "landing 1440: full-bleed alternation sky blue hero with cream organic blob, burgundy services, periwinkle steps, cream about - closest to R01 alternating bands and R02 palette; coach 1440 dark burgundy sidebar echoes R03",
+    "composition": "landing 1440: poster-scale hero type vs small body, oversized step numerals; trainee-today 1440 big yellow 'היום' hero block with week strip as full-width colour tiles - strong scale variation",
+    "originality": "heavy black Hebrew display, colour-blocked square panels and organic blob give an ownable, editorial identity rather than template cards",
+    "usability": "coach-today 1440: three colour-headed columns (attention/today/week) with counts; but the whole 'דורש טיפול 4' header is red although only one item is medical-urgent, diluting the signal; pricing as comparison table is clear; all sessions at 22:03",
+    "typography": "very heavy display Hebrew headlines with strong hierarchy and clean sans body; heading weight may feel loud relative to 'calm' brief",
+    "interaction": "filled dark primary vs outline secondary buttons, yellow active nav, highlighted today rows, segmented toggle; no motion evidence (cap 6)",
+    "responsiveness": "390 versions keep the colour blocks and stack columns cleanly with bottom tab bar; hero type scales well",
+    "accessibility": "urgent item has red + warning icon + word, but the 'דחוף' tag is very small; white-on-red header readable; link-blue underlines visible",
+    "consistency": "same square-cornered blocks, palette, heavy type and buttons across landing, trainee and coach (all six Q0B73 screens appear visually identical to Q92A1; scored identically for calibration)"
+   },
+   "strongest": "Bold, distinctive colour-blocked editorial identity with real scale contrast that matches the R01/R02/R03 cues",
+   "weakest": "Loud heavy type and saturated blocks lean away from calm; red column header over-applies urgency colour; tiny urgent tag"
+  },
+  {
+   "id": "QFB63",
+   "rubricB": null,
+   "landing65": {
+    "taste": 9,
+    "composition": 7,
+    "originality": 5,
+    "typography": 6,
+    "consistency": 7,
+    "total": 45.5
+   },
+   "hardFails": [
+    "overlay: floating template-marketplace badge covers the 'Personalized Coaching' card copy on landing 1440 and 390",
+    "template testimonials/'Over 200+ reviews' with placeholder names - fabricated-style social proof (reference template content)"
+   ],
+   "evidence": {
+    "taste": "landing 1440: very light canvas, human photography, large modern headings, light-blue/lime alternating cards, flower graphic motif - essentially the R01 wellness reference",
+    "composition": "landing 1440: calm open sections, but 'Meet Our Team' is a monotonous 3x2 grid of near-identical portraits and services cards have large empty interiors",
+    "originality": "landing 1440: generic premium template look; lime + pale blue and petal motif are pleasant but not ownable",
+    "typography": "landing 1440: light grotesk headings at large size, clean but low-contrast thin weights and very small body copy, especially at 390",
+    "consistency": "landing 390/1440: consistent cards, radius and palette; marketplace badge overlaps hero content on both widths"
+   },
+   "strongest": "Matches the calm, light, photo-led wellness mood the trainer referenced, with clear motif and card rhythm",
+   "weakest": "Generic template with repetitive team grid, thin small type, overlapping promo badge and template testimonials"
+  }
+ ]
+}

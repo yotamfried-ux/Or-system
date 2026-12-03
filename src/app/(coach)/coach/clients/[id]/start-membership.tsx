@@ -1,0 +1,26 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { startMembership } from "./actions";
+import { Bidi } from "@/components/ui/bidi";
+
+type Plan = { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null };
+const ils = (m: number, c: string) => new Intl.NumberFormat("he-IL", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(m / 100);
+
+export function StartMembership({ relationshipId, plans, today }: { relationshipId: string; plans: Plan[]; today: string }) {
+  const router = useRouter(); const [pending, start] = useTransition();
+  const [plan, setPlan] = useState(plans[0]?.id ?? ""); const [from, setFrom] = useState(today);
+  const [confirm, setConfirm] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const p = plans.find((x) => x.id === plan);
+  if (!plans.length) return <p className="muted">אין מסלולים מפורסמים בקטלוג.</p>;
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!confirm) { setConfirm(true); return; } start(async () => { const r = await startMembership(relationshipId, plan, from); setMsg({ ok: r.ok, text: r.ok ? "המסגרת נפתחה." : r.message }); setConfirm(false); if (r.ok) router.refresh(); }); }}>
+      <div className="field"><label htmlFor="sm-plan">מסלול</label>
+        <select id="sm-plan" className="select" value={plan} onChange={(e) => { setPlan(e.target.value); setConfirm(false); }}>{plans.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></div>
+      <div className="field"><label htmlFor="sm-from">תאריך התחלה</label><input id="sm-from" type="date" className="input" value={from} onChange={(e) => { setFrom(e.target.value); setConfirm(false); }} /></div>
+      {confirm && p && <p className="banner banner--info" role="status">לאשר פתיחת <Bidi text={p.title} />: <bdi className="num">{ils(p.price_minor, p.currency)}</bdi>, התחייבות ל־<bdi className="num">{p.contract_months}</bdi> חודשים{p.session_count ? <>, <bdi className="num">{p.session_count}</bdi> מפגשים</> : null}. המחיר והתנאים נשמרים במסגרת כפי שהם היום.</p>}
+      {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
+      <div className="row"><button className="btn btn--primary" disabled={pending}>{pending ? "פותחת…" : confirm ? "אישור ופתיחת המסגרת" : "פתיחת מסגרת"}</button>{confirm && <button type="button" className="btn btn--quiet" onClick={() => setConfirm(false)}>ביטול</button>}</div>
+    </form>
+  );
+}

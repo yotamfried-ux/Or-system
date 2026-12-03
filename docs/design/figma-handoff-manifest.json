@@ -1929,5 +1929,24 @@
     "archivedDuplicates": 12,
     "priorEvidenceHistorical": true,
     "limitations": "Static/simulated design states; no actual input persistence, live timer/audio, real export, physical device, comprehensive accessibility, human validation or frontend approval."
+  },
+  "tokenRenames_2026_12_01": {
+    "note": "Variables renamed in place (same IDs); see docs/design/redesign-report.md#token-rename-map-frontend-contract",
+    "map": {
+      "canvas": "surface/page",
+      "white": "surface/card",
+      "ink": "text/primary",
+      "muted": "text/secondary",
+      "blue": "tile/sky",
+      "pale": "tile/sky-soft",
+      "sand": "border/subtle",
+      "peach": "tile/cream",
+      "yellow": "focus/banana",
+      "dark": "action/primary",
+      "green": "status/success",
+      "red": "status/urgent",
+      "control/border": "border/control",
+      "periwinkle": "tile/smoky"
+    }
   }
 }

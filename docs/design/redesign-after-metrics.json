@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-01",
+  "figmaFile": "6q5VANaMje3bBBSWcn91Mx",
+  "version": "Wellness Fusion (after redesign, single active version)",
+  "script": "scripts/figma-audit.js — identical code to the baseline run; excludes sections starting '00 ·' (catalog + design system) and '15 ·' (deleted sandbox)",
+  "structural": {"frames":446,"framesNote":"+6 new landing-admin state frames (edit section, published, publish error at 1440 and 390)","duplicateScreenKeys":6,"duplicateNote":"all 6 are owner vs trainee calendar/messages with the same width/key; not duplicate screens (true duplicates: 0)","texts":6784,"textStylePct":100,"fonts":{"Frank Ruhl Libre":577,"Rubik":6207},"distinctFontSizes":10,"distinctRadii":4,"radii":[8,12,20,999],"distinctEffects":0,
+    "contrast":{"checked":6784,"fail":9,"note":"same 9 nodes as baseline: Premium card text over a sibling bordeaux rectangle; the audit proxy reads the frame fill. Visual check: paper #FFFDF8 on bordeaux #46242A = 13.4:1. Token pairs computed separately (see redesign-report.md)."},
+    "rtl":{"issuesHebrewLeftAligned":0},"touch":{"dsActionInstances":1407,"under44":0},
+    "designSystem":{"instances":1832,"distinctMainComponentsUsedInScreens":14,"componentSets":14,"colorVariables":{"semantic":21,"primitives":19},"floatVariables":14,"textStyles":17,"solidFills":3878,"boundFillPct":100},"overflowRootChildren":0},
+  "navigation": {"status":"UNCHANGED (structurally), re-measurement BLOCKED","reason":"Prototype links cannot be read or written in this runtime. No linked node was deleted; linked instances were restyled through their main components, 15 timer actions were swapped Primary→Secondary with swapComponent (keeps the node). New admin state frames have no prototype links yet."}
+}

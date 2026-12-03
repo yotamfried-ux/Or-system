@@ -1,0 +1,249 @@
+{
+ "reviewer": "P1",
+ "candidates": [
+  {
+   "id": "K0259",
+   "rubricB": {
+    "taste": 6,
+    "composition": 5,
+    "originality": 6,
+    "usability": 6,
+    "typography": 7,
+    "interaction": 5,
+    "responsiveness": 5,
+    "accessibility": 6,
+    "consistency": 7,
+    "total": 58.5
+   },
+   "landing65": {
+    "taste": 5,
+    "composition": 3,
+    "originality": 5,
+    "typography": 7,
+    "consistency": 6,
+    "total": 32
+   },
+   "hardFails": [
+    "Broken layout: landing hero (1440 and 390) is ~3000px of empty sky-blue field before the headline appears; reads as a missing/failed hero asset"
+   ],
+   "evidence": {
+    "taste": "Palette cream/sky/periwinkle/burgundy/yellow echoes R02/R03 (landing section bands, coach-today stat cards); no organic motif beyond one circle",
+    "composition": "landing__1440: headline pushed to bottom of a vast empty blue block; trainee-today__1440 hero + week strip is well ordered",
+    "originality": "Heavy display Hebrew + sun logo + colour-blocked stat headers (coach-today__1440) give some identity",
+    "usability": "coach-today__1440: 'דורש טיפול' column with red urgency first, clear action buttons; trainee 390 bottom nav covers 'מחכה לך' content",
+    "typography": "Strong heavy display headings ('היום', 'בוקר טוב, אור'), clear body; small grey meta text",
+    "interaction": "Visible primary/secondary button styles, active nav pill (trainee-today__1440), underlined links; no states beyond",
+    "responsiveness": "coach-today__390 stacks columns cleanly with bottom tab bar; landing 390 inherits empty hero",
+    "accessibility": "Urgency = red + warning icon + 'דחוף' word (coach-today); dark-on-yellow fine; small grey captions lower contrast",
+    "consistency": "Same palette, type and logo across landing, trainee, coach"
+   },
+   "strongest": "App screens: confident colour-blocked coach desk with explicit, safe urgency treatment",
+   "weakest": "Landing hero is a giant empty blue void that breaks the first impression"
+  },
+  {
+   "id": "K7480",
+   "rubricB": {
+    "taste": 7,
+    "composition": 6,
+    "originality": 7,
+    "usability": 7,
+    "typography": 7,
+    "interaction": 5,
+    "responsiveness": 6,
+    "accessibility": 6,
+    "consistency": 7,
+    "total": 75.5
+   },
+   "landing65": {
+    "taste": 6,
+    "composition": 4,
+    "originality": 6,
+    "typography": 7,
+    "consistency": 7,
+    "total": 37.5
+   },
+   "hardFails": [
+    "Broken layout: landing (1440 and 390) has ~1500px empty canvas above the hero and another large void below it before 'איך מתחילות' (content apparently not rendered/revealed)",
+    "Near-unreadable micro labels on coach-today__390 bar chart (day letters/0/1 values)"
+   ],
+   "evidence": {
+    "taste": "Navy sidebar vs bright canvas, circular weekly ring and blue/yellow accents (coach-today__1440, trainee-today__1440) map closely to R03; cream canvas calm like R01",
+    "composition": "trainee-today__1440 asymmetric ring + session block is well balanced; landing__1440 hero floats in huge empty fields",
+    "originality": "Weekday ring as progress dial and phone mockup in landing hero form a recognisable product motif",
+    "usability": "coach-today__1440 KPI strip ('1 דחוף לטיפול'), week bar chart and client×day matrix with legend give dense, scannable status",
+    "typography": "Light high-contrast display Hebrew for headings with clear sans body; good scale contrast ('היי נועה', '1/3')",
+    "interaction": "Pill primary/secondary buttons, active nav pill, today column highlight in matrix; no further states visible",
+    "responsiveness": "trainee-today__390 reorders ring above session cleanly; coach matrix squeezes into 390 with tiny labels",
+    "accessibility": "Urgency red + warning icon + 'דחוף' text + red rule (coach-today); legend uses shape+fill; small grey labels and tiny chart text",
+    "consistency": "Shared navy/yellow/sky palette, logo, pill buttons and ring motif across all three surfaces"
+   },
+   "strongest": "Coach and trainee screens: R03-like functional richness (ring timer, matrix, KPI strip) with safe urgency",
+   "weakest": "Landing composition broken by giant empty voids around the hero"
+  },
+  {
+   "id": "K2BC7",
+   "rubricB": {
+    "taste": 7,
+    "composition": 6,
+    "originality": 5,
+    "usability": 7,
+    "typography": 6,
+    "interaction": 5,
+    "responsiveness": 7,
+    "accessibility": 6,
+    "consistency": 7,
+    "total": 62
+   },
+   "landing65": {
+    "taste": 7,
+    "composition": 5,
+    "originality": 6,
+    "typography": 6,
+    "consistency": 7,
+    "total": 40
+   },
+   "hardFails": [
+    "Broken layout: landing__1440 has ~1700px empty canvas above the hero and ~2000px empty below it before 'נעים להכיר' (390 renders without voids)"
+   ],
+   "evidence": {
+    "taste": "landing__390: cream canvas, arch photo placeholder with sun motif, sky/lavender service cards and burgundy Premium plan card echo R01/R02",
+    "composition": "landing__390 has calm, well-paced stack; landing__1440 hero isolated in vast blank space; coach-today__1440 tidy 4-tile KPI row + two panels",
+    "originality": "Arch + half-sun motif in hero and logo is a distinct mark, but app screens (rounded pastel tiles) read as generic SaaS",
+    "usability": "coach-today__1440 numbered priority list 'לפי דחיפות' with single dark primary action on urgent item; trainee-today clear 'חזרה לאימון'",
+    "typography": "Light serif-ish display headings with clean sans body; app headings smaller and less expressive than the landing",
+    "interaction": "Pill buttons primary/secondary, active nav pill, week day check/today/planned states (trainee-today__1440)",
+    "responsiveness": "coach-today__390 reflows KPI tiles to 2×2 and lists stack cleanly; landing 390 better than 1440",
+    "accessibility": "Urgency red + icon + 'דחוף' word (coach-today); pastel tiles keep dark text; small grey captions",
+    "consistency": "Same sun logo, yellow pill nav, pastel palette across all surfaces"
+   },
+   "strongest": "Polished, calm, coherent card system with clear priority ordering in coach desk",
+   "weakest": "Desktop landing voids and a fairly generic app aesthetic"
+  },
+  {
+   "id": "K845B",
+   "rubricB": {
+    "taste": 7,
+    "composition": 6,
+    "originality": 7,
+    "usability": 7,
+    "typography": 7,
+    "interaction": 5,
+    "responsiveness": 6,
+    "accessibility": 6,
+    "consistency": 7,
+    "total": 75.5
+   },
+   "landing65": {
+    "taste": 6,
+    "composition": 4,
+    "originality": 6,
+    "typography": 7,
+    "consistency": 7,
+    "total": 37.5
+   },
+   "hardFails": [
+    "Broken layout: landing (1440 and 390) has ~1500px empty canvas above the hero and another large void below it before 'איך מתחילות' (content apparently not rendered/revealed)",
+    "Near-unreadable micro labels on coach-today__390 bar chart (day letters/0/1 values)"
+   ],
+   "evidence": {
+    "taste": "Navy sidebar vs bright canvas, circular weekly ring and blue/yellow accents (coach-today__1440, trainee-today__1440) map closely to R03; cream canvas calm like R01",
+    "composition": "trainee-today__1440 asymmetric ring + session block is well balanced; landing__1440 hero floats in huge empty fields",
+    "originality": "Weekday ring as progress dial and phone mockup in landing hero form a recognisable product motif",
+    "usability": "coach-today__1440 KPI strip ('1 דחוף לטיפול'), week bar chart and client×day matrix with legend give dense, scannable status",
+    "typography": "Light high-contrast display Hebrew for headings with clear sans body; good scale contrast ('היי נועה', '1/3')",
+    "interaction": "Pill primary/secondary buttons, active nav pill, today column highlight in matrix; no further states visible",
+    "responsiveness": "trainee-today__390 reorders ring above session cleanly; coach matrix squeezes into 390 with tiny labels",
+    "accessibility": "Urgency red + warning icon + 'דחוף' text + red rule (coach-today); legend uses shape+fill; small grey labels and tiny chart text",
+    "consistency": "Shared navy/yellow/sky palette, logo, pill buttons and ring motif across all three surfaces"
+   },
+   "strongest": "Coach and trainee screens: R03-like functional richness (ring timer, matrix, KPI strip) with safe urgency (screens visually identical to K7480; scored identically)",
+   "weakest": "Landing composition broken by giant empty voids around the hero"
+  },
+  {
+   "id": "K5461",
+   "rubricB": null,
+   "landing65": {
+    "taste": 8,
+    "composition": 8,
+    "originality": 6,
+    "typography": 8,
+    "consistency": 8,
+    "total": 49
+   },
+   "hardFails": [],
+   "evidence": {
+    "taste": "landing__1440: light cream canvas, abundant human photography, distinct 'Annual/Monthly' plan cards, purposeful CTAs — very close to R01; palette is brown/cream rather than sky/periwinkle and it is LTR English",
+    "composition": "landing__1440 alternates full-bleed photo bands, split image/text rows and a 3-up nutrition grid with steady rhythm",
+    "originality": "Polished but category-standard DTC wellness template (photo hero, marquee strip, carousel tabs)",
+    "typography": "Condensed editorial serif headlines ('Strong Feels Different Here', italic 'Who Move With You') with small clean sans body; body text very small at 390",
+    "consistency": "Coherent brown pill buttons, serif/sans pairing and cream backgrounds throughout"
+   },
+   "strongest": "Rich human photography and calm editorial rhythm with clear plan cards",
+   "weakest": "Generic wellness-template look; small body text and text over busy photo in 390 hero"
+  },
+  {
+   "id": "K4645",
+   "rubricB": {
+    "taste": 7,
+    "composition": 6,
+    "originality": 6,
+    "usability": 7,
+    "typography": 6,
+    "interaction": 5,
+    "responsiveness": 7,
+    "accessibility": 6,
+    "consistency": 8,
+    "total": 64
+   },
+   "landing65": {
+    "taste": 8,
+    "composition": 5,
+    "originality": 6,
+    "typography": 6,
+    "consistency": 7,
+    "total": 42
+   },
+   "hardFails": [
+    "Broken layout: landing__1440 has ~1600px empty canvas above the hero and ~1600px empty below it before 'נעים להכיר' (390 renders without voids)"
+   ],
+   "evidence": {
+    "taste": "landing__1440/390 alternates sky-blue services band and burgundy plans band with lavender Premium card (R01 alternating light/dark, R02 palette); sunrise motif",
+    "composition": "landing__390 well-paced; landing__1440 hero isolated in large blank fields; coach-today__1440 KPI row + priority list + today + week list balanced",
+    "originality": "Sunrise/arch motif carried from logo into trainee-today hero card gives an ownable mark; card UI otherwise conventional",
+    "usability": "coach-today__1440 numbered 'לפי דחיפות' list, week list with session pills, trainee 'בהמשך' surfaced near the hero on 390",
+    "typography": "Serif-flavoured display headings with clean sans body; moderate scale contrast in app",
+    "interaction": "Pill primary/secondary buttons, active nav pills, today row highlight, done/planned/today day states",
+    "responsiveness": "coach-today__390 2×2 KPI tiles, stacked panels, bottom tabs; trainee-today__390 reorders cards sensibly",
+    "accessibility": "Urgency red + warning icon + 'דחוף' word; dark text on pastel tiles; small grey meta text",
+    "consistency": "Sun logo, sunrise motif, yellow pill nav and pastel/burgundy palette consistent across surfaces; RTL sidebar placed on the right"
+   },
+   "strongest": "Most coherent brand thread (sunrise motif) with R01-style alternating bands and solid, safe coach desk",
+   "weakest": "Desktop landing voids; app styling still close to generic card SaaS"
+  },
+  {
+   "id": "K9292",
+   "rubricB": null,
+   "landing65": {
+    "taste": 9,
+    "composition": 8,
+    "originality": 5,
+    "typography": 7,
+    "consistency": 8,
+    "total": 48.5
+   },
+   "hardFails": [
+    "Floating third-party template promo widget overlaps and clips the 'Personalized Coaching' hero card text (landing__390 'Persona…/Coachin…', landing__1440 card body)",
+    "Template testimonial block 'Over 200+ reviews' with placeholder quotes/handles (@staking) — reference template content, not a product claim"
+   ],
+   "evidence": {
+    "taste": "landing__1440: very light canvas, human/product photography, large modern headings, light-blue cards with flower motif and lime/dark accents — essentially the R01 reference",
+    "composition": "landing__1440 centred hero + 3-up image/coaching row, 2×2 service cards, 3×2 team grid, masonry reviews; calm and open",
+    "originality": "Off-the-shelf template look; team grid reuses near-identical model portraits",
+    "typography": "Clean modern grotesk headings and body, good hierarchy but undistinctive; very small body copy at 1440",
+    "consistency": "Consistent pale-blue/lime/dark palette, petal motif and dark pill buttons throughout"
+   },
+   "strongest": "Calm, open, photo-led composition with a clear graphic motif",
+   "weakest": "Generic template identity and an overlay widget obscuring content"
+  }
+ ]
+}

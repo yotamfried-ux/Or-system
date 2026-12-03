@@ -1,0 +1,56 @@
+{
+  "name": "or-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:db": "supabase db reset && supabase test db",
+    "test:integration": "node scripts/local-integration.mjs",
+    "db:start": "node scripts/local-db.mjs",
+    "db:reset": "supabase db reset",
+    "jobs:local": "node --env-file-if-exists=.env.local scripts/local-jobs.mjs",
+    "check:inventory": "node scripts/check-data-inventory.mjs",
+    "types:db": "supabase gen types typescript --schema public > src/types/database.ts",
+    "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test",
+    "review:seed": "supabase db reset && node --env-file=.env.local scripts/review-seed.mjs",
+    "coverage": "node scripts/coverage-report.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/assistant": "^5.3.0",
+    "@fontsource-variable/frank-ruhl-libre": "^5.3.0",
+    "@fontsource-variable/noto-sans-hebrew": "5.3.0",
+    "@fontsource-variable/noto-serif-hebrew": "5.3.0",
+    "@fontsource-variable/rubik": "^5.3.0",
+    "@fontsource/ibm-plex-sans-hebrew": "5.3.0",
+    "@fontsource/secular-one": "5.3.0",
+    "@fontsource/suez-one": "^5.3.0",
+    "@radix-ui/react-dialog": "1.3.1",
+    "@radix-ui/react-popover": "1.3.1",
+    "@radix-ui/react-tabs": "1.2.1",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "supabase": "3.4.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

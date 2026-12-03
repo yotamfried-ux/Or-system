@@ -1,0 +1,61 @@
+// Asia/Jerusalem business calendar helpers (dates shown are local calendar dates).
+export const TZ = "Asia/Jerusalem";
+
+export function localDate(d: Date | string, tz = TZ): string {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(d));
+  return p; // YYYY-MM-DD
+}
+
+export function weekRange(today = new Date(), tz = TZ) {
+  // Israeli week: Sunday → Saturday
+  const local = new Date(localDate(today, tz) + "T00:00:00Z");
+  const dow = local.getUTCDay();
+  const start = new Date(local); start.setUTCDate(local.getUTCDate() - dow);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(start); d.setUTCDate(start.getUTCDate() + i); return d.toISOString().slice(0, 10); });
+  return { start: days[0], end: days[6], days, today: local.toISOString().slice(0, 10) };
+}
+
+const dayNames = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
+export const dayShort = (isoDate: string) => dayNames[new Date(isoDate + "T00:00:00Z").getUTCDay()];
+
+export function formatDate(d: Date | string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) {
+  return new Intl.DateTimeFormat("he-IL", { timeZone: TZ, ...opts }).format(new Date(d));
+}
+export const formatTime = (d: Date | string) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(d));
+export const formatShortDate = (d: Date | string) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric" }).format(new Date(d));
+
+/** Offset (minutes east of UTC) of `tz` at the given instant, from Intl (DST-correct). */
+export function tzOffsetMinutes(instant: Date, tz = TZ): number {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    .formatToParts(instant).filter((p) => p.type !== "literal").map((p) => [p.type, Number(p.value)]));
+  const asUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+  return Math.round((asUtc - instant.getTime()) / 60000);
+}
+
+/** The UTC instant of local midnight at the start of `isoDate` in `tz` (handles DST days). */
+export function localMidnightUtc(isoDate: string, tz = TZ): Date {
+  const guess = new Date(isoDate + "T00:00:00Z");
+  let t = guess.getTime() - tzOffsetMinutes(guess, tz) * 60000;
+  t = guess.getTime() - tzOffsetMinutes(new Date(t), tz) * 60000; // re-evaluate at the candidate instant
+  return new Date(t);
+}
+
+/** Exact UTC bounds [from, to) of an inclusive local date range. */
+export function localRangeToUtc(startDate: string, endDate: string, tz = TZ) {
+  const end = new Date(endDate + "T00:00:00Z"); end.setUTCDate(end.getUTCDate() + 1);
+  return { from: localMidnightUtc(startDate, tz).toISOString(), to: localMidnightUtc(end.toISOString().slice(0, 10), tz).toISOString() };
+}
+
+/** UTC instant of a local wall-clock time ("HH:MM") on `isoDate` in `tz` (DST-correct, same method as localMidnightUtc). */
+export function localDateTimeUtc(isoDate: string, hhmm: string, tz = TZ): Date {
+  const [h, m] = hhmm.split(":").map(Number);
+  const guess = new Date(`${isoDate}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00Z`);
+  let t = guess.getTime() - tzOffsetMinutes(guess, tz) * 60000;
+  t = guess.getTime() - tzOffsetMinutes(new Date(t), tz) * 60000;
+  return new Date(t);
+}
+
+/** Adds whole days to an ISO date string. */
+export function addDaysIso(isoDate: string, days: number): string {
+  const d = new Date(isoDate + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10);
+}

@@ -1,0 +1,120 @@
+/* Review-only design variants (V-round 1). Scoped by html[data-v]; never active unless REVIEW_VARIANTS=on. */
+
+/* ---------- H-B "Light as data": warm paper, dark rail, borderless planes, data drawn ---------- */
+html[data-v="b"] {
+  --canvas: #f5f3ec; --surface: #fffdf8; --surface-2: #ebe7dc; --ink: #14132a; --ink-2: #45435a; --ink-3: #5e5b70;
+  --line: #e2ddd0; --line-strong: #c4bfb1; --sun: #ffc83a; --sky: #cfe2f6; --sky-2: #8fb6e4; --lilac: #dcd5f6; --lilac-2: #9d8ee0;
+  --rail: #16152b; --rail-ink: #e8e6f2;
+  --font-ui: "Rubik Variable", "Rubik", system-ui, sans-serif;
+  --font-display: "Frank Ruhl Libre Variable", "Frank Ruhl Libre", serif;
+  --r-panel: 18px;
+}
+html[data-v="b"] body { font-weight: 400; }
+html[data-v="b"] .panel { border-color: transparent; box-shadow: none; }
+html[data-v="b"] .page-head h1, html[data-v="b"] h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+html[data-v="b"] .rail { background: var(--rail); color: var(--rail-ink); border: 0; }
+@media (min-width: 1024px) { html[data-v="b"] .shell--coach { background: linear-gradient(var(--rail), var(--rail)) right top / 248px 100% no-repeat, var(--canvas); } } /* rail band only where the rail exists (fix: was painted behind content at 390) */
+html[data-v="b"] .rail a.navlink { color: #c9c6dc; }
+html[data-v="b"] .rail a.navlink:hover { background: #26253f; color: #fff; }
+html[data-v="b"] .rail a.navlink[aria-current="page"] { background: var(--sun); color: var(--ink); }
+html[data-v="b"] .rail .wordmark { color: #fff !important; }
+html[data-v="b"] .rail__who, html[data-v="b"] .rail__foot .btn { color: #c9c6dc; }
+html[data-v="b"] .rail__foot { border-color: #2c2b45; }
+html[data-v="b"] .tnav { background: var(--canvas); border-bottom-color: transparent; }
+
+/* ---------- H-C "Poster fields": flat colour fields, poster type, burgundy rail ---------- */
+html[data-v="c"] {
+  --canvas: #f6f2e4; --surface: #fffcf2; --surface-2: #ece6d3; --ink: #1d1a24; --ink-2: #433e4a; --ink-3: #4b4552;
+  --line: #e2dbc6; --line-strong: #c7bfa6; --sun: #ffd23f; --sky: #a9c8e8; --sky-2: #7fa9d6; --lilac: #c9cdec; --lilac-2: #8fa3d1; --plum: #4a2230;
+  --peri: #8fa3d1; --rail: #4a2230; --rail-ink: #f6e9ec;
+  --font-ui: "Assistant Variable", "Assistant", system-ui, sans-serif;
+  --font-display: "Suez One", serif;
+  --r-panel: 4px; --r-row: 4px;
+}
+html[data-v="c"] body { font-size: 17px; }
+html[data-v="c"] .panel { border-color: transparent; box-shadow: none; }
+html[data-v="c"] .page-head h1, html[data-v="c"] h1 { font-family: var(--font-display); font-weight: 400; }
+html[data-v="c"] .rail { background: var(--rail); color: var(--rail-ink); border: 0; }
+@media (min-width: 1024px) { html[data-v="c"] .shell--coach { background: linear-gradient(var(--rail), var(--rail)) right top / 248px 100% no-repeat, var(--canvas); } } /* rail band only where the rail exists (fix: was painted behind content at 390) */
+html[data-v="c"] .rail a.navlink { color: #ead3d9; border-radius: 4px; }
+html[data-v="c"] .rail a.navlink:hover { background: #5e2d3e; color: #fff; }
+html[data-v="c"] .rail a.navlink[aria-current="page"] { background: var(--sun); color: var(--ink); }
+html[data-v="c"] .rail .wordmark { color: #fff !important; }
+html[data-v="c"] .rail__who, html[data-v="c"] .rail__foot .btn { color: #ead3d9; }
+html[data-v="c"] .rail__foot { border-color: #6a3a4b; }
+html[data-v="c"] .btn { border-radius: 4px; }
+
+/* ---------- H-A "Editorial Light": photo-led, borderless, light display serif, light rail ---------- */
+html[data-v="a"] {
+  --canvas: #f4f3ef; --surface: #fffefb; --surface-2: #eae8e1; --ink: #17162b; --ink-2: #47455b; --ink-3: #5c5a6e;
+  --line: #e3e0d8; --line-strong: #c6c2b7; --sun: #ffd13d; --sky: #d4e5f6; --sky-2: #9cbfe6; --lilac: #dfdaf6; --lilac-2: #a597e2; --plum: #4a2338; --peri: #b9c6e8;
+  --rail: #fffefb; --rail-ink: #17162b;
+  --font-ui: "Rubik Variable", "Rubik", system-ui, sans-serif;
+  --font-display: "Frank Ruhl Libre Variable", "Frank Ruhl Libre", serif;
+  --r-panel: 20px;
+}
+html[data-v="a"] .panel { border-color: transparent; box-shadow: none; }
+html[data-v="a"] .page-head h1, html[data-v="a"] h1 { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.015em; }
+html[data-v="a"] .rail { border: 0; box-shadow: 1px 0 0 var(--line); }
+html[data-v="a"] .rail a.navlink[aria-current="page"] { background: var(--ink); color: #fff; }
+html[data-v="a"] .tnav { border-bottom-color: transparent; }
+.tmp-label { position: absolute; inset-inline-start: 10px; top: 10px; z-index: 2; background: rgba(23, 22, 43, .72); color: #fff; font: 600 11.5px var(--font-ui); padding: 3px 8px; border-radius: 999px; }
+/* review-only navigation strip: in flow at the very top (never overlays page controls) */
+.review-bar { position: relative; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 12px; background: #17162b; font-family: system-ui, sans-serif; }
+.review-bar__group { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.review-bar__label { color: #a9a6c2; font-size: 12px; font-weight: 600; margin-inline-end: 2px; }
+.review-bar a, .review-bar button { color: #e8e6f2; background: transparent; border: 0; text-decoration: none; font: 600 12.5px system-ui, sans-serif; padding: 5px 9px; border-radius: 8px; min-height: 30px; display: inline-flex; align-items: center; cursor: pointer; }
+.review-bar a:hover, .review-bar button:hover { background: #2c2b45; }
+.review-bar a[aria-current="true"], .review-bar button[aria-current="true"] { background: #ffd13d; color: #17162b; }
+.review-bar form { display: inline; margin: 0; }
+.review-bar__home { color: #ffd13d !important; }
+@media (max-width: 760px) { /* phones: two short rows (designs | roles), everything visible without scrolling; ~140px -> ~76px */
+  .review-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; padding: 4px 8px; }
+  .review-bar__group { flex-wrap: nowrap; gap: 2px; min-width: 0; }
+  .review-bar__group:first-of-type { grid-row: 1; grid-column: 1; }
+  .review-bar__home { grid-row: 1; grid-column: 2; }
+  .review-bar__group:last-of-type { grid-row: 2; grid-column: 1 / -1; }
+  .review-bar__long { display: none; }
+  .review-bar a, .review-bar button { white-space: nowrap; padding: 4px 6px; font-size: 12.5px; min-height: 32px; }
+  .review-bar__label { font-size: 11.5px; margin-inline-end: 0; white-space: nowrap; }
+}
+@media (max-width: 380px) { .review-bar a, .review-bar button { padding: 4px 4px; font-size: 12px; } .review-bar { padding-inline: 6px; } }
+
+/* ======================= UI round 2: per-design type & finish (each design refined on its own terms) ======================= */
+/* I2 "Daybreak" (Noto): calmer serif display, consistent strong weight */
+html[data-v="i2"] .page-head h1 { font-weight: 600; letter-spacing: -0.012em; }
+html[data-v="i2"] .panel-title h2 { font-size: 19px; letter-spacing: -0.005em; }
+html[data-v="i2"] .pg-sum { font-weight: 600; }
+
+/* H-A "Editorial Light": light serif only where it is large; editorial serif section heads; Rubik at 400/500 (600+ reads heavy in Hebrew) */
+html[data-v="a"] .page-head h1, html[data-v="a"] h1 { font-weight: 400; letter-spacing: -0.012em; }
+@media (min-width: 900px) { html[data-v="a"] .page-head h1 { font-weight: 300; font-size: clamp(40px, 4.2vw, 56px); } }
+html[data-v="a"] .panel-title h2, html[data-v="a"] .panel > h2 { font-family: var(--font-display); font-weight: 500; font-size: 22px; letter-spacing: -0.005em; }
+html[data-v="a"] .btn, html[data-v="a"] .tabs a, html[data-v="a"] .tabs button, html[data-v="a"] .choice span, html[data-v="a"] .chip { font-weight: 500; }
+html[data-v="a"] .field > label, html[data-v="a"] .field > .label, html[data-v="a"] fieldset.field > legend, html[data-v="a"] .dtable a.rowlink { font-weight: 500; }
+html[data-v="a"] .dtable th { font-weight: 500; letter-spacing: .01em; }
+html[data-v="a"] .panel { padding: 28px; } @media (max-width: 600px) { html[data-v="a"] .panel { padding: 22px 18px; } }
+html[data-v="a"] .input, html[data-v="a"] .select, html[data-v="a"] .textarea { border-width: 1px; background: var(--surface); }
+/* phone hero: the copy overlaps the photo on purpose, so fade the photo into the page to keep the eyebrow and H1 legible */
+@media (max-width: 999px) { html[data-v="a"] .vla-hero__img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(244, 243, 239, 0) 45%, var(--canvas) 98%); pointer-events: none; } }
+
+/* H-B "Light as data": Rubik 500 as the strong weight, figures tabular, section heads quiet and exact */
+html[data-v="b"] .panel-title h2, html[data-v="b"] .panel > h2 { font-weight: 500; font-size: 19px; letter-spacing: -0.005em; }
+html[data-v="b"] .btn, html[data-v="b"] .tabs a, html[data-v="b"] .tabs button, html[data-v="b"] .choice span { font-weight: 500; }
+html[data-v="b"] .field > label, html[data-v="b"] .field > .label, html[data-v="b"] fieldset.field > legend, html[data-v="b"] .dtable a.rowlink { font-weight: 500; }
+html[data-v="b"] .dtable th { font-weight: 500; }
+html[data-v="b"] .dtable td, html[data-v="b"] .num { font-variant-numeric: tabular-nums; }
+html[data-v="b"] .input, html[data-v="b"] .select, html[data-v="b"] .textarea { border-width: 1px; }
+html[data-v="b"] .vb-heat thead th small, html[data-v="a"] .vb-heat thead th small { font-size: 12px; } /* was ~10.8px on phones */
+
+/* H-C "Poster fields": Assistant needs more weight to hold up next to Suez One; Suez One only at poster sizes */
+html[data-v="c"] body { font-weight: 450; }
+html[data-v="c"] .meta, html[data-v="c"] .muted, html[data-v="c"] .hint { font-weight: 450; }
+html[data-v="c"] .panel-title h2, html[data-v="c"] .panel > h2 { font-weight: 800; font-size: 20px; letter-spacing: -0.005em; }
+html[data-v="c"] .btn, html[data-v="c"] .tabs a, html[data-v="c"] .tabs button, html[data-v="c"] .choice span, html[data-v="c"] .chip { font-weight: 700; }
+html[data-v="c"] .field > label, html[data-v="c"] .field > .label, html[data-v="c"] fieldset.field > legend, html[data-v="c"] .dtable th { font-weight: 700; }
+html[data-v="c"] .input, html[data-v="c"] .select, html[data-v="c"] .textarea { border-radius: 4px; }
+html[data-v="c"] .page-head h1 { letter-spacing: -0.005em; }
+/* attention band: a poster field, not an alarm — soft red field, red figure, ink title */
+html[data-v="c"] .vc-band.is-urgent { background: #f6d9d4; color: var(--ink); box-shadow: inset 0 6px 0 var(--urgent); }
+html[data-v="c"] .vc-band.is-urgent .vc-band__n { color: var(--urgent); }

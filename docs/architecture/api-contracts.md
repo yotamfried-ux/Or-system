@@ -57,3 +57,27 @@ The worker generates in-app records with stable recipient, kind, urgency, event 
 
 ## V4 handoff — 2026-12-01
 Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. V4 consolidates presentation, not API endpoints. Map each action to authorized commands and stable IDs; verify current implementation for later B/A/L/SEC requirements separately. Never use sample identity or fake confirmation as a contract.
+
+## Owner contracts — 2026-12-01
+Owner-only commands and reads follow [ADR 0001](adr/0001-business-scope-and-owner-capability.md): `public.*_v1` invoker wrappers over `or_private` definer functions, `42501 owner_required` for missing or revoked grants, and `42501 step_up_required` where `aal2` is needed. Detailed B-series contracts are appended per module as implemented.
+
+### Owner RPCs (Data API `rpc/…`, all require an unrevoked owner grant)
+| Contract | Purpose | Step-up | Idempotency / conflicts |
+|---|---|---|---|
+| `my_capabilities_v1()` | `{coach, owner, step_up}` for the session | – | – |
+| `create_plan_v1`, `save_plan_draft_v1`, `publish_plan_version_v1`, `retire_plan_version_v1`, `list_plans_v1` | B05 catalog (coach: offered versions only) | – | client UUIDs; `stale_revision` (40001), `published_plan_immutable` (55000), `no_retroactive_publication` |
+| `start_membership_from_plan_v1` | coach starts membership with price snapshot; `start_membership_v1` returns `plan_required` once a catalog exists | – | same membership id + other plan → `membership_request_conflict` |
+| `record_payment_v1`, `record_refund_v1`, `reverse_ledger_entry_v1` | B09 manual ledger | aal2 ≤15 min | client UUIDs; `duplicate_external_receipt`, `refund_exceeds_payment`, `reverse_refunds_first` |
+| `save_business_setting_draft_v1`, `preview_business_setting_v1`, `publish_business_setting_v1`, `business_settings_v1` | B01–B03 (`profile`,`notifications`,`booking`) | – | `stale_revision`, `later_version_scheduled` |
+| `restrict_bookings_v1`, `lift_booking_restriction_v1`, `booking_restrictions_v1` | B04 (trainee sees own scope without reason) | – | `restriction_request_conflict` |
+| `trainee_cancel_workout_v1` | trainee cancels own individual workout (window enforced) | – | revision |
+| `owner_customers_v1(filters, sort, offset, limit≤100)`, `owner_customer_detail_v1` | B11/B12 | – | – |
+| `membership_dashboard_v1`, `business_report_v1(from,to,tier,compare)`, `financial_report_v1(from,to,tier)` | B06–B08; period ≤ 366 days, Asia/Jerusalem local dates, money in integer minor units per currency, `unknown` counts | – | – |
+
+Booking enforcement errors (PT409 → HTTP 409): `booking_restricted`, `booking_date_unavailable`, `reschedule_window_closed`, `cancel_window_closed`, `booking_lead_time`, `booking_horizon`, `group_capacity_reached`.
+
+### Export HTTP routes (B13–B15)
+- `POST /api/v1/exports` `{id, kind: customers|financial, filters, columns}` → 201 `{id, state: ready, rowCount, downloadToken, expiresAt}`; 403 `owner_required` / `step_up_required`; 400 `invalid_export_scope`; 413 `export_too_large`; 429 `rate_limited` / `export_in_progress`.
+- `GET /api/v1/exports/:id` → state `generating|ready|downloaded|failed|expired`.
+- `POST /api/v1/exports/:id/download` `{token}` → 200 XLSX (`no-store`, `attachment`), 410 if already downloaded/expired. Token valid 10 minutes, one use; file deleted on claim.
+- Columns: customers `name, plan, status, starts_on, ends_on, remaining_sessions, restricted`; financial sheets `summary, payments, refunds, outstanding`.

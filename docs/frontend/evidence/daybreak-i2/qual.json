@@ -1,0 +1,185 @@
+{
+ "measuredAt": "2026-12-02T12:08:00.796Z",
+ "results": [
+  {
+   "route": "/coach",
+   "fonts": {
+    "h1": "Noto Serif Hebrew Variable",
+    "h2": "Noto Sans Hebrew Variable",
+    "body": "Noto Sans Hebrew Variable",
+    "serifLoaded": true,
+    "sansLoaded": true,
+    "loadedFaces": [
+     "Noto Sans Hebrew Variable",
+     "Noto Serif Hebrew Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 24,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "הזמנת מתאמנת",
+     "שיבוץ אימון",
+     "דחוף לטיפול1"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/coach/clients",
+   "fonts": {
+    "h1": "Noto Serif Hebrew Variable",
+    "h2": null,
+    "body": "Noto Sans Hebrew Variable",
+    "serifLoaded": true,
+    "sansLoaded": true,
+    "loadedFaces": [
+     "Noto Sans Hebrew Variable",
+     "Noto Serif Hebrew Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 23,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "ייצוא לאקסל",
+     "הזמנת מתאמנת",
+     "חיפוש לפי שם"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/coach/programs/615e8422-a274-4580-b9e6-f95b0f687449",
+   "fonts": {
+    "h1": "Noto Serif Hebrew Variable",
+    "h2": "Noto Sans Hebrew Variable",
+    "body": "Noto Sans Hebrew Variable",
+    "serifLoaded": true,
+    "sansLoaded": true,
+    "loadedFaces": [
+     "Noto Sans Hebrew Variable",
+     "Noto Serif Hebrew Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 60,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "שם התוכנית",
+     "שיוך אחרי פרסום",
+     "פרסום גרסה 2"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/app",
+   "fonts": {
+    "h1": "Noto Serif Hebrew Variable",
+    "h2": "Noto Serif Hebrew Variable",
+    "body": "Noto Sans Hebrew Variable",
+    "serifLoaded": true,
+    "sansLoaded": true,
+    "loadedFaces": [
+     "Noto Sans Hebrew Variable",
+     "Noto Serif Hebrew Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 10,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "אור · היום",
+     "היום",
+     "התקדמות"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/app/workout/7d464d08-7699-4125-afd5-d820a40604cd",
+   "fonts": {
+    "h1": "Noto Sans Hebrew Variable",
+    "h2": "Noto Sans Hebrew Variable",
+    "body": "Noto Sans Hebrew Variable",
+    "serifLoaded": true,
+    "sansLoaded": true,
+    "loadedFaces": [
+     "Noto Sans Hebrew Variable",
+     "Noto Serif Hebrew Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 54,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "אור · היום",
+     "היום",
+     "התקדמות"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  },
+  {
+   "route": "/",
+   "fonts": {
+    "h1": "Noto Serif Hebrew Variable",
+    "h2": "Noto Serif Hebrew Variable",
+    "body": "Noto Sans Hebrew Variable",
+    "serifLoaded": true,
+    "sansLoaded": true,
+    "loadedFaces": [
+     "Noto Sans Hebrew Variable",
+     "Noto Serif Hebrew Variable"
+    ]
+   },
+   "keyboard": {
+    "stops": 25,
+    "noIndicator": [],
+    "noName": [],
+    "offscreen": [],
+    "trap": false,
+    "first": [
+     "אור · דף הבית",
+     "שירותים",
+     "איך מתחילות"
+    ]
+   },
+   "reducedMotion": {
+    "runningAnimations": 0,
+    "elementsWithTransitions": []
+   }
+  }
+ ]
+}

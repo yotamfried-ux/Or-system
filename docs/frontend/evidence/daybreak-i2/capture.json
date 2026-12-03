@@ -1,0 +1,110 @@
+[
+ {
+  "screen": "1-coach-dashboard",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "2-clients",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "3-program-builder",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "4-trainee-home",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "5-active-workout",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "6-landing",
+  "width": 390,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "1-coach-dashboard",
+  "width": 1440,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "2-clients",
+  "width": 1440,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "3-program-builder",
+  "width": 1440,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "4-trainee-home",
+  "width": 1440,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "5-active-workout",
+  "width": 1440,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ },
+ {
+  "screen": "6-landing",
+  "width": 1440,
+  "overflow": {
+   "scroll": 0,
+   "elements": [],
+   "count": 0
+  }
+ }
+]

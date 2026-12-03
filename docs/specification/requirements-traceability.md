@@ -61,5 +61,8 @@ B01–B10 [requirements and tests](business-owner-controls-and-reports.md) exten
 
 Backend branch-specific historical evidence: [verification](../architecture/verification.md). No new backend test execution in design review.
 
+## Implementation status — 2026-12-01
+B01–B06, B07 (query logic), B08, B09 (manual ledger), B11–B15: implemented and PROVEN on local disposable Supabase with synthetic fixtures; see [verification](../architecture/verification.md#b-series-backend--2026-12-01-branch-claudegreat-johnson-p2etui--f03453e-local-docker-supabase) for evidence and open gaps (operating hours, no-show policy, intervals, double-booking definition, contact export approval, O03 decision on hard-coded notice examples). B10, A01–A10, E02–E10: NOT IMPLEMENTED (next). Frontend: none (design approval pending). Hosted: NOT TESTED.
+
 ## Public landing page — LP01–LP08
 [Canonical V1 §23](V1.md#23-דף-הנחיתה-הציבורי-של-אור--הרחבת-v1-01122026). New requirements PLANNED / NOT TESTED in software; no real publication or lead processing. LP01 public RTL and device access; LP02 approved plan projection; LP03 owner editor; LP04 versioned publication/rollback; LP05 private lead inbox and abuse controls; LP06 consent/legal/content; LP07 SEO/accessibility/privacy-safe measurement; LP08 isolated backend/RLS/storage. Each acceptance criterion is in §23; link exact code, Figma frames, tests and evidence before any PASS. Existing requirements retained.

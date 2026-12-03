@@ -33,3 +33,6 @@ The owner needs GitHub, Supabase, Vercel, provider and backup access, the encryp
 
 ## V4 handoff — 2026-12-01
 Source snapshot: `feat/v1-backend` at `01b5291530bf9d1cb3a7d8b5f2346b631a27eedc`. Design prototype is not hosted infrastructure. No production or new provider activated in this review.
+
+## Cloud development container (2026-12-01)
+The personal environment "Or-system + Engineering-OS" installs Node 24 (`/opt/node24`), an openpyxl venv (`OR_TEST_PYTHON=/opt/xlsx-venv/bin/python`), pinned RTK/Graphify and `npm ci`. Docker's daemon is not started by setup scripts: run `dockerd >/tmp/dockerd.log 2>&1 &` once per container, then `PATH=/opt/node24/bin:$PATH npm run db:start`, `npm run test:db`, `npm run test:integration`. Local TOTP MFA is enabled in `supabase/config.jsonc`; hosted projects must enable TOTP too.
