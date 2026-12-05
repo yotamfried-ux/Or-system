@@ -32,7 +32,7 @@ export function GET(request: Request) {
   L.push("- As `visitor`: read the landing page and send an inquiry form.");
   L.push("- As `newbie`: complete onboarding (details, health declaration, terms).", "");
   L.push("## Notes for reviewers", "");
-  L.push("- Text in [square brackets] is placeholder copy awaiting the coach's wording; images are temporary AI images without faces.");
+  L.push("- Text in [square brackets] is placeholder copy awaiting the coach's wording; the landing-page main photo is Or herself; the other images are temporary AI images without faces.");
   L.push("- The dark strip at the top is review-only navigation (role switcher) and will not exist in the real product.");
   L.push("- Not built yet: progress photos, landing-page editor, booking-policy editor, payments, group workouts.");
   return new Response(L.join("\n") + "\n", { headers: { "content-type": "text/markdown; charset=utf-8", "cache-control": "public, max-age=300" } });

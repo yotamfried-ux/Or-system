@@ -28,6 +28,9 @@
 .lp-hero__media { position: absolute; inset: 0; z-index: -1; }
 .lp-hero__media img, .lp-hero__media .lp-img { width: 100%; height: 100%; }
 .lp-hero__media img { object-fit: cover; animation: lp-settle 2.6s var(--lp-ease) both; }
+.lp-hero__media picture { display: block; width: 100%; height: 100%; }
+/* Or's squat photo is portrait: keep her face and the bar in frame on wide screens. */
+.lp-hero__media img.lp-hero__or { object-position: 50% 28%; }
 .lp-hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 42, 76, .30) 0%, rgba(20, 42, 76, .18) 40%, rgba(20, 42, 76, .62) 100%); }
 .lp-hero__media .tmp-label { top: auto; bottom: 14px; z-index: 3; }
 .lp-hero__copy { display: grid; justify-items: center; gap: 18px; max-width: 760px; color: #fff; }
@@ -167,3 +170,12 @@
 .lp main section[id] { scroll-margin-top: 96px; }
 /* Touch screens swipe the plans row; the arrow buttons are for mouse users only. */
 @media (hover: none) { .pc-nav { display: none; } }
+/* Hero with Or's squat photo: on wide screens her face is on the right of the frame, so the copy sits on the left half
+   over a darker side of the image, instead of across her face. Phones keep the centred stack. */
+@media (min-width: 900px) {
+  .lp-hero--or { place-items: center end; padding-inline: 64px; }
+  .lp-hero--or .lp-hero__copy { max-width: 560px; }
+  .lp-hero--or .lp-hero__title { font-size: clamp(48px, 5.2vw, 76px); }
+  .lp-hero--or .lp-hero__media img.lp-hero__or { object-position: 50% 26%; }
+  .lp-hero--or .lp-hero__media::after { background: linear-gradient(270deg, rgba(20, 42, 76, .08) 0%, rgba(20, 42, 76, .22) 40%, rgba(20, 42, 76, .72) 100%); }
+}

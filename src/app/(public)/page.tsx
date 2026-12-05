@@ -95,12 +95,12 @@ export default async function Landing() {
 
       <main id="main">
         {/* 1 · Hero: rounded full-bleed photo, centred headline (jngle / Momentus). Or's own photo replaces the temporary one. */}
-        <section className="lp-hero" aria-labelledby="hero-t">
+        <section className={`lp-hero ${hero ? "" : "lp-hero--or"}`} aria-labelledby="hero-t">
           <div className="lp-hero__media">
             {hero
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={`/api/v1/landing/media/${hero.object.split("/")[1]}`} alt={hero.alt} />
-              : <TempImg src="/temp-imagery/hero-hands.jpg" />}
+              : <picture><source srcSet="/or/hero-squat.webp" type="image/webp" /><img src="/or/hero-squat.jpg" alt="אור באימון סקוואט עם מוט" className="lp-hero__or" width={1066} height={1600} fetchPriority="high" /></picture>}
           </div>
           <div className="lp-hero__copy">
             {c.hero?.eyebrow && <p className="lp-eyebrow lp-enter">{c.hero.eyebrow}</p>}
