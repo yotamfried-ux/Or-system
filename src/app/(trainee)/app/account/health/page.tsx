@@ -9,7 +9,7 @@ export default async function HealthRenewal() {
   const s = await requireTrainee();
   const content = await activeHealth();
   return (
-    <div className="stack" style={{ gap: 20, maxWidth: 760 }}>
+    <div className="stack" style={{ gap: 20, maxWidth: 760, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><p className="meta"><Link href="/app/account">חשבון</Link></p><h1>הצהרת בריאות</h1><p>ההצהרה נשמרת באופן פרטי ואינה מוצגת למאמנת.</p></div></header>
       <section className="panel">{content ? <HealthForm content={content} defaultName={s.displayName ?? ""} /> : <p className="banner banner--info">אין כרגע נוסח הצהרה מאושר.</p>}</section>
     </div>

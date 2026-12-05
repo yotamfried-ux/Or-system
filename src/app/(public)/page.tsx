@@ -177,8 +177,8 @@ export default async function Landing() {
                     <h3><Bidi text={pl.title} /></h3>
                     <p className="pc-card__price">{pl.price_minor !== undefined ? <span className="num">{ils(pl.price_minor, pl.currency)}</span> : <span className="pc-card__price--talk">המחיר נמסר בשיחת ההיכרות</span>}</p>
                     <ul className="pc-card__terms">
-                      <li><Icon name="calendar" size={18} />התחייבות ל־<bdi className="num">{pl.contract_months}</bdi> חודשים{pl.renewal === "monthly" ? ", ואחר כך חידוש חודשי" : ""}</li>
-                      {pl.session_count ? <li><Icon name="dumbbell" size={18} /><bdi className="num">{pl.session_count}</bdi> מפגשים</li> : null}
+                      <li><Icon name="calendar" size={18} /><span>התחייבות ל־<bdi className="num">{pl.contract_months}</bdi> חודשים{pl.renewal === "monthly" ? ", ואחר כך חידוש חודשי" : ""}</span></li>
+                      {pl.session_count ? <li><Icon name="dumbbell" size={18} /><span><bdi className="num">{pl.session_count}</bdi> מפגשים</span></li> : null}
                       {pl.response_cadence && <li><Icon name="chat" size={18} />{pl.response_cadence}</li>}
                       <li><Icon name="clock" size={18} />{pl.freeze_allowed ? "אפשר להקפיא לפי תנאי המסלול" : "ללא הקפאה"}</li>
                     </ul>

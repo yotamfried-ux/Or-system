@@ -27,7 +27,7 @@ export default async function TraineeProgress() {
   const circDue = due.find((d) => d.kind === "circumferences")?.due ?? false;
 
   return (
-    <div className="stack" style={{ gap: 20, maxWidth: 920 }}>
+    <div className="stack" style={{ gap: 20, maxWidth: 920, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><h1>התקדמות</h1><p>משקל פעם בשבוע, היקפים פעם בחודש. המדידות נשמרות אצלך ואצל אור בלבד.</p></div></header>
 
       <section className="pg-due" aria-label="תזכורות מדידה">

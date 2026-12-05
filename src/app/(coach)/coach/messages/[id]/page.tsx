@@ -18,7 +18,7 @@ export default async function CoachThread({ params }: { params: Promise<{ id: st
   if (!c) notFound();
   const [messages, suggestions] = await Promise.all([loadThread(id, s.userId), workoutSuggestions(id, s.userId)]);
   return (
-    <div className="stack" style={{ gap: 16, maxWidth: 860 }}>
+    <div className="stack" style={{ gap: 16, maxWidth: 860, marginInline: "auto", width: "100%" }}>
       <header className="page-head">
         <div><p className="meta"><Link href="/coach/messages">הודעות</Link></p><h1>שיחה עם <bdi>{c.name}</bdi></h1></div>
         <Link className="btn btn--quiet" href={`/coach/clients/${id}`}><Icon name="user" />לפרופיל</Link>

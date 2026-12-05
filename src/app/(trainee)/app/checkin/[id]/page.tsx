@@ -20,7 +20,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
   const n = await supabase.rpc("nutrition_settings_v1", { p_relationship_id: s.relationshipId });
   const mode = (n.data as { protein_mode?: string }[] | null)?.[0]?.protein_mode ?? "hidden";
   return (
-    <div className="stack" style={{ gap: 20, maxWidth: 760 }}>
+    <div className="stack" style={{ gap: 20, maxWidth: 760, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><p className="meta"><Link href="/app">היום</Link></p><h1>שאלון מעקב</h1>
         <p>על השבוע שמתחיל ב־<bdi className="num">{formatShortDate(c.period_start + "T12:00:00Z")}</bdi>{c.status === "overdue" ? " · המועד עבר, אפשר עדיין למלא" : ""}</p></div></header>
       {c.status === "submitted" ? (

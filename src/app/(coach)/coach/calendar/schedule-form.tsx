@@ -20,9 +20,8 @@ export function ScheduleForm({ options, defaultRel, defaultDate }: { options: Op
       <div className="field"><label htmlFor="sc-rel">מתאמנת</label>
         <select id="sc-rel" className="select" value={rel} onChange={(e) => { setRel(e.target.value); setKey(options.find((o) => o.relationshipId === e.target.value)?.workouts[0]?.key ?? ""); }}>
           {options.map((o) => <option key={o.relationshipId} value={o.relationshipId}>{o.name}</option>)}</select></div>
-      <div className="field"><label htmlFor="sc-key">אימון</label>
-        <select id="sc-key" className="select" value={key} onChange={(e) => setKey(e.target.value)}>{opt?.workouts.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}</select>
-        {opt && <span className="meta">מתוך {opt.programName}</span>}</div>
+      <div className="field"><div className="cal-form__lh"><label htmlFor="sc-key">אימון</label>{opt && <span className="meta" id="sc-key-h">מתוך {opt.programName}</span>}</div>
+        <select id="sc-key" className="select" value={key} onChange={(e) => setKey(e.target.value)} aria-describedby={opt ? "sc-key-h" : undefined}>{opt?.workouts.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}</select></div>
       <div className="field"><label htmlFor="sc-date">תאריך</label><input id="sc-date" type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required /></div>
       <div className="field"><label htmlFor="sc-time">שעה</label><input id="sc-time" type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} required step={300} /></div>
       <button className="btn btn--primary" disabled={pending}><Icon name="calendar" />{pending ? "משבצת…" : "שיבוץ"}</button>

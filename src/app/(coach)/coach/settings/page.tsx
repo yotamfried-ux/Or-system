@@ -16,7 +16,7 @@ export default async function Settings() {
   const items = ((leads?.data as { items?: unknown[] } | null)?.items ?? []) as { id: string; name: string; status: string; contact: string; contact_kind: string; message: string | null; plan_code: string | null; created_at: string; close_reason: string | null }[];
   const bk = booking?.data as null | { current: null | { version: number; settings: Record<string, unknown>; effective_from: string } };
   return (
-    <div className="stack" style={{ gap: 20, maxWidth: 980 }}>
+    <div className="stack" style={{ gap: 20, maxWidth: 980, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><h1>הגדרות</h1><p>החשבון, דף הנחיתה והפניות שהגיעו ממנו.</p></div></header>
       <section className="panel stack" aria-labelledby="pf-t"><div className="panel-title"><h2 id="pf-t">החשבון</h2></div><NameForm current={s.displayName ?? ""} /></section>
       {s.caps.owner && <>

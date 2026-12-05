@@ -15,7 +15,7 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
   if ("error" in w) notFound();
   if ("notStarted" in w) {
     return (
-      <div className="panel stack" style={{ maxWidth: 560 }}>
+      <div className="panel stack" style={{ maxWidth: 560, marginInline: "auto", width: "100%" }}>
         <h1 className="display" style={{ fontSize: 30 }}>{w.title}</h1>
         <p className="muted">{formatDate(w.scheduledAt)} · <bdi className="num">{formatTime(w.scheduledAt)}</bdi></p>
         <p>האימון עוד לא התחיל. כשתתחילי, כל התרגילים יופיעו ברשימה אחת והסימונים יישמרו גם בלי חיבור.</p>

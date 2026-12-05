@@ -35,7 +35,7 @@ export default async function TraineeCalendar() {
     );
   };
   return (
-    <div className="stack" style={{ gap: 20, maxWidth: 860 }}>
+    <div className="stack" style={{ gap: 20, maxWidth: 860, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><h1>לוח שנה</h1><p>האימונים שאור שיבצה לך לארבעת השבועות הקרובים.</p></div></header>
       <section className="panel" aria-labelledby="up-t"><div className="panel-title"><h2 id="up-t">בהמשך</h2></div>
         {upcoming.length === 0 ? <p className="muted">אין אימונים משובצים.</p> : <ul className="th-later">{upcoming.map((r) => item(r, true))}</ul>}</section>

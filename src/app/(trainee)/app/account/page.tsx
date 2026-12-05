@@ -24,7 +24,7 @@ export default async function Account() {
     detail: [`${p.contract_months} חודשים`, p.session_count ? `${p.session_count} מפגשים` : null, p.response_cadence && !p.response_cadence.includes("[") ? p.response_cadence : null].filter(Boolean).join(" · ") }));
   const hs = (health.data as { state?: string; expires_on?: string } | null);
   return (
-    <div className="stack" style={{ gap: 20, maxWidth: 860 }}>
+    <div className="stack" style={{ gap: 20, maxWidth: 860, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><h1>חשבון</h1><p><bdi>{s.displayName ?? ""}</bdi></p></div><form action="/auth/signout" method="post"><button className="btn btn--quiet" type="submit"><Icon name="logout" />יציאה</button></form></header>
 
       <section className="panel stack" aria-labelledby="m-t"><div className="panel-title"><h2 id="m-t">המסגרת שלי</h2></div>
