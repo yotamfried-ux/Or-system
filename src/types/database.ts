@@ -325,14 +325,14 @@ isOneToOne: false
                   ]
                 },"exercises": {
                   Row: {
-                    "archived_at": string | null,"category": string,"coach_id": string,"equipment": (string)[],"id": string,"instructions": string,"name": string,"notes": string,"updated_at": string
+                    "archived_at": string | null,"category": string,"coach_id": string,"common_mistakes": string,"equipment": (string)[],"id": string,"instructions": string,"key_points": string,"name": string,"name_en": string,"notes": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"category": string,"coach_id": string,"equipment"?: (string)[],"id": string,"instructions"?: string,"name": string,"notes"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"category": string,"coach_id": string,"common_mistakes"?: string,"equipment"?: (string)[],"id": string,"instructions"?: string,"key_points"?: string,"name": string,"name_en"?: string,"notes"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"category"?: string,"coach_id"?: string,"equipment"?: (string)[],"id"?: string,"instructions"?: string,"name"?: string,"notes"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"category"?: string,"coach_id"?: string,"common_mistakes"?: string,"equipment"?: (string)[],"id"?: string,"instructions"?: string,"key_points"?: string,"name"?: string,"name_en"?: string,"notes"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1021,14 +1021,14 @@ isOneToOne: false
                   ]
                 },"progress_metrics": {
                   Row: {
-                    "body_fat_percent": number | null,"circumferences_cm": NonNullable<Json>,"measured_on": string,"relationship_id": string,"steps": number | null,"updated_at": string,"weight_kg": number | null
+                    "body_fat_percent": number | null,"circumferences_cm": NonNullable<Json>,"measured_on": string,"note": string | null,"relationship_id": string,"steps": number | null,"updated_at": string,"weight_kg": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body_fat_percent"?: number | null,"circumferences_cm"?: NonNullable<Json>,"measured_on": string,"relationship_id": string,"steps"?: number | null,"updated_at"?: string,"weight_kg"?: number | null
+                    "body_fat_percent"?: number | null,"circumferences_cm"?: NonNullable<Json>,"measured_on": string,"note"?: string | null,"relationship_id": string,"steps"?: number | null,"updated_at"?: string,"weight_kg"?: number | null
                   }
                   Update: {
-                    "body_fat_percent"?: number | null,"circumferences_cm"?: NonNullable<Json>,"measured_on"?: string,"relationship_id"?: string,"steps"?: number | null,"updated_at"?: string,"weight_kg"?: number | null
+                    "body_fat_percent"?: number | null,"circumferences_cm"?: NonNullable<Json>,"measured_on"?: string,"note"?: string | null,"relationship_id"?: string,"steps"?: number | null,"updated_at"?: string,"weight_kg"?: number | null
                   }
                   Relationships: [
                     {
@@ -1689,6 +1689,24 @@ isOneToOne: false
               "body_fat_percent": number | null,
 "circumferences_cm": NonNullable<Json>,
 "measured_on": string,
+"note": string | null,
+"relationship_id": string,
+"steps": number | null,
+"updated_at": string,
+"weight_kg": number | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "progress_metrics"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"record_progress_metrics_v2":
+{ Args: { "p_body_fat_percent"?: number,"p_circumferences_cm"?: Json,"p_measured_on": string,"p_note"?: string,"p_relationship_id": string,"p_replace"?: boolean,"p_steps"?: number,"p_weight_kg"?: number }; Returns: {
+              "body_fat_percent": number | null,
+"circumferences_cm": NonNullable<Json>,
+"measured_on": string,
+"note": string | null,
 "relationship_id": string,
 "steps": number | null,
 "updated_at": string,
@@ -1860,10 +1878,34 @@ isOneToOne: false
               "archived_at": string | null,
 "category": string,
 "coach_id": string,
+"common_mistakes": string,
 "equipment": (string)[],
 "id": string,
 "instructions": string,
+"key_points": string,
 "name": string,
+"name_en": string,
+"notes": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "exercises"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"save_exercise_v2":
+{ Args: { "p_category": string,"p_common_mistakes": string,"p_equipment": (string)[],"p_id": string,"p_instructions": string,"p_key_points": string,"p_name": string,"p_name_en": string,"p_notes": string }; Returns: {
+              "archived_at": string | null,
+"category": string,
+"coach_id": string,
+"common_mistakes": string,
+"equipment": (string)[],
+"id": string,
+"instructions": string,
+"key_points": string,
+"name": string,
+"name_en": string,
 "notes": string,
 "updated_at": string
             }
@@ -1955,10 +1997,13 @@ isOneToOne: false
               "archived_at": string | null,
 "category": string,
 "coach_id": string,
+"common_mistakes": string,
 "equipment": (string)[],
 "id": string,
 "instructions": string,
+"key_points": string,
 "name": string,
+"name_en": string,
 "notes": string,
 "updated_at": string
             }

@@ -28,6 +28,7 @@ export const reviewScreens: ReviewGroup[] = [
     { path: "/app/progress", he: "התקדמות", en: "Progress", slug: "progress" },
     { path: "/app/messages", he: "הודעות", en: "Messages with the coach", slug: "messages" },
     { path: "/app/account", he: "חשבון", en: "Account", slug: "account" },
+    { path: "/app/account/privacy", he: "פרטיות והסכמות", en: "Privacy & consents", slug: "privacy" },
     { path: "/app/account/health", he: "הצהרת בריאות", en: "Health declaration", slug: "health" },
   ] },
   { as: "newbie", he: "מתאמנת חדשה", en: "New trainee (first login)", widths: [390], items: [

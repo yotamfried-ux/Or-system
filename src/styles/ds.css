@@ -220,3 +220,12 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 
 /* "temporary image" label on placeholder photography (until Or's own photos arrive) */
 .tmp-label { position: absolute; inset-inline-start: 10px; top: 10px; z-index: 2; background: rgba(20, 42, 76, .72); color: #fff; font: 600 11.5px var(--font-ui); padding: 3px 8px; border-radius: 999px; }
+
+/* Line chart (trainee progress) */
+.lchart { margin: 0; }
+.lchart svg { display: block; width: 100%; height: auto; overflow: visible; direction: ltr; }
+.lchart__grid { stroke: var(--line); stroke-width: 1; }
+.lchart__tick { font-size: 14px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lchart__label { font-size: 14px; fill: var(--ink-2); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.lchart__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.lchart__legend span { display: inline-flex; align-items: center; gap: 6px; }

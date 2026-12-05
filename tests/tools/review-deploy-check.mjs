@@ -25,7 +25,7 @@ try {
     ok(`[${w}] trainee today: weekly ring`, (await p.locator(".wdial").count()) === 1);
     for (const path of ["/app/calendar", "/app/progress", "/app/messages", "/app/account"]) { const rr = await p.goto(base + path); ok(`[${w}] ${path}`, rr.status() === 200 && (await p.getByText(/משהו השתבש|לא הצלחנו לטעון/).count()) === 0); }
     await p.goto(base + "/review"); await p.getByRole("button", { name: /כמתאמנת חדשה/ }).click(); await p.waitForURL(/\/onboarding/, { timeout: 30000 });
-    ok(`[${w}] newbie demo → onboarding`, (await p.locator("h1").innerText()).includes("ברוכה הבאה"));
+    ok(`[${w}] newbie demo → onboarding`, (await p.locator("h1").innerText()).includes("נעים להכיר"));
     ok(`[${w}] no JS errors`, errs.length === 0, errs.join("; ").slice(0, 200));
     await ctx.close();
   }

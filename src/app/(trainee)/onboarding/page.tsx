@@ -11,7 +11,7 @@ export const metadata = { title: "הצטרפות" };
 
 export default async function Onboarding() {
   const s = await requireTrainee();
-  if (!s.relationshipId) return <main id="main" className="ob"><div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3><p>פתחי את קישור ההזמנה שקיבלת.</p></div></main>;
+  if (!s.relationshipId) return <main id="main" className="ob"><div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3><p>צריך לפתוח את קישור ההזמנה שהתקבל מאור.</p></div></main>;
   const supabase = await supabaseServer();
   const ob = must(await supabase.from("onboarding").select("*").eq("relationship_id", s.relationshipId).maybeSingle(), true) as Record<string, unknown> | null;
   if (ob?.completed_at) redirect("/app");
@@ -33,7 +33,7 @@ export default async function Onboarding() {
   return (
     <main id="main" className="ob">
       <Wordmark size={30} />
-      <header><h1 className="display ob-title">ברוכה הבאה</h1><p className="muted">שלושה שלבים קצרים, ואז אור תבנה לך תוכנית. אפשר לעצור ולחזור; הפרטים נשמרים.</p></header>
+      <header><h1 className="display ob-title">נעים להכיר</h1><p className="muted">שלושה שלבים קצרים, ואז אור בונה לך תוכנית אישית. אפשר לעצור ולחזור; הפרטים נשמרים.</p></header>
       <Wizard initial={initial} revision={Number(ob?.revision ?? 0)} assignedTier={assignedTier} health={health} healthDone={healthDone} termsByTier={termsByTier} termsDone={termsDone} />
     </main>
   );

@@ -5,7 +5,7 @@ import { recordMetrics } from "./actions";
 
 const circ: [string, string][] = [["waist", "מותן"], ["hips", "ירכיים"], ["chest", "חזה"], ["arm", "זרוע"], ["thigh", "ירך"]];
 
-export function MetricsForm({ today }: { today: string }) {
+export function MetricsForm({ today, openCirc = false }: { today: string; openCirc?: boolean }) {
   const router = useRouter(); const [pending, start] = useTransition();
   const [v, setV] = useState<Record<string, string>>({ date: today });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -16,13 +16,14 @@ export function MetricsForm({ today }: { today: string }) {
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); setMsg(null);
       const c: Record<string, number> = {}; for (const [k] of circ) { const x = n(k); if (x !== null) c[k] = x; }
-      start(async () => { const r = await recordMetrics({ date: v.date, weight: n("weight"), steps: n("steps"), bodyFat: n("bodyFat"), circumferences: c });
+      start(async () => { const r = await recordMetrics({ date: v.date, weight: n("weight"), steps: n("steps"), bodyFat: n("bodyFat"), circumferences: c, note: v.note ?? "" });
         setMsg({ ok: r.ok, text: r.ok ? "המדידה נשמרה." : r.message }); if (r.ok) { setV({ date: v.date }); router.refresh(); } }); }}>
       <div className="field" style={{ maxWidth: 220 }}><label htmlFor="m-date">תאריך המדידה</label><input id="m-date" type="date" className="input" value={v.date} max={today} onChange={(e) => setV({ ...v, date: e.target.value })} /></div>
       <div className="pg-grid">{field("weight", "משקל (ק״ג)")}{field("steps", "צעדים", "numeric")}{field("bodyFat", "אחוז שומן (רשות)")}</div>
-      <details><summary className="pg-sum">היקפים בס״מ (רשות)</summary><div className="pg-grid" style={{ marginTop: 10 }}>{circ.map(([k, l]) => field(k, l))}</div></details>
+      <details open={openCirc}><summary className="pg-sum">היקפים בס״מ{openCirc ? " · הגיע הזמן למדידה החודשית" : " (רשות)"}</summary><div className="pg-grid" style={{ marginTop: 10 }}>{circ.map(([k, l]) => field(k, l))}</div></details>
+      <div className="field"><label htmlFor="m-note">תחושה כללית</label><textarea id="m-note" className="textarea" maxLength={1000} rows={3} placeholder="איך הגוף מרגיש השבוע? שינה, אנרגיה, כאבים, מצב רוח — כל מה שחשוב שאור תדע." value={v.note ?? ""} onChange={(e) => setV({ ...v, note: e.target.value })} /><span className="hint">רשות. נשמר עם המדידה ומוצג רק לך ולאור.</span></div>
       {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
-      <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending}>{pending ? "שומרת…" : "שמירת המדידה"}</button>
+      <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending}>{pending ? "שומר…" : "שמירת המדידה"}</button>
     </form>
   );
 }
