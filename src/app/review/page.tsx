@@ -55,7 +55,7 @@ export default async function ReviewHome({ searchParams }: { searchParams: Promi
 
       <section className="rv-card" aria-labelledby="rv-tools">
         <h2 id="rv-tools">לכלי בדיקה ובוטים</h2>
-        <p>כלים שקוראים כתובות (למשל Gemini) לא יכולים ללחוץ על כפתורים. בשבילם יש <a href="/review/map">מפת מסכים</a>: קישור ישיר לכל מסך, בכל עיצוב ובכל תפקיד.</p>
+        <p>כלים שקוראים כתובות (למשל Gemini) לא יכולים ללחוץ על כפתורים. בשבילם יש <a href="/review/map">מפת מסכים</a> (קישור ישיר לכל מסך, בכל עיצוב ובכל תפקיד), <a href="/llms.txt">llms.txt</a> (אותה מפה בפורמט המקובל לבינה מלאכותית, עם הוראות) ו<a href="/review/shots">צילומי מסך</a> של כל המסכים.</p>
       </section>
 
       <section className="rv-card" aria-labelledby="rv-open">
