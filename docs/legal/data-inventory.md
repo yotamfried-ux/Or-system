@@ -27,7 +27,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `public.consents` | Terms acceptance | signed_name (signature), signed_at | trainee | relationship members (read_consents) | pending O08 |
 | `public.health_declarations` | Health questionnaire answers | **SENSITIVE-HEALTH**: answers (per-question health answers), clearance_required; signed_name | trainee | **SENSITIVE-HEALTH**: trainee only (read_health_declarations); no coach or owner read | pending O08 |
 | `public.medical_clearances` | Medical clearance review | **SENSITIVE-HEALTH**: media_id (link to medical document), issued_on, review_state, valid_until | trainee | **SENSITIVE-HEALTH**: trainee only (read_medical_clearance); review by service | pending O08 |
-| `public.progress_metrics` | Body measurements per day | **SENSITIVE-HEALTH**: weight_kg, body_fat_percent, circumferences_cm, steps | trainee | relationship members, including the coach (metrics_related_read); not in owner RPCs | pending O08 |
+| `public.progress_metrics` | Body measurements per day | **SENSITIVE-HEALTH**: weight_kg, body_fat_percent, circumferences_cm, steps, note (free-text "general feeling", ≤1000 chars) | trainee | relationship members, including the coach (metrics_related_read); not in owner RPCs | pending O08 |
 | `public.nutrition_preferences` | Nutrition settings and protein target | **SENSITIVE-HEALTH**: daily_protein_target_grams; optional-feature flags | trainee | relationship members (nutrition_related_read); written by coach | pending O08 |
 | `public.protein_entries` | Daily protein intake | **SENSITIVE-HEALTH**: grams, target_grams, percent_of_target | trainee | relationship members (protein_related_read) | pending O08 |
 | `or_private.menu_templates` | Reviewed menu templates | approval_reference (not personal); menu | system | service only (no grants; used by definer suggest_menu) | pending O08 |
@@ -123,6 +123,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `change_membership_v1` | membership | coach; trainee for cancellation request or withdrawal |
 | `membership_summary_v1` | membership | trainee or coach |
 | `record_progress_metrics_v1` | health (body measurements) | trainee |
+| `record_progress_metrics_v2` | health (body measurements + free-text "general feeling" note) | trainee |
 | `progress_period_summary_v1` | health (body measurements) | trainee or coach |
 | `set_nutrition_preferences_v1` | health (nutrition target) | coach |
 | `nutrition_settings_v1` | health (nutrition settings) | trainee or coach |
@@ -138,6 +139,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `private_media_deletion_queue_v1` | health (media deletion queue) | service |
 | `confirm_private_media_deletion_v1` | health (media deletion) | service |
 | `save_exercise_v1` | training (catalog) | coach |
+| `save_exercise_v2` | training (catalog: English name, key points, common mistakes) | coach |
 | `set_exercise_archived_v1` | training (catalog) | coach |
 | `set_exercise_alternative_v1` | training (catalog) | coach |
 | `add_exercise_video_v1` | training (external video link) | coach |
