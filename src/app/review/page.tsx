@@ -53,6 +53,11 @@ export default async function ReviewHome({ searchParams }: { searchParams: Promi
         <p className="meta">כל הפעולות בדמו אמיתיות מול השרת, אבל על נתונים מומצאים. אפשר ללחוץ על הכול.</p>
       </section>
 
+      <section className="rv-card" aria-labelledby="rv-tools">
+        <h2 id="rv-tools">לכלי בדיקה ובוטים</h2>
+        <p>כלים שקוראים כתובות (למשל Gemini) לא יכולים ללחוץ על כפתורים. בשבילם יש <a href="/review/map">מפת מסכים</a>: קישור ישיר לכל מסך, בכל עיצוב ובכל תפקיד.</p>
+      </section>
+
       <section className="rv-card" aria-labelledby="rv-open">
         <h2 id="rv-open">מה עוד לא בנוי</h2>
         <p>תמונות התקדמות, עורך דף הנחיתה ועורך מדיניות ההזמנות, תשלומים ואימונים קבוצתיים. אישור רפואי נבדק כרגע רק על ידי מפעיל המערכת.</p>
