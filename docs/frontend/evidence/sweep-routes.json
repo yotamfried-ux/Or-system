@@ -1,167 +1,167 @@
 {
- "measuredAt": "2026-12-05T20:15:44.355Z",
+ "measuredAt": "2026-12-05T20:28:32.668Z",
  "checks": 92,
- "failing": 23,
+ "failing": 0,
  "rows": [
   {
    "width": 320,
    "path": "/coach",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/clients",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/clients/:id",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/clients/:id?tab=training",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/clients/:id?tab=tracking",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/clients/:id?tab=membership",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/messages",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/messages/:id",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/calendar",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/reports",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/settings",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/programs",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/coach/programs/exercises",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/app",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/app/messages",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/app/calendar",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/app/progress",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/app/account",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/app/account/health",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/onboarding",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/login",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {
    "width": 320,
    "path": "/privacy",
-   "scroll": 32,
-   "oob": 2,
+   "scroll": 0,
+   "oob": 0,
    "clippedNumeric": []
   },
   {

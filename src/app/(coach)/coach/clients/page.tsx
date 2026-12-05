@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
-import { clientRows, tierLabel, type ClientRow } from "@/lib/clients";
+import { clientRows, followUpCadence, tierLabel, type ClientRow } from "@/lib/clients";
 import { dayShort, formatShortDate } from "@/lib/dates";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { InviteDialog } from "./invite-dialog";
@@ -38,7 +38,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="stack" style={{ gap: 20 }}>
       <header className="page-head">
-        <div><h1>הלקוחות שלי</h1><p>רשימה אחת לכל המתאמנות, עם מה שחשוב עכשיו.</p></div>
+        <div><h1>הלקוחות שלי</h1><p>רשימה אחת לכל המתאמנים והמתאמנות, עם מה שחשוב עכשיו.</p></div>
         <div className="row">
           {s.caps.owner && <Link className="btn btn--quiet" href="/coach/reports#export"><Icon name="download" />ייצוא לאקסל</Link>}
           <InviteDialog defaultOpen={sp.invite === "1"} />
@@ -61,13 +61,13 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         ))}
       </nav>
 
-      <section className="panel panel--flush" aria-label="רשימת מתאמנות">
+      <section className="panel panel--flush" aria-label="רשימת מתאמנים ומתאמנות">
         {visible.length === 0 ? (
-          <div className="empty"><Icon name="users" size={28} /><h3>{q ? `אין תוצאות עבור “${q}”` : "אין מתאמנות בסינון הזה"}</h3>{rows.length === 0 && <p>אפשר להזמין מתאמנת ראשונה בכפתור ההזמנה.</p>}</div>
+          <div className="empty"><Icon name="users" size={28} /><h3>{q ? `אין תוצאות עבור “${q}”` : "אין מתאמנים/ות בסינון הזה"}</h3>{rows.length === 0 && <p>אפשר להזמין מתאמנת ראשונה בכפתור ההזמנה.</p>}</div>
         ) : (
-          <table className="dtable">
-            <caption className="sr-only">מתאמנות, מסלול, התקדמות השבוע וסיום מסגרת</caption>
-            <thead><tr><th scope="col">שם</th><th scope="col">מה חשוב עכשיו</th><th scope="col">מסלול</th><th scope="col">השבוע</th><th scope="col">אימון אחרון</th><th scope="col">סיום מסגרת</th></tr></thead>
+          <table className="dtable cl-table">
+            <caption className="sr-only">מתאמנים/ות, מסלול, התקדמות השבוע, מועד המעקב הבא וסיום מסגרת</caption>
+            <thead><tr><th scope="col">שם</th><th scope="col">מה חשוב עכשיו</th><th scope="col">מסלול</th><th scope="col">השבוע</th><th scope="col">מעקב הבא</th><th scope="col">אימון אחרון</th><th scope="col">סיום מסגרת</th></tr></thead>
             <tbody>
               {visible.map((r) => (
                 <tr key={r.relationshipId}>
@@ -79,6 +79,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
                   </td>
                   <td data-label="מסלול" className="cl-detail">{r.tier ? tierLabel[r.tier] : "אין מסגרת פעילה"}{r.remaining !== null ? <span className="meta"> · נותרו <bdi className="num">{r.remaining}</bdi></span> : null}</td>
                   <td data-label="השבוע"><WeekMarks days={r.weekDays} done={r.weekDone} planned={r.weekPlanned} /></td>
+                  <td data-label="מעקב הבא" className="cl-detail">{r.nextFollowUp ? <span className={r.nextFollowUp.overdue ? "cl-due is-urgent" : "cl-due"}><bdi className="num">{r.nextFollowUp.date.split("-").reverse().slice(0, 2).join(".")}</bdi><span className="meta"> · {followUpCadence(r.nextFollowUp.cadence)}{r.nextFollowUp.overdue ? " · באיחור" : ""}</span></span> : <span className="meta">לא הוגדר</span>}</td>
                   <td data-label="אימון אחרון" className="cl-detail">{r.lastWorkoutAt ? <bdi className="num">{formatShortDate(r.lastWorkoutAt)}</bdi> : "עוד לא"}</td>
                   <td data-label="סיום מסגרת" className="cl-detail">{r.endsOn ? <bdi className="num">{r.endsOn.split("-").reverse().join(".")}</bdi> : "—"}</td>
                 </tr>
