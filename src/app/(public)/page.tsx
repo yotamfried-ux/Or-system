@@ -7,8 +7,6 @@ import { Icon } from "@/components/ui/icons";
 import { Bidi } from "@/components/ui/bidi";
 import { LeadForm } from "./lead-form";
 import "./landing.css";
-import { variant } from "@/lib/variant";
-import { LandingAlt } from "@/components/variants/landing";
 
 type Service = { kind: "online" | "personal" | "group"; title: string; body?: string; visible?: boolean };
 type Plan = { code: string; tier: string; title: string; contract_months: number; session_count?: number; renewal: string; freeze_allowed: boolean; response_cadence?: string; note?: string; price_minor?: number; currency?: string };
@@ -38,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const serviceIcon = { online: "chat", personal: "user", group: "users" } as const;
-const tone = ["svc--sky", "svc--lilac", "svc--plain"];
+const tone = ["svc--sky", "svc--mid", "svc--plain"];
 const ils = (minor: number, cur = "ILS") => new Intl.NumberFormat("he-IL", { style: "currency", currency: cur, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
 
 export default async function Landing() {
@@ -49,8 +47,6 @@ export default async function Landing() {
   const hero = photo("hero");
   const services = (c.services ?? []).filter((s) => s.visible !== false);
   const sections = c.sections ?? ["about", "services", "plans", "contact"];
-  const v = await variant();
-  if (v === "a" || v === "b" || v === "c") return <LandingAlt v={v} c={c} plans={p.plans} version={p.version} services={services} sections={sections} />;
   return (
     <div className="lp">
       <header className="lp-nav">
@@ -63,7 +59,7 @@ export default async function Landing() {
         </nav>
         <div className="lp-nav__actions">
           <Link className="btn btn--sm btn--ghost lp-nav__login" href="/login">כניסה</Link>
-          <a className="btn btn--sm btn--sun" href="#contact">{c.hero?.cta_label || "לשיחת היכרות"}</a>
+          <a className="btn btn--sm btn--accent" href="#contact">{c.hero?.cta_label || "לשיחת היכרות"}</a>
           {/* Mobile menu: native disclosure, works without JS. */}
           <details className="lp-menu">
             <summary className="iconbtn" aria-label="תפריט"><Icon name="list" /></summary>
@@ -85,7 +81,7 @@ export default async function Landing() {
             <h1 id="hero-t" className="lp-hero__title">{c.hero?.title}</h1>
             {c.hero?.subtitle && <p className="lp-hero__sub">{c.hero.subtitle}</p>}
             <div className="row" style={{ gap: 12 }}>
-              <a className="btn btn--sun lp-cta" href="#contact">{c.hero?.cta_label || "לשיחת היכרות"}<Icon name="arrow" /></a>
+              <a className="btn btn--accent lp-cta" href="#contact">{c.hero?.cta_label || "לשיחת היכרות"}<Icon name="arrow" /></a>
               {p.plans.length > 0 && <a className="btn btn--quiet" href="#plans">למסלולים</a>}
             </div>
             <ul className="lp-facts" aria-label="מה חשוב לדעת">
@@ -98,8 +94,8 @@ export default async function Landing() {
             {/* Every arc sits fully inside the viewBox (no cropped edges). */}
             <svg className="lp-arcs" viewBox="0 0 560 560" aria-hidden="true" focusable="false">
               <circle cx="280" cy="296" r="244" fill="none" stroke="var(--sky-2)" strokeWidth="1.5" />
-              <circle cx="280" cy="296" r="196" fill="none" stroke="var(--lilac-2)" strokeWidth="1.5" />
-              <path d="M94 296a186 186 0 0 1 372 0z" fill="var(--sun)" />
+              <circle cx="280" cy="296" r="196" fill="none" stroke="var(--mid-2)" strokeWidth="1.5" />
+              <path d="M94 296a186 186 0 0 1 372 0z" fill="var(--hi)" />
               <path d="M24 296h512" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
             </svg>
             {hero ? (
@@ -146,7 +142,7 @@ export default async function Landing() {
         </section>
 
         {sections.includes("plans") && p.plans.length > 0 && (
-          <section className="lp-section lp-band lp-band--plum" id="plans" aria-labelledby="plans-t">
+          <section className="lp-section lp-band lp-band--ink" id="plans" aria-labelledby="plans-t">
             <h2 id="plans-t" className="lp-h2">מסלולים</h2>
             <div className="lp-plans">
               {p.plans.map((pl, i) => (

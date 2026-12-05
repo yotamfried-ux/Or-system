@@ -11,7 +11,7 @@ export default function NotFound() {
       <Link href="/" aria-label="אור, לדף הבית"><Wordmark size={34} /></Link>
       <svg className="nf__arc" viewBox="0 0 320 120" aria-hidden="true" focusable="false">
         <path d="M20 112a140 140 0 0 1 280 0" fill="none" stroke="var(--line-strong)" strokeWidth="2" strokeDasharray="4 8" />
-        <path d="M110 112a50 50 0 0 1 100 0" fill="var(--sun)" />
+        <path d="M110 112a50 50 0 0 1 100 0" fill="var(--hi)" />
         <path d="M8 113h304" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
       <h1 className="display">העמוד הזה לא נמצא</h1>

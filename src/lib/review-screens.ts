@@ -1,6 +1,5 @@
 // Review deployment (synthetic data): the screens that testing and AI tools can open directly. Shared by /review/map,
-// /llms.txt and the screenshot gallery. ?v= picks the design and ?as= the demo role, applied by src/proxy.ts per request.
-export const reviewDesigns = [["i2", "נוכחי", "current: sun and arcs, light cards"], ["a", "A · צילום", "A: photo-led, light type, no frames"], ["b", "B · נתונים", "B: data-led, dial and weekly charts"], ["c", "C · פוסטרים", "C: posters, full colour fields, big type"]] as const;
+// /llms.txt, the screenshot gallery and the colour audit. ?as= picks the demo role, applied by src/proxy.ts per request.
 
 export type ReviewScreen = { path: string; he: string; en: string; slug: string };
 export type ReviewGroup = { as: "visitor" | "coach" | "trainee" | "newbie"; he: string; en: string; widths: number[]; items: ReviewScreen[] };
@@ -36,4 +35,4 @@ export const reviewScreens: ReviewGroup[] = [
   ] },
 ];
 
-export const reviewLink = (path: string, v: string, as: string) => `${path}?v=${v}&as=${as}`;
+export const reviewLink = (path: string, as: string) => `${path}?as=${as}`;

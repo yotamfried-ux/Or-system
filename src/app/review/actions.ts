@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { reviewDeployment } from "@/lib/variant";
+import { reviewDeployment } from "@/lib/review";
 
 // Synthetic demo accounts created by scripts/review-seed.mjs (REVIEW_DEMO_PASSWORD set at seed time).
 const demo = { coach: ["or@review.or.test", "/coach"], trainee: ["noa@review.or.test", "/app"], newbie: ["new@review.or.test", "/onboarding"] } as const;

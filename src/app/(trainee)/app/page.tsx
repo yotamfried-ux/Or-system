@@ -5,10 +5,9 @@ import { requireTrainee } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidnightUtc, localRangeToUtc, weekRange } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
-import { Ring, Sunrise } from "@/components/ui/brand";
+import { Sunrise } from "@/components/ui/brand";
+import { WeekDial } from "@/components/ui/week-dial";
 import { StartWorkoutButton } from "./start-button";
-import { variant } from "@/lib/variant";
-import { TraineeTodayAlt, type TodayData } from "@/components/variants/trainee-today";
 
 export const metadata = { title: "היום" };
 
@@ -44,18 +43,7 @@ export default async function TraineeHome() {
   // health_status_v1 returns { state, declaration_id, expires_on } (or_private.health_status)
   const healthState = (health.data as { state?: string } | null)?.state;
 
-  const v = await variant();
-  if (v === "a" || v === "b" || v === "c") {
-    const data: TodayData = {
-      firstName: firstName(s.displayName), today: week.today, planned, done, partial, healthState: healthState ?? null,
-      days: week.days.map((d) => { const items = thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled"); return { date: d, count: items.length, ...dayState(items, d, week.today) }; }),
-      next: next ? { id: next.id, at: next.scheduled_at, name: nextName ?? "האימון שלך", resume: next.state === "in_progress", isToday } : null,
-      later: later.map((c, i) => ({ id: c.id, at: c.scheduled_at, name: names[i + 1] ?? "אימון" })),
-      note: lastCoach?.[0]?.body ?? null,
-      checkin: checkins?.[0] ? { id: checkins[0].id, overdue: checkins[0].status === "overdue", date: checkins[0].scheduled_date } : null,
-    };
-    return <TraineeTodayAlt v={v} d={data} />;
-  }
+  const dayStates = week.days.map((d) => ({ date: d, ...dayState(thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled"), d, week.today) }));
 
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -72,9 +60,9 @@ export default async function TraineeHome() {
         <section className="th-hero" aria-labelledby="next-t">
           {/* Signature horizon: the whole sun sits inside the drawing (no cropped edge). Sun-yellow only when the workout is today ("now"). */}
           <svg className="th-hero__sky" viewBox="0 0 640 170" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
-            <path d="M170 160a150 150 0 0 1 300 0" fill="none" stroke="#fffefb" strokeWidth="2" opacity=".7" />
-            <path d="M225 160a95 95 0 0 1 190 0" fill="none" stroke="#fffefb" strokeWidth="2" opacity=".9" />
-            <path d="M265 160a55 55 0 0 1 110 0" fill={isToday ? "var(--sun)" : "#fffefb"} />
+            <path d="M170 160a150 150 0 0 1 300 0" fill="none" stroke="#ffffff" strokeWidth="2" opacity=".7" />
+            <path d="M225 160a95 95 0 0 1 190 0" fill="none" stroke="#ffffff" strokeWidth="2" opacity=".9" />
+            <path d="M265 160a55 55 0 0 1 110 0" fill={isToday ? "var(--hi)" : "#ffffff"} />
             <path d="M-2000 161h4640" stroke="var(--ink)" strokeWidth="2.5" />
           </svg>
           {next ? (
@@ -108,22 +96,19 @@ export default async function TraineeHome() {
 
         <div className="stack">
           <section className="panel" aria-labelledby="wk-t">
-            <div className="panel-title"><h2 id="wk-t">השבוע שלך</h2>
-              <Ring value={done} max={Math.max(planned, 1)} size={72} stroke={8} label={<b className="num"><bdi>{done}/{planned}</bdi></b>} />
-            </div>
+            <div className="panel-title"><h2 id="wk-t">השבוע שלך</h2><Link className="meta" href="/app/calendar">ללוח</Link></div>
+            <div className="th-week">
+            <WeekDial days={dayStates} done={done} planned={planned} partial={partial} size={156} />
             <ol className="horizon" aria-label="ימי השבוע">
-              {week.days.map((d) => {
-                const items = thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled");
-                const st = dayState(items, d, week.today);
-                return (
-                  <li key={d}>
-                    <span className="day">{dayShort(d)}</span>
-                    <span className={`mark mark--${st.key}`} aria-hidden="true">{st.key === "done" ? <Icon name="check" size={18} /> : st.key === "today" ? <Sunrise /> : st.key === "rest" ? "—" : null}</span>
-                    <span className="state">{st.label}</span>
-                  </li>
-                );
-              })}
+              {dayStates.map((st) => (
+                <li key={st.date}>
+                  <span className="day">{dayShort(st.date)}</span>
+                  <span className={`mark mark--${st.key}`} aria-hidden="true">{st.key === "done" ? <Icon name="check" size={18} /> : st.key === "today" ? <Sunrise /> : st.key === "rest" ? "—" : null}</span>
+                  <span className="state">{st.label}</span>
+                </li>
+              ))}
             </ol>
+            </div>
             <p className="meta" style={{ marginTop: 12 }}>{partial ? `אימון חלקי נספר כחלקי. ` : ""}ימים בלי אימון הם ימי מנוחה, והם חלק מהתוכנית.</p>
           </section>
 

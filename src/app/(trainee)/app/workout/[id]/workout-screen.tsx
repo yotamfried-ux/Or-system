@@ -210,7 +210,7 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
       <div className="wk-timer" role="region" aria-label="טיימר מנוחה">
         <span className="wk-timer__time num" aria-live={timer.left === 0 && timer.wasRunning ? "polite" : "off"}><bdi>{fmt(timer.left)}</bdi></span>
         <span className="wk-timer__label">{timer.left === 0 && timer.wasRunning ? "המנוחה הסתיימה" : <>מנוחה · מתוכנן <bdi className="num">{fmt(timer.planned)}</bdi></>}</span>
-        <button className="btn btn--sm btn--sun" onClick={timer.toggle} aria-pressed={timer.running}><Icon name={timer.running ? "pause" : "play"} />{timer.running ? "עצירה" : "הפעלה"}</button>
+        <button className="btn btn--sm btn--accent" onClick={timer.toggle} aria-pressed={timer.running}><Icon name={timer.running ? "pause" : "play"} />{timer.running ? "עצירה" : "הפעלה"}</button>
         <button className="iconbtn wk-timer__reset" onClick={timer.reset} aria-label="איפוס טיימר"><Icon name="reset" /></button>
       </div>
         <div className="wk-end">

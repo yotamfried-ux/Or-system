@@ -10,7 +10,7 @@
 .cal-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px; border-radius: var(--r-row); background: var(--sky); }
 @media (min-width: 1200px) { .cal-item { grid-template-columns: minmax(0, 1fr); } }
 .cal-item.is-completed { background: var(--ok-soft); } .cal-item.is-cancelled { background: var(--surface-2); text-decoration: line-through; color: var(--ink-3); }
-.cal-item.is-partial { background: var(--lilac); }
+.cal-item.is-partial { background: var(--mid); }
 .cal-item time { font-weight: 700; }
 .cal-item div { display: grid; min-width: 0; } .cal-item a { color: var(--ink); font-weight: 650; text-decoration: none; }
 /* Equal card anatomy so the "שינוי" buttons line up across days: the description is fixed to two lines */

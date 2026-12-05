@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession, homeFor } from "@/lib/session";
 import { LoginForm } from "./form";
-import { reviewDeployment } from "@/lib/variant";
+import { reviewDeployment } from "@/lib/review";
 import { demoLogin } from "@/app/review/actions";
 
 export const metadata = { title: "כניסה" };

@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const reviewVariants = ["i2", "a", "b", "c"];
 // Synthetic demo accounts created by scripts/review-seed.mjs (same as src/app/review/actions.ts).
 const demoAccounts = { coach: "or@review.or.test", trainee: "noa@review.or.test", newbie: "new@review.or.test" } as const;
 
@@ -35,15 +34,8 @@ export async function proxy(request: NextRequest) {
   const syncRequestCookies = () => requestHeaders.set("cookie", request.cookies.getAll().map((c) => `${c.name}=${c.value}`).join("; "));
 
   // Review deployment only (synthetic data): cookie-less links for testing/AI tools that cannot press buttons or keep
-  // cookies. ?v=i2|a|b|c picks the design and ?as=coach|trainee|newbie|visitor picks the demo role, within this one request.
+  // cookies. ?as=coach|trainee|newbie|visitor picks the demo role, within this one request.
   const review = process.env.REVIEW_DEPLOYMENT === "on";
-  const qv = request.nextUrl.searchParams.get("v");
-  if (review && process.env.REVIEW_VARIANTS === "on" && qv && reviewVariants.includes(qv)) {
-    request.cookies.set("or_v", qv);
-    outCookies.push({ name: "or_v", value: qv, options: { path: "/", sameSite: "lax", httpOnly: true } });
-    syncRequestCookies();
-    response = NextResponse.next({ request: { headers: requestHeaders } });
-  }
   const as = review ? request.nextUrl.searchParams.get("as") : null;
 
   if (supabaseUrl && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
