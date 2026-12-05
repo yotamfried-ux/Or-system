@@ -36,7 +36,7 @@ a { color: var(--link); }
   border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap;
   transition: background-color var(--t-state) var(--ease), transform var(--t-press) var(--ease), border-color var(--t-state) var(--ease); }
 .btn:hover { background: var(--surface-2); }
-.btn:active { transform: scale(.98); }
+
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; transform: none; }
 .btn--primary { background: var(--ink); color: #fff; }
 .btn--primary:hover { background: var(--navy-2); }
@@ -108,7 +108,7 @@ a { color: var(--link); }
 .input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--urgent); }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice { position: relative; }
-.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
 .choice span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); font-weight: 600; font-size: 15px; }
 .choice input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
 .choice input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
@@ -229,3 +229,38 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .lchart__label { font-size: 14px; fill: var(--ink-2); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
 .lchart__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
 .lchart__legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------------------------------------------------------------- press feedback (one system for every tappable control)
+   Press: a quick squeeze plus a soft inner wash in the control's own text colour (light on dark buttons, dark on light
+   ones), so no new hue is introduced. Release: a short spring back. Hover (mouse only): primary buttons lift slightly.
+   Reduced motion: no scaling or lifting; the wash stays as a non-moving cue. */
+:root { --press-in: 90ms; --press-out: 420ms; --spring: cubic-bezier(.34, 1.56, .64, 1); }
+.btn, .iconbtn, .pc-btn, .chat__send, .wk-done, .choice span,
+.bottomnav a, .rail a.navlink, .tnav nav a, .morepanel a, .acc-links > a, .lp-pill__links a {
+  -webkit-tap-highlight-color: transparent; position: relative; isolation: isolate;
+  transition: background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease), color var(--t-state) var(--ease),
+    box-shadow var(--t-state) var(--ease), transform var(--press-out) var(--spring);
+}
+.btn::after, .iconbtn::after, .pc-btn::after, .chat__send::after, .wk-done::after, .choice span::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none; z-index: -1;
+  transition: opacity var(--press-out) var(--ease);
+}
+.btn:active:not([disabled]):not([aria-disabled="true"]), .iconbtn:active, .pc-btn:active, .chat__send:active:not([disabled]), .wk-done:active,
+.choice:active span, .bottomnav a:active, .rail a.navlink:active, .tnav nav a:active, .morepanel a:active, .acc-links > a:active, .lp-pill__links a:active {
+  transform: scale(.95); transition-duration: var(--t-state), var(--t-state), var(--t-state), var(--t-state), var(--press-in);
+}
+.bottomnav a:active, .morepanel a:active, .acc-links > a:active { transform: scale(.97); }
+.btn:active:not([disabled])::after, .iconbtn:active::after, .pc-btn:active::after, .chat__send:active::after, .wk-done:active::after,
+.choice:active span::after { opacity: .14; transition-duration: var(--press-in); }
+.btn--primary::after, .pc-btn::after, .chat__send::after { background: #fff; }
+.btn--primary:active:not([disabled])::after, .pc-btn:active::after, .chat__send:active::after { opacity: .18; }
+/* toggles confirm the new state with a small pop */
+@keyframes press-pop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.wk-done[aria-pressed="true"], .choice input:checked + span { animation: press-pop var(--press-out) var(--spring); }
+@media (hover: hover) {
+  .btn--primary:hover:not([disabled]), .pc-btn:hover, .chat__send:hover:not([disabled]) { transform: translateY(-1px); box-shadow: 0 6px 16px -8px rgba(20, 42, 76, .55); }
+  .btn--primary:active:not([disabled]), .pc-btn:active, .chat__send:active:not([disabled]) { transform: scale(.95); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .iconbtn, .pc-btn, .chat__send, .wk-done, .choice span, .bottomnav a, .rail a.navlink, .tnav nav a, .morepanel a, .acc-links > a, .lp-pill__links a { transform: none !important; animation: none !important; }
+}
