@@ -65,7 +65,7 @@ export function LeadForm({ plans }: { plans: { code: string; title: string }[] }
       <div className="lp-hp" aria-hidden="true"><label htmlFor="lead-web">אתר</label><input id="lead-web" name="website" tabIndex={-1} autoComplete="off" /></div>
       {state.kind === "error" && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{state.message}</p>}
       <p className="hint">הפרטים ישמשו רק כדי לחזור אליך לגבי הפנייה. <Link href="/privacy">מדיניות הפרטיות</Link></p>
-      <button className="btn btn--primary btn--block" type="submit" disabled={state.kind === "sending"} aria-busy={state.kind === "sending"}>{state.kind === "sending" ? "שולחת…" : "שליחת פנייה"}</button>
+      <button className="btn btn--primary btn--block" type="submit" disabled={state.kind === "sending"} aria-busy={state.kind === "sending"}>{state.kind === "sending" ? "שולח…" : "שליחת פנייה"}</button>
     </form>
   );
 }

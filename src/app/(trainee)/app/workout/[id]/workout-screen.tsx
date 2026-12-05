@@ -134,7 +134,7 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
       <div className="wk-layout">
       <div className="wk-body">
         {sync === "offline" && <p className="banner banner--warn" role="status"><Icon name="cloudOff" />אין חיבור. האימון נשמר במכשיר ויסונכרן כשהחיבור יחזור.</p>}
-        {sync === "error" && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{errorMsg === "storage" ? "השינוי לא נשמר במכשיר (אין מקום פנוי). נסי שוב." : "השינוי לא נשמר. "}<button className="btn btn--sm btn--quiet" onClick={() => void flush()}>לנסות שוב</button></p>}
+        {sync === "error" && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{errorMsg === "storage" ? "השינוי לא נשמר במכשיר (אין מקום פנוי). אפשר לנסות שוב." : "השינוי לא נשמר. "}<button className="btn btn--sm btn--quiet" onClick={() => void flush()}>לנסות שוב</button></p>}
         {conflict && (
           <div className="banner banner--info" role="alert">
             <Icon name="info" />
@@ -262,7 +262,7 @@ function useRestTimer(initialPlanned: number) {
 function SyncBadge({ sync, pending }: { sync: SyncState; pending: number }) {
   const map = {
     saved: ["status-line status-line--ok", "cloud", "נשמר בשרת"],
-    pending: ["status-line status-line--pending", "cloud", "נשמר במכשיר · שולחת לשרת…"],
+    pending: ["status-line status-line--pending", "cloud", "נשמר במכשיר · נשלח לשרת…"],
     offline: ["status-line status-line--pending", "cloudOff", `נשמר במכשיר בלבד · ${pending} ממתינים לחיבור`],
     error: ["status-line status-line--error", "alert", "לא נשמר"],
     conflict: ["status-line status-line--pending", "info", "נדרשת בחירה"],
@@ -321,7 +321,7 @@ function PainDialog({ calendarWorkoutId }: { calendarWorkoutId: string }) {
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl">
           <Dialog.Title>דיווח לאור על כאב</Dialog.Title>
-          <Dialog.Description className="muted">אם יש כאב חד או חשד לפציעה, עצרי את התרגיל. במצב חירום פני לעזרה רפואית. הדיווח נשלח לאור מיד.</Dialog.Description>
+          <Dialog.Description className="muted">אם יש כאב חד או חשד לפציעה, יש לעצור את התרגיל. במצב חירום יש לפנות לעזרה רפואית. הדיווח נשלח לאור מיד.</Dialog.Description>
           {state === "sent" ? (
             <p className="banner banner--ok" role="status" style={{ marginTop: 16 }}><Icon name="check" />הדיווח התקבל אצל אור.</p>
           ) : (
@@ -332,8 +332,8 @@ function PainDialog({ calendarWorkoutId }: { calendarWorkoutId: string }) {
               setState(r.ok ? "sent" : "error");
             }}>
               <div className="field"><label htmlFor="pain-notes">מה מרגישים ואיפה?</label><textarea id="pain-notes" name="notes" className="textarea" required maxLength={2000} /></div>
-              {state === "error" && <p className="error" role="alert" style={{ color: "var(--urgent)", fontWeight: 600 }}>הדיווח לא נשלח. נסי שוב; אם אין חיבור, כתבי לאור כשהחיבור יחזור.</p>}
-              <div className="dialog-actions"><button className="btn btn--primary" disabled={state === "sending"}>{state === "sending" ? "שולחת…" : "שליחת הדיווח"}</button><Dialog.Close asChild><button type="button" className="btn btn--quiet">ביטול</button></Dialog.Close></div>
+              {state === "error" && <p className="error" role="alert" style={{ color: "var(--urgent)", fontWeight: 600 }}>הדיווח לא נשלח. אפשר לנסות שוב; אם אין חיבור, כדאי לכתוב לאור כשהחיבור יחזור.</p>}
+              <div className="dialog-actions"><button className="btn btn--primary" disabled={state === "sending"}>{state === "sending" ? "שולח…" : "שליחת הדיווח"}</button><Dialog.Close asChild><button type="button" className="btn btn--quiet">ביטול</button></Dialog.Close></div>
             </form>
           )}
         </Dialog.Content>

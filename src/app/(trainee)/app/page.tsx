@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekDial } from "@/components/ui/week-dial";
 import { StartWorkoutButton } from "./start-button";
+import { measurementsDue } from "@/lib/measurements";
 
 export const metadata = { title: "היום" };
 
@@ -22,14 +23,16 @@ export default async function TraineeHome() {
 
   const week = weekRange();
   const range = localRangeToUtc(week.start, week.end);
-  const [calR, upcomingR, checkinsR, lastCoachR, health] = await Promise.all([
+  const [calR, upcomingR, checkinsR, lastCoachR, health, metricsR] = await Promise.all([
     supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
     supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
     supabase.from("checkins").select("id, status, scheduled_date, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
     supabase.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
     supabase.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
+    supabase.from("progress_metrics").select("measured_on, weight_kg, circumferences_cm").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(40),
   ]);
-  for (const r of [calR, upcomingR, checkinsR, lastCoachR, health]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  for (const r of [calR, upcomingR, checkinsR, lastCoachR, health, metricsR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  const dueMeasures = measurementsDue(metricsR.data ?? [], localDate(new Date())).filter((d) => d.due);
   const cal = calR.data, upcoming = upcomingR.data, checkins = checkinsR.data, lastCoach = lastCoachR.data;
   const thisWeek = ((cal ?? []) as Cal[]).filter((c) => week.days.includes(localDate(c.scheduled_at)));
   const planned = thisWeek.filter((c) => c.state !== "cancelled").length;
@@ -118,7 +121,8 @@ export default async function TraineeHome() {
               {checkins?.[0] ? (
                 <li className="th-task"><div><b>שאלון מעקב</b><span className="meta">{checkins[0].status === "overdue" ? "המועד עבר — אפשר עדיין למלא" : `מתאריך ${formatShortDate(checkins[0].scheduled_date + "T12:00:00Z")}`}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${checkins[0].id}`}>למילוי</Link></li>
               ) : null}
-              <li className="th-task"><div><b>מדידה או תמונות התקדמות</b><span className="meta">משקל, היקפים ותמונות חודשיות</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">להתקדמות</Link></li>
+              {dueMeasures.length > 0 && <li className="th-task"><div><b>הגיע הזמן למדוד {dueMeasures.map((d) => d.label).join(" ו")}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">למדידה</Link></li>}
+              {!checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
             </ul>
           </section>
         </div>
@@ -153,7 +157,7 @@ function NoRelationship() {
   return (
     <div className="panel empty">
       <h3>החשבון עוד לא מחובר לאור</h3>
-      <p>אם קיבלת הזמנה במייל, פתחי את הקישור שבה כדי להצטרף. אחרת, פני לאור.</p>
+      <p>אם התקבלה הזמנה במייל, הקישור שבה מחבר את החשבון. אחרת, אפשר לפנות לאור.</p>
     </div>
   );
 }

@@ -10,7 +10,7 @@ export default async function TraineeMessages() {
   const messages = await loadThread(s.relationshipId, s.userId);
   return (
     <div className="stack" style={{ gap: 16, maxWidth: 860 }}>
-      <header className="page-head"><div><h1>הודעות עם אור</h1><p>אפשר לשאול, לעדכן ולשלוח הערות על האימונים. במצב חירום רפואי פני לעזרה רפואית.</p></div></header>
+      <header className="page-head"><div><h1>הודעות עם אור</h1><p>אפשר לשאול, לעדכן ולשלוח הערות על האימונים. במצב חירום רפואי יש לפנות לעזרה רפואית.</p></div></header>
       <ChatThread relationshipId={s.relationshipId} messages={messages} otherName="אור" path="/app/messages" />
     </div>
   );

@@ -41,10 +41,10 @@ export function CheckinForm({ id, proteinMode }: { id: string; proteinMode: stri
         <div className="field"><label htmlFor="ck-wk">מה עבד השבוע?</label><textarea id="ck-wk" className="textarea" required maxLength={2000} value={v.worked ?? ""} onChange={(e) => setV({ ...v, worked: e.target.value })} /></div>
         <div className="field"><label htmlFor="ck-ch">מה היה מאתגר?</label><textarea id="ck-ch" className="textarea" required maxLength={2000} value={v.challenge ?? ""} onChange={(e) => setV({ ...v, challenge: e.target.value })} /></div>
         <label className="ck-check"><input type="checkbox" checked={pain} onChange={(e) => setPain(e.target.checked)} /> היה כאב או אי-נוחות השבוע</label>
-        {pain && <div className="field"><label htmlFor="ck-pn">איפה ומתי? <span className="meta">(רשות)</span></label><textarea id="ck-pn" className="textarea" maxLength={2000} value={v.pain_notes ?? ""} onChange={(e) => setV({ ...v, pain_notes: e.target.value })} /><span className="meta">כאב חד או חשד לפציעה: עצרי את האימון ופני לעזרה רפואית. אפשר גם לדווח לאור מתוך האימון.</span></div>}
+        {pain && <div className="field"><label htmlFor="ck-pn">איפה ומתי? <span className="meta">(רשות)</span></label><textarea id="ck-pn" className="textarea" maxLength={2000} value={v.pain_notes ?? ""} onChange={(e) => setV({ ...v, pain_notes: e.target.value })} /><span className="meta">כאב חד או חשד לפציעה: יש לעצור את האימון ולפנות לעזרה רפואית. אפשר גם לדווח לאור מתוך האימון.</span></div>}
       </fieldset>
       {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}><Icon name={msg.ok ? "check" : "alert"} />{msg.text}</p>}
-      <button className="btn btn--primary btn--block" disabled={pending}>{pending ? "שולחת…" : "שליחת השאלון"}</button>
+      <button className="btn btn--primary btn--block" disabled={pending}>{pending ? "שולח…" : "שליחת השאלון"}</button>
     </form>
   );
 }

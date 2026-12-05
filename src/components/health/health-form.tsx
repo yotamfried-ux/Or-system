@@ -27,7 +27,7 @@ export function HealthForm({ content, defaultName, onDone }: { content: HealthCo
       <div className="field"><label htmlFor="hf-name">חתימה: שם מלא</label><input id="hf-name" className="input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} autoComplete="name" /></div>
       <p className="meta">ההצהרה נשמרת באופן פרטי ותקפה לשנתיים. תשובה ״כן״ אינה פוסלת, אלא מחייבת אישור רפואי לפני תחילת האימונים.</p>
       {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
-      <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending || msg?.ok}>{pending ? "חותמת…" : "חתימה על ההצהרה"}</button>
+      <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending || msg?.ok}>{pending ? "חתימה…" : "חתימה על ההצהרה"}</button>
     </form>
   );
 }

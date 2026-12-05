@@ -16,7 +16,7 @@ export async function membershipRequest(membershipId: string, revision: number, 
 const kinds = ["access", "export", "correction", "deletion", "restriction", "objection"] as const;
 /** U21: privacy/data-subject request; decided by the business owner (decide_privacy_request_v1). */
 export async function privacyRequest(kind: string, details: string): Promise<ActionResult<null>> {
-  if (!(kinds as readonly string[]).includes(kind) || details.length > 2000) return { ok: false, code: "invalid", message: "בחרי סוג בקשה." };
+  if (!(kinds as readonly string[]).includes(kind) || details.length > 2000) return { ok: false, code: "invalid", message: "צריך לבחור סוג בקשה." };
   const supabase = await supabaseServer();
   const { error } = await supabase.rpc("submit_privacy_request_v1", { p_id: randomUUID(), p_kind: kind, ...(details.trim() ? { p_details: details.trim() } : {}) });
   if (error) return toActionError(error);
