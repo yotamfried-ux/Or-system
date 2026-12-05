@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
+import { hiddenRobots } from "@/lib/robots-policy";
 import { reviewDeployment } from "@/lib/variant";
 import { reviewDesigns, reviewScreens, reviewLink } from "@/lib/review-screens";
 import "../review.css";
 
-export const metadata = { title: "מפת מסכים לבדיקה", robots: { index: false, follow: false } };
+export const metadata = { title: "מפת מסכים לבדיקה", robots: hiddenRobots() };
 
 // Cookie-less links for testing/AI tools: every link carries the design (?v=) and the demo role (?as=), which the proxy
 // applies within the same request. Synthetic data only. Machine-readable version: /llms.txt.

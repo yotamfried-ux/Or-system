@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
+import { hiddenRobots } from "@/lib/robots-policy";
 import { reviewDeployment } from "@/lib/variant";
 import { reviewDesigns } from "@/lib/review-screens";
 import manifest from "../../../../public/review-shots/manifest.json";
 import "../review.css";
 
-export const metadata = { title: "צילומי מסך לבדיקה", robots: { index: false, follow: false } };
+export const metadata = { title: "צילומי מסך לבדיקה", robots: hiddenRobots() };
 
 // Screenshot gallery for AI/testing tools (regenerate: BASE=<site> node tests/tools/ai-shots.mjs). Synthetic data only.
 export default function ReviewShots() {

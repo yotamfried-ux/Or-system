@@ -8,7 +8,9 @@ try {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem" }); const p = await ctx.newPage();
     const errs = []; p.on("pageerror", (e) => errs.push(e.message));
     let r = await p.goto(base + "/"); ok(`[${w}] landing 200`, r.status() === 200, String(r.status()));
-    ok(`[${w}] landing noindex`, /noindex/.test((await p.locator('meta[name="robots"]').getAttribute("content").catch(() => "")) ?? ""));
+    // Review deployment is open to AI/testing tools (synthetic data): no noindex header or meta, robots.txt allows Google-Extended.
+    ok(`[${w}] landing open to AI tools`, !r.headers()["x-robots-tag"] && (await p.locator('meta[name="robots"]').count()) === 0);
+    const robots = await (await p.request.get(base + "/robots.txt")).text(); ok(`[${w}] robots.txt allows Google-Extended`, /User-Agent: Google-Extended[\s\S]*?Allow: \//.test(robots) && !/Disallow/.test(robots));
     for (const v of ["a", "b", "c", "i2"]) { await p.goto(`${base}/review/variant?v=${v}&next=/`); await p.waitForURL((u) => u.pathname === "/"); await p.waitForLoadState("domcontentloaded"); ok(`[${w}] switch to ${v}`, (await p.getAttribute("html", "data-v")) === v); }
     r = await p.goto(base + "/review"); ok(`[${w}] review page`, r.status() === 200 && (await p.locator("h1").innerText()).includes("גרסת בדיקה"));
     await p.getByRole("button", { name: /כמאמנת/ }).click(); await p.waitForURL(/\/coach/, { timeout: 30000 });

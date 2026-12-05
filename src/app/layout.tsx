@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { hiddenRobots } from "@/lib/robots-policy";
 import "@fontsource-variable/noto-sans-hebrew";
 import "@fontsource-variable/noto-serif-hebrew";
 // Review design directions A/B/C: loaded app-wide (browsers fetch only the faces a page uses). Previously only the three
@@ -17,7 +18,7 @@ import "@/components/variants/variants.css";
 export const metadata: Metadata = {
   title: { default: "OR", template: "%s · OR" },
   description: "אימונים וליווי אישי עם אור",
-  robots: { index: false, follow: false },
+  robots: hiddenRobots(),
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };

@@ -69,8 +69,9 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // Nothing on this stack is indexed unless the published landing page explicitly enables it.
-  if (process.env.LANDING_INDEXING !== "on") response.headers.set("x-robots-tag", "noindex, nofollow");
+  // Nothing is marked noindex on the review deployment (open to AI/testing tools); elsewhere nothing is indexed unless
+  // the published landing page explicitly enables it.
+  if (process.env.LANDING_INDEXING !== "on" && !review) response.headers.set("x-robots-tag", "noindex, nofollow");
 
   response.headers.set("content-security-policy", csp);
   return response;

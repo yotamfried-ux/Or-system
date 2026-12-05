@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { hiddenRobots } from "@/lib/robots-policy";
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import { Wordmark } from "@/components/ui/brand";
@@ -29,11 +30,11 @@ async function load(): Promise<Page> {
 export async function generateMetadata(): Promise<Metadata> {
   const p = await load().catch(() => ({ published: false }) as Page);
   const index = process.env.LANDING_INDEXING === "on" && p.published;
-  if (!p.published) return { title: "אור · אימונים וליווי אישי", robots: { index: false, follow: false } };
+  if (!p.published) return { title: "אור · אימונים וליווי אישי", robots: hiddenRobots() };
   const title = p.content.seo?.title || "אור · אימונים וליווי אישי";
   const description = p.content.seo?.description || p.content.hero?.subtitle || "";
   const url = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
-  return { title: { absolute: title }, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "he_IL", type: "website" }, robots: { index, follow: index } };
+  return { title: { absolute: title }, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "he_IL", type: "website" }, robots: index ? { index, follow: index } : hiddenRobots() };
 }
 
 const serviceIcon = { online: "chat", personal: "user", group: "users" } as const;

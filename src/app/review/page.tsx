@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
+import { hiddenRobots } from "@/lib/robots-policy";
 import { reviewDeployment, variantsEnabled } from "@/lib/variant";
 import { Wordmark } from "@/components/ui/brand";
 import { demoLogin } from "./actions";
 import "./review.css";
 
-export const metadata = { title: "גרסת בדיקה", robots: { index: false, follow: false } };
+export const metadata = { title: "גרסת בדיקה", robots: hiddenRobots() };
 
 export default async function ReviewHome({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (!(reviewDeployment() || process.env.NODE_ENV !== "production")) notFound();
