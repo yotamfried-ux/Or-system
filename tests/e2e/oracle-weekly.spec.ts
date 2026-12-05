@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { coachAndTrainee, login, rpc, sql, TZ, workoutToday } from "./fixtures";
+import { coachAndTrainee, laterTodayIso, login, rpc, sql, TZ, workoutToday } from "./fixtures";
 
 // Numeric oracle (contract §3 data integrity). Expected values are written by hand from the
 // fixture definition below, not computed by the app code:
@@ -15,10 +15,12 @@ test("weekly adherence numbers agree across DB, trainee home, coach list, after 
   const w1 = await workoutToday(coach, relationshipId);
   const extra = async (offsetMin: number) => {
     const id = randomUUID();
-    await rpc(coach.client, "schedule_workout_v1", { p_id: id, p_assignment_id: w1.assignmentId, p_workout_key: "A", p_scheduled_at: new Date(Date.now() + offsetMin * 60000).toISOString(), p_time_zone: TZ });
+    await rpc(coach.client, "schedule_workout_v1", { p_id: id, p_assignment_id: w1.assignmentId, p_workout_key: "A", p_scheduled_at: laterTodayIso(offsetMin), p_time_zone: TZ });
     return id;
   };
   const w2 = await extra(40), w3 = await extra(50);
+  // Guard the oracle's premise: all three on today's local date (hence the same local week).
+  expect(sql(`select count(distinct (scheduled_at at time zone '${TZ}')::date) || ':' || bool_and((scheduled_at at time zone '${TZ}')::date = (now() at time zone '${TZ}')::date) from calendar_workouts where id in ('${w1.calendarId}','${w2}','${w3}')`)).toBe("1:true");
   // drive W1 and W2 through the real API as the trainee
   async function log(calendarId: string, sets: number, outcome: "completed" | "partial") {
     const s = await rpc<{ id: string; revision: number }>(trainee.client, "open_workout_v1", { p_calendar_workout_id: calendarId });
