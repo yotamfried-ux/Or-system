@@ -66,3 +66,18 @@ B01–B06, B07 (query logic), B08, B09 (manual ledger), B11–B15: implemented a
 
 ## Public landing page — LP01–LP08
 [Canonical V1 §23](V1.md#23-דף-הנחיתה-הציבורי-של-אור--הרחבת-v1-01122026). New requirements PLANNED / NOT TESTED in software; no real publication or lead processing. LP01 public RTL and device access; LP02 approved plan projection; LP03 owner editor; LP04 versioned publication/rollback; LP05 private lead inbox and abuse controls; LP06 consent/legal/content; LP07 SEO/accessibility/privacy-safe measurement; LP08 isolated backend/RLS/storage. Each acceptance criterion is in §23; link exact code, Figma frames, tests and evidence before any PASS. Existing requirements retained.
+
+
+## Landing client feedback — P1 (2026-12-07)
+
+Canonical acceptance and scope: [V1 §26](V1.md#landing-client-feedback-p1). Next implementation batch; all OPEN / NOT TESTED for this revision. Earlier PR #10 test evidence is baseline only, not proof of the new requirements.
+
+| ID | Parent | Target / evidence required |
+|---|---|---|
+| LP-P1-01 | LP01, LP07 | PlansCarousel + landing CSS: centered snap, two neighbor peeks where available, RTL/touch/keyboard/reduced motion; before/after and Playwright width/edge tests. |
+| LP-P1-02 | LP01, LP07 | Stable per-plan palette tokens, visual comparison, color audit and contrast; Or's palette sign-off separate. |
+| LP-P1-03 | LP01–LP05, LP08, B05 | Published catalog completeness (online Basic/Premium and physical weekly frequency), owner editor and snapshot/lead consistency; synthetic fixtures, API/DB/Playwright evidence; missing business values pending Or, no invention. |
+| LP-P1-04 | LP01, LP06, LP07 | Hero image treatment, contrast/CTA/crop/header/performance and responsive screenshots; Or review. |
+| LP-P1-05 | LP01, LP06, LP07 | Alternative about photo compositions, responsive screenshots and approved/temporary asset handling; Or review. |
+
+Implementation must reconcile main with PR #10 without overriding unrelated work; no production release, no real customer data or payment activation. Status updates require actual revision-specific test evidence.
