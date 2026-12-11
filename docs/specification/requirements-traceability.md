@@ -81,3 +81,23 @@ Canonical acceptance and scope: [V1 §26](V1.md#landing-client-feedback-p1). Nex
 | LP-P1-05 | LP01, LP06, LP07 | Alternative about photo compositions, responsive screenshots and approved/temporary asset handling; Or review. |
 
 Implementation must reconcile main with PR #10 without overriding unrelated work; no production release, no real customer data or payment activation. Status updates require actual revision-specific test evidence.
+
+
+## P1 — Or authoritative design and professional content (2026-12-11)
+
+Canonical requirements: [V1 §27](V1.md#or-authoritative-design-content). Newest source package supersedes earlier conflicting requirements; retain all non-conflicting functionality, security and release gates. Earlier LP-P1 work is subordinate where inconsistent. All new rows OPEN / NOT TESTED.
+
+| ID | Existing scope | Required implementation and evidence |
+|---|---|---|
+| OR-P1-01 | §8, §24, LP01/07 | Authoritative HTML design tokens, native reusable components; reference vs rendered screenshot comparison, updated color audit, contrast. |
+| OR-P1-02 | LP01–08, SUX01–07 | Landing and coach Today fidelity, live data and actions; visual and E2E evidence. |
+| OR-P1-03 | V1, SUX01–07, §26 | Full route/component inventory, coherent styling and non-regression of separate coach/trainee flows. |
+| OR-P1-04 | LP03/06/07/08 | Asset manifest, supplied logo, six image placeholder replacements or explicit missing assets, licensing, image load tests. |
+| OR-P1-05 | B05, LP02–05 | Four tiers, approved offerings/public snapshots, correct content/lead selection, no invented prices or weekly frequency. |
+| OR-P1-06 | V1 §2, L01–24 | Exact onboarding fields and content; versioned consents, health gate, privacy and completion tests. |
+| OR-P1-07 | V1 §2, §24 | Plan-specific welcome, once-only/dismiss/reopen, skippable repeatable walkthrough, entitlements and links. |
+| OR-P1-08 | V1 §4, LP07, B05 | Monthly/weekly check-in distinction, Premium-only weekly and video limit, private measurements and photos, graphs, alerts, data integrity/RLS. |
+| OR-P1-09 | V1 program builder | Defaults and overrides, template copy, configurable Deload recommendation and coach-approved draft; persistence and permission tests. |
+| OR-P1-10 | B01–10, L01–24 | V2 terms and response-window source, 48h/7d/14d boundaries, versioning, no retroactive application, legal approval before activation. |
+
+Source: [sanitized HTML reference](../../design/references/or-momentus-2026-12-11.html), [Or's original review](https://docs.google.com/document/d/1vnJd-RZq9UQZoFVHt_Z1Jr_i8FD7ArGQcVad8h3NrZM/edit), and the eight-file professional ZIP supplied by Yotam on 2026-12-11 (full originals must be available to implementing agent). Record per-source fields and evidence before closing any row. Prior tests from PR #10 are baseline only.
