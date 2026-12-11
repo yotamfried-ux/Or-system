@@ -218,7 +218,7 @@ steps:
         test -s verify-evidence/e2e-results.json
         test -s verify-evidence/axe-results.json
         test -s verify-evidence/screenshots/manifest.json
-        gcloud storage cp --recursive verify-evidence/* "gs://d2r-management-agent-loop/or-p1/${_RUN_ID}/"
+        gcloud storage cp --recursive verify-evidence/* "gs://run-sources-or-review-client-us-central1/or-p1-evidence/${_RUN_ID}/"
 
   - id: 'verdict'
     name: 'node:24'

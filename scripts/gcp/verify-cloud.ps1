@@ -75,11 +75,11 @@ try {
   $substitutions = "_TIER=$Tier,_RUN_ID=$runId"
   if ($DryRun) {
     Write-Output "DRY_RUN: snapshot=$tempDir files=$copied tier=$Tier run_id=$runId"
-    Write-Output "DRY_RUN: gcloud builds submit `"$tempDir`" --config=`"$configPath`" --region=us-central1 --project=d2r-management --substitutions=$substitutions"
+    Write-Output "DRY_RUN: gcloud builds submit `"$tempDir`" --config=`"$configPath`" --region=us-central1 --project=or-review-client --substitutions=$substitutions"
     $exitCode = 0
   } else {
     Write-Output "Submitting snapshot ($copied files) to Cloud Build: tier=$Tier run_id=$runId"
-    & gcloud builds submit $tempDir "--config=$configPath" '--region=us-central1' '--project=d2r-management' "--substitutions=$substitutions"
+    & gcloud builds submit $tempDir "--config=$configPath" '--region=us-central1' '--project=or-review-client' "--substitutions=$substitutions"
     $exitCode = $LASTEXITCODE
   }
 } finally {

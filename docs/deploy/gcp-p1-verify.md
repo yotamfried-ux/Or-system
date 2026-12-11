@@ -1,6 +1,6 @@
 # Or-system Cloud Build Verification (`or-p1`)
 
-Dedicated GCP verification path in project `d2r-management` (`us-central1`), using default Cloud Build SA and `gs://d2r-management-agent-loop/or-p1/`.
+Dedicated GCP verification path in project `or-review-client` (`us-central1`), using default Cloud Build SA and `gs://run-sources-or-review-client-us-central1/or-p1-evidence/<RUN_ID>/`.
 
 ## Usage (from repo or worktree root)
 - Fast check: `powershell -File scripts/gcp/verify-cloud.ps1 -Tier fast`
@@ -14,7 +14,7 @@ The launcher snapshots tracked + untracked non-ignored files (`git ls-files -co 
 - `full`: all `fast` steps, plus local Docker Supabase (`npx supabase`), `test:db`, `test:integration`, rebuild with local Supabase env, `test:e2e`, synthetic review seed, `@axe-core/playwright` audit (`/` and `/coach` at `390` and `1440`), and 8-width screenshot sweep (`320, 375, 390, 430, 768, 1024, 1440, 1920`) of `/`, `/coach`, and `design/references/or-momentus-2026-12-11.html` (coach + landing tabs). Prints `P1_VERIFY_RESULT=PASS` only if every step succeeds.
 
 ## Evidence
-Written in `full` tier to `gs://d2r-management-agent-loop/or-p1/<RUN_ID>/`:
+Written in `full` tier to `gs://run-sources-or-review-client-us-central1/or-p1-evidence/<RUN_ID>/`:
 - `e2e-results.json`
 - `axe-results.json`
 - `screenshots/manifest.json` and `screenshots/*.png`
