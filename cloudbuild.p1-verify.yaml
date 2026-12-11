@@ -1,0 +1,238 @@
+substitutions:
+  _TIER: 'fast'
+  _RUN_ID: 'manual'
+
+steps:
+  - id: 'validate-args'
+    name: 'node:24'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        case "${_TIER}" in
+          fast|full) ;;
+          *) echo "Invalid _TIER: ${_TIER} (expected fast|full)" >&2; exit 1 ;;
+        esac
+        if ! [[ "${_RUN_ID}" =~ ^[A-Za-z0-9._-]{1,64}$ ]]; then
+          echo "Invalid _RUN_ID format" >&2
+          exit 1
+        fi
+        echo "Starting P1 verification: tier=${_TIER} run_id=${_RUN_ID}"
+
+  - id: 'npm-ci'
+    name: 'node:24'
+    entrypoint: 'bash'
+    args: ['-euo', 'pipefail', '-c', 'npm ci']
+
+  - id: 'typecheck'
+    name: 'node:24'
+    entrypoint: 'bash'
+    args: ['-euo', 'pipefail', '-c', 'npm run typecheck']
+
+  - id: 'unit-tests'
+    name: 'node:24'
+    entrypoint: 'bash'
+    args: ['-euo', 'pipefail', '-c', 'apt-get update -qq && apt-get install -y -qq python3-openpyxl && npm test']
+
+  - id: 'check-inventory'
+    name: 'node:24'
+    entrypoint: 'bash'
+    args: ['-euo', 'pipefail', '-c', 'npm run check:inventory']
+
+  - id: 'build'
+    name: 'node:24'
+    entrypoint: 'bash'
+    args: ['-euo', 'pipefail', '-c', 'npm run build']
+    env:
+      - 'NEXT_TELEMETRY_DISABLED=1'
+
+  - id: 'full-env-prepare'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping full-env-prepare (tier=${_TIER})"
+          exit 0
+        fi
+        docker run --name or-p1-setup --volumes-from "$$(hostname)" -w /workspace node:24 bash -euo pipefail -c '
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends postgresql-client docker.io ca-certificates
+          rm -rf /var/lib/apt/lists/*
+          ./node_modules/.bin/playwright install --with-deps chromium
+        '
+        docker commit or-p1-setup or-p1-runner:local
+        docker rm -f or-p1-setup
+
+  - id: 'supabase-start'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping supabase-start (tier=${_TIER})"
+          exit 0
+        fi
+        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
+          if [ ! -f supabase/config.toml ]; then
+            mkdir -p /tmp/sb-init
+            (cd /tmp/sb-init && /workspace/node_modules/.bin/supabase init)
+            cp /tmp/sb-init/supabase/config.toml supabase/config.toml
+            rm -rf /tmp/sb-init
+          fi
+          ./node_modules/.bin/supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          node scripts/verify/write-local-env.mjs
+        '
+
+  - id: 'test-db'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping test-db (tier=${_TIER})"
+          exit 0
+        fi
+        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c 'npm run test:db'
+
+  - id: 'test-integration'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping test-integration (tier=${_TIER})"
+          exit 0
+        fi
+        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c 'npm run test:integration'
+
+  - id: 'e2e-build'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping e2e-build (tier=${_TIER})"
+          exit 0
+        fi
+        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
+          set -a
+          . ./.env.local
+          set +a
+          NEXT_TELEMETRY_DISABLED=1 npm run build
+          ./node_modules/.bin/supabase db reset
+          mkdir -p docs/frontend/evidence/raw verify-evidence/screenshots
+        '
+
+  - id: 'test-e2e'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping test-e2e (tier=${_TIER})"
+          exit 0
+        fi
+        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
+          node --env-file=.env.local scripts/verify/with-app.mjs npm run test:e2e
+          test -s docs/frontend/evidence/raw/e2e-results.json
+          cp docs/frontend/evidence/raw/e2e-results.json verify-evidence/e2e-results.json
+        '
+
+  - id: 'review-seed'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping review-seed (tier=${_TIER})"
+          exit 0
+        fi
+        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
+          ./node_modules/.bin/supabase db reset
+          node --env-file=.env.local scripts/review-seed.mjs
+        '
+
+  - id: 'verify-axe'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping verify-axe (tier=${_TIER})"
+          exit 0
+        fi
+        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
+          node --env-file=.env.local scripts/verify/with-app.mjs node scripts/verify/axe-audit.mjs
+        '
+
+  - id: 'verify-screenshots'
+    name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping verify-screenshots (tier=${_TIER})"
+          exit 0
+        fi
+        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
+          node --env-file=.env.local scripts/verify/with-app.mjs node scripts/verify/width-sweep.mjs
+        '
+
+  - id: 'upload-evidence'
+    name: 'gcr.io/cloud-builders/gcloud'
+    entrypoint: 'bash'
+    args:
+      - '-euo'
+      - 'pipefail'
+      - '-c'
+      - |
+        if [ "${_TIER}" != "full" ]; then
+          echo "Skipping upload-evidence (tier=${_TIER})"
+          exit 0
+        fi
+        test -s verify-evidence/e2e-results.json
+        test -s verify-evidence/axe-results.json
+        test -s verify-evidence/screenshots/manifest.json
+        gcloud storage cp --recursive verify-evidence/* "gs://d2r-management-agent-loop/or-p1/${_RUN_ID}/"
+
+  - id: 'verdict'
+    name: 'node:24'
+    entrypoint: 'bash'
+    args: ['-euo', 'pipefail', '-c', 'echo "P1_VERIFY_RESULT=PASS"']
+
+timeout: '3000s'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
