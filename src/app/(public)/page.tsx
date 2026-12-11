@@ -94,21 +94,30 @@ export default async function Landing() {
       </header>
 
       <main id="main">
-        {/* 1 · Hero: rounded full-bleed photo, centred headline (jngle / Momentus). Or's own photo replaces the temporary one. */}
-        <section className={`lp-hero ${hero ? "" : "lp-hero--or"}`} aria-labelledby="hero-t">
-          <div className="lp-hero__media">
-            {hero
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={`/api/v1/landing/media/${hero.object.split("/")[1]}`} alt={hero.alt} />
-              : <picture><source srcSet="/or/hero-squat.webp" type="image/webp" /><img src="/or/hero-squat.jpg" alt="אור באימון סקוואט עם מוט" className="lp-hero__or" width={1066} height={1600} fetchPriority="high" /></picture>}
-          </div>
-          <div className="lp-hero__copy">
-            {c.hero?.eyebrow && <p className="lp-eyebrow lp-enter">{c.hero.eyebrow}</p>}
-            <h1 id="hero-t" className="lp-hero__title lp-enter" style={{ animationDelay: "80ms" }}>{c.hero?.title}</h1>
-            {c.hero?.subtitle && <p className="lp-hero__sub lp-enter" style={{ animationDelay: "160ms" }}>{c.hero.subtitle}</p>}
-            <div className="lp-hero__ctas lp-enter" style={{ animationDelay: "240ms" }}>
-              <a className="btn lp-cta lp-cta--light" href="#contact">{cta}<Icon name="arrow" /></a>
-              {showPlans && <a className="btn lp-cta lp-cta--glass" href="#plans">למסלולים</a>}
+        {/* 1 · Hero: Momentus 7/5 split (copy column + image/note card). Or's own photo replaces the temporary one. */}
+        <section className="lp-hero" aria-labelledby="hero-t">
+          <div className="lp-hero__split">
+            <div className="lp-hero__copy">
+              {c.hero?.eyebrow && <p className="lp-eyebrow lp-enter">{c.hero.eyebrow}</p>}
+              <h1 id="hero-t" className="lp-hero__title lp-enter" style={{ animationDelay: "80ms" }}>{c.hero?.title}</h1>
+              {c.hero?.subtitle && <p className="lp-hero__sub lp-enter" style={{ animationDelay: "160ms" }}>{c.hero.subtitle}</p>}
+              <div className="lp-hero__ctas lp-enter" style={{ animationDelay: "240ms" }}>
+                <a className="btn lp-cta btn--primary" href="#contact">{cta}<Icon name="arrow" /></a>
+                {showPlans && <a className="btn lp-cta btn--quiet" href="#plans">למסלולים</a>}
+              </div>
+            </div>
+            <div className="lp-hero__media-col">
+              <figure className="lp-hero__media">
+                {hero
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={`/api/v1/landing/media/${hero.object.split("/")[1]}`} alt={hero.alt} />
+                  : <picture><source srcSet="/or/hero-squat.webp" type="image/webp" /><img src="/or/hero-squat.jpg" alt="אור באימון סקוואט עם מוט" width={1066} height={1600} fetchPriority="high" /></picture>}
+              </figure>
+              <div className="lp-hero__note">
+                <span className="lp-eyebrow lp-hero__note-tag">ליווי מותאם אישית</span>
+                <p className="lp-hero__note-title">כוח, עקביות וליווי צמוד</p>
+                <p className="lp-hero__note-body">תוכנית אימונים באפליקציה, מעקב אחרי טכניקה והתקדמות, והתאמה מלאה לשגרה שלך.</p>
+              </div>
             </div>
           </div>
         </section>

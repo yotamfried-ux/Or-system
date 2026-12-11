@@ -23,26 +23,27 @@
 @media (min-width: 1000px) { .lp-menu { display: none; } }
 
 /* ------------------------------------------------ hero */
-.lp-hero { position: relative; margin-top: 8px; min-height: min(92dvh, 860px); border-radius: 32px; overflow: hidden; display: grid; place-items: center; text-align: center; padding: 120px 20px 56px; isolation: isolate; }
-@media (max-width: 600px) { .lp-hero { border-radius: 24px; min-height: 86dvh; padding-top: 104px; } }
-.lp-hero__media { position: absolute; inset: 0; z-index: -1; }
-.lp-hero__media img, .lp-hero__media .lp-img { width: 100%; height: 100%; }
-.lp-hero__media img { object-fit: cover; animation: lp-settle 2.6s var(--lp-ease) both; }
-.lp-hero__media picture { display: block; width: 100%; height: 100%; }
-/* Or's squat photo is portrait: keep her face and the bar in frame on wide screens. */
-.lp-hero__media img.lp-hero__or { object-position: 50% 28%; }
-.lp-hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 42, 76, .30) 0%, rgba(20, 42, 76, .18) 40%, rgba(20, 42, 76, .62) 100%); }
-.lp-hero__media .tmp-label { top: auto; bottom: 14px; z-index: 3; }
-.lp-hero__copy { display: grid; justify-items: center; gap: 18px; max-width: 760px; color: #fff; }
-.lp-eyebrow { font-weight: 600; font-size: 15px; letter-spacing: .01em; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .16); backdrop-filter: blur(8px); }
-.lp-hero__title { font-family: var(--font-display); font-weight: 700; font-size: clamp(40px, 7vw, 86px); line-height: 1.04; letter-spacing: -0.015em; text-wrap: balance; }
-.lp-hero__sub { font-size: clamp(17px, 1.8vw, 21px); line-height: 1.55; max-width: 48ch; color: rgba(255, 255, 255, .92); }
-.lp-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+.lp-hero { position: relative; padding: 108px 0 24px; }
+@media (max-width: 600px) { .lp-hero { padding-top: 96px; } }
+.lp-hero__split { display: grid; gap: 24px; align-items: center; }
+@media (min-width: 960px) { .lp-hero__split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; } }
+.lp-hero__copy { display: grid; justify-items: start; gap: 18px; color: var(--ink); }
+.lp-eyebrow { font-weight: 600; font-size: 15px; letter-spacing: .01em; padding: 6px 14px; border-radius: 999px; background: var(--sky); color: var(--ink); }
+.lp-hero__title { font-family: var(--font-display); font-weight: 700; font-size: clamp(36px, 5.2vw, 64px); line-height: 1.06; letter-spacing: -0.015em; text-wrap: balance; color: var(--ink); }
+.lp-hero__sub { font-size: clamp(17px, 1.8vw, 21px); line-height: 1.55; max-width: 48ch; color: var(--ink-2); }
+.lp-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .lp-cta { min-height: 54px; padding: 0 26px; font-size: 16px; }
 .lp-cta--light { background: #fff; border-color: #fff; color: var(--ink); }
 .lp-cta--light:hover { background: var(--sky); border-color: var(--sky); }
-.lp-cta--glass { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .6); color: #fff; backdrop-filter: blur(8px); }
-.lp-cta--glass:hover { background: rgba(255, 255, 255, .24); }
+.lp-hero__media-col { display: grid; gap: 16px; }
+.lp-hero__media { margin: 0; border-radius: var(--r-panel); overflow: hidden; background: var(--sky); box-shadow: var(--shadow-sm); }
+.lp-hero__media picture, .lp-hero__media img { display: block; width: 100%; }
+.lp-hero__media img { height: 340px; object-fit: cover; object-position: 50% 26%; animation: lp-settle 2.6s var(--lp-ease) both; }
+@media (min-width: 960px) { .lp-hero__media img { height: 400px; } }
+.lp-hero__note { border-radius: var(--r-panel); background: var(--ink); color: #fff; padding: 20px; display: grid; gap: 8px; justify-items: start; }
+.lp-hero__note-tag { background: var(--hi); color: var(--ink); font-size: 12px; }
+.lp-hero__note-title { font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0; }
+.lp-hero__note-body { color: rgba(255, 255, 255, .82); font-size: 14px; line-height: 1.55; margin: 0; }
 
 /* ------------------------------------------------ shared section type */
 .lp-section { padding: 88px 0 0; }
@@ -170,12 +171,3 @@
 .lp main section[id] { scroll-margin-top: 96px; }
 /* Touch screens swipe the plans row; the arrow buttons are for mouse users only. */
 @media (hover: none) { .pc-nav { display: none; } }
-/* Hero with Or's squat photo: on wide screens her face is on the right of the frame, so the copy sits on the left half
-   over a darker side of the image, instead of across her face. Phones keep the centred stack. */
-@media (min-width: 900px) {
-  .lp-hero--or { place-items: center end; padding-inline: 64px; }
-  .lp-hero--or .lp-hero__copy { max-width: 560px; }
-  .lp-hero--or .lp-hero__title { font-size: clamp(48px, 5.2vw, 76px); }
-  .lp-hero--or .lp-hero__media img.lp-hero__or { object-position: 50% 26%; }
-  .lp-hero--or .lp-hero__media::after { background: linear-gradient(270deg, rgba(20, 42, 76, .08) 0%, rgba(20, 42, 76, .22) 40%, rgba(20, 42, 76, .72) 100%); }
-}
