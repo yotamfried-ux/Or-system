@@ -1,3 +1,7 @@
+# Verification Evidence
+
+> **Current Hosting (2026-12-11):** Staging is verified on Google Cloud Run (`https://or-review-staging-dtghxha5oq-uc.a.run.app`, HTTP 200) with Cloud SQL PostgreSQL 15 (`or-review-pg` / `or_review_db`, 48 tables). Historical local Docker Supabase B/E/A-series records below are preserved for audit traceability; do NOT initialize hosted Supabase.
+
 # Backend V1 verification
 
 | Requirements | Implementation | Checks |
