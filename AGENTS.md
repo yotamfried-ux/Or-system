@@ -39,3 +39,16 @@ Mandatory legal workstream: read [L01–L24](docs/legal/master-spec.md), [resear
 - Mandatory legal workstream (2026-12-01): read [L01–L24](docs/legal/master-spec.md), [research/reuse](docs/legal/research-and-reuse.md), [backend handoff](docs/legal/backend-handoff.md). These supplement V1. No reuse of Tori legal identity/retention/policies; no live activation before applicable legal, medical, consumer and privacy approvals. L24 blocks production; design approval still blocks frontend. Address medical certificate recency vs annual renewal only after scope review.
 
 - Use the [active V4 inventory](docs/design/workspace-v4-review-inventory.json) and [client review](docs/design/client-review-v4.md), not old pending counts. Structural review is not runtime or client approval. Read the [Engineering OS lesson](https://github.com/yotamfried-ux/Engineering-OS/blob/main/lessons-learned/product-experience/simple-front-smart-backstage.md). Public source and synthetic fixtures permitted by owner; never commit actual secrets or customer data.
+
+## Mandatory Infrastructure Rules (All AI Agents)
+
+1. **Read `INFRASTRUCTURE.md` and `docs/infrastructure/manifest.json` first** before planning or implementing any task.
+2. **Determine the target environment** (local, CI, staging `or-review-staging`, or production) before running commands.
+3. **Verify infrastructure facts** against live GCP (`or-review-client`) when docs appear contradictory.
+4. **Use only verified GCP infrastructure** (`Cloud Run`, `Cloud SQL PostgreSQL 15`, `Secret Manager`, `Cloud Build`).
+5. **NEVER initialize Supabase or Vercel.** Both are retired for OR-system. Historical `supabase/migrations/*.sql` files are retained as PostgreSQL schema migrations, NOT an instruction to use hosted Supabase.
+6. **Never assume infrastructure from another project** applies here (`or-review-client` is 100% isolated).
+7. **Use correct verification/deployment commands:** `npm test`, `npm run typecheck`, `npm run build`, `npm run check:inventory`, and `gcloud` targeting `or-review-client`.
+8. **Respect the Zero Local Projects policy:** prefer remote environments, GitHub APIs, and GCP over local heavyweight stacks.
+9. **Update `INFRASTRUCTURE.md` and `docs/infrastructure/manifest.json`** whenever infrastructure changes.
+10. **Escalate genuine unresolved infrastructure contradictions** rather than guessing.
