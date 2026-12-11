@@ -35,7 +35,7 @@
 | N01 | 7–8 | UX מוכוון משימה, פרימיום, סטטוס אנושי, ללא צהוב רפואי | Design system / all | בדיקת הבנה, visual review, text+icon; מצבים אמיתיים |
 | N02 | 8 | התמדה, מסלול, milestones, מנוחה, משוב, סאונד | Progress + workout | מנוחה אינה כישלון, חלקי אינו מלא, mute/reduced-motion, opt-in |
 | N03 | 9 | Reuse First + סקילים | Tooling / CI | רשומת מקור ורישיון, התקנה מאומתת, בדיקות קוד ממוחזר |
-| N04 | 9 | Supabase, Vercel, הפרדה לוגית, RLS | Auth/DB/API | גישה מוצלבת חסומה ב-API/DB/Storage/Realtime; role spoof נכשל |
+| N04 | 9 | Google Cloud (Cloud Run + Cloud SQL PostgreSQL 15; היסטורית Supabase/Vercel), הפרדה לוגית, RLS | Auth/DB/API | גישה מוצלבת חסומה ב-API/DB/Storage/Realtime; role spoof נכשל |
 | N05 | 9 | ניתוק, כפילויות, גירסאות, שחזור | Sync/jobs/data | reconnect בלי אובדן, idempotency, backup restore |
 | N06 | 9 | ENV פרטי עם ערכים, inventory והעברה | Ops | אין ערכים ב-Git/client/logs; התאמת מלאי בלי הדפסה; rotation |
 | N07 | 7–10 | פרטיות, נגישות, מדידה, מסירה | QA/operations | axe + ידני, בדיקת consent, ללא PHI telemetry, שחזור נקי והעברה |

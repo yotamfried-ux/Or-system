@@ -1,3 +1,5 @@
+> **[INFRASTRUCTURE.md](INFRASTRUCTURE.md) (2026-12-11):** המערכת עברה מ-Supabase ו-Vercel לתשתית **Google Cloud** (`or-review-client`: Cloud Run `or-review-staging` + Cloud SQL PostgreSQL 15 `or_review_db`). אין לאתחל Supabase או Vercel.
+
 # OR-system
 מערכת אימונים וליווי בעברית. **פיתוח Backend ו-Frontend מלא לבחינה בסביבה מבודדת מאושר; אישור עיצוב ושחרור לייצור עדיין נדרשים.** כל האפיון המקורי כלול בגרסה הראשונה.
 
