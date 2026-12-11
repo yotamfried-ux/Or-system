@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" style="--bg-color: #F5F5F5; --primary-color: #222222; --secondary-color: #DCE8F8; --accent-color: #D8E95E; --text-color: #1A1A1A;"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>אור | אימון אישי וליווי אונליין — הדמיית פלטת צבעים</title>
+
+  <!-- Google Fonts: Heebo & Inter for crisp Hebrew + Latin rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* CSS Custom Properties dynamically updated by state */
+    :root {
+      --bg-color: #FFFFFF;
+      --primary-color: #111827;
+      --secondary-color: #F3F4F6;
+      --accent-color: #B91C1C;
+      --text-color: #111827;
+    }
+
+    body {
+      font-family: 'Heebo', 'Inter', system-ui, sans-serif;
+      background-color: #ECEAE4;
+      color: #1A1D1B;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth transitions when switching palettes or editing colors */
+    .palette-transition,
+    .palette-transition * {
+      transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+    }
+
+    /* Custom color input styling */
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      background: transparent;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+      border-radius: 0.5rem;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 0.5rem;
+    }
+
+    /* Momentus-inspired soft elevated bubble & pill styling */
+    .momentus-bubble {
+      border-radius: 26px;
+      box-shadow: 0 10px 28px -14px rgba(20, 25, 22, 0.14), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+    }
+    .momentus-pill-tag {
+      border-radius: 9999px;
+      letter-spacing: 0.01em;
+    }
+    .momentus-action-pill {
+      border-radius: 9999px;
+    }
+
+    /* Subtle dot grid for studio panel */
+    .studio-grid {
+      background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Toast animation */
+    @keyframes toastPop {
+      0% { transform: translateY(12px) scale(0.96); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .toast-animate {
+      animation: toastPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Heebo, Inter, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:Inter, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.top-0{top:0px}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mr-2{margin-right:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-2\.5{height:0.625rem}.h-28{height:7rem}.h-3\.5{height:0.875rem}.h-32{height:8rem}.h-9{height:2.25rem}.h-\[340px\]{height:340px}.h-5{height:1.25rem}.h-8{height:2rem}.h-full{height:100%}.min-h-\[720px\]{min-height:720px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-9{width:2.25rem}.w-full{width:100%}.w-5{width:1.25rem}.w-8{width:2rem}.min-w-0{min-width:0px}.max-w-2xl{max-width:42rem}.max-w-\[1440px\]{max-width:1440px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[20px\]{border-radius:20px}.rounded-\[28px\]{border-radius:28px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.rounded-t-xl{border-top-left-radius:0.75rem;border-top-right-radius:0.75rem}.border{border-width:1px}.border-\[3px\]{border-width:3px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-t{border-top-width:1px}.border-black\/15{border-color:rgb(0 0 0 / 0.15)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-black\/10{border-color:rgb(0 0 0 / 0.1)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-slate-900\/\[0\.03\]{background-color:rgb(15 23 42 / 0.03)}.object-cover{object-fit:cover}.object-top{object-position:top}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-2\.5{padding:0.625rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-10{padding-bottom:2.5rem}.pb-2\.5{padding-bottom:0.625rem}.pb-3{padding-bottom:0.75rem}.pb-8{padding-bottom:2rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:Inter, monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/60{color:rgb(255 255 255 / 0.6)}.text-white\/80{color:rgb(255 255 255 / 0.8)}.text-white\/85{color:rgb(255 255 255 / 0.85)}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.opacity-50{opacity:0.5}.opacity-65{opacity:0.65}.opacity-70{opacity:0.7}.opacity-75{opacity:0.75}.opacity-80{opacity:0.8}.opacity-85{opacity:0.85}.opacity-0{opacity:0}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-black\/10{--tw-ring-color:rgb(0 0 0 / 0.1)}.ring-slate-900\/15{--tw-ring-color:rgb(15 23 42 / 0.15)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.hover\:-translate-y-0\.5:hover{--tw-translate-y:-0.125rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-slate-300:hover{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.hover\:opacity-75:hover{opacity:0.75}.hover\:opacity-80:hover{opacity:0.8}.hover\:opacity-85:hover{opacity:0.85}.hover\:opacity-90:hover{opacity:0.9}.hover\:opacity-95:hover{opacity:0.95}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:block{display:block}.sm\:h-\[390px\]{height:390px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:gap-3{gap:0.75rem}.sm\:p-10{padding:2.5rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-10{padding-left:2.5rem;padding-right:2.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:px-7{padding-left:1.75rem;padding-right:1.75rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-3{grid-column:span 3 / span 3}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:col-span-9{grid-column:span 9 / span 9}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}}@media (min-width: 1280px){.xl\:col-span-10{grid-column:span 10 / span 10}.xl\:col-span-2{grid-column:span 2 / span 2}.xl\:col-span-4{grid-column:span 4 / span 4}.xl\:col-span-8{grid-column:span 8 / span 8}.xl\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.xl\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style></head>
+<body class="min-h-screen studio-grid">
+
+  <!-- Top Control Bar (Studio Header) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          אור
+        </div>
+        <div>
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          אור
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">
+            גווני Momentus Wellness על "אור · היום שלי" + תיקוני בועות וכרטיסים
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            פלטות בהשראת Momentus עם כרטיסים ובועות עגולות-רכות ונקיות יותר למראה Wellness מודרני
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Action Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Download standalone HTML file for Yotam -->
+        <button id="btn-download-html" type="button" onclick="downloadPreviewHtml()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-2xs transition cursor-pointer">
+          הורדת index.html
+        </button>
+
+        <!-- Copy full HTML code fallback -->
+        <button id="btn-copy-html" type="button" onclick="copyFullHtmlCode()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+          העתקת קוד
+        </button>
+
+        <!-- Toggle between Momentus Bubble Makeover and Clean Original/Baseline -->
+        <button id="btn-bubble-mode" type="button" onclick="toggleMomentusBubbles()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900 shadow-2xs transition cursor-pointer">
+          סגנון בועות Momentus: פעיל
+        </button>
+
+        <!-- Reset Current Palette Button -->
+        <button id="btn-reset-palette" type="button" onclick="resetCurrentPalette()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+          איפוס פלטה
+        </button>
+
+        <!-- View Mode Toggle (Desktop vs Mobile Preview Frame) -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="מצב תצוגה">
+          <button id="btn-view-desktop" type="button" onclick="setPreviewDevice('desktop')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer">
+            מחשב
+          </button>
+          <button id="btn-view-mobile" type="button" onclick="setPreviewDevice('mobile')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            נייד
+          </button>
+        </div>
+      </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sticky-toggle" type="button" onclick="toggleStickyControls()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+              הצמדת סרגל לגלילה: כבוי
+            </button>
+            <span id="active-palette-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl text-white" style="background-color: #222222;">Momentus מתוך הצילום 1 מתוך 3</span>
+          </div>
+        </div>
+
+        <!-- 1. Palettes Directly From the Momentus Screenshot -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">1. פלטות בהשראת צילום המסך של Momentus</h3>
+            <span class="text-[11px] text-slate-500">רקע בהיר נקי, פחם כהה, כרטיסי תכלת רך והדגשת ליים-ירקרק</span>
+          </div>
+          <div id="palette-switcher" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <button type="button" onclick="selectPalette(0)" class="w-full text-right rounded-2xl p-3 border transition cursor-pointer flex flex-col justify-between border-slate-900 bg-slate-900/[0.03] ring-2 ring-slate-900/15 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[11px] font-bold text-slate-400">אופציה 1</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white">פעיל</span>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug mb-1">
+                Momentus 1 · תכלת רך, פחם וליים
+              </div>
+              <p class="text-[11px] text-slate-500 leading-snug mb-2.5">
+                רקע #F5F5F5, כרטיסי תכלת #DCE8F8, פחם כהה #222222 והדגשת ליים #D8E95E
+              </p>
+            </div>
+            <div class="flex items-center gap-1 pt-1" dir="ltr">
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#F5F5F5" title="רקע: #F5F5F5"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#222222" title="ראשי: #222222"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#DCE8F8" title="משני: #DCE8F8"></span>
+              <span class="w-5 h-5 rounded-md border border-black/15 ring-1 ring-black/10" style="background-color:#D8E95E" title="הדגשה (CTA): #D8E95E"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#1A1A1A" title="טקסט: #1A1A1A"></span>
+            </div>
+          </button>
+        
+          <button type="button" onclick="selectPalette(1)" class="w-full text-right rounded-2xl p-3 border transition cursor-pointer flex flex-col justify-between border-slate-200 hover:border-slate-300 bg-white">
+            <div>
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[11px] font-bold text-slate-400">אופציה 2</span>
+                
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug mb-1">
+                Momentus 2 · ניגודיות סטודיו כהה-בהיר
+              </div>
+              <p class="text-[11px] text-slate-500 leading-snug mb-2.5">
+                רקע #F6F6F4, כרטיסי תכלת בהיר #E3ECFA, פחם #1C1C1C והדגשת ליים #CEE34B
+              </p>
+            </div>
+            <div class="flex items-center gap-1 pt-1" dir="ltr">
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#F6F6F4" title="רקע: #F6F6F4"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#1C1C1C" title="ראשי: #1C1C1C"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#E3ECFA" title="משני: #E3ECFA"></span>
+              <span class="w-5 h-5 rounded-md border border-black/15 ring-1 ring-black/10" style="background-color:#CEE34B" title="הדגשה (CTA): #CEE34B"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#1C1C1C" title="טקסט: #1C1C1C"></span>
+            </div>
+          </button>
+        
+          <button type="button" onclick="selectPalette(2)" class="w-full text-right rounded-2xl p-3 border transition cursor-pointer flex flex-col justify-between border-slate-200 hover:border-slate-300 bg-white">
+            <div>
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[11px] font-bold text-slate-400">אופציה 3</span>
+                
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug mb-1">
+                Momentus 3 · תכלת מאוורר ופחם מרוכך
+              </div>
+              <p class="text-[11px] text-slate-500 leading-snug mb-2.5">
+                רקע #F7F7F7, משטח #D5E3F6, גרפיט #292929 והדגשת ליים-זית #D4E65A
+              </p>
+            </div>
+            <div class="flex items-center gap-1 pt-1" dir="ltr">
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#F7F7F7" title="רקע: #F7F7F7"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#292929" title="ראשי: #292929"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#D5E3F6" title="משני: #D5E3F6"></span>
+              <span class="w-5 h-5 rounded-md border border-black/15 ring-1 ring-black/10" style="background-color:#D4E65A" title="הדגשה (CTA): #D4E65A"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:#181818" title="טקסט: #181818"></span>
+            </div>
+          </button>
+        </div>
+        </div>
+
+        <!-- 2. Five Live Color Editors & HEX Copy Strip -->
+          <button id="btn-sticky-toggle" type="button" onclick="toggleStickyControls()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+            הצמדת סרגל לגלילה: כבוי
+          </button>
+          <span id="active-palette-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl text-white" style="background-color: #12352A;">
+            מצב 1 מתוך 6
+          </span>
+        </div>
+      
+
+      <!-- 1. Variations Focused Only on Mode 1 (Forest Green + Off-White) -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">1. אופציות מתוך מצב 1 (ירוק-יער + אוף-ווייט)</h3>
+          <span class="text-[11px] text-slate-400">6 כיוונים דומים בתוך מצב 1 — לחצי להשוואה מיידית</span>
+        </div>
+        <div id="palette-switcher" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- 2. Five Live Color Editors & HEX Copy Strip -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">2. עריכת צבעים חיה והעתקת HEX</h3>
+          <span class="text-[11px] text-slate-500">
+            שני כל צבע בנפרד וראי מייד איך זה מרגיש לעין על המסך של אור
+          </span>
+        </div>
+        <div id="color-editors" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <label class="relative w-8 h-8 rounded-xl shrink-0 border border-black/15 shadow-2xs overflow-hidden cursor-pointer" title="בחרי צבע עבור רקע ראשי">
+                <span id="swatch-preview-bg" class="block w-full h-full" style="background-color: #F5F5F5;"></span>
+                <input id="picker-bg" type="color" value="#F5F5F5" oninput="handleColorPickerChange('bg', this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" aria-label="רקע ראשי">
+              </label>
+
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">רקע ראשי</div>
+                <div class="text-[10px] text-slate-500 truncate">משטח הדף הראשי</div>
+              </div>
+            </div>
+
+            <button type="button" onclick="copyHexCode(state.colors['bg'])" class="shrink-0 px-2 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-mono font-semibold text-slate-800 shadow-2xs transition cursor-pointer" title="העתק קוד HEX">
+              <span id="hex-value-bg">#F5F5F5</span>
+            </button>
+          </div>
+        
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <label class="relative w-8 h-8 rounded-xl shrink-0 border border-black/15 shadow-2xs overflow-hidden cursor-pointer" title="בחרי צבע עבור צבע מותג ראשי">
+                <span id="swatch-preview-primary" class="block w-full h-full" style="background-color: #222222;"></span>
+                <input id="picker-primary" type="color" value="#222222" oninput="handleColorPickerChange('primary', this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" aria-label="צבע מותג ראשי">
+              </label>
+
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">צבע מותג ראשי</div>
+                <div class="text-[10px] text-slate-500 truncate">כותרות, ניווט ומדדים</div>
+              </div>
+            </div>
+
+            <button type="button" onclick="copyHexCode(state.colors['primary'])" class="shrink-0 px-2 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-mono font-semibold text-slate-800 shadow-2xs transition cursor-pointer" title="העתק קוד HEX">
+              <span id="hex-value-primary">#222222</span>
+            </button>
+          </div>
+        
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <label class="relative w-8 h-8 rounded-xl shrink-0 border border-black/15 shadow-2xs overflow-hidden cursor-pointer" title="בחרי צבע עבור צבע משני">
+                <span id="swatch-preview-secondary" class="block w-full h-full" style="background-color: #DCE8F8;"></span>
+                <input id="picker-secondary" type="color" value="#DCE8F8" oninput="handleColorPickerChange('secondary', this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" aria-label="צבע משני">
+              </label>
+
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">צבע משני</div>
+                <div class="text-[10px] text-slate-500 truncate">סרגלים ומשטחים משניים</div>
+              </div>
+            </div>
+
+            <button type="button" onclick="copyHexCode(state.colors['secondary'])" class="shrink-0 px-2 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-mono font-semibold text-slate-800 shadow-2xs transition cursor-pointer" title="העתק קוד HEX">
+              <span id="hex-value-secondary">#DCE8F8</span>
+            </button>
+          </div>
+        
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <label class="relative w-8 h-8 rounded-xl shrink-0 border border-black/15 shadow-2xs overflow-hidden cursor-pointer" title="בחרי צבע עבור הדגשה / CTA">
+                <span id="swatch-preview-accent" class="block w-full h-full" style="background-color: #D8E95E;"></span>
+                <input id="picker-accent" type="color" value="#D8E95E" oninput="handleColorPickerChange('accent', this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" aria-label="הדגשה / CTA">
+              </label>
+
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">הדגשה / CTA</div>
+                <div class="text-[10px] text-slate-500 truncate">כפתורים ודחיפות</div>
+              </div>
+            </div>
+
+            <button type="button" onclick="copyHexCode(state.colors['accent'])" class="shrink-0 px-2 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-mono font-semibold text-slate-800 shadow-2xs transition cursor-pointer" title="העתק קוד HEX">
+              <span id="hex-value-accent">#D8E95E</span>
+            </button>
+          </div>
+        
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <label class="relative w-8 h-8 rounded-xl shrink-0 border border-black/15 shadow-2xs overflow-hidden cursor-pointer" title="בחרי צבע עבור צבע טקסט">
+                <span id="swatch-preview-text" class="block w-full h-full" style="background-color: #1A1A1A;"></span>
+                <input id="picker-text" type="color" value="#1A1A1A" oninput="handleColorPickerChange('text', this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" aria-label="צבע טקסט">
+              </label>
+
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">צבע טקסט</div>
+                <div class="text-[10px] text-slate-500 truncate">קריאות טקסט</div>
+              </div>
+            </div>
+
+            <button type="button" onclick="copyHexCode(state.colors['text'])" class="shrink-0 px-2 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-mono font-semibold text-slate-800 shadow-2xs transition cursor-pointer" title="העתק קוד HEX">
+              <span id="hex-value-text">#1A1A1A</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Diagnostic Guide: What usually feels off to the eye in a coach workspace -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5">
+        <div class="text-xs sm:text-sm font-extrabold text-slate-900">
+          שקיפות על Momentus ואיך נדייק את זה בדיוק למה שאת רואה:
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-700 leading-relaxed">
+          <div class="bg-white rounded-xl p-3 border border-slate-200/70">
+            <div class="font-extrabold text-slate-900 mb-1">1. מה הצלחתי לקרוא מ-Momentus</div>
+            <p>
+              קראתי את מבנה התוכן והסקשנים של האתר (יוגה, אימונים, מדריכות, מסלולים, המלצות ושאלות נפוצות), אך קוד העיצוב של Framer לא חושף תמיד ערכי צבע/תמונה מדויקים בקריאת טקסט.
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200/70">
+            <div class="font-extrabold text-slate-900 mb-1">2. תגידי לי מה את רואה ששונה</div>
+            <p>
+              אם תכתבי לי בקצרה מה בולט לך בעין באתר של מומנטוס (למשל גוון רקע מסוים, ניגודיות, כפתורים או צורת כרטיסים), אתאים את זה ישירות.
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200/70">
+            <div class="font-extrabold text-slate-900 mb-1">3. כיוונון ידני מיידי</div>
+            <p>
+              בינתיים אפשר לשנות כל אחד מ-5 הצבעים למעלה בבורר הצבעים או להעתיק קודי HEX בלחיצה ולראות את השינוי מיד על המסך.
+            </p>
+          </div>
+        </div>
+      </div>
+    
+
+    <!-- BOTTOM SECTION: Live Landing Page Mockup Preview directly underneath -->
+    <section id="live-website-section" class="flex flex-col items-center hidden">
+      <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-xs sm:text-sm font-bold text-slate-700">
+            הדמיה חיה של המערכת שלך: <span class="font-extrabold text-slate-900">היום שלי · אור (אזור מאמנת)</span>
+          </span>
+        </div>
+        <a href="#palette-studio-panel" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline underline-offset-4">
+          חזרה לבחירת הצבעים ↑
+        </a>
+      </div>
+
+      <!-- Preview Frame Wrapper (switches width in mobile preview mode) -->
+      <div id="preview-frame-wrapper" class="w-full transition-all duration-300">
+        <div id="landing-preview" class="palette-transition w-full rounded-[28px] overflow-hidden border border-black/15 shadow-xl" style="
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            --ink: var(--primary-color);
+            --ink-2: color-mix(in srgb, var(--primary-color) 78%, var(--text-color) 22%);
+            --ink-3: color-mix(in srgb, var(--primary-color) 52%, var(--bg-color) 48%);
+            --surface: var(--bg-color);
+            --hi: color-mix(in srgb, var(--accent-color) 24%, var(--secondary-color) 76%);
+            --sky: color-mix(in srgb, var(--primary-color) 12%, var(--secondary-color) 88%);
+            --sky-2: color-mix(in srgb, var(--primary-color) 32%, var(--secondary-color) 68%);
+            --line: color-mix(in srgb, var(--text-color) 14%, transparent);
+            --line-strong: color-mix(in srgb, var(--text-color) 26%, transparent);
+          ">
+          <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[720px]">
+            <!-- RIGHT/SIDE NAVIGATION RAIL (Desktop) -->
+            <aside aria-label="ניווט ראשי" class="hidden lg:flex lg:col-span-3 xl:col-span-2 flex-col justify-between p-5 border-l" style="
+                background-color: color-mix(in srgb, var(--secondary-color) 65%, var(--bg-color) 35%);
+                border-color: var(--line);
+              ">
+              <div class="space-y-6">
+                <a href="#top" class="inline-flex items-center gap-2.5 focus:outline-none" style="color: var(--ink); text-decoration: none;">
+                  <svg width="30" height="26" viewBox="0 0 46 40" aria-hidden="true" focusable="false">
+                    <path d="M5 30a18 18 0 0 1 36 0" fill="var(--hi)"></path>
+                    <path d="M11 30a12 12 0 0 1 24 0" fill="none" stroke="var(--ink)" stroke-width="2"></path>
+                    <path d="M2 31.5h42" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"></path>
+                  </svg>
+                  <span class="text-2xl font-black leading-none" style="color: var(--ink);">אור</span>
+                </a>
+
+                <nav class="space-y-1 text-sm font-bold" aria-label="תפריט מאמנת">
+                  <a href="#main-coach-view" aria-current="page" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl shadow-2xs" style="background-color: var(--primary-color); color: #FFFFFF;">
+                    <span>היום שלי</span>
+                  </a>
+                  <a href="#week" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:opacity-80 transition" style="color: var(--text-color);">
+                    <span>הלקוחות שלי</span>
+                  </a>
+                  <a href="#week" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:opacity-80 transition" style="color: var(--text-color);">
+                    <span>תוכניות אימון</span>
+                  </a>
+                  <a href="#agenda" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:opacity-80 transition" style="color: var(--text-color);">
+                    <span>לוח שנה</span>
+                  </a>
+                  <a href="#queue" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:opacity-80 transition" style="color: var(--text-color);">
+                    <span>הודעות</span>
+                  </a>
+                  <a href="#week" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:opacity-80 transition" style="color: var(--text-color);">
+                    <span>דוחות העסק</span>
+                  </a>
+                </nav>
+              </div>
+
+              <div class="pt-4 border-t space-y-2.5 text-xs" style="border-color: var(--line);">
+                <div class="font-bold opacity-85">אור · בעלת העסק</div>
+                <div class="flex items-center justify-between gap-2">
+                  <button type="button" onclick="showFeedbackMessage('פתיחת הגדרות המאמנת בהדמיה.')" class="px-3 py-1.5 rounded-xl font-bold border hover:opacity-85 transition cursor-pointer" style="border-color: var(--line-strong); color: var(--text-color);">
+                    הגדרות
+                  </button>
+                  <button type="button" onclick="showFeedbackMessage('יציאה מהחשבון בהדמיה.')" class="px-3 py-1.5 rounded-xl font-semibold opacity-75 hover:opacity-100 transition cursor-pointer">
+                    יציאה
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- MAIN COACH DASHBOARD COLUMN ("היום שלי · OR") -->
+            <div id="main-coach-view" class="lg:col-span-9 xl:col-span-10 flex flex-col justify-between">
+              <div>
+                <!-- Topbar -->
+                <header class="px-5 sm:px-7 py-3.5 border-b flex items-center justify-between" style="
+                    border-color: var(--line);
+                    background-color: color-mix(in srgb, var(--bg-color) 90%, var(--secondary-color) 10%);
+                  ">
+                  <a href="#top" class="inline-flex items-center gap-2" style="color: var(--ink); text-decoration: none;">
+                    <svg width="26" height="22" viewBox="0 0 46 40" aria-hidden="true" focusable="false">
+                      <path d="M5 30a18 18 0 0 1 36 0" fill="var(--hi)"></path>
+                      <path d="M11 30a12 12 0 0 1 24 0" fill="none" stroke="var(--ink)" stroke-width="2"></path>
+                      <path d="M2 31.5h42" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"></path>
+                    </svg>
+                    <span class="text-lg font-extrabold leading-none">אור</span>
+                  </a>
+
+                  <button type="button" onclick="showFeedbackMessage('הגדרות המערכת נפתחו בהדמיה.')" aria-label="הגדרות" class="w-9 h-9 rounded-xl border flex items-center justify-center hover:opacity-80 transition cursor-pointer" style="border-color: var(--line-strong); color: var(--text-color); background-color: var(--bg-color);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"></path>
+                    </svg>
+                  </button>
+                </header>
+
+                <div class="p-5 sm:p-7 space-y-6">
+                  <!-- Page Head -->
+                  <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <p class="text-xs font-semibold opacity-70">יום שישי, 11 בדצמבר</p>
+                      <h2 class="text-2xl sm:text-3xl font-black mt-0.5" style="color: var(--text-color);">
+                        בוקר טוב, אור
+                      </h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <button type="button" onclick="showFeedbackMessage('פתיחת חלון הזמנת מתאמנת חדשה בהדמיה.')" class="momentus-action-pill px-4 py-2.5 text-xs sm:text-sm font-bold border hover:opacity-90 transition cursor-pointer inline-flex items-center gap-1.5" style="border-color: var(--line-strong); background-color: #FFFFFF; color: var(--text-color);">
+                        <span>+</span>
+                        <span>הזמנת מתאמנת</span>
+                      </button>
+
+                      <button type="button" onclick="showFeedbackMessage('פתיחת טופס שיבוץ אימון חדש בהדמיה.')" class="momentus-action-pill px-4 py-2.5 text-xs sm:text-sm font-extrabold shadow-sm hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" style="background-color: var(--primary-color); color: #FFFFFF;">
+                        <span>שיבוץ אימון</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Status Tiles (Momentus-style soft rounded bubbles + dark & lime contrast) -->
+                  <section aria-label="תמונת מצב" class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                    <a href="#queue" class="momentus-bubble p-5 border flex items-center justify-between gap-3 hover:-translate-y-0.5 transition" style="
+                        background-color: var(--primary-color);
+                        border-color: var(--primary-color);
+                        color: #FFFFFF;
+                      ">
+                      <span class="momentus-pill-tag px-3 py-1 text-xs font-extrabold inline-flex items-center gap-1" style="background-color: var(--accent-color); color: #1A1D12;">
+                        ⚠ דחוף לטיפול
+                      </span>
+                      <b class="text-2xl font-black" style="color: var(--accent-color);">1</b>
+                    </a>
+
+                    <a href="#agenda" class="momentus-bubble p-5 border flex items-center justify-between gap-3 hover:-translate-y-0.5 transition" style="
+                        background-color: var(--secondary-color);
+                        border-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
+                      ">
+                      <span class="text-xs sm:text-sm font-bold" style="color: var(--text-color);">
+                        מפגשים היום
+                      </span>
+                      <span class="w-10 h-10 rounded-full flex items-center justify-center text-lg font-black" style="background-color: var(--primary-color); color: var(--accent-color);">
+                        0
+                      </span>
+                    </a>
+
+                    <a href="#week" class="momentus-bubble p-5 border flex items-center justify-between gap-3 hover:-translate-y-0.5 transition" style="
+                        background-color: var(--secondary-color);
+                        border-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
+                      ">
+                      <span class="text-xs sm:text-sm font-bold leading-snug" style="color: var(--text-color);">
+                        אימונים שבוצעו השבוע
+                      </span>
+                      <span class="w-12 h-12 rounded-full border-[3px] flex items-center justify-center text-xs font-black shrink-0" style="border-color: var(--primary-color); color: var(--primary-color); background-color: #FFFFFF;">
+                        0/0
+                      </span>
+                    </a>
+
+                    <a href="#week" class="momentus-bubble p-5 border flex items-center justify-between gap-3 hover:-translate-y-0.5 transition" style="
+                        background-color: var(--secondary-color);
+                        border-color: color-mix(in srgb, var(--primary-color) 10%, transparent);
+                      ">
+                      <span class="text-xs sm:text-sm font-bold" style="color: var(--text-color);">
+                        מתאמנים/ות פעילים/ות
+                      </span>
+                      <span class="w-10 h-10 rounded-full flex items-center justify-center text-lg font-black" style="background-color: var(--primary-color); color: var(--accent-color);">
+                        6
+                      </span>
+                    </a>
+                  </section>
+
+                  <!-- Queue + Today Agenda Grid -->
+                  <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                    <!-- Attention Queue -->
+                    <section id="queue" aria-labelledby="q-t" class="momentus-bubble xl:col-span-8 p-5 sm:p-6 border space-y-4" style="background-color: #FFFFFF; border-color: var(--line);">
+                      <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--line);">
+                        <h3 id="q-t" class="text-base sm:text-lg font-black">דורש את תשומת ליבך</h3>
+                        <span class="momentus-pill-tag px-3 py-1 text-xs font-bold" style="background-color: var(--secondary-color); color: var(--text-color);">לפי דחיפות · 4</span>
+                      </div>
+
+                      <ol class="space-y-3">
+                        <!-- Urgent Item -->
+                        <li class="rounded-[20px] p-4 border flex flex-wrap items-center justify-between gap-3" style="
+                            background-color: var(--primary-color);
+                            border-color: var(--primary-color);
+                            color: #FFFFFF;
+                          ">
+                          <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <span class="text-sm font-extrabold text-white">נועה לוי</span>
+                              <span class="momentus-pill-tag px-2.5 py-0.5 text-[11px] font-extrabold" style="background-color: var(--accent-color); color: #1A1D12;">
+                                ⚠ דחוף
+                              </span>
+                            </div>
+                            <div class="text-xs font-medium text-white/85">
+                              דיווח כאב: כאב חד בברך שמאל בירידה בסקוואט
+                            </div>
+                            <div class="text-[11px] text-white/60">3.12</div>
+                          </div>
+                          <button type="button" onclick="showFeedbackMessage('פתיחת דיווח הכאב של נועה לוי בהדמיה.')" class="momentus-action-pill px-4 py-2 text-xs font-extrabold shadow-2xs hover:opacity-95 transition cursor-pointer" style="background-color: var(--accent-color); color: #1A1D12;">
+                            לצפייה בדיווח
+                          </button>
+                        </li>
+
+                        <!-- Check-in Low Score -->
+                        <li class="rounded-[20px] p-4 border flex flex-wrap items-center justify-between gap-3" style="background-color: var(--bg-color); border-color: var(--line);">
+                          <div class="space-y-0.5">
+                            <div class="text-sm font-extrabold">דנה כהן</div>
+                            <div class="text-xs opacity-80">ציון 1–2 בשאלון המעקב</div>
+                            <div class="text-[11px] opacity-65">3.12</div>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <button type="button" onclick="showFeedbackMessage('מעבר לשאלון המעקב של דנה כהן.')" class="momentus-action-pill px-3.5 py-1.5 text-xs font-bold border bg-white hover:opacity-85 transition cursor-pointer" style="border-color: var(--line-strong);">
+                              לשאלון
+                            </button>
+                            <button type="button" onclick="showFeedbackMessage('הפריט סומן כטופל בהדמיה.')" class="momentus-action-pill px-3 py-1.5 text-xs font-semibold opacity-75 hover:opacity-100 transition cursor-pointer">
+                              טופל
+                            </button>
+                          </div>
+                        </li>
+
+                        <!-- Membership Expiring 1 -->
+                        <li class="rounded-[20px] p-4 border flex flex-wrap items-center justify-between gap-3" style="background-color: var(--bg-color); border-color: var(--line);">
+                          <div class="space-y-0.5">
+                            <div class="text-sm font-extrabold">שחר מזרחי</div>
+                            <div class="text-xs opacity-80">המסגרת מסתיימת ב-09.12.2026 · נותרו 10 אימונים</div>
+                          </div>
+                          <button type="button" onclick="showFeedbackMessage('פתיחת פרטי המסגרת של שחר מזרחי.')" class="momentus-action-pill px-3.5 py-1.5 text-xs font-bold border bg-white hover:opacity-85 transition cursor-pointer" style="border-color: var(--line-strong);">
+                            למסגרת
+                          </button>
+                        </li>
+
+                        <!-- Membership Expiring 2 -->
+                        <li class="rounded-[20px] p-4 border flex flex-wrap items-center justify-between gap-3" style="background-color: var(--bg-color); border-color: var(--line);">
+                          <div class="space-y-0.5">
+                            <div class="text-sm font-extrabold">דנה כהן</div>
+                            <div class="text-xs opacity-80">המסגרת מסתיימת ב-14.12.2026</div>
+                          </div>
+                          <button type="button" onclick="showFeedbackMessage('פתיחת פרטי המסגרת של דנה כהן.')" class="momentus-action-pill px-3.5 py-1.5 text-xs font-bold border bg-white hover:opacity-85 transition cursor-pointer" style="border-color: var(--line-strong);">
+                            למסגרת
+                          </button>
+                        </li>
+                      </ol>
+                    </section>
+
+                    <!-- Today Agenda -->
+                    <section id="agenda" aria-labelledby="ag-t" class="momentus-bubble xl:col-span-4 p-5 sm:p-6 border space-y-3" style="background-color: #FFFFFF; border-color: var(--line);">
+                      <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--line);">
+                        <h3 id="ag-t" class="text-base sm:text-lg font-black">היום</h3>
+                        <a href="#week" class="momentus-pill-tag px-3 py-1 text-xs font-bold" style="background-color: var(--secondary-color); color: var(--primary-color);">
+                          ללוח השנה
+                        </a>
+                      </div>
+                      <p class="text-xs sm:text-sm opacity-75 py-2">אין מפגשים מתוכננים להיום.</p>
+                    </section>
+                  </div>
+
+                  <!-- Weekly Matrix Section -->
+                  <section id="week" aria-labelledby="wk-t" class="momentus-bubble p-5 sm:p-6 border space-y-4" style="background-color: #FFFFFF; border-color: var(--line);">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style="border-color: var(--line);">
+                      <h3 id="wk-t" class="text-base sm:text-lg font-black">השבוע</h3>
+                      <span class="text-xs font-semibold opacity-75">0 בוצעו · 0 מתוכננים</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-right border-collapse text-xs sm:text-sm">
+                        <thead>
+                          <tr class="border-b" style="border-color: var(--line);">
+                            <th class="py-2.5 px-3 font-extrabold">מתאמן/ת</th>
+                            <th class="py-2.5 px-2 text-center font-bold opacity-75">א׳<span class="block text-[10px]">6</span></th>
+                            <th class="py-2.5 px-2 text-center font-bold opacity-75">ב׳<span class="block text-[10px]">7</span></th>
+                            <th class="py-2.5 px-2 text-center font-bold opacity-75">ג׳<span class="block text-[10px]">8</span></th>
+                            <th class="py-2.5 px-2 text-center font-bold opacity-75">ד׳<span class="block text-[10px]">9</span></th>
+                            <th class="py-2.5 px-2 text-center font-bold opacity-75">ה׳<span class="block text-[10px]">10</span></th>
+                            <th class="py-2.5 px-2 text-center font-extrabold rounded-t-xl" style="background-color: var(--sky); color: var(--primary-color);">
+                              ו׳<span class="block text-[10px]">11</span>
+                            </th>
+                            <th class="py-2.5 px-2 text-center font-bold opacity-75">ש׳<span class="block text-[10px]">12</span></th>
+                            <th class="py-2.5 px-3 text-center font-extrabold">השבוע</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y" style="border-color: var(--line);">
+                          <tr>
+                            <td class="py-2.5 px-3 font-bold whitespace-nowrap">
+                              <span>נועה לוי</span>
+                              <span class="momentus-pill-tag mr-2 inline-flex items-center px-2.5 py-0.5 text-[10px] font-extrabold" style="background-color: color-mix(in srgb, var(--accent-color) 14%, transparent); color: var(--accent-color);">
+                                ⚠ כאב
+                              </span>
+                            </td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center font-bold" style="background-color: color-mix(in srgb, var(--sky) 55%, transparent);">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-3 text-center font-extrabold">0/0</td>
+                          </tr>
+                          <tr>
+                            <td class="py-2.5 px-3 font-bold whitespace-nowrap">דנה כהן</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center font-bold" style="background-color: color-mix(in srgb, var(--sky) 55%, transparent);">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-3 text-center font-extrabold">0/0</td>
+                          </tr>
+                          <tr>
+                            <td class="py-2.5 px-3 font-bold whitespace-nowrap">שחר מזרחי</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center font-bold" style="background-color: color-mix(in srgb, var(--sky) 55%, transparent);">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-3 text-center font-extrabold">0/0</td>
+                          </tr>
+                          <tr>
+                            <td class="py-2.5 px-3 font-bold whitespace-nowrap">מאיה אברהם</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center font-bold" style="background-color: color-mix(in srgb, var(--sky) 55%, transparent);">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-3 text-center font-extrabold">0/0</td>
+                          </tr>
+                          <tr>
+                            <td class="py-2.5 px-3 font-bold whitespace-nowrap">ליאת שרון</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center font-bold" style="background-color: color-mix(in srgb, var(--sky) 55%, transparent);">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-3 text-center font-extrabold">0/0</td>
+                          </tr>
+                          <tr>
+                            <td class="py-2.5 px-3 font-bold whitespace-nowrap">רוני בן דוד</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-2 text-center font-bold" style="background-color: color-mix(in srgb, var(--sky) 55%, transparent);">–</td>
+                            <td class="py-2.5 px-2 text-center opacity-50">–</td>
+                            <td class="py-2.5 px-3 text-center font-extrabold">0/0</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex flex-wrap items-center gap-4 pt-2 border-t text-[11px] font-semibold opacity-80" style="border-color: var(--line);">
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded" style="background-color: var(--primary-color);"></span>
+                        בוצע
+                      </span>
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded border" style="border-color: var(--primary-color); background: linear-gradient(90deg, var(--bg-color) 50%, var(--primary-color) 50%);"></span>
+                        חלקי
+                      </span>
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded border" style="background-color: var(--sky); border-color: var(--sky-2);"></span>
+                        מתוכנן
+                      </span>
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded border" style="border-color: var(--line-strong);"></span>
+                        לא בוצע
+                      </span>
+                      <span class="inline-flex items-center gap-1.5">
+                        <span>–</span>
+                        אין אימון
+                      </span>
+                    </div>
+                  </section>
+                </div>
+              </div>
+
+              <!-- Mobile Bottom Nav Preview -->
+              <nav aria-label="ניווט תחתון לנייד" class="lg:hidden px-3 py-2.5 border-t grid grid-cols-5 text-center text-[11px] font-bold" style="
+                  border-color: var(--line);
+                  background-color: color-mix(in srgb, var(--secondary-color) 50%, var(--bg-color) 50%);
+                ">
+                <a href="#main-coach-view" class="py-1 rounded-lg font-extrabold" style="color: var(--primary-color);">היום</a>
+                <a href="#week" class="py-1 rounded-lg opacity-75">לקוחות</a>
+                <a href="#week" class="py-1 rounded-lg opacity-75">לוח שנה</a>
+                <a href="#queue" class="py-1 rounded-lg opacity-75">הודעות</a>
+                <a href="#palette-studio-panel" class="py-1 rounded-lg opacity-75">עוד</a>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  
+
+  <!-- Toast / Message Banner (No alert() used anywhere) -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden">
+    <div id="toast-box" class="toast-animate px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl border border-white/15 flex items-center gap-2">
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <!-- Tab Switcher + Public Landing Page ("אור · אימונים וליווי אישי") in the same Momentus-inspired color & bubble look -->
+  <section id="public-landing-tab-section" class="max-w-[1440px] mx-auto px-4 sm:px-6 pb-10 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white/90 border border-slate-200 rounded-2xl p-3 shadow-2xs">
+      <div class="flex items-center gap-2">
+        <span class="text-xs sm:text-sm font-extrabold text-slate-900">כרטיסיות באתר:</span>
+        <button id="tab-btn-coach" type="button" onclick="switchSiteTab('coach')" class="px-4 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
+          היום שלי · מאמנת
+        </button>
+        <button id="tab-btn-landing" type="button" onclick="switchSiteTab('landing')" class="px-4 py-2 rounded-full text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer">
+          דף נחיתה · אור · אימונים וליווי אישי
+        </button>
+      </div>
+      <span class="text-[11px] text-slate-500">
+        דף הנחיתה משתמש באותם צבעים, בועות רכות וכפתורי Pill של הלוק שעיצבנו
+      </span>
+    </div>
+
+    <div id="public-landing-card" class="palette-transition momentus-bubble overflow-hidden border border-black/15 shadow-xl" style="
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        --ink: var(--primary-color);
+        --surface: var(--bg-color);
+        --hi: color-mix(in srgb, var(--accent-color) 35%, var(--secondary-color) 65%);
+        --sky: color-mix(in srgb, var(--primary-color) 12%, var(--secondary-color) 88%);
+        --line: color-mix(in srgb, var(--text-color) 14%, transparent);
+        --line-strong: color-mix(in srgb, var(--text-color) 26%, transparent);
+      ">
+      <!-- Top Pill Navigation -->
+      <header class="p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4 border-b" style="border-color: var(--line);">
+        <a href="#lp-hero" class="inline-flex items-center gap-2.5" style="color: var(--ink); text-decoration: none;">
+          <svg width="28" height="24" viewBox="0 0 46 40" aria-hidden="true" focusable="false">
+            <path d="M5 30a18 18 0 0 1 36 0" fill="var(--hi)"></path>
+            <path d="M11 30a12 12 0 0 1 24 0" fill="none" stroke="var(--ink)" stroke-width="2"></path>
+            <path d="M2 31.5h42" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+          <span class="text-xl font-black leading-none">אור</span>
+        </a>
+
+        <nav aria-label="ניווט באתר" class="hidden md:flex items-center gap-5 text-xs sm:text-sm font-bold">
+          <a href="#lp-about" class="hover:opacity-75 transition">היכרות</a>
+          <a href="#lp-services" class="hover:opacity-75 transition">אימונים</a>
+          <a href="#lp-how" class="hover:opacity-75 transition">איך מתחילים</a>
+          <a href="#lp-plans" class="hover:opacity-75 transition">מסלולים</a>
+          <a href="#lp-faq" class="hover:opacity-75 transition">שאלות</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="showFeedbackMessage('מעבר לכניסת מתאמנים בהדמיה.')" class="momentus-action-pill px-4 py-2 text-xs font-bold border bg-white hover:opacity-90 transition cursor-pointer" style="border-color: var(--line-strong); color: var(--text-color);">
+            כניסת מתאמנים
+          </button>
+          <a href="#lp-contact" class="momentus-action-pill px-4 py-2 text-xs font-extrabold shadow-2xs hover:opacity-95 transition" style="background-color: var(--primary-color); color: #FFFFFF;">
+            לשיחת היכרות
+          </a>
+        </div>
+      </header>
+
+      <!-- Hero Bubble -->
+      <section id="lp-hero" class="p-6 sm:p-10">
+        <div class="momentus-bubble p-6 sm:p-10 border grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" style="background-color: var(--secondary-color); border-color: color-mix(in srgb, var(--primary-color) 12%, transparent);">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="momentus-pill-tag inline-block px-3.5 py-1 text-xs font-extrabold" style="background-color: var(--primary-color); color: var(--accent-color);">
+              אור · אימוני כוח וליווי אישי
+            </span>
+            <h2 class="text-3xl sm:text-5xl font-black leading-tight" style="color: var(--text-color);">
+              אימונים שמתאימים לחיים שלך
+            </h2>
+            <p class="text-sm sm:text-base opacity-85 max-w-2xl leading-relaxed">
+              תוכנית אישית, ליווי אונליין ואימונים בסטודיו. אימוני כוח, ליווי אונליין ואימונים קבוצתיים — השאירי פרטים לשיחת היכרות.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="#lp-contact" class="momentus-action-pill px-5 py-3 text-xs sm:text-sm font-extrabold shadow-sm hover:opacity-95 transition" style="background-color: var(--primary-color); color: #FFFFFF;">
+                לשיחת היכרות ←
+              </a>
+              <a href="#lp-plans" class="momentus-action-pill px-5 py-3 text-xs sm:text-sm font-bold border bg-white hover:opacity-90 transition" style="border-color: var(--line-strong); color: var(--text-color);">
+                למסלולים
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <figure class="momentus-bubble overflow-hidden border bg-white/80 relative" style="border-color: color-mix(in srgb, var(--primary-color) 16%, transparent);">
+              <picture>
+                <source srcset="/or/hero-squat.webp" type="image/webp">
+                <img src="https://placehold.co/800x960/DCE8F8/222222?text=%D7%90%D7%95%D7%A8+%C2%B7+%D7%A1%D7%A7%D7%95%D7%95%D7%90%D7%98" alt="אור באימון סקוואט עם מוט" width="1066" height="1600" fetchpriority="high" onerror="this.onerror=null;this.src='https://placehold.co/800x960/DCE8F8/222222?text=%D7%90%D7%95%D7%A8+%C2%B7+%D7%A1%D7%A7%D7%95%D7%95%D7%90%D7%98';" class="w-full h-[340px] sm:h-[390px] object-cover object-top block">
+              </picture>
+              <figcaption class="px-4 py-2 text-[11px] font-bold flex items-center justify-between bg-white/90 border-t" style="border-color: var(--line); color: var(--text-color);">
+                <span>אור באימון סקוואט עם מוט</span>
+                <span class="opacity-65 font-mono" dir="ltr">/or/hero-squat.jpg</span>
+              </figcaption>
+            </figure>
+
+            <div class="momentus-bubble p-5 border space-y-2" style="background-color: var(--primary-color); border-color: var(--primary-color); color: #FFFFFF;">
+              <span class="momentus-pill-tag inline-block px-3 py-1 text-[11px] font-extrabold" style="background-color: var(--accent-color); color: #1A1D12;">
+                ליווי מותאם אישית
+              </span>
+              <div class="text-lg font-black">כוח, עקביות וליווי צמוד</div>
+              <p class="text-xs text-white/80 leading-relaxed">
+                תוכנית אימונים באפליקציה, מעקב אחרי טכניקה והתקדמות, והתאמה מלאה לשגרה שלך.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About & Services Bubbles -->
+      <section id="lp-about" class="px-6 sm:px-10 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="momentus-bubble lg:col-span-5 p-6 sm:p-8 border space-y-4" style="background-color: #FFFFFF; border-color: var(--line);">
+          <span class="text-xs font-extrabold uppercase opacity-65">היכרות</span>
+          <h3 class="text-2xl font-black">נעים להכיר, אני אור</h3>
+          <p class="text-sm opacity-80 leading-relaxed">
+            אימוני כוח, ליווי אונליין ואימונים קבוצתיים עם גישה מסודרת, קשובה ומותאמת לקצב החיים שלך.
+          </p>
+          <div class="pt-3 border-t space-y-1.5" style="border-color: var(--line);">
+            <h4 class="text-sm font-extrabold">הגישה שלי</h4>
+            <p class="text-xs opacity-75 leading-relaxed">
+              בניית הרגלים יציבים, עבודה מדויקת וללא קיצורי דרך — כך שתרגישי חזקה ובטוחה לאורך זמן.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <figure class="rounded-2xl overflow-hidden border bg-slate-100" style="border-color: var(--line);">
+              <img src="https://placehold.co/600x400/DCE8F8/222222?text=%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%AA" alt="היכרות ואימון" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/DCE8F8/222222?text=%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%AA';" class="w-full h-28 object-cover block">
+              <figcaption class="px-2.5 py-1 text-[10px] font-bold bg-white/90 truncate" style="color: var(--text-color);">היכרות · floor.jpg</figcaption>
+            </figure>
+            <figure class="rounded-2xl overflow-hidden border bg-slate-100" style="border-color: var(--line);">
+              <img src="https://placehold.co/600x400/DCE8F8/222222?text=%D7%94%D7%A1%D7%98%D7%95%D7%93%D7%99%D7%95" alt="הסטודיו של אור" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x400/DCE8F8/222222?text=%D7%94%D7%A1%D7%98%D7%95%D7%93%D7%99%D7%95';" class="w-full h-28 object-cover block">
+              <figcaption class="px-2.5 py-1 text-[10px] font-bold bg-white/90 truncate" style="color: var(--text-color);">סטודיו · studio.jpg</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div id="lp-services" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <article class="momentus-bubble overflow-hidden border flex flex-col justify-between" style="background-color: var(--secondary-color); border-color: color-mix(in srgb, var(--primary-color) 10%, transparent);">
+            <img src="https://placehold.co/600x360/DCE8F8/222222?text=%D7%9C%D7%99%D7%95%D7%95%D7%99+%D7%90%D7%95%D7%A0%D7%9C%D7%99%D7%99%D7%9F" alt="ליווי אונליין" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x360/DCE8F8/222222?text=%D7%9C%D7%99%D7%95%D7%95%D7%99+%D7%90%D7%95%D7%A0%D7%9C%D7%99%D7%99%D7%9F';" class="w-full h-32 object-cover block">
+            <div class="p-5 space-y-2 flex-1">
+              <span class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black" style="background-color: var(--primary-color); color: var(--accent-color);">
+                01
+              </span>
+              <h4 class="text-base font-black">ליווי אונליין</h4>
+              <p class="text-xs opacity-80 leading-relaxed">
+                תוכנית אימונים אישית באפליקציה, שאלון מעקב קבוע ותקשורת ישירה.
+              </p>
+            </div>
+          </article>
+
+          <article class="momentus-bubble overflow-hidden border flex flex-col justify-between" style="background-color: var(--secondary-color); border-color: color-mix(in srgb, var(--primary-color) 10%, transparent);">
+            <img src="https://placehold.co/600x360/DCE8F8/222222?text=%D7%90%D7%99%D7%9E%D7%95%D7%9F+%D7%90%D7%99%D7%A9%D7%99" alt="אימון אישי" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x360/DCE8F8/222222?text=%D7%90%D7%99%D7%9E%D7%95%D7%9F+%D7%90%D7%99%D7%A9%D7%99';" class="w-full h-32 object-cover block">
+            <div class="p-5 space-y-2 flex-1">
+              <span class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black" style="background-color: var(--primary-color); color: var(--accent-color);">
+                02
+              </span>
+              <h4 class="text-base font-black">אימון אישי</h4>
+              <p class="text-xs opacity-80 leading-relaxed">
+                אימון בסטודיו, אחת על אחת, עם תשומת לב לטכניקה ולהתקדמות.
+              </p>
+            </div>
+          </article>
+
+          <article class="momentus-bubble overflow-hidden border flex flex-col justify-between" style="background-color: var(--primary-color); border-color: var(--primary-color); color: #FFFFFF;">
+            <img src="https://placehold.co/600x360/222222/D8E95E?text=%D7%90%D7%99%D7%9E%D7%95%D7%A0%D7%99%D7%9D+%D7%A7%D7%91%D7%95%D7%A6%D7%AA%D7%99%D7%99%D7%9D" alt="אימונים קבוצתיים" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x360/222222/D8E95E?text=%D7%90%D7%99%D7%9E%D7%95%D7%A0%D7%99%D7%9D+%D7%A7%D7%91%D7%95%D7%A6%D7%AA%D7%99%D7%99%D7%9D';" class="w-full h-32 object-cover block">
+            <div class="p-5 space-y-2 flex-1">
+              <span class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black" style="background-color: var(--accent-color); color: #1A1D12;">
+                03
+              </span>
+              <h4 class="text-base font-black text-white">אימונים קבוצתיים</h4>
+              <p class="text-xs text-white/80 leading-relaxed">
+                קבוצות קטנות לכוח וכושר, בזמנים קבועים.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- How We Start + Plans + FAQ + Contact -->
+      <section id="lp-how" class="px-6 sm:px-10 pb-8">
+        <div class="momentus-bubble p-6 sm:p-8 border space-y-5" style="background-color: var(--primary-color); border-color: var(--primary-color); color: #FFFFFF;">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-xl sm:text-2xl font-black text-white">איך מתחילים/ות?</h3>
+            <a href="#lp-contact" class="momentus-action-pill px-4 py-2 text-xs font-extrabold" style="background-color: var(--accent-color); color: #1A1D12;">
+              לשיחת היכרות
+            </a>
+          </div>
+          <ol class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <li class="rounded-[20px] p-4 bg-white/10 space-y-1">
+              <div class="font-black" style="color: var(--accent-color);">01 · משאירים פרטים</div>
+              <p class="text-white/85">שם ודרך חזרה, בלי לפתוח חשבון ובלי שאלון בריאות.</p>
+            </li>
+            <li class="rounded-[20px] p-4 bg-white/10 space-y-1">
+              <div class="font-black" style="color: var(--accent-color);">02 · שיחת היכרות והתאמה הדדית</div>
+              <p class="text-white/85">מדברים על המטרות, על השגרה ועל מה שמתאים, ובודקים יחד התאמה.</p>
+            </li>
+            <li class="rounded-[20px] p-4 bg-white/10 space-y-1">
+              <div class="font-black" style="color: var(--accent-color);">03 · תוכנית אישית</div>
+              <p class="text-white/85">מקבלים הזמנה לאפליקציה ואור בונה תוכנית שמתאימה לך.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="lp-plans" class="px-6 sm:px-10 pb-8 space-y-4">
+        <h3 class="text-xl sm:text-2xl font-black">מסלולים</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <article class="momentus-bubble p-6 border space-y-3" style="background-color: #FFFFFF; border-color: var(--line);">
+            <h4 class="text-lg font-black">ליווי Basic · 3 חודשים</h4>
+            <p class="text-xs font-bold opacity-75">המחיר נמסר בשיחת ההיכרות</p>
+            <ul class="text-xs space-y-1.5 opacity-85">
+              <li>• התחייבות ל־3 חודשים, ואחר כך חידוש חודשי</li>
+              <li>• ללא הקפאה</li>
+            </ul>
+            <a href="#lp-contact" class="momentus-action-pill block text-center py-2.5 text-xs font-extrabold" style="background-color: var(--primary-color); color: #FFFFFF;">
+              שאלה על המסלול
+            </a>
+          </article>
+
+          <article class="momentus-bubble p-6 border space-y-3" style="background-color: var(--secondary-color); border-color: color-mix(in srgb, var(--primary-color) 12%, transparent);">
+            <h4 class="text-lg font-black">ליווי Premium · 6 חודשים</h4>
+            <p class="text-xs font-bold opacity-75">המחיר נמסר בשיחת ההיכרות</p>
+            <ul class="text-xs space-y-1.5 opacity-85">
+              <li>• התחייבות ל־6 חודשים, ואחר כך חידוש חודשי</li>
+              <li>• אפשר להקפיא לפי תנאי המסלול</li>
+            </ul>
+            <a href="#lp-contact" class="momentus-action-pill block text-center py-2.5 text-xs font-extrabold" style="background-color: var(--primary-color); color: #FFFFFF;">
+              שאלה על המסלול
+            </a>
+          </article>
+
+          <article class="momentus-bubble p-6 border space-y-3" style="background-color: var(--primary-color); border-color: var(--primary-color); color: #FFFFFF;">
+            <span class="momentus-pill-tag inline-block px-3 py-0.5 text-[11px] font-extrabold" style="background-color: var(--accent-color); color: #1A1D12;">
+              התאמה אישית
+            </span>
+            <h4 class="text-lg font-black text-white">תוכנית מותאמת</h4>
+            <p class="text-xs text-white/80 leading-relaxed">
+              לא בטוחים איזה מסלול מתאים? בשיחת ההיכרות בונים יחד את מה שנכון לך.
+            </p>
+            <a href="#lp-contact" class="momentus-action-pill block text-center py-2.5 text-xs font-extrabold" style="background-color: var(--accent-color); color: #1A1D12;">
+              לשיחת היכרות
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <section id="lp-faq" class="px-6 sm:px-10 pb-8 space-y-3">
+        <h3 class="text-xl sm:text-2xl font-black">שאלות נפוצות</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <details class="momentus-bubble p-4 border" style="background-color: #FFFFFF; border-color: var(--line);">
+            <summary class="font-extrabold cursor-pointer">צריך לפתוח חשבון כדי לפנות?</summary>
+            <p class="mt-2 opacity-80 leading-relaxed">לא. משאירים שם ודרך חזרה, וזהו. חשבון נפתח רק אם מחליטים להצטרף.</p>
+          </details>
+          <details class="momentus-bubble p-4 border" style="background-color: #FFFFFF; border-color: var(--line);">
+            <summary class="font-extrabold cursor-pointer">מה ההבדל בין ליווי אונליין לאימון אישי?</summary>
+            <p class="mt-2 opacity-80 leading-relaxed">בליווי אונליין מקבלים תוכנית אישית באפליקציה ומעקב קבוע, ואימון אישי הוא מפגש בסטודיו אחד על אחד.</p>
+          </details>
+        </div>
+      </section>
+
+      <section id="lp-contact" class="px-6 sm:px-10 pb-10">
+        <div class="momentus-bubble p-6 sm:p-8 border grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" style="background-color: var(--secondary-color); border-color: color-mix(in srgb, var(--primary-color) 12%, transparent);">
+          <div class="lg:col-span-5 space-y-2">
+            <h3 class="text-2xl font-black">בואו נדבר</h3>
+            <p class="text-xs sm:text-sm opacity-80 leading-relaxed">
+              כתבו במשפט מה אתם מחפשים, ואור תחזור אליכם.
+            </p>
+          </div>
+          <form onsubmit="event.preventDefault(); showFeedbackMessage('הפנייה נשלחה בהדמיה — תודה שפנית לאור!');" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <input type="text" required="" placeholder="שם" class="px-4 py-2.5 rounded-2xl bg-white border" style="border-color: var(--line-strong);">
+            <input type="tel" required="" placeholder="מספר טלפון" class="px-4 py-2.5 rounded-2xl bg-white border" style="border-color: var(--line-strong);">
+            <select class="sm:col-span-2 px-4 py-2.5 rounded-2xl bg-white border" style="border-color: var(--line-strong);">
+              <option value="">מסלול שמעניין אותך (רשות)</option>
+              <option value="basic-3m">ליווי Basic · 3 חודשים</option>
+              <option value="premium-6m">ליווי Premium · 6 חודשים</option>
+            </select>
+            <textarea rows="2" placeholder="משהו שחשוב לך שאור תדע? (רשות)" class="sm:col-span-2 px-4 py-2.5 rounded-2xl bg-white border" style="border-color: var(--line-strong);"></textarea>
+            <button type="submit" class="sm:col-span-2 momentus-action-pill py-3 text-xs sm:text-sm font-extrabold shadow-2xs hover:opacity-95 transition cursor-pointer" style="background-color: var(--primary-color); color: #FFFFFF;">
+              שליחת פנייה
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <footer class="px-6 sm:px-10 py-5 border-t flex flex-wrap items-center justify-between gap-3 text-xs font-bold opacity-80" style="border-color: var(--line);">
+        <span>אור · אימונים וליווי אישי</span>
+        <div class="flex items-center gap-4">
+          <a href="#lp-about">פרטיות</a>
+          <a href="#lp-plans">תנאי שימוש</a>
+          <a href="#lp-faq">נגישות</a>
+          <a href="#lp-contact">כניסת מתאמנים</a>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * Palettes based on the Momentus screenshot: crisp light background, soft sky-blue cards,
+     * dark charcoal pill buttons/cards, and a vibrant lime-chartreuse accent.
+     */
+    const PALETTES = [
+      {
+        id: 'momentus-shot-sky-lime',
+        name: 'Momentus 1 · תכלת רך, פחם וליים',
+        subtitle: 'רקע #F5F5F5, כרטיסי תכלת #DCE8F8, פחם כהה #222222 והדגשת ליים #D8E95E',
+        colors: {
+          bg: '#F5F5F5',
+          primary: '#222222',
+          secondary: '#DCE8F8',
+          accent: '#D8E95E',
+          text: '#1A1A1A',
+        },
+      },
+      {
+        id: 'momentus-shot-balanced-dark',
+        name: 'Momentus 2 · ניגודיות סטודיו כהה-בהיר',
+        subtitle: 'רקע #F6F6F4, כרטיסי תכלת בהיר #E3ECFA, פחם #1C1C1C והדגשת ליים #CEE34B',
+        colors: {
+          bg: '#F6F6F4',
+          primary: '#1C1C1C',
+          secondary: '#E3ECFA',
+          accent: '#CEE34B',
+          text: '#1C1C1C',
+        },
+      },
+      {
+        id: 'momentus-shot-soft-slate',
+        name: 'Momentus 3 · תכלת מאוורר ופחם מרוכך',
+        subtitle: 'רקע #F7F7F7, משטח #D5E3F6, גרפיט #292929 והדגשת ליים-זית #D4E65A',
+        colors: {
+          bg: '#F7F7F7',
+          primary: '#292929',
+          secondary: '#D5E3F6',
+          accent: '#D4E65A',
+          text: '#181818',
+        },
+      },
+    ];
+
+    /**
+     * Metadata for each editable color token.
+     */
+    const COLOR_META = [
+      { key: 'bg', label: 'רקע ראשי', role: 'משטח הדף הראשי' },
+      { key: 'primary', label: 'צבע מותג ראשי', role: 'כותרות, ניווט ומדדים' },
+      { key: 'secondary', label: 'צבע משני', role: 'סרגלים ומשטחים משניים' },
+      { key: 'accent', label: 'הדגשה / CTA', role: 'כפתורים ודחיפות' },
+      { key: 'text', label: 'צבע טקסט', role: 'קריאות טקסט' },
+    ];
+
+    // Start directly on the first Momentus-inspired palette
+    let state = {
+      activePaletteIndex: 0,
+      colors: { ...PALETTES[0].colors },
+      previewDevice: 'desktop', // 'desktop' | 'mobile'
+      stickyControls: false,
+      momentusBubbles: true,
+    };
+
+    let toastTimer = null;
+
+    /**
+     * Downloads the current standalone HTML document so it can be sent directly
+     * to Yotam or opened in any browser.
+     */
+    function downloadPreviewHtml() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'or-momentus-preview.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showFeedbackMessage('הקובץ or-momentus-preview.html ירד למחשב שלך.');
+      } catch (error) {
+        showFeedbackMessage('לא ניתן היה להוריד את הקובץ. אפשר להשתמש ב"העתקת קוד".');
+      }
+    }
+
+    /**
+     * Copies the full HTML source to the clipboard using execCommand fallback.
+     */
+    function copyFullHtmlCode() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const textarea = document.createElement('textarea');
+        textarea.value = htmlContent;
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        const copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showFeedbackMessage(
+          copied
+            ? 'קוד ה-HTML המלא הועתק ללוח — אפשר להדביק ולשלוח ליותם.'
+            : 'לא הצלחתי להעתיק אוטומטית; אפשר להעתיק ישירות מהעורך בצד ימין.'
+        );
+      } catch (error) {
+        showFeedbackMessage('אפשר להעתיק את הקוד ישירות מהעורך בצד ימין.');
+      }
+    }
+
+    /**
+     * Toggles the Momentus-inspired rounded bubble cards and pill badges on/off
+     * so you can compare the upgraded look against a flatter layout.
+     */
+    function toggleMomentusBubbles() {
+      state.momentusBubbles = !state.momentusBubbles;
+      const preview = document.getElementById('landing-preview');
+      const btn = document.getElementById('btn-bubble-mode');
+
+      if (preview) {
+        preview.classList.toggle('momentus-bubbles-off', !state.momentusBubbles);
+      }
+
+      const bubbles = document.querySelectorAll('#landing-preview .momentus-bubble, #public-landing-card .momentus-bubble');
+      bubbles.forEach((el) => {
+        if (state.momentusBubbles) {
+          el.style.borderRadius = '26px';
+          el.style.boxShadow = '0 10px 28px -14px rgba(20, 25, 22, 0.14), 0 1px 0 rgba(255, 255, 255, 0.85) inset';
+        } else {
+          el.style.borderRadius = '14px';
+          el.style.boxShadow = 'none';
+        }
+      });
+
+      const pills = document.querySelectorAll('#landing-preview .momentus-action-pill, #landing-preview .momentus-pill-tag, #public-landing-card .momentus-action-pill, #public-landing-card .momentus-pill-tag');
+      pills.forEach((el) => {
+        el.style.borderRadius = state.momentusBubbles ? '9999px' : '10px';
+      });
+
+      if (btn) {
+        if (state.momentusBubbles) {
+          btn.textContent = 'סגנון בועות Momentus: פעיל';
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900 shadow-2xs transition cursor-pointer';
+        } else {
+          btn.textContent = 'סגנון בועות Momentus: כבוי';
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer';
+        }
+      }
+
+      showFeedbackMessage(
+        state.momentusBubbles
+          ? 'הופעלו הבועות המעוגלות והכפתורים בהשראת Momentus.'
+          : 'הוחזרה צורת כרטיסים וכפתורים מרובעת יותר להשוואה.'
+      );
+    }
+
+    /**
+     * Selects one of the baseline/comparison options by index and updates the live preview.
+     */
+    function selectPalette(index) {
+      try {
+        if (index < 0 || index >= PALETTES.length) return;
+        state.activePaletteIndex = index;
+        state.colors = { ...PALETTES[index].colors };
+        applyColorsToDom();
+        showFeedbackMessage(`מוצג כעת: ${PALETTES[index].name}`);
+      } catch (error) {
+        showFeedbackMessage('לא ניתן היה להחליף את מצב התצוגה.');
+      }
+    }
+
+    /**
+     * Resets the currently active combination back to its default colors.
+     */
+    function resetCurrentPalette() {
+      const current = PALETTES[state.activePaletteIndex];
+      if (!current) return;
+      state.colors = { ...current.colors };
+      applyColorsToDom();
+      showFeedbackMessage(`המצב "${current.name}" אופס לברירת המחדל.`);
+    }
+
+    /**
+     * Updates a single color token from the color picker input.
+     */
+    function handleColorPickerChange(key, value) {
+      const normalized = normalizeHex(value);
+      if (!normalized) return;
+      state.colors[key] = normalized;
+      applyColorsToDom();
+    }
+
+    /**
+     * Copies a HEX color code to the clipboard using execCommand fallback for iFrame safety.
+     */
+    function copyHexCode(hexValue) {
+      const normalized = normalizeHex(hexValue) || String(hexValue).toUpperCase();
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = normalized;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, tempInput.value.length);
+        const copied = document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        if (copied) {
+          showFeedbackMessage(`קוד הצבע ${normalized} הועתק ללוח!`);
+        } else {
+          showFeedbackMessage(`קוד הצבע: ${normalized}`);
+        }
+      } catch (error) {
+        showFeedbackMessage(`קוד הצבע: ${normalized}`);
+      }
+    }
+
+    /**
+     * Switches the live landing page preview frame between desktop and mobile width.
+     */
+    function setPreviewDevice(device) {
+      state.previewDevice = device === 'mobile' ? 'mobile' : 'desktop';
+      const wrapper = document.getElementById('preview-frame-wrapper');
+      const desktopBtn = document.getElementById('btn-view-desktop');
+      const mobileBtn = document.getElementById('btn-view-mobile');
+
+      if (wrapper) {
+        if (state.previewDevice === 'mobile') {
+          wrapper.classList.remove('w-full');
+          wrapper.classList.add('max-w-[410px]', 'mx-auto');
+        } else {
+          wrapper.classList.remove('max-w-[410px]', 'mx-auto');
+          wrapper.classList.add('w-full');
+        }
+      }
+
+      if (desktopBtn && mobileBtn) {
+        if (state.previewDevice === 'desktop') {
+          desktopBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer';
+          mobileBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        } else {
+          mobileBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer';
+          desktopBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        }
+      }
+    }
+
+    /**
+     * Toggles sticky behavior on the palette control panel so users can keep
+     * tweaking colors while scrolling down through the website preview.
+     */
+    function toggleStickyControls() {
+      state.stickyControls = !state.stickyControls;
+      const panel = document.getElementById('palette-studio-panel');
+      const btn = document.getElementById('btn-sticky-toggle');
+      if (!panel || !btn) return;
+
+      if (state.stickyControls) {
+        panel.classList.add('lg:sticky', 'lg:top-16', 'z-30', 'shadow-md');
+        btn.textContent = 'הצמדת סרגל לגלילה: פעיל';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900 transition cursor-pointer';
+        showFeedbackMessage('סרגל הצבעים הוצמד לראש המסך בזמן גלילה (במסכים רחבים).');
+      } else {
+        panel.classList.remove('lg:sticky', 'lg:top-16', 'z-30', 'shadow-md');
+        btn.textContent = 'הצמדת סרגל לגלילה: כבוי';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer';
+        showFeedbackMessage('הצמדת סרגל הצבעים בוטלה.');
+      }
+    }
+
+    /**
+     * Displays a non-blocking toast notification at the bottom of the screen.
+     */
+    function showFeedbackMessage(message) {
+      const container = document.getElementById('toast-container');
+      const textEl = document.getElementById('toast-text');
+      if (!container || !textEl) return;
+
+      textEl.textContent = message;
+      container.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.add('hidden');
+      }, 2600);
+    }
+
+    /**
+     * Normalizes and validates a HEX color string.
+     */
+    function normalizeHex(hex) {
+      if (typeof hex !== 'string') return '#000000';
+      let clean = hex.trim();
+      if (!clean.startsWith('#')) clean = '#' + clean;
+      if (/^#[0-9A-Fa-f]{6}$/.test(clean)) {
+        return clean.toUpperCase();
+      }
+      if (/^#[0-9A-Fa-f]{3}$/.test(clean)) {
+        const r = clean[1];
+        const g = clean[2];
+        const b = clean[3];
+        return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+      }
+      return null;
+    }
+
+    /**
+     * Applies current state colors to CSS custom properties and updates UI controls.
+     */
+    function applyColorsToDom() {
+      const root = document.documentElement;
+      root.style.setProperty('--bg-color', state.colors.bg);
+      root.style.setProperty('--primary-color', state.colors.primary);
+      root.style.setProperty('--secondary-color', state.colors.secondary);
+      root.style.setProperty('--accent-color', state.colors.accent);
+      root.style.setProperty('--text-color', state.colors.text);
+
+      COLOR_META.forEach((meta) => {
+        const picker = document.getElementById(`picker-${meta.key}`);
+        const hexBtn = document.getElementById(`hex-value-${meta.key}`);
+        const swatchBox = document.getElementById(`swatch-preview-${meta.key}`);
+        const val = state.colors[meta.key];
+
+        if (picker && picker.value.toUpperCase() !== val.toUpperCase()) {
+          picker.value = val;
+        }
+        if (hexBtn) {
+          hexBtn.textContent = val.toUpperCase();
+        }
+        if (swatchBox) {
+          swatchBox.style.backgroundColor = val;
+        }
+      });
+
+      const badge = document.getElementById('active-palette-badge');
+      if (badge) {
+        badge.textContent = `Momentus מתוך הצילום ${state.activePaletteIndex + 1} מתוך ${PALETTES.length}`;
+      }
+
+      renderPaletteSwitcher();
+    }
+
+    /**
+     * Renders the comparison option cards starting with Mode 1 options.
+     */
+    function renderPaletteSwitcher() {
+      const container = document.getElementById('palette-switcher');
+      if (!container) return;
+
+      container.innerHTML = PALETTES.map((palette, idx) => {
+        const isSelected = idx === state.activePaletteIndex;
+        const c = palette.colors;
+
+        return `
+          <button
+            type="button"
+            onclick="selectPalette(${idx})"
+            class="w-full text-right rounded-2xl p-3 border transition cursor-pointer flex flex-col justify-between ${
+              isSelected
+                ? 'border-slate-900 bg-slate-900/[0.03] ring-2 ring-slate-900/15 shadow-sm'
+                : 'border-slate-200 hover:border-slate-300 bg-white'
+            }"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="text-[11px] font-bold text-slate-400">אופציה ${idx + 1}</span>
+                ${
+                  isSelected
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white">פעיל</span>'
+                    : ''
+                }
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug mb-1">
+                ${palette.name}
+              </div>
+              <p class="text-[11px] text-slate-500 leading-snug mb-2.5">
+                ${palette.subtitle}
+              </p>
+            </div>
+            <div class="flex items-center gap-1 pt-1" dir="ltr">
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:${c.bg}" title="רקע: ${c.bg}"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:${c.primary}" title="ראשי: ${c.primary}"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:${c.secondary}" title="משני: ${c.secondary}"></span>
+              <span class="w-5 h-5 rounded-md border border-black/15 ring-1 ring-black/10" style="background-color:${c.accent}" title="הדגשה (CTA): ${c.accent}"></span>
+              <span class="w-5 h-5 rounded-md border border-black/10" style="background-color:${c.text}" title="טקסט: ${c.text}"></span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Renders the 5 live color editor cards with color pickers and one-click HEX copy buttons.
+     */
+    function renderColorEditors() {
+      const container = document.getElementById('color-editors');
+      if (!container) return;
+
+      container.innerHTML = COLOR_META.map((meta) => {
+        const currentHex = state.colors[meta.key].toUpperCase();
+
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-50 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <label
+                class="relative w-8 h-8 rounded-xl shrink-0 border border-black/15 shadow-2xs overflow-hidden cursor-pointer"
+                title="בחרי צבע עבור ${meta.label}"
+              >
+                <span
+                  id="swatch-preview-${meta.key}"
+                  class="block w-full h-full"
+                  style="background-color: ${currentHex};"
+                ></span>
+                <input
+                  id="picker-${meta.key}"
+                  type="color"
+                  value="${currentHex}"
+                  oninput="handleColorPickerChange('${meta.key}', this.value)"
+                  class="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
+                  aria-label="${meta.label}"
+                />
+              </label>
+
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${meta.label}</div>
+                <div class="text-[10px] text-slate-500 truncate">${meta.role}</div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="copyHexCode(state.colors['${meta.key}'])"
+              class="shrink-0 px-2 py-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-mono font-semibold text-slate-800 shadow-2xs transition cursor-pointer"
+              title="העתק קוד HEX"
+            >
+              <span id="hex-value-${meta.key}">${currentHex}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Initializes the showcase application on load.
+     */
+    function initApp() {
+      try {
+        renderPaletteSwitcher();
+        renderColorEditors();
+        applyColorsToDom();
+        switchSiteTab('coach');
+      } catch (error) {
+        showFeedbackMessage('אירעה שגיאה בטעינת הדמיית הצבעים.');
+      }
+    }
+
+    /**
+     * Switches between the Coach ("היום שלי") view and the Public Landing Page ("אור · אימונים וליווי אישי").
+     */
+    function switchSiteTab(tabName) {
+      const coachSection = document.getElementById('live-website-section');
+      const landingCard = document.getElementById('public-landing-card');
+      const btnCoach = document.getElementById('tab-btn-coach');
+      const btnLanding = document.getElementById('tab-btn-landing');
+
+      const showLanding = tabName === 'landing';
+      if (coachSection) coachSection.classList.toggle('hidden', showLanding);
+      if (landingCard) landingCard.classList.toggle('hidden', !showLanding);
+
+      if (btnCoach && btnLanding) {
+        if (showLanding) {
+          btnLanding.className = 'px-4 py-2 rounded-full text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer';
+          btnCoach.className = 'px-4 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer';
+        } else {
+          btnCoach.className = 'px-4 py-2 rounded-full text-xs font-extrabold bg-slate-900 text-white transition cursor-pointer';
+          btnLanding.className = 'px-4 py-2 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer';
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+</header></body></html>
