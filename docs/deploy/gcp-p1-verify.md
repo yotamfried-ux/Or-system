@@ -23,4 +23,4 @@ Written in `full` tier to `gs://d2r-management-agent-loop/or-p1/<RUN_ID>/`:
 - No physical mobile devices, real user testing, or Or visual approval (headless Chromium only).
 - No hosted Supabase/Vercel secrets, payments, or real client data (ephemeral loopback stack only).
 - `or-momentus-2026-12-11.html` relies on Tailwind CDN and Google Fonts over public egress.
-- `supabase/config.toml` is absent in git; `full` generates a temporary local config inside the build.
+- `supabase/config.jsonc` is already committed in git and used directly by the pinned Supabase CLI (`3.4.0`), so no `supabase init` step runs.

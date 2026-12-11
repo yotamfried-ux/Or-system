@@ -83,12 +83,6 @@ steps:
           exit 0
         fi
         docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
-          if [ ! -f supabase/config.toml ]; then
-            mkdir -p /tmp/sb-init
-            (cd /tmp/sb-init && /workspace/node_modules/.bin/supabase init)
-            cp /tmp/sb-init/supabase/config.toml supabase/config.toml
-            rm -rf /tmp/sb-init
-          fi
           ./node_modules/.bin/supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
           node scripts/verify/write-local-env.mjs
         '
