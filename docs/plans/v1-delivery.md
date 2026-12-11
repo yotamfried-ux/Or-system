@@ -2,8 +2,8 @@
 > **For agentic workers:** Use the host's available task-by-task implementation workflow. Steps use checkbox syntax for tracking.
 
 **Goal:** למסור את כל V1 לפי האפיון, ללא דחיית מודולים.
-**Architecture:** modular monolith מוצע, גבולות Frontend/Backend נפרדים, Supabase כמקור נתונים ו-Vercel לפריסה.
-**Tech Stack:** Supabase, Vercel; Next.js, React, TypeScript, Vitest, pgTAP, Playwright ו-axe כמועמדים עד אימות.
+**Architecture:** modular monolith, גבולות Frontend/Backend נפרדים, **Google Cloud SQL (PostgreSQL 15)** כמקור נתונים ו-**Google Cloud Run** לפריסה (החליף את Supabase ו-Vercel; ראו [INFRASTRUCTURE.md](../../INFRASTRUCTURE.md)).
+**Tech Stack:** Google Cloud Run, Cloud SQL (PostgreSQL 15), Secret Manager, Cloud Build; Next.js, React, TypeScript, Vitest, pgTAP, Playwright ו-axe.
 **Global constraints:** [V1](../specification/V1.md), [traceability](../specification/requirements-traceability.md), [anti-slop](../design/anti-slop-workflow.md). Backend ותשתיות פיתוח/בדיקה מותרים לאחר תכנון וביקורת אבטחה; שום פיתוח Frontend לפני אישור כל המסכים. אין שחרור חלקי או נתונים אמיתיים לפני אישור שחרור. כל נתיבי הקוד העתידיים מוצעים, לא קיימים. התוכנית היא מפת עבודה לפני תכנון מפורט, לא הוראה להתחיל מימוש.
 
 ## שערי תכנון ומסלולי פיתוח

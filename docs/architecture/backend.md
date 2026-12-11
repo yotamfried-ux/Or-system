@@ -1,3 +1,5 @@
+> **Infrastructure Update (2026-12-11):** Hosted **Supabase** and **Vercel** have been **RETIRED**. Production/staging runs on **Google Cloud Run** (`or-review-staging`) + **Cloud SQL PostgreSQL 15** (`or-review-pg` / `or_review_db`) in `or-review-client`. See [INFRASTRUCTURE.md](../../INFRASTRUCTURE.md).
+
 # OR V1 backend design
 
 The modular monolith uses Supabase Auth, PostgreSQL and private Storage. The versioned Vercel API exposes orchestration and health. The frontend can use the documented Supabase Auth and Data API directly for row-scoped reads and transactional commands. A service per module would add credentials, delivery and consistency dependencies without a known scale requirement. An application-only authorization layer would leave relationships and state invariants outside the database's transaction boundary.
