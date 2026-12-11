@@ -2,15 +2,15 @@
 :root {
   /* Palette by role (Or, Dec 2026): cream backgrounds, white frames, deep blue for headings / text / primary actions,
      light blue as the only accent. Status hues (red / green / amber) appear only on status elements. No pink, lilac or yellow. */
-  --canvas: #f6f1e7; --surface: #ffffff; --surface-2: #efe9dd; --ink: #142a4c; --ink-2: #3c4a64; --ink-3: #566177;
+  --canvas: #F5F5F5; --surface: #ffffff; --surface-2: #efe9dd; --ink: #1A1A1A; --primary: #222222; --ink-2: #3c4a64; --ink-3: #566177;
   --line: #e4dccd; --line-strong: #c6bca9;
-  --hi: #bcd6f3; --hi-2: #dbe9f8; --sky: #e6eff9; --sky-2: #9fc0e6; --mid: #d3e0f0; --mid-2: #5f88bf; --navy-2: #1f3c68;
+  --hi: #D8E95E; --hi-2: #dbe9f8; --sky: #DCE8F8; --sky-2: #9fc0e6; --mid: #d3e0f0; --mid-2: #5f88bf; --navy-2: #1f3c68;
   --link: #1d4f9c; --urgent: #b42318; --urgent-soft: #f8eee8; --ok: #1e6b47; --ok-soft: #e3f1e8; --warn: #8a5300; --warn-soft: #fbf1df;
   --r-field: 10px; --r-row: 16px; --r-panel: 24px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
   --ease: cubic-bezier(.2, .7, .2, 1); --ease-out: cubic-bezier(.23, 1, .32, 1); --t-press: 120ms; --t-state: 200ms; --t-panel: 320ms;
-  --font-ui: "Noto Sans Hebrew Variable", "Noto Sans Hebrew", system-ui, sans-serif;
-  --font-display: "Noto Serif Hebrew Variable", "Noto Serif Hebrew", Georgia, serif;
+  --font-ui: var(--font-heebo), var(--font-inter), "Noto Sans Hebrew Variable", system-ui, sans-serif;
+  --font-display: var(--font-heebo), var(--font-inter), "Noto Serif Hebrew Variable", Georgia, serif;
   --shadow: 0 10px 30px rgba(20, 42, 76, .12); --shadow-sm: 0 1px 2px rgba(20, 42, 76, .06), 0 4px 14px rgba(20, 42, 76, .05);
   --nav-h: 64px;
 }

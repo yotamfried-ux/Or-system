@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Heebo, Inter } from "next/font/google";
 import { hiddenRobots } from "@/lib/robots-policy";
 import "@fontsource-variable/noto-sans-hebrew";
 import "@fontsource-variable/noto-serif-hebrew";
@@ -7,6 +8,18 @@ import "@/styles/ds.css";
 import { reviewTools } from "@/lib/review";
 import { ReviewBar } from "@/components/review/review-bar";
 import { getSession } from "@/lib/session";
+
+const heebo = Heebo({
+  subsets: ["hebrew", "latin"],
+  variable: "--font-heebo",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "OR", template: "%s · OR" },
@@ -23,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const review = reviewTools();
   const reviewRole = review ? await currentDemoRole() : "visitor";
   return (
-    <html lang="he" dir="rtl">
+    <html lang="he" dir="rtl" className={`${heebo.variable} ${inter.variable}`}>
       <body>
         <a className="skip" href="#main">דילוג לתוכן</a>
         {review && <ReviewBar role={reviewRole} />}
