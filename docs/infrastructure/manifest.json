@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "project_name": "Or-system",
+  "last_verified": "2026-12-11",
+  "classification": "MIGRATED",
+  "gcp_project_ids": [
+    "or-review-client"
+  ],
+  "environments": {
+    "staging": {
+      "hosting": "Google Cloud Run (or-review-staging, us-central1)",
+      "url": "https://or-review-staging-dtghxha5oq-uc.a.run.app",
+      "database": "Google Cloud SQL PostgreSQL 15 (or-review-pg / or_review_db)",
+      "auth": "First-party Cloud SQL session + Postgres RLS shim (migrating from Supabase Auth)",
+      "storage": "Not provisioned for app uploads yet (GCS planned)"
+    },
+    "production": {
+      "status": "NOT_DEPLOYED",
+      "notes": "Pending client visual approval and GCP billing handover"
+    }
+  },
+  "active_providers": [
+    {
+      "name": "Google Cloud Run",
+      "status": "ACTIVE",
+      "resource": "or-review-staging (us-central1)"
+    },
+    {
+      "name": "Google Cloud SQL",
+      "status": "ACTIVE",
+      "resource": "or-review-pg (POSTGRES_15, or_review_db)"
+    },
+    {
+      "name": "Google Secret Manager",
+      "status": "ACTIVE",
+      "resource": "or-review-client secrets"
+    },
+    {
+      "name": "Google Cloud Build",
+      "status": "ACTIVE",
+      "resource": "cloudbuild.yaml"
+    },
+    {
+      "name": "Google Artifact Registry",
+      "status": "ACTIVE",
+      "resource": "cloud-run-source-deploy (us-central1)"
+    },
+    {
+      "name": "GitHub Actions",
+      "status": "ACTIVE",
+      "resource": "codeql.yml (backend.yml is LEGACY)"
+    }
+  ],
+  "retired_providers": [
+    {
+      "name": "Supabase",
+      "status": "RETIRED",
+      "former_resource": "or-review (efmzcvjrhrfuttqjtwro, eu-central-1)"
+    },
+    {
+      "name": "Vercel",
+      "status": "RETIRED",
+      "former_resource": "or-review.vercel.app"
+    }
+  ],
+  "required_env_vars": [
+    "CLOUD_SQL_DATABASE_URL",
+    "DATABASE_URL",
+    "NEXT_PUBLIC_APP_URL",
+    "LEAD_HASH_SECRET",
+    "REVIEW_DEMO_PASSWORD",
+    "REVIEW_VARIANTS",
+    "REVIEW_DEPLOYMENT"
+  ],
+  "evidence": [
+    "gcloud run services describe or-review-staging --project=or-review-client --region=us-central1",
+    "gcloud sql instances list --project=or-review-client",
+    "gcloud sql databases list --instance=or-review-pg --project=or-review-client",
+    "gcloud secrets list --project=or-review-client"
+  ],
+  "unresolved_questions": [
+    "Client billing handover for or-review-client",
+    "GCS bucket provisioning for private file uploads",
+    "Migrating .github/workflows/backend.yml from Supabase CLI to PostgreSQL 15 container"
+  ]
+}
