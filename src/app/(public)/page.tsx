@@ -45,7 +45,7 @@ const ils = (minor: number, cur = "ILS") => new Intl.NumberFormat("he-IL", { sty
 
 function TempImg({ src, className = "" }: { src: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <figure className={`lp-img ${className}`}><img src={src} alt="" decoding="async" loading="lazy" /><figcaption className="tmp-label">תמונה זמנית</figcaption></figure>;
+  return <figure className={`lp-img ${className}`}><img src={src} alt="" decoding="async" loading="lazy" /></figure>;
 }
 
 const faq: [string, ReactNode][] = [
@@ -207,7 +207,7 @@ export default async function Landing() {
       <footer className="lp-foot">
         <Wordmark size={22} />
         <nav aria-label="מידע משפטי" className="row"><Link href="/privacy">פרטיות</Link><Link href="/terms">תנאי שימוש</Link><Link href="/accessibility">נגישות</Link><Link href="/login">כניסת מתאמנים</Link></nav>
-        <p className="meta">גרסת דף <bdi className="num">{p.version}</bdi></p>
+        <p className="meta">© אור</p>
       </footer>
     </div>
   );

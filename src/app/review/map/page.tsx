@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { hiddenRobots } from "@/lib/robots-policy";
-import { reviewDeployment } from "@/lib/review";
+import { reviewTools } from "@/lib/review";
 import { reviewScreens, reviewLink } from "@/lib/review-screens";
 import "../review.css";
 
 export const metadata = { title: "מפת מסכים לבדיקה", robots: hiddenRobots() };
 
 export default function ReviewMap() {
-  if (!(reviewDeployment() || process.env.NODE_ENV !== "production")) notFound();
+  if (!reviewTools()) notFound();
   return (
     <main id="main" className="rv">
       <header className="rv-head">
