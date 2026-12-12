@@ -1,5 +1,5 @@
 import "server-only";
-import { withRequestContext } from "@/lib/cloudsql-client";
+import { withRequestContext } from "../lib/cloudsql-client";
 import { signed } from "./credentials.mjs";
 
 const identity = { uid: null, role: "or_identity" } as const;

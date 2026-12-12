@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailConfigured, deliverPendingAuthEmails } from "@/server/email";
+import { emailConfigured, deliverPendingAuthEmails } from "../src/server/email";
 
 describe("email delivery infrastructure", () => {
   it("fails closed when RESEND_API_KEY or EMAIL_FROM is missing", async () => {
