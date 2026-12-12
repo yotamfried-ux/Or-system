@@ -39,3 +39,21 @@ Trainee/coach app routes require sign-in; until Antigravity confirms real data r
 - Unit tests: 56 pass (includes `tests/public-release.test.ts`). Typecheck and production build pass.
 - Not covered by the scan: dialogs/drawers opened by interaction, error states other than 404, e-mail/notification text. Screenshots are generated locally (not committed) by `VERIFY_OUT_DIR=<dir> npm run check:indicators`.
 - Real-device Instagram browsers, PostgreSQL 15/Cloud SQL, Lighthouse, NVDA/VoiceOver: still not run.
+
+### Browser end-to-end results (candidate `577ab60`, local PostgreSQL 16, production build, synthetic data)
+**24/24 passed** (12 specs × desktop and mobile projects): activation, U16 pain report → chat reply, T29 schedule workout, U10 move workout, U07 check-in with low-score alert, U08 body measurement, U12 cancellation request/withdrawal, U21 privacy request, U15 onboarding, weekly-adherence consistency, workout execution with DB agreement, offline set sync exactly once.
+
+**Defect found and fixed by this run:** pages prerendered as static HTML carried no CSP nonce, so the browser blocked all their scripts. `/auth/callback` therefore never exchanged the activation/reset code (user stuck on "link being checked"), breaking account activation and password recovery on the production build. Fixed by rendering every page dynamically (`await connection()` in the root layout, `577ab60`). The activation journey now passes.
+
+**Journey coverage (brief §18) — be precise:**
+| Journey | Status |
+|---|---|
+| A landing → lead → coach lead management | lead submit verified manually; coach lead list **not covered by a test** |
+| B invitation → activation → onboarding → first workout | activation, onboarding (U15) and workout tests pass; welcome message/walkthrough and approvals **not covered** |
+| C coach builds and publishes a program | **not covered** |
+| D trainee completes workout, dashboard updates | covered (DB agrees after reload; offline sync) |
+| E PREMIUM weekly check-in + technique video | check-in covered (U07); weekly-only fields and video upload **not covered** |
+| F monthly measurements, photos, graphs | measurement covered (U08); photos and graph update **not covered** |
+| G package change request and coach approval | cancellation request covered (U12); package change **not covered** |
+| H Deload edit and approval | **not covered** |
+| I auth, TOTP, role isolation, expiry, logout | login, reset, session cookie flags covered; TOTP, role isolation and expiry **not covered** here |
