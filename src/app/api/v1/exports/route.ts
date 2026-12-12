@@ -2,9 +2,10 @@
 // rate/concurrency limits and audit are enforced in the database; generation is
 // server-side and the file is stored only until its one-time download.
 import { z } from "zod";
-import { generateExport } from "@/server/exports";
-import { bearerCredential, errorResponse, jsonResponse, rpcError } from "@/server/http";
-import { jobClient, userClient } from "@/server/supabase";
+import { withRequestContext } from "@/lib/cloudsql-client";
+import { getSession } from "@/lib/session";
+import { generateExport, pgServiceRpc } from "@/server/exports";
+import { errorResponse, jsonResponse, rpcError } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -17,21 +18,31 @@ const body = z.object({
 }).strict();
 
 export async function POST(request: Request) {
-  const token = bearerCredential(request.headers.get("authorization"));
-  if (!token) return errorResponse("login_required", 401);
+  const session = await getSession();
+  if (!session) return errorResponse("login_required", 401);
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return errorResponse("invalid_export_scope", 400);
-  const user = userClient(token);
-  const service = jobClient();
-  if (!user || !service) return errorResponse("service_unavailable", 503);
 
-  const requested = await user.rpc("request_export_v1", {
-    p_job_id: parsed.data.id, p_kind: parsed.data.kind, p_filters: parsed.data.filters, p_columns: parsed.data.columns,
-  });
-  if (requested.error) return rpcError(requested.error);
-  if (requested.data?.state !== "generating") return jsonResponse({ id: parsed.data.id, state: requested.data?.state });
+  let requested: { state?: string } | null = null;
+  try {
+    const { rows } = await withRequestContext(
+      { uid: session.userId, role: "authenticated" },
+      (client) =>
+        client.query<{ request_export_v1: { state?: string } | null }>(
+          "select public.request_export_v1($1,$2,$3,$4) as request_export_v1",
+          [parsed.data.id, parsed.data.kind, JSON.stringify(parsed.data.filters), parsed.data.columns],
+        ),
+    );
+    requested = rows[0]?.request_export_v1 ?? null;
+  } catch (err) {
+    return rpcError(err as { code?: string; message?: string });
+  }
+  if (requested?.state !== "generating") return jsonResponse({ id: parsed.data.id, state: requested?.state });
 
-  const generated = await generateExport((fn, args) => service.rpc(fn, args), parsed.data.id);
+  const generated = await withRequestContext(
+    { uid: null, role: "service_role" },
+    (client) => generateExport(pgServiceRpc(client), parsed.data.id),
+  );
   if (!generated.ok) return errorResponse(generated.code, generated.status);
   return jsonResponse({
     id: parsed.data.id, state: "ready", rowCount: generated.rowCount,

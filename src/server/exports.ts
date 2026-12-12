@@ -1,6 +1,7 @@
 // B13/B14: maps an authorised export payload (built in the database from the same
 // definitions as the owner screens) to workbook sheets. Money arrives as integer
 // minor units and is written as numeric major units; unknown is never written as 0.
+import type { PoolClient } from "pg";
 import { buildXlsx, type XlsxSheet } from "./xlsx";
 
 type Row = Record<string, unknown>;
@@ -193,4 +194,18 @@ export async function generateExport(rpc: ServiceRpc, jobId: string):
   }
   const data = ready.data as { download_token: string; expires_at: string };
   return { ok: true, rowCount: built.rowCount, downloadToken: data.download_token, expiresAt: data.expires_at };
+}
+
+export function pgServiceRpc(client: PoolClient): ServiceRpc {
+  return async (fn, args) => {
+    const keys = Object.keys(args);
+    const params = keys.map((k, i) => `${k} => $${i + 1}`).join(", ");
+    const sql = `select public.${fn}(${params}) as data`;
+    try {
+      const { rows } = await client.query<{ data: unknown }>(sql, Object.values(args));
+      return { data: rows[0]?.data ?? null, error: null };
+    } catch (error) {
+      return { data: null, error };
+    }
+  };
 }
