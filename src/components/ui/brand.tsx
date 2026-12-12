@@ -1,16 +1,8 @@
-/** Daybreak signature: a sun rising from the horizon (אור = light). */
 export function Wordmark({ size = 30, tone = "ink" }: { size?: number; tone?: "ink" | "light" }) {
-  const color = tone === "ink" ? "var(--ink)" : "#ffffff";
-  return (
-    <span className="wordmark" style={{ display: "inline-flex", alignItems: "center", gap: 8, color }}>
-      <svg width={size * 1.15} height={size} viewBox="0 0 46 40" aria-hidden="true" focusable="false">
-        <path d="M5 30a18 18 0 0 1 36 0" fill="var(--hi)" />
-        <path d="M11 30a12 12 0 0 1 24 0" fill="none" stroke={color} strokeWidth="2" />
-        <path d="M2 31.5h42" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-      <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: size * 0.95, lineHeight: 1 }}>אור</span>
-    </span>
-  );
+  return <span className="wordmark" style={{display:"inline-flex", alignItems:"center", gap:8, color:tone === "light" ? "#fff" : "var(--ink)"}}>
+    <img src="/or/logo.png" width={size*2.1} height={size*1.45} style={{objectFit:"cover",objectPosition:"50% 32%",borderRadius:10}} alt="Or Zandbank" />
+    <span style={{fontSize:size*.8,fontWeight:900}}>אור</span>
+  </span>;
 }
 
 /** Progress ring filling in reading direction. value/max are integers. */

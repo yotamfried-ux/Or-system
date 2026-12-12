@@ -28,3 +28,30 @@ a.tile:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 .wm-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
 .wm-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .wm-legend .wm-cell { width: 18px; height: 18px; }
+
+.ct-today { gap:24px; grid-template-columns:minmax(0,1fr); }
+.ct-today .page-head { margin:0; align-items:center; }
+.ct-today .page-head h1 { font-weight:900; font-size:clamp(24px,3vw,30px); }
+.ct-today .page-head .btn { padding-inline:16px; min-height:44px; font-size:14px; }
+.ct-today .tiles { gap:16px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.ct-today .tile { flex-direction:row; align-items:center; padding:20px; min-height:82px; border-radius:26px; box-shadow:var(--bubble-shadow); background:var(--sky); border:1px solid var(--line); }
+.ct-today .tile > span { font-weight:700; }
+.ct-today .tile > b { display:grid; place-items:center; min-width:40px; height:40px; border-radius:40px; font-size:18px; font-weight:900; color:var(--hi); background:var(--primary); }
+.ct-today .tile:first-child { background:var(--primary); }
+.ct-today .tile:first-child > span { background:var(--hi); color:var(--ink); padding:4px 12px; border-radius:26px; font-size:12px; font-weight:800; }
+.ct-today .tile:first-child svg { display:inline; vertical-align:middle; }
+.ct-today .tile:first-child > b { font-size:24px; }
+.ct-today .ring { border-radius:50%; background:white; }
+.ct-today .queue { display:grid; gap:12px; }
+.ct-today .queue li { padding:14px; border-radius:18px; background:var(--canvas); border:1px solid var(--line); }
+.ct-today .queue li.is-urgent { background:var(--urgent-soft); }
+.ct-today :is(#queue,#week,#agenda) { scroll-margin-block-start:96px; }
+@media (max-width:520px) {
+ .ct-today .tile { flex-direction:column; padding:12px 6px; text-align:center; }
+ .ct-today .tile > span { font-size:12px; }
+ .ct-today .page-head .btn { font-size:12px; padding-inline:9px; }
+}
+@media (min-width:1280px) {
+ .ct-today .tiles { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .ct-grid { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+}

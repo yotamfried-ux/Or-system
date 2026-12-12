@@ -7,7 +7,7 @@ import { Wordmark } from "@/components/ui/brand";
 import { Icon } from "@/components/ui/icons";
 import { Bidi } from "@/components/ui/bidi";
 import { LeadForm } from "./lead-form";
-import { Reveal } from "./reveal";
+import plans from "@/content/plans.json";
 import { PlansCarousel } from "./plans-carousel";
 import "./landing.css";
 
@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: title }, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "he_IL", type: "website" }, robots: index ? { index, follow: index } : hiddenRobots() };
 }
 
-const serviceIcon = { online: "chat", personal: "user", group: "users" } as const;
+
 // Temporary imagery from the earlier design rounds (Or asked to keep it): no faces, always labelled, replaced by her own photos.
 const svcImg: Record<Service["kind"], string> = { online: "/temp-imagery/stilllife.jpg", personal: "/temp-imagery/barbell.jpg", group: "/temp-imagery/group.jpg" };
 const ils = (minor: number, cur = "ILS") => new Intl.NumberFormat("he-IL", { style: "currency", currency: cur, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
@@ -51,7 +51,7 @@ function TempImg({ src, className = "" }: { src: string; className?: string }) {
 const faq: [string, ReactNode][] = [
   ["צריך לפתוח חשבון כדי לפנות?", "לא. משאירים שם ודרך חזרה, וזהו. חשבון נפתח רק אם מחליטים להצטרף."],
   ["צריך למלא הצהרת בריאות כדי לפנות?", "לא. הצהרת הבריאות נחתמת רק בהצטרפות, בתוך האפליקציה, ונשמרת באופן פרטי."],
-  ["אני מתחיל/ה מאפס. זה מתאים לי?", "שיחת ההיכרות נועדה בדיוק לזה: מבינים יחד מאיפה מתחילים, ומה מתאים לך. [נוסח לאישור אור]"],
+  ["אני מתחיל/ה מאפס. זה מתאים לי?", "שיחת ההיכרות נועדה בדיוק לזה: מבינים יחד מאיפה מתחילים, ומה מתאים לך."],
   ["מה ההבדל בין ליווי אונליין לאימון אישי?", "בליווי אונליין מקבלים תוכנית אימונים אישית באפליקציה, מעקב קבוע ותקשורת ישירה. אימון אישי הוא מפגש בסטודיו, אחד על אחד. אפשר גם לשלב."],
   ["מה מקבלים באפליקציה?", "את האימון של היום עם הסבר לכל תרגיל, לוח שנה, מעקב התקדמות (משקל והיקפים) והודעות ישירות לאור."],
   ["כמה זה עולה?", "המחיר תלוי במסלול. כשהמחיר מוצג, הוא מופיע בכרטיס המסלול; אחרת הוא נמסר בשיחת ההיכרות."],
@@ -69,6 +69,12 @@ export default async function Landing() {
   const sections = c.sections ?? ["about", "services", "plans", "contact"];
   const cta = c.hero?.cta_label || "לשיחת היכרות";
   const showPlans = sections.includes("plans") && p.plans.length > 0;
+  const contact = sections.includes("contact");
+  const items = p.plans.map(pl => {
+    const offer = Object.hasOwn(plans.offers, pl.tier) ? plans.offers[pl.tier as keyof typeof plans.offers] : null;
+    const title = offer && process.env.REVIEW_DEPLOYMENT === "1" ? offer.title : pl.title;
+    return { ...pl, offer, title };
+  });
   const links = <>
     {sections.includes("about") && <a href="#about">היכרות</a>}
     {sections.includes("services") && <a href="#services">אימונים</a>}
@@ -78,14 +84,12 @@ export default async function Landing() {
   </>;
   return (
     <div className="lp">
-      <Reveal />
-      {/* Floating pill header (jngle): brand, sections, client login and the intro-call CTA — always within reach. */}
       <header className="lp-pill">
         <Link href="/" aria-label="אור · דף הבית" className="lp-pill__brand"><Wordmark size={26} /></Link>
         <nav aria-label="ניווט באתר" className="lp-pill__links">{links}</nav>
         <div className="lp-pill__actions">
           <Link className="btn btn--sm btn--quiet lp-pill__login" href="/login"><Icon name="user" size={18} />כניסת מתאמנים</Link>
-          <a className="btn btn--sm btn--primary" href="#contact">{cta}</a>
+          {contact && <a className="btn btn--sm btn--primary" href="#contact">{cta}</a>}
           <details className="lp-menu">
             <summary className="iconbtn" aria-label="תפריט"><Icon name="list" /></summary>
             <nav aria-label="ניווט באתר (נייד)" className="lp-menu__panel">{links}<Link className="btn btn--quiet" href="/login"><Icon name="user" />כניסת מתאמנים</Link></nav>
@@ -102,7 +106,7 @@ export default async function Landing() {
               <h1 id="hero-t" className="lp-hero__title lp-enter" style={{ animationDelay: "80ms" }}>{c.hero?.title}</h1>
               {c.hero?.subtitle && <p className="lp-hero__sub lp-enter" style={{ animationDelay: "160ms" }}>{c.hero.subtitle}</p>}
               <div className="lp-hero__ctas lp-enter" style={{ animationDelay: "240ms" }}>
-                <a className="btn lp-cta btn--primary" href="#contact">{cta}<Icon name="arrow" /></a>
+                {contact && <a className="btn lp-cta btn--primary" href="#contact">{cta}<Icon name="arrow" /></a>}
                 {showPlans && <a className="btn lp-cta btn--quiet" href="#plans">למסלולים</a>}
               </div>
             </div>
@@ -112,6 +116,7 @@ export default async function Landing() {
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={`/api/v1/landing/media/${hero.object.split("/")[1]}`} alt={hero.alt} />
                   : <picture><source srcSet="/or/hero-squat.webp" type="image/webp" /><img src="/or/hero-squat.jpg" alt="אור באימון סקוואט עם מוט" width={1066} height={1600} fetchPriority="high" /></picture>}
+                <figcaption>{hero?.alt ?? "אור באימון סקוואט עם מוט"}</figcaption>
               </figure>
               <div className="lp-hero__note">
                 <span className="lp-eyebrow lp-hero__note-tag">ליווי מותאם אישית</span>
@@ -122,112 +127,75 @@ export default async function Landing() {
           </div>
         </section>
 
-        {/* 2 · About: statement + scattered photos (Momentus), then the approach. */}
-        {sections.includes("about") && (c.about?.body || c.about?.title) && (
-          <section className="lp-section lp-about" id="about" aria-labelledby="about-t">
-            <div className="lp-about__text" data-reveal>
-              <p className="lp-kicker">היכרות</p>
-              <h2 id="about-t" className="lp-h2">{c.about?.title || "נעים להכיר"}</h2>
-              {c.about?.body && <p className="lp-lead">{c.about.body}</p>}
-              {c.about?.approach && <div className="lp-approach"><h3>הגישה שלי</h3><p>{c.about.approach}</p></div>}
-            </div>
-            <div className="lp-about__photos" aria-hidden="true">
-              <div data-reveal className="lp-about__p1"><TempImg src="/temp-imagery/floor.jpg" /></div>
-              <div data-reveal data-reveal-delay="1" className="lp-about__p2"><TempImg src="/temp-imagery/studio.jpg" /></div>
-            </div>
-          </section>
-        )}
+        {(sections.includes("about") || sections.includes("services")) && <div className="lp-pair">
+          {sections.includes("about") && <section className="lp-about" id="about" aria-labelledby="about-t">
+            <span className="lp-kicker">היכרות</span>
+            <h2 id="about-t">{c.about?.title || "נעים להכיר, אני אור"}</h2>
+            <p>{c.about?.body || plans.intro[0]}</p>
+            <div className="lp-approach"><h3>הגישה שלי</h3><p>{c.about?.approach || plans.intro.slice(1,3).join(" ")}</p></div>
+            <div className="lp-about__photos"><TempImg src="/temp-imagery/floor.jpg" /><TempImg src="/temp-imagery/studio.jpg" /></div>
+          </section>}
+          {sections.includes("services") && services.length > 0 && <section className="lp-cubes" id="services" aria-label="איך אפשר להתאמן איתי">
+            {services.map((s,i) => <article key={s.kind} className="cube">
+              <TempImg src={svcImg[s.kind]} />
+              <div><span className="cube__icon num">{String(i+1).padStart(2,"0")}</span>
+              <h2>{s.title}</h2><p>{s.body}</p></div>
+            </article>)}
+          </section>}
+        </div>}
 
-        {/* 3 · Ways to train: centred heading, the cubes Or liked — light-blue cards with one deep-blue card for emphasis. */}
-        {sections.includes("services") && services.length > 0 && (
-          <section className="lp-section" id="services" aria-labelledby="svc-t">
-            <div className="lp-head" data-reveal>
-              <h2 id="svc-t" className="lp-h2">איך אפשר להתאמן איתי</h2>
-              <p className="lp-sub">שלוש דרכים להתאמן, ואפשר לשלב ביניהן.</p>
-            </div>
-            <div className="lp-cubes">
-              {services.map((s, i) => (
-                <article key={s.kind + i} className={`cube ${i === services.length - 1 && services.length > 2 ? "cube--deep" : ""}`} data-reveal data-reveal-delay={String(i)}>
-                  <TempImg src={svcImg[s.kind] ?? "/temp-imagery/studio.jpg"} className="cube__img" />
-                  <div className="cube__body">
-                    <span className="cube__icon"><Icon name={serviceIcon[s.kind]} size={22} /></span>
-                    <h3>{s.title}</h3>
-                    {s.body && <p>{s.body}</p>}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* 4 · How to start: deep-blue rounded band, three steps divided by lines (jngle). */}
-        <section className="lp-band-deep" id="how" aria-labelledby="how-t" data-reveal>
-          <h2 id="how-t" className="lp-h2">איך מתחילים/ות?</h2>
+        <section className="lp-how" id="how" aria-labelledby="how-t">
+          <div className="spread"><h2 id="how-t">איך מתחילים/ות?</h2>
+            {contact && <a className="btn btn--sm btn--accent" href="#contact">{cta}</a>}
+          </div>
           <ol className="lp-steps">
-            <li><span className="lp-steps__icon"><Icon name="edit" size={24} /></span><span className="lp-steps__n num">01</span><h3>משאירים פרטים</h3><p>שם ודרך חזרה, בלי לפתוח חשבון ובלי שאלון בריאות.</p></li>
-            <li><span className="lp-steps__icon"><Icon name="chat" size={24} /></span><span className="lp-steps__n num">02</span><h3>שיחת היכרות והתאמה הדדית</h3><p>מדברים על המטרות, על השגרה ועל מה שמתאים, ובודקים יחד שזו התאמה טובה לשני הצדדים.</p></li>
-            <li><span className="lp-steps__icon"><Icon name="dumbbell" size={24} /></span><span className="lp-steps__n num">03</span><h3>תוכנית אישית</h3><p>מקבלים הזמנה לאפליקציה, ממלאים פרטים והצהרת בריאות, ואור בונה תוכנית שמתאימה לך.</p></li>
+            <li><strong>01 · משאירים פרטים</strong><p>שם ודרך חזרה, בלי לפתוח חשבון ובלי שאלון בריאות.</p></li>
+            <li><strong>02 · שיחת היכרות והתאמה הדדית</strong><p>מדברים על המטרות, על השגרה ועל מה שמתאים, ובודקים יחד התאמה.</p></li>
+            <li><strong>03 · תוכנית אישית</strong><p>מקבלים הזמנה לאפליקציה ואור בונה תוכנית שמתאימה לך.</p></li>
           </ol>
-          <a className="btn lp-cta lp-cta--light" href="#contact">{cta}<Icon name="arrow" /></a>
         </section>
 
-        {/* 5 · Plans: swipeable carousel; prices only when Or chose to show them. */}
-        {showPlans && (
-          <section className="lp-section" id="plans" aria-labelledby="plans-t">
-            <div className="lp-head" data-reveal>
-              <h2 id="plans-t" className="lp-h2">מסלולים</h2>
-              <p className="lp-sub">אפשר להחליק בין המסלולים. התנאים המלאים מופיעים בתקנון שנחתם בהצטרפות.</p>
+        {showPlans && <section id="plans" aria-labelledby="plans-t" className="stack">
+          <h2 id="plans-t">מסלולים</h2>
+          <p>{plans.intro[3]} {plans.intro[6]}</p>
+          <PlansCarousel count={items.length}>
+            {items.map(pl => <article key={pl.code} className="pc-card" data-tier={pl.tier}>
+              <h3><Bidi text={pl.title} /></h3>
+              <strong>{pl.price_minor != null ? ils(pl.price_minor,pl.currency) : "המחיר נמסר בשיחת ההיכרות"}</strong>
+              <ul>{pl.offer?.features.map(f => <li key={f}>{f}</li>)}
+                {process.env.REVIEW_DEPLOYMENT !== "1" && <li>{pl.contract_months} חודשים{pl.session_count ? " · "+pl.session_count+" מפגשים" : ""}</li>}
+              </ul>
+              {pl.note && <p>{pl.note}</p>}
+              {contact && <a className="btn btn--primary" href="#contact" data-plan={pl.code}>שאלה על המסלול</a>}
+            </article>)}
+          </PlansCarousel>
+          <details><summary>השוואה מהירה בין המסלולים</summary>
+            <p>{plans.intro[4]}</p><p>{plans.intro[5]}</p>
+            <div className="lp-compare" tabIndex={0} role="region" aria-label="טבלת השוואה">
+              <table><thead><tr>{plans.headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
+              <tbody>{items.map(pl=>pl.offer && <tr key={pl.code}>{pl.offer.comparison.map(v=><td key={v}>{v}</td>)}</tr>)}</tbody></table>
             </div>
-            <div data-reveal>
-              <PlansCarousel count={p.plans.length + 1}>
-                {p.plans.map((pl) => (
-                  <article key={pl.code} className="pc-card">
-                    <span className="pc-card__icon"><Icon name="star" size={20} /></span>
-                    <h3><Bidi text={pl.title} /></h3>
-                    <p className="pc-card__price">{pl.price_minor !== undefined ? <span className="num">{ils(pl.price_minor, pl.currency)}</span> : <span className="pc-card__price--talk">המחיר נמסר בשיחת ההיכרות</span>}</p>
-                    <ul className="pc-card__terms">
-                      <li><Icon name="calendar" size={18} /><span>התחייבות ל־<bdi className="num">{pl.contract_months}</bdi> חודשים{pl.renewal === "monthly" ? ", ואחר כך חידוש חודשי" : ""}</span></li>
-                      {pl.session_count ? <li><Icon name="dumbbell" size={18} /><span><bdi className="num">{pl.session_count}</bdi> מפגשים</span></li> : null}
-                      {pl.response_cadence && <li><Icon name="chat" size={18} />{pl.response_cadence}</li>}
-                      <li><Icon name="clock" size={18} />{pl.freeze_allowed ? "אפשר להקפיא לפי תנאי המסלול" : "ללא הקפאה"}</li>
-                    </ul>
-                    {pl.note && <p className="pc-card__note">{pl.note}</p>}
-                    <a className="btn btn--primary btn--block" href="#contact" data-plan={pl.code}>שאלה על המסלול</a>
-                  </article>
-                ))}
-                <article className="pc-card pc-card--deep">
-                  <span className="pc-card__icon"><Icon name="chat" size={20} /></span>
-                  <h3>תוכנית מותאמת</h3>
-                  <p className="pc-card__note">לא בטוחים איזה מסלול מתאים? בשיחת ההיכרות בונים יחד את מה שנכון לך.</p>
-                  <a className="btn btn--block lp-cta--light" href="#contact">{cta}</a>
-                </article>
-              </PlansCarousel>
-            </div>
-          </section>
-        )}
-
-        {/* 6 · FAQ: rounded white rows with a round toggle (Momentus). */}
+          </details>
+        </section>}
         <section className="lp-section lp-faq-sec" id="faq" aria-labelledby="faq-t">
-          <div className="lp-head" data-reveal><h2 id="faq-t" className="lp-h2">שאלות נפוצות</h2><p className="lp-sub">מה ששואלים לפני שפונים.</p></div>
+          <div className="lp-head"><h2 id="faq-t" className="lp-h2">שאלות נפוצות</h2><p className="lp-sub">מה ששואלים לפני שפונים.</p></div>
           <div className="lp-faq">
-            {faq.map(([q, a], i) => <details key={i} data-reveal><summary><span>{q}</span><span className="lp-faq__t" aria-hidden="true"><Icon name="down" size={18} /></span></summary><p>{a}</p></details>)}
+            {faq.map(([q, a], i) => <details key={i}><summary><span>{q}</span><span className="lp-faq__t" aria-hidden="true"><Icon name="down" size={18} /></span></summary><p>{a}</p></details>)}
           </div>
         </section>
-
-        {/* 7 · Final CTA band with the lead form and a photo (jngle). */}
         {sections.includes("contact") && (
-          <section className="lp-contact" id="contact" aria-labelledby="ct-t" data-reveal>
+          <section className="lp-contact" id="contact" aria-labelledby="ct-t">
             <div className="lp-contact__copy">
               <h2 id="ct-t" className="lp-h2">בואו נדבר</h2>
-              <p className="lp-lead">כתבו במשפט מה אתם מחפשים, ואור תחזור אליכם.</p>
+              <p className="lp-lead">השאירו פרטים לשיחת היכרות, ואור תחזור אליכם.</p>
               <ul className="lp-contact__alt">
                 {c.contact?.instagram && <li><Icon name="globe" size={18} />אינסטגרם: <a href={`https://www.instagram.com/${c.contact.instagram}/`} rel="noopener noreferrer"><bdi>@{c.contact.instagram}</bdi></a></li>}
                 {c.contact?.area && <li><Icon name="home" size={18} />{c.contact.area}</li>}
                 {c.contact?.hours && <li><Icon name="clock" size={18} />{c.contact.hours}</li>}
               </ul>
-              <TempImg src="/temp-imagery/group.jpg" className="lp-contact__img" />
+
             </div>
-            <LeadForm plans={p.plans.map((x) => ({ code: x.code, title: x.title }))} />
+            <LeadForm plans={items.map((x) => ({ code: x.code, title: x.title }))} />
           </section>
         )}
       </main>

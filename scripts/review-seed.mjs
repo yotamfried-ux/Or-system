@@ -86,18 +86,14 @@ async function main() {
 
   // ---------------------------------------------------------------- approved SYNTHETIC content (operator action)
   const healthId = randomUUID(), termsBasic = randomUUID(), termsPremium = randomUUID(), termsPersonal = randomUUID(), termsGroup = randomUUID();
+  const {default: intake} = await import("../src/content/intake.json", {with:{type:"json"}});
+  const {default: policy} = await import("../src/content/terms-v2.json", {with:{type:"json"}});
+  const {default: catalog} = await import("../src/content/plans.json", {with:{type:"json"}});
   const healthContent = JSON.stringify({
-    title: "הצהרת בריאות — נוסח סינתטי לבדיקה (לא מאושר משפטית)",
-    questions: [
-      { id: "heart", text: "האם רופא אמר לך שיש לך בעיה בלב או שעליך לבצע פעילות גופנית רק בפיקוח?" },
-      { id: "chest_pain", text: "האם את/ה חש/ה כאב בחזה בזמן מנוחה או במאמץ?" },
-      { id: "dizziness", text: "האם איבדת שיווי משקל או הכרה בשנה האחרונה?" },
-      { id: "bones", text: "האם יש לך בעיה בעצמות או במפרקים שעלולה להחמיר בפעילות?" },
-      { id: "medication", text: "האם את/ה נוטל/ת תרופות קבועות שעלולות להשפיע על מאמץ?" },
-      { id: "pregnancy", text: "האם את בהיריון או ילדת בשלושת החודשים האחרונים?" },
-    ],
+    title: "הצהרת בריאות — להדגמה בלבד",
+    questions: intake.questions.map((text,i)=>({id:["heart","chest_pain","recent_pain","dizziness","limitations"][i],text})),
   });
-  const terms = (tier) => JSON.stringify({ title: `תקנון מסלול ${tier} — נוסח סינתטי לבדיקה (לא מאושר)`, text: "[נוסח התקנון המאושר של אור יופיע כאן. זהו טקסט בדיקה בלבד.]", disclaimer: "הליווי אינו תחליף לייעוץ רפואי, פיזיותרפי או תזונתי מקצועי." });
+  const terms = (tier) => JSON.stringify({ title: policy.title+" · "+tier+" · להדגמה בלבד", text: policy.sections.map((s,i)=>(i+1)+". "+s).join("\n\n"), disclaimer: "הדגמה בלבד. אין תוקף חוזי או חיוב כספי." });
   sql(`insert into public.content_versions(id,kind,tier,version,content,approved_at) values
     (${q(healthId)},'health',null,1,${q(healthContent)}::jsonb,now()),
     (${q(termsBasic)},'terms','basic',1,${q(terms("Basic"))}::jsonb,now()),
@@ -107,15 +103,16 @@ async function main() {
 
   // ---------------------------------------------------------------- plan catalog (B05)
   const plans = [
-    ["basic-3m", "basic", "ליווי Basic · 3 חודשים", 3, null, false, "[זמן מענה — ימתין לאישור אור]", 59000],
-    ["premium-6m", "premium", "ליווי Premium · 6 חודשים", 6, null, true, "[זמן מענה — ימתין לאישור אור]", 149000],
+    ["basic-3m", "basic", "ליווי Basic · 3 חודשים", 3, null, true, null, 59000],
+    ["premium-6m", "premium", "ליווי Premium · 6 חודשים", 6, null, true, null, 149000],
+    ["shared-review", "group", "SHARED", 3, null, true, null, 0],
     ["personal-10", "personal", "אימונים אישיים · 10 מפגשים", 3, 10, false, null, 250000],
   ];
   const planVersion = {};
   for (const [code, tier, title, months, sessions, freeze, cadence, price] of plans) {
     const planId = randomUUID(), versionId = randomUUID();
     await call(or.client, "create_plan_v1", { p_plan_id: planId, p_code: code, p_tier: tier, p_title: title });
-    const draft = { price_minor: price, currency: "ILS", contract_months: months, renewal: tier === "personal" ? "none" : "monthly",
+    const draft = { price_minor: price, currency: "ILS", contract_months: months, renewal: ["group","personal"].includes(tier) ? "none" : "monthly",
       freeze_allowed: freeze, effective_from: iso(addDays(-120)), ...(sessions ? { session_count: sessions } : {}), ...(cadence ? { response_cadence: cadence } : {}) };
     const saved = await call(or.client, "save_plan_draft_v1", { p_version_id: versionId, p_plan_id: planId, p_expected_revision: null, p_draft: draft });
     sql(`update public.plan_versions set effective_from = ${q(iso(addDays(-120)))} where id=${q(versionId)}`);
@@ -282,16 +279,16 @@ async function main() {
 
   // ---------------------------------------------------------------- landing page draft + publication (LP)
   const landing = {
-    hero: { eyebrow: "אור · אימוני כוח וליווי אישי", title: "אימונים שמתאימים לחיים שלך", subtitle: "תוכנית אישית, ליווי אונליין ואימונים בסטודיו. [נוסח סינתטי לבדיקה — הטקסט הסופי ימתין לאישור אור]", cta_label: "לשיחת היכרות" },
-    about: { title: "נעים להכיר, אני אור", body: "[טקסט אודות שאור תכתוב ותאשר: מי היא, הדרך המקצועית שלה ואיך היא עובדת. לא יוצגו הסמכות עד שיאושרו.]", approach: "[הגישה המקצועית של אור — לאישור]" },
+    hero: { eyebrow: "אור · אימוני כוח וליווי אישי", title: "אימונים שמתאימים לחיים שלך", subtitle: "תוכנית אישית, ליווי אונליין ואימונים בסטודיו.", cta_label: "לשיחת היכרות" },
+    about: { title: "נעים להכיר, אני אור", body: catalog.intro[0], approach: catalog.intro.slice(1,3).join(" ") },
     services: [
       { kind: "online", title: "ליווי אונליין", body: "תוכנית אימונים אישית באפליקציה, שאלון מעקב קבוע ותקשורת ישירה." },
-      { kind: "personal", title: "אימון אישי", body: "אימון בסטודיו, אחת על אחת, עם תשומת לב לטכניקה ולהתקדמות." },
+      { kind: "personal", title: "אימון אישי", body: "אימון בסטודיו, בליווי אישי, עם תשומת לב לטכניקה ולהתקדמות." },
       { kind: "group", title: "אימונים קבוצתיים", body: "קבוצות קטנות לכוח וכושר, בזמנים קבועים." },
     ],
-    plans: [{ code: "basic-3m", show_price: false }, { code: "premium-6m", show_price: false }],
-    contact: { area: "[אזור הפעילות — ימתין לאישור אור]" }, // no social handle until Or provides her own
-    seo: { title: "אור · אימונים וליווי אישי", description: "אימוני כוח, ליווי אונליין ואימונים קבוצתיים. השאירי פרטים לשיחת היכרות." },
+    plans: plans.map(([code])=>({code,show_price:false})),
+    contact: {},
+    seo: { title: "אור · אימונים וליווי אישי", description: "אימוני כוח, ליווי אונליין ואימונים קבוצתיים. השאירו פרטים לשיחת היכרות." },
     sections: ["about", "services", "plans", "contact"],
   };
   const lp = await call(or.client, "save_landing_draft_v1", { p_expected_revision: 0, p_content: landing });

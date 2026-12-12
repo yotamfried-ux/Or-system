@@ -25,7 +25,7 @@ export default async function CoachToday() {
   const [queue, agenda, snap, rows] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients), clientRows()]);
   const urgent = queue.filter((q) => q.urgent).length;
   return (
-    <div className="stack" style={{ gap: 20 }}>
+    <div className="stack ct-today">
       <header className="page-head">
         <div><p className="meta">{formatDate(new Date())}</p><h1>בוקר טוב{s.displayName ? `, ${s.displayName.split(" ")[0]}` : ""}</h1></div>
         <div className="row"><Link className="btn btn--quiet" href="/coach/clients?invite=1"><Icon name="plus" />הזמנת מתאמנת</Link><Link className="btn btn--primary" href="/coach/calendar?new=1"><Icon name="calendar" />שיבוץ אימון</Link></div>
@@ -34,9 +34,9 @@ export default async function CoachToday() {
       {/* Stat tiles lead to the data behind them (Or's feedback): urgent → clients needing attention, sessions → today in the calendar, week → the matrix, active → the full client list. */}
       <section className="tiles" aria-label="תמונת מצב">
         <Link className={`tile ${urgent > 0 ? "tile--urgent" : ""}`} href="/coach/clients?f=attention"><span>{urgent > 0 && <Icon name="alert" size={16} />} דחוף לטיפול</span><b>{urgent}</b></Link>
-        <Link className="tile tile--sky" href="/coach/calendar"><span>מפגשים היום</span><b>{agenda.length}</b></Link>
-        <a className="tile tile--mid ct-ringtile" href="#week"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={64} stroke={7} tone="ink" label={<b className="num" style={{ fontSize: 17 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></a>
-        <Link className="tile" href="/coach/clients?f=all"><span>מתאמנים/ות פעילים/ות</span><b>{snap.active}</b></Link>
+        <Link className="tile tile--sky" href="#agenda"><span>מפגשים היום</span><b>{agenda.length}</b></Link>
+        <a className="tile tile--mid ct-ringtile" href="#week"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={48} stroke={3} tone="ink" label={<b className="num" style={{ fontSize: 12 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></a>
+        <Link className="tile tile--sky" href="/coach/clients?f=all"><span>מתאמנים/ות פעילים/ות</span><b>{snap.active}</b></Link>
       </section>
 
       <div className="ct-grid">

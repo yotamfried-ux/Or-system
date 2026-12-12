@@ -1,12 +1,11 @@
-/* OR "Daybreak" design system — tokens and primitives. See docs/frontend/design-system.md. */
+/* Or, 11 December 2026. Status colors remain semantic. */
 :root {
-  /* Palette by role (Or, Dec 2026): cream backgrounds, white frames, deep blue for headings / text / primary actions,
-     light blue as the only accent. Status hues (red / green / amber) appear only on status elements. No pink, lilac or yellow. */
-  --canvas: #F5F5F5; --surface: #ffffff; --surface-2: #efe9dd; --ink: #1A1A1A; --primary: #222222; --ink-2: #3c4a64; --ink-3: #566177;
-  --line: #e4dccd; --line-strong: #c6bca9;
-  --hi: #D8E95E; --hi-2: #dbe9f8; --sky: #DCE8F8; --sky-2: #9fc0e6; --mid: #d3e0f0; --mid-2: #5f88bf; --navy-2: #1f3c68;
+  --canvas: #F5F5F5; --surface: #fff; --surface-2: #efefef; --ink: #1A1A1A; --primary: #222222; --ink-2: #414141; --ink-3: #565656;
+  --line: rgb(26 26 26 / 14%); --line-strong: rgb(26 26 26 / 35%);
+  --hi: #D8E95E; --hi-2: #DCE8F8; --sky: #DCE8F8; --sky-2: #afbed0; --mid: #c6d0de; --mid-2: #51677e; --navy-2: #363636;
+  --bubble-shadow: 0 10px 28px -14px rgba(20,25,22,.14), 0 1px 0 rgba(255,255,255,.85) inset;
   --link: #1d4f9c; --urgent: #b42318; --urgent-soft: #f8eee8; --ok: #1e6b47; --ok-soft: #e3f1e8; --warn: #8a5300; --warn-soft: #fbf1df;
-  --r-field: 10px; --r-row: 16px; --r-panel: 24px;
+  --r-field: 10px; --r-row: 16px; --r-panel: 26px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
   --ease: cubic-bezier(.2, .7, .2, 1); --ease-out: cubic-bezier(.23, 1, .32, 1); --t-press: 120ms; --t-state: 200ms; --t-panel: 320ms;
   --font-ui: var(--font-heebo), var(--font-inter), "Noto Sans Hebrew Variable", system-ui, sans-serif;
@@ -19,7 +18,7 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; text-wrap: balance; }
 p { margin: 0; }
 a { color: var(--link); }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 4px; }
-.num { font-variant-numeric: tabular-nums; }
+.num { font-family: var(--font-inter),var(--font-ui); font-variant-numeric: tabular-nums; }
 .display { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.005em; }
 .muted { color: var(--ink-2); }
 .meta { color: var(--ink-3); font-size: 14px; line-height: 1.45; }
@@ -38,7 +37,7 @@ a { color: var(--link); }
 .btn:hover { background: var(--surface-2); }
 
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; transform: none; }
-.btn--primary { background: var(--ink); color: #fff; }
+.btn--primary { background: var(--primary); color: #fff; }
 .btn--primary:hover { background: var(--navy-2); }
 .btn--accent { background: var(--hi); border-color: var(--hi); color: var(--ink); }
 .btn--accent:hover { background: var(--hi-2); }
@@ -62,7 +61,7 @@ a { color: var(--link); }
 .chip--warn { background: var(--warn-soft); color: var(--warn); }
 
 /* ---------------------------------------------------------------- panels and rows */
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: var(--s5); }
+.panel { box-shadow:var(--bubble-shadow); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: var(--s5); }
 .panel--flush { padding: 0; overflow: hidden; }
 .panel-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s2); margin-bottom: var(--s3); }
 .panel-title h2 { font-size: 20px; font-weight: 700; }

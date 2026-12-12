@@ -20,6 +20,7 @@ for (const g of reviewScreens) for (const s of g.items) for (const w of g.widths
     const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return a < 0.05 ? null : { r, g, b }; };
     const hue = ({ r, g, b }) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };
     const verdict = (c, status) => {
+      if (c.r === 216 && c.g === 233 && c.b === 94) return null; // Or, §27
       const chroma = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b); if (chroma < 30) return null;
       const h = hue(c); if (h >= 190 && h <= 235) return null;
       const statusHue = h <= 18 || h >= 350 || (h >= 95 && h <= 165) || (h >= 25 && h <= 45);
