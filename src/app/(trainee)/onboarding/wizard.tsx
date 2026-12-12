@@ -79,7 +79,7 @@ export function Wizard({ initial, revision: rev0, assignedTier, health, healthDo
       {step === 3 && (
         <section className="panel stack" aria-labelledby="tr-t"><h2 id="tr-t" className="ob-h">תקנון</h2>
           {!terms ? <p className="banner banner--info">אין תקנון מאושר למסלול שנבחר.</p> : <>
-            <h3 style={{ fontSize: 17 }}>{terms.title}</h3><div className="ob-terms">{terms.text}</div>{terms.disclaimer && <p className="meta">{terms.disclaimer}</p>}
+            <h3 style={{ fontSize: 17 }}>{terms.title.replace(/\s*\(V2\)/, "")}</h3><div className="ob-terms">{terms.text}</div>{terms.disclaimer && <p className="meta">{terms.disclaimer}</p>}
             {tDone ? <p className="banner banner--ok" role="status">התקנון אושר.</p> : <form className="stack" onSubmit={(e) => { e.preventDefault(); start(async () => { setErr(null); const r = await acceptTerms(terms.id, sig); if (r.ok) setTDone(true); else setErr(r.message); }); }}>
               {terms.title.includes("V2")&&<label><input type="checkbox" required/> {termsV2.agreement}</label>}
               <span>תאריך חתימה · {localDate(new Date())}</span>

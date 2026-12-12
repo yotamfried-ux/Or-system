@@ -4,7 +4,7 @@
   --line: rgb(26 26 26 / 14%); --line-strong: rgb(26 26 26 / 35%);
   --hi: #D8E95E; --hi-2: #DCE8F8; --sky: #DCE8F8; --sky-2: #afbed0; --mid: #c6d0de; --mid-2: #51677e; --navy-2: #363636;
   --bubble-shadow: 0 10px 28px -14px rgba(20,25,22,.14), 0 1px 0 rgba(255,255,255,.85) inset;
-  --link: #1d4f9c; --urgent: #b42318; --urgent-soft: #f8eee8; --ok: #1e6b47; --ok-soft: #e3f1e8; --warn: #8a5300; --warn-soft: #fbf1df;
+  --link: #222222; --urgent: #b42318; --urgent-soft: #f8eee8; --ok: #1e6b47; --ok-soft: #e3f1e8; --warn: #8a5300; --warn-soft: #fbf1df;
   --r-field: 10px; --r-row: 16px; --r-panel: 26px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
   --ease: cubic-bezier(.2, .7, .2, 1); --ease-out: cubic-bezier(.23, 1, .32, 1); --t-press: 120ms; --t-state: 200ms; --t-panel: 320ms;
@@ -16,10 +16,10 @@
 body { background: var(--canvas); color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-kerning: normal; }
 h1, h2, h3, h4 { margin: 0; line-height: 1.2; text-wrap: balance; }
 p { margin: 0; }
-a { color: var(--link); }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 4px; }
 .num { font-family: var(--font-inter),var(--font-ui); font-variant-numeric: tabular-nums; }
-.display { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.005em; }
+.display { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.005em; }
 .muted { color: var(--ink-2); }
 .meta { color: var(--ink-3); font-size: 14px; line-height: 1.45; }
 .stack { display: grid; gap: var(--s4); }
@@ -64,9 +64,9 @@ a { color: var(--link); }
 .panel { box-shadow:var(--bubble-shadow); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: var(--s5); }
 .panel--flush { padding: 0; overflow: hidden; }
 .panel-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s2); margin-bottom: var(--s3); }
-.panel-title h2 { font-size: 20px; font-weight: 700; }
+.panel-title h2 { font-size: 20px; font-weight: 800; }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-bottom: var(--s5); }
-.page-head h1 { font-family: var(--font-display); font-weight: 650; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; }
+.page-head h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; }
 .page-head p { color: var(--ink-2); margin-top: 4px; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list > li { border-top: 1px solid var(--line); }
@@ -103,7 +103,7 @@ a { color: var(--link); }
 .field .error { color: var(--urgent); font-size: 14px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
 .input, .select, .textarea { width: 100%; min-height: 48px; border-radius: var(--r-field); border: 1.5px solid var(--line-strong); background: var(--surface); padding: 0 14px; color: var(--ink); font-size: 16px; }
 .textarea { padding: 12px 14px; min-height: 104px; resize: vertical; }
-.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--link); box-shadow: 0 0 0 3px rgba(29, 79, 156, .2); }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--link); box-shadow: 0 0 0 3px rgba(34, 34, 34, .2); }
 .input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--urgent); }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice { position: relative; }
@@ -262,3 +262,9 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 @media (prefers-reduced-motion: reduce) {
   .btn, .iconbtn, .pc-btn, .chat__send, .wk-done, .choice span, .bottomnav a, .rail a.navlink, .tnav nav a, .morepanel a, .acc-links > a, .lp-pill__links a { transform: none !important; animation: none !important; }
 }
+
+/* Styled file picker: native control stays in the DOM for keyboard and screen-reader use. */
+.file-pick { position: relative; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.file-pick__input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; overflow: hidden; }
+.file-pick__input:focus-visible + label { outline: 3px solid var(--ink, #222); outline-offset: 2px; }
+.file-pick__name { color: #555; font-size: 14px; overflow-wrap: anywhere; }
