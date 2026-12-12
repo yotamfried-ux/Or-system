@@ -63,14 +63,14 @@ steps:
         docker run --name or-p1-setup --volumes-from "$$(hostname)" -w /workspace node:24 bash -euo pipefail -c '
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
-          apt-get install -y --no-install-recommends postgresql-client docker.io ca-certificates
+          apt-get install -y --no-install-recommends postgresql-client ca-certificates
           rm -rf /var/lib/apt/lists/*
           ./node_modules/.bin/playwright install --with-deps chromium
         '
         docker commit or-p1-setup or-p1-runner:local
         docker rm -f or-p1-setup
 
-  - id: 'supabase-start'
+  - id: 'db-up'
     name: 'gcr.io/cloud-builders/docker'
     entrypoint: 'bash'
     args:
@@ -79,13 +79,30 @@ steps:
       - '-c'
       - |
         if [ "${_TIER}" != "full" ]; then
-          echo "Skipping supabase-start (tier=${_TIER})"
+          echo "Skipping db-up (tier=${_TIER})"
           exit 0
         fi
-        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
-          ./node_modules/.bin/supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
-          node scripts/verify/write-local-env.mjs
-        '
+        docker rm -f or-p1-pg >/dev/null 2>&1 || true
+        docker run -d --name or-p1-pg --network host -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postgres postgres:15
+        ready=0
+        for i in $(seq 1 30); do
+          if docker exec or-p1-pg pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+            ready=1
+            break
+          fi
+          sleep 2
+        done
+        if [ "${ready}" -ne 1 ]; then
+          echo "PostgreSQL failed to become ready in time" >&2
+          docker logs or-p1-pg >&2 || true
+          exit 1
+        fi
+        for f in $(printf '%s\n' supabase/migrations/*.sql | LC_ALL=C sort); do
+          [ -f "${f}" ] || { echo "No migration files found in supabase/migrations" >&2; exit 1; }
+          echo "Applying migration: ${f}"
+          docker exec -i or-p1-pg psql -v ON_ERROR_STOP=1 -U postgres -d postgres -f - < "${f}"
+        done
+        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local node scripts/verify/write-local-env.mjs
 
   - id: 'test-db'
     name: 'gcr.io/cloud-builders/docker'
@@ -132,7 +149,7 @@ steps:
           . ./.env.local
           set +a
           NEXT_TELEMETRY_DISABLED=1 npm run build
-          ./node_modules/.bin/supabase db reset
+          node scripts/verify/db-reset.mjs
           mkdir -p docs/frontend/evidence/raw verify-evidence/screenshots
         '
 
@@ -167,7 +184,7 @@ steps:
           exit 0
         fi
         docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
-          ./node_modules/.bin/supabase db reset
+          node scripts/verify/db-reset.mjs
           node --env-file=.env.local scripts/review-seed.mjs
         '
 

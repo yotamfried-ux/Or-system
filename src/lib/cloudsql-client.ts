@@ -10,7 +10,7 @@ export type RequestContext = {
 const connectionString =
   process.env.CLOUD_SQL_DATABASE_URL || process.env.DATABASE_URL;
 
-const pool = new Pool({ connectionString });
+export const pool = new Pool({ connectionString });
 
 /**
  * Acquires a pooled Postgres client, opens a transaction, binds per-transaction

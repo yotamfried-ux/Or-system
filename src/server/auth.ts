@@ -1,7 +1,9 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { withRequestContext, type RequestContext } from "@/lib/cloudsql-client";
+import { signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/lib/auth/session";
+import { verifyPassword as legacyPassword } from "@/lib/auth/password";
 import { mac, passwordHash, verifyPassword, verified, signed } from "./credentials.mjs";
 
 const identity = { uid:null, role:"or_identity" } as const;
@@ -22,12 +24,12 @@ export function sameOrigin(request:Request) {
 export async function requestIdentity() {
   const store = await cookies();
   async function user() {
-    const id = verified("session",store.get("or_session")?.value);
+    const id = verifySessionCookie(store.get("or_session")?.value)?.sessionId;
     if (!id) return null;
     return withRequestContext(identity,async db=>{
       const r = await db.query<{id:string;email:string}>(`
         select u.id,u.email from auth.sessions s join auth.users u on u.id=s.user_id
-        where s.id=$1 and s.not_after>now() and s.aal='aal1' and ${validUser}`,[id]);
+        where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal='aal1' and ${validUser}`,[id]);
       return r.rows[0] ? {...r.rows[0],session_id:id} : null;
     });
   }
@@ -49,8 +51,8 @@ export async function requestIdentity() {
     });
   }
   async function signOut() {
-    const id=verified("session",store.get("or_session")?.value);
-    if(id) await withRequestContext(identity,db=>db.query("update auth.sessions set not_after=now() where id=$1",[id]));
+    const id=verifySessionCookie(store.get("or_session")?.value)?.sessionId;
+    if(id) await withRequestContext(identity,db=>db.query("update auth.sessions set revoked_at=now(),not_after=now() where id=$1",[id]));
     store.set("or_session","",options(0));
     store.set("or_recovery","",options(0));
     return ok;
@@ -59,12 +61,13 @@ export async function requestIdentity() {
     email=email.trim().toLowerCase();
     if (!email || email.length>254 || !password || password.length>1024 || !await allowed(email,"login")) return unavailable;
     const credential = await withRequestContext(identity,async db=>(await db.query(
-      `select u.id,c.password_hash from auth.users u join auth.or_credentials c on c.user_id=u.id
+      `select u.id,u.password_hash from auth.users u
        where lower(u.email)=$1 and ${validUser}`,[email])).rows[0]);
-    if (!await verifyPassword(password,credential?.password_hash) || !credential) return unavailable;
+    const matches=await verifyPassword(password,credential?.password_hash);
+    if (!credential || !(matches || await legacyPassword(password,credential.password_hash))) return unavailable;
     const id=randomUUID();
     const created=await withRequestContext(identity,async db=>{
-      const locked=await db.query("select 1 from auth.or_credentials where user_id=$1 and password_hash=$2 for update",[credential.id,credential.password_hash]);
+      const locked=await db.query("select 1 from auth.users where id=$1 and password_hash=$2 for update",[credential.id,credential.password_hash]);
       if (!locked.rowCount) return false;
       await db.query(`insert into auth.sessions(id,user_id,aal,not_after,created_at,updated_at)
         values($1,$2,'aal1',now()+$3*interval '1 second',now(),now())`,[id,credential.id,lifetime]);
@@ -72,17 +75,20 @@ export async function requestIdentity() {
     });
     if(!created) return unavailable;
     await signOut();
-    store.set("or_session",signed("session",id),options(lifetime));
+    const expires=new Date(Date.now()+lifetime*1000);
+    store.set("or_session",signSessionCookie(id,expires),sessionCookieOptions(expires));
     return ok;
   }
   // The approved delivery worker can sign a pending request UUID with the
   // recovery domain. No raw reset token is returned to the requester or logged.
   async function resetPasswordForEmail(email:string) {
     email=email.trim().toLowerCase();
+    const id=randomUUID();
+    const digest=createHash("sha256").update(signed("recovery",id)).digest("hex");
     if(email.length<=254 && await allowed(email,"recovery")) await withRequestContext(identity,db=>db.query(
-      `insert into auth.or_recovery(id,user_id,expires_at)
-       select $1,u.id,now()+interval '20 minutes' from auth.users u join auth.or_credentials c on c.user_id=u.id
-       where lower(u.email)=$2 and ${validUser}`,[randomUUID(),email]));
+      `insert into auth.password_reset_tokens(id,user_id,expires_at,token_hash)
+       select $1,u.id,now()+interval '20 minutes',$3 from auth.users u
+       where lower(u.email)=$2 and ${validUser}`,[id,email,digest]));
     return ok;
   }
   async function exchangeCodeForSession(code:string) {
@@ -91,19 +97,20 @@ export async function requestIdentity() {
     return ok;
   }
   async function updateUser({password}:{password:string}) {
-    const id=verified("recovery",store.get("or_recovery")?.value);
+    const token=store.get("or_recovery")?.value;
+    const id=verified("recovery",token);
     if(!id || password.length<10 || password.length>1024) return unavailable;
     const hash=await passwordHash(password);
     const changed=await withRequestContext(identity,async db=>{
-      const result=await db.query(`select c.user_id from auth.or_credentials c join auth.or_recovery r using(user_id)
-        where r.id=$1 for update of c`,[id]);
+      const result=await db.query(`select r.user_id from auth.users c join auth.password_reset_tokens r on r.user_id=c.id
+        where r.id=$1 and r.token_hash=$2 for update of c`,[id,createHash("sha256").update(token!).digest("hex")]);
       const uid=result.rows[0]?.user_id;
       if(!uid) return false;
-      const used=await db.query("update auth.or_recovery set used_at=now() where id=$1 and used_at is null and expires_at>now()",[id]);
+      const used=await db.query("update auth.password_reset_tokens set used_at=now() where id=$1 and used_at is null and expires_at>now()",[id]);
       if(!used.rowCount) return false;
-      await db.query("update auth.or_recovery set used_at=now() where user_id=$1 and used_at is null",[uid]);
-      await db.query("update auth.or_credentials set password_hash=$2,changed_at=now() where user_id=$1",[uid,hash]);
-      await db.query("update auth.sessions set not_after=now() where user_id=$1",[uid]);
+      await db.query("update auth.password_reset_tokens set used_at=now() where user_id=$1 and used_at is null",[uid]);
+      await db.query("update auth.users set password_hash=$2 where id=$1",[uid,hash]);
+      await db.query("update auth.sessions set revoked_at=now(),not_after=now() where user_id=$1",[uid]);
       return true;
     });
     if(!changed) return unavailable;
