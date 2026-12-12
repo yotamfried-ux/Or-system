@@ -14,7 +14,8 @@ function code(seed: string, now = Date.now()) {
   return String((d.readUInt32BE(d[19] & 15) & 0x7fffffff) % 1000000).padStart(6, "0");
 }
 
-test("owner step-up: a wrong code is refused, the right code is accepted and recorded on the session", async ({ page }) => {
+test("owner step-up: a wrong code is refused, the right code is accepted and recorded on the session", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "a TOTP step is single-use per 30 s window (replay protection), so it runs once");
   test.skip(!secret || !process.env.OWNER_TOTP_USER_ID, "server not started with a synthetic owner TOTP secret");
   const creds = JSON.parse(readFileSync(".review-credentials.local.json", "utf8")).accounts as Record<string, { email: string; password: string }>;
   const owner = Object.values(creds).find((a) => a.email.startsWith("or@"))!;
