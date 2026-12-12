@@ -1,5 +1,5 @@
 // ADR 0001, B13–B15 (owner decision 2026-12-03: exports need a live owner session, no TOTP step-up — migration 20261203000000): server-side XLSX generation,
-// one-time download and independent workbook readback against local Supabase.
+// one-time download and independent workbook readback against isolated PostgreSQL.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
@@ -7,40 +7,21 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { createClient } from "@supabase/supabase-js";
-
-const { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key, SUPABASE_SECRET_KEY: secret,
-  OR_TEST_DB_URL: db, OR_TEST_APP_URL: app } = process.env;
-const options = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
-const admin = createClient(url, secret, options);
+import {admin,anonymous,synthetic,db} from "../../scripts/verify/fixture.mjs";
+const {OR_TEST_APP_URL:app,CRON_SECRET:cron}=process.env;
 const ok = (r, what) => { assert.equal(r.error, null, `${what}: ${r.error?.code ?? r.error?.message}`); return r.data; };
 const sql = (s) => execFileSync(process.env.OR_TEST_PSQL ?? "psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", db, "-c", s],
   { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
-function totp(base32) {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  let bits = "";
-  for (const ch of base32.replace(/=+$/, "")) bits += alphabet.indexOf(ch).toString(2).padStart(5, "0");
-  const keyBytes = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-  const h = createHmac("sha1", keyBytes).update(counter).digest();
-  const o = h[h.length - 1] & 15;
-  return String(((h.readUInt32BE(o) & 0x7fffffff) % 1e6)).padStart(6, "0");
-}
-
 async function account(label, coach = false) {
   const email = `${label}.${randomUUID()}@example.com`;
   const password = `Synthetic-${randomUUID()}-Only!`;
-  const { user } = ok(await admin.auth.admin.createUser({ email, password, email_confirm: true }), "create user");
-  if (coach) sql(`update public.profiles set role='coach' where id='${user.id}'`);
-  const client = createClient(url, key, options);
-  const { session } = ok(await client.auth.signInWithPassword({ email, password }), "sign in");
-  return { email, user, client, token: session.access_token };
+  return synthetic(email,password,coach);
+
 }
 
 const call = (path, token, body, method = "POST") => fetch(`${app}${path}`, {
-  method, headers: { ...(token && { authorization: `Bearer ${token}` }), "content-type": "application/json" },
+  method, headers: { origin:app,...(token && { cookie: `or_session=${token}` }), "content-type": "application/json" },
   ...(body && { body: JSON.stringify(body) }),
 });
 
@@ -72,10 +53,7 @@ test("owner exports need an owner (no step-up) and download exactly once", async
     assert.equal((await call("/api/v1/exports", null, exportBody)).status, 401);
   });
 
-  const factor = ok(await owner.client.auth.mfa.enroll({ factorType: "totp", friendlyName: `t-${randomUUID()}` }), "enroll");
-  ok(await owner.client.auth.mfa.challengeAndVerify({ factorId: factor.id, code: totp(factor.totp.secret) }), "verify");
-  const stepped = ok(await owner.client.auth.getSession(), "session").session.access_token;
-
+  const stepped = owner.token;
   await t.test("customer export is generated server-side and downloads once", async () => {
     const created = await call("/api/v1/exports", stepped, exportBody);
     assert.equal(created.status, 201);

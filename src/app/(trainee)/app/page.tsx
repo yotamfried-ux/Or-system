@@ -1,10 +1,10 @@
 import { preferences } from "@/server/trainee";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
-import { DataError, must } from "@/lib/supabase/must";
+import { DataError, must } from "@/lib/db/must";
 import { redirect } from "next/navigation";
 import { requireTrainee } from "@/lib/session";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidnightUtc, localRangeToUtc, weekRange } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
@@ -19,20 +19,20 @@ type Cal = { id: string; scheduled_at: string; state: string; workout_key: strin
 export default async function TraineeHome() {
   const s = await requireTrainee();
   if (!s.relationshipId) return <NoRelationship />;
-  const supabase = await supabaseServer();
-  const ob = must(await supabase.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
+  const storeDb = await requestDb();
+  const ob = must(await storeDb.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
   if (!ob?.completed_at) redirect("/onboarding");
 
   const prefs=await preferences(s.relationshipId);
   const week = weekRange();
   const range = localRangeToUtc(week.start, week.end);
   const [calR, upcomingR, checkinsR, lastCoachR, health, metricsR] = await Promise.all([
-    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
-    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
-    supabase.from("checkins").select("id, status, scheduled_date, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
-    supabase.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
-    supabase.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
-    supabase.from("progress_metrics").select("measured_on, weight_kg, circumferences_cm").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(40),
+    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
+    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
+    storeDb.from("checkins").select("id, status, scheduled_date, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
+    storeDb.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
+    storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
+    storeDb.from("progress_metrics").select("measured_on, weight_kg, circumferences_cm").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(40),
   ]);
   for (const r of [calR, upcomingR, checkinsR, lastCoachR, health, metricsR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
   const dueMeasures = measurementsDue(metricsR.data ?? [], localDate(new Date())).filter((d) => d.due);
@@ -150,10 +150,10 @@ function dayState(items: Cal[], d: string, today: string) {
 function firstName(n: string | null) { return n?.split(" ")[0] ?? ""; }
 
 async function workoutName(c: Cal) {
-  const supabase = await supabaseServer();
-  const a = must(await supabase.from("program_assignments").select("program_id, program_version").eq("id", c.assignment_id).single(), true);
+  const storeDb = await requestDb();
+  const a = must(await storeDb.from("program_assignments").select("program_id, program_version").eq("id", c.assignment_id).single(), true);
   if (!a) return "האימון שלך";
-  const v = must(await supabase.from("program_versions").select("workouts").eq("program_id", a.program_id).eq("version", a.program_version).single(), true);
+  const v = must(await storeDb.from("program_versions").select("workouts").eq("program_id", a.program_id).eq("version", a.program_version).single(), true);
   return (v?.workouts as { key: string; name: string }[] | undefined)?.find((w) => w.key === c.workout_key)?.name ?? "האימון שלך";
 }
 

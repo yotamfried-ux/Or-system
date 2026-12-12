@@ -4,8 +4,8 @@ import { asUser } from "@/server/trainee";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
-import { supabaseServer } from "@/lib/supabase/server";
-import { must } from "@/lib/supabase/must";
+import { requestDb } from "@/lib/db/server";
+import { must } from "@/lib/db/must";
 import { formatShortDate } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { CloneButton } from "./clone-button";
@@ -16,9 +16,8 @@ async function tag(id:string, form:FormData) {
   "use server";
   await requireCoach();
   const audience=form.get("audience"),category=form.get("category");
-  if(form.get("clear")) await asUser(db=>db.query("delete from public.template_tags where program_id=$1",[id]));
-  else await asUser(db=>db.query(`insert into public.template_tags values($1,$2,$3)
-    on conflict(program_id) do update set audience=$2,category=$3`,[id,audience,category]));
+  if(form.get("clear")) await asUser(db=>db.query("select or_private.tag_template($1,null,null)",[id]));
+  else await asUser(db=>db.query(`select or_private.tag_template($1,$2,$3)`,[id,audience,category]));
   revalidatePath("/coach/programs");
 }
 function Filters({audience,category,filter=false}:{audience?:string;category?:string;filter?:boolean}) {
@@ -29,11 +28,11 @@ function Filters({audience,category,filter=false}:{audience?:string;category?:st
 }
 export default async function ProgramsPage({searchParams}:{searchParams:Promise<{audience?:string;category?:string}>}) {
   await requireCoach();
-  const supabase = await supabaseServer();
+  const storeDb = await requestDb();
   const [programs, versions, assignments] = await Promise.all([
-    supabase.from("programs").select("id, name, latest_version, updated_at").order("updated_at", { ascending: false }),
-    supabase.from("program_versions").select("program_id, version, workouts, published_at"),
-    supabase.from("program_assignments").select("program_id, relationship_id, ended_at"),
+    storeDb.from("programs").select("id, name, latest_version, updated_at").order("updated_at", { ascending: false }),
+    storeDb.from("program_versions").select("program_id, version, workouts, published_at"),
+    storeDb.from("program_assignments").select("program_id, relationship_id, ended_at"),
   ]);
   const p = must(programs, true) ?? [], v = must(versions, true) ?? [], a = must(assignments, true) ?? [];
   const tags=await templates(), {audience,category}=await searchParams;

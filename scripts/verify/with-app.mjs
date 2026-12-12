@@ -12,8 +12,12 @@ async function main() {
   const baseUrl = `http://127.0.0.1:${port}`;
   const env = { ...process.env, REVIEW_BASE_URL: baseUrl, NEXT_TELEMETRY_DISABLED: "1" };
 
+  const runtime={...env};
+  delete runtime.OR_REVIEW_DB_URL;
+  delete runtime.PGPASSWORD;
+  delete runtime.OR_TEST_DB_URL;
   const app = spawn("./node_modules/.bin/next", ["start", "--hostname", "127.0.0.1", "--port", port], {
-    env,
+    env:runtime,
     stdio: "inherit",
   });
 

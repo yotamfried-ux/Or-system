@@ -1,15 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { synthetic, db, admin } from "../../scripts/verify/fixture.mjs";
+export { admin };
 import { test, type Page } from "@playwright/test";
 
-// Synthetic, per-test identities through the Admin API (like tests/integration/backend.mjs).
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-const secret = process.env.SUPABASE_SECRET_KEY!;
-const db = process.env.OR_REVIEW_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
-const opts = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
-export const admin = createClient(url, secret, opts);
 export const TZ = "Asia/Jerusalem";
 
 export function sql(statement: string) {
@@ -17,23 +11,18 @@ export function sql(statement: string) {
 }
 const q = (s: string) => `'${s.replaceAll("'", "''")}'`;
 
-export type Account = { id: string; email: string; password: string; client: SupabaseClient; name: string };
+export type Account = { id: string; email: string; password: string; client: import("@/lib/db/types").DataAccess; name: string };
 
 export async function createAccount(label: string, name: string, coach = false): Promise<Account> {
   const email = `${label}.${randomUUID().slice(0, 8)}@e2e.or.test`;
   const password = `E2e-${randomUUID()}!`;
-  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
-  if (error) throw error;
-  if (coach) sql(`update public.profiles set role='coach' where id=${q(data.user.id)}`);
-  const client = createClient(url, key, opts);
-  const s = await client.auth.signInWithPassword({ email, password });
-  if (s.error) throw s.error;
+  const {id,client}=await synthetic(email,password,coach);
   await rpc(client, "set_display_name_v1", { p_name: name });
-  return { id: data.user.id, email, password, client, name };
+  return { id, email, password, client:client as unknown as Account["client"], name };
 }
 
-export async function rpc<T = unknown>(client: SupabaseClient, name: string, args: Record<string, unknown>): Promise<T> {
-  const { data, error } = await client.rpc(name, args);
+export async function rpc<T = unknown>(client: Pick<typeof admin,"rpc"> | Account["client"], name: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await client.rpc(name as never, args as never);
   if (error) throw new Error(`${name}: ${error.code} ${error.message}`);
   return data as T;
 }

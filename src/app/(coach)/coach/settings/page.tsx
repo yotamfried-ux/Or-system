@@ -3,7 +3,7 @@ import { Training } from "./training";
 import { Upload } from "@/components/media";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { formatShortDate, formatTime } from "@/lib/dates";
 import { LeadActions, NameForm } from "./forms";
 
@@ -12,8 +12,8 @@ const leadState: Record<string, string> = { new: "חדשה", contacted: "חזר�
 
 export default async function Settings({searchParams}:{searchParams:Promise<{defaults?:string}>}) {
   const s = await requireCoach();
-  const supabase = await supabaseServer();
-  const [admin, leads, booking] = s.caps.owner ? await Promise.all([supabase.rpc("landing_admin_v1", {}), supabase.rpc("landing_leads_v1", { p_limit: 50 }), supabase.rpc("business_settings_v1", { p_category: "booking" })]) : [null, null, null];
+  const storeDb = await requestDb();
+  const [admin, leads, booking] = s.caps.owner ? await Promise.all([storeDb.rpc("landing_admin_v1", {}), storeDb.rpc("landing_leads_v1", { p_limit: 50 }), storeDb.rpc("business_settings_v1", { p_category: "booking" })]) : [null, null, null];
   const a = admin?.data as null | { live?: { version: number; published_at: string } | null; state?: { live_version_id: string | null; published_at?: string | null } };
   const live = !!(a?.live || a?.state?.live_version_id);
   const items = ((leads?.data as { items?: unknown[] } | null)?.items ?? []) as { id: string; name: string; status: string; contact: string; contact_kind: string; message: string | null; plan_code: string | null; created_at: string; close_reason: string | null }[];

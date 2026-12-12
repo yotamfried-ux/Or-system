@@ -19,8 +19,7 @@ async function save(form:FormData) {
     return values[i]===null ? key!=="weeks" && key!=="rir" : !Number.isInteger(n)||n<min||n>max;
   });
   if(invalid||Number(values[0])>Number(values[1])) redirect("/coach/settings?defaults=invalid#training");
-  await asUser(db=>db.query(`insert into public.training_defaults values(auth.uid(),$1,$2,$3,$4,$5,$6,$7)
-    on conflict(coach_id) do update set rep_min=$1,rep_max=$2,rest=$3,accessory=$4,sets=$5,rir=$6,weeks=$7`, values));
+  await asUser(db=>db.query(`select or_private.save_training_defaults($1,$2,$3,$4,$5,$6,$7)`, values));
   revalidatePath("/coach/programs","layout");
   redirect("/coach/settings?defaults=saved#training");
 }

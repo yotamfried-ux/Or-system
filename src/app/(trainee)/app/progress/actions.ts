@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { requireTrainee } from "@/lib/session";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 
 export type MetricsInput = { date: string; weight: number | null; steps: number | null; bodyFat: number | null; circumferences: Record<string, number>; note?: string };
@@ -17,8 +17,8 @@ export async function recordMetrics(m: MetricsInput): Promise<ActionResult<null>
     || (note !== null && note.length > 1000)
     || (m.weight === null && m.steps === null && m.bodyFat === null && !Object.keys(circ).length && note === null);
   if (bad) return { ok: false, code: "invalid_measurement", message: note !== null && note.length > 1000 ? "התחושה הכללית ארוכה מדי (עד 1000 תווים)." : "צריך לפחות מדד אחד או תחושה כללית, בערכים חיוביים ותקינים." };
-  const supabase = await supabaseServer();
-  const { error } = await supabase.rpc("record_progress_metrics_v2", { p_relationship_id: s.relationshipId, p_measured_on: m.date, ...(m.weight !== null ? { p_weight_kg: m.weight } : {}), ...(m.steps !== null ? { p_steps: m.steps } : {}), ...(m.bodyFat !== null ? { p_body_fat_percent: m.bodyFat } : {}), p_circumferences_cm: circ, ...(note !== null ? { p_note: note } : {}), p_replace: false });
+  const storeDb = await requestDb();
+  const { error } = await storeDb.rpc("record_progress_metrics_v2", { p_relationship_id: s.relationshipId, p_measured_on: m.date, ...(m.weight !== null ? { p_weight_kg: m.weight } : {}), ...(m.steps !== null ? { p_steps: m.steps } : {}), ...(m.bodyFat !== null ? { p_body_fat_percent: m.bodyFat } : {}), p_circumferences_cm: circ, ...(note !== null ? { p_note: note } : {}), p_replace: false });
   if (error) return toActionError(error);
   revalidatePath("/app/progress");
   return { ok: true, data: null };

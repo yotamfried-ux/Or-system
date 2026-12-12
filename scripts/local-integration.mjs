@@ -21,7 +21,8 @@ const eos = await startEosReceiver({ port: eosPort, installation: "or-fixture", 
   windows: [`${monthStart(-1)}/${monthStart(0)}`], metrics: ["paid_conversion"] });
 const env = {
   ...process.env,
-  OR_TEST_DB_URL: database,
+  OR_TEST_DB_URL: process.env.OR_REVIEW_DB_URL,
+  APP_ORIGIN: `http://127.0.0.1:${port}`,
   OR_TEST_APP_URL: `http://127.0.0.1:${port}`,
   CRON_SECRET: randomBytes(32).toString("hex"),
   EOS_RECEIVER_URL: `http://127.0.0.1:${eosPort}/v1/aggregate-reports`,
@@ -31,7 +32,11 @@ const env = {
   OR_TEST_EOS_ADMIN: `http://127.0.0.1:${eosPort}/__received`,
   OR_TEST_EOS_WINDOW: monthStart(-1),
 };
-const app = spawn("next", ["start", "--hostname", "127.0.0.1", "--port", port], { env, stdio: "inherit" });
+const runtime={...env};
+delete runtime.OR_TEST_DB_URL;
+delete runtime.OR_REVIEW_DB_URL;
+delete runtime.PGPASSWORD;
+const app = spawn("next", ["start", "--hostname", "127.0.0.1", "--port", port], { env:runtime, stdio: "inherit" });
 try {
   let listening = false;
   for (let attempt = 0; attempt < 60; attempt++) {
@@ -44,7 +49,7 @@ try {
     }
   }
   if (!listening) throw new Error("The local API did not become ready.");
-  const args = ["--test", "tests/integration/backend.mjs", "tests/integration/owner-exports.mjs", "tests/integration/eos-export.mjs"];
+  const args = ["--test","--test-concurrency=1", "tests/integration/backend.mjs", "tests/integration/owner-exports.mjs", "tests/integration/eos-export.mjs"];
   const tests = spawn(process.execPath, args, { env, stdio: "inherit" });
   process.exitCode = await new Promise((resolve, reject) => {
     tests.on("error", reject);

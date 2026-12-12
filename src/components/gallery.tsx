@@ -1,9 +1,9 @@
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { MediaItem } from "./media";
 import { formatShortDate } from "@/lib/dates";
 
 export async function Gallery({id,owner=false}:{id:string;owner?:boolean}) {
-  const db=await supabaseServer();
+  const db=await requestDb();
   const {data,error}=await db.from("private_media").select("id, photo_angle, uploaded_at, share_with_coach")
     .eq("relationship_id",id).eq("state","ready").in("kind",["progress_photo","technique_video"]).order("uploaded_at",{ascending:false});
   if(error) return <p role="alert">לא ניתן לטעון את הקבצים.</p>;

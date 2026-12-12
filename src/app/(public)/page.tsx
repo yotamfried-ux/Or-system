@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { hiddenRobots } from "@/lib/robots-policy";
 import Link from "next/link";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { Wordmark } from "@/components/ui/brand";
 import { Icon } from "@/components/ui/icons";
 import { Bidi } from "@/components/ui/bidi";
@@ -22,8 +22,8 @@ type Content = {
 type Page = { published: false } | { published: true; version: number; content: Content; plans: Plan[] };
 
 async function load(): Promise<Page> {
-  const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc("landing_page_v1");
+  const storeDb = await requestDb();
+  const { data, error } = await storeDb.rpc("landing_page_v1");
   if (error) throw new Error("landing_unavailable");
   return data as unknown as Page;
 }

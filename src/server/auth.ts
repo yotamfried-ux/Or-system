@@ -17,7 +17,7 @@ const unavailable = { error:{message:"unavailable"} };
 const ok = { error:null };
 
 export function sameOrigin(request:Request) {
-  const expected = process.env.NEXT_PUBLIC_APP_URL;
+  const expected = process.env.APP_ORIGIN ?? process.env.NEXT_PUBLIC_APP_URL;
   return !!expected && request.headers.get("origin") === new URL(expected).origin;
 }
 
@@ -91,6 +91,13 @@ export async function requestIdentity() {
        where lower(u.email)=$2 and ${validUser}`,[id,email,digest]));
     return ok;
   }
+  async function activate(email:string,token:string) {
+    email=email.trim().toLowerCase();
+    if(!email||email.length>254||!/^[a-f0-9]{64}$/.test(token)||!await allowed(email,"activate")) return;
+    const id=randomUUID();
+    const digest=createHash("sha256").update(signed("recovery",id)).digest("hex");
+    await withRequestContext(identity,db=>db.query("select auth.queue_activation($1,$2,$3,$4)",[email,token,id,digest]));
+  }
   async function exchangeCodeForSession(code:string) {
     if (!verified("recovery",code)) return unavailable;
     store.set("or_recovery",code,options(1200));
@@ -102,12 +109,13 @@ export async function requestIdentity() {
     if(!id || password.length<10 || password.length>1024) return unavailable;
     const hash=await passwordHash(password);
     const changed=await withRequestContext(identity,async db=>{
-      const result=await db.query(`select r.user_id from auth.users c join auth.password_reset_tokens r on r.user_id=c.id
+      const result=await db.query(`select r.user_id,r.invitation_id from auth.users c join auth.password_reset_tokens r on r.user_id=c.id
         where r.id=$1 and r.token_hash=$2 for update of c`,[id,createHash("sha256").update(token!).digest("hex")]);
       const uid=result.rows[0]?.user_id;
       if(!uid) return false;
       const used=await db.query("update auth.password_reset_tokens set used_at=now() where id=$1 and used_at is null and expires_at>now()",[id]);
       if(!used.rowCount) return false;
+      if(result.rows[0].invitation_id) await db.query("select auth.activate_relationship($1)",[id]);
       await db.query("update auth.password_reset_tokens set used_at=now() where user_id=$1 and used_at is null",[uid]);
       await db.query("update auth.users set password_hash=$2 where id=$1",[uid,hash]);
       await db.query("update auth.sessions set revoked_at=now(),not_after=now() where user_id=$1",[uid]);
@@ -117,5 +125,5 @@ export async function requestIdentity() {
     await signOut();
     return ok;
   }
-  return {context, auth:{getUser:async()=>({data:{user:await user()}}),signOut,signInWithPassword,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
+  return {context, auth:{getUser:async()=>({data:{user:await user()}}),activate,signOut,signInWithPassword,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
 }

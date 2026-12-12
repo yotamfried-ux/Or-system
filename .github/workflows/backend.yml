@@ -55,12 +55,6 @@ jobs:
       - run: npm run check:inventory
       - run: npm run typecheck
       - run: npm run build
-      - run: npm run db:start
-      - run: npm run test:db
-      - name: Generated database types match the migrations
-        run: |
-          npm run types:db
-          git diff --exit-code -- src/types/database.ts
-      - run: npm run test:integration
-      - if: always()
-        run: npm exec -- supabase stop --no-backup
+      - name: Isolated PostgreSQL 15 migration, catalog and pgTAP tests
+        run: docker run --rm -v "$PWD:/workspace" -w /workspace node:24-bookworm bash scripts/verify/cloud.sh database
+      # The authenticated GCS, XLSX, EOS and browser journeys run in Cloud Build FULL.

@@ -1,28 +1,8 @@
-#!/usr/bin/env node
-// Seeds the LOCAL review stack with SYNTHETIC data and role accounts for the
-// frontend review candidate. Never run against a hosted project: it refuses any
-// Supabase URL that is not loopback. Credentials are written to the gitignored
-// .review-credentials.local.json (synthetic, local-only).
-// Usage: node --env-file=.env.local scripts/review-seed.mjs   (after `supabase db reset`)
+// Isolated synthetic PostgreSQL fixtures. Never targets Cloud SQL.
+import {admin,db,synthetic} from "./verify/fixture.mjs";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
-
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const secret = process.env.SUPABASE_SECRET_KEY;
-const db = process.env.OR_REVIEW_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
-// Local by default. A remote REVIEW project is allowed only with an explicit opt-in naming that project's ref,
-// and both the API URL and the database URL must point at that same project (never another product's project).
-const remoteRef = process.env.OR_SEED_REMOTE_REF;
-const isLocal = !!url && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(url) && /@(127\.0\.0\.1|localhost):/.test(db);
-const isApprovedRemote = !!remoteRef && /^[a-z0-9]{20}$/.test(remoteRef) && url === `https://${remoteRef}.supabase.co` && db.includes(remoteRef);
-if (!isLocal && !isApprovedRemote) throw new Error("Refusing to seed: use the local stack, or set OR_SEED_REMOTE_REF to the review project's ref with matching NEXT_PUBLIC_SUPABASE_URL and OR_REVIEW_DB_URL");
-if (isApprovedRemote) console.log(`Seeding REMOTE review project ${remoteRef} with synthetic data only.`);
-
-const opts = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
-const admin = createClient(url, secret, opts);
 const TZ = "Asia/Jerusalem";
 
 const sql = (statement) => execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", db, "-c", statement], { encoding: "utf8" }).trim();
@@ -34,22 +14,17 @@ async function call(client, name, args, label = name) {
   return data;
 }
 
-import { totp } from "./review-seed-totp.mjs";
+
 
 const credentials = { note: "SYNTHETIC local review accounts. Not real people. Do not reuse anywhere.", accounts: {} };
 
 async function account(label, email, name, coach = false) {
   // A shared demo password (from the environment, never committed) lets the review deployment offer one-click demo logins.
   const password = process.env.REVIEW_DEMO_PASSWORD || `Review-${label}-${randomUUID().slice(0, 8)}!`;
-  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
-  if (error) throw new Error(`create ${label}: ${error.message}`);
-  if (coach) sql(`update public.profiles set role='coach' where id=${q(data.user.id)}`);
-  const client = createClient(url, key, opts);
-  const s = await client.auth.signInWithPassword({ email, password });
-  if (s.error) throw new Error(`sign in ${label}: ${s.error.message}`);
+  const {id,client}=await synthetic(email,password,coach,coach);
   await call(client, "set_display_name_v1", { p_name: name });
   credentials.accounts[label] = { email, password, role: coach ? "coach" : "trainee", name };
-  return { id: data.user.id, email, password, client, name };
+  return { id, email, password, client, name };
 }
 
 const today = new Date(new Date().toLocaleString("en-US", { timeZone: TZ }));
@@ -74,15 +49,6 @@ async function main() {
     newbie: await account("trainee_new", "new@review.or.test", "רוני בן דוד"),
   };
   const outsider = await account("outsider", "outsider@review.or.test", "חשבון לא מקושר");
-
-  // owner TOTP factor (step-up for payments/exports)
-  const enroll = await or.client.auth.mfa.enroll({ factorType: "totp", friendlyName: "review-owner" });
-  if (enroll.error) throw new Error(`mfa enroll: ${enroll.error.message}`);
-  const ch = await or.client.auth.mfa.challenge({ factorId: enroll.data.id });
-  const ver = await or.client.auth.mfa.verify({ factorId: enroll.data.id, challengeId: ch.data.id, code: totp(enroll.data.totp.secret) });
-  if (ver.error) throw new Error(`mfa verify: ${ver.error.message}`);
-  credentials.accounts.owner.totp_secret = enroll.data.totp.secret;
-  credentials.totp_helper = "node scripts/review-totp.mjs   (prints the current owner code)";
 
   // ---------------------------------------------------------------- approved SYNTHETIC content (operator action)
   const healthId = randomUUID(), termsBasic = randomUUID(), termsPremium = randomUUID(), termsPersonal = randomUUID(), termsGroup = randomUUID();
@@ -261,7 +227,7 @@ async function main() {
   // ---------------------------------------------------------------- engagement: pain report, check-ins, chat, metrics
   await call(trainees.noa.client, "report_pain_v1", { p_relationship_id: rel.noa, p_calendar_workout_id: noaPast, p_notes: "כאב חד בברך שמאל בירידה בסקוואט", p_operation_id: randomUUID() });
   for (const k of ["noa", "dana", "liat"]) {
-    await call(or.client, "configure_checkin_v1", { p_relationship_id: rel[k], p_tier: null, p_cadence: "weekly", p_anchor_date: iso(addDays(-1)), p_local_time: "08:00", p_timezone: TZ, p_enabled: true, p_overdue_after_hours: 48 }).catch((e) => console.warn("checkin config:", e.message));
+    await call(or.client, "configure_checkin_v1", { p_relationship_id: rel[k], p_tier: null, p_cadence: tierOf[k]==="premium"?"weekly":"monthly", p_anchor_date: iso(addDays(-1)), p_local_time: "08:00", p_timezone: TZ, p_enabled: true, p_overdue_after_hours: 48 }).catch((e) => console.warn("checkin config:", e.message));
   }
   // Synthetic: schedules created "now" only produce future slots; backdate their effective time once.
   sql(`update public.checkin_schedules set effective_at = now() - interval '8 days'`);
@@ -293,7 +259,7 @@ async function main() {
   };
   const lp = await call(or.client, "save_landing_draft_v1", { p_expected_revision: 0, p_content: landing });
   await call(or.client, "publish_landing_v1", { p_request_id: randomUUID(), p_expected_revision: lp.revision });
-  const service = createClient(url, secret, opts);
+  const service = admin;
   await call(service, "submit_lead_v1", { p_lead_id: randomUUID(), p_name: "מיכל (פנייה לדוגמה)", p_contact_kind: "phone", p_contact: "050-0000000", p_plan_code: "premium-6m", p_message: "מתעניינת בליווי אונליין", p_notice_version: 1, p_source_hash: "0".repeat(64) });
 
   credentials.relationships = rel;

@@ -2,16 +2,10 @@
 // Usage: node --env-file=... tests/load/owner-reads.mjs  (requires local stack)
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
-
-const status = JSON.parse(execFileSync("supabase", ["status", "-o", "json"], { encoding: "utf8" }));
-const db = status.DB_URL;
-if (!/127\.0\.0\.1|localhost/.test(db)) throw new Error("local stack only");
+import {synthetic,db} from "../../scripts/verify/fixture.mjs";
 const sql = (s) => execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", db, "-c", s], { encoding: "utf8" }).trim();
-const opts = { auth: { persistSession: false, autoRefreshToken: false } };
-const admin = createClient(status.API_URL, status.SECRET_KEY, opts);
 const email = `load-owner.${randomUUID()}@example.com`, password = `Synthetic-${randomUUID()}!`;
-const { data: { user } } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+const {user,client}=await synthetic(email,password,true);
 sql(`update public.profiles set role='coach' where id='${user.id}'; insert into or_private.owner_grants(profile_id) values ('${user.id}');
   insert into auth.users(id,email) select gen_random_uuid(), 'loadc'||g||'.${randomUUID()}@example.com' from generate_series(1,500) g;
   insert into public.coach_trainees(coach_id,trainee_id) select '${user.id}', id from auth.users where email like 'loadc%' and id not in (select trainee_id from public.coach_trainees);
@@ -20,9 +14,6 @@ sql(`update public.profiles set role='coach' where id='${user.id}'; insert into 
     select id,'personal',current_date-10,current_date+80,3,8,12 from public.coach_trainees where coach_id='${user.id}';
   insert into public.payment_records(id,relationship_id,amount_minor,currency,method,received_on,recorded_by,request)
     select gen_random_uuid(), id, 50000,'ILS','cash',current_date-3,'${user.id}','{}' from public.coach_trainees where coach_id='${user.id}';`);
-const client = createClient(status.API_URL, status.PUBLISHABLE_KEY ?? status.ANON_KEY, opts);
-await client.auth.signInWithPassword({ email, password });
-
 async function measure(label, fn, total = 300, concurrency = 20) {
   const times = []; let errors = 0; let i = 0;
   const worker = async () => { while (i++ < total) { const t = performance.now(); const r = await fn(); times.push(performance.now() - t); if (r.error) errors++; } };

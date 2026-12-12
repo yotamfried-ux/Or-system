@@ -1,249 +1,31 @@
 substitutions:
-  _TIER: 'fast'
-  _RUN_ID: 'manual'
-
+  _TIER: fast
+  _RUN_ID: manual
+  _VERIFY_BUCKET: ''
 steps:
-  - id: 'validate-args'
-    name: 'node:24'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        case "${_TIER}" in
-          fast|full) ;;
-          *) echo "Invalid _TIER: ${_TIER} (expected fast|full)" >&2; exit 1 ;;
-        esac
-        if ! [[ "${_RUN_ID}" =~ ^[A-Za-z0-9._-]{1,64}$ ]]; then
-          echo "Invalid _RUN_ID format" >&2
-          exit 1
-        fi
-        echo "Starting P1 verification: tier=${_TIER} run_id=${_RUN_ID}"
-
-  - id: 'npm-ci'
-    name: 'node:24'
-    entrypoint: 'bash'
-    args: ['-euo', 'pipefail', '-c', 'npm ci']
-
-  - id: 'typecheck'
-    name: 'node:24'
-    entrypoint: 'bash'
-    args: ['-euo', 'pipefail', '-c', 'npm run typecheck']
-
-  - id: 'unit-tests'
-    name: 'node:24'
-    entrypoint: 'bash'
-    args: ['-euo', 'pipefail', '-c', 'apt-get update -qq && apt-get install -y -qq python3-openpyxl && npm test']
-
-  - id: 'check-inventory'
-    name: 'node:24'
-    entrypoint: 'bash'
-    args: ['-euo', 'pipefail', '-c', 'npm run check:inventory']
-
-  - id: 'build'
-    name: 'node:24'
-    entrypoint: 'bash'
-    args: ['-euo', 'pipefail', '-c', 'npm run build']
+  - id: verify
+    name: node:24-bookworm
+    entrypoint: bash
     env:
-      - 'NEXT_TELEMETRY_DISABLED=1'
-
-  - id: 'full-env-prepare'
-    name: 'gcr.io/cloud-builders/docker'
-    entrypoint: 'bash'
+      - 'TIER=${_TIER}'
+      - 'GCS_PROGRESS_BUCKET=${_VERIFY_BUCKET}'
+      - 'GCS_TECHNIQUE_BUCKET=${_VERIFY_BUCKET}'
+      - 'GCS_SITE_BUCKET=${_VERIFY_BUCKET}'
+      - 'GCS_PROFESSIONAL_BUCKET=${_VERIFY_BUCKET}'
+    args: ['-ec', 'bash scripts/verify/cloud.sh "$$TIER" && touch /workspace/.verification-passed']
+    allowExitCodes: [1, 2]
+  - id: evidence
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    env: ['BUCKET=${_VERIFY_BUCKET}', 'RUN_ID=${_RUN_ID}', 'TIER=${_TIER}']
     args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
+      - -euc
       - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping full-env-prepare (tier=${_TIER})"
-          exit 0
+        if [[ "$$TIER" == full && "$$BUCKET" =~ ^or-review-verify-[a-z0-9-]+$$ && "$$RUN_ID" =~ ^[A-Za-z0-9_-]{1,64}$$ && -d verify-evidence ]]; then
+          gcloud storage cp -r verify-evidence "gs://$$BUCKET/runs/$$RUN_ID/$BUILD_ID/"
         fi
-        docker run --name or-p1-setup --volumes-from "$$(hostname)" -w /workspace node:24 bash -euo pipefail -c '
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update
-          apt-get install -y --no-install-recommends postgresql-client ca-certificates
-          rm -rf /var/lib/apt/lists/*
-          ./node_modules/.bin/playwright install --with-deps chromium
-        '
-        docker commit or-p1-setup or-p1-runner:local
-        docker rm -f or-p1-setup
-
-  - id: 'db-up'
-    name: 'gcr.io/cloud-builders/docker'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping db-up (tier=${_TIER})"
-          exit 0
-        fi
-        docker rm -f or-p1-pg >/dev/null 2>&1 || true
-        docker run -d --name or-p1-pg --network host -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postgres postgres:15
-        ready=0
-        for i in $(seq 1 30); do
-          if docker exec or-p1-pg pg_isready -U postgres -d postgres >/dev/null 2>&1; then
-            ready=1
-            break
-          fi
-          sleep 2
-        done
-        if [ "${ready}" -ne 1 ]; then
-          echo "PostgreSQL failed to become ready in time" >&2
-          docker logs or-p1-pg >&2 || true
-          exit 1
-        fi
-        for f in $(printf '%s\n' supabase/migrations/*.sql | LC_ALL=C sort); do
-          [ -f "${f}" ] || { echo "No migration files found in supabase/migrations" >&2; exit 1; }
-          echo "Applying migration: ${f}"
-          docker exec -i or-p1-pg psql -v ON_ERROR_STOP=1 -U postgres -d postgres -f - < "${f}"
-        done
-        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local node scripts/verify/write-local-env.mjs
-
-  - id: 'test-db'
-    name: 'gcr.io/cloud-builders/docker'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping test-db (tier=${_TIER})"
-          exit 0
-        fi
-        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c 'npm run test:db'
-
-  - id: 'test-integration'
-    name: 'gcr.io/cloud-builders/docker'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping test-integration (tier=${_TIER})"
-          exit 0
-        fi
-        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c 'npm run test:integration'
-
-  - id: 'e2e-build'
-    name: 'gcr.io/cloud-builders/docker'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping e2e-build (tier=${_TIER})"
-          exit 0
-        fi
-        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
-          set -a
-          . ./.env.local
-          set +a
-          NEXT_TELEMETRY_DISABLED=1 npm run build
-          node scripts/verify/db-reset.mjs
-          mkdir -p docs/frontend/evidence/raw verify-evidence/screenshots
-        '
-
-  - id: 'test-e2e'
-    name: 'gcr.io/cloud-builders/docker'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping test-e2e (tier=${_TIER})"
-          exit 0
-        fi
-        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
-          node --env-file=.env.local scripts/verify/with-app.mjs npm run test:e2e
-          test -s docs/frontend/evidence/raw/e2e-results.json
-          cp docs/frontend/evidence/raw/e2e-results.json verify-evidence/e2e-results.json
-        '
-
-  - id: 'review-seed'
-    name: 'gcr.io/cloud-builders/docker'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping review-seed (tier=${_TIER})"
-          exit 0
-        fi
-        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
-          node scripts/verify/db-reset.mjs
-          node --env-file=.env.local scripts/review-seed.mjs
-        '
-
-  - id: 'verify-axe'
-    name: 'gcr.io/cloud-builders/docker'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping verify-axe (tier=${_TIER})"
-          exit 0
-        fi
-        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
-          node --env-file=.env.local scripts/verify/with-app.mjs node scripts/verify/axe-audit.mjs
-        '
-
-  - id: 'verify-screenshots'
-    name: 'gcr.io/cloud-builders/docker'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping verify-screenshots (tier=${_TIER})"
-          exit 0
-        fi
-        docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
-          node --env-file=.env.local scripts/verify/with-app.mjs node scripts/verify/width-sweep.mjs
-        '
-
-  - id: 'upload-evidence'
-    name: 'gcr.io/cloud-builders/gcloud'
-    entrypoint: 'bash'
-    args:
-      - '-euo'
-      - 'pipefail'
-      - '-c'
-      - |
-        if [ "${_TIER}" != "full" ]; then
-          echo "Skipping upload-evidence (tier=${_TIER})"
-          exit 0
-        fi
-        test -s verify-evidence/e2e-results.json
-        test -s verify-evidence/axe-results.json
-        test -s verify-evidence/screenshots/manifest.json
-        gcloud storage cp --recursive verify-evidence/* "gs://run-sources-or-review-client-us-central1/or-p1-evidence/${_RUN_ID}/"
-
-  - id: 'verdict'
-    name: 'node:24'
-    entrypoint: 'bash'
-    args: ['-euo', 'pipefail', '-c', 'echo "P1_VERIFY_RESULT=PASS"']
-
-timeout: '3000s'
-
+        test -f /workspace/.verification-passed
+timeout: 3600s
 options:
+  machineType: E2_HIGHCPU_8
   logging: CLOUD_LOGGING_ONLY
-  machineType: 'E2_HIGHCPU_8'

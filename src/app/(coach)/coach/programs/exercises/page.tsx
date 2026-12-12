@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
-import { supabaseServer } from "@/lib/supabase/server";
-import { must } from "@/lib/supabase/must";
+import { requestDb } from "@/lib/db/server";
+import { must } from "@/lib/db/must";
 import { Icon } from "@/components/ui/icons";
 import { ExerciseEditor } from "./exercise-editor";
 import "./exercises.css";
@@ -14,15 +14,15 @@ const points = (s: string) => s.split(/\s*[·\n]\s*/).map((x) => x.trim()).filte
 export default async function Exercises({ searchParams }: { searchParams: Promise<{ q?: string; archived?: string; area?: string }> }) {
   await requireCoach();
   const sp = await searchParams; const q = (sp.q ?? "").trim(); const area = (sp.area ?? "").trim(); const showArchived = sp.archived === "1";
-  const supabase = await supabaseServer();
-  let query = supabase.from("exercises").select("id, name, name_en, category, equipment, instructions, key_points, common_mistakes, notes, archived_at").order("name");
+  const storeDb = await requestDb();
+  let query = storeDb.from("exercises").select("id, name, name_en, category, equipment, instructions, key_points, common_mistakes, notes, archived_at").order("name");
   query = showArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   const all = must(await query, true) ?? [];
   const areas = [...new Set(all.map((x) => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
   const ql = q.toLowerCase();
   const rows = all.filter((x) => (!q || x.name.includes(q) || x.name_en.toLowerCase().includes(ql) || x.category.includes(q)) && (!area || x.category === area));
   const ids = rows.map((x) => x.id);
-  const { data: videos } = ids.length ? await supabase.from("exercise_videos").select("exercise_id, url, reviewed_at, withdrawn_at").in("exercise_id", ids) : { data: [] as { exercise_id: string; url: string; reviewed_at: string | null; withdrawn_at: string | null }[] };
+  const { data: videos } = ids.length ? await storeDb.from("exercise_videos").select("exercise_id, url, reviewed_at, withdrawn_at").in("exercise_id", ids) : { data: [] as { exercise_id: string; url: string; reviewed_at: string | null; withdrawn_at: string | null }[] };
   const videoOf = new Map((videos ?? []).filter((v) => v.reviewed_at && !v.withdrawn_at).map((v) => [v.exercise_id, v.url]));
   const href = (a: string) => { const p = new URLSearchParams(); if (q) p.set("q", q); if (a) p.set("area", a); if (showArchived) p.set("archived", "1"); const s = p.toString(); return `/coach/programs/exercises${s ? `?${s}` : ""}`; };
 

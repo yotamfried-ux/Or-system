@@ -2,20 +2,8 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { createClient } from "@supabase/supabase-js";
-
-const {
-  NEXT_PUBLIC_SUPABASE_URL: url,
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
-  SUPABASE_SECRET_KEY: secret,
-  OR_TEST_DB_URL: db,
-  OR_TEST_APP_URL: app,
-  CRON_SECRET: cron,
-} = process.env;
-const authOptions = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
-const admin = createClient(url, secret, authOptions);
-const makeClient = () => createClient(url, key, authOptions);
-
+import {admin,anonymous,synthetic,db} from "../../scripts/verify/fixture.mjs";
+const {OR_TEST_APP_URL:app,CRON_SECRET:cron}=process.env;
 function result(response, action) {
   assert.equal(response.error?.code, undefined, `${action} failed: ${response.error?.code ?? response.error?.statusCode ?? "provider_error"}`);
   assert.equal(response.error, null, action);
@@ -31,42 +19,20 @@ function sql(statement) {
 async function createAccount(label, coach = false) {
   const email = `${label}.${randomUUID()}@example.com`;
   const password = `Synthetic-${randomUUID()}-Only!`;
-  const { user } = result(await admin.auth.admin.createUser({
-    email, password, email_confirm: true, user_metadata: { role: "coach" },
-  }), "create synthetic account");
-  assert.match(user.id, /^[0-9a-f-]{36}$/);
-  if (coach) sql(`update public.profiles set role='coach' where id='${user.id}'`);
-  const client = makeClient();
-  const { session } = result(await client.auth.signInWithPassword({ email, password }), "sign in");
-  assert.ok(session?.access_token);
-  return { email, user, client, token: session.access_token };
+  return synthetic(email,password,coach);
+
 }
 
 const rpc = async (client, name, args) => result(await client.rpc(name, args), name);
 
-test("Auth, relationship isolation, Storage and versioned Vercel routes", async (t) => {
+test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (t) => {
   const coach = await createAccount("coach", true);
   const trainee = await createAccount("trainee");
   const outsider = await createAccount("outsider");
-  const anonymous = makeClient();
-
-  await t.test("registered email can verify identity and recover a password", async () => {
-    const email = `recovery.${randomUUID()}@example.com`;
-    const password = `Synthetic-${randomUUID()}-Original!`;
-    const newPassword = `Synthetic-${randomUUID()}-Recovered!`;
-    const signup = result(await admin.auth.admin.generateLink({ type: "signup", email, password }), "signup link");
-    const client = makeClient();
-    const verified = result(await client.auth.verifyOtp({
-      type: "signup", token_hash: signup.properties.hashed_token,
-    }), "verification");
-    assert.equal(verified.user?.email, email);
-    const recovery = result(await admin.auth.admin.generateLink({ type: "recovery", email }), "recovery link");
-    result(await client.auth.verifyOtp({
-      type: "recovery", token_hash: recovery.properties.hashed_token,
-    }), "verify recovery");
-    result(await client.auth.updateUser({ password: newPassword }), "change password");
-    assert.ok((await makeClient().auth.signInWithPassword({ email, password })).error);
-    result(await makeClient().auth.signInWithPassword({ email, password: newPassword }), "recovered login");
+  await t.test("forged and cross-origin requests cannot sign out another account",async()=>{
+    const response=await fetch(app+"/auth/signout",{method:"POST",headers:{cookie:"or_session="+trainee.token,origin:"https://other.example.com"},redirect:"manual"});
+    assert.equal(response.status,403);
+    assert.equal((await fetch(app+"/api/v1/exports/"+randomUUID(),{headers:{cookie:"or_session="+trainee.token+"1"}})).status,401);
   });
 
   const invitation = await rpc(coach.client, "create_invitation_v1", { p_email: trainee.email });
@@ -79,7 +45,7 @@ test("Auth, relationship isolation, Storage and versioned Vercel routes", async 
     assert.deepEqual(result(await read(coach.client), "coach scope"), [{ id: relationship }]);
     assert.deepEqual(result(await read(outsider.client), "outsider scope"), []);
     assert.equal((await read(anonymous)).error?.code, "42501");
-    assert.equal((await outsider.client.rpc("run_engagement_jobs")).error?.code, "42501");
+    assert.equal((await outsider.client.rpc("run_engagement_jobs")).error?.message, "rpc_unavailable");
   });
 
   await t.test("concurrent workout sync preserves one revision and replays accepted operations", async () => {
@@ -126,25 +92,20 @@ test("Auth, relationship isolation, Storage and versioned Vercel routes", async 
 
   let approvedDeletion;
   await t.test("private media is uploaded through Storage and signed only for authorized users", async () => {
-    const mediaId = randomUUID();
-    const photo = await rpc(trainee.client, "reserve_private_media_v1", {
-      p_media_id: mediaId,
-      p_relationship_id: relationship,
-      p_kind: "progress_photo",
-      p_photo_month: `${new Date().toISOString().slice(0, 7)}-01`,
-      p_photo_angle: "front",
-      p_share_with_coach: true,
-    });
-    const bucket = "or-progress-photos";
+    const bucket="or-progress-photos";
     const syntheticImage = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aBOgAAAAASUVORK5CYII=", "base64");
-    const fileType = { contentType: "image/png", upsert: false };
-    assert.ok((await outsider.client.storage.from(bucket).upload(photo.object_name, syntheticImage, fileType)).error);
-    result(await trainee.client.storage.from(bucket).upload(photo.object_name, syntheticImage, fileType), "Storage upload");
-    await rpc(trainee.client, "finalize_private_media_v1", { p_media_id: mediaId });
-    assert.ok((await coach.client.storage.from(bucket).download(photo.object_name)).error);
-
+    async function upload(angle,token) {
+      const form=new FormData();
+      form.set("file",new File([syntheticImage],"test.png",{type:"image/png"}));
+      form.set("angle",angle);form.set("kind","progress_photo");form.set("share","on");
+      return fetch(app+"/api/v1/media",{method:"POST",headers:{origin:app,cookie:"or_session="+token},body:form});
+    }
+    assert.equal((await upload("front",outsider.token)).status,403);
+    const created=await upload("front",trainee.token);
+    assert.equal(created.status,201);
+    const {id:mediaId}=await created.json();
     const download = (token) => fetch(`${app}/api/v1/media/${mediaId}/download`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: token ? { cookie: `or_session=${token}` } : {},
     });
     assert.equal((await download()).status, 401);
     assert.equal((await download(outsider.token)).status, 404);
@@ -164,18 +125,9 @@ test("Auth, relationship isolation, Storage and versioned Vercel routes", async 
     await rpc(admin, "approve_private_media_deletion_v1", {
       p_media_id: mediaId, p_approval_reference: "synthetic-test",
     });
-    approvedDeletion = { mediaId, bucket, objectName: photo.object_name };
+    approvedDeletion = { mediaId, bucket, objectName: mediaId };
 
-    const retainedId = randomUUID();
-    const retained = await rpc(trainee.client, "reserve_private_media_v1", {
-      p_media_id: retainedId,
-      p_relationship_id: relationship,
-      p_kind: "progress_photo",
-      p_photo_month: photo.photo_month,
-      p_photo_angle: "side",
-    });
-    result(await trainee.client.storage.from(bucket).upload(retained.object_name, syntheticImage, fileType), "retained fixture upload");
-    await rpc(trainee.client, "finalize_private_media_v1", { p_media_id: retainedId });
+    assert.equal((await upload("side",trainee.token)).status,201);
   });
 
   await t.test("every route sends strict security headers", async () => {
@@ -198,13 +150,14 @@ test("Auth, relationship isolation, Storage and versioned Vercel routes", async 
     if (approvedDeletion) {
       const { mediaId, bucket, objectName } = approvedDeletion;
       assert.equal(sql(`select state from public.private_media where id='${mediaId}'`), "deleted");
-      assert.ok((await admin.storage.from(bucket).download(objectName)).error);
+      assert.equal(sql(`select count(*) from storage.objects where bucket_id='${bucket}' and name='${objectName}'`),"0");
     }
   });
 
   await t.test("session logout revokes database access for an existing token", async () => {
-    result(await trainee.client.auth.signOut({ scope: "local" }), "logout");
-    const oldClient = createClient(url, key, { ...authOptions, accessToken: async () => trainee.token });
+    const logout=await fetch(app+"/auth/signout",{method:"POST",headers:{origin:app,cookie:"or_session="+trainee.token},redirect:"manual"});
+    assert.equal(logout.status,303);
+    const oldClient=trainee.client;
     const rows = await oldClient.from("coach_trainees").select("id").eq("id", relationship);
     assert.deepEqual(result(rows, "revoked access"), []);
   });

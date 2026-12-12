@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireTrainee } from "@/lib/session";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { formatShortDate } from "@/lib/dates";
 import { PrivacyForm } from "../forms";
 
@@ -12,8 +12,8 @@ const reqKind: Record<string, string> = { access: "עיון", export: "עותק"
 /** Consents, privacy requests and legal links live here, off the main account page (Or's feedback), still one tap away. */
 export default async function PrivacyAndConsents() {
   await requireTrainee();
-  const supabase = await supabaseServer();
-  const [consents, reqs] = await Promise.all([supabase.rpc("my_consents_v1", {}), supabase.rpc("my_privacy_requests_v1", {})]);
+  const storeDb = await requestDb();
+  const [consents, reqs] = await Promise.all([storeDb.rpc("my_consents_v1", {}), storeDb.rpc("my_privacy_requests_v1", {})]);
   const cs = (consents.data ?? []) as { purpose: string; category: string; active: boolean; decision: string | null }[];
   const rs = (reqs.data ?? []) as { id: string; kind: string; state: string; submitted_at?: string; created_at?: string }[];
   return (

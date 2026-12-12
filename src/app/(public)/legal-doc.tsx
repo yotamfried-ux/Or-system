@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { Wordmark } from "@/components/ui/brand";
 
 // L02/L11/L12/LP06: shows only operator-approved published text. Nothing is
@@ -8,8 +8,8 @@ export async function LegalDoc({ kind, title }: { kind: "privacy_notice" | "acce
   type Doc = { version: number; content: { title?: string; text?: string; sections?: { heading: string; body: string }[] }; approved_at: string };
   let doc = null as Doc | null;
   if (kind !== "terms") {
-    const supabase = await supabaseServer();
-    const { data } = await supabase.rpc("published_content_v1", { p_kind: kind });
+    const storeDb = await requestDb();
+    const { data } = await storeDb.rpc("published_content_v1", { p_kind: kind });
     doc = (data as Doc | null) ?? null;
   }
   return (

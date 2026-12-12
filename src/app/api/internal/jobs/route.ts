@@ -1,7 +1,7 @@
 import { removeObject } from "@/server/gcs";
 import { cronAuthorized, errorResponse, jsonResponse } from "@/server/http";
 import { deliverNextReport, eosConfig } from "@/server/eos-export";
-import { jobClient } from "@/server/supabase";
+import { jobClient } from "@/server/clients";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -44,7 +44,7 @@ export async function GET(request: Request) {
     eos_export: async () => {
       const built = await client.rpc("pi_build_due_v1");
       if (built.error) return false;
-      const outcome = await deliverNextReport((fn, args) => client.rpc(fn, args), eosConfig());
+      const outcome = await deliverNextReport((fn, args) => client.rpc(fn as "pi_next_report_v1"|"pi_record_delivery_v1", args as never), eosConfig());
       return !outcome.attempted || outcome.status === 200 || outcome.status === 201;
     },
     retention: async () => !(await client.rpc("run_retention_v1", { p_dry_run: false, p_limit: 1000 })).error,

@@ -1,13 +1,13 @@
 import { sitePhoto } from "@/server/gcs";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 
 // LP06/LP08: serves a landing photo only when the live snapshot references it.
 export async function GET(_: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   if (!/^[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/.test(name)) return new Response(null, { status: 404 });
   const object = `landing/${name}`;
-  const supabase = await supabaseServer();
-  const { data: page } = await supabase.rpc("landing_page_v1");
+  const storeDb = await requestDb();
+  const { data: page } = await storeDb.rpc("landing_page_v1");
   const photos = ((page as { content?: { photos?: { object: string }[] } } | null)?.content?.photos ?? []).map((p) => p.object);
   if (!photos.includes(object)) return new Response(null, { status: 404 });
   const data=await sitePhoto(object).catch(()=>null);

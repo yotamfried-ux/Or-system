@@ -1,7 +1,7 @@
 "use server";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { asUser } from "@/server/trainee";
 import { requireCoach } from "@/lib/session";
 import { toActionError, type ActionResult } from "@/lib/rpc";
@@ -14,7 +14,7 @@ export async function publishProgram(programId: string, name: string, expectedVe
   try {
     await asUser(async db=>{
       await db.query("select public.publish_program_v1($1,$2,$3,$4)",[programId,name,expectedVersion,JSON.stringify(workouts)]);
-      if(deload) await db.query("insert into public.deload_approvals(program_id,version,coach_id) values($1,$2,auth.uid())",[programId,version]);
+      if(deload) await db.query("select or_private.approve_deload($1,$2)",[programId,version]);
       if(assignTo) await db.query("select public.assign_program_v1($1,$2,$3,$4)",[randomUUID(),assignTo,programId,version]);
     });
   } catch(e) {
@@ -27,9 +27,9 @@ export async function publishProgram(programId: string, name: string, expectedVe
 }
 
 export async function cloneProgram(sourceId: string, sourceVersion: number, name: string): Promise<ActionResult<{ id: string }>> {
-  const supabase = await supabaseServer();
+  const storeDb = await requestDb();
   const id = randomUUID();
-  const { error } = await supabase.rpc("clone_program_v1", { p_id: id, p_source_id: sourceId, p_source_version: sourceVersion, p_name: name });
+  const { error } = await storeDb.rpc("clone_program_v1", { p_id: id, p_source_id: sourceId, p_source_version: sourceVersion, p_name: name });
   if (error) return toActionError(error);
   revalidatePath("/coach/programs");
   return { ok: true, data: { id } };

@@ -2,7 +2,7 @@ import { PolicyPreview } from "@/components/policy";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
 import { requireTrainee } from "@/lib/session";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { CancellationButton } from "./forms";
@@ -13,11 +13,11 @@ const healthText: Record<string, string> = { current: "בתוקף", declaration_
 
 export default async function Account() {
   const s = await requireTrainee();
-  const supabase = await supabaseServer();
+  const storeDb = await requestDb();
   const [mem, landing, health] = await Promise.all([
-    s.relationshipId ? supabase.rpc("membership_summary_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
-    supabase.rpc("landing_page_v1"),
-    s.relationshipId ? supabase.rpc("health_status_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
+    s.relationshipId ? storeDb.rpc("membership_summary_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
+    storeDb.rpc("landing_page_v1"),
+    s.relationshipId ? storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
   ]);
   const m = (mem.error ? null : mem.data) as null | { id: string; tier: string; status: string; starts_on: string; ends_on: string; revision: number; remaining_days: number; remaining_sessions: number | null; cancellation_requested_on?: string | null; cancellation_deadline: string | null };
   const pendingCancel = !!(m && (m as { cancellation_requested_on?: string | null }).cancellation_requested_on);

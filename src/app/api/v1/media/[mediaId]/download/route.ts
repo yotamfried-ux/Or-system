@@ -1,7 +1,7 @@
 import {privateUrl} from "@/server/gcs";
 import { z } from "zod";
 import { errorResponse, jsonResponse, providerStatus } from "@/server/http";
-import { userClient } from "@/server/supabase";
+import { userClient } from "@/server/clients";
 
 export const dynamic = "force-dynamic";
 const lifetime = 60;

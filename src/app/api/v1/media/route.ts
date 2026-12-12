@@ -3,7 +3,7 @@ import { getSession } from "@/lib/session";
 import { sameOrigin } from "@/server/auth";
 import { putObject, removeObject } from "@/server/gcs";
 import { validUpload } from "@/server/file-validation.mjs";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { localDate } from "@/lib/dates";
 
 export async function POST(req:Request) {
@@ -24,7 +24,7 @@ export async function POST(req:Request) {
     catch { return new Response(null,{status:503}); }
   }
   if(s.role!=="trainee" || !s.relationshipId || (kind!=="technique_video"&&kind!=="progress_photo")) return new Response(null,{status:403});
-  const db=await supabaseServer();
+  const db=await requestDb();
   const angle=String(form.get("angle"));
   if(!video && !["front","side","back"].includes(angle)) return new Response(null,{status:400});
   const {data,error}=await db.rpc("reserve_private_media_v1",{

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { coachClients } from "@/lib/coach";
-import { supabaseServer } from "@/lib/supabase/server";
-import { must } from "@/lib/supabase/must";
+import { requestDb } from "@/lib/db/server";
+import { must } from "@/lib/db/must";
 import { addDaysIso, dayShort, formatTime, localDate, localRangeToUtc, weekRange } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { ScheduleForm, type Option } from "./schedule-form";
@@ -18,17 +18,17 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
   const anchor = sp.w && /^\d{4}-\d{2}-\d{2}$/.test(sp.w) ? new Date(sp.w + "T12:00:00Z") : new Date();
   const week = weekRange(anchor); const today = localDate(new Date());
   const r = localRangeToUtc(week.start, week.end);
-  const supabase = await supabaseServer();
+  const storeDb = await requestDb();
   const clients = await coachClients();
   const [cal, assigns] = await Promise.all([
-    supabase.from("calendar_workouts").select("id, relationship_id, assignment_id, workout_key, scheduled_at, state, revision").gte("scheduled_at", r.from).lt("scheduled_at", r.to).order("scheduled_at"),
-    supabase.from("program_assignments").select("id, relationship_id, program_id, program_version").is("ended_at", null),
+    storeDb.from("calendar_workouts").select("id, relationship_id, assignment_id, workout_key, scheduled_at, state, revision").gte("scheduled_at", r.from).lt("scheduled_at", r.to).order("scheduled_at"),
+    storeDb.from("program_assignments").select("id, relationship_id, program_id, program_version").is("ended_at", null),
   ]);
   const a = must(assigns, true) ?? [];
   const progIds = [...new Set(a.map((x) => x.program_id))];
   const [{ data: programs }, versions] = await Promise.all([
-    progIds.length ? supabase.from("programs").select("id, name").in("id", progIds) : Promise.resolve({ data: [] as { id: string; name: string }[] }),
-    Promise.all(a.map(async (x) => ({ id: x.id, w: ((must(await supabase.from("program_versions").select("workouts").eq("program_id", x.program_id).eq("version", x.program_version).maybeSingle(), true))?.workouts ?? []) as { key: string; name: string }[] }))),
+    progIds.length ? storeDb.from("programs").select("id, name").in("id", progIds) : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+    Promise.all(a.map(async (x) => ({ id: x.id, w: ((must(await storeDb.from("program_versions").select("workouts").eq("program_id", x.program_id).eq("version", x.program_version).maybeSingle(), true))?.workouts ?? []) as { key: string; name: string }[] }))),
   ]);
   const name = new Map(clients.map((c) => [c.relationshipId, c.name]));
   const options: Option[] = a.filter((x) => clients.find((c) => c.relationshipId === x.relationship_id)?.active).map((x) => ({ relationshipId: x.relationship_id, name: name.get(x.relationship_id) ?? "מתאמנת", assignmentId: x.id, programName: programs?.find((p) => p.id === x.program_id)?.name ?? "תוכנית", workouts: (versions.find((v) => v.id === x.id)?.w ?? []).map((w) => ({ key: w.key, name: w.name })) }));

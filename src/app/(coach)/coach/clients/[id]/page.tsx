@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { loadClientProfile, workoutLabel } from "@/lib/client-profile";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
@@ -31,7 +31,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const openPains = p.pains.filter((x) => x.notificationId);
   const focus = sp.pain ? p.pains.find((x) => x.id === sp.pain) : null;
   const m = p.membership as null | { id:string;revision:number;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
-  const plans = tab === "membership" && s.caps.owner ? (((await (await supabaseServer()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean }[]).filter((x) => x.available) : [];
+  const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean }[]).filter((x) => x.available) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (

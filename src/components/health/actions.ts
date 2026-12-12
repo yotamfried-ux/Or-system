@@ -14,7 +14,7 @@ export async function submitHealth(contentVersionId: string, answers: Record<str
     const clearanceRequired=await asUser(async db=>{
       const {rows}=await db.query("select id,clearance_required from public.submit_health_v1($1,$2,$3,$4,$5)",
         [s.relationshipId,contentVersionId,signedName.trim(),JSON.stringify(answers),requestId]);
-      await db.query("insert into public.declaration_details(declaration_id,limitations,details) values($1,$2,$3) on conflict do nothing",
+      await db.query("select or_private.declaration_notes($1,$2,$3)",
         [rows[0].id,limitations.trim()||null,details.trim()||null]);
       return Boolean(rows[0].clearance_required);
     });
