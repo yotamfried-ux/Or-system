@@ -18,3 +18,7 @@ describe("email delivery infrastructure", () => {
     }
   });
 });
+
+// intentional ci rejection check
+it('intentional failure', () => { expect(1).toBe(2); });
+
