@@ -24,3 +24,18 @@ Branch ownership: frontend work lives on `claude/or-p1-completion`; Antigravity 
 3. Publish privacy notice and terms only after Or/legal approval via `published_content_v1`.
 4. Set `NEXT_PUBLIC_APP_URL` (canonical/OG), `LANDING_INDEXING=on` only for the final public host, `SESSION_SECRET`, `LEAD_HASH_SECRET`, `CRON_SECRET`.
 5. Run the cloud verification (`cloudbuild.p1-verify.yaml`) on the integrated SHA; `pgtap` tests could not run in the frontend sandbox (extension unavailable).
+
+## Infrastructure documentation corrections requested from Antigravity
+Vercel and Supabase are retired; only Google Cloud (`or-review-client`: Cloud Run `or-review-staging`, Cloud SQL `or-review-pg` PostgreSQL 15, Cloud Build, Artifact Registry, Secret Manager, GCS per verified provisioning) is authorized. A Vercel preview of `7da94f6` reported Ready; it is **not** acceptance or deployment evidence. Antigravity to:
+1. Disconnect the legacy Vercel GitHub integration for `or-review`.
+2. Correct stale transitional text in `INFRASTRUCTURE.md` (lines on transitional `NEXT_PUBLIC_SUPABASE_*`, "legacy CI" Docker Supabase, and the `/api/cloudsql/query` / `/api/auth/token` active-development note — those insecure patterns must not be used) and `docs/infrastructure/manifest.json`.
+3. Migrate `.github/workflows/backend.yml` to plain PostgreSQL 15.
+4. Run the DB compatibility/integration suite on **PostgreSQL 15** (the frontend sandbox only had PostgreSQL 16 and no `pgtap`; its results are not full verification of the deployed environment).
+Frontend side done: `.env.example` no longer lists Supabase/Vercel keys; `docs/deploy/vercel-review-prompt.md` marked retired; no `vercel.json`; no Supabase dependency in `package.json`.
+
+## Public release switches
+| Variable | Public release | Effect |
+|---|---|---|
+| `REVIEW_DEPLOYMENT` | **unset** | Review bar, demo logins, `/review*`, `/llms.txt`, review screenshots (now served only by `/review/shot/*`, never from `public/`) return 404 / are not rendered |
+| `LEADS_ENABLED` | `on` only after Or/legal approve the privacy notice | When not `on`, `POST /api/v1/leads` returns 404 and the landing page shows a closed-contact notice instead of the form |
+| `LANDING_INDEXING` | `on` on the final public host only | Enables indexing + sitemap; otherwise noindex and `Disallow: /` |

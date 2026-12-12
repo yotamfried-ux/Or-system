@@ -1,6 +1,6 @@
 {
  "capturedAt": "2026-12-05T21:02:20.531Z",
- "base": "https://or-review.vercel.app",
+ "base": "https://review-host",
  "commit": "26a15cd",
  "note": "Synthetic review data only",
  "shots": [
@@ -11,7 +11,7 @@
    "he": "דף הנחיתה",
    "path": "/",
    "width": 390,
-   "file": "/review-shots/visitor-landing-390.jpg"
+   "file": "/review/shot/visitor-landing-390.jpg"
   },
   {
    "as": "visitor",
@@ -20,7 +20,7 @@
    "he": "דף הנחיתה",
    "path": "/",
    "width": 1440,
-   "file": "/review-shots/visitor-landing-1440.jpg"
+   "file": "/review/shot/visitor-landing-1440.jpg"
   },
   {
    "as": "visitor",
@@ -29,7 +29,7 @@
    "he": "מדיניות פרטיות",
    "path": "/privacy",
    "width": 390,
-   "file": "/review-shots/visitor-privacy-390.jpg"
+   "file": "/review/shot/visitor-privacy-390.jpg"
   },
   {
    "as": "visitor",
@@ -38,7 +38,7 @@
    "he": "מדיניות פרטיות",
    "path": "/privacy",
    "width": 1440,
-   "file": "/review-shots/visitor-privacy-1440.jpg"
+   "file": "/review/shot/visitor-privacy-1440.jpg"
   },
   {
    "as": "visitor",
@@ -47,7 +47,7 @@
    "he": "תקנון",
    "path": "/terms",
    "width": 390,
-   "file": "/review-shots/visitor-terms-390.jpg"
+   "file": "/review/shot/visitor-terms-390.jpg"
   },
   {
    "as": "visitor",
@@ -56,7 +56,7 @@
    "he": "תקנון",
    "path": "/terms",
    "width": 1440,
-   "file": "/review-shots/visitor-terms-1440.jpg"
+   "file": "/review/shot/visitor-terms-1440.jpg"
   },
   {
    "as": "visitor",
@@ -65,7 +65,7 @@
    "he": "הצהרת נגישות",
    "path": "/accessibility",
    "width": 390,
-   "file": "/review-shots/visitor-accessibility-390.jpg"
+   "file": "/review/shot/visitor-accessibility-390.jpg"
   },
   {
    "as": "visitor",
@@ -74,7 +74,7 @@
    "he": "הצהרת נגישות",
    "path": "/accessibility",
    "width": 1440,
-   "file": "/review-shots/visitor-accessibility-1440.jpg"
+   "file": "/review/shot/visitor-accessibility-1440.jpg"
   },
   {
    "as": "coach",
@@ -83,7 +83,7 @@
    "he": "היום",
    "path": "/coach",
    "width": 1440,
-   "file": "/review-shots/coach-today-1440.jpg"
+   "file": "/review/shot/coach-today-1440.jpg"
   },
   {
    "as": "coach",
@@ -92,7 +92,7 @@
    "he": "היום",
    "path": "/coach",
    "width": 390,
-   "file": "/review-shots/coach-today-390.jpg"
+   "file": "/review/shot/coach-today-390.jpg"
   },
   {
    "as": "coach",
@@ -101,7 +101,7 @@
    "he": "לקוחות",
    "path": "/coach/clients",
    "width": 1440,
-   "file": "/review-shots/coach-clients-1440.jpg"
+   "file": "/review/shot/coach-clients-1440.jpg"
   },
   {
    "as": "coach",
@@ -110,7 +110,7 @@
    "he": "כרטיס לקוחה",
    "path": "/coach/clients/:id",
    "width": 1440,
-   "file": "/review-shots/coach-client-1440.jpg"
+   "file": "/review/shot/coach-client-1440.jpg"
   },
   {
    "as": "coach",
@@ -119,7 +119,7 @@
    "he": "לקוחות",
    "path": "/coach/clients",
    "width": 390,
-   "file": "/review-shots/coach-clients-390.jpg"
+   "file": "/review/shot/coach-clients-390.jpg"
   },
   {
    "as": "coach",
@@ -128,7 +128,7 @@
    "he": "לוח שנה",
    "path": "/coach/calendar",
    "width": 1440,
-   "file": "/review-shots/coach-calendar-1440.jpg"
+   "file": "/review/shot/coach-calendar-1440.jpg"
   },
   {
    "as": "coach",
@@ -137,7 +137,7 @@
    "he": "לוח שנה",
    "path": "/coach/calendar",
    "width": 390,
-   "file": "/review-shots/coach-calendar-390.jpg"
+   "file": "/review/shot/coach-calendar-390.jpg"
   },
   {
    "as": "coach",
@@ -146,7 +146,7 @@
    "he": "תוכניות",
    "path": "/coach/programs",
    "width": 1440,
-   "file": "/review-shots/coach-programs-1440.jpg"
+   "file": "/review/shot/coach-programs-1440.jpg"
   },
   {
    "as": "coach",
@@ -155,7 +155,7 @@
    "he": "תוכניות",
    "path": "/coach/programs",
    "width": 390,
-   "file": "/review-shots/coach-programs-390.jpg"
+   "file": "/review/shot/coach-programs-390.jpg"
   },
   {
    "as": "coach",
@@ -164,7 +164,7 @@
    "he": "ספריית תרגילים",
    "path": "/coach/programs/exercises",
    "width": 1440,
-   "file": "/review-shots/coach-exercises-1440.jpg"
+   "file": "/review/shot/coach-exercises-1440.jpg"
   },
   {
    "as": "coach",
@@ -173,7 +173,7 @@
    "he": "ספריית תרגילים",
    "path": "/coach/programs/exercises",
    "width": 390,
-   "file": "/review-shots/coach-exercises-390.jpg"
+   "file": "/review/shot/coach-exercises-390.jpg"
   },
   {
    "as": "coach",
@@ -182,7 +182,7 @@
    "he": "הודעות",
    "path": "/coach/messages",
    "width": 1440,
-   "file": "/review-shots/coach-messages-1440.jpg"
+   "file": "/review/shot/coach-messages-1440.jpg"
   },
   {
    "as": "coach",
@@ -191,7 +191,7 @@
    "he": "הודעות",
    "path": "/coach/messages",
    "width": 390,
-   "file": "/review-shots/coach-messages-390.jpg"
+   "file": "/review/shot/coach-messages-390.jpg"
   },
   {
    "as": "coach",
@@ -200,7 +200,7 @@
    "he": "דוחות",
    "path": "/coach/reports",
    "width": 1440,
-   "file": "/review-shots/coach-reports-1440.jpg"
+   "file": "/review/shot/coach-reports-1440.jpg"
   },
   {
    "as": "coach",
@@ -209,7 +209,7 @@
    "he": "דוחות",
    "path": "/coach/reports",
    "width": 390,
-   "file": "/review-shots/coach-reports-390.jpg"
+   "file": "/review/shot/coach-reports-390.jpg"
   },
   {
    "as": "coach",
@@ -218,7 +218,7 @@
    "he": "הגדרות",
    "path": "/coach/settings",
    "width": 1440,
-   "file": "/review-shots/coach-settings-1440.jpg"
+   "file": "/review/shot/coach-settings-1440.jpg"
   },
   {
    "as": "coach",
@@ -227,7 +227,7 @@
    "he": "הגדרות",
    "path": "/coach/settings",
    "width": 390,
-   "file": "/review-shots/coach-settings-390.jpg"
+   "file": "/review/shot/coach-settings-390.jpg"
   },
   {
    "as": "coach",
@@ -236,7 +236,7 @@
    "he": "עוד",
    "path": "/coach/more",
    "width": 1440,
-   "file": "/review-shots/coach-more-1440.jpg"
+   "file": "/review/shot/coach-more-1440.jpg"
   },
   {
    "as": "coach",
@@ -245,7 +245,7 @@
    "he": "עוד",
    "path": "/coach/more",
    "width": 390,
-   "file": "/review-shots/coach-more-390.jpg"
+   "file": "/review/shot/coach-more-390.jpg"
   },
   {
    "as": "trainee",
@@ -254,7 +254,7 @@
    "he": "היום",
    "path": "/app",
    "width": 390,
-   "file": "/review-shots/trainee-today-390.jpg"
+   "file": "/review/shot/trainee-today-390.jpg"
   },
   {
    "as": "trainee",
@@ -263,7 +263,7 @@
    "he": "לוח שנה",
    "path": "/app/calendar",
    "width": 390,
-   "file": "/review-shots/trainee-calendar-390.jpg"
+   "file": "/review/shot/trainee-calendar-390.jpg"
   },
   {
    "as": "trainee",
@@ -272,7 +272,7 @@
    "he": "התקדמות",
    "path": "/app/progress",
    "width": 390,
-   "file": "/review-shots/trainee-progress-390.jpg"
+   "file": "/review/shot/trainee-progress-390.jpg"
   },
   {
    "as": "trainee",
@@ -281,7 +281,7 @@
    "he": "הודעות",
    "path": "/app/messages",
    "width": 390,
-   "file": "/review-shots/trainee-messages-390.jpg"
+   "file": "/review/shot/trainee-messages-390.jpg"
   },
   {
    "as": "trainee",
@@ -290,7 +290,7 @@
    "he": "חשבון",
    "path": "/app/account",
    "width": 390,
-   "file": "/review-shots/trainee-account-390.jpg"
+   "file": "/review/shot/trainee-account-390.jpg"
   },
   {
    "as": "trainee",
@@ -299,7 +299,7 @@
    "he": "פרטיות והסכמות",
    "path": "/app/account/privacy",
    "width": 390,
-   "file": "/review-shots/trainee-privacy-390.jpg"
+   "file": "/review/shot/trainee-privacy-390.jpg"
   },
   {
    "as": "trainee",
@@ -308,7 +308,7 @@
    "he": "הצהרת בריאות",
    "path": "/app/account/health",
    "width": 390,
-   "file": "/review-shots/trainee-health-390.jpg"
+   "file": "/review/shot/trainee-health-390.jpg"
   },
   {
    "as": "newbie",
@@ -317,7 +317,7 @@
    "he": "הצטרפות",
    "path": "/onboarding",
    "width": 390,
-   "file": "/review-shots/newbie-onboarding-390.jpg"
+   "file": "/review/shot/newbie-onboarding-390.jpg"
   }
  ]
 }

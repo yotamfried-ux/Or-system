@@ -218,7 +218,6 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .wdial__center b { font-size: 30px; color: var(--ink); font-weight: 700; line-height: 1; }
 
 /* "temporary image" label on placeholder photography (until Or's own photos arrive) */
-.tmp-label { position: absolute; inset-inline-start: 10px; top: 10px; z-index: 2; background: rgba(20, 42, 76, .72); color: #fff; font: 600 11.5px var(--font-ui); padding: 3px 8px; border-radius: 999px; }
 
 /* Line chart (trainee progress) */
 .lchart { margin: 0; }

@@ -24,3 +24,11 @@ Status: **CANDIDATE — not yet declared ready.** Exact SHA is recorded in the P
 
 ## Restricted functionality
 Trainee/coach app routes require sign-in; until Antigravity confirms real data readiness, deploy with invitations disabled or no real trainee accounts. See `parallel-integration-contract.md`.
+
+## Update — infrastructure enforcement and indicator cleanup
+- **Hosting:** only Google Cloud is authorized. The Vercel preview of `7da94f6` is not acceptance evidence; disconnection and doc corrections are requested from Antigravity in `parallel-integration-contract.md`. `.env.example` no longer lists Supabase/Vercel keys.
+- **Database:** local verification used PostgreSQL 16 without `pgtap`. It is NOT verification of Cloud SQL PostgreSQL 15; PG15 checks are handed to Antigravity.
+- **Removed from the public product:** internal screenshots (moved out of `public/` to `review-assets/`, served only by `/review/shot/*` under `REVIEW_DEPLOYMENT=on`), `/temp-imagery` URL (illustrative faceless images now under `/or/img/`, no label), image-label CSS, the unused "not built" screen component, unused synthetic fixture module, `/api/review/switch` outside review deployments.
+- **Server-level collection switch:** `LEADS_ENABLED` must be `on` for `POST /api/v1/leads` and for the form to render; otherwise the endpoint returns 404 and the page shows a closed-contact notice.
+- **Regression checks:** `tests/public-release.test.ts` (unit) and `npm run check:indicators` (`scripts/verify/indicator-scan.mjs`: renders visitor, coach, trainee and onboarding routes at 390 and 1440, fails on forbidden wording/elements and on reachable review/demo URLs).
+- **Intentional internal functionality remaining:** review bar, demo login, `/review*`, `/llms.txt`, review screenshots — all server-gated by `REVIEW_DEPLOYMENT=on`, which must be unset on the public deployment.

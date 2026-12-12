@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { hiddenRobots } from "@/lib/robots-policy";
 import { reviewTools } from "@/lib/review";
-import manifest from "../../../../public/review-shots/manifest.json";
+import manifest from "../../../../review-assets/shots/manifest.json";
 import "../review.css";
 
 export const metadata = { title: "צילומי מסך לבדיקה", robots: hiddenRobots() };

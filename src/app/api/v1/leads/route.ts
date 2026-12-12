@@ -21,6 +21,8 @@ const Lead = z.object({
 });
 
 export async function POST(request: Request) {
+  // Personal-data collection stays off until Or and legal approve the privacy notice (LEADS_ENABLED=on).
+  if (process.env.LEADS_ENABLED !== "on") return errorResponse("collection_disabled", 404);
   const secret = process.env.LEAD_HASH_SECRET;
   if (!secret) return errorResponse("unavailable", 503);
   let body: unknown;

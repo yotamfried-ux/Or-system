@@ -17,6 +17,7 @@
     "db:reset": "node scripts/verify/db-reset.mjs",
     "jobs:local": "node --env-file-if-exists=.env.local scripts/local-jobs.mjs",
     "check:inventory": "node scripts/check-data-inventory.mjs",
+    "check:indicators": "node scripts/verify/indicator-scan.mjs",
     "types:db": "node scripts/verify/schema.mjs",
     "test:e2e": "playwright test",
     "review:seed": "node scripts/review-seed.mjs",

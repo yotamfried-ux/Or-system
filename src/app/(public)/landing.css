@@ -107,3 +107,6 @@
 .lp-menu__panel .btn { margin-top: 6px; }
 .lp-unpub { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; padding: 24px; }
 .lp-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+.lp-contact__closed { background:#fff; border-radius:24px; padding:28px; grid-column:span 7; }
+.lp-contact__closed h3 { margin:0 0 8px; }
