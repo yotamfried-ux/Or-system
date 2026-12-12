@@ -143,7 +143,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
               <div><dt>תקופה</dt><dd><bdi className="num">{m.starts_on.split("-").reverse().join(".")}–{m.ends_on.split("-").reverse().join(".")}</bdi></dd></div>
               <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
-              <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency, maximumFractionDigits: 0 }).format(m.price_minor / 100)}</bdi></dd></div>
+              <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", maximumFractionDigits: 0 }).format(m.price_minor / 100)}</bdi></dd></div>
             </dl>
           ) : s.caps.owner ? <StartMembership relationshipId={id} plans={plans} today={localDate(new Date())} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
           {m?.status==="active"&&s.caps.owner&&<ReplaceMembership id={m.id} revision={m.revision} plans={plans}/>}

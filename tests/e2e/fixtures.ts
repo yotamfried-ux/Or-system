@@ -7,7 +7,8 @@ import { test, type Page } from "@playwright/test";
 export const TZ = "Asia/Jerusalem";
 
 export function sql(statement: string) {
-  return execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", String(db), "-c", statement], { encoding: "utf8" }).trim();
+  if (!db) throw new Error("isolated database url required");
+  return execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", db, "-c", statement], { encoding: "utf8" }).trim();
 }
 const q = (s: string) => `'${s.replaceAll("'", "''")}'`;
 

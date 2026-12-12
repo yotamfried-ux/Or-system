@@ -6,6 +6,7 @@ import { withRequestContext, type RequestContext } from "@/lib/cloudsql-client";
 import { signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/lib/auth/session";
 import { verifyPassword as legacyPassword } from "@/lib/auth/password";
 import { mac, passwordHash, verifyPassword, verified, signed } from "./credentials.mjs";
+import { deliverAuthEmailById } from "./email";
 
 const identity = { uid:null, role:"or_identity" } as const;
 const lifetime = 8*3600;
@@ -100,10 +101,13 @@ export async function requestIdentity() {
     email=email.trim().toLowerCase();
     const id=randomUUID();
     const digest=createHash("sha256").update(signed("recovery",id)).digest("hex");
-    if(email.length<=254 && await allowed(email,"recovery")) await withRequestContext(identity,db=>db.query(
-      `insert into auth.password_reset_tokens(id,user_id,expires_at,token_hash)
-       select $1,u.id,now()+interval '20 minutes',$3 from auth.users u
-       where lower(u.email)=$2 and ${validUser}`,[id,email,digest]));
+    if(email.length<=254 && await allowed(email,"recovery")) {
+      const inserted = await withRequestContext(identity,db=>db.query(
+        `insert into auth.password_reset_tokens(id,user_id,expires_at,token_hash)
+         select $1,u.id,now()+interval '20 minutes',$3 from auth.users u
+         where lower(u.email)=$2 and ${validUser} returning id`,[id,email,digest]));
+      if (inserted.rows[0]?.id) await deliverAuthEmailById(id).catch(() => false);
+    }
     return ok;
   }
   async function activate(email:string,token:string) {
@@ -112,6 +116,7 @@ export async function requestIdentity() {
     const id=randomUUID();
     const digest=createHash("sha256").update(signed("recovery",id)).digest("hex");
     await withRequestContext(identity,db=>db.query("select auth.queue_activation($1,$2,$3,$4)",[email,token,id,digest]));
+    await deliverAuthEmailById(id).catch(() => false);
   }
   async function exchangeCodeForSession(code:string) {
     if (!verified("recovery",code)) return unavailable;

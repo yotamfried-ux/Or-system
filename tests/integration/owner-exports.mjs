@@ -13,11 +13,10 @@ const ok = (r, what) => { assert.equal(r.error, null, `${what}: ${r.error?.code 
 const sql = (s) => execFileSync(process.env.OR_TEST_PSQL ?? "psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", db, "-c", s],
   { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
-async function account(label, coach = false) {
+async function account(label, coach = false, stepUp = false) {
   const email = `${label}.${randomUUID()}@example.com`;
   const password = `Synthetic-${randomUUID()}-Only!`;
-  return synthetic(email,password,coach);
-
+  return synthetic(email,password,coach,stepUp);
 }
 
 const call = (path, token, body, method = "POST") => fetch(`${app}${path}`, {
@@ -92,11 +91,13 @@ test("owner exports need an owner (no step-up) and download exactly once", async
   });
 
   await t.test("approved access request is delivered only to the requester", async () => {
+    const steppedOwner = await account("owner-stepped", true, true);
+    ok(await admin.rpc("grant_owner_v1", { p_profile_id: steppedOwner.user.id }), "grant stepped owner");
     const requestId = randomUUID();
     ok(await trainee.client.rpc("submit_privacy_request_v1", { p_id: requestId, p_kind: "access" }), "submit");
     const early = await call(`/api/v1/privacy-requests/${requestId}/export`, trainee.token, { id: randomUUID() });
     assert.equal(early.status, 404, "not deliverable before approval");
-    ok(await owner.client.rpc("decide_privacy_request_v1", { p_id: requestId, p_decision: "approved", p_reason: "identity verified (synthetic)" }), "approve");
+    ok(await steppedOwner.client.rpc("decide_privacy_request_v1", { p_id: requestId, p_decision: "approved", p_reason: "identity verified (synthetic)" }), "approve");
     const ownerTry = await call(`/api/v1/privacy-requests/${requestId}/export`, stepped, { id: randomUUID() });
     assert.equal(ownerTry.status, 404, "owner cannot generate the subject's file");
     const created = await call(`/api/v1/privacy-requests/${requestId}/export`, trainee.token, { id: randomUUID() });

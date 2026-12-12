@@ -1,4 +1,5 @@
 import { removeObject } from "@/server/gcs";
+import { deliverPendingAuthEmails } from "@/server/email";
 import { cronAuthorized, errorResponse, jsonResponse } from "@/server/http";
 import { deliverNextReport, eosConfig } from "@/server/eos-export";
 import { jobClient } from "@/server/clients";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 type JobClient = NonNullable<ReturnType<typeof jobClient>>;
-type Job = "membership" | "engagement" | "media_deletion" | "export_purge" | "retention" | "eos_export";
+type Job = "membership" | "engagement" | "media_deletion" | "export_purge" | "retention" | "eos_export" | "email_delivery";
 
 async function deleteApprovedMedia(client: JobClient): Promise<boolean> {
   const { data, error } = await client.rpc("private_media_deletion_queue_v1", { p_limit: 15 });
@@ -48,6 +49,7 @@ export async function GET(request: Request) {
       return !outcome.attempted || outcome.status === 200 || outcome.status === 201;
     },
     retention: async () => !(await client.rpc("run_retention_v1", { p_dry_run: false, p_limit: 1000 })).error,
+    email_delivery: () => deliverPendingAuthEmails(20),
   };
   const run = async (job: Job) => {
     const attemptedAt = new Date().toISOString();

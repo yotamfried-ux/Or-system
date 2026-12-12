@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Faceless illustrative imagery (not Or, her studio or her clients); internal asset notes live in docs/handoff/illustrative-imagery.md.
 const svcImg: Record<Service["kind"], string> = { online: "/or/img/stilllife.jpg", personal: "/or/img/barbell.jpg", group: "/or/img/group.jpg" };
-const ils = (minor: number, cur = "ILS") => new Intl.NumberFormat("he-IL", { style: "currency", currency: cur, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
+const ils = (minor: number, cur?: string | null) => new Intl.NumberFormat("he-IL", { style: "currency", currency: cur || "ILS", maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
 
 function SceneImg({ src, className = "" }: { src: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
