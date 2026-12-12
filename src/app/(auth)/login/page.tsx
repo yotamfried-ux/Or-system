@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession, homeFor } from "@/lib/session";
 import { LoginForm } from "./form";
-import { reviewDeployment } from "@/lib/review";
+import { reviewTools } from "@/lib/review";
 import { demoLogin } from "@/app/review/actions";
 
 export const metadata = { title: "כניסה" };
@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <h1 id="t" className="display" style={{ fontSize: 30 }}>כניסה לחשבון</h1>
         <p className="muted">למתאמנות ולאור. אין לך חשבון? החשבון נפתח דרך הזמנה מאור.</p>
       </div>
-      {(reviewDeployment() || process.env.NODE_ENV !== "production") && (
+      {reviewTools() && (
         <div className="banner banner--info stack-sm" role="note">
           <b>גרסת בדיקה: כניסה מהירה בלי משתמש</b>
           <div className="row">

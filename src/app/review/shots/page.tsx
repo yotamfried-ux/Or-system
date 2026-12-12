@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { hiddenRobots } from "@/lib/robots-policy";
-import { reviewDeployment } from "@/lib/review";
+import { reviewTools } from "@/lib/review";
 import manifest from "../../../../public/review-shots/manifest.json";
 import "../review.css";
 
@@ -8,7 +8,7 @@ export const metadata = { title: "צילומי מסך לבדיקה", robots: hid
 
 // Screenshot gallery for AI/testing tools (regenerate: BASE=<site> node tests/tools/ai-shots.mjs). Synthetic data only.
 export default function ReviewShots() {
-  if (!(reviewDeployment() || process.env.NODE_ENV !== "production")) notFound();
+  if (!reviewTools()) notFound();
   return (
     <main id="main" className="rv">
       <header className="rv-head">

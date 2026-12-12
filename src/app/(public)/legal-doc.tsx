@@ -23,9 +23,26 @@ export async function LegalDoc({ kind, title }: { kind: "privacy_notice" | "acce
             {doc.content.text && <p style={{ whiteSpace: "pre-line", lineHeight: 1.8 }}>{doc.content.text}</p>}
             {doc.content.sections?.map((s) => <section key={s.heading} className="stack-sm"><h2 style={{ fontSize: 22 }}>{s.heading}</h2><p style={{ whiteSpace: "pre-line", lineHeight: 1.8 }}>{s.body}</p></section>)}
           </>
+        ) : kind === "accessibility" ? (
+          <>
+            <p style={{ lineHeight: 1.8 }}>אנו פועלים להנגשת האתר והאפליקציה לאנשים עם מוגבלויות. ההנגשה מבוצעת בהתאם לתקן הישראלי ת״י 5568 ברמת AA, ובהתייחסות להנחיות WCAG 2.2 ברמה AA כיעד הנדסי.</p>
+            <section className="stack-sm"><h2 style={{ fontSize: 22 }}>מה בוצע</h2>
+              <ul style={{ lineHeight: 1.8 }}>
+                <li>מבנה סמנטי, כותרות וקישור דילוג לתוכן.</li>
+                <li>תמיכה מלאה בעברית ובכיווניות מימין לשמאל, כולל רצפים משולבים של עברית ואנגלית.</li>
+                <li>ניווט במקלדת וסימון מיקוד גלוי.</li>
+                <li>תוויות לשדות טופס והודעות שגיאה מוצמדות לשדה.</li>
+                <li>כיבוד העדפת הפחתת תנועה של מערכת ההפעלה.</li>
+                <li>תמונות תוכן כוללות טקסט חלופי; תמונות קישוט מוסתרות מקוראי מסך.</li>
+              </ul></section>
+            <section className="stack-sm"><h2 style={{ fontSize: 22 }}>מגבלות ידועות</h2>
+              <p style={{ lineHeight: 1.8 }}>ייתכן שחלקים מהאתר עדיין אינם נגישים במלואם. בדיקות ידניות עם קורא מסך (NVDA, VoiceOver) טרם הושלמו ולכן אין הצהרה על עמידה מלאה בתקן. אם נתקלתם בקושי, פנו אלינו ונעשה כל מאמץ לספק חלופה נגישה.</p></section>
+            <section className="stack-sm"><h2 style={{ fontSize: 22 }}>פניות בנושא נגישות</h2>
+              <p style={{ lineHeight: 1.8 }}>פרטי רכז/ת הנגישות ודרכי הפנייה יפורסמו כאן לאחר אישורם על ידי אור.</p></section>
+          </>
         ) : (
           <div className="banner banner--info" role="status">
-            <p>הנוסח הרשמי של העמוד הזה ממתין לאישור משפטי ולאישור של אור, ולכן עוד לא פורסם. בסביבת הבדיקה הזו אין שימוש בנתונים אמיתיים.</p>
+            <p>הנוסח המלא של העמוד הזה בהכנה ויפורסם לאחר אישור משפטי ואישור של אור.</p>
           </div>
         )}
         <p><Link href="/">חזרה לדף הבית</Link></p>

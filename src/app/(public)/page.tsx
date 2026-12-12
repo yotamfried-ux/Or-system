@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = p.content.seo?.title || "אור · אימונים וליווי אישי";
   const description = p.content.seo?.description || p.content.hero?.subtitle || "";
   const url = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
-  return { title: { absolute: title }, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "he_IL", type: "website" }, robots: index ? { index, follow: index } : hiddenRobots() };
+  return { title: { absolute: title }, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "he_IL", type: "website", siteName: "אור", images: [{ url: "/or/og.jpg", width: 1200, height: 630, alt: "אור · אימונים וליווי אישי" }] }, twitter: { card: "summary_large_image", images: ["/or/og.jpg"] }, robots: index ? { index, follow: index } : hiddenRobots() };
 }
 
 
@@ -45,7 +45,7 @@ const ils = (minor: number, cur?: string | null) => new Intl.NumberFormat("he-IL
 
 function TempImg({ src, className = "" }: { src: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <figure className={`lp-img ${className}`}><img src={src} alt="" decoding="async" loading="lazy" /><figcaption className="tmp-label">תמונה זמנית</figcaption></figure>;
+  return <figure className={`lp-img ${className}`}><img src={src} alt="" decoding="async" loading="lazy" /></figure>;
 }
 
 const faq: [string, ReactNode][] = [
@@ -207,7 +207,7 @@ export default async function Landing() {
       <footer className="lp-foot">
         <Wordmark size={22} />
         <nav aria-label="מידע משפטי" className="row"><Link href="/privacy">פרטיות</Link><Link href="/terms">תנאי שימוש</Link><Link href="/accessibility">נגישות</Link><Link href="/login">כניסת מתאמנים</Link></nav>
-        <p className="meta">גרסת דף <bdi className="num">{p.version}</bdi></p>
+        <p className="meta">© אור</p>
       </footer>
     </div>
   );
