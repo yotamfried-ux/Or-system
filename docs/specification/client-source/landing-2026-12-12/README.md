@@ -1,6 +1,6 @@
 # Or landing-page client update — 2026-12-12
 
-**Source status:** source text and this inventory are committed. Original binary files are **NOT yet uploaded** by the chat connector. They are provided separately as a ZIP bundle, and must be imported and hash-verified before claiming the source handoff complete. Intended repository paths are relative to this directory: `originals/<filename>`. The original bytes are to remain unchanged. Do not expose originals or client documents under public/ or via public routes. Only optimized, selected, publication-authorized derivatives belong in the application assets.
+**Source status:** source text, this inventory and all eight original binary files are committed under `originals/` (imported from `or-landing-originals-2026-12-12.zip` on 2026-12-12; every file verified locally against the SHA-256 values below with `sha256sum -c originals/SHA256SUMS.txt`, and re-verified from the pushed remote Git tree — see the remote-verification line at the end of this file). Intended repository paths are relative to this directory: `originals/<filename>`. The original bytes are to remain unchanged. Do not expose originals or client documents under public/ or via public routes. Only optimized, selected, publication-authorized derivatives belong in the application assets.
 
 ## Authority and scope
 
