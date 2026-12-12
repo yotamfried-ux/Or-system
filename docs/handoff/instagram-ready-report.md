@@ -48,12 +48,12 @@ Trainee/coach app routes require sign-in; until Antigravity confirms real data r
 **Journey coverage (brief §18) — be precise:**
 | Journey | Status |
 |---|---|
-| A landing → lead → coach lead management | lead submit verified manually; coach lead list **not covered by a test** |
+| A landing → lead → owner lead management | **covered** (`lead-management.spec.ts`): public form → DB → owner list → contacted → closed with a fixed reason. Found and fixed: closing never worked because the UI sent free text where the DB requires one of five codes |
 | B invitation → activation → onboarding → first workout | activation, onboarding (U15) and workout tests pass; welcome message/walkthrough and approvals **not covered** |
-| C coach builds and publishes a program | **not covered** |
+| C coach builds and publishes a program | **covered** (`program-publish.spec.ts`): build, publish v1, assign, DB agrees |
 | D trainee completes workout, dashboard updates | covered (DB agrees after reload; offline sync) |
 | E PREMIUM weekly check-in + technique video | check-in covered (U07); weekly-only fields and video upload **not covered** |
 | F monthly measurements, photos, graphs | measurement covered (U08); photos and graph update **not covered** |
-| G package change request and coach approval | cancellation request covered (U12); package change **not covered** |
-| H Deload edit and approval | **not covered** |
-| I auth, TOTP, role isolation, expiry, logout | login, reset, session cookie flags covered; TOTP, role isolation and expiry **not covered** here |
+| G package change request and owner approval | **covered** (`package-change.spec.ts`): owner opens membership, trainee sends the request message, owner approves with a step-up session, plan changes in DB. Cancellation covered by U12 |
+| H Deload edit and approval | **covered** (same spec as C): publish is disabled until the explicit approval checkbox, then v2 is published |
+| I auth, TOTP, role isolation, expiry, logout | login, reset, session cookie flags covered; role isolation, logout revocation and generic login error **covered** (`access-control.spec.ts`; found and fixed a real logout bug in browsers). TOTP entry and session expiry **not covered** |
