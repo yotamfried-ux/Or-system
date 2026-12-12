@@ -65,6 +65,10 @@ export default async function Landing() {
   const c = p.content;
   const photo = (slot: string) => c.photos?.find((x) => x.slot === slot);
   const hero = photo("hero");
+  const gallery=c.photos?.filter(x=>x.slot==="gallery")??[];
+  const picture=(asset:NonNullable<Content["photos"]>[number]|undefined,fallback:string)=>asset
+    ? <figure className="lp-img"><img src={`/api/v1/landing/media/${asset.object.split("/")[1]}`} alt={asset.alt} loading="lazy"/></figure>
+    : <TempImg src={fallback}/>;
   const services = (c.services ?? []).filter((s) => s.visible !== false);
   const sections = c.sections ?? ["about", "services", "plans", "contact"];
   const cta = c.hero?.cta_label || "לשיחת היכרות";
@@ -133,11 +137,11 @@ export default async function Landing() {
             <h2 id="about-t">{c.about?.title || "נעים להכיר, אני אור"}</h2>
             <p>{c.about?.body || plans.intro[0]}</p>
             <div className="lp-approach"><h3>הגישה שלי</h3><p>{c.about?.approach || plans.intro.slice(1,3).join(" ")}</p></div>
-            <div className="lp-about__photos"><TempImg src="/temp-imagery/floor.jpg" /><TempImg src="/temp-imagery/studio.jpg" /></div>
+            <div className="lp-about__photos">{picture(photo("about"),"/temp-imagery/floor.jpg")}{picture(gallery[0],"/temp-imagery/studio.jpg")}</div>
           </section>}
           {sections.includes("services") && services.length > 0 && <section className="lp-cubes" id="services" aria-label="איך אפשר להתאמן איתי">
             {services.map((s,i) => <article key={s.kind} className="cube">
-              <TempImg src={svcImg[s.kind]} />
+              {picture(gallery[{online:1,personal:2,group:3}[s.kind]],svcImg[s.kind])}
               <div><span className="cube__icon num">{String(i+1).padStart(2,"0")}</span>
               <h2>{s.title}</h2><p>{s.body}</p></div>
             </article>)}

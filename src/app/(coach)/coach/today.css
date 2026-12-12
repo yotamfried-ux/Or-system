@@ -55,3 +55,19 @@ a.tile:hover { box-shadow: inset 0 0 0 2px var(--ink); }
  .ct-today .tiles { grid-template-columns:repeat(4,minmax(0,1fr)); }
  .ct-grid { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
 }
+.ct-today .panel-title { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:16px; }
+.ct-today .panel-title .meta { border-radius:999px; background:var(--sky); padding:3px 12px; color:var(--ink); font-weight:700; }
+.ct-today .queue > li { grid-template-columns:minmax(0,1fr) auto; padding:16px; }
+.ct-today .queue__n { display:none; }
+.ct-today .queue__who { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.ct-today .queue__who b { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:12px; }
+.ct-today .queue > li.is-urgent { background:var(--primary); color:white; }
+.ct-today .queue > li.is-urgent .queue__what { color:#eee; font-weight:400; }
+.ct-today .queue > li.is-urgent .queue__when { color:#ddd; }
+.ct-today .queue > li.is-urgent :is(.btn--strong,.queue__who b) { background:var(--hi); color:var(--ink); }
+.ct-today .wm .is-today { background:#e1e7ef; }
+.ct-today .wm thead th.is-today { background:#c6d0de; }
+@media(max-width:600px){
+ .ct-today .queue > li { grid-template-columns:minmax(0,1fr); }
+ .ct-today .queue > li > .queue__act { grid-column:1; }
+}

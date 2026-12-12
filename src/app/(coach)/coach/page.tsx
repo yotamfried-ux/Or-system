@@ -50,8 +50,8 @@ export default async function CoachToday() {
                 <li key={q.key} className={q.urgent ? "is-urgent" : ""}>
                   <span className="queue__n" aria-hidden="true" />
                   <div>
-                    <div className="queue__who">{q.who}</div>
-                    <div className="queue__what">{q.urgent && <><Icon name="alert" size={16} /> <b>דחוף · </b></>}{q.what}</div>
+                    <div className="queue__who">{q.who}{q.urgent&&<b><Icon name="alert" size={14}/>דחוף</b>}</div>
+                    <div className="queue__what">{q.what}</div>
                     {q.when && <div className="queue__when">{timeAgo(q.when)}</div>}
                   </div>
                   <div className="queue__act row">

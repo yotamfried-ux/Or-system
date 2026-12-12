@@ -6,17 +6,13 @@ import "../review.css";
 
 export const metadata = { title: "מפת מסכים לבדיקה", robots: hiddenRobots() };
 
-// Cookie-less links for testing/AI tools: every link carries the demo role (?as=), which the proxy
-// applies within the same request. Synthetic data only. Machine-readable version: /llms.txt.
 export default function ReviewMap() {
   if (!(reviewDeployment() || process.env.NODE_ENV !== "production")) notFound();
   return (
     <main id="main" className="rv">
       <header className="rv-head">
         <h1 className="display">מפת מסכים לבדיקה</h1>
-        <p>כל קישור כאן פותח מסך מסוים בתפקיד מסוים, בלי כפתורים ובלי התחברות. אפשר לתת את העמוד הזה לכלי בדיקה או לבוט (למשל Gemini) והוא יוכל לקרוא כל מסך. נתונים מומצאים בלבד.</p>
-        <p>לבינה מלאכותית: <a href="/llms.txt">llms.txt</a> (מפה בפורמט המקובל לבוטים, עם הוראות) · <a href="/review/shots">צילומי מסך של כל המסכים</a></p>
-        <p className="meta">בכתובת: <code>as</code> הוא התפקיד (visitor, coach, trainee, newbie).</p>
+        <p>בחרו תפקיד בסרגל הבדיקה לפני פתיחת מסך מוגן. כל הנתונים להדגמה בלבד.</p>
       </header>
       {reviewScreens.map((g) => (
         <section key={g.as} className="rv-card" aria-labelledby={`map-${g.as}`}>

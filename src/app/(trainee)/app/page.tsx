@@ -29,7 +29,7 @@ export default async function TraineeHome() {
   const [calR, upcomingR, checkinsR, lastCoachR, health, metricsR] = await Promise.all([
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
-    storeDb.from("checkins").select("id, status, scheduled_date, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
+    storeDb.from("checkins").select("id, status, scheduled_date, period_start, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(12),
     storeDb.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
     storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
     storeDb.from("progress_metrics").select("measured_on, weight_kg, circumferences_cm").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(40),
@@ -122,9 +122,9 @@ export default async function TraineeHome() {
           <section className="panel" id="checkins" aria-labelledby="tk-t">
             <div className="panel-title"><h2 id="tk-t">מחכה לך</h2></div>
             <ul className="list">
-              {checkins?.[0] ? (
-                <li className="th-task"><div><b>שאלון מעקב</b><span className="meta">{checkins[0].status === "overdue" ? "המועד עבר — אפשר עדיין למלא" : `מתאריך ${formatShortDate(checkins[0].scheduled_date + "T12:00:00Z")}`}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${checkins[0].id}`}>למילוי</Link></li>
-              ) : null}
+              {checkins?.map(checkin=>(
+                <li key={checkin.id} className="th-task"><div><b>שאלון מעקב {(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000===7?"שבועי":(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000>=28?"חודשי":""}</b><span className="meta">{checkin.status === "overdue" ? "המועד עבר — אפשר עדיין למלא" : `מתאריך ${formatShortDate(checkin.scheduled_date + "T12:00:00Z")}`}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${checkin.id}`}>למילוי</Link></li>
+              ))}
               {dueMeasures.length > 0 && <li className="th-task"><div><b>הגיע הזמן למדוד {dueMeasures.map((d) => d.label).join(" ו")}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">למדידה</Link></li>}
               {!checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
             </ul>

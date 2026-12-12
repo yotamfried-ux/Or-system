@@ -1,3 +1,4 @@
+import {reference} from "./reference.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
@@ -5,7 +6,7 @@ import {
   loginAsOwner,
   readOwnerCredentials,
   settlePage,
-  startHtmlServer,
+
   VIEWPORT_HEIGHT,
   WIDTHS,
 } from "./shared.mjs";
@@ -16,8 +17,9 @@ const REF_HTML_PATH = "design/references/or-momentus-2026-12-11.html";
 async function sweepTarget(page, { name, url, screenshotDir, prepare }) {
   const entries = [];
   await page.setViewportSize({ width: 1440, height: VIEWPORT_HEIGHT });
-  const res = await page.goto(url, { waitUntil: "networkidle" });
-  if (!res || res.status() >= 400) {
+  if(!url) await reference(page,name.endsWith("coach")?"coach":"landing");
+  const res = url?await page.goto(url, { waitUntil: "networkidle" }):null;
+  if (url && (!res || res.status() >= 400)) {
     throw new Error(`Screenshot target ${name} (${url}) returned HTTP ${res?.status() ?? "none"}.`);
   }
 
@@ -29,6 +31,13 @@ async function sweepTarget(page, { name, url, screenshotDir, prepare }) {
     const metrics = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
+      direction:getComputedStyle(document.body).direction,
+      styles:[...document.querySelectorAll("h1,h2,header,section,button,a,figure,table")].map(node=>{
+        const css=getComputedStyle(node);
+        const {x,y,width,height}=node.getBoundingClientRect();
+        return {tag:node.tagName,x,y,width,height,font:css.fontFamily,fontSize:css.fontSize,weight:css.fontWeight,
+          padding:css.padding,color:css.color,background:css.backgroundColor,radius:css.borderRadius};
+      }),
       scrollHeight: document.documentElement.scrollHeight,
     }));
 
@@ -39,7 +48,7 @@ async function sweepTarget(page, { name, url, screenshotDir, prepare }) {
       width,
       file: fileName,
       overflowPx: Math.max(0, metrics.scrollWidth - metrics.innerWidth),
-      scrollHeight: metrics.scrollHeight,
+      scrollHeight: metrics.scrollHeight, direction:metrics.direction,styles:metrics.styles,
     });
   }
   return entries;
@@ -52,7 +61,7 @@ async function main() {
   mkdirSync(screenshotDir, { recursive: true });
 
   const owner = readOwnerCredentials();
-  const refServer = await startHtmlServer(REF_HTML_PATH);
+
   const browser = await launchBrowser();
   const allCaptures = [];
 
@@ -77,29 +86,13 @@ async function main() {
     await coachCtx.close();
 
     const refCtx = await browser.newContext({ locale: "he-IL", timezoneId: "Asia/Jerusalem" });
-    const refPage = await refCtx.newPage();
-    allCaptures.push(...await sweepTarget(refPage, {
-      name: "ref-momentus-coach",
-      url: refServer.url,
-      screenshotDir,
-      prepare: async (p) => {
-        await p.locator("#tab-btn-coach").click();
-        await p.locator("#live-website-section").waitFor({ state: "visible" });
-      },
-    }));
-    allCaptures.push(...await sweepTarget(refPage, {
-      name: "ref-momentus-landing",
-      url: refServer.url,
-      screenshotDir,
-      prepare: async (p) => {
-        await p.locator("#tab-btn-landing").click();
-        await p.locator("#public-landing-card").waitFor({ state: "visible" });
-      },
-    }));
+    for(const screen of ["coach","landing"]) {
+      allCaptures.push(...await sweepTarget(await refCtx.newPage(),{name:"ref-momentus-"+screen,screenshotDir}));
+    }
     await refCtx.close();
   } finally {
     await browser.close();
-    await refServer.close();
+
   }
 
   const manifest = {
@@ -109,6 +102,12 @@ async function main() {
     captures: allCaptures,
   };
   writeFileSync(resolve(screenshotDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+  const pairs=["coach","landing"].flatMap(screen=>WIDTHS.map(w=>{
+    const app=screen==="coach"?"coach-today":"landing";
+    return `<h2>${screen} · ${w}px</h2><div><figure><figcaption>Reference</figcaption><img src="ref-momentus-${screen}-w${w}.png"></figure><figure><figcaption>Application</figcaption><img src="app-${app}-w${w}.png"></figure></div>`;
+  }));
+  writeFileSync(join(screenshotDir,"index.html"),'<!doctype html><meta charset="utf-8"><title>Momentus</title><style>body{font:16px system-ui}div{display:flex;gap:1rem}figure{margin:0;flex:1}img{width:100%}</style>'+pairs.join(""));
+  if(allCaptures.length!==32||allCaptures.some(x=>x.direction!=="rtl"||(x.target.startsWith("app-")&&x.overflowPx>0))) throw Error("RTL, width or capture count failed");
   console.log(`Captured ${allCaptures.length} width-sweep screenshots in ${screenshotDir}.`);
 }
 

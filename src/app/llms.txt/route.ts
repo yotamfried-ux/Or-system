@@ -11,11 +11,7 @@ export function GET(request: Request) {
   const L: string[] = [];
   L.push("# Or · training and coaching system (review site)", "");
   L.push("> Review version of a Hebrew (right-to-left) web app for a personal fitness coach, Or, and her trainees. All data is synthetic: no real clients, payments or messages are sent. Every action is safe to try. The goal is a design and usability review of the single, final design.", "");
-  L.push("## How to open any screen without logging in", "");
-  L.push("Add one query parameter to any address. They take effect on that single request, no cookies or buttons needed (in a real browser the choice is then remembered while you click around):", "");
-  L.push("- `as` = role: `visitor` (public site, logged out), `coach` (the business owner's workspace), `trainee` (a trainee, Noa), `newbie` (a trainee on first login)", "");
-  L.push(`Example: ${origin}${reviewLink("/coach", "coach")}`, "");
-  L.push("Without `as`, protected pages redirect to the login page. A human-friendly version of this map: " + origin + "/review/map", "");
+  L.push("Choose a synthetic role on the review page before opening protected screens. Use the sign-out action to return to the public view.", "");
   L.push("## Screens", "");
   for (const g of reviewScreens) for (const s of g.items) L.push(`- [${g.en} · ${s.en}](${origin}${reviewLink(s.path, g.as)})`);
   L.push("");

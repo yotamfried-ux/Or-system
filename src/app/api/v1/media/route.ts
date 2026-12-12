@@ -20,7 +20,8 @@ export async function POST(req:Request) {
   if(kind==="professional"||kind==="landing-media") {
     if(s.role!=="coach" || !s.caps.owner) return new Response(null,{status:403});
     const object=(video?"":"landing/")+id+"."+file.type.split("/")[1];
-    try { await putObject(kind,object,file); return Response.json({object},{status:201}); }
+    try { await putObject(kind,object,file); const url=video&&process.env.NEXT_PUBLIC_APP_URL?new URL("/api/v1/demos/"+object,process.env.NEXT_PUBLIC_APP_URL).href:undefined;
+      return Response.json({object,url},{status:201}); }
     catch { return new Response(null,{status:503}); }
   }
   if(s.role!=="trainee" || !s.relationshipId || (kind!=="technique_video"&&kind!=="progress_photo")) return new Response(null,{status:403});

@@ -1,4 +1,5 @@
-// Screenshot gallery for AI/testing tools: every review screen via the cookie-less ?as= links.
+import { authorizeScreen } from "../../scripts/verify/screen.mjs";
+// Screenshot gallery for AI/testing tools: every review screen via synthetic sign-in.
 // Writes public/review-shots/<role>-<screen>-<width>.jpg and public/review-shots/manifest.json.
 // Usage: BASE=https://or-review.vercel.app node tests/tools/ai-shots.mjs   (synthetic review data only)
 import { chromium } from "playwright"; import { mkdirSync, writeFileSync, rmSync } from "node:fs"; import { execSync } from "node:child_process";
@@ -8,7 +9,7 @@ rmSync(out, { recursive: true, force: true });
 const b = await chromium.launch(); const shots = [];
 const shoot = async (g, s, w) => {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 800 ? 844 : 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem" });
-  const p = await ctx.newPage(); await p.goto(base + reviewLink(s.path, g.as)); await p.waitForLoadState("networkidle");
+  const p = await ctx.newPage(); await authorizeScreen(p,base,g.as); await p.goto(base+s.path); await p.waitForLoadState("networkidle");
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
   const file = `${g.as}-${s.slug}-${w}.jpg`; mkdirSync(out, { recursive: true });
   await p.screenshot({ path: `${out}/${file}`, fullPage: true, type: "jpeg", quality: 62 });

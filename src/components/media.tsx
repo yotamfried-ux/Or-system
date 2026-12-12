@@ -17,7 +17,7 @@ export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professi
       const response=await fetch("/api/v1/media",{method:"POST",body:new FormData(form)});
       if(response.ok) {
         const result=await response.json();
-        setMessage(result.object?"מזהה הנכס שהועלה · "+result.object:"הקובץ נשמר.");
+        setMessage(result.url?"להדבקה בשדה סרטון הדגמה בעריכת התרגיל · "+result.url:result.object?"מזהה הנכס שהועלה · "+result.object:"הקובץ נשמר.");
         form.reset();router.refresh();
       } else setMessage(response.status===429?"מכסת ההעלאות נוצלה.":response.status===400||response.status===413?"יש לבדוק את סוג הקובץ וגודלו.":"ההעלאה לא הושלמה. בדקו הרשאות וזמינות אחסון.");
     } catch {setMessage("החיבור נותק. בדקו אם הקובץ נשמר לפני העלאה נוספת.");}

@@ -1,3 +1,4 @@
+import { Followup } from "./followup";
 import { Gallery } from "@/components/gallery";
 import { LineChart } from "@/components/ui/line-chart";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const openPains = p.pains.filter((x) => x.notificationId);
   const focus = sp.pain ? p.pains.find((x) => x.id === sp.pain) : null;
   const m = p.membership as null | { id:string;revision:number;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
-  const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean }[]).filter((x) => x.available) : [];
+  const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean; tier:string; state:string; effective_from:string; effective_until:string|null }[]).filter((x) => x.available && x.tier!==m?.tier && ["published","retired"].includes(x.state) && x.effective_from<=localDate(new Date()) && (!x.effective_until || x.effective_until>localDate(new Date()))) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
@@ -101,6 +102,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
       {tab === "tracking" && (
         <div className="stack">
+          <Followup id={id} premium={m?.tier==="premium"&&m.status==="active"}/>
           <section className="panel" aria-labelledby="cks-t">
             <div className="panel-title"><h2 id="cks-t">שאלוני מעקב</h2></div>
             {p.checkins.length === 0 ? <p className="muted">אין שאלונים.</p> : p.checkins.map((c) => (

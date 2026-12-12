@@ -1,3 +1,4 @@
+import { LandingEditor,type Snapshot } from "./landing";
 import { PolicyPreview } from "@/components/policy";
 import { Training } from "./training";
 import { Upload } from "@/components/media";
@@ -10,12 +11,11 @@ import { LeadActions, NameForm } from "./forms";
 export const metadata = { title: "הגדרות" };
 const leadState: Record<string, string> = { new: "חדשה", contacted: "חזרתי אליה", closed: "נסגרה" };
 
-export default async function Settings({searchParams}:{searchParams:Promise<{defaults?:string}>}) {
+export default async function Settings({searchParams}:{searchParams:Promise<{defaults?:string;website?:string}>}) {
   const s = await requireCoach();
   const storeDb = await requestDb();
   const [admin, leads, booking] = s.caps.owner ? await Promise.all([storeDb.rpc("landing_admin_v1", {}), storeDb.rpc("landing_leads_v1", { p_limit: 50 }), storeDb.rpc("business_settings_v1", { p_category: "booking" })]) : [null, null, null];
-  const a = admin?.data as null | { live?: { version: number; published_at: string } | null; state?: { live_version_id: string | null; published_at?: string | null } };
-  const live = !!(a?.live || a?.state?.live_version_id);
+  const snapshot=admin?.data as unknown as Snapshot|null;
   const items = ((leads?.data as { items?: unknown[] } | null)?.items ?? []) as { id: string; name: string; status: string; contact: string; contact_kind: string; message: string | null; plan_code: string | null; created_at: string; close_reason: string | null }[];
   const bk = booking?.data as null | { current: null | { version: number; settings: Record<string, unknown>; effective_from: string } };
   return (
@@ -30,7 +30,7 @@ export default async function Settings({searchParams}:{searchParams:Promise<{def
           <h3>סרטון הדגמה</h3><Upload kind="professional"/>
         </details>
         <section className="panel stack" aria-labelledby="lp-t"><div className="panel-title"><h2 id="lp-t">דף הנחיתה</h2><Link className="meta" href="/">לצפייה בדף</Link></div>
-          <p>{live ? "הדף מפורסם." : "הדף לא מפורסם."} עריכת התוכן ופרסום גרסאות נעשים דרך השרת עם היסטוריית גרסאות; עורך חזותי לתוכן עוד לא נבנה בגרסת הבדיקה.</p></section>
+          {snapshot?<LandingEditor snapshot={snapshot} status={(await searchParams).website}/>:<p role="alert">טעינת הטיוטה נכשלה.</p>}</section>
         <section className="panel panel--flush" aria-labelledby="ld-t"><div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="ld-t">פניות מדף הנחיתה</h2><span className="meta">{items.filter((x) => x.status === "new").length} חדשות</span></div>
           {items.length === 0 ? <p className="muted" style={{ padding: 16 }}>אין פניות.</p> : (
             <table className="dtable"><caption className="sr-only">פניות</caption><thead><tr><th scope="col">שם</th><th scope="col">דרך חזרה</th><th scope="col">התקבלה</th><th scope="col">מצב</th><th scope="col"><span className="sr-only">פעולות</span></th></tr></thead>

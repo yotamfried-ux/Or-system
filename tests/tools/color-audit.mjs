@@ -1,4 +1,5 @@
-// Palette gate (Or's feedback, Dec 2026): cream + deep blue / light blue only, colours assigned by role.
+import { authorizeScreen } from "../../scripts/verify/screen.mjs";
+// Palette gate (Or's feedback, Dec 2026): Momentus neutrals, blue and lime, colours assigned by role.
 // Walks every product screen (the shared review screen list) at its widths and reads the COMPUTED colours of every
 // visible element: color, background-color, border colours, SVG fill and stroke. Fails on any hue outside the palette:
 //   - neutrals and cream (low chroma)           -> always allowed
@@ -6,7 +7,7 @@
 //   - status hues (red / green / amber)         -> only on status elements (urgent / ok / warn / error / danger / alert)
 //   - anything else (pink, lilac, purple, yellow, orange, lime...) -> violation
 // Photos are not inspected (CSS colours only). The review-only demo bar is skipped.
-// Usage: BASE=http://127.0.0.1:3100 node tests/tools/color-audit.mjs   (synthetic review data only; needs ?as= demo login)
+// Usage: BASE=http://127.0.0.1:3100 node tests/tools/color-audit.mjs   (synthetic review data only; uses fixture login)
 import { chromium } from "playwright";
 import { reviewScreens } from "../../src/lib/review-screens.ts";
 const base = process.env.BASE ?? "http://127.0.0.1:3100";
@@ -15,7 +16,7 @@ const b = await chromium.launch(); const violations = []; let checked = 0;
 for (const g of reviewScreens) for (const s of g.items) for (const w of g.widths) {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem" });
   const p = await ctx.newPage();
-  await p.goto(`${base}${s.path}${s.path.includes("?") ? "&" : "?"}as=${g.as}`); await p.waitForLoadState("networkidle");
+  await authorizeScreen(p,base,g.as); await p.goto(base+s.path); await p.waitForLoadState("networkidle");
   const found = await p.evaluate(() => {
     const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return a < 0.05 ? null : { r, g, b }; };
     const hue = ({ r, g, b }) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };

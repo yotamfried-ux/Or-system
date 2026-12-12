@@ -79,3 +79,40 @@ test("original logo and upload type checks",async()=>{
   assert.ok(!await validUpload(new File([png],"video.mp4",{type:"video/mp4"}),true));
   assert.ok(!await validUpload(new File(["<script>alert(1)</script>"],"img.png",{type:"image/png"}),false));
 });
+
+test("session signature, expiry, legacy scrypt and secure production attributes",async()=>{
+  const {registerHooks}=await import("node:module");
+  const hooks=registerHooks({resolve(specifier,context,next){
+    if(specifier==="server-only") return {url:"data:text/javascript,export{}",shortCircuit:true};
+    return next(specifier,context);
+  }});
+  try {
+    const {signSessionCookie,verifySessionCookie,sessionCookieOptions}=await import("../src/lib/auth/session.ts");
+    const legacy=await import("../src/lib/auth/password.ts");
+    process.env.SESSION_SECRET=randomUUID();
+    const id=randomUUID(), expiry=new Date(Date.now()+60000);
+    const raw=signSessionCookie(id,expiry);
+    assert.equal(verifySessionCookie(raw).sessionId,id);
+    assert.equal(verifySessionCookie(signSessionCookie(id,new Date(Date.now()-1))),null);
+    assert.equal(verifySessionCookie(raw.replace(id,randomUUID())),null);
+    process.env.NODE_ENV="production";
+    const opts=sessionCookieOptions(expiry);
+    assert.ok(opts.httpOnly&&opts.secure&&opts.sameSite==="lax");
+    process.env.SESSION_SECRET="weak";
+    assert.throws(()=>verifySessionCookie(raw));
+    const password=randomUUID();
+    const hash=await legacy.hashPassword(password);
+    assert.equal(await legacy.verifyPassword(password,hash),true);
+    assert.equal(await legacy.verifyPassword(password+"x",hash),false);
+  } finally {hooks.deregister();}
+});
+
+test("verification guard refuses staging, remote hosts and connection overrides",async()=>{
+  const {isolatedDatabase}=await import("../scripts/verify/guard.mjs");
+  const safe="postgresql://postgres@127.0.0.1:5439/or_verify";
+  delete process.env.OR_EPHEMERAL;
+  assert.throws(()=>isolatedDatabase(safe));
+  process.env.OR_EPHEMERAL="1";
+  assert.equal(isolatedDatabase(safe),safe);
+  for(const url of [safe+"?host=remote",safe.replace("or_verify","or_review_db"),safe.replace("127.0.0.1","example.com")]) assert.throws(()=>isolatedDatabase(url));
+});
