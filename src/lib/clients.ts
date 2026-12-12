@@ -21,10 +21,10 @@ import { cadenceLabel, followUpCadence, nextOccurrence } from "./cadence";
 export { followUpCadence, nextOccurrence };
 
 /** One canonical list (SUX03): relationship + membership + this week's plan + open signals, all under RLS. */
-export async function clientRows(): Promise<ClientRow[]> {
+export async function clientRows(preloaded?: Client[]): Promise<ClientRow[]> {
   const session = await getSession();
   if (!session) return [];
-  const clients = await coachClients();
+  const clients = preloaded ?? await coachClients();
   const rels = clients.map((c) => c.relationshipId);
   if (!rels.length) return [];
   const w = weekRange(); const r = localRangeToUtc(w.start, w.end);
