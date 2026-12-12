@@ -1,0 +1,81 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync as read} from "node:fs";
+import {createHash, randomUUID} from "node:crypto";
+import {responseWindow,terminationDeadline,freezeAllowed,timelyCancellation,responseSlaHours} from "../src/lib/policy.ts";
+import {baseline,recommend,prescribed,reducedVolume} from "../src/lib/programs/training.ts";
+import {passwordHash,verifyPassword,signed,verified} from "../src/server/credentials.mjs";
+import {pgData} from "../src/server/pg-data.mjs";
+import {validUpload} from "../src/server/file-validation.mjs";
+
+test("strict notice and approval boundaries",()=>{
+  const start=new Date("2026-03-28T13:00:00+03:00");
+  for(const ms of [-1,0,1]) assert.equal(timelyCancellation(start,new Date(+start-48*3600000-ms)),ms>0);
+  for(const [months,max] of [[3,7],[6,14]]) {
+    for(const days of [-1,0,1,max,max+1]) {
+      assert.equal(freezeAllowed(months,days,false),false);
+      assert.equal(freezeAllowed(months,days,true),days>0&&days<=max);
+    }
+  }
+  assert.equal(freezeAllowed(4,1,true),false);
+});
+test("local response window, holidays, 14 business days",()=>{
+  const h=new Set(["2026-12-13"]);
+  const status=s=>responseWindow(new Date("2026-12-"+s+"+02:00"),h);
+  assert.equal(status("10T09:59"),"closed");
+  assert.equal(status("10T10:00"),"open");
+  assert.equal(status("10T21:59"),"open");
+  assert.equal(status("10T22:00"),"closed");
+  assert.equal(status("11T13:59"),"friday-start-unspecified");
+  assert.equal(status("11T14:00"),"closed");
+  assert.equal(status("12T12:00"),"closed");
+  assert.equal(status("13T12:00"),"closed");
+  assert.equal(responseSlaHours,48);
+  const days=new Set([0,1,2,3,4]);
+  assert.equal(terminationDeadline("2026-12-31",days,new Set()),"2026-12-13");
+  assert.equal(terminationDeadline("2026-12-31",days,h),"2026-12-10");
+});
+test("exercise overrides and draft never mutate defaults or source, drop sets keep two",()=>{
+  const prefs={...baseline,rep_max:12,rir:2,accessory:60};
+  const sets=prescribed(prefs,true);
+  assert.equal(sets[0].rest_seconds,60);
+  sets[0].reps=4;
+  assert.equal(sets[1].reps,10);
+  assert.equal(prefs.rep_min,10);
+  const draft=reducedVolume([{groups:[{type:"regular",exercises:[{sets}]},{type:"drop_set",exercises:[{sets:sets.slice(1)}]}]}]);
+  assert.deepEqual(draft[0].groups.map(g=>g.exercises[0].sets.length),[2,2]);
+  assert.equal(sets.length,3);
+  assert.equal(recommend(5,34,{load:3,recovery:3}).length,0);
+  assert.equal(recommend(5,35,{load:4,recovery:2}).length,3);
+});
+test("password and recovery tamper resistance",async()=>{
+  process.env.SESSION_SECRET=randomUUID();
+  const id=randomUUID(), token=signed("recovery",id);
+  assert.equal(verified("recovery",token),id);
+  assert.equal(verified("session",token),null);
+  assert.equal(verified("recovery",randomUUID()+token.slice(36)),null);
+  const hash=await passwordHash(id);
+  assert.equal(await verifyPassword(id,hash),true);
+  assert.equal(await verifyPassword("other",hash),false);
+});
+test("bound parameters, projection allowlist, typed RPC arguments",async()=>{
+  const calls=[];
+  const db=pgData(fn=>fn({query:async(sql,args)=>{
+    calls.push([sql,args]);
+    return sql.includes("pg_proc")?{rowCount:1,rows:[{proretset:false,types:[3802],proargnames:["p_obj"]}]}:{rows:[{result:[{id:1}]}]};
+  }}));
+  const hostile="a' or true --";
+  assert.deepEqual((await db.from("profiles").select("id").eq("id",hostile).single()).data,{id:1});
+  assert.ok(!calls[0][0].includes(hostile));
+  assert.deepEqual(calls[0][1],[hostile]);
+  assert.throws(()=>db.from("profiles").select("id;drop"));
+  await db.rpc("save",{p_obj:[1,2]});
+  assert.deepEqual(calls.at(-1)[1],["[1,2]"]);
+});
+test("original logo and upload type checks",async()=>{
+  const png=read("public/or/logo.png");
+  assert.equal(createHash("sha256").update(png).digest("hex"),"bea9b8c0a07b24182fea749d770a0d4702791d78ed0300e0d090897a5dc82ee9");
+  assert.ok(await validUpload(new File([png],"logo.png",{type:"image/png"}),false));
+  assert.ok(!await validUpload(new File([png],"video.mp4",{type:"video/mp4"}),true));
+  assert.ok(!await validUpload(new File(["<script>alert(1)</script>"],"img.png",{type:"image/png"}),false));
+});

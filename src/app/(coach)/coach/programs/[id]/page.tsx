@@ -1,3 +1,4 @@
+import { defaults, recommendations } from "@/server/training";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -29,5 +30,7 @@ export default async function ProgramBuilderPage({ params }: { params: Promise<{
     let n = 0;
     workouts = fromStored((v?.workouts ?? []) as { key: string; name: string; classification: string; groups: { type: GroupType; exercises: { exercise_id: string; display_name?: string; sets: SetRx[] }[] }[] }[], () => `u${n++}`);
   }
-  return <Builder programId={programId} initialName={name} initialWorkouts={workouts} version={version} library={must(lib, true) ?? []} clients={clients.filter((c) => c.active).map((c) => ({ relationshipId: c.relationshipId, name: c.name }))} />;
+  const prefs=await defaults();
+  const suggestions=isNew?[]:await recommendations(programId,prefs.weeks);
+  return <Builder prefs={prefs} suggestions={suggestions} programId={programId} initialName={name} initialWorkouts={workouts} version={version} library={must(lib, true) ?? []} clients={clients.filter((c) => c.active).map((c) => ({ relationshipId: c.relationshipId, name: c.name }))} />;
 }

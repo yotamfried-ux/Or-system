@@ -10,7 +10,7 @@ import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { Bidi } from "@/components/ui/bidi";
 import { PainSeenButton } from "./pain-seen";
-import { StartMembership } from "./start-membership";
+import { StartMembership, ReplaceMembership } from "./start-membership";
 import { workoutSuggestions } from "@/lib/suggest-server";
 import { SuggestionCard } from "@/components/coach/suggestion-card";
 import "./profile.css";
@@ -30,8 +30,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const tab = (tabs.find(([k]) => k === sp.tab)?.[0] ?? (sp.pain ? "overview" : "overview")) as Tab;
   const openPains = p.pains.filter((x) => x.notificationId);
   const focus = sp.pain ? p.pains.find((x) => x.id === sp.pain) : null;
-  const m = p.membership as null | { tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
-  const plans = tab === "membership" && !m ? (((await (await supabaseServer()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean }[]).filter((x) => x.available) : [];
+  const m = p.membership as null | { id:string;revision:number;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
+  const plans = tab === "membership" && s.caps.owner ? (((await (await supabaseServer()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean }[]).filter((x) => x.available) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
@@ -144,6 +144,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency, maximumFractionDigits: 0 }).format(m.price_minor / 100)}</bdi></dd></div>
             </dl>
           ) : s.caps.owner ? <StartMembership relationshipId={id} plans={plans} today={localDate(new Date())} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
+          {m?.status==="active"&&s.caps.owner&&<ReplaceMembership id={m.id} revision={m.revision} plans={plans}/>}
         </section>
       )}
     </div>

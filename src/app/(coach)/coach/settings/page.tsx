@@ -1,3 +1,5 @@
+import { PolicyPreview } from "@/components/policy";
+import { Training } from "./training";
 import { Upload } from "@/components/media";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
@@ -8,7 +10,7 @@ import { LeadActions, NameForm } from "./forms";
 export const metadata = { title: "הגדרות" };
 const leadState: Record<string, string> = { new: "חדשה", contacted: "חזרתי אליה", closed: "נסגרה" };
 
-export default async function Settings() {
+export default async function Settings({searchParams}:{searchParams:Promise<{defaults?:string}>}) {
   const s = await requireCoach();
   const supabase = await supabaseServer();
   const [admin, leads, booking] = s.caps.owner ? await Promise.all([supabase.rpc("landing_admin_v1", {}), supabase.rpc("landing_leads_v1", { p_limit: 50 }), supabase.rpc("business_settings_v1", { p_category: "booking" })]) : [null, null, null];
@@ -19,7 +21,9 @@ export default async function Settings() {
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 980, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><h1>הגדרות</h1><p>החשבון, דף הנחיתה והפניות שהגיעו ממנו.</p></div></header>
+      <PolicyPreview/>
       <section className="panel stack" aria-labelledby="pf-t"><div className="panel-title"><h2 id="pf-t">החשבון</h2></div><NameForm current={s.displayName ?? ""} /></section>
+      <Training status={(await searchParams).defaults}/>
       {s.caps.owner && <>
         <details className="panel"><summary>נכסים לאתר ולמאגר המקצועי</summary>
           <h3>תמונת אתר</h3><Upload kind="landing-media"/>

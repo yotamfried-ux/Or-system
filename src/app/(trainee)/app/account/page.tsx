@@ -1,3 +1,4 @@
+import { PolicyPreview } from "@/components/policy";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
 import { requireTrainee } from "@/lib/session";
@@ -27,6 +28,7 @@ export default async function Account() {
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 860, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><h1>חשבון</h1><p><bdi>{s.displayName ?? ""}</bdi></p></div><form action="/auth/signout" method="post"><button className="btn btn--quiet" type="submit"><Icon name="logout" />יציאה</button></form></header>
+      <PolicyPreview/>
 
       <Guide start="help" tier={m?.tier??null} name={s.displayName?.split(" ")[0]??""}/>
       <section className="panel stack" aria-labelledby="m-t"><div className="panel-title"><h2 id="m-t">המסגרת שלי</h2></div>

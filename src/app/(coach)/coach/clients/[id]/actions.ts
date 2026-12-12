@@ -23,3 +23,15 @@ export async function startMembership(relationshipId: string, planVersionId: str
   revalidatePath(`/coach/clients/${relationshipId}`);
   return { ok: true, data: { id } };
 }
+
+export async function changePlan(id:string,revision:number,plan:string):Promise<ActionResult<null>> {
+  const db=await supabaseServer();
+  const {error}=await db.rpc("change_membership_to_plan_v1",{
+    p_membership_id:id,p_request_id:randomUUID(),p_expected_revision:revision,
+    p_replacement_id:randomUUID(),p_plan_version_id:plan,
+  });
+  if(error) return toActionError(error);
+  revalidatePath("/coach/clients","layout");
+  revalidatePath("/app","layout");
+  return {ok:true,data:null};
+}

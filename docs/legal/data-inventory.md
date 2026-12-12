@@ -239,3 +239,8 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 - `auth.or_credentials`, `auth.or_recovery`, `auth.or_throttle` are restricted to the identity role. Password digests, single-use recovery IDs and keyed attempt counters never go to the client. Expire recovery after 20 minutes, counters after 10 minutes. Purge expired records with the maintenance job.
 - `public.declaration_details` contains private limitations and conditional notes, keyed to the signed declaration. Only the declaring trainee can read or insert. No coach or analytics projection.
 - `public.trainee_preferences` stores walkthrough state and measurement sides for the relationship. Trainee write, related read. Onboarding priority, goals, success and exercise preferences and check-in answers follow existing relationship access. GCS receipts contain MIME, size, checksum and generation. Private media deletion retains the approval gate. No real collection before L24.
+
+### Coach program preferences
+- `public.training_defaults` stores coach-only prescription defaults and the optional Deload interval.
+- `public.template_tags` classifies the coach's own reusable programs. These tags describe templates and do not classify trainees.
+- `public.deload_approvals` records the approving coach, time and immutable program version. Approval and publication commit together. Retain with the associated program subject to the existing retention review.

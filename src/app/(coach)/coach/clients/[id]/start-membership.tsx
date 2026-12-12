@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { startMembership } from "./actions";
+import { startMembership, changePlan } from "./actions";
 import { Bidi } from "@/components/ui/bidi";
 
 type Plan = { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null };
@@ -23,4 +23,27 @@ export function StartMembership({ relationshipId, plans, today }: { relationship
       <div className="row"><button className="btn btn--primary" disabled={pending}>{pending ? "פותחת…" : confirm ? "אישור ופתיחת המסגרת" : "פתיחת מסגרת"}</button>{confirm && <button type="button" className="btn btn--quiet" onClick={() => setConfirm(false)}>ביטול</button>}</div>
     </form>
   );
+}
+
+export function ReplaceMembership({id,revision,plans}:{id:string;revision:number;plans:Plan[]}) {
+  const [plan,setPlan]=useState("");
+  const [msg,setMsg]=useState("");
+  const [busy,start]=useTransition();
+  const router=useRouter();
+  return <form className="stack" onSubmit={event=>{
+    event.preventDefault();
+    start(async()=>{
+      const result=await changePlan(id,revision,plan);
+      setMsg(result.ok?"המסלול עודכן.":result.message);
+      if(result.ok){setPlan("");router.refresh();}
+    });
+  }}>
+    <label>מעבר למסלול חדש<select required className="select" value={plan} onChange={e=>setPlan(e.target.value)}>
+      <option value="">בחירת מסלול</option>
+      {plans.map(p=><option key={p.id} value={p.id}>{p.title} · {p.contract_months} חודשים</option>)}
+    </select></label>
+    {plan&&<label key={plan}><input required type="checkbox"/> בדקתי את הבקשה ואת תנאי המסלול ואני מאשרת את החלפת המסגרת הפעילה.</label>}
+    <button disabled={busy||!plan} className="btn btn--primary">אישור מעבר</button>
+    <p role="status">{msg}</p>
+  </form>;
 }
