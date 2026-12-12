@@ -24,6 +24,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: { default: "OR", template: "%s · OR" },
   description: "אימונים וליווי אישי עם אור",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000"),
   robots: hiddenRobots(),
 };
 

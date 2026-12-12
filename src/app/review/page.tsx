@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { hiddenRobots } from "@/lib/robots-policy";
-import { reviewDeployment } from "@/lib/review";
+import { reviewTools } from "@/lib/review";
 import { Wordmark } from "@/components/ui/brand";
 import { demoLogin } from "./actions";
 import "./review.css";
@@ -8,7 +8,7 @@ import "./review.css";
 export const metadata = { title: "גרסת בדיקה", robots: hiddenRobots() };
 
 export default async function ReviewHome({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (!(reviewDeployment() || process.env.NODE_ENV !== "production")) notFound();
+  if (!reviewTools()) notFound();
   const sp = await searchParams;
   return (
     <main id="main" className="rv">
