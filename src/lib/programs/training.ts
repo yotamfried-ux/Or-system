@@ -23,3 +23,12 @@ export function reducedVolume(workouts:Workout[]):Workout[] {
     ...e,sets:e.sets.slice(0, Math.max(g.type==="drop_set"?2:1,e.sets.length-1)).map(s=>({...s}))
   }))}))}));
 }
+
+// A structure only. Exercises and prescriptions require the coach's review.
+export function outline(category:string):Workout[] {
+  if(!categories.includes(category)) return [];
+  const parts=category==="Upper/Lower"?[["פלג גוף עליון","upper_body"],["פלג גוף תחתון","lower_body"]]:
+    category==="Push/Pull/Legs"?[["דחיפה","push"],["משיכה","pull"],["רגליים","legs"]]:
+    [[category,category==="Full Body"?"full_body":"other"]];
+  return parts.map(([name,classification],i)=>({uid:"outline-"+i,key:String.fromCharCode(65+i),name,classification,groups:[]}));
+}

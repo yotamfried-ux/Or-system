@@ -325,7 +325,7 @@ isOneToOne: false
                   ]
                 },"exercises": {
                   Row: {
-                    "archived_at": string | null,"category": string,"coach_id": string,"common_mistakes": string,"equipment": (string)[],"id": string,"instructions": string,"key_points": string,"name": string,"name_en": string,"notes": string,"updated_at": string
+                    "archived_at": string | null,"category": string,"coach_id": string,"common_mistakes": string,"muscles":string,"equipment": (string)[],"id": string,"instructions": string,"key_points": string,"name": string,"name_en": string,"notes": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {

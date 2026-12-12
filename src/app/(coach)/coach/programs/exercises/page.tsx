@@ -15,12 +15,12 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
   await requireCoach();
   const sp = await searchParams; const q = (sp.q ?? "").trim(); const area = (sp.area ?? "").trim(); const showArchived = sp.archived === "1";
   const storeDb = await requestDb();
-  let query = storeDb.from("exercises").select("id, name, name_en, category, equipment, instructions, key_points, common_mistakes, notes, archived_at").order("name");
+  let query = storeDb.from("exercises").select("id, name, name_en, muscles, category, equipment, instructions, key_points, common_mistakes, notes, archived_at").order("name");
   query = showArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   const all = must(await query, true) ?? [];
   const areas = [...new Set(all.map((x) => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
   const ql = q.toLowerCase();
-  const rows = all.filter((x) => (!q || x.name.includes(q) || x.name_en.toLowerCase().includes(ql) || x.category.includes(q)) && (!area || x.category === area));
+  const rows = all.filter((x) => (!q || x.name.includes(q) || x.name_en.toLowerCase().includes(ql) || x.category.includes(q)||x.muscles.includes(q)) && (!area || x.category === area));
   const ids = rows.map((x) => x.id);
   const { data: videos } = ids.length ? await storeDb.from("exercise_videos").select("exercise_id, url, reviewed_at, withdrawn_at").in("exercise_id", ids) : { data: [] as { exercise_id: string; url: string; reviewed_at: string | null; withdrawn_at: string | null }[] };
   const videoOf = new Map((videos ?? []).filter((v) => v.reviewed_at && !v.withdrawn_at).map((v) => [v.exercise_id, v.url]));
@@ -45,7 +45,7 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
                 <details>
                   <summary>
                     <span className="ex-name"><b>{x.name}</b>{x.name_en && <span className="ex-en" dir="ltr" lang="en">{x.name_en}</span>}</span>
-                    <span className="ex-tags">{x.category && <span className="ex-tag">{x.category}</span>}{x.equipment?.length ? <span className="ex-eq">{x.equipment.join(" · ")}</span> : <span className="ex-eq">ללא ציוד</span>}{video && <span className="ex-tag ex-tag--video"><Icon name="video" size={14} />סרטון</span>}</span>
+                    <span className="ex-tags">{x.muscles&&<span className="ex-tag">{x.muscles}</span>}{x.category && <span className="ex-tag">{x.category}</span>}{x.equipment?.length ? <span className="ex-eq">{x.equipment.join(" · ")}</span> : <span className="ex-eq">ללא ציוד</span>}{video && <span className="ex-tag ex-tag--video"><Icon name="video" size={14} />סרטון</span>}</span>
                     <span className="ex-chev" aria-hidden="true"><Icon name="down" size={18} /></span>
                   </summary>
                   <div className="ex-body">
@@ -54,7 +54,7 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
                     <section><h3>טעויות נפוצות</h3>{mistakes.length ? <ul className="ex-points ex-points--warn">{mistakes.map((k) => <li key={k}>{k}</li>)}</ul> : <p className="muted">עוד לא נכתבו.</p>}</section>
                     <section><h3>סרטון הדגמה</h3>{video ? <a className="btn btn--sm btn--quiet" href={video} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />צפייה בסרטון</a> : <p className="muted">עוד אין סרטון. מוסיפים קישור בכפתור “עריכה”.</p>}</section>
                     {x.notes && <section className="ex-notes"><h3>הערות פנימיות</h3><p>{x.notes}</p></section>}
-                    <div className="ex-actions"><ExerciseEditor ex={{ id: x.id, name: x.name, nameEn: x.name_en, category: x.category, equipment: x.equipment ?? [], instructions: x.instructions, keyPoints: x.key_points, commonMistakes: x.common_mistakes, notes: x.notes, video: video ?? "", archived: !!x.archived_at }} /></div>
+                    <div className="ex-actions"><ExerciseEditor ex={{ id: x.id, name: x.name, nameEn: x.name_en, muscles:x.muscles, category: x.category, equipment: x.equipment ?? [], instructions: x.instructions, keyPoints: x.key_points, commonMistakes: x.common_mistakes, notes: x.notes, video: video ?? "", archived: !!x.archived_at }} /></div>
                   </div>
                 </details>
               </li>

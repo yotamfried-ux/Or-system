@@ -154,9 +154,16 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
                 <div className="spread" style={{ alignItems: "start" }}>
                   <div>
                     <h2 id={`ex-${it.id}`} className="wk-ex__name">{it.name}{it.kind === "bonus" && <span className="chip chip--schedule" style={{ marginInlineStart: 8 }}>בונוס</span>}</h2>
+                    {it.coaching?.name_en&&<p className="meta"><bdi lang="en">{it.coaching.name_en}</bdi></p>}
                     <p className="meta">{it.previous ? <>בפעם הקודמת: <span className="num">{summarize(it.previous.sets)}</span></> : "אין עדיין ביצוע קודם לתרגיל הזה"}</p>
                   </div>
                 </div>
+                {(it.instructions||it.coaching)&&<details><summary>ביצוע ודגשים</summary>
+                  <p>{[it.coaching?.category,it.coaching?.muscles].filter(Boolean).join(" · ")}</p>
+                  {it.instructions&&<p>{it.instructions}</p>}
+                  {it.coaching?.key_points&&<p><b>דגשים</b> · {it.coaching.key_points}</p>}
+                  {it.coaching?.common_mistakes&&<p><b>טעויות נפוצות</b> · {it.coaching.common_mistakes}</p>}
+                </details>}
                 <div className="wk-setlabels" aria-hidden="true"><span>סט</span><span>ק״ג</span><span>חזרות</span><span>ביצוע</span></div>
                 {it.sets.map((s) => {
                   const isCurrent = current?.i.id === it.id && current.s.ordinal === s.ordinal;

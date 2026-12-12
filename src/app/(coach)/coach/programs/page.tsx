@@ -50,6 +50,13 @@ export default async function ProgramsPage({searchParams}:{searchParams:Promise<
       <form className="panel stack"><h2>ספריית תבניות</h2>
         <Filters filter audience={audience} category={category}/><button className="btn">סינון תבניות</button>
         {!!p.length&&!filtered.length&&<p role="status">אין תבניות בסינון הזה.</p>}</form>
+      <details className="panel"><summary>התחלת תוכנית ממבנה מוכן</summary>
+        <p>בחרי מבנה, הוסיפי תרגילים והתאימי את העומסים לפני הפרסום.</p>
+        {["אישה","גבר"].map(who=><section key={who} className="stack"><h3>{who}</h3>
+          <div className="row" style={{flexWrap:"wrap"}}>{categories.map(kind=>
+            <Link className="btn btn--sm btn--quiet" key={kind} href={{pathname:"/coach/programs/new",query:{kind,who}}}>{kind}</Link>)}</div>
+        </section>)}
+      </details>
       {p.length === 0 ? (
         <div className="panel empty"><Icon name="list" size={28} /><h3>עדיין אין תוכניות</h3><p>תוכנית ראשונה מתחילה מבחירת תרגילים מהמאגר.</p><Link className="btn btn--primary" href="/coach/programs/new">בניית תוכנית</Link></div>
       ) : (

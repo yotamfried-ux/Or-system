@@ -1,3 +1,4 @@
+import { outline } from "@/lib/programs/training";
 import { defaults, recommendations } from "@/server/training";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
@@ -10,7 +11,7 @@ import "./builder.css";
 
 export const metadata = { title: "בניית תוכנית" };
 
-export default async function ProgramBuilderPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProgramBuilderPage({ params,searchParams }: { params: Promise<{ id: string }>;searchParams:Promise<{kind?:string;who?:string}> }) {
   await requireCoach();
   const { id } = await params;
   const isNew = id === "new";
@@ -22,6 +23,13 @@ export default async function ProgramBuilderPage({ params }: { params: Promise<{
   ]);
   let name = "", version = 0, workouts: ReturnType<typeof fromStored> = [];
   const programId = isNew ? crypto.randomUUID() : id;
+  if(isNew) {
+    const {kind,who}=await searchParams;
+    if(kind && (who==="אישה"||who==="גבר")) {
+      workouts=outline(kind);
+      if(workouts.length) name=kind+" · "+who;
+    }
+  }
   if (!isNew) {
     const p = must(await storeDb.from("programs").select("name, latest_version").eq("id", id).maybeSingle(), true);
     if (!p) notFound();

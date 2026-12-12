@@ -116,3 +116,39 @@ test("verification guard refuses staging, remote hosts and connection overrides"
   assert.equal(isolatedDatabase(safe),safe);
   for(const url of [safe+"?host=remote",safe.replace("or_verify","or_review_db"),safe.replace("127.0.0.1","example.com")]) assert.throws(()=>isolatedDatabase(url));
 });
+
+test("template structures are independent and require actual prescriptions",async()=>{
+  const {outline,categories}=await import("../src/lib/programs/training.ts");
+  const {validate}=await import("../src/lib/programs/model.ts");
+  assert.equal(categories.length,8);
+  for(const category of categories) {
+    const base=outline(category);
+    assert.ok(base.length);
+    assert.ok(validate(category,base).length);
+    base[0].name="edited";
+    assert.notEqual(outline(category)[0].name,"edited");
+  }
+  assert.deepEqual(outline("Push/Pull/Legs").map(w=>w.classification),["push","pull","legs"]);
+  assert.deepEqual(outline("unknown"),[]);
+});
+
+test("client copy retains each source line and table row across the content modules",()=>{
+  // DOCX extraction and Markdown differ in list, checkbox, whitespace and table markup.
+  const normalize=s=>s.normalize("NFC").replace(/[^א-תa-zA-Z0-9]/gu,"");
+  const flatten=node=>typeof node==="object"?Object.values(node).map(flatten).join(""):normalize(String(node));
+  function check(source,target,ranges) {
+    const lines=read("docs/specification/client-source/"+source+".md","utf8").split(/\r?\n/);
+    const content=flatten(JSON.parse(read("src/content/"+target+".json","utf8")));
+    for(const [first,last] of ranges) for(let i=first;i<=last;i++){
+      assert.ok(lines[i-1],source+" missing line "+i);
+      const line=lines[i-1].replace(/^כן \/ \[ \] לא — /,"");
+      assert.ok(content.includes(normalize(line)),source+" line "+i);
+    }
+  }
+  check("plans-and-packages-v2","plans",[[4,10],[12,12],[14,17],[19,24],[26,26],[28,31],[33,36],[38,42]]);
+  check("welcome-messages-v2","welcome",[[9,13],[15,19]]);
+  check("updated-terms","terms-v2",[[2,16]]);
+  check("measurement-guide","measurements",[[2,28]]);
+  // Part E and the obsolete response hours are superseded by the separate updated terms.
+  check("onboarding-questionnaire","intake",[[3,58],[78,102],[104,107]]);
+});

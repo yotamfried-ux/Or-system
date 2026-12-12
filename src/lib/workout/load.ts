@@ -6,7 +6,9 @@ import { getSession } from "../session";
 const toIso = (v: Date | string): string => (v instanceof Date ? v.toISOString() : v);
 
 export type WorkoutSet = { ordinal: number; prescribedReps: number; restSeconds: number; rpe: number | null; rir: number | null; notes: string | null; weightKg: number | null; reps: number | null; completed: boolean };
+type Coaching = {id:string; name_en:string;category:string;muscles:string;key_points:string;common_mistakes:string};
 export type WorkoutItem = {
+  coaching?:Coaching;
   id: string; groupOrder: number; exerciseOrder: number; groupType: "regular" | "superset" | "drop_set" | "giant_set"; kind: "prescribed" | "bonus";
   exerciseId: string; prescribedExerciseId: string; name: string; instructions: string; sets: WorkoutSet[];
   previous: { at: string; sets: { ordinal: number; weightKg: number | null; reps: number | null }[] } | null;
@@ -128,6 +130,9 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
         [s.relationship_id],
       ),
     ]);
+    const cues=await client.query<Coaching>(
+      "select id,name_en,category,muscles,key_points,common_mistakes from public.exercises where id=any($1::uuid[])",
+      [items.map(it=>it.exercise_id)]);
     const alts = altsR.rows;
     const videos = videosR.rows;
     const bonuses = bonusesR.rows;
@@ -178,7 +183,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
         exerciseId: it.exercise_id,
         prescribedExerciseId: it.prescribed_exercise_id,
         name: it.display_name,
-        instructions: it.instructions,
+        instructions: it.instructions, coaching:cues.rows.find(c=>c.id===it.exercise_id),
         sets: sets
           .filter((x) => x.item_id === it.id)
           .map((x) => ({

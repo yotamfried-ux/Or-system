@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 
-export async function saveExercise(input: { id?: string; name: string; nameEn: string; category: string; equipment: string; instructions: string; keyPoints: string; commonMistakes: string; notes: string }): Promise<ActionResult<{ id: string }>> {
+export async function saveExercise(input: { id?: string; name: string; nameEn: string; muscles:string; category: string; equipment: string; instructions: string; keyPoints: string; commonMistakes: string; notes: string }): Promise<ActionResult<{ id: string }>> {
   if (!input.name.trim() || input.name.length > 160) return { ok: false, code: "invalid", message: "חסר שם לתרגיל." };
   if (input.nameEn.length > 160) return { ok: false, code: "invalid", message: "השם באנגלית ארוך מדי (עד 160 תווים)." };
   if (input.keyPoints.length > 2000 || input.commonMistakes.length > 2000) return { ok: false, code: "invalid", message: "דגשים וטעויות נפוצות — עד 2000 תווים כל אחד." };
@@ -22,6 +22,7 @@ export async function saveExercise(input: { id?: string; name: string; nameEn: s
           input.commonMistakes.trim(),
           input.notes.trim(),
         ]);
+        await client.query("select or_private.exercise_muscles($1,$2)",[id,input.muscles]);
       },
     );
     revalidatePath("/coach/programs/exercises");
