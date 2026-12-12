@@ -37,7 +37,7 @@ function FlipCard({ id, tag, kicker, title, body, media, back, backTitle, topic 
     <article className={`svc-card svc-flip${flipped ? " is-flipped" : ""}`} aria-labelledby={`${id}-t`} data-card={topic}>
       <div className="svc-flip__inner">
         <div className="svc-face svc-face--front" inert={flipped} aria-hidden={flipped || undefined} onClick={surface(true)}>
-          <div className="svc-media">{media}<span className="svc-badge" aria-hidden="true"><Icon name={topic === "private" ? "user" : "users"} size={18} /></span></div>
+          <div className="svc-media"><span className="svc-clip">{media}</span><span className="svc-badge" aria-hidden="true"><Icon name={topic === "private" ? "user" : "users"} size={18} /></span></div>
           <div className="svc-body">
             <p className="svc-tag"><span>{tag}</span> {kicker}</p>
             <h3 id={`${id}-t`}>{title}</h3>
@@ -71,7 +71,7 @@ export function ServiceCards({ online, personal, group }: { online: Svc; persona
   return (
     <div className="svc-grid">
       {online && <article className="svc-card svc-card--link" aria-labelledby="svc-online-t" data-card="online">
-        <div className="svc-media"><Pic img={S.online.image} /><span className="svc-badge" aria-hidden="true"><Icon name="chat" size={18} /></span></div>
+        <div className="svc-media"><span className="svc-clip"><Pic img={S.online.image} /></span><span className="svc-badge" aria-hidden="true"><Icon name="chat" size={18} /></span></div>
         <div className="svc-body">
           <p className="svc-tag"><span>{S.online.tag}</span></p>
           <h3 id="svc-online-t"><Link href="/online" className="svc-stretch">{online.title}</Link></h3>

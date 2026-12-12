@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icons";
 import * as L from "@/content/landing-2026-12-12";
 import { load, Photo, SiteFooter, SiteHeader } from "../site";
 import { WaIcon, WaLink } from "../wa";
+import { Reveal } from "../reveal";
 import "../landing.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,6 +23,7 @@ export default async function OnlinePage() {
   const O = L.online;
   return (
     <div className="lp">
+      <Reveal />
       <SiteHeader cta="וואטסאפ לאור" />
       <main id="main">
         <nav aria-label="מיקום בדף" className="lp-crumbs"><a href="/#services"><Icon name="back" size={16} />חזרה לכל המסלולים</a></nav>
@@ -37,11 +39,11 @@ export default async function OnlinePage() {
           <figure className="lp-online-hero__media"><Photo img={O.image} sizes="(min-width:768px) 38vw, calc(100vw - 80px)" priority /></figure>
         </section>
 
-        <section aria-labelledby="pk-t" className="lp-pk">
-          <h2 id="pk-t">שני מסלולי אונליין</h2>
+        <section aria-labelledby="pk-t" className="lp-pk lp-section">
+          <header className="lp-head"><p className="lp-kicker">שני מסלולים</p><h2 id="pk-t" className="lp-h2">שני מסלולי אונליין</h2></header>
           <div className="lp-pk__grid">
             {O.plans.map((pl) => (
-              <article key={pl.code} className={`lp-pk__card lp-pk__card--${pl.code}`} aria-labelledby={`pk-${pl.code}`}>
+              <article key={pl.code} data-reveal data-reveal-delay={pl.code === "premium" ? "1" : undefined} className={`lp-pk__card lp-pk__card--${pl.code}`} aria-labelledby={`pk-${pl.code}`}>
                 <h3 id={`pk-${pl.code}`}><bdi>{pl.name}</bdi></h3>
                 <ul>{pl.features.map((f) => <li key={f}><Icon name="check" size={16} />{f}</li>)}</ul>
                 <p className="meta">{O.priceNote}</p>
@@ -51,9 +53,9 @@ export default async function OnlinePage() {
           </div>
         </section>
 
-        <section aria-labelledby="cmp-t" className="lp-cmp">
-          <h2 id="cmp-t">השוואה בין המסלולים</h2>
-          <div className="lp-cmp__wrap" tabIndex={0} role="region" aria-labelledby="cmp-t">
+        <section aria-labelledby="cmp-t" className="lp-cmp lp-section">
+          <header className="lp-head"><p className="lp-kicker">השוואה</p><h2 id="cmp-t" className="lp-h2">השוואה בין המסלולים</h2></header>
+          <div className="lp-cmp__wrap" data-reveal tabIndex={0} role="region" aria-labelledby="cmp-t">
             <table>
               <caption className="sr-only">מה כולל כל מסלול אונליין</caption>
               <thead><tr><th scope="col">מה כלול</th><th scope="col"><bdi>BASIC</bdi></th><th scope="col"><bdi>PREMIUM</bdi></th></tr></thead>
@@ -64,8 +66,8 @@ export default async function OnlinePage() {
 
         <section className="lp-final lp-final--compact" aria-labelledby="on-cta">
           <div className="lp-final__copy">
-            <h2 id="on-cta">לא בטוחים איזה מסלול?</h2>
-            <p>{L.services.lead}</p>
+            <h2 id="on-cta" className="lp-h2">לא בטוחים איזה מסלול?</h2>
+            <p className="lp-final__body">{L.services.lead}</p>
             <div className="row">
               <WaLink topic="online" className="btn btn--primary"><WaIcon />לשיחת התאמה בוואטסאפ</WaLink>
               <a className="btn btn--quiet" href="/#quiz">לשאלון ההתאמה</a>

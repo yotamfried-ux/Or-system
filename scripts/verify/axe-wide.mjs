@@ -37,7 +37,9 @@ const states = [
 
 async function audit(page, role, label, width) {
   // Reveal every scroll-revealed section first, so contrast is measured on the final, visible state.
-  await page.evaluate(async () => { const y0 = scrollY; for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, y0); await new Promise((r) => setTimeout(r, 700)); });
+  await page.evaluate(async () => { const y0 = scrollY; for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, y0); await new Promise((r) => setTimeout(r, 700));
+    // Settle entrance/reveal animations to their end state (finite ones only), so a fade-in is never audited mid-way.
+    for (const a of document.getAnimations()) { try { a.finish(); } catch { /* infinite */ } } });
   const r = await new AxeBuilder({ page }).withTags(tags).analyze();
   return { role, label, url: page.url().replace(base, ""), width, passes: r.passes.length, incomplete: r.incomplete.map((v) => v.id),
     violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")) })) };

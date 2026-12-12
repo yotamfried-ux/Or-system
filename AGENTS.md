@@ -40,6 +40,12 @@ Mandatory legal workstream: read [L01–L24](docs/legal/master-spec.md), [resear
 
 - Use the [active V4 inventory](docs/design/workspace-v4-review-inventory.json) and [client review](docs/design/client-review-v4.md), not old pending counts. Structural review is not runtime or client approval. Read the [Engineering OS lesson](https://github.com/yotamfried-ux/Engineering-OS/blob/main/lessons-learned/product-experience/simple-front-smart-backstage.md). Public source and synthetic fixtures permitted by owner; never commit actual secrets or customer data.
 
+## UI/UX quality non-regression (mandatory, 12.12.2026)
+
+Client-requested changes must not unintentionally reduce previously achieved UI/UX quality, animation quality, usability, accessibility, performance or functionality. Every substantial frontend change must preserve or improve the established quality baseline, except where a documented explicit requirement necessitates a trade-off. Future design changes must include appropriate visual and interaction regression verification. Do not treat matching a color palette as sufficient design fidelity.
+
+- Baseline and recovered principles: `docs/specification/V1.md` §29. Before shipping a frontend change, capture before/after at 320/375/390/430/768/1024/1440/1920, rerun the landing E2E, axe-wide and Lighthouse, and record any trade-off with the explicit requirement that forced it.
+
 ## Mandatory Infrastructure Rules (All AI Agents)
 
 1. **Read `INFRASTRUCTURE.md` and `docs/infrastructure/manifest.json` first** before planning or implementing any task.
