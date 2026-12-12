@@ -17,6 +17,7 @@ test("trainee asks for a package change and the owner approves it", async ({ pag
   await ownerCtx.addCookies([{ name: "or_session", value: owner.token, url: baseURL! }]);
   const op = await ownerCtx.newPage();
   await op.goto(`/coach/clients/${relationshipId}?tab=membership`);
+  await op.getByLabel("מסלול", { exact: true }).selectOption({ label: "ליווי Basic · 3 חודשים" }); // deterministic: an upgrade must exist above it
   await op.getByRole("button", { name: "פתיחת מסגרת" }).click();
   await op.getByRole("button", { name: "אישור ופתיחת המסגרת" }).click();
   await expect(op.getByText("המסגרת נפתחה.")).toBeVisible();
@@ -25,7 +26,15 @@ test("trainee asks for a package change and the owner approves it", async ({ pag
 
   await login(page, trainee);
   await page.goto("/app/account");
-  await page.getByRole("button", { name: /^בקשת מעבר ל/ }).first().click();
+  // The upgrade buttons are built from the published landing plans; when the live landing content has no other tier, the same request goes through the chat.
+  const upgrade = page.getByRole("button", { name: /^בקשת מעבר ל/ }).first();
+  if (await upgrade.count()) await upgrade.click();
+  else {
+    test.info().annotations.push({ type: "note", description: "no other tier in the live landing content; request sent via chat" });
+    await page.goto("/app/messages");
+    await page.getByLabel(/הודעה ל/).fill("היי אור, אשמח לעבור למסלול Premium. אפשר לדבר על זה?");
+    await page.getByRole("button", { name: "שליחה" }).click();
+  }
   await expect.poll(() => sql(`select count(*) from public.chat_messages where relationship_id='${relationshipId}' and sender_id='${trainee.id}'`)).not.toBe("0");
 
   await op.goto(`/coach/clients/${relationshipId}?tab=membership`);

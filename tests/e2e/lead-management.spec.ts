@@ -7,6 +7,7 @@ import { sql } from "./fixtures";
 test("a lead from the landing page reaches the owner, who marks it contacted and closes it", async ({ page }) => {
   const creds = JSON.parse(readFileSync(".review-credentials.local.json", "utf8")).accounts as Record<string, { email: string; password: string }>;
   const owner = creds.owner ?? Object.values(creds).find((a) => a.email.startsWith("or@"))!;
+  sql("delete from public.landing_leads"); // synthetic DB: the lead rate limit (5 per source per hour) is a feature; clear earlier test leads so reruns do not trip it
   const name = `Lead ${randomUUID().slice(0, 6)}`;
   await page.goto("/#contact");
   await page.getByLabel("שם", { exact: true }).fill(name);

@@ -52,8 +52,10 @@ Trainee/coach app routes require sign-in; until Antigravity confirms real data r
 | B invitation → activation → onboarding → first workout | activation, onboarding (U15) and workout tests pass; welcome message/walkthrough and approvals **not covered** |
 | C coach builds and publishes a program | **covered** (`program-publish.spec.ts`): build, publish v1, assign, DB agrees |
 | D trainee completes workout, dashboard updates | covered (DB agrees after reload; offline sync) |
-| E PREMIUM weekly check-in + technique video | check-in covered (U07); weekly-only fields and video upload **not covered** |
-| F monthly measurements, photos, graphs | measurement covered (U08); photos and graph update **not covered** |
+| E PREMIUM weekly check-in + technique video | check-in covered (U07). Weekly-only fields and technique-video upload: **BLOCKED locally**, upload needs real GCS buckets (`review.spec.ts` E/F, run by Antigravity against `or-review-staging`) |
+| F monthly measurements, photos, graphs | measurement covered (U08). Photo upload and graph update: **BLOCKED locally** (needs GCS), same spec as E |
 | G package change request and owner approval | **covered** (`package-change.spec.ts`): owner opens membership, trainee sends the request message, owner approves with a step-up session, plan changes in DB. Cancellation covered by U12 |
 | H Deload edit and approval | **covered** (same spec as C): publish is disabled until the explicit approval checkbox, then v2 is published |
 | I auth, TOTP, role isolation, expiry, logout | login, reset, session cookie flags covered; role isolation, logout revocation and generic login error **covered** (`access-control.spec.ts`; found and fixed a real logout bug in browsers). TOTP entry and session expiry **not covered** |
+
+**Full Playwright run on the local public-mode build (PG16, no GCS), 2 workers:** 50 passed, 6 failed. Of the 6, `review.spec.ts` E/F (needs real GCS) and A/G (needs the review deployment and its landing content) are not runnable locally; the lead and package-change failures were test-isolation problems (lead rate limit of 5 per source per hour, and dependence on the live landing plans) and are fixed in the specs: each passes on desktop and mobile when run on its own. A clean full-suite rerun is still pending. PG15 verification is handed to Antigravity.
