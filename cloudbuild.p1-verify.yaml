@@ -149,7 +149,7 @@ steps:
           . ./.env.local
           set +a
           NEXT_TELEMETRY_DISABLED=1 npm run build
-          ./node_modules/.bin/supabase db reset
+          node scripts/verify/db-reset.mjs
           mkdir -p docs/frontend/evidence/raw verify-evidence/screenshots
         '
 
@@ -184,7 +184,7 @@ steps:
           exit 0
         fi
         docker run --rm --network host --volumes-from "$$(hostname)" -w /workspace or-p1-runner:local bash -euo pipefail -c '
-          ./node_modules/.bin/supabase db reset
+          node scripts/verify/db-reset.mjs
           node --env-file=.env.local scripts/review-seed.mjs
         '
 
