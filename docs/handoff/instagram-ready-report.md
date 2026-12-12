@@ -71,3 +71,7 @@ Trainee/coach app routes require sign-in; until Antigravity confirms real data r
 | Desktop | 100 | 100 | 100 | 61 | 0.5 s | 0 | 10 ms |
 
 SEO 61 comes from two audits: "blocked from indexing" is intentional until the final host sets `LANDING_INDEXING=on`; "no meta description" was a real gap when the published content has no SEO text, now falling back to a neutral line. Not measured: field data, real devices, Instagram in-app browser, screen readers (NVDA/VoiceOver).
+
+**Re-measured SEO after the meta-description fallback:** 69; the only failing audit is "blocked from indexing", which is intentional until the final host sets `LANDING_INDEXING=on` (would then be 100 unless other audits fail).
+
+**Automated visual comparison with Or's reference HTML: BLOCKED in this environment.** The reference loads Tailwind from a CDN and placeholder images from a host the sandbox network does not allow, so it cannot be rendered here for a pixel comparison. The earlier comparison at 1440 and 390 was by eye. It needs a run on a machine with internet access (or an offline copy of the reference).
