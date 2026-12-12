@@ -2,7 +2,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { supabaseBrowser } from "@/lib/supabase/browser";
+import { sync as syncOperation, canonical } from "./actions";
 import { WorkoutQueue, type QueuedOp, type SendResult, type WorkoutCommand } from "@/lib/workout/queue";
 import type { LoadedWorkout, WorkoutItem, WorkoutSet } from "@/lib/workout/load";
 import { Icon } from "@/components/ui/icons";
@@ -25,9 +25,7 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
   const send = useCallback(async (op: QueuedOp): Promise<SendResult> => {
     if (typeof navigator !== "undefined" && !navigator.onLine) return { kind: "offline" };
     try {
-      const { data, error } = await supabaseBrowser().rpc("sync_workout_v1", {
-        p_session_id: op.sessionId, p_operation_id: op.opId, p_base_revision: op.baseRevision ?? 0, p_command: op.command as never,
-      });
+      const { data, error } = await syncOperation(op);
       if (error) {
         if (error.code === "PT409") return { kind: "conflict" };
         if (!error.code || error.message?.includes("Failed to fetch")) return { kind: "offline" };
@@ -47,8 +45,8 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
     if (!r.stoppedBy) { setSync("saved"); setErrorMsg(null); if (r.accepted.some((x) => x.state !== "active")) setState(r.accepted.at(-1)!.state as LoadedWorkout["state"]); return; }
     if (r.stoppedBy.kind === "offline") setSync("offline");
     else if (r.stoppedBy.kind === "conflict") {
-      const { data: s } = await supabaseBrowser().from("workout_sessions").select("revision, state").eq("id", initial.sessionId).single();
-      const { data: sets } = await supabaseBrowser().from("workout_sets").select("item_id, ordinal, weight_kg, reps, completed").eq("session_id", initial.sessionId);
+      const {session:s,sets} = await canonical(initial.sessionId);
+      if(!s || !sets) { setSync("error"); return; }
       const differing = q.snapshot().filter((op) => {
         if (op.command.type !== "set") return true;
         const c = op.command; const canon = sets?.find((x) => x.item_id === c.item_id && x.ordinal === c.ordinal);
@@ -134,7 +132,7 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
       <div className="wk-layout">
       <div className="wk-body">
         {sync === "offline" && <p className="banner banner--warn" role="status"><Icon name="cloudOff" />אין חיבור. האימון נשמר במכשיר ויסונכרן כשהחיבור יחזור.</p>}
-        {sync === "error" && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{errorMsg === "storage" ? "השינוי לא נשמר במכשיר (אין מקום פנוי). נסי שוב." : "השינוי לא נשמר. "}<button className="btn btn--sm btn--quiet" onClick={() => void flush()}>לנסות שוב</button></p>}
+        {sync === "error" && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{errorMsg === "storage" ? "השינוי לא נשמר במכשיר (אין מקום פנוי). אפשר לנסות שוב." : "השינוי לא נשמר. "}<button className="btn btn--sm btn--quiet" onClick={() => void flush()}>לנסות שוב</button></p>}
         {conflict && (
           <div className="banner banner--info" role="alert">
             <Icon name="info" />
@@ -156,9 +154,16 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
                 <div className="spread" style={{ alignItems: "start" }}>
                   <div>
                     <h2 id={`ex-${it.id}`} className="wk-ex__name">{it.name}{it.kind === "bonus" && <span className="chip chip--schedule" style={{ marginInlineStart: 8 }}>בונוס</span>}</h2>
+                    {it.coaching?.name_en&&<p className="meta"><bdi lang="en">{it.coaching.name_en}</bdi></p>}
                     <p className="meta">{it.previous ? <>בפעם הקודמת: <span className="num">{summarize(it.previous.sets)}</span></> : "אין עדיין ביצוע קודם לתרגיל הזה"}</p>
                   </div>
                 </div>
+                {(it.instructions||it.coaching)&&<details><summary>ביצוע ודגשים</summary>
+                  <p>{[it.coaching?.category,it.coaching?.muscles].filter(Boolean).join(" · ")}</p>
+                  {it.instructions&&<p>{it.instructions}</p>}
+                  {it.coaching?.key_points&&<p><b>דגשים</b> · {it.coaching.key_points}</p>}
+                  {it.coaching?.common_mistakes&&<p><b>טעויות נפוצות</b> · {it.coaching.common_mistakes}</p>}
+                </details>}
                 <div className="wk-setlabels" aria-hidden="true"><span>סט</span><span>ק״ג</span><span>חזרות</span><span>ביצוע</span></div>
                 {it.sets.map((s) => {
                   const isCurrent = current?.i.id === it.id && current.s.ordinal === s.ordinal;
@@ -210,7 +215,7 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
       <div className="wk-timer" role="region" aria-label="טיימר מנוחה">
         <span className="wk-timer__time num" aria-live={timer.left === 0 && timer.wasRunning ? "polite" : "off"}><bdi>{fmt(timer.left)}</bdi></span>
         <span className="wk-timer__label">{timer.left === 0 && timer.wasRunning ? "המנוחה הסתיימה" : <>מנוחה · מתוכנן <bdi className="num">{fmt(timer.planned)}</bdi></>}</span>
-        <button className="btn btn--sm btn--sun" onClick={timer.toggle} aria-pressed={timer.running}><Icon name={timer.running ? "pause" : "play"} />{timer.running ? "עצירה" : "הפעלה"}</button>
+        <button className="btn btn--sm btn--accent" onClick={timer.toggle} aria-pressed={timer.running}><Icon name={timer.running ? "pause" : "play"} />{timer.running ? "עצירה" : "הפעלה"}</button>
         <button className="iconbtn wk-timer__reset" onClick={timer.reset} aria-label="איפוס טיימר"><Icon name="reset" /></button>
       </div>
         <div className="wk-end">
@@ -262,7 +267,7 @@ function useRestTimer(initialPlanned: number) {
 function SyncBadge({ sync, pending }: { sync: SyncState; pending: number }) {
   const map = {
     saved: ["status-line status-line--ok", "cloud", "נשמר בשרת"],
-    pending: ["status-line status-line--pending", "cloud", "נשמר במכשיר · שולחת לשרת…"],
+    pending: ["status-line status-line--pending", "cloud", "נשמר במכשיר · נשלח לשרת…"],
     offline: ["status-line status-line--pending", "cloudOff", `נשמר במכשיר בלבד · ${pending} ממתינים לחיבור`],
     error: ["status-line status-line--error", "alert", "לא נשמר"],
     conflict: ["status-line status-line--pending", "info", "נדרשת בחירה"],
@@ -321,7 +326,7 @@ function PainDialog({ calendarWorkoutId }: { calendarWorkoutId: string }) {
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl">
           <Dialog.Title>דיווח לאור על כאב</Dialog.Title>
-          <Dialog.Description className="muted">אם יש כאב חד או חשד לפציעה, עצרי את התרגיל. במצב חירום פני לעזרה רפואית. הדיווח נשלח לאור מיד.</Dialog.Description>
+          <Dialog.Description className="muted">אם יש כאב חד או חשד לפציעה, יש לעצור את התרגיל. במצב חירום יש לפנות לעזרה רפואית. הדיווח נשלח לאור מיד.</Dialog.Description>
           {state === "sent" ? (
             <p className="banner banner--ok" role="status" style={{ marginTop: 16 }}><Icon name="check" />הדיווח התקבל אצל אור.</p>
           ) : (
@@ -332,8 +337,8 @@ function PainDialog({ calendarWorkoutId }: { calendarWorkoutId: string }) {
               setState(r.ok ? "sent" : "error");
             }}>
               <div className="field"><label htmlFor="pain-notes">מה מרגישים ואיפה?</label><textarea id="pain-notes" name="notes" className="textarea" required maxLength={2000} /></div>
-              {state === "error" && <p className="error" role="alert" style={{ color: "var(--urgent)", fontWeight: 600 }}>הדיווח לא נשלח. נסי שוב; אם אין חיבור, כתבי לאור כשהחיבור יחזור.</p>}
-              <div className="dialog-actions"><button className="btn btn--primary" disabled={state === "sending"}>{state === "sending" ? "שולחת…" : "שליחת הדיווח"}</button><Dialog.Close asChild><button type="button" className="btn btn--quiet">ביטול</button></Dialog.Close></div>
+              {state === "error" && <p className="error" role="alert" style={{ color: "var(--urgent)", fontWeight: 600 }}>הדיווח לא נשלח. אפשר לנסות שוב; אם אין חיבור, כדאי לכתוב לאור כשהחיבור יחזור.</p>}
+              <div className="dialog-actions"><button className="btn btn--primary" disabled={state === "sending"}>{state === "sending" ? "שולח…" : "שליחת הדיווח"}</button><Dialog.Close asChild><button type="button" className="btn btn--quiet">ביטול</button></Dialog.Close></div>
             </form>
           )}
         </Dialog.Content>

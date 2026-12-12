@@ -1,0 +1,129 @@
+name: Deploy Production
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: [verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GCP_PROJECT: or-review-client
+      GCP_REGION: us-central1
+      CLOUD_RUN_SERVICE: or-system
+      CLOUDSQL_INSTANCE: or-review-client:us-central1:or-review-pg
+      IMAGE_URI: us-central1-docker.pkg.dev/or-review-client/cloud-run-source-deploy/or-system:${{ github.sha }}
+      PUBLIC_URL: https://or-system-127461815212.us-central1.run.app
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Run FULL Cloud Build verification (PG15 + GCS + E2E + A11y)
+        run: |
+          gcloud builds submit . \
+            --project="$GCP_PROJECT" \
+            --config=cloudbuild.p1-verify.yaml \
+            --substitutions="_TIER=full,_VERIFY_BUCKET=or-review-verify-staging,_RUN_ID=cd-${GITHUB_SHA::7}" \
+            --quiet
+
+      - name: Build immutable image in Artifact Registry
+        run: |
+          gcloud builds submit . \
+            --project="$GCP_PROJECT" \
+            --tag="$IMAGE_URI" \
+            --quiet
+
+      - name: Run non-destructive Cloud SQL migrations
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+          curl -sSL https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.3/cloud-sql-proxy.linux.amd64 -o /tmp/cloud-sql-proxy
+          chmod +x /tmp/cloud-sql-proxy
+          /tmp/cloud-sql-proxy "$CLOUDSQL_INSTANCE" --port 5432 &
+          PROXY_PID=$!
+          trap 'kill $PROXY_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do pg_isready -h 127.0.0.1 -p 5432 && break; sleep 1; done
+          export OR_SYSTEM_ADMIN_URL="$(gcloud secrets versions access latest --secret=OR_SYSTEM_ADMIN_URL --project="$GCP_PROJECT")"
+          bash scripts/db/migrate-live.sh
+
+      - name: Deploy candidate revision without traffic, smoke test, and promote or rollback
+        run: |
+          set -euo pipefail
+          PREV_REV="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(status.traffic[0].revisionName)')"
+          CAND_TAG="cand-${GITHUB_SHA::7}"
+          echo "Previous healthy revision: $PREV_REV"
+
+          gcloud run deploy "$CLOUD_RUN_SERVICE" \
+            --project="$GCP_PROJECT" \
+            --region="$GCP_REGION" \
+            --image="$IMAGE_URI" \
+            --no-traffic \
+            --tag="$CAND_TAG" \
+            --labels="commit-sha=${GITHUB_SHA}" \
+            --quiet
+
+          NEW_REV="$(gcloud run revisions list --service="$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --sort-by="~metadata.creationTimestamp" --limit=1 --format='value(metadata.name)')"
+          CAND_URL="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format="value(status.traffic.filter(tag=$CAND_TAG).url)")"
+          if [ -z "$CAND_URL" ]; then
+            CAND_URL="https://${CAND_TAG}---or-system-127461815212.us-central1.run.app"
+          fi
+          echo "Candidate revision: $NEW_REV ($CAND_URL)"
+
+          smoke_ok=1
+          check_code() {
+            local path="$1" expected="$2"
+            local got
+            got="$(curl -s -o /dev/null -w "%{http_code}" "$CAND_URL$path")"
+            echo "SMOKE $path -> HTTP $got (expected $expected)"
+            [ "$got" = "$expected" ]
+          }
+
+          check_code "/api/v1/health" "200" || smoke_ok=0
+          check_code "/api/v1/health?ready=1" "200" || smoke_ok=0
+          check_code "/" "200" || smoke_ok=0
+          check_code "/login" "200" || smoke_ok=0
+          check_code "/coach" "307" || smoke_ok=0
+          check_code "/review" "404" || smoke_ok=0
+          check_code "/api/internal/jobs" "401" || smoke_ok=0
+
+          if [ "$smoke_ok" != "1" ]; then
+            echo "Smoke tests FAILED on $NEW_REV. Keeping 100% traffic on $PREV_REV."
+            if [ -n "$PREV_REV" ]; then
+              gcloud run services update-traffic "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --to-revisions="$PREV_REV=100" --quiet
+            fi
+            exit 1
+          fi
+
+          gcloud run services update-traffic "$CLOUD_RUN_SERVICE" \
+            --project="$GCP_PROJECT" \
+            --region="$GCP_REGION" \
+            --to-revisions="$NEW_REV=100" \
+            --quiet
+
+          curl -fsS "$PUBLIC_URL/api/v1/health?ready=1"
+          echo "Promoted $NEW_REV (commit $GITHUB_SHA) to 100% traffic."

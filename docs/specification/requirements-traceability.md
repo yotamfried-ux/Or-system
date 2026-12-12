@@ -101,3 +101,22 @@ Canonical requirements: [V1 §27](V1.md#or-authoritative-design-content). Newest
 | OR-P1-10 | B01–10, L01–24 | V2 terms and response-window source, 48h/7d/14d boundaries, versioning, no retroactive application, legal approval before activation. |
 
 Source: [sanitized HTML reference](../../design/references/or-momentus-2026-12-11.html), [Or's original review](https://docs.google.com/document/d/1vnJd-RZq9UQZoFVHt_Z1Jr_i8FD7ArGQcVad8h3NrZM/edit), and the eight-file professional ZIP supplied by Yotam on 2026-12-11 (full originals must be available to implementing agent). Record per-source fields and evidence before closing any row. Prior tests from PR #10 are baseline only.
+
+## OR-P1 implementation status (branch `claude/or-p1-completion`, verified locally on PG16 without GCS)
+
+Statuses: IMPLEMENTED (code exists), VERIFIED (revision-specific automated evidence), PARTIAL, BLOCKED (needs infrastructure owned by Antigravity), CLIENT_APPROVAL_PENDING. PG15, GCS-backed media, screen readers and the Instagram in-app browser are NOT TESTED here.
+
+| ID | Status | Evidence / what remains |
+|---|---|---|
+| OR-P1-01 | IMPLEMENTED, side-by-side checked by eye at 1440 and 390; automated pixel diff NOT DONE | Tokens in `src/styles/ds.css`; consistency audit over 22 routes (`scripts/verify/consistency-audit.mjs`); colour audit 0 violations; axe 0 violations on 4 pages |
+| OR-P1-02 | IMPLEMENTED, VERIFIED functionally | Landing and Coach Today in native React; E2E U16, T29, oracle-weekly pass; lead flow (journey A) passes |
+| OR-P1-03 | PARTIAL | All coach/trainee/auth routes styled and swept at 320–1920; width sweep covers 32 screenshots; no full-route visual regression suite |
+| OR-P1-04 | PARTIAL, CLIENT_APPROVAL_PENDING | Supplied logo in header/favicon/OG; six illustrative scene images are not Or's photos and are not presented as hers; Or must approve final assets and the OG image |
+| OR-P1-05 | PARTIAL, CLIENT_APPROVAL_PENDING | Four tiers and approved texts in app; no prices invented; landing content and plans must be published by Antigravity; WhatsApp-hours conflict (09:00–19:00 vs 10:00–22:00) awaits Or |
+| OR-P1-06 | VERIFIED functionally | Onboarding E2E (U15, activation); health declaration and V2 terms flow; legal text is a draft until legal and Or approve |
+| OR-P1-07 | PARTIAL | Welcome and walkthrough present in account page; no dedicated E2E |
+| OR-P1-08 | PARTIAL | Check-in (U07) and measurement (U08) VERIFIED; weekly-only fields, technique video and photos BLOCKED (need real GCS) |
+| OR-P1-09 | VERIFIED functionally | `program-publish.spec.ts`: publish, assign, Deload gated by explicit approval; package change `package-change.spec.ts` |
+| OR-P1-10 | PARTIAL | V2 terms displayed with versioning; 48h/7d/14d boundary logic is database-side and needs Antigravity's PG15 run |
+
+Cross-cutting: access control, logout, session expiry and owner TOTP are VERIFIED (`access-control.spec.ts`, `owner-totp.spec.ts`); public-release indicator scan PASS (86 route/viewport combinations).

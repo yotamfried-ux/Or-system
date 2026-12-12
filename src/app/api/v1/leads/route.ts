@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { z } from "zod";
-import { supabaseService } from "@/lib/supabase/service";
+import { serviceDb } from "@/lib/db/service";
 import { errorResponse, jsonResponse } from "@/server/http";
 
 // LP05 narrow public intake. Validates, drops honeypot submissions, derives a
@@ -21,6 +21,8 @@ const Lead = z.object({
 });
 
 export async function POST(request: Request) {
+  // Personal-data collection stays off until Or and legal approve the privacy notice (LEADS_ENABLED=on).
+  if (process.env.LEADS_ENABLED !== "on") return errorResponse("collection_disabled", 404);
   const secret = process.env.LEAD_HASH_SECRET;
   if (!secret) return errorResponse("unavailable", 503);
   let body: unknown;
@@ -33,7 +35,7 @@ export async function POST(request: Request) {
   const v = parsed.data;
   const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
   const sourceHash = createHmac("sha256", secret).update(address).digest("hex");
-  const { data, error } = await supabaseService().rpc("submit_lead_v1", {
+  const { data, error } = await serviceDb().rpc("submit_lead_v1", {
     p_lead_id: v.id, p_name: v.name, p_contact_kind: v.contactKind, p_contact: v.contact,
     p_plan_code: v.planCode || null, p_message: v.message?.trim() || null, p_notice_version: v.noticeVersion, p_source_hash: sourceHash,
   } as never);

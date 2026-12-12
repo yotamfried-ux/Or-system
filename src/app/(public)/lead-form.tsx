@@ -14,7 +14,7 @@ export function LeadForm({ plans }: { plans: { code: string; title: string }[] }
     <div className="lp-form lp-form--done" role="status">
       <Icon name="check" size={28} />
       <h3>הפנייה התקבלה</h3>
-      <p>אור תחזור אלייך בהקדם. אין צורך לעשות שום דבר נוסף.</p>
+      <p>אור תחזור אליך בהקדם. אין צורך לעשות שום דבר נוסף.</p>
     </div>
   );
   return (
@@ -41,7 +41,7 @@ export function LeadForm({ plans }: { plans: { code: string; title: string }[] }
         <input id="lead-name" name="name" className="input" autoComplete="name" required minLength={2} maxLength={80} aria-invalid={state.kind === "error" && state.field === "name" ? true : undefined} />
       </div>
       <fieldset className="field">
-        <legend>איך לחזור אלייך?</legend>
+        <legend>איך לחזור אליך?</legend>
         <div className="choices">
           <label className="choice"><input type="radio" name="kind" checked={kind === "phone"} onChange={() => setKind("phone")} /><span>טלפון</span></label>
           <label className="choice"><input type="radio" name="kind" checked={kind === "email"} onChange={() => setKind("email")} /><span>אימייל</span></label>
@@ -54,7 +54,7 @@ export function LeadForm({ plans }: { plans: { code: string; title: string }[] }
       {plans.length > 0 && (
         <div className="field">
           <label htmlFor="lead-plan">מסלול שמעניין אותך <span className="meta">(רשות)</span></label>
-          <select id="lead-plan" name="plan" className="select"><option value="">עוד לא יודעת</option>{plans.map((p) => <option key={p.code} value={p.code}>{p.title}</option>)}</select>
+          <select id="lead-plan" name="plan" className="select"><option value="">עוד לא יודע/ת</option>{plans.map((p) => <option key={p.code} value={p.code}>{p.title}</option>)}</select>
         </div>
       )}
       <div className="field">
@@ -64,8 +64,8 @@ export function LeadForm({ plans }: { plans: { code: string; title: string }[] }
       </div>
       <div className="lp-hp" aria-hidden="true"><label htmlFor="lead-web">אתר</label><input id="lead-web" name="website" tabIndex={-1} autoComplete="off" /></div>
       {state.kind === "error" && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{state.message}</p>}
-      <p className="hint">הפרטים ישמשו רק כדי לחזור אלייך לגבי הפנייה. <Link href="/privacy">מדיניות הפרטיות</Link></p>
-      <button className="btn btn--primary btn--block" type="submit" disabled={state.kind === "sending"} aria-busy={state.kind === "sending"}>{state.kind === "sending" ? "שולחת…" : "שליחת פנייה"}</button>
+      <p className="hint">הפרטים ישמשו רק כדי לחזור אליך לגבי הפנייה. <Link href="/privacy">מדיניות הפרטיות</Link></p>
+      <button className="btn btn--primary btn--block" type="submit" disabled={state.kind === "sending"} aria-busy={state.kind === "sending"}>{state.kind === "sending" ? "שולח…" : "שליחת פנייה"}</button>
     </form>
   );
 }

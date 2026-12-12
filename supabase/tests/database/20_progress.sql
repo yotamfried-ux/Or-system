@@ -59,7 +59,7 @@ select throws_ok($$select public.set_nutrition_preferences_v1('98000000-0000-400
   '42501', 'relationship_unavailable', 'trainee cannot grant their own entitlements or set a target');
 select throws_ok($$select public.reserve_private_media_v1('98000000-0000-4000-d000-000000000099',
   '98000000-0000-4000-c000-000000000001', 'technique_video')$$,
-  '42501', 'technique_video_unavailable', 'Basic has no technique media access until explicitly enabled');
+  '42501', 'technique_video_unavailable', 'Basic has no technique media access');
 
 set local request.jwt.claims = '{"sub":"98000000-0000-4000-a000-000000000002","session_id":"98000000-0000-4000-b000-000000000002","role":"authenticated"}';
 select lives_ok($$select public.set_nutrition_preferences_v1('98000000-0000-4000-c000-000000000001', true, 125, true, true)$$,
@@ -69,9 +69,9 @@ select is((select protein_mode from public.nutrition_settings_v1('98000000-0000-
   'Basic opt-in enables optional tracking');
 select is((public.record_protein_v1('98000000-0000-4000-c000-000000000001', '2026-11-18', 100)).percent_of_target,
   80::numeric, 'consumption is calculated against the goal effective when the entry was first saved');
-select lives_ok($$select public.reserve_private_media_v1('98000000-0000-4000-d000-000000000099',
+select throws_ok($$select public.reserve_private_media_v1('98000000-0000-4000-d000-000000000099',
   '98000000-0000-4000-c000-000000000001', 'technique_video')$$,
-  'explicit coach opt-in enables a Basic technique upload');
+  '42501','technique_video_unavailable','a legacy opt-in cannot give BASIC a PREMIUM video slot');
 select is((select status from public.suggest_menu_v1('98000000-0000-4000-c000-000000000001', '2026-11-18')),
   'disabled', 'per-trainee menu preference cannot activate unapproved content');
 

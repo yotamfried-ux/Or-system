@@ -1,0 +1,39 @@
+name: Auto Merge Verified PR
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Merge eligible PR into main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          prs="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '[.[] | select(.state == "open" and .base.ref == "main")]')"
+          count="$(printf '%s' "$prs" | jq 'length')"
+          if [ "$count" -eq 0 ]; then
+            echo "No open PR targeting main for $HEAD_SHA"
+            exit 0
+          fi
+          pr="$(printf '%s' "$prs" | jq -r '.[0].number')"
+          draft="$(printf '%s' "$prs" | jq -r '.[0].draft')"
+          blocked="$(printf '%s' "$prs" | jq -r '[.[0].labels[].name] | any(. == "do-not-merge" or . == "wip")')"
+          if [ "$draft" = "true" ] || [ "$blocked" = "true" ]; then
+            echo "PR #$pr is draft or labeled do-not-merge/wip; skipping auto-merge."
+            exit 0
+          fi
+          gh pr merge "$pr" --repo "$REPO" --merge

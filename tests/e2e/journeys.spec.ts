@@ -75,17 +75,17 @@ test("U10 trainee moves her planned workout to another day", async ({ page }) =>
 test("U07 trainee submits a due check-in; a low score raises the coach alert", async ({ page }) => {
   await instrument(page);
   const { coach, trainee, relationshipId } = await coachAndTrainee();
-  await rpc(coach.client, "configure_checkin_v1", { p_relationship_id: relationshipId, p_tier: null, p_cadence: "weekly", p_anchor_date: localIso(-1), p_local_time: "08:00", p_timezone: TZ, p_enabled: true, p_overdue_after_hours: 48 });
+  await rpc(coach.client, "configure_checkin_v1", { p_relationship_id: relationshipId, p_tier: null, p_cadence: "monthly", p_anchor_date: localIso(-1), p_local_time: "08:00", p_timezone: TZ, p_enabled: true, p_overdue_after_hours: 48 });
   sql(`update public.checkin_schedules set effective_at = now() - interval '8 days' where relationship_id='${relationshipId}'; select or_private.run_engagement_jobs(now());`);
   const id = sql(`select id from checkins where relationship_id='${relationshipId}' and status <> 'submitted' order by scheduled_at desc limit 1`);
   expect(id).not.toBe("");
   await login(page, trainee);
   const end = await begin(page);
   await page.getByRole("link", { name: "למילוי" }).click();
-  await page.getByLabel("משקל (ק״ג)").fill("61.5");
+  await page.locator("#ck-w").fill("61.5");
   for (const g of ["אנרגיה", "שינה", "עומס באימונים", "התאוששות", "רעב", "שובע", "הרגלים"]) await page.getByRole("radiogroup", { name: g, exact: true }).getByRole("radio", { name: g === "שינה" ? "1" : "3", exact: true }).check();
-  await page.getByLabel("מה עבד השבוע?").fill("הגעתי לאימונים");
-  await page.getByLabel("מה היה מאתגר?").fill("שינה קצרה");
+  await page.getByLabel("מה עבד טוב?").fill("הגעתי לאימונים");
+  await page.getByLabel("מה צריך שיפור?").fill("שינה קצרה");
   await page.getByRole("button", { name: "שליחת השאלון" }).click();
   await expect(page.getByRole("status").filter({ hasText: "השאלון נשלח" }).first()).toBeVisible();
   expect(sql(`select status||'|'||weight_kg||'|'||(scores->>'sleep') from checkins where id='${id}'`)).toBe("submitted|61.5|1");
@@ -134,6 +134,7 @@ test("U21 trainee submits a privacy request", async ({ page }) => {
   await login(page, trainee);
   const end = await begin(page);
   await page.goto("/app/account");
+  await page.getByRole("link", { name: /פרטיות והסכמות/ }).click();
   await page.getByLabel("סוג הבקשה").selectOption("export");
   await page.getByRole("button", { name: "שליחת בקשה" }).click();
   await page.getByRole("button", { name: "אישור ושליחה" }).click();
@@ -148,19 +149,11 @@ test("U15 invited trainee completes onboarding: details, health declaration (no)
   await loginAny(page, trainee);
   const end = await begin(page);
   await page.goto("/onboarding");
-  await page.getByLabel("גיל", { exact: true }).fill("31");
-  await page.getByLabel("טלפון", { exact: true }).fill("050-0000000");
-  await page.getByLabel("עיר", { exact: true }).fill("חיפה");
-  await page.getByLabel(/איך לפנות אלייך/).fill("את");
-  await page.getByLabel("מסלול").selectOption("basic");
-  await page.getByRole("checkbox", { name: "כוח", exact: true }).check();
-  await page.getByRole("checkbox", { name: "מתחילה", exact: true }).check();
-  await page.getByLabel("אימונים בשבוע").selectOption("3");
-  await page.getByLabel("אורך אימון").selectOption("45");
-  await page.getByLabel("איפה מתאמנות").selectOption("gym");
-  await page.getByLabel("מה הביא אותך עכשיו?").fill("לחזור לשגרה");
-  await page.getByLabel("איך נראה יום רגיל?").fill("עבודה ואימון בערב");
-  await page.getByLabel("ניסיון קודם").fill("מעט");
+  for(const [id,value] of Object.entries({age_years:"31",phone:"050-0000000",city:"חיפה",preferred_address:"את",motivation:"לחזור לשגרה",daily_routine:"עבודה ואימון בערב",previous_experience:"מעט",priorities:"שגרה",success_criteria:"התמדה",consistency:"זמן קבוע"})) {
+    await page.locator("#ob-"+id).fill(value);
+  }
+  for(const [id,value] of Object.entries({tier:"basic",wpw:"3",min:"45",loc:"gym"})) await page.locator("#ob-"+id).selectOption(value);
+  for(const group of await page.locator("fieldset.hf-q").all()) await group.getByRole("checkbox").first().check();
   await page.getByRole("button", { name: "שמירה והמשך" }).click();
   const qs = page.locator("fieldset.hf-q");
   await expect(qs.first()).toBeVisible();
@@ -168,7 +161,9 @@ test("U15 invited trainee completes onboarding: details, health declaration (no)
   await page.getByRole("button", { name: "חתימה על ההצהרה" }).click();
   await expect(page.getByRole("status").filter({ hasText: "יש הצהרת בריאות בתוקף" })).toBeVisible();
   await page.getByRole("button", { name: "המשך לתקנון" }).click();
-  await page.getByRole("button", { name: "קראתי ואני מאשרת את התקנון" }).click();
+  const agreement=page.locator('input[type="checkbox"][required]');
+  if(await agreement.count()) await agreement.check();
+  await page.getByRole("button", { name: "קראתי ומאשר/ת את התקנון" }).click();
   await expect(page.getByRole("status").filter({ hasText: "התקנון אושר" })).toBeVisible();
   await page.getByRole("button", { name: "סיום והתחלה" }).click();
   await page.waitForURL("**/app");

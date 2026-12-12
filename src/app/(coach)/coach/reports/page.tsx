@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { addDaysIso, localDate } from "@/lib/dates";
 import { ExportPanel } from "./export-panel";
 
@@ -13,8 +13,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
   const today = localDate(new Date());
   const from = sp.from && /^\d{4}-\d{2}-\d{2}$/.test(sp.from) ? sp.from : today.slice(0, 8) + "01";
   const to = sp.to && /^\d{4}-\d{2}-\d{2}$/.test(sp.to) ? sp.to : today;
-  const supabase = await supabaseServer();
-  const r = s.caps.owner ? await supabase.rpc("business_report_v1", { p_from: from, p_to: to, p_compare: false }) : null;
+  const storeDb = await requestDb();
+  const r = s.caps.owner ? await storeDb.rpc("business_report_v1", { p_from: from, p_to: to, p_compare: false }) : null;
   const rep = (r?.data ?? null) as Report | null;
   const c = rep?.current;
   const tile = (label: string, v: number | undefined, sub?: string) => <div className="tile"><span>{label}</span><b className="num">{v ?? "—"}</b>{sub && <small className="meta">{sub}</small>}</div>;

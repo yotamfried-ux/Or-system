@@ -1,0 +1,45 @@
+diff --git a/src/app/(coach)/coach/page.tsx b/src/app/(coach)/coach/page.tsx
+index 6a88763..cd0acdf 100644
+--- a/src/app/(coach)/coach/page.tsx
++++ b/src/app/(coach)/coach/page.tsx
+@@ -32,8 +32,8 @@ export default async function CoachToday() {
+       </header>
+ 
+       {/* Stat tiles lead to the data behind them (Or's feedback): urgent → clients needing attention, sessions → today in the calendar, week → the matrix, active → the full client list. */}
+-      <section className="tiles" aria-label="תמונת מצב">
+-        <Link className={`tile ${urgent > 0 ? "tile--urgent" : ""}`} href="/coach/clients?f=attention"><span>{urgent > 0 && <Icon name="alert" size={16} />} דחוף לטיפול</span><b>{urgent}</b></Link>
++      <section className="tiles ct-tiles" aria-label="תמונת מצב">
++        <Link className={`tile ${urgent > 0 ? "tile--urgent" : ""}`} href="/coach/clients?f=attention"><span className="tile__pill">{urgent > 0 && <Icon name="alert" size={16} />} דחוף לטיפול</span><b>{urgent}</b></Link>
+         <Link className="tile tile--sky" href="/coach/calendar"><span>מפגשים היום</span><b>{agenda.length}</b></Link>
+         <a className="tile tile--mid ct-ringtile" href="#week"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={64} stroke={7} tone="ink" label={<b className="num" style={{ fontSize: 17 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></a>
+         <Link className="tile" href="/coach/clients?f=all"><span>מתאמנים/ות פעילים/ות</span><b>{snap.active}</b></Link>
+@@ -45,12 +45,11 @@ export default async function CoachToday() {
+           {queue.length === 0 ? (
+             <div className="empty"><Icon name="check" size={28} /><h3>אין כרגע משהו שמחכה לך</h3><p>דיווחי כאב, שאלונים ומסגרות שמסתיימות יופיעו כאן.</p></div>
+           ) : (
+-            <ol className="queue">
++            <ol className="queue ct-queue">
+               {queue.map((q) => (
+                 <li key={q.key} className={q.urgent ? "is-urgent" : ""}>
+-                  <span className="queue__n" aria-hidden="true" />
+                   <div>
+-                    <div className="queue__who">{q.who}</div>
++                    <div className="queue__who">{q.who} {q.urgent && <span className="queue__pill"><Icon name="alert" size={14} /> דחוף</span>}</div>
+                     <div className="queue__what">{q.urgent && <><Icon name="alert" size={16} /> <b>דחוף · </b></>}{q.what}</div>
+                     {q.when && <div className="queue__when">{timeAgo(q.when)}</div>}
+                   </div>
+diff --git a/src/app/(coach)/coach/today.css b/src/app/(coach)/coach/today.css
+index 6bdcaaf..aeb9e79 100644
+--- a/src/app/(coach)/coach/today.css
++++ b/src/app/(coach)/coach/today.css
+@@ -28,3 +28,10 @@ a.tile:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+ .wm-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+ .wm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+ .wm-legend .wm-cell { width: 18px; height: 18px; }
++.ct-tiles .tile--urgent { background: var(--primary); border-color: var(--primary); color: #fff; }
++.ct-tiles .tile--urgent b { color: var(--hi); }
++.tile__pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; background: var(--hi); color: var(--ink); font-weight: 800; font-size: 12px; }
++.ct-queue > li.is-urgent { background: var(--primary); border-color: var(--primary); color: #fff; border-radius: 20px; padding: 16px; border-top: 0; }
++.ct-queue > li.is-urgent .queue__who, .ct-queue > li.is-urgent .queue__what { color: #fff; }
++.queue__pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: var(--hi); color: var(--ink); font-weight: 800; font-size: 11px; }
++.ct-queue > li:not(.is-urgent) { background: var(--canvas); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; border-top: 0; }

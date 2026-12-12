@@ -1,0 +1,323 @@
+{
+ "capturedAt": "2026-12-05T21:02:20.531Z",
+ "base": "https://review-host",
+ "commit": "26a15cd",
+ "note": "Synthetic review data only",
+ "shots": [
+  {
+   "as": "visitor",
+   "role": "Visitor (public site)",
+   "screen": "Landing page",
+   "he": "דף הנחיתה",
+   "path": "/",
+   "width": 390,
+   "file": "/review/shot/visitor-landing-390.jpg"
+  },
+  {
+   "as": "visitor",
+   "role": "Visitor (public site)",
+   "screen": "Landing page",
+   "he": "דף הנחיתה",
+   "path": "/",
+   "width": 1440,
+   "file": "/review/shot/visitor-landing-1440.jpg"
+  },
+  {
+   "as": "visitor",
+   "role": "Visitor (public site)",
+   "screen": "Privacy policy",
+   "he": "מדיניות פרטיות",
+   "path": "/privacy",
+   "width": 390,
+   "file": "/review/shot/visitor-privacy-390.jpg"
+  },
+  {
+   "as": "visitor",
+   "role": "Visitor (public site)",
+   "screen": "Privacy policy",
+   "he": "מדיניות פרטיות",
+   "path": "/privacy",
+   "width": 1440,
+   "file": "/review/shot/visitor-privacy-1440.jpg"
+  },
+  {
+   "as": "visitor",
+   "role": "Visitor (public site)",
+   "screen": "Terms",
+   "he": "תקנון",
+   "path": "/terms",
+   "width": 390,
+   "file": "/review/shot/visitor-terms-390.jpg"
+  },
+  {
+   "as": "visitor",
+   "role": "Visitor (public site)",
+   "screen": "Terms",
+   "he": "תקנון",
+   "path": "/terms",
+   "width": 1440,
+   "file": "/review/shot/visitor-terms-1440.jpg"
+  },
+  {
+   "as": "visitor",
+   "role": "Visitor (public site)",
+   "screen": "Accessibility statement",
+   "he": "הצהרת נגישות",
+   "path": "/accessibility",
+   "width": 390,
+   "file": "/review/shot/visitor-accessibility-390.jpg"
+  },
+  {
+   "as": "visitor",
+   "role": "Visitor (public site)",
+   "screen": "Accessibility statement",
+   "he": "הצהרת נגישות",
+   "path": "/accessibility",
+   "width": 1440,
+   "file": "/review/shot/visitor-accessibility-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Today dashboard",
+   "he": "היום",
+   "path": "/coach",
+   "width": 1440,
+   "file": "/review/shot/coach-today-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Today dashboard",
+   "he": "היום",
+   "path": "/coach",
+   "width": 390,
+   "file": "/review/shot/coach-today-390.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Clients list",
+   "he": "לקוחות",
+   "path": "/coach/clients",
+   "width": 1440,
+   "file": "/review/shot/coach-clients-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Client profile",
+   "he": "כרטיס לקוחה",
+   "path": "/coach/clients/:id",
+   "width": 1440,
+   "file": "/review/shot/coach-client-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Clients list",
+   "he": "לקוחות",
+   "path": "/coach/clients",
+   "width": 390,
+   "file": "/review/shot/coach-clients-390.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Calendar",
+   "he": "לוח שנה",
+   "path": "/coach/calendar",
+   "width": 1440,
+   "file": "/review/shot/coach-calendar-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Calendar",
+   "he": "לוח שנה",
+   "path": "/coach/calendar",
+   "width": 390,
+   "file": "/review/shot/coach-calendar-390.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Training programs",
+   "he": "תוכניות",
+   "path": "/coach/programs",
+   "width": 1440,
+   "file": "/review/shot/coach-programs-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Training programs",
+   "he": "תוכניות",
+   "path": "/coach/programs",
+   "width": 390,
+   "file": "/review/shot/coach-programs-390.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Exercise library",
+   "he": "ספריית תרגילים",
+   "path": "/coach/programs/exercises",
+   "width": 1440,
+   "file": "/review/shot/coach-exercises-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Exercise library",
+   "he": "ספריית תרגילים",
+   "path": "/coach/programs/exercises",
+   "width": 390,
+   "file": "/review/shot/coach-exercises-390.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Messages",
+   "he": "הודעות",
+   "path": "/coach/messages",
+   "width": 1440,
+   "file": "/review/shot/coach-messages-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Messages",
+   "he": "הודעות",
+   "path": "/coach/messages",
+   "width": 390,
+   "file": "/review/shot/coach-messages-390.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Business reports and Excel export",
+   "he": "דוחות",
+   "path": "/coach/reports",
+   "width": 1440,
+   "file": "/review/shot/coach-reports-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Business reports and Excel export",
+   "he": "דוחות",
+   "path": "/coach/reports",
+   "width": 390,
+   "file": "/review/shot/coach-reports-390.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Settings",
+   "he": "הגדרות",
+   "path": "/coach/settings",
+   "width": 1440,
+   "file": "/review/shot/coach-settings-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "Settings",
+   "he": "הגדרות",
+   "path": "/coach/settings",
+   "width": 390,
+   "file": "/review/shot/coach-settings-390.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "More menu",
+   "he": "עוד",
+   "path": "/coach/more",
+   "width": 1440,
+   "file": "/review/shot/coach-more-1440.jpg"
+  },
+  {
+   "as": "coach",
+   "role": "Coach / business owner (Or)",
+   "screen": "More menu",
+   "he": "עוד",
+   "path": "/coach/more",
+   "width": 390,
+   "file": "/review/shot/coach-more-390.jpg"
+  },
+  {
+   "as": "trainee",
+   "role": "Trainee (Noa)",
+   "screen": "Today: next workout",
+   "he": "היום",
+   "path": "/app",
+   "width": 390,
+   "file": "/review/shot/trainee-today-390.jpg"
+  },
+  {
+   "as": "trainee",
+   "role": "Trainee (Noa)",
+   "screen": "Calendar",
+   "he": "לוח שנה",
+   "path": "/app/calendar",
+   "width": 390,
+   "file": "/review/shot/trainee-calendar-390.jpg"
+  },
+  {
+   "as": "trainee",
+   "role": "Trainee (Noa)",
+   "screen": "Progress",
+   "he": "התקדמות",
+   "path": "/app/progress",
+   "width": 390,
+   "file": "/review/shot/trainee-progress-390.jpg"
+  },
+  {
+   "as": "trainee",
+   "role": "Trainee (Noa)",
+   "screen": "Messages with the coach",
+   "he": "הודעות",
+   "path": "/app/messages",
+   "width": 390,
+   "file": "/review/shot/trainee-messages-390.jpg"
+  },
+  {
+   "as": "trainee",
+   "role": "Trainee (Noa)",
+   "screen": "Account",
+   "he": "חשבון",
+   "path": "/app/account",
+   "width": 390,
+   "file": "/review/shot/trainee-account-390.jpg"
+  },
+  {
+   "as": "trainee",
+   "role": "Trainee (Noa)",
+   "screen": "Privacy & consents",
+   "he": "פרטיות והסכמות",
+   "path": "/app/account/privacy",
+   "width": 390,
+   "file": "/review/shot/trainee-privacy-390.jpg"
+  },
+  {
+   "as": "trainee",
+   "role": "Trainee (Noa)",
+   "screen": "Health declaration",
+   "he": "הצהרת בריאות",
+   "path": "/app/account/health",
+   "width": 390,
+   "file": "/review/shot/trainee-health-390.jpg"
+  },
+  {
+   "as": "newbie",
+   "role": "New trainee (first login)",
+   "screen": "Onboarding: details, health declaration, terms",
+   "he": "הצטרפות",
+   "path": "/onboarding",
+   "width": 390,
+   "file": "/review/shot/newbie-onboarding-390.jpg"
+  }
+ ]
+}

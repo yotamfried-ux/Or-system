@@ -1,23 +1,32 @@
 import type { Metadata, Viewport } from "next";
+import { Heebo, Inter } from "next/font/google";
+import { hiddenRobots } from "@/lib/robots-policy";
 import "@fontsource-variable/noto-sans-hebrew";
 import "@fontsource-variable/noto-serif-hebrew";
-// Review design directions A/B/C: loaded app-wide (browsers fetch only the faces a page uses). Previously only the three
-// redesigned screens imported them, so every other page fell back to system fonts.
-import "@fontsource-variable/frank-ruhl-libre";
-import "@fontsource-variable/rubik";
-import "@fontsource/suez-one";
-import "@fontsource-variable/assistant";
 import "./globals.css";
 import "@/styles/ds.css";
-import { variant, variantsEnabled } from "@/lib/variant";
+import { reviewTools } from "@/lib/review";
 import { ReviewBar } from "@/components/review/review-bar";
 import { getSession } from "@/lib/session";
-import "@/components/variants/variants.css";
+import { connection } from "next/server";
+
+const heebo = Heebo({
+  subsets: ["hebrew", "latin"],
+  variable: "--font-heebo",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "OR", template: "%s · OR" },
   description: "אימונים וליווי אישי עם אור",
-  robots: { index: false, follow: false },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000"),
+  robots: hiddenRobots(),
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
@@ -25,14 +34,16 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 // Hebrew-first: the document is RTL; LTR fragments (numbers, emails, English
 // names) are isolated where they appear.
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const v = await variant();
-  // Review mode only: which demo role is signed in, for the "view as" buttons.
-  const reviewRole = variantsEnabled() ? await currentDemoRole() : "visitor";
+  // The CSP nonce (src/proxy.ts) is per request, so every page must render dynamically; a prerendered page has no nonce and its scripts are blocked.
+  await connection();
+  // Review deployment only: which demo role is signed in, for the "view as" buttons. Never rendered in production.
+  const review = reviewTools();
+  const reviewRole = review ? await currentDemoRole() : "visitor";
   return (
-    <html lang="he" dir="rtl" data-v={v}>
+    <html lang="he" dir="rtl" className={`${heebo.variable} ${inter.variable}`}>
       <body>
         <a className="skip" href="#main">דילוג לתוכן</a>
-        {variantsEnabled() && <ReviewBar current={v} role={reviewRole} />}
+        {review && <ReviewBar role={reviewRole} />}
         {children}
       </body>
     </html>

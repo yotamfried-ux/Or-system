@@ -1,0 +1,1966 @@
+diff --git a/src/app/(coach)/coach/actions.ts b/src/app/(coach)/coach/actions.ts
+index 77aca4e..4fbf230 100644
+--- a/src/app/(coach)/coach/actions.ts
++++ b/src/app/(coach)/coach/actions.ts
+@@ -1,12 +1,18 @@
+ "use server";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { requireCoach } from "@/lib/session";
+ import { toActionError, type ActionResult } from "@/lib/rpc";
+ 
+ export async function markHandled(ids: string[]): Promise<ActionResult<null>> {
+-  const supabase = await supabaseServer();
+-  for (const id of ids.slice(0, 50)) {
+-    const { error } = await supabase.rpc("mark_notification_read_v1", { p_notification_id: id } as never);
+-    if (error) return toActionError(error);
++  const s = await requireCoach();
++  try {
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, async (client) => {
++      for (const id of ids.slice(0, 50)) {
++        await client.query("select public.mark_notification_read_v1($1::uuid)", [id]);
++      }
++    });
++  } catch (err) {
++    return toActionError(err as { code?: string; message?: string });
+   }
+   return { ok: true, data: null };
+ }
+diff --git a/src/app/(coach)/coach/calendar/page.tsx b/src/app/(coach)/coach/calendar/page.tsx
+index 673c1da..6078190 100644
+--- a/src/app/(coach)/coach/calendar/page.tsx
++++ b/src/app/(coach)/coach/calendar/page.tsx
+@@ -1,8 +1,7 @@
+ import Link from "next/link";
+ import { requireCoach } from "@/lib/session";
+ import { coachClients } from "@/lib/coach";
+-import { supabaseServer } from "@/lib/supabase/server";
+-import { must } from "@/lib/supabase/must";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { addDaysIso, dayShort, formatTime, localDate, localRangeToUtc, weekRange } from "@/lib/dates";
+ import { Icon } from "@/components/ui/icons";
+ import { ScheduleForm, type Option } from "./schedule-form";
+@@ -13,27 +12,75 @@ export const metadata = { title: "לוח שנה" };
+ const stateLabel: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", cancelled: "בוטל" };
+ 
+ export default async function CoachCalendar({ searchParams }: { searchParams: Promise<{ w?: string; new?: string; rel?: string }> }) {
+-  await requireCoach();
++  const s = await requireCoach();
+   const sp = await searchParams;
+   const anchor = sp.w && /^\d{4}-\d{2}-\d{2}$/.test(sp.w) ? new Date(sp.w + "T12:00:00Z") : new Date();
+   const week = weekRange(anchor); const today = localDate(new Date());
+   const r = localRangeToUtc(week.start, week.end);
+-  const supabase = await supabaseServer();
+   const clients = await coachClients();
+-  const [cal, assigns] = await Promise.all([
+-    supabase.from("calendar_workouts").select("id, relationship_id, assignment_id, workout_key, scheduled_at, state, revision").gte("scheduled_at", r.from).lt("scheduled_at", r.to).order("scheduled_at"),
+-    supabase.from("program_assignments").select("id, relationship_id, program_id, program_version").is("ended_at", null),
+-  ]);
+-  const a = must(assigns, true) ?? [];
+-  const progIds = [...new Set(a.map((x) => x.program_id))];
+-  const [{ data: programs }, versions] = await Promise.all([
+-    progIds.length ? supabase.from("programs").select("id, name").in("id", progIds) : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+-    Promise.all(a.map(async (x) => ({ id: x.id, w: ((must(await supabase.from("program_versions").select("workouts").eq("program_id", x.program_id).eq("version", x.program_version).maybeSingle(), true))?.workouts ?? []) as { key: string; name: string }[] }))),
+-  ]);
++  const { items, a, programs, versions } = await withRequestContext(
++    { uid: s.userId, role: "authenticated" },
++    async (client) => {
++      const [calRes, assignsRes] = await Promise.all([
++        client.query<{
++          id: string;
++          relationship_id: string;
++          assignment_id: string;
++          workout_key: string;
++          scheduled_at: string;
++          state: string;
++          revision: number;
++        }>(
++          `select id, relationship_id, assignment_id, workout_key, scheduled_at::text as scheduled_at, state, revision
++           from public.calendar_workouts
++           where scheduled_at >= $1::timestamptz and scheduled_at < $2::timestamptz
++           order by scheduled_at asc`,
++          [r.from, r.to],
++        ),
++        client.query<{
++          id: string;
++          relationship_id: string;
++          program_id: string;
++          program_version: number;
++        }>(
++          `select id, relationship_id, program_id, program_version
++           from public.program_assignments
++           where ended_at is null`,
++        ),
++      ]);
++      const assigns = assignsRes.rows;
++      const progIds = [...new Set(assigns.map((x) => x.program_id))];
++      const [progsRes, vers] = await Promise.all([
++        progIds.length
++          ? client.query<{ id: string; name: string }>(
++              "select id, name from public.programs where id = any($1::uuid[])",
++              [progIds],
++            )
++          : Promise.resolve({ rows: [] as { id: string; name: string }[] }),
++        Promise.all(
++          assigns.map(async (x) => {
++            const vRes = await client.query<{ workouts: { key: string; name: string }[] | null }>(
++              `select workouts
++               from public.program_versions
++               where program_id = $1::uuid and version = $2::integer
++               limit 1`,
++              [x.program_id, x.program_version],
++            );
++            return { id: x.id, w: vRes.rows[0]?.workouts ?? [] };
++          }),
++        ),
++      ]);
++      return {
++        items: calRes.rows,
++        a: assigns,
++        programs: progsRes.rows,
++        versions: vers,
++      };
++    },
++  );
+   const name = new Map(clients.map((c) => [c.relationshipId, c.name]));
+-  const options: Option[] = a.filter((x) => clients.find((c) => c.relationshipId === x.relationship_id)?.active).map((x) => ({ relationshipId: x.relationship_id, name: name.get(x.relationship_id) ?? "מתאמנת", assignmentId: x.id, programName: programs?.find((p) => p.id === x.program_id)?.name ?? "תוכנית", workouts: (versions.find((v) => v.id === x.id)?.w ?? []).map((w) => ({ key: w.key, name: w.name })) }));
++  const options: Option[] = a.filter((x) => clients.find((c) => c.relationshipId === x.relationship_id)?.active).map((x) => ({ relationshipId: x.relationship_id, name: name.get(x.relationship_id) ?? "מתאמנת", assignmentId: x.id, programName: programs.find((p) => p.id === x.program_id)?.name ?? "תוכנית", workouts: (versions.find((v) => v.id === x.id)?.w ?? []).map((w) => ({ key: w.key, name: w.name })) }));
+   const wName = (assignmentId: string, key: string) => versions.find((v) => v.id === assignmentId)?.w.find((w) => w.key === key)?.name ?? `אימון ${key}`;
+-  const items = must(cal, true) ?? [];
+   const fmtRange = `${Number(week.start.slice(8))}.${Number(week.start.slice(5, 7))}–${Number(week.end.slice(8))}.${Number(week.end.slice(5, 7))}`;
+   return (
+     <div className="stack" style={{ gap: 20 }}>
+diff --git a/src/app/(coach)/coach/clients/[id]/actions.ts b/src/app/(coach)/coach/clients/[id]/actions.ts
+index 9479af2..618ba4b 100644
+--- a/src/app/(coach)/coach/clients/[id]/actions.ts
++++ b/src/app/(coach)/coach/clients/[id]/actions.ts
+@@ -1,25 +1,39 @@
+ "use server";
+ import { randomUUID } from "node:crypto";
+ import { revalidatePath } from "next/cache";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { requireCoach } from "@/lib/session";
+ import { toActionError, type ActionResult } from "@/lib/rpc";
+ 
+ /** Marks one pain report's coach notification as read (the backend's only "handled" state for pain reports). */
+ export async function markPainSeen(relationshipId: string, notificationId: string): Promise<ActionResult<null>> {
+-  const supabase = await supabaseServer();
+-  const { error } = await supabase.rpc("mark_notification_read_v1", { p_notification_id: notificationId });
+-  if (error) return toActionError(error);
++  const s = await requireCoach();
++  try {
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query("select public.mark_notification_read_v1($1::uuid)", [notificationId]),
++    );
++  } catch (err) {
++    return toActionError(err as { code?: string; message?: string });
++  }
+   revalidatePath(`/coach/clients/${relationshipId}`); revalidatePath("/coach");
+   return { ok: true, data: null };
+ }
+ 
+ /** T24: start a membership from a published plan version (server snapshots price/terms). */
+ export async function startMembership(relationshipId: string, planVersionId: string, startsOn: string): Promise<ActionResult<{ id: string }>> {
++  const s = await requireCoach();
+   if (!/^\d{4}-\d{2}-\d{2}$/.test(startsOn)) return { ok: false, code: "invalid_date", message: "תאריך התחלה לא תקין." };
+-  const supabase = await supabaseServer();
+   const id = randomUUID();
+-  const { error } = await supabase.rpc("start_membership_from_plan_v1", { p_membership_id: id, p_plan_version_id: planVersionId, p_relationship_id: relationshipId, p_starts_on: startsOn });
+-  if (error) return toActionError(error);
++  try {
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query(
++        "select public.start_membership_from_plan_v1($1::uuid, $2::uuid, $3::uuid, $4::date)",
++        [id, planVersionId, relationshipId, startsOn],
++      ),
++    );
++  } catch (err) {
++    return toActionError(err as { code?: string; message?: string });
++  }
+   revalidatePath(`/coach/clients/${relationshipId}`);
+   return { ok: true, data: { id } };
+ }
+diff --git a/src/app/(coach)/coach/clients/[id]/page.tsx b/src/app/(coach)/coach/clients/[id]/page.tsx
+index f03e00e..a2bcabd 100644
+--- a/src/app/(coach)/coach/clients/[id]/page.tsx
++++ b/src/app/(coach)/coach/clients/[id]/page.tsx
+@@ -2,7 +2,7 @@ import Link from "next/link";
+ import { notFound } from "next/navigation";
+ import { requireCoach } from "@/lib/session";
+ import { loadClientProfile, workoutLabel } from "@/lib/client-profile";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
+ import { tierLabel } from "@/lib/clients";
+ import { Icon } from "@/components/ui/icons";
+@@ -29,7 +29,13 @@ export default async function ClientProfilePage({ params, searchParams }: { para
+   const openPains = p.pains.filter((x) => x.notificationId);
+   const focus = sp.pain ? p.pains.find((x) => x.id === sp.pain) : null;
+   const m = p.membership as null | { tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
+-  const plans = tab === "membership" && !m ? (((await (await supabaseServer()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean }[]).filter((x) => x.available) : [];
++  const plans = tab === "membership" && !m
++    ? (await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++        client.query<{ id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean }>(
++          "select * from public.list_plans_v1()",
++        ),
++      )).rows.filter((x) => x.available)
++    : [];
+   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
+   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
+   return (
+diff --git a/src/app/(coach)/coach/clients/actions.ts b/src/app/(coach)/coach/clients/actions.ts
+index 002ab7e..25916bf 100644
+--- a/src/app/(coach)/coach/clients/actions.ts
++++ b/src/app/(coach)/coach/clients/actions.ts
+@@ -1,18 +1,30 @@
+ "use server";
+ import { z } from "zod";
+ import { revalidatePath } from "next/cache";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { requireCoach } from "@/lib/session";
+ import { toActionError } from "@/lib/rpc";
+ 
+ export type InviteState = { error?: string; link?: string; email?: string };
+ 
+ export async function invite(_: InviteState, form: FormData): Promise<InviteState> {
++  const s = await requireCoach();
+   const email = z.string().trim().email().safeParse(form.get("email"));
+   if (!email.success) return { error: "נא להזין כתובת אימייל תקינה." };
+-  const supabase = await supabaseServer();
+-  const { data, error } = await supabase.rpc("create_invitation_v1", { p_email: email.data });
+-  if (error) return { error: toActionError(error).message };
+-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
+-  revalidatePath("/coach/clients");
+-  return { link: `${origin}/join?token=${encodeURIComponent((data as { token: string }).token)}`, email: email.data };
++  try {
++    const { rows } = await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query<{ create_invitation_v1: { token: string } }>(
++        "select public.create_invitation_v1($1::text) as create_invitation_v1",
++        [email.data],
++      ),
++    );
++    const origin = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
++    revalidatePath("/coach/clients");
++    return {
++      link: `${origin}/join?token=${encodeURIComponent(rows[0].create_invitation_v1.token)}`,
++      email: email.data,
++    };
++  } catch (err) {
++    return { error: toActionError(err as { code?: string; message?: string }).message };
++  }
+ }
+diff --git a/src/app/(coach)/coach/programs/[id]/page.tsx b/src/app/(coach)/coach/programs/[id]/page.tsx
+index 827a923..cbe7d76 100644
+--- a/src/app/(coach)/coach/programs/[id]/page.tsx
++++ b/src/app/(coach)/coach/programs/[id]/page.tsx
+@@ -1,7 +1,6 @@
+ import { notFound } from "next/navigation";
+ import { requireCoach } from "@/lib/session";
+-import { supabaseServer } from "@/lib/supabase/server";
+-import { must } from "@/lib/supabase/must";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { coachClients } from "@/lib/coach";
+ import { fromStored, type GroupType, type SetRx } from "@/lib/programs/model";
+ import { Builder } from "./builder";
+@@ -10,24 +9,37 @@ import "./builder.css";
+ export const metadata = { title: "בניית תוכנית" };
+ 
+ export default async function ProgramBuilderPage({ params }: { params: Promise<{ id: string }> }) {
+-  await requireCoach();
++  const s = await requireCoach();
+   const { id } = await params;
+   const isNew = id === "new";
+   if (!isNew && !/^[0-9a-f-]{36}$/.test(id)) notFound();
+-  const supabase = await supabaseServer();
+-  const [lib, clients] = await Promise.all([
+-    supabase.from("exercises").select("id, name, category").is("archived_at", null).order("name"),
++  const [{ lib, p, v }, clients] = await Promise.all([
++    withRequestContext({ uid: s.userId, role: "authenticated" }, async (client) => {
++      const libRes = await client.query<{ id: string; name: string; category: string }>(
++        "select id, name, category from public.exercises where archived_at is null order by name asc",
++      );
++      if (isNew) return { lib: libRes.rows, p: null, v: null };
++      const pRes = await client.query<{ name: string; latest_version: number }>(
++        "select name, latest_version from public.programs where id = $1::uuid limit 1",
++        [id],
++      );
++      const prog = pRes.rows[0];
++      if (!prog) return { lib: libRes.rows, p: null, v: null };
++      const vRes = await client.query<{ workouts: unknown }>(
++        "select workouts from public.program_versions where program_id = $1::uuid and version = $2::integer limit 1",
++        [id, prog.latest_version],
++      );
++      return { lib: libRes.rows, p: prog, v: vRes.rows[0] ?? null };
++    }),
+     coachClients(),
+   ]);
+   let name = "", version = 0, workouts: ReturnType<typeof fromStored> = [];
+   const programId = isNew ? crypto.randomUUID() : id;
+   if (!isNew) {
+-    const p = must(await supabase.from("programs").select("name, latest_version").eq("id", id).maybeSingle(), true);
+     if (!p) notFound();
+-    const v = must(await supabase.from("program_versions").select("workouts").eq("program_id", id).eq("version", p.latest_version).maybeSingle(), true);
+     name = p.name; version = p.latest_version;
+     let n = 0;
+     workouts = fromStored((v?.workouts ?? []) as { key: string; name: string; classification: string; groups: { type: GroupType; exercises: { exercise_id: string; display_name?: string; sets: SetRx[] }[] }[] }[], () => `u${n++}`);
+   }
+-  return <Builder programId={programId} initialName={name} initialWorkouts={workouts} version={version} library={must(lib, true) ?? []} clients={clients.filter((c) => c.active).map((c) => ({ relationshipId: c.relationshipId, name: c.name }))} />;
++  return <Builder programId={programId} initialName={name} initialWorkouts={workouts} version={version} library={lib} clients={clients.filter((c) => c.active).map((c) => ({ relationshipId: c.relationshipId, name: c.name }))} />;
+ }
+diff --git a/src/app/(coach)/coach/programs/actions.ts b/src/app/(coach)/coach/programs/actions.ts
+index 94fb515..63f638f 100644
+--- a/src/app/(coach)/coach/programs/actions.ts
++++ b/src/app/(coach)/coach/programs/actions.ts
+@@ -1,31 +1,56 @@
+ "use server";
+ import { randomUUID } from "node:crypto";
+ import { revalidatePath } from "next/cache";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { requireCoach } from "@/lib/session";
+ import { toActionError, type ActionResult } from "@/lib/rpc";
+ 
+ // R10–R12: publish an immutable version (expected version guards concurrent edits), then optionally assign it.
+ export async function publishProgram(programId: string, name: string, expectedVersion: number, workouts: unknown, assignTo: string | null): Promise<ActionResult<{ version: number }>> {
+-  const supabase = await supabaseServer();
+-  const { error } = await supabase.rpc("publish_program_v1", { p_id: programId, p_name: name, p_expected_version: expectedVersion, p_workouts: workouts as never });
+-  if (error) {
+-    if (error.message === "program_revision_conflict") return { ok: false, code: "conflict", message: "מישהו פרסם גרסה חדשה בינתיים. רענני כדי לראות אותה; השינויים שלך לא נשמרו." };
+-    return toActionError(error);
++  const s = await requireCoach();
++  try {
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query(
++        "select public.publish_program_v1($1::uuid, $2::text, $3::integer, $4::jsonb)",
++        [programId, name, expectedVersion, JSON.stringify(workouts)],
++      ),
++    );
++  } catch (err) {
++    const e = err as { code?: string; message?: string };
++    if (e.message === "program_revision_conflict") return { ok: false, code: "conflict", message: "מישהו פרסם גרסה חדשה בינתיים. רענני כדי לראות אותה; השינויים שלך לא נשמרו." };
++    return toActionError(e);
+   }
+   const version = expectedVersion + 1;
+   if (assignTo) {
+-    const { error: aErr } = await supabase.rpc("assign_program_v1", { p_id: randomUUID(), p_program_id: programId, p_program_version: version, p_relationship_id: assignTo });
+-    if (aErr) return { ok: false, code: aErr.message ?? "assign", message: `הגרסה פורסמה, אבל השיוך נכשל: ${toActionError(aErr).message}` };
++    try {
++      await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++        client.query(
++          "select public.assign_program_v1($1::uuid, $2::uuid, $3::integer, $4::uuid)",
++          [randomUUID(), programId, version, assignTo],
++        ),
++      );
++    } catch (err) {
++      const aErr = err as { code?: string; message?: string };
++      return { ok: false, code: aErr.message ?? "assign", message: `הגרסה פורסמה, אבל השיוך נכשל: ${toActionError(aErr).message}` };
++    }
+   }
+   revalidatePath("/coach/programs");
+   return { ok: true, data: { version } };
+ }
+ 
+ export async function cloneProgram(sourceId: string, sourceVersion: number, name: string): Promise<ActionResult<{ id: string }>> {
+-  const supabase = await supabaseServer();
++  const s = await requireCoach();
+   const id = randomUUID();
+-  const { error } = await supabase.rpc("clone_program_v1", { p_id: id, p_source_id: sourceId, p_source_version: sourceVersion, p_name: name });
+-  if (error) return toActionError(error);
++  try {
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query(
++        "select public.clone_program_v1($1::uuid, $2::uuid, $3::integer, $4::text)",
++        [id, sourceId, sourceVersion, name],
++      ),
++    );
++  } catch (err) {
++    return toActionError(err as { code?: string; message?: string });
++  }
+   revalidatePath("/coach/programs");
+   return { ok: true, data: { id } };
+ }
+diff --git a/src/app/(coach)/coach/programs/exercises/page.tsx b/src/app/(coach)/coach/programs/exercises/page.tsx
+index 9352d39..2d77a53 100644
+--- a/src/app/(coach)/coach/programs/exercises/page.tsx
++++ b/src/app/(coach)/coach/programs/exercises/page.tsx
+@@ -1,7 +1,6 @@
+ import Link from "next/link";
+ import { requireCoach } from "@/lib/session";
+-import { supabaseServer } from "@/lib/supabase/server";
+-import { must } from "@/lib/supabase/must";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { Icon } from "@/components/ui/icons";
+ import { ExerciseEditor } from "./exercise-editor";
+ import "./exercises.css";
+@@ -12,18 +11,45 @@ const strip = (s: string) => s.replace(/^לדוגמה:\s*/, "");
+ const points = (s: string) => s.split(/\s*[·\n]\s*/).map((x) => x.trim()).filter(Boolean);
+ 
+ export default async function Exercises({ searchParams }: { searchParams: Promise<{ q?: string; archived?: string; area?: string }> }) {
+-  await requireCoach();
++  const session = await requireCoach();
+   const sp = await searchParams; const q = (sp.q ?? "").trim(); const area = (sp.area ?? "").trim(); const showArchived = sp.archived === "1";
+-  const supabase = await supabaseServer();
+-  let query = supabase.from("exercises").select("id, name, name_en, category, equipment, instructions, key_points, common_mistakes, notes, archived_at").order("name");
+-  query = showArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
+-  const all = must(await query, true) ?? [];
++  const { all, videos } = await withRequestContext({ uid: session.userId, role: "authenticated" }, async (client) => {
++    const exRes = await client.query<{
++      id: string;
++      name: string;
++      name_en: string;
++      category: string;
++      equipment: string | null;
++      instructions: string | null;
++      key_points: string | null;
++      common_mistakes: string | null;
++      notes: string | null;
++      archived_at: string | null;
++    }>(
++      `select id, name, name_en, category, equipment, instructions, key_points, common_mistakes, notes, archived_at::text as archived_at
++       from public.exercises
++       where ${showArchived ? "archived_at is not null" : "archived_at is null"}
++       order by name asc`,
++    );
++    const areasList = exRes.rows;
++    const ql = q.toLowerCase();
++    const filteredIds = areasList
++      .filter((x) => (!q || x.name.includes(q) || x.name_en.toLowerCase().includes(ql) || x.category.includes(q)) && (!area || x.category === area))
++      .map((x) => x.id);
++    const vidRes = filteredIds.length
++      ? await client.query<{ exercise_id: string; url: string; reviewed_at: string | null; withdrawn_at: string | null }>(
++          `select exercise_id, url, reviewed_at::text as reviewed_at, withdrawn_at::text as withdrawn_at
++           from public.exercise_videos
++           where exercise_id = any($1::uuid[])`,
++          [filteredIds],
++        )
++      : { rows: [] as { exercise_id: string; url: string; reviewed_at: string | null; withdrawn_at: string | null }[] };
++    return { all: areasList, videos: vidRes.rows };
++  });
+   const areas = [...new Set(all.map((x) => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
+   const ql = q.toLowerCase();
+   const rows = all.filter((x) => (!q || x.name.includes(q) || x.name_en.toLowerCase().includes(ql) || x.category.includes(q)) && (!area || x.category === area));
+-  const ids = rows.map((x) => x.id);
+-  const { data: videos } = ids.length ? await supabase.from("exercise_videos").select("exercise_id, url, reviewed_at, withdrawn_at").in("exercise_id", ids) : { data: [] as { exercise_id: string; url: string; reviewed_at: string | null; withdrawn_at: string | null }[] };
+-  const videoOf = new Map((videos ?? []).filter((v) => v.reviewed_at && !v.withdrawn_at).map((v) => [v.exercise_id, v.url]));
++  const videoOf = new Map(videos.filter((v) => v.reviewed_at && !v.withdrawn_at).map((v) => [v.exercise_id, v.url]));
+   const href = (a: string) => { const p = new URLSearchParams(); if (q) p.set("q", q); if (a) p.set("area", a); if (showArchived) p.set("archived", "1"); const s = p.toString(); return `/coach/programs/exercises${s ? `?${s}` : ""}`; };
+ 
+   return (
+diff --git a/src/app/(coach)/coach/programs/page.tsx b/src/app/(coach)/coach/programs/page.tsx
+index 6ead626..bd7e19a 100644
+--- a/src/app/(coach)/coach/programs/page.tsx
++++ b/src/app/(coach)/coach/programs/page.tsx
+@@ -1,7 +1,6 @@
+ import Link from "next/link";
+ import { requireCoach } from "@/lib/session";
+-import { supabaseServer } from "@/lib/supabase/server";
+-import { must } from "@/lib/supabase/must";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { formatShortDate } from "@/lib/dates";
+ import { Icon } from "@/components/ui/icons";
+ import { CloneButton } from "./clone-button";
+@@ -9,14 +8,21 @@ import { CloneButton } from "./clone-button";
+ export const metadata = { title: "תוכניות אימון" };
+ 
+ export default async function ProgramsPage() {
+-  await requireCoach();
+-  const supabase = await supabaseServer();
+-  const [programs, versions, assignments] = await Promise.all([
+-    supabase.from("programs").select("id, name, latest_version, updated_at").order("updated_at", { ascending: false }),
+-    supabase.from("program_versions").select("program_id, version, workouts, published_at"),
+-    supabase.from("program_assignments").select("program_id, relationship_id, ended_at"),
+-  ]);
+-  const p = must(programs, true) ?? [], v = must(versions, true) ?? [], a = must(assignments, true) ?? [];
++  const s = await requireCoach();
++  const { p, v, a } = await withRequestContext({ uid: s.userId, role: "authenticated" }, async (client) => {
++    const [programs, versions, assignments] = await Promise.all([
++      client.query<{ id: string; name: string; latest_version: number; updated_at: string }>(
++        "select id, name, latest_version, updated_at::text as updated_at from public.programs order by updated_at desc",
++      ),
++      client.query<{ program_id: string; version: number; workouts: unknown; published_at: string }>(
++        "select program_id, version, workouts, published_at::text as published_at from public.program_versions",
++      ),
++      client.query<{ program_id: string; relationship_id: string; ended_at: string | null }>(
++        "select program_id, relationship_id, ended_at::text as ended_at from public.program_assignments",
++      ),
++    ]);
++    return { p: programs.rows, v: versions.rows, a: assignments.rows };
++  });
+   return (
+     <div className="stack" style={{ gap: 20 }}>
+       <header className="page-head">
+diff --git a/src/app/(coach)/coach/reports/export-panel.tsx b/src/app/(coach)/coach/reports/export-panel.tsx
+index e1ce930..b945f35 100644
+--- a/src/app/(coach)/coach/reports/export-panel.tsx
++++ b/src/app/(coach)/coach/reports/export-panel.tsx
+@@ -1,6 +1,5 @@
+ "use client";
+ import { useState } from "react";
+-import { supabaseBrowser } from "@/lib/supabase/browser";
+ import { Icon } from "@/components/ui/icons";
+ 
+ const columns: [string, string][] = [["name", "שם"], ["plan", "מסלול"], ["status", "סטטוס"], ["starts_on", "תאריך התחלה"], ["ends_on", "תאריך סיום"], ["remaining_sessions", "אימונים שנותרו"], ["restricted", "הגבלת הזמנות"]];
+@@ -12,17 +11,14 @@ export function ExportPanel() {
+   const [cols, setCols] = useState(columns.map(([k]) => k));
+   const [st, setSt] = useState<State>({ k: "idle" });
+   async function run() {
+-    const sb = supabaseBrowser();
+-    const { data: s } = await sb.auth.getSession(); const token = s.session?.access_token;
+-    if (!token) { setSt({ k: "error", text: "צריך להתחבר מחדש." }); return; }
+     setSt({ k: "working", text: "מכינה את הקובץ בשרת…" });
+     const id = crypto.randomUUID();
+-    const r = await fetch("/api/v1/exports", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ id, kind: "customers", filters: {}, columns: cols }) });
++    const r = await fetch("/api/v1/exports", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, kind: "customers", filters: {}, columns: cols }) });
+     const body = await r.json().catch(() => ({}));
+     if (!r.ok) { const c = body?.error?.code ?? body?.code ?? "unknown"; setSt({ k: "error", text: errText[c] ?? "הייצוא לא הושלם. נסי שוב." }); return; }
+     if (!body.downloadToken) { setSt({ k: "error", text: "הקובץ לא מוכן. נסי שוב בעוד רגע." }); return; }
+     setSt({ k: "working", text: "מורידה…" });
+-    const d = await fetch(`/api/v1/exports/${id}/download`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ token: body.downloadToken }) });
++    const d = await fetch(`/api/v1/exports/${id}/download`, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: body.downloadToken }) });
+     if (!d.ok) { setSt({ k: "error", text: "ההורדה נכשלה או שהקישור כבר נוצל." }); return; }
+     const blob = await d.blob(); const name = /filename="([^"]+)"/.exec(d.headers.get("content-disposition") ?? "")?.[1] ?? "customers.xlsx";
+     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+diff --git a/src/app/(coach)/coach/reports/page.tsx b/src/app/(coach)/coach/reports/page.tsx
+index 77df42e..ea5cf76 100644
+--- a/src/app/(coach)/coach/reports/page.tsx
++++ b/src/app/(coach)/coach/reports/page.tsx
+@@ -1,6 +1,6 @@
+ import Link from "next/link";
+ import { requireCoach } from "@/lib/session";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { addDaysIso, localDate } from "@/lib/dates";
+ import { ExportPanel } from "./export-panel";
+ 
+@@ -13,9 +13,15 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
+   const today = localDate(new Date());
+   const from = sp.from && /^\d{4}-\d{2}-\d{2}$/.test(sp.from) ? sp.from : today.slice(0, 8) + "01";
+   const to = sp.to && /^\d{4}-\d{2}-\d{2}$/.test(sp.to) ? sp.to : today;
+-  const supabase = await supabaseServer();
+-  const r = s.caps.owner ? await supabase.rpc("business_report_v1", { p_from: from, p_to: to, p_compare: false }) : null;
+-  const rep = (r?.data ?? null) as Report | null;
++  const r = s.caps.owner
++    ? await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++        client.query<{ business_report_v1: Report | null }>(
++          "select public.business_report_v1($1::date, $2::date, $3::boolean) as business_report_v1",
++          [from, to, false],
++        ),
++      )
++    : null;
++  const rep = r?.rows[0]?.business_report_v1 ?? null;
+   const c = rep?.current;
+   const tile = (label: string, v: number | undefined, sub?: string) => <div className="tile"><span>{label}</span><b className="num">{v ?? "—"}</b>{sub && <small className="meta">{sub}</small>}</div>;
+   return (
+diff --git a/src/app/(coach)/coach/settings/actions.ts b/src/app/(coach)/coach/settings/actions.ts
+index 937aa10..d72506b 100644
+--- a/src/app/(coach)/coach/settings/actions.ts
++++ b/src/app/(coach)/coach/settings/actions.ts
+@@ -1,22 +1,36 @@
+ "use server";
+ import { revalidatePath } from "next/cache";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { requireCoach } from "@/lib/session";
+ import { toActionError, type ActionResult } from "@/lib/rpc";
+ 
+ export async function setDisplayName(name: string): Promise<ActionResult<null>> {
++  const s = await requireCoach();
+   if (!name.trim() || name.trim().length > 120) return { ok: false, code: "invalid", message: "שם לא תקין." };
+-  const supabase = await supabaseServer();
+-  const { error } = await supabase.rpc("set_display_name_v1", { p_name: name.trim() });
+-  if (error) return toActionError(error);
++  try {
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query("select public.set_display_name_v1($1::text)", [name.trim()]),
++    );
++  } catch (err) {
++    return toActionError(err as { code?: string; message?: string });
++  }
+   revalidatePath("/coach", "layout");
+   return { ok: true, data: null };
+ }
+ 
+ /** T33: lead lifecycle new → contacted → closed (close reason optional). */
+ export async function setLeadStatus(id: string, status: "new" | "contacted" | "closed", reason?: string): Promise<ActionResult<null>> {
+-  const supabase = await supabaseServer();
+-  const { error } = await supabase.rpc("set_lead_status_v1", { p_lead_id: id, p_status: status, ...(status === "closed" && reason?.trim() ? { p_close_reason: reason.trim() } : {}) });
+-  if (error) return toActionError(error);
++  const s = await requireCoach();
++  try {
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query(
++        "select public.set_lead_status_v1($1::uuid, $2::text, $3::text)",
++        [id, status, status === "closed" && reason?.trim() ? reason.trim() : null],
++      ),
++    );
++  } catch (err) {
++    return toActionError(err as { code?: string; message?: string });
++  }
+   revalidatePath("/coach/settings");
+   return { ok: true, data: null };
+ }
+diff --git a/src/app/(coach)/coach/settings/page.tsx b/src/app/(coach)/coach/settings/page.tsx
+index f1d32ec..6bfc13b 100644
+--- a/src/app/(coach)/coach/settings/page.tsx
++++ b/src/app/(coach)/coach/settings/page.tsx
+@@ -1,6 +1,6 @@
+ import Link from "next/link";
+ import { requireCoach } from "@/lib/session";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { formatShortDate, formatTime } from "@/lib/dates";
+ import { LeadActions, NameForm } from "./forms";
+ 
+@@ -9,12 +9,19 @@ const leadState: Record<string, string> = { new: "חדשה", contacted: "חזר
+ 
+ export default async function Settings() {
+   const s = await requireCoach();
+-  const supabase = await supabaseServer();
+-  const [admin, leads, booking] = s.caps.owner ? await Promise.all([supabase.rpc("landing_admin_v1", {}), supabase.rpc("landing_leads_v1", { p_limit: 50 }), supabase.rpc("business_settings_v1", { p_category: "booking" })]) : [null, null, null];
+-  const a = admin?.data as null | { live?: { version: number; published_at: string } | null; state?: { live_version_id: string | null; published_at?: string | null } };
++  const [admin, leads, booking] = s.caps.owner
++    ? await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++        Promise.all([
++          client.query<{ landing_admin_v1: unknown }>("select public.landing_admin_v1() as landing_admin_v1"),
++          client.query<{ landing_leads_v1: unknown }>("select public.landing_leads_v1($1::integer) as landing_leads_v1", [50]),
++          client.query<{ business_settings_v1: unknown }>("select public.business_settings_v1($1::text) as business_settings_v1", ["booking"]),
++        ]),
++      )
++    : [null, null, null];
++  const a = (admin?.rows[0]?.landing_admin_v1 ?? null) as null | { live?: { version: number; published_at: string } | null; state?: { live_version_id: string | null; published_at?: string | null } };
+   const live = !!(a?.live || a?.state?.live_version_id);
+-  const items = ((leads?.data as { items?: unknown[] } | null)?.items ?? []) as { id: string; name: string; status: string; contact: string; contact_kind: string; message: string | null; plan_code: string | null; created_at: string; close_reason: string | null }[];
+-  const bk = booking?.data as null | { current: null | { version: number; settings: Record<string, unknown>; effective_from: string } };
++  const items = (((leads?.rows[0]?.landing_leads_v1 as { items?: unknown[] } | null)?.items ?? [])) as { id: string; name: string; status: string; contact: string; contact_kind: string; message: string | null; plan_code: string | null; created_at: string; close_reason: string | null }[];
++  const bk = (booking?.rows[0]?.business_settings_v1 ?? null) as null | { current: null | { version: number; settings: Record<string, unknown>; effective_from: string } };
+   return (
+     <div className="stack" style={{ gap: 20, maxWidth: 980, marginInline: "auto", width: "100%" }}>
+       <header className="page-head"><div><h1>הגדרות</h1><p>החשבון, דף הנחיתה והפניות שהגיעו ממנו.</p></div></header>
+diff --git a/src/app/(public)/legal-doc.tsx b/src/app/(public)/legal-doc.tsx
+index 5a8cc95..1e19c9e 100644
+--- a/src/app/(public)/legal-doc.tsx
++++ b/src/app/(public)/legal-doc.tsx
+@@ -1,5 +1,6 @@
+ import Link from "next/link";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { getSession } from "@/lib/session";
+ import { Wordmark } from "@/components/ui/brand";
+ 
+ // L02/L11/L12/LP06: shows only operator-approved published text. Nothing is
+@@ -8,9 +9,16 @@ export async function LegalDoc({ kind, title }: { kind: "privacy_notice" | "acce
+   type Doc = { version: number; content: { title?: string; text?: string; sections?: { heading: string; body: string }[] }; approved_at: string };
+   let doc = null as Doc | null;
+   if (kind !== "terms") {
+-    const supabase = await supabaseServer();
+-    const { data } = await supabase.rpc("published_content_v1", { p_kind: kind });
+-    doc = (data as Doc | null) ?? null;
++    const s = await getSession();
++    const { rows } = await withRequestContext(
++      { uid: s?.userId ?? null, role: s ? "authenticated" : "anon" },
++      (client) =>
++        client.query<{ published_content_v1: Doc | null }>(
++          "select public.published_content_v1($1::text) as published_content_v1",
++          [kind],
++        ),
++    );
++    doc = rows[0]?.published_content_v1 ?? null;
+   }
+   return (
+     <div style={{ width: "min(780px, calc(100% - 32px))", margin: "0 auto", padding: "24px 0 64px" }}>
+diff --git a/src/app/(public)/page.tsx b/src/app/(public)/page.tsx
+index d296e70..e11e7a8 100644
+--- a/src/app/(public)/page.tsx
++++ b/src/app/(public)/page.tsx
+@@ -2,7 +2,7 @@ import type { Metadata } from "next";
+ import type { ReactNode } from "react";
+ import { hiddenRobots } from "@/lib/robots-policy";
+ import Link from "next/link";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { Wordmark } from "@/components/ui/brand";
+ import { Icon } from "@/components/ui/icons";
+ import { Bidi } from "@/components/ui/bidi";
+@@ -22,10 +22,11 @@ type Content = {
+ type Page = { published: false } | { published: true; version: number; content: Content; plans: Plan[] };
+ 
+ async function load(): Promise<Page> {
+-  const supabase = await supabaseServer();
+-  const { data, error } = await supabase.rpc("landing_page_v1");
+-  if (error) throw new Error("landing_unavailable");
+-  return data as unknown as Page;
++  const { rows } = await withRequestContext({ uid: null, role: "anon" }, (client) =>
++    client.query<{ landing_page_v1: Page }>("select public.landing_page_v1() as landing_page_v1"),
++  );
++  if (!rows[0]) throw new Error("landing_unavailable");
++  return rows[0].landing_page_v1;
+ }
+ 
+ export async function generateMetadata(): Promise<Metadata> {
+diff --git a/src/app/(trainee)/app/actions.ts b/src/app/(trainee)/app/actions.ts
+index 0d040f7..6311bf6 100644
+--- a/src/app/(trainee)/app/actions.ts
++++ b/src/app/(trainee)/app/actions.ts
+@@ -1,10 +1,21 @@
+ "use server";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { requireTrainee } from "@/lib/session";
+ import { toActionError, type ActionResult } from "@/lib/rpc";
+ 
+ export async function startWorkout(calendarWorkoutId: string): Promise<ActionResult<{ sessionId: string }>> {
+-  const supabase = await supabaseServer();
+-  const { data, error } = await supabase.rpc("open_workout_v1", { p_calendar_workout_id: calendarWorkoutId });
+-  if (error || !data) return toActionError(error);
+-  return { ok: true, data: { sessionId: (data as unknown as { id: string }).id } };
++  const s = await requireTrainee();
++  try {
++    const { rows } = await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query<{ open_workout_v1: { id: string } | null }>(
++        "select public.open_workout_v1($1::uuid) as open_workout_v1",
++        [calendarWorkoutId],
++      ),
++    );
++    const id = rows[0]?.open_workout_v1?.id;
++    if (!id) return { ok: false, code: "not_found", message: "לא ניתן לפתוח את האימון." };
++    return { ok: true, data: { sessionId: id } };
++  } catch (err) {
++    return toActionError(err as { code?: string; message?: string });
++  }
+ }
+diff --git a/src/app/(trainee)/app/page.tsx b/src/app/(trainee)/app/page.tsx
+index 9f18968..ceb4943 100644
+--- a/src/app/(trainee)/app/page.tsx
++++ b/src/app/(trainee)/app/page.tsx
+@@ -1,8 +1,7 @@
+ import Link from "next/link";
+-import { DataError, must } from "@/lib/supabase/must";
+ import { redirect } from "next/navigation";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { requireTrainee } from "@/lib/session";
+-import { supabaseServer } from "@/lib/supabase/server";
+ import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidnightUtc, localRangeToUtc, weekRange } from "@/lib/dates";
+ import { Icon } from "@/components/ui/icons";
+ import { Sunrise } from "@/components/ui/brand";
+@@ -17,23 +16,74 @@ type Cal = { id: string; scheduled_at: string; state: string; workout_key: strin
+ export default async function TraineeHome() {
+   const s = await requireTrainee();
+   if (!s.relationshipId) return <NoRelationship />;
+-  const supabase = await supabaseServer();
+-  const ob = must(await supabase.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
+-  if (!ob?.completed_at) redirect("/onboarding");
+-
+   const week = weekRange();
+   const range = localRangeToUtc(week.start, week.end);
+-  const [calR, upcomingR, checkinsR, lastCoachR, health, metricsR] = await Promise.all([
+-    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
+-    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
+-    supabase.from("checkins").select("id, status, scheduled_date, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
+-    supabase.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
+-    supabase.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
+-    supabase.from("progress_metrics").select("measured_on, weight_kg, circumferences_cm").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(40),
+-  ]);
+-  for (const r of [calR, upcomingR, checkinsR, lastCoachR, health, metricsR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+-  const dueMeasures = measurementsDue(metricsR.data ?? [], localDate(new Date())).filter((d) => d.due);
+-  const cal = calR.data, upcoming = upcomingR.data, checkins = checkinsR.data, lastCoach = lastCoachR.data;
++  const { obCompleted, cal, upcoming, checkins, lastCoach, healthData, metrics } =
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, async (client) => {
++      const obRes = await client.query<{ completed_at: string | null }>(
++        "select completed_at::text as completed_at from public.onboarding where relationship_id = $1::uuid limit 1",
++        [s.relationshipId],
++      );
++      if (!obRes.rows[0]?.completed_at) {
++        return { obCompleted: false, cal: [], upcoming: [], checkins: [], lastCoach: [], healthData: null, metrics: [] };
++      }
++      const [calRes, upRes, chkRes, msgRes, hRes, metRes] = await Promise.all([
++        client.query<Cal>(
++          `select id, scheduled_at::text as scheduled_at, state, workout_key, assignment_id
++           from public.calendar_workouts
++           where relationship_id = $1::uuid and scheduled_at >= $2::timestamptz and scheduled_at < $3::timestamptz
++           order by scheduled_at asc`,
++          [s.relationshipId, range.from, range.to],
++        ),
++        client.query<Cal>(
++          `select id, scheduled_at::text as scheduled_at, state, workout_key, assignment_id
++           from public.calendar_workouts
++           where relationship_id = $1::uuid and state in ('planned', 'in_progress') and scheduled_at >= $2::timestamptz
++           order by scheduled_at asc
++           limit 4`,
++          [s.relationshipId, localMidnightUtc(week.today).toISOString()],
++        ),
++        client.query<{ id: string; status: string; scheduled_date: string; overdue_at: string | null }>(
++          `select id, status, scheduled_date::text as scheduled_date, overdue_at::text as overdue_at
++           from public.checkins
++           where relationship_id = $1::uuid and status <> 'submitted'
++           order by scheduled_at desc
++           limit 1`,
++          [s.relationshipId],
++        ),
++        client.query<{ body: string; created_at: string; sender_id: string }>(
++          `select body, created_at::text as created_at, sender_id
++           from public.chat_messages
++           where relationship_id = $1::uuid and sender_id <> $2::uuid
++           order by created_at desc
++           limit 1`,
++          [s.relationshipId, s.userId],
++        ),
++        client.query<{ health_status_v1: { state?: string } | null }>(
++          "select public.health_status_v1($1::uuid) as health_status_v1",
++          [s.relationshipId],
++        ),
++        client.query<{ measured_on: string; weight_kg: number | null; circumferences_cm: Record<string, number> | null }>(
++          `select measured_on::text as measured_on, weight_kg, circumferences_cm
++           from public.progress_metrics
++           where relationship_id = $1::uuid
++           order by measured_on desc
++           limit 40`,
++          [s.relationshipId],
++        ),
++      ]);
++      return {
++        obCompleted: true,
++        cal: calRes.rows,
++        upcoming: upRes.rows,
++        checkins: chkRes.rows,
++        lastCoach: msgRes.rows,
++        healthData: hRes.rows[0]?.health_status_v1 ?? null,
++        metrics: metRes.rows,
++      };
++    });
++  if (!obCompleted) redirect("/onboarding");
++  const dueMeasures = measurementsDue(metrics, localDate(new Date())).filter((d) => d.due);
+   const thisWeek = ((cal ?? []) as Cal[]).filter((c) => week.days.includes(localDate(c.scheduled_at)));
+   const planned = thisWeek.filter((c) => c.state !== "cancelled").length;
+   const done = thisWeek.filter((c) => c.state === "completed").length;
+@@ -44,7 +94,7 @@ export default async function TraineeHome() {
+   const nextName = names[0];
+   const isToday = !!next && localDate(next.scheduled_at) === week.today;
+   // health_status_v1 returns { state, declaration_id, expires_on } (or_private.health_status)
+-  const healthState = (health.data as { state?: string } | null)?.state;
++  const healthState = healthData?.state;
+ 
+   const dayStates = week.days.map((d) => ({ date: d, ...dayState(thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled"), d, week.today) }));
+ 
+diff --git a/src/app/(trainee)/onboarding/actions.ts b/src/app/(trainee)/onboarding/actions.ts
+index 212dc6e..4b91c6b 100644
+--- a/src/app/(trainee)/onboarding/actions.ts
++++ b/src/app/(trainee)/onboarding/actions.ts
+@@ -1,7 +1,7 @@
+ "use server";
+ import { revalidatePath } from "next/cache";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { requireTrainee } from "@/lib/session";
+-import { supabaseServer } from "@/lib/supabase/server";
+ import { toActionError, type ActionResult } from "@/lib/rpc";
+ 
+ const msgs: Record<string, string> = {
+@@ -12,19 +12,34 @@ const msgs: Record<string, string> = {
+ export async function saveOnboarding(revision: number, patch: Record<string, unknown>, complete: boolean): Promise<ActionResult<{ revision: number }>> {
+   const s = await requireTrainee();
+   if (!s.relationshipId) return { ok: false, code: "relationship_unavailable", message: "החשבון לא מחובר לאור." };
+-  const supabase = await supabaseServer();
+-  const { data, error } = await supabase.rpc("save_onboarding_v1", { p_relationship_id: s.relationshipId, p_expected_revision: revision, p_patch: patch as never, p_complete: complete });
+-  if (error) return msgs[error.message] ? { ok: false, code: error.message, message: msgs[error.message] } : toActionError(error);
+-  if (complete) revalidatePath("/app");
+-  return { ok: true, data: { revision: Number((data as { revision?: number } | null)?.revision ?? revision + 1) } };
++  try {
++    const { rows } = await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query<{ save_onboarding_v1: { revision?: number } | null }>(
++        "select public.save_onboarding_v1($1::uuid, $2::integer, $3::jsonb, $4::boolean) as save_onboarding_v1",
++        [s.relationshipId, revision, JSON.stringify(patch), complete],
++      ),
++    );
++    if (complete) revalidatePath("/app");
++    return { ok: true, data: { revision: Number(rows[0]?.save_onboarding_v1?.revision ?? revision + 1) } };
++  } catch (err) {
++    const e = err as { code?: string; message?: string };
++    return e.message && msgs[e.message] ? { ok: false, code: e.message, message: msgs[e.message] } : toActionError(e);
++  }
+ }
+ 
+ export async function acceptTerms(contentVersionId: string, signedName: string): Promise<ActionResult<null>> {
+   const s = await requireTrainee();
+   if (!s.relationshipId) return { ok: false, code: "relationship_unavailable", message: "החשבון לא מחובר לאור." };
+   if (!signedName.trim()) return { ok: false, code: "signature_required", message: "יש לחתום בשם המלא." };
+-  const supabase = await supabaseServer();
+-  const { error } = await supabase.rpc("accept_terms_v1", { p_relationship_id: s.relationshipId, p_content_version_id: contentVersionId, p_signed_name: signedName.trim() });
+-  if (error) return toActionError(error);
++  try {
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query(
++        "select public.accept_terms_v1($1::uuid, $2::uuid, $3::text)",
++        [s.relationshipId, contentVersionId, signedName.trim()],
++      ),
++    );
++  } catch (err) {
++    return toActionError(err as { code?: string; message?: string });
++  }
+   return { ok: true, data: null };
+ }
+diff --git a/src/app/(trainee)/onboarding/page.tsx b/src/app/(trainee)/onboarding/page.tsx
+index e6b4cde..ca208e9 100644
+--- a/src/app/(trainee)/onboarding/page.tsx
++++ b/src/app/(trainee)/onboarding/page.tsx
+@@ -1,7 +1,6 @@
+ import { redirect } from "next/navigation";
+ import { requireTrainee } from "@/lib/session";
+-import { supabaseServer } from "@/lib/supabase/server";
+-import { must } from "@/lib/supabase/must";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { activeHealth, activeTerms } from "@/lib/onboarding";
+ import { Wordmark } from "@/components/ui/brand";
+ import { Wizard } from "./wizard";
+@@ -12,24 +11,47 @@ export const metadata = { title: "הצטרפות" };
+ export default async function Onboarding() {
+   const s = await requireTrainee();
+   if (!s.relationshipId) return <main id="main" className="ob"><div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3><p>צריך לפתוח את קישור ההזמנה שהתקבל מאור.</p></div></main>;
+-  const supabase = await supabaseServer();
+-  const ob = must(await supabase.from("onboarding").select("*").eq("relationship_id", s.relationshipId).maybeSingle(), true) as Record<string, unknown> | null;
++  const { ob, mem, decl, consents } = await withRequestContext(
++    { uid: s.userId, role: "authenticated" },
++    async (client) => {
++      const obRes = await client.query<Record<string, unknown>>(
++        "select * from public.onboarding where relationship_id = $1::uuid limit 1",
++        [s.relationshipId],
++      );
++      const obRow = obRes.rows[0] ?? null;
++      if (obRow?.completed_at) return { ob: obRow, mem: null, decl: [], consents: [] };
++      const [memRes, declRes, consentsRes] = await Promise.all([
++        client.query<{ tier: string }>(
++          "select tier from public.memberships where relationship_id = $1::uuid and status = 'active' limit 1",
++          [s.relationshipId],
++        ),
++        client.query<{ content_version_id: string; expires_on: string }>(
++          "select content_version_id, expires_on::text as expires_on from public.health_declarations where relationship_id = $1::uuid order by signed_at desc limit 1",
++          [s.relationshipId],
++        ),
++        client.query<{ content_version_id: string }>(
++          "select content_version_id from public.consents where relationship_id = $1::uuid",
++          [s.relationshipId],
++        ),
++      ]);
++      return {
++        ob: obRow,
++        mem: memRes.rows[0] ?? null,
++        decl: declRes.rows,
++        consents: consentsRes.rows,
++      };
++    },
++  );
+   if (ob?.completed_at) redirect("/app");
+-  const [mem, health, decl, consents] = await Promise.all([
+-    supabase.from("memberships").select("tier").eq("relationship_id", s.relationshipId).eq("status", "active").maybeSingle(),
+-    activeHealth(),
+-    supabase.from("health_declarations").select("content_version_id, expires_on").eq("relationship_id", s.relationshipId).order("signed_at", { ascending: false }).limit(1),
+-    supabase.from("consents").select("content_version_id").eq("relationship_id", s.relationshipId),
+-  ]);
+-  const assignedTier = (mem.data?.tier as string | undefined) ?? null;
++  const health = await activeHealth();
++  const assignedTier = mem?.tier ?? null;
+   const termsByTier = Object.fromEntries(await Promise.all(["basic", "premium", "personal", "group"].map(async (t) => [t, await activeTerms(t)] as const)));
+   const today = new Date().toISOString().slice(0, 10);
+-  const d = decl.data?.[0];
++  const d = decl[0];
+   const healthDone = !!(d && health && d.content_version_id === health.id && d.expires_on > today);
+   const tier = assignedTier ?? (ob?.tier as string | undefined) ?? null;
+-  const termsDone = !!(tier && termsByTier[tier] && (consents.data ?? []).some((c) => c.content_version_id === termsByTier[tier]!.id));
+-  const { data: u } = await supabase.auth.getUser();
+-  const initial = { ...(ob ?? {}), full_name: ob?.full_name ?? s.displayName ?? "", email: ob?.email ?? u.user?.email ?? "", equipment_text: ((ob?.equipment as string[] | undefined) ?? []).join(", ") };
++  const termsDone = !!(tier && termsByTier[tier] && consents.some((c) => c.content_version_id === termsByTier[tier]!.id));
++  const initial = { ...(ob ?? {}), full_name: ob?.full_name ?? s.displayName ?? "", email: ob?.email ?? s.email ?? "", equipment_text: ((ob?.equipment as string[] | undefined) ?? []).join(", ") };
+   return (
+     <main id="main" className="ob">
+       <Wordmark size={30} />
+diff --git a/src/app/api/internal/jobs/route.ts b/src/app/api/internal/jobs/route.ts
+index 418d458..ad0be74 100644
+--- a/src/app/api/internal/jobs/route.ts
++++ b/src/app/api/internal/jobs/route.ts
+@@ -1,53 +1,81 @@
++import type { PoolClient } from "pg";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { deleteStorageObject } from "@/lib/storage";
+ import { cronAuthorized, errorResponse, jsonResponse } from "@/server/http";
+ import { deliverNextReport, eosConfig } from "@/server/eos-export";
+-import { jobClient } from "@/server/supabase";
+ 
+ export const dynamic = "force-dynamic";
+ export const maxDuration = 60;
+ 
+-type JobClient = NonNullable<ReturnType<typeof jobClient>>;
+ type Job = "membership" | "engagement" | "media_deletion" | "export_purge" | "retention" | "eos_export";
+ 
+-async function deleteApprovedMedia(client: JobClient): Promise<boolean> {
+-  const { data, error } = await client.rpc("private_media_deletion_queue_v1", { p_limit: 15 });
+-  if (error || !data) return false;
+-
+-  const outcomes = await Promise.all(
+-    data.map(async ({ media_id, bucket_id, object_name }: {
++async function deleteApprovedMedia(client: PoolClient): Promise<boolean> {
++  try {
++    const { rows } = await client.query<{
+       media_id: string;
+       bucket_id: string;
+       object_name: string;
+-    }) => {
+-      const removal = await client.storage.from(bucket_id).remove([object_name]);
+-      if (removal.error) return false;
+-      const confirmation = await client.rpc("confirm_private_media_deletion_v1", { p_media_id: media_id });
+-      return !confirmation.error;
+-    }),
+-  );
+-  return outcomes.every((ok) => ok);
++    }>("select * from public.private_media_deletion_queue_v1($1::integer)", [15]);
++
++    const outcomes = await Promise.all(
++      rows.map(async ({ media_id, bucket_id, object_name }) => {
++        const removed = await deleteStorageObject(bucket_id, object_name);
++        if (!removed) return false;
++        await client.query("select public.confirm_private_media_deletion_v1($1::uuid)", [media_id]);
++        return true;
++      }),
++    );
++    return outcomes.every((ok) => ok);
++  } catch {
++    return false;
++  }
++}
++
++async function runSqlJob(fn: string, params: unknown[] = []): Promise<boolean> {
++  try {
++    const placeholders = params.map((_, idx) => `$${idx + 1}`).join(", ");
++    await withRequestContext({ uid: null, role: "service_role" }, (client) =>
++      client.query(`select public.${fn}(${placeholders})`, params),
++    );
++    return true;
++  } catch {
++    return false;
++  }
+ }
+ 
+ export async function GET(request: Request) {
+   if (!cronAuthorized(request.headers.get("authorization"), process.env.CRON_SECRET)) {
+     return errorResponse("login_required", 401);
+   }
+-  const client = jobClient();
+-  if (!client) return errorResponse("service_unavailable", 503);
+ 
+   const jobs: Record<Job, () => Promise<boolean>> = {
+-    membership: async () => !(await client.rpc("run_membership_jobs", { p_limit: 100 })).error,
+-    engagement: async () => !(await client.rpc("run_engagement_jobs")).error,
+-    media_deletion: () => deleteApprovedMedia(client),
+-    export_purge: async () => !(await client.rpc("purge_exports_v1")).error,
+-    // Deletes only datasets with an approved retention policy (none approved yet, O08).
++    membership: () => runSqlJob("run_membership_jobs", [100]),
++    engagement: () => runSqlJob("run_engagement_jobs"),
++    media_deletion: () =>
++      withRequestContext({ uid: null, role: "service_role" }, (client) => deleteApprovedMedia(client)),
++    export_purge: () => runSqlJob("purge_exports_v1"),
+     // A07: sends at most one queued aggregate report per run; no-op unless enabled and approved.
+     eos_export: async () => {
+-      const built = await client.rpc("pi_build_due_v1");
+-      if (built.error) return false;
+-      const outcome = await deliverNextReport((fn, args) => client.rpc(fn, args), eosConfig());
++      const built = await runSqlJob("pi_build_due_v1");
++      if (!built) return false;
++      const outcome = await deliverNextReport(
++        async (fn, args) => {
++          try {
++            const entries = args ? Object.values(args) : [];
++            const placeholders = entries.map((_, idx) => `$${idx + 1}`).join(", ");
++            const { rows } = await withRequestContext({ uid: null, role: "service_role" }, (client) =>
++              client.query(`select public.${fn}(${placeholders}) as res`, entries),
++            );
++            return { data: rows[0]?.res ?? null, error: null };
++          } catch (error) {
++            return { data: null, error };
++          }
++        },
++        eosConfig(),
++      );
+       return !outcome.attempted || outcome.status === 200 || outcome.status === 201;
+     },
+-    retention: async () => !(await client.rpc("run_retention_v1", { p_dry_run: false, p_limit: 1000 })).error,
++    retention: () => runSqlJob("run_retention_v1", [false, 1000]),
+   };
+   const run = async (job: Job) => {
+     const attemptedAt = new Date().toISOString();
+@@ -57,10 +85,8 @@ export async function GET(request: Request) {
+     } catch {
+       console.error("job_failed", job);
+     }
+-    const heartbeat = await client.rpc("record_job_run_v1", {
+-      p_job: job, p_ok: succeeded, p_attempted_at: attemptedAt,
+-    });
+-    return { job, ok: succeeded && !heartbeat.error };
++    const heartbeatOk = await runSqlJob("record_job_run_v1", [job, succeeded, attemptedAt]);
++    return { job, ok: succeeded && heartbeatOk };
+   };
+   const deletion = run("media_deletion");
+   const membership = await run("membership");
+diff --git a/src/app/api/v1/landing/media/[name]/route.ts b/src/app/api/v1/landing/media/[name]/route.ts
+index 064ba5e..b8ed833 100644
+--- a/src/app/api/v1/landing/media/[name]/route.ts
++++ b/src/app/api/v1/landing/media/[name]/route.ts
+@@ -1,16 +1,26 @@
+-import { supabaseService } from "@/lib/supabase/service";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { downloadStorageObject } from "@/lib/storage";
+ 
+ // LP06/LP08: serves a landing photo only when the live snapshot references it.
+ export async function GET(_: Request, { params }: { params: Promise<{ name: string }> }) {
+   const { name } = await params;
+   if (!/^[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/.test(name)) return new Response(null, { status: 404 });
+   const object = `landing/${name}`;
+-  const supabase = await supabaseServer();
+-  const { data: page } = await supabase.rpc("landing_page_v1");
+-  const photos = ((page as { content?: { photos?: { object: string }[] } } | null)?.content?.photos ?? []).map((p) => p.object);
++  const { rows } = await withRequestContext({ uid: null, role: "anon" }, (client) =>
++    client.query<{ landing_page_v1: { content?: { photos?: { object: string }[] } } | null }>(
++      "select public.landing_page_v1() as landing_page_v1",
++    ),
++  );
++  const page = rows[0]?.landing_page_v1;
++  const photos = (page?.content?.photos ?? []).map((p) => p.object);
+   if (!photos.includes(object)) return new Response(null, { status: 404 });
+-  const { data, error } = await supabaseService().storage.from("landing-media").download(object);
+-  if (error || !data) return new Response(null, { status: 404 });
+-  return new Response(data, { headers: { "content-type": data.type || "image/jpeg", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" } });
++  const downloaded = await downloadStorageObject("landing-media", object);
++  if (!downloaded) return new Response(null, { status: 404 });
++  return new Response(downloaded.body, {
++    headers: {
++      "content-type": downloaded.contentType || "image/jpeg",
++      "cache-control": "public, max-age=300",
++      "x-content-type-options": "nosniff",
++    },
++  });
+ }
+diff --git a/src/app/api/v1/leads/route.ts b/src/app/api/v1/leads/route.ts
+index efe6d14..4f3a74d 100644
+--- a/src/app/api/v1/leads/route.ts
++++ b/src/app/api/v1/leads/route.ts
+@@ -1,6 +1,6 @@
+ import { createHmac } from "node:crypto";
+ import { z } from "zod";
+-import { supabaseService } from "@/lib/supabase/service";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { errorResponse, jsonResponse } from "@/server/http";
+ 
+ // LP05 narrow public intake. Validates, drops honeypot submissions, derives a
+@@ -33,17 +33,30 @@ export async function POST(request: Request) {
+   const v = parsed.data;
+   const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
+   const sourceHash = createHmac("sha256", secret).update(address).digest("hex");
+-  const { data, error } = await supabaseService().rpc("submit_lead_v1", {
+-    p_lead_id: v.id, p_name: v.name, p_contact_kind: v.contactKind, p_contact: v.contact,
+-    p_plan_code: v.planCode || null, p_message: v.message?.trim() || null, p_notice_version: v.noticeVersion, p_source_hash: sourceHash,
+-  } as never);
+-  if (error) {
+-    if (error.code === "PT429") return errorResponse("rate_limited", 429);
+-    if (error.message === "landing_unpublished") return errorResponse("unavailable", 404);
+-    if (error.code === "23505") return errorResponse("lead_request_conflict", 409);
+-    if (error.code === "22023") return errorResponse("invalid_lead", 400);
++  try {
++    const { rows } = await withRequestContext({ uid: null, role: "service_role" }, (client) =>
++      client.query<{ submit_lead_v1: { id: string; received_at: string } }>(
++        "select public.submit_lead_v1($1::uuid, $2::text, $3::text, $4::text, $5::text, $6::text, $7::integer, $8::text) as submit_lead_v1",
++        [
++          v.id,
++          v.name,
++          v.contactKind,
++          v.contact,
++          v.planCode || null,
++          v.message?.trim() || null,
++          v.noticeVersion,
++          sourceHash,
++        ],
++      ),
++    );
++    const receipt = rows[0]?.submit_lead_v1;
++    return jsonResponse({ id: receipt.id, receivedAt: receipt.received_at }, 201);
++  } catch (err: unknown) {
++    const pgErr = err as { code?: string; message?: string };
++    if (pgErr.code === "PT429") return errorResponse("rate_limited", 429);
++    if (pgErr.message === "landing_unpublished") return errorResponse("unavailable", 404);
++    if (pgErr.code === "23505") return errorResponse("lead_request_conflict", 409);
++    if (pgErr.code === "22023") return errorResponse("invalid_lead", 400);
+     return errorResponse("unavailable", 503);
+   }
+-  const receipt = data as { id: string; received_at: string };
+-  return jsonResponse({ id: receipt.id, receivedAt: receipt.received_at }, 201);
+ }
+diff --git a/src/app/api/v1/media/[mediaId]/download/route.ts b/src/app/api/v1/media/[mediaId]/download/route.ts
+index 7777c7b..149cce1 100644
+--- a/src/app/api/v1/media/[mediaId]/download/route.ts
++++ b/src/app/api/v1/media/[mediaId]/download/route.ts
+@@ -1,31 +1,51 @@
+ import { z } from "zod";
++import { findSessionUser } from "@/lib/auth/db";
++import { verifySessionCookie } from "@/lib/auth/session";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { getSession } from "@/lib/session";
++import { createSignedStorageUrl } from "@/lib/storage";
+ import { bearerCredential, errorResponse, jsonResponse, providerStatus } from "@/server/http";
+-import { jobClient, userClient } from "@/server/supabase";
+ 
+ export const dynamic = "force-dynamic";
+ const lifetime = 60;
+ 
+-export async function GET(request: Request, context: { params: Promise<{ mediaId: string }> }) {
++async function resolveUid(request: Request): Promise<string | null> {
++  const session = await getSession();
++  if (session) return session.userId;
+   const token = bearerCredential(request.headers.get("authorization"));
+-  if (!token) return errorResponse("login_required", 401);
++  if (!token) return null;
++  const parsed = verifySessionCookie(token);
++  if (!parsed) return null;
++  const user = await findSessionUser(parsed.sessionId);
++  return user?.userId ?? null;
++}
++
++export async function GET(request: Request, context: { params: Promise<{ mediaId: string }> }) {
++  const uid = await resolveUid(request);
++  if (!uid) return errorResponse("login_required", 401);
+   const id = z.uuid().safeParse((await context.params).mediaId);
+   if (!id.success) return errorResponse("invalid_media_id", 400);
+ 
+-  const user = userClient(token);
+-  if (!user) return errorResponse("service_unavailable", 503);
+-  const { data: rows, error } = await user.rpc("private_media_download_v1", { p_media_id: id.data });
+-  if (error) {
+-    const status = providerStatus(error.code);
+-    return errorResponse(status === 404 ? "media_unavailable" : status === 401 ? "login_required" : "request_failed", status);
++  let object: { bucket_id: string; object_name: string } | undefined;
++  try {
++    const { rows } = await withRequestContext({ uid, role: "authenticated" }, (client) =>
++      client.query<{ bucket_id: string; object_name: string }>(
++        "select * from public.private_media_download_v1($1::uuid)",
++        [id.data],
++      ),
++    );
++    object = rows[0];
++  } catch (err: unknown) {
++    const code = (err as { code?: string })?.code;
++    const status = providerStatus(code);
++    return errorResponse(
++      status === 404 ? "media_unavailable" : status === 401 ? "login_required" : "request_failed",
++      status,
++    );
+   }
+-  const object = rows?.[0];
+   if (!object) return errorResponse("media_unavailable", 404);
+ 
+-  const signer = jobClient();
+-  if (!signer) return errorResponse("service_unavailable", 503);
+-  const { data, error: signingError } = await signer.storage
+-    .from(object.bucket_id)
+-    .createSignedUrl(object.object_name, lifetime);
+-  if (signingError || !data) return errorResponse("media_unavailable", 503);
+-  return jsonResponse({ url: data.signedUrl, expiresInSeconds: lifetime });
++  const signedUrl = await createSignedStorageUrl(object.bucket_id, object.object_name, lifetime, "GET");
++  if (!signedUrl) return errorResponse("media_unavailable", 503);
++  return jsonResponse({ url: signedUrl, expiresInSeconds: lifetime });
+ }
+diff --git a/src/app/auth/callback/route.ts b/src/app/auth/callback/route.ts
+index 5c12194..9eb49fa 100644
+--- a/src/app/auth/callback/route.ts
++++ b/src/app/auth/callback/route.ts
+@@ -1,15 +1,6 @@
+ import { NextResponse, type NextRequest } from "next/server";
+-import { supabaseServer } from "@/lib/supabase/server";
+ 
+-// Email links (recovery, signup confirmation) land here with a PKCE code.
++// Legacy email-link callback route; password reset tokens now land on /reset/update.
+ export async function GET(request: NextRequest) {
+-  const code = request.nextUrl.searchParams.get("code");
+-  const next = request.nextUrl.searchParams.get("next") ?? "/";
+-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+-  if (code) {
+-    const supabase = await supabaseServer();
+-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+-    if (!error) return NextResponse.redirect(new URL(safeNext, request.url));
+-  }
+   return NextResponse.redirect(new URL("/login?link=expired", request.url));
+ }
+diff --git a/src/app/review/actions.ts b/src/app/review/actions.ts
+index 7ef421a..ba2723a 100644
+--- a/src/app/review/actions.ts
++++ b/src/app/review/actions.ts
+@@ -1,15 +1,33 @@
+ "use server";
++import { cookies } from "next/headers";
+ import { redirect } from "next/navigation";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { createSession, findUserByEmail, revokeSession } from "@/lib/auth/db";
++import { verifyPassword } from "@/lib/auth/password";
++import {
++  SESSION_COOKIE_NAME,
++  sessionCookieOptions,
++  signSessionCookie,
++  verifySessionCookie,
++} from "@/lib/auth/session";
+ import { reviewDeployment } from "@/lib/review";
+ 
+ // Synthetic demo accounts created by scripts/review-seed.mjs (REVIEW_DEMO_PASSWORD set at seed time).
+ const demo = { coach: ["or@review.or.test", "/coach"], trainee: ["noa@review.or.test", "/app"], newbie: ["new@review.or.test", "/onboarding"] } as const;
+ 
++async function clearCurrentSession() {
++  const cookieStore = await cookies();
++  const raw = cookieStore.get(SESSION_COOKIE_NAME)?.value;
++  if (raw) {
++    const parsed = verifySessionCookie(raw);
++    if (parsed) await revokeSession(parsed.sessionId);
++  }
++  cookieStore.delete(SESSION_COOKIE_NAME);
++}
++
+ /** One-click login into a synthetic demo account. Only on the local stack or a deployment marked REVIEW_DEPLOYMENT=on. */
+ export async function viewAsVisitor() {
+   if (!(reviewDeployment() || process.env.NODE_ENV !== "production")) redirect("/");
+-  await (await supabaseServer()).auth.signOut();
++  await clearCurrentSession();
+   redirect("/");
+ }
+ 
+@@ -18,9 +36,17 @@ export async function demoLogin(role: keyof typeof demo) {
+   const password = process.env.REVIEW_DEMO_PASSWORD;
+   if (!password || !(role in demo)) redirect("/review?error=demo");
+   const [email, next] = demo[role];
+-  const supabase = await supabaseServer();
+-  await supabase.auth.signOut();
+-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+-  if (error) redirect("/review?error=demo");
++  await clearCurrentSession();
++  const user = await findUserByEmail(email);
++  if (!user || user.deletedAt != null || !(await verifyPassword(password, user.passwordHash))) {
++    redirect("/review?error=demo");
++  }
++  const session = await createSession(user.id);
++  const cookieStore = await cookies();
++  cookieStore.set(
++    SESSION_COOKIE_NAME,
++    signSessionCookie(session.id, session.expiresAt),
++    sessionCookieOptions(session.expiresAt),
++  );
+   redirect(next);
+ }
+diff --git a/src/components/chat/actions.ts b/src/components/chat/actions.ts
+index 8b2af11..ab98e00 100644
+--- a/src/components/chat/actions.ts
++++ b/src/components/chat/actions.ts
+@@ -1,6 +1,7 @@
+ "use server";
+ import { revalidatePath } from "next/cache";
+-import { supabaseServer } from "@/lib/supabase/server";
++import { withRequestContext } from "@/lib/cloudsql-client";
++import { getSession } from "@/lib/session";
+ import { toActionError, type ActionResult } from "@/lib/rpc";
+ 
+ /** Idempotent send: the client generates the message id once per draft, so a retry never duplicates. */
+@@ -8,9 +9,18 @@ export async function sendMessage(relationshipId: string, clientMessageId: strin
+   const text = body.trim();
+   if (!text || text.length > 4000) return { ok: false, code: "invalid_message", message: "ההודעה ריקה או ארוכה מדי (עד 4000 תווים)." };
+   if (!/^[0-9a-f-]{36}$/.test(relationshipId) || !/^[0-9a-f-]{36}$/.test(clientMessageId)) return { ok: false, code: "invalid", message: "בקשה לא תקינה." };
+-  const supabase = await supabaseServer();
+-  const { error } = await supabase.rpc("send_chat_message_v1", { p_relationship_id: relationshipId, p_client_message_id: clientMessageId, p_body: text, p_mentions: [] });
+-  if (error) return toActionError(error);
++  const s = await getSession();
++  if (!s) return { ok: false, code: "login_required", message: "נדרשת התחברות." };
++  try {
++    await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query(
++        "select public.send_chat_message_v1($1::uuid, $2::uuid, $3::text, $4::jsonb)",
++        [relationshipId, clientMessageId, text, JSON.stringify([])],
++      ),
++    );
++  } catch (error) {
++    return toActionError(error as { code?: string; message?: string });
++  }
+   revalidatePath(path);
+   return { ok: true, data: null };
+ }
+diff --git a/src/components/health/actions.ts b/src/components/health/actions.ts
+index 9aecf3b..2f0f279 100644
+--- a/src/components/health/actions.ts
++++ b/src/components/health/actions.ts
+@@ -1,7 +1,7 @@
+ "use server";
+ import { revalidatePath } from "next/cache";
++import { withRequestContext } from "@/lib/cloudsql-client";
+ import { requireTrainee } from "@/lib/session";
+-import { supabaseServer } from "@/lib/supabase/server";
+ import { toActionError, type ActionResult } from "@/lib/rpc";
+ 
+ /** Signs the active health declaration (R: answers are booleans for every question; full-name signature). Idempotent per request id. */
+@@ -9,9 +9,19 @@ export async function submitHealth(contentVersionId: string, answers: Record<str
+   const s = await requireTrainee();
+   if (!s.relationshipId) return { ok: false, code: "relationship_unavailable", message: "החשבון לא מחובר לאור." };
+   if (!signedName.trim() || signedName.trim().length > 200) return { ok: false, code: "signature_required", message: "יש לחתום בשם המלא." };
+-  const supabase = await supabaseServer();
+-  const { data, error } = await supabase.rpc("submit_health_v1", { p_relationship_id: s.relationshipId, p_content_version_id: contentVersionId, p_answers: answers, p_signed_name: signedName.trim(), p_request_id: requestId });
+-  if (error) return error.message === "invalid_health_answers" ? { ok: false, code: error.message, message: "יש לענות על כל השאלות." } : toActionError(error);
+-  revalidatePath("/app"); revalidatePath("/app/account"); revalidatePath("/onboarding");
+-  return { ok: true, data: { clearanceRequired: Boolean((data as { clearance_required?: boolean } | null)?.clearance_required) } };
++  try {
++    const { rows } = await withRequestContext({ uid: s.userId, role: "authenticated" }, (client) =>
++      client.query<{ submit_health_v1: { clearance_required?: boolean } | null }>(
++        "select public.submit_health_v1($1::uuid, $2::uuid, $3::jsonb, $4::text, $5::uuid) as submit_health_v1",
++        [s.relationshipId, contentVersionId, JSON.stringify(answers), signedName.trim(), requestId],
++      ),
++    );
++    revalidatePath("/app"); revalidatePath("/app/account"); revalidatePath("/onboarding");
++    return { ok: true, data: { clearanceRequired: Boolean(rows[0]?.submit_health_v1?.clearance_required) } };
++  } catch (err: unknown) {
++    const e = err as { code?: string; message?: string };
++    return e.message === "invalid_health_answers"
++      ? { ok: false, code: e.message, message: "יש לענות על כל השאלות." }
++      : toActionError(e);
++  }
+ }
+diff --git a/src/lib/chat.ts b/src/lib/chat.ts
+index e371a2a..fabc0a7 100644
+--- a/src/lib/chat.ts
++++ b/src/lib/chat.ts
+@@ -1,21 +1,36 @@
+ import "server-only";
+-import { supabaseServer } from "./supabase/server";
+-import { must } from "./supabase/must";
++import { withRequestContext } from "./cloudsql-client";
+ 
+ export type ChatMessage = { id: string; body: string; createdAt: string; mine: boolean };
+ 
+ /** Last N messages of one relationship (RLS: only the two parties), oldest first for display. */
+ export async function loadThread(relationshipId: string, userId: string, limit = 80): Promise<ChatMessage[]> {
+-  const supabase = await supabaseServer();
+-  const rows = must(await supabase.from("chat_messages").select("id, body, created_at, sender_id").eq("relationship_id", relationshipId).order("created_at", { ascending: false }).limit(limit), true) ?? [];
++  const { rows } = await withRequestContext({ uid: userId, role: "authenticated" }, (client) =>
++    client.query<{ id: string; body: string; created_at: string; sender_id: string }>(
++      `select id, body, created_at::text as created_at, sender_id
++       from public.chat_messages
++       where relationship_id = $1::uuid
++       order by created_at desc
++       limit $2::integer`,
++      [relationshipId, limit],
++    ),
++  );
+   return rows.reverse().map((r) => ({ id: r.id, body: r.body, createdAt: r.created_at, mine: r.sender_id === userId }));
+ }
+ 
+ /** Coach inbox: latest message per relationship. */
+ export async function loadInbox(relationshipIds: string[], userId: string) {
+   if (!relationshipIds.length) return new Map<string, ChatMessage>();
+-  const supabase = await supabaseServer();
+-  const rows = must(await supabase.from("chat_messages").select("id, body, created_at, sender_id, relationship_id").in("relationship_id", relationshipIds).order("created_at", { ascending: false }).limit(500), true) ?? [];
++  const { rows } = await withRequestContext({ uid: userId, role: "authenticated" }, (client) =>
++    client.query<{ id: string; body: string; created_at: string; sender_id: string; relationship_id: string }>(
++      `select id, body, created_at::text as created_at, sender_id, relationship_id
++       from public.chat_messages
++       where relationship_id = any($1::uuid[])
++       order by created_at desc
++       limit 500`,
++      [relationshipIds],
++    ),
++  );
+   const m = new Map<string, ChatMessage>();
+   for (const r of rows) if (!m.has(r.relationship_id)) m.set(r.relationship_id, { id: r.id, body: r.body, createdAt: r.created_at, mine: r.sender_id === userId });
+   return m;
+diff --git a/src/lib/onboarding.ts b/src/lib/onboarding.ts
+index 8764409..3c7b88c 100644
+--- a/src/lib/onboarding.ts
++++ b/src/lib/onboarding.ts
+@@ -1,23 +1,50 @@
+ import "server-only";
+-import { supabaseServer } from "./supabase/server";
+-import { must } from "./supabase/must";
++import { withRequestContext } from "./cloudsql-client";
++import { getSession } from "./session";
+ 
+ export type HealthContent = { id: string; title: string; questions: { id: string; text: string }[] };
+ export type TermsContent = { id: string; title: string; text: string; disclaimer?: string };
+ 
+ /** Active (approved) health content; null when no approved version exists (then the declaration cannot be signed). */
+ export async function activeHealth(): Promise<HealthContent | null> {
+-  const supabase = await supabaseServer();
+-  const rows = must(await supabase.from("content_versions").select("id, content, approved_at, version").eq("kind", "health").is("tier", null).not("approved_at", "is", null).lte("approved_at", new Date().toISOString()).order("version", { ascending: false }).limit(1), true) ?? [];
+-  const r = rows[0]; if (!r) return null;
+-  const c = r.content as { title: string; questions: { id: string; text: string }[] };
+-  return { id: r.id, title: c.title, questions: c.questions };
++  const s = await getSession();
++  const { rows } = await withRequestContext(
++    { uid: s?.userId ?? null, role: s ? "authenticated" : "anon" },
++    (client) =>
++      client.query<{ id: string; content: { title: string; questions: { id: string; text: string }[] } }>(
++        `select id, content
++         from public.content_versions
++         where kind = 'health'
++           and tier is null
++           and approved_at is not null
++           and approved_at <= now()
++         order by version desc
++         limit 1`,
++      ),
++  );
++  const r = rows[0];
++  if (!r) return null;
++  return { id: r.id, title: r.content.title, questions: r.content.questions };
+ }
+ 
+ export async function activeTerms(tier: string): Promise<TermsContent | null> {
+-  const supabase = await supabaseServer();
+-  const rows = must(await supabase.from("content_versions").select("id, content, version").eq("kind", "terms").eq("tier", tier).not("approved_at", "is", null).lte("approved_at", new Date().toISOString()).order("version", { ascending: false }).limit(1), true) ?? [];
+-  const r = rows[0]; if (!r) return null;
+-  const c = r.content as { title: string; text: string; disclaimer?: string };
+-  return { id: r.id, ...c };
++  const s = await getSession();
++  const { rows } = await withRequestContext(
++    { uid: s?.userId ?? null, role: s ? "authenticated" : "anon" },
++    (client) =>
++      client.query<{ id: string; content: { title: string; text: string; disclaimer?: string } }>(
++        `select id, content
++         from public.content_versions
++         where kind = 'terms'
++           and tier = $1::text
++           and approved_at is not null
++           and approved_at <= now()
++         order by version desc
++         limit 1`,
++        [tier],
++      ),
++  );
++  const r = rows[0];
++  if (!r) return null;
++  return { id: r.id, ...r.content };
+ }
+diff --git a/src/lib/storage.ts b/src/lib/storage.ts
+new file mode 100644
+index 0000000..a6a4f7d
+--- /dev/null
++++ b/src/lib/storage.ts
+@@ -0,0 +1,240 @@
++import "server-only";
++import { createHash, createSign } from "node:crypto";
++import { readFileSync } from "node:fs";
++
++type ServiceAccountKey = {
++  client_email: string;
++  private_key: string;
++};
++
++let cachedSaKey: ServiceAccountKey | null | undefined;
++
++function getServiceAccountKey(): ServiceAccountKey | null {
++  if (cachedSaKey !== undefined) return cachedSaKey;
++  const rawJson = process.env.GCS_SIGNING_KEY_JSON;
++  if (rawJson) {
++    try {
++      const parsed = JSON.parse(rawJson) as ServiceAccountKey;
++      if (parsed.client_email && parsed.private_key) {
++        cachedSaKey = parsed;
++        return cachedSaKey;
++      }
++    } catch {
++      // ignore invalid JSON
++    }
++  }
++  const keyPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
++  if (keyPath) {
++    try {
++      const parsed = JSON.parse(readFileSync(keyPath, "utf8")) as ServiceAccountKey;
++      if (parsed.client_email && parsed.private_key) {
++        cachedSaKey = parsed;
++        return cachedSaKey;
++      }
++    } catch {
++      // ignore missing/unreadable key file
++    }
++  }
++  cachedSaKey = null;
++  return null;
++}
++
++export function resolveGcsBucket(logicalBucket: string): string {
++  if (logicalBucket === "landing-media" || logicalBucket === "public") {
++    return process.env.GCS_PUBLIC_BUCKET || "or-review-media-public";
++  }
++  if (logicalBucket === "private" || logicalBucket === "private-media") {
++    return process.env.GCS_PRIVATE_BUCKET || "or-review-media-private";
++  }
++  return process.env.GCS_PRIVATE_BUCKET || logicalBucket;
++}
++
++async function getAccessToken(): Promise<string | null> {
++  if (process.env.GCS_ACCESS_TOKEN) return process.env.GCS_ACCESS_TOKEN;
++  const sa = getServiceAccountKey();
++  if (sa) {
++    const now = Math.floor(Date.now() / 1000);
++    const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
++    const claim = Buffer.from(
++      JSON.stringify({
++        iss: sa.client_email,
++        scope: "https://www.googleapis.com/auth/devstorage.read_write",
++        aud: "https://oauth2.googleapis.com/token",
++        iat: now,
++        exp: now + 3600,
++      }),
++    ).toString("base64url");
++    const sig = createSign("RSA-SHA256").update(`${header}.${claim}`).sign(sa.private_key, "base64url");
++    const res = await fetch("https://oauth2.googleapis.com/token", {
++      method: "POST",
++      headers: { "content-type": "application/x-www-form-urlencoded" },
++      body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${header}.${claim}.${sig}`,
++    });
++    if (!res.ok) return null;
++    const data = (await res.json()) as { access_token?: string };
++    return data.access_token ?? null;
++  }
++  try {
++    const res = await fetch(
++      "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
++      { headers: { "Metadata-Flavor": "Google" } },
++    );
++    if (!res.ok) return null;
++    const data = (await res.json()) as { access_token?: string };
++    return data.access_token ?? null;
++  } catch {
++    return null;
++  }
++}
++
++async function getDefaultServiceAccountEmail(): Promise<string | null> {
++  const sa = getServiceAccountKey();
++  if (sa) return sa.client_email;
++  if (process.env.GCS_SIGNING_SERVICE_ACCOUNT) return process.env.GCS_SIGNING_SERVICE_ACCOUNT;
++  try {
++    const res = await fetch(
++      "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email",
++      { headers: { "Metadata-Flavor": "Google" } },
++    );
++    if (!res.ok) return null;
++    return (await res.text()).trim() || null;
++  } catch {
++    return null;
++  }
++}
++
++function sha256Hex(input: string): string {
++  return createHash("sha256").update(input).digest("hex");
++}
++
++function encodeObjectPath(objectName: string): string {
++  return objectName
++    .split("/")
++    .map((seg) => encodeURIComponent(seg))
++    .join("/");
++}
++
++/**
++ * Generates a V4 signed GCS URL for GET or PUT.
++ * Uses local service account private key when present, or IAM Credentials signBlob on Cloud Run.
++ */
++export async function createSignedStorageUrl(
++  logicalBucket: string,
++  objectName: string,
++  expiresSeconds: number,
++  method: "GET" | "PUT" = "GET",
++  contentType?: string,
++): Promise<string | null> {
++  const bucket = resolveGcsBucket(logicalBucket);
++  const email = await getDefaultServiceAccountEmail();
++  if (!email) return null;
++
++  const now = new Date();
++  const pad = (n: number) => String(n).padStart(2, "0");
++  const datestamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}`;
++  const timestamp = `${datestamp}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
++  const scope = `${datestamp}/auto/storage/goog4_request`;
++  const host = "storage.googleapis.com";
++  const canonicalUri = `/${encodeURIComponent(bucket)}/${encodeObjectPath(objectName)}`;
++
++  const signedHeadersList = contentType && method === "PUT" ? ["content-type", "host"] : ["host"];
++  const signedHeaders = signedHeadersList.join(";");
++  const canonicalHeaders =
++    contentType && method === "PUT"
++      ? `content-type:${contentType}\nhost:${host}\n`
++      : `host:${host}\n`;
++
++  const queryParams = new URLSearchParams({
++    "X-Goog-Algorithm": "GOOG4-RSA-SHA256",
++    "X-Goog-Credential": `${email}/${scope}`,
++    "X-Goog-Date": timestamp,
++    "X-Goog-Expires": String(Math.max(1, Math.min(604800, expiresSeconds))),
++    "X-Goog-SignedHeaders": signedHeaders,
++  });
++  queryParams.sort();
++  const canonicalQuery = queryParams.toString().replace(/\+/g, "%20");
++  const canonicalRequest = `${method}\n${canonicalUri}\n${canonicalQuery}\n${canonicalHeaders}\n${signedHeaders}\nUNSIGNED-PAYLOAD`;
++  const stringToSign = `GOOG4-RSA-SHA256\n${timestamp}\n${scope}\n${sha256Hex(canonicalRequest)}`;
++
++  let signatureHex: string | null = null;
++  const sa = getServiceAccountKey();
++  if (sa) {
++    signatureHex = createSign("RSA-SHA256").update(stringToSign).sign(sa.private_key, "hex");
++  } else {
++    const token = await getAccessToken();
++    if (!token) return null;
++    const iamRes = await fetch(
++      `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(email)}:signBlob`,
++      {
++        method: "POST",
++        headers: {
++          authorization: `Bearer ${token}`,
++          "content-type": "application/json",
++        },
++        body: JSON.stringify({ payload: Buffer.from(stringToSign).toString("base64") }),
++      },
++    );
++    if (!iamRes.ok) return null;
++    const iamData = (await iamRes.json()) as { signedBlob?: string };
++    if (!iamData.signedBlob) return null;
++    signatureHex = Buffer.from(iamData.signedBlob, "base64").toString("hex");
++  }
++
++  return `https://${host}${canonicalUri}?${canonicalQuery}&X-Goog-Signature=${signatureHex}`;
++}
++
++export async function downloadStorageObject(
++  logicalBucket: string,
++  objectName: string,
++): Promise<{ body: ArrayBuffer; contentType: string } | null> {
++  const bucket = resolveGcsBucket(logicalBucket);
++  const token = await getAccessToken();
++  if (!token) return null;
++  const res = await fetch(
++    `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}?alt=media`,
++    { headers: { authorization: `Bearer ${token}` } },
++  );
++  if (!res.ok) return null;
++  return {
++    body: await res.arrayBuffer(),
++    contentType: res.headers.get("content-type") || "application/octet-stream",
++  };
++}
++
++export async function uploadStorageObject(
++  logicalBucket: string,
++  objectName: string,
++  body: Uint8Array | ArrayBuffer,
++  contentType: string,
++): Promise<boolean> {
++  const bucket = resolveGcsBucket(logicalBucket);
++  const token = await getAccessToken();
++  if (!token) return false;
++  const payload = body instanceof ArrayBuffer ? new Uint8Array(body) : body;
++  const res = await fetch(
++    `https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(bucket)}/o?uploadType=media&name=${encodeURIComponent(objectName)}`,
++    {
++      method: "POST",
++      headers: {
++        authorization: `Bearer ${token}`,
++        "content-type": contentType,
++      },
++      body: Buffer.from(payload),
++    },
++  );
++  return res.ok;
++}
++
++export async function deleteStorageObject(logicalBucket: string, objectName: string): Promise<boolean> {
++  const bucket = resolveGcsBucket(logicalBucket);
++  const token = await getAccessToken();
++  if (!token) return false;
++  const res = await fetch(
++    `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}`,
++    {
++      method: "DELETE",
++      headers: { authorization: `Bearer ${token}` },
++    },
++  );
++  return res.ok || res.status === 404;
++}
+diff --git a/src/proxy.ts b/src/proxy.ts
+index c53bcba..ae43a7c 100644
+--- a/src/proxy.ts
++++ b/src/proxy.ts
+@@ -5,14 +5,13 @@ import { NextResponse, type NextRequest } from "next/server";
+ export async function proxy(request: NextRequest) {
+   const nonce = btoa(crypto.randomUUID());
+   const dev = process.env.NODE_ENV !== "production";
+-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+   const csp = [
+     "default-src 'self'",
+     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+     "style-src 'self' 'unsafe-inline'",
+-    `img-src 'self' data: blob: ${supabaseUrl}`,
++    "img-src 'self' data: blob: https://storage.googleapis.com",
+     "font-src 'self'",
+-    `connect-src 'self' ${supabaseUrl}${dev ? " ws:" : ""}`,
++    `connect-src 'self'${dev ? " ws:" : ""}`,
+     "media-src 'self' blob:",
+     "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
+     "frame-ancestors 'none'",
+diff --git a/tests/integration/_helpers/db.mjs b/tests/integration/_helpers/db.mjs
+new file mode 100644
+index 0000000..79d3802
+--- /dev/null
++++ b/tests/integration/_helpers/db.mjs
+@@ -0,0 +1,156 @@
++import { createHmac, randomBytes, randomUUID, scrypt } from "node:crypto";
++import { promisify } from "node:util";
++import pg from "pg";
++
++const { Pool } = pg;
++const scryptAsync = promisify(scrypt);
++
++const SALT_BYTES = 16;
++const KEY_LENGTH = 64;
++const DEFAULT_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
++const IDENT_RE = /^[a-z_][a-z0-9_]*$/i;
++
++export const pool = new Pool({
++  connectionString: process.env.OR_TEST_DB_URL,
++});
++
++async function hashPassword(password) {
++  const salt = randomBytes(SALT_BYTES);
++  const derived = await scryptAsync(password, salt, KEY_LENGTH);
++  return `${salt.toString("hex")}:${derived.toString("hex")}`;
++}
++
++function getSessionSecret() {
++  const secret = process.env.SESSION_SECRET;
++  if (!secret) {
++    throw new Error("SESSION_SECRET is not set");
++  }
++  return secret;
++}
++
++function signSessionCookie(sessionId, expiresAt) {
++  const secret = getSessionSecret();
++  const payload = `${sessionId}.${expiresAt.getTime()}`;
++  const hmacHex = createHmac("sha256", secret).update(payload).digest("hex");
++  return `${payload}.${hmacHex}`;
++}
++
++/**
++ * Acquires a pooled Postgres client, opens a transaction, binds per-transaction
++ * JWT GUCs via parameterized set_config calls, executes `fn`, and commits or
++ * rolls back before releasing the client.
++ */
++export async function withTestContext(ctx, fn) {
++  const client = await pool.connect();
++  let discard = false;
++
++  try {
++    await client.query("BEGIN");
++    await client.query(
++      "select set_config('request.jwt.claim.sub', $1, true)",
++      [ctx?.uid ?? ""],
++    );
++    await client.query(
++      "select set_config('request.jwt.claim.role', $1, true)",
++      [ctx?.role ?? ""],
++    );
++    await client.query(
++      "select set_config('request.jwt.claims', $1, true)",
++      [JSON.stringify(ctx?.claims ?? {})],
++    );
++
++    const result = await fn(client);
++    await client.query("COMMIT");
++    return result;
++  } catch (err) {
++    try {
++      await client.query("ROLLBACK");
++    } catch {
++      discard = true;
++    }
++    throw err;
++  } finally {
++    if (discard) {
++      client.release(true);
++    } else {
++      client.release();
++    }
++  }
++}
++
++/**
++ * Creates a synthetic account directly in `auth.users` and `auth.sessions`,
++ * optionally promoting `public.profiles.role` to `'coach'`, and returns
++ * `{ email, userId, cookie }`.
++ */
++export async function createAccount(label, { coach = false } = {}) {
++  getSessionSecret();
++  const email = `${label ?? "user"}.${randomUUID()}@example.com`;
++  const password = `Synthetic-${randomUUID()}-Only!`;
++  const passwordHash = await hashPassword(password);
++
++  const userResult = await pool.query(
++    `insert into auth.users (email, password_hash, email_confirmed_at)
++     values ($1, $2, now())
++     returning id`,
++    [email, passwordHash],
++  );
++  const userId = userResult.rows[0]?.id;
++  if (!userId) {
++    throw new Error("Failed to create synthetic user");
++  }
++
++  if (coach) {
++    await pool.query(
++      "update public.profiles set role = 'coach' where id = $1",
++      [userId],
++    );
++  }
++
++  const expiresAt = new Date(Date.now() + DEFAULT_SESSION_TTL_MS);
++  const sessionResult = await pool.query(
++    `insert into auth.sessions (user_id, not_after)
++     values ($1, $2)
++     returning id, not_after`,
++    [userId, expiresAt],
++  );
++  const sessionRow = sessionResult.rows[0];
++  if (!sessionRow) {
++    throw new Error("Failed to create synthetic session");
++  }
++
++  const sessionExpiresAt = sessionRow.not_after
++    ? new Date(sessionRow.not_after)
++    : expiresAt;
++  const cookie = signSessionCookie(sessionRow.id, sessionExpiresAt);
++
++  return { email, userId, cookie };
++}
++
++/**
++ * Executes `public.<name>(...)` with named arguments inside `withTestContext`,
++ * returning `{ data, error }` without throwing.
++ */
++export async function rpc(ctx, name, args = {}) {
++  try {
++    if (typeof name !== "string" || !IDENT_RE.test(name)) {
++      throw new Error(`Invalid RPC function name: ${String(name)}`);
++    }
++    const entries = Object.entries(args ?? {}).filter(([, value]) => value !== undefined);
++    for (const [key] of entries) {
++      if (!IDENT_RE.test(key)) {
++        throw new Error(`Invalid RPC argument name: ${key}`);
++      }
++    }
++    const params = entries.map(([k], i) => `${k} => $${i + 1}`).join(", ");
++    const sql = `select public.${name}(${params}) as data`;
++    const values = entries.map(([, value]) => value);
++
++    return await withTestContext(ctx, async (client) => {
++      const { rows } = await client.query(sql, values);
++      return { data: rows[0]?.data ?? null, error: null };
++    });
++  } catch (error) {
++    return { data: null, error };
++  }
++}

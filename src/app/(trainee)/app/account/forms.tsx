@@ -13,10 +13,10 @@ export function CancellationButton({ id, revision, pending: isPending, deadline 
       <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl">
           <Dialog.Title>{isPending ? "לבטל את בקשת הסיום?" : "לשלוח בקשה לסיום המסגרת?"}</Dialog.Title>
-          <Dialog.Description className="muted">{isPending ? "המסגרת תמשיך כרגיל." : "הבקשה נשמרת עם תאריך היום. מועד ההודעה המוקדמת והתנאים נקבעים לפי התקנון שנחתם; אור תחזור אלייך לגבי ההמשך."}{deadline && isPending ? ` מועד אחרון לפי התקנון: ${deadline.split("-").reverse().join(".")}.` : ""}</Dialog.Description>
+          <Dialog.Description className="muted">{isPending ? "המסגרת תמשיך כרגיל." : "הבקשה נשמרת עם תאריך היום. מועד ההודעה המוקדמת והתנאים נקבעים לפי התקנון שנחתם; אור תיצור קשר לגבי ההמשך."}{deadline && isPending ? ` מועד אחרון לפי התקנון: ${deadline.split("-").reverse().join(".")}.` : ""}</Dialog.Description>
           {err && <p className="banner banner--urgent" role="alert" style={{ marginTop: 12 }}>{err}</p>}
           <div className="dialog-actions">
-            <button className="btn btn--primary" disabled={busy} onClick={() => start(async () => { setErr(null); const r = await membershipRequest(id, revision, action); if (r.ok) { setOpen(false); router.refresh(); } else setErr(r.message); })}>{busy ? "שולחת…" : isPending ? "כן, להמשיך במסגרת" : "שליחת הבקשה"}</button>
+            <button className="btn btn--primary" disabled={busy} onClick={() => start(async () => { setErr(null); const r = await membershipRequest(id, revision, action); if (r.ok) { setOpen(false); router.refresh(); } else setErr(r.message); })}>{busy ? "שולח…" : isPending ? "כן, להמשיך במסגרת" : "שליחת הבקשה"}</button>
             <Dialog.Close asChild><button className="btn btn--ghost">חזרה</button></Dialog.Close>
           </div>
         </Dialog.Content>
@@ -34,9 +34,9 @@ export function PrivacyForm() {
     <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!confirm) { setConfirm(true); return; } start(async () => { const r = await privacyRequest(kind, details); setMsg({ ok: r.ok, text: r.ok ? "הבקשה נשלחה. התשובה תגיע בתוך המועד הקבוע בחוק." : r.message }); setConfirm(false); if (r.ok) { setDetails(""); router.refresh(); } }); }}>
       <div className="field"><label htmlFor="pr-kind">סוג הבקשה</label><select id="pr-kind" className="select" value={kind} onChange={(e) => { setKind(e.target.value); setConfirm(false); }}>{kindLabel.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
       <div className="field"><label htmlFor="pr-det">פרטים <span className="meta">(רשות)</span></label><textarea id="pr-det" className="textarea" maxLength={2000} value={details} onChange={(e) => setDetails(e.target.value)} /></div>
-      {confirm && <p className="banner banner--info" role="status">לשלוח בקשת “{kindLabel.find(([k]) => k === kind)?.[1]}”? לחצי שוב לאישור.</p>}
+      {confirm && <p className="banner banner--info" role="status">לשלוח בקשת “{kindLabel.find(([k]) => k === kind)?.[1]}”? לחיצה נוספת תאשר.</p>}
       {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
-      <div className="row"><button className="btn btn--primary" disabled={busy}>{busy ? "שולחת…" : confirm ? "אישור ושליחה" : "שליחת בקשה"}</button>{confirm && <button type="button" className="btn btn--quiet" onClick={() => setConfirm(false)}>ביטול</button>}</div>
+      <div className="row"><button className="btn btn--primary" disabled={busy}>{busy ? "שולח…" : confirm ? "אישור ושליחה" : "שליחת בקשה"}</button>{confirm && <button type="button" className="btn btn--quiet" onClick={() => setConfirm(false)}>ביטול</button>}</div>
     </form>
   );
 }

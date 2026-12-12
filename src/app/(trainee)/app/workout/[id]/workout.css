@@ -6,7 +6,7 @@
 .wk-body { max-width: 780px; margin-inline: auto; padding: 16px 16px 8px; display: grid; gap: 14px; }
 .wk-layout { padding-bottom: 180px; } /* room for the fixed timer + bottom nav on mobile */
 .wk-group { display: grid; gap: 10px; }
-.wk-group--linked { border-inline-start: 5px solid var(--lilac-2); padding-inline-start: 10px; }
+.wk-group--linked { border-inline-start: 5px solid var(--mid-2); padding-inline-start: 10px; }
 .wk-group__label { justify-self: start; }
 .wk-ex { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 16px; }
 .wk-ex__name { font-size: 20px; font-weight: 700; }
@@ -14,12 +14,12 @@
 .wk-setlabels { padding: 10px 8px 2px; font-size: 12.5px; color: var(--ink-3); font-weight: 600; text-align: center; }
 .wk-set { padding: 6px 8px; border-radius: var(--r-row); }
 .wk-set + .wk-set { margin-top: 4px; }
-.wk-set.is-current { background: var(--sun); }
+.wk-set.is-current { background: var(--hi); }
 .wk-set__n { font-weight: 700; text-align: center; color: var(--ink-2); }
 .wk-set__hint { grid-column: 2 / -1; font-size: 14px; }
 .wk-input { width: 100%; min-height: 50px; border-radius: var(--r-field); border: 1.5px solid var(--line-strong); background: #fff; text-align: center; font-size: 19px; font-weight: 650; color: var(--ink); }
 .wk-input::placeholder { color: var(--ink-3); font-weight: 500; }
-.wk-input:focus { outline: none; border-color: var(--link); box-shadow: 0 0 0 3px rgba(43, 85, 174, .22); }
+.wk-input:focus { outline: none; border-color: var(--link); box-shadow: 0 0 0 3px rgba(34, 34, 34, .22); }
 .wk-set.is-done .wk-input { background: transparent; border-color: transparent; color: var(--ink-2); }
 .wk-done { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--surface); font-weight: 700; font-size: 14px; color: var(--ink); }
 .wk-done[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
@@ -28,7 +28,7 @@
   background: var(--ink); color: #fff; border-radius: 24px; padding: 8px 10px 8px 16px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow); }
 @media (min-width: 900px) { .wk-timer { bottom: 16px; } }
 .wk-timer__time { font-size: 26px; font-weight: 700; min-width: 76px; }
-.wk-timer__label { flex: 1; font-size: 14px; color: #d8d6e6; line-height: 1.3; }
+.wk-timer__label { flex: 1; font-size: 14px; color: #d9e3f1; line-height: 1.3; }
 .wk-timer .iconbtn { background: transparent; color: #fff; border-color: #6d6a86; }
 @media (max-width: 380px) { .wk-setlabels, .wk-set { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 84px; gap: 6px; } .wk-timer__label { font-size: 13px; } }
 

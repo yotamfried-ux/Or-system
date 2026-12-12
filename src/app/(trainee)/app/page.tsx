@@ -1,14 +1,16 @@
+import { preferences } from "@/server/trainee";
+import { Guide } from "@/components/guide";
 import Link from "next/link";
-import { DataError, must } from "@/lib/supabase/must";
+import { DataError, must } from "@/lib/db/must";
 import { redirect } from "next/navigation";
 import { requireTrainee } from "@/lib/session";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidnightUtc, localRangeToUtc, weekRange } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
-import { Ring, Sunrise } from "@/components/ui/brand";
+import { Sunrise } from "@/components/ui/brand";
+import { WeekDial } from "@/components/ui/week-dial";
 import { StartWorkoutButton } from "./start-button";
-import { variant } from "@/lib/variant";
-import { TraineeTodayAlt, type TodayData } from "@/components/variants/trainee-today";
+import { measurementsDue } from "@/lib/measurements";
 
 export const metadata = { title: "היום" };
 
@@ -17,20 +19,23 @@ type Cal = { id: string; scheduled_at: string; state: string; workout_key: strin
 export default async function TraineeHome() {
   const s = await requireTrainee();
   if (!s.relationshipId) return <NoRelationship />;
-  const supabase = await supabaseServer();
-  const ob = must(await supabase.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
+  const storeDb = await requestDb();
+  const ob = must(await storeDb.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
   if (!ob?.completed_at) redirect("/onboarding");
 
+  const prefs=await preferences(s.relationshipId);
   const week = weekRange();
   const range = localRangeToUtc(week.start, week.end);
-  const [calR, upcomingR, checkinsR, lastCoachR, health] = await Promise.all([
-    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
-    supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
-    supabase.from("checkins").select("id, status, scheduled_date, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
-    supabase.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
-    supabase.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
+  const [calR, upcomingR, checkinsR, lastCoachR, health, metricsR] = await Promise.all([
+    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
+    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
+    storeDb.from("checkins").select("id, status, scheduled_date, period_start, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(12),
+    storeDb.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
+    storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
+    storeDb.from("progress_metrics").select("measured_on, weight_kg, circumferences_cm").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(40),
   ]);
-  for (const r of [calR, upcomingR, checkinsR, lastCoachR, health]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  for (const r of [calR, upcomingR, checkinsR, lastCoachR, health, metricsR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  const dueMeasures = measurementsDue(metricsR.data ?? [], localDate(new Date())).filter((d) => d.due);
   const cal = calR.data, upcoming = upcomingR.data, checkins = checkinsR.data, lastCoach = lastCoachR.data;
   const thisWeek = ((cal ?? []) as Cal[]).filter((c) => week.days.includes(localDate(c.scheduled_at)));
   const planned = thisWeek.filter((c) => c.state !== "cancelled").length;
@@ -44,21 +49,11 @@ export default async function TraineeHome() {
   // health_status_v1 returns { state, declaration_id, expires_on } (or_private.health_status)
   const healthState = (health.data as { state?: string } | null)?.state;
 
-  const v = await variant();
-  if (v === "a" || v === "b" || v === "c") {
-    const data: TodayData = {
-      firstName: firstName(s.displayName), today: week.today, planned, done, partial, healthState: healthState ?? null,
-      days: week.days.map((d) => { const items = thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled"); return { date: d, count: items.length, ...dayState(items, d, week.today) }; }),
-      next: next ? { id: next.id, at: next.scheduled_at, name: nextName ?? "האימון שלך", resume: next.state === "in_progress", isToday } : null,
-      later: later.map((c, i) => ({ id: c.id, at: c.scheduled_at, name: names[i + 1] ?? "אימון" })),
-      note: lastCoach?.[0]?.body ?? null,
-      checkin: checkins?.[0] ? { id: checkins[0].id, overdue: checkins[0].status === "overdue", date: checkins[0].scheduled_date } : null,
-    };
-    return <TraineeTodayAlt v={v} d={data} />;
-  }
+  const dayStates = week.days.map((d) => ({ date: d, ...dayState(thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled"), d, week.today) }));
 
   return (
     <div className="stack" style={{ gap: 20 }}>
+      {prefs && !prefs.tour_seen && <Guide tier={prefs.tier} name={firstName(s.displayName)} start={prefs.welcome_seen?"tour":"welcome"}/>}
       <header className="page-head">
         <div><p className="meta">{formatDate(new Date())}</p><h1>היי {firstName(s.displayName)}</h1></div>
       </header>
@@ -72,9 +67,9 @@ export default async function TraineeHome() {
         <section className="th-hero" aria-labelledby="next-t">
           {/* Signature horizon: the whole sun sits inside the drawing (no cropped edge). Sun-yellow only when the workout is today ("now"). */}
           <svg className="th-hero__sky" viewBox="0 0 640 170" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
-            <path d="M170 160a150 150 0 0 1 300 0" fill="none" stroke="#fffefb" strokeWidth="2" opacity=".7" />
-            <path d="M225 160a95 95 0 0 1 190 0" fill="none" stroke="#fffefb" strokeWidth="2" opacity=".9" />
-            <path d="M265 160a55 55 0 0 1 110 0" fill={isToday ? "var(--sun)" : "#fffefb"} />
+            <path d="M170 160a150 150 0 0 1 300 0" fill="none" stroke="#ffffff" strokeWidth="2" opacity=".7" />
+            <path d="M225 160a95 95 0 0 1 190 0" fill="none" stroke="#ffffff" strokeWidth="2" opacity=".9" />
+            <path d="M265 160a55 55 0 0 1 110 0" fill={isToday ? "var(--hi)" : "#ffffff"} />
             <path d="M-2000 161h4640" stroke="var(--ink)" strokeWidth="2.5" />
           </svg>
           {next ? (
@@ -108,32 +103,30 @@ export default async function TraineeHome() {
 
         <div className="stack">
           <section className="panel" aria-labelledby="wk-t">
-            <div className="panel-title"><h2 id="wk-t">השבוע שלך</h2>
-              <Ring value={done} max={Math.max(planned, 1)} size={72} stroke={8} label={<b className="num"><bdi>{done}/{planned}</bdi></b>} />
-            </div>
+            <div className="panel-title"><h2 id="wk-t">השבוע שלך</h2><Link className="meta" href="/app/calendar">ללוח</Link></div>
+            <div className="th-week">
+            <WeekDial days={dayStates} done={done} planned={planned} partial={partial} size={156} />
             <ol className="horizon" aria-label="ימי השבוע">
-              {week.days.map((d) => {
-                const items = thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled");
-                const st = dayState(items, d, week.today);
-                return (
-                  <li key={d}>
-                    <span className="day">{dayShort(d)}</span>
-                    <span className={`mark mark--${st.key}`} aria-hidden="true">{st.key === "done" ? <Icon name="check" size={18} /> : st.key === "today" ? <Sunrise /> : st.key === "rest" ? "—" : null}</span>
-                    <span className="state">{st.label}</span>
-                  </li>
-                );
-              })}
+              {dayStates.map((st) => (
+                <li key={st.date}>
+                  <span className="day">{dayShort(st.date)}</span>
+                  <span className={`mark mark--${st.key}`} aria-hidden="true">{st.key === "done" ? <Icon name="check" size={18} /> : st.key === "today" ? <Sunrise /> : st.key === "rest" ? "—" : null}</span>
+                  <span className="state">{st.label}</span>
+                </li>
+              ))}
             </ol>
+            </div>
             <p className="meta" style={{ marginTop: 12 }}>{partial ? `אימון חלקי נספר כחלקי. ` : ""}ימים בלי אימון הם ימי מנוחה, והם חלק מהתוכנית.</p>
           </section>
 
-          <section className="panel" aria-labelledby="tk-t">
+          <section className="panel" id="checkins" aria-labelledby="tk-t">
             <div className="panel-title"><h2 id="tk-t">מחכה לך</h2></div>
             <ul className="list">
-              {checkins?.[0] ? (
-                <li className="th-task"><div><b>שאלון מעקב</b><span className="meta">{checkins[0].status === "overdue" ? "המועד עבר — אפשר עדיין למלא" : `מתאריך ${formatShortDate(checkins[0].scheduled_date + "T12:00:00Z")}`}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${checkins[0].id}`}>למילוי</Link></li>
-              ) : null}
-              <li className="th-task"><div><b>מדידה או תמונות התקדמות</b><span className="meta">משקל, היקפים ותמונות חודשיות</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">להתקדמות</Link></li>
+              {checkins?.map(checkin=>(
+                <li key={checkin.id} className="th-task"><div><b>שאלון מעקב {(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000===7?"שבועי":(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000>=28?"חודשי":""}</b><span className="meta">{checkin.status === "overdue" ? "המועד עבר — אפשר עדיין למלא" : `מתאריך ${formatShortDate(checkin.scheduled_date + "T12:00:00Z")}`}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${checkin.id}`}>למילוי</Link></li>
+              ))}
+              {dueMeasures.length > 0 && <li className="th-task"><div><b>הגיע הזמן למדוד {dueMeasures.map((d) => d.label).join(" ו")}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">למדידה</Link></li>}
+              {!checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
             </ul>
           </section>
         </div>
@@ -157,10 +150,10 @@ function dayState(items: Cal[], d: string, today: string) {
 function firstName(n: string | null) { return n?.split(" ")[0] ?? ""; }
 
 async function workoutName(c: Cal) {
-  const supabase = await supabaseServer();
-  const a = must(await supabase.from("program_assignments").select("program_id, program_version").eq("id", c.assignment_id).single(), true);
+  const storeDb = await requestDb();
+  const a = must(await storeDb.from("program_assignments").select("program_id, program_version").eq("id", c.assignment_id).single(), true);
   if (!a) return "האימון שלך";
-  const v = must(await supabase.from("program_versions").select("workouts").eq("program_id", a.program_id).eq("version", a.program_version).single(), true);
+  const v = must(await storeDb.from("program_versions").select("workouts").eq("program_id", a.program_id).eq("version", a.program_version).single(), true);
   return (v?.workouts as { key: string; name: string }[] | undefined)?.find((w) => w.key === c.workout_key)?.name ?? "האימון שלך";
 }
 
@@ -168,7 +161,7 @@ function NoRelationship() {
   return (
     <div className="panel empty">
       <h3>החשבון עוד לא מחובר לאור</h3>
-      <p>אם קיבלת הזמנה במייל, פתחי את הקישור שבה כדי להצטרף. אחרת, פני לאור.</p>
+      <p>אם התקבלה הזמנה במייל, הקישור שבה מחבר את החשבון. אחרת, אפשר לפנות לאור.</p>
     </div>
   );
 }

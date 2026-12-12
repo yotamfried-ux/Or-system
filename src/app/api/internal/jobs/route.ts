@@ -1,12 +1,14 @@
+import { removeObject } from "@/server/gcs";
+import { deliverPendingAuthEmails } from "@/server/email";
 import { cronAuthorized, errorResponse, jsonResponse } from "@/server/http";
 import { deliverNextReport, eosConfig } from "@/server/eos-export";
-import { jobClient } from "@/server/supabase";
+import { jobClient } from "@/server/clients";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 type JobClient = NonNullable<ReturnType<typeof jobClient>>;
-type Job = "membership" | "engagement" | "media_deletion" | "export_purge" | "retention" | "eos_export";
+type Job = "membership" | "engagement" | "media_deletion" | "export_purge" | "retention" | "eos_export" | "email_delivery";
 
 async function deleteApprovedMedia(client: JobClient): Promise<boolean> {
   const { data, error } = await client.rpc("private_media_deletion_queue_v1", { p_limit: 15 });
@@ -18,8 +20,7 @@ async function deleteApprovedMedia(client: JobClient): Promise<boolean> {
       bucket_id: string;
       object_name: string;
     }) => {
-      const removal = await client.storage.from(bucket_id).remove([object_name]);
-      if (removal.error) return false;
+      try { await removeObject(bucket_id,object_name); } catch {return false;}
       const confirmation = await client.rpc("confirm_private_media_deletion_v1", { p_media_id: media_id });
       return !confirmation.error;
     }),
@@ -44,10 +45,11 @@ export async function GET(request: Request) {
     eos_export: async () => {
       const built = await client.rpc("pi_build_due_v1");
       if (built.error) return false;
-      const outcome = await deliverNextReport((fn, args) => client.rpc(fn, args), eosConfig());
+      const outcome = await deliverNextReport((fn, args) => client.rpc(fn as "pi_next_report_v1"|"pi_record_delivery_v1", args as never), eosConfig());
       return !outcome.attempted || outcome.status === 200 || outcome.status === 201;
     },
     retention: async () => !(await client.rpc("run_retention_v1", { p_dry_run: false, p_limit: 1000 })).error,
+    email_delivery: () => deliverPendingAuthEmails(20),
   };
   const run = async (job: Job) => {
     const attemptedAt = new Date().toISOString();

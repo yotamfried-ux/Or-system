@@ -1,0 +1,30 @@
+import { authorizeScreen } from "../../scripts/verify/screen.mjs";
+// Screenshot gallery for AI/testing tools: every review screen via synthetic sign-in.
+// Writes review-assets/shots/<role>-<screen>-<width>.jpg and review-assets/shots/manifest.json.
+// Usage: BASE=http://127.0.0.1:3100 node tests/tools/ai-shots.mjs   (synthetic review data only)
+import { chromium } from "playwright"; import { mkdirSync, writeFileSync, rmSync } from "node:fs"; import { execSync } from "node:child_process";
+import { reviewScreens, reviewLink } from "../../src/lib/review-screens.ts";
+const base = process.env.BASE ?? "http://127.0.0.1:3100"; const out = "review-assets/shots";
+rmSync(out, { recursive: true, force: true });
+const b = await chromium.launch(); const shots = [];
+const shoot = async (g, s, w) => {
+  const ctx = await b.newContext({ viewport: { width: w, height: w < 800 ? 844 : 900 }, locale: "he-IL", timezoneId: "Asia/Jerusalem" });
+  const p = await ctx.newPage(); await authorizeScreen(p,base,g.as); await p.goto(base+s.path); await p.waitForLoadState("networkidle");
+  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
+  const file = `${g.as}-${s.slug}-${w}.jpg`; mkdirSync(out, { recursive: true });
+  await p.screenshot({ path: `${out}/${file}`, fullPage: true, type: "jpeg", quality: 62 });
+  let next = null; if (s.discover) next = await p.locator(`a[href^="${s.discover}"]`).first().getAttribute("href").catch(() => null);
+  await ctx.close(); shots.push({ as: g.as, role: g.en, screen: s.en, he: s.he, path: s.path.replace(/[0-9a-f-]{36}/, ":id"), width: w, file: `/review/shot/${file}` });
+  return next;
+};
+for (const g of reviewScreens) for (const s0 of g.items) {
+  const s = g.as === "coach" && s0.slug === "clients" ? { ...s0, discover: "/coach/clients/" } : s0;
+  for (const w of g.widths) {
+    const next = await shoot(g, s, w);
+    if (next && w === g.widths[0]) await shoot(g, { path: next.split("?")[0], he: "כרטיס לקוחה", en: "Client profile", slug: "client" }, w);
+  }
+}
+await b.close();
+const commit = execSync("git rev-parse --short HEAD").toString().trim();
+writeFileSync(`${out}/manifest.json`, JSON.stringify({ capturedAt: new Date().toISOString(), base, commit, note: "Synthetic review data only", shots }, null, 1));
+console.log("shots", shots.length);

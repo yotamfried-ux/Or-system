@@ -7,12 +7,15 @@ import { publishProgram } from "../actions";
 
 type Lib = { id: string; name: string; category: string };
 const uid = () => crypto.randomUUID();
-const defaultSets = (): SetRx[] => [{ reps: 10, rest_seconds: 90 }, { reps: 10, rest_seconds: 90 }, { reps: 10, rest_seconds: 90 }];
+import { prescribed, reducedVolume, type Defaults } from "@/lib/programs/training";
 const num = (v: string): number | "" => (v.trim() === "" ? "" : Number(v));
 
-export function Builder({ programId, initialName, initialWorkouts, version, library, clients }: {
-  programId: string; initialName: string; initialWorkouts: Workout[]; version: number; library: Lib[]; clients: { relationshipId: string; name: string }[];
+export function Builder({ prefs, suggestions, programId, initialName, initialWorkouts, version, library, clients }: {
+  prefs:Defaults; suggestions:{id:string;reasons:string[]}[]; programId: string; initialName: string; initialWorkouts: Workout[]; version: number; library: Lib[]; clients: { relationshipId: string; name: string }[];
 }) {
+  const [accessory,setAccessory]=useState(false);
+  const [original,setOriginal]=useState<Workout[]|null>(null);
+  const [approved,setApproved]=useState(false);
   const router = useRouter();
   const [name, setName] = useState(initialName);
   const [workouts, setWorkouts] = useState<Workout[]>(initialWorkouts.length ? initialWorkouts : [{ uid: uid(), key: "A", name: "אימון A", classification: "full_body", groups: [] }]);
@@ -35,17 +38,18 @@ export function Builder({ programId, initialName, initialWorkouts, version, libr
     patchWorkout((x) => {
       const last = x.groups.at(-1);
       const needsMore = last && ((last.type === "superset" && last.exercises.length < 2) || (last.type === "giant_set" && last.exercises.length < 12 && last.exercises.length < 4));
-      const ex: ExerciseRx = { uid: uid(), exercise_id: l.id, name: l.name, sets: defaultSets() };
+      const ex: ExerciseRx = { uid: uid(), exercise_id: l.id, name: l.name, sets: prescribed(prefs,accessory) };
       if (needsMore && last) return { ...x, groups: x.groups.map((g) => (g === last ? { ...g, exercises: [...g.exercises, ex] } : g)) };
       return { ...x, groups: [...x.groups, { uid: uid(), type: "regular", exercises: [ex] }] };
     });
   }
 
   function save() {
+    if(original && !approved) return;
     if (problems.length) { setMsg({ kind: "error", text: "יש לתקן את הנקודות שמסומנות לפני פרסום." }); return; }
     start(async () => {
-      const r = await publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null);
-      if (r.ok) { setMsg({ kind: "ok", text: `גרסה ${r.data.version} פורסמה${assignTo ? " ושויכה" : ""}. מתאמנות עם גרסה קודמת ממשיכות איתה עד שיוך חדש.` }); router.replace(`/coach/programs/${programId}`); router.refresh(); }
+      const r = await publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null, original ? {approved} : null);
+      if (r.ok) { setOriginal(null); setApproved(false); setMsg({ kind: "ok", text: `גרסה ${r.data.version} פורסמה${assignTo ? " ושויכה" : ""}. מתאמנות עם גרסה קודמת ממשיכות איתה עד שיוך חדש.` }); router.replace(`/coach/programs/${programId}`); router.refresh(); }
       else setMsg({ kind: "error", text: r.message });
     });
   }
@@ -65,10 +69,18 @@ export function Builder({ programId, initialName, initialWorkouts, version, libr
             <option value="">בלי שיוך עכשיו</option>
             {clients.map((c) => <option key={c.relationshipId} value={c.relationshipId}>לשייך ל{c.name}</option>)}
           </select>
-          <button className="btn btn--primary" onClick={save} disabled={pending} aria-describedby="pb-status">{pending ? "מפרסמת…" : `פרסום גרסה ${version + 1}`}</button>
+          <button className="btn btn--primary" onClick={save} disabled={pending|| (!!original&&!approved)} aria-describedby="pb-status">{pending ? "מפרסמת…" : `פרסום גרסה ${version + 1}`}</button>
         </div>
       </header>
 
+      {version>0&&<section className="panel stack" aria-label="Deload">
+        {suggestions.map(s=><p key={s.id}>כדאי לשקול שבוע Deload עבור {clients.find(c=>c.relationshipId===s.id)?.name} · {s.reasons.join(" · ")}</p>)}
+        {!original?<button className="btn btn--quiet" onClick={()=>{setOriginal(workouts);setApproved(false);setWorkouts(reducedVolume(workouts));}}>יצירת טיוטת Deload</button>:<>
+          <p>טיוטה מקומית לעריכה · סט אחד פחות בכל תרגיל, עד למינימום המותר. בדקי את העומס ובחרי למי לשייך את הגרסה.</p>
+          <label><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/> בדקתי את הטיוטה ואני מאשרת פרסום Deload</label>
+          <button className="btn btn--quiet" onClick={()=>{setWorkouts(original);setActive(0);setOriginal(null);}}>חזרה לתוכנית לפני ההפחתה</button>
+        </>}
+      </section>}
       <div id="pb-status" aria-live="polite">
         {msg && <p className={`banner ${msg.kind === "ok" ? "banner--ok" : "banner--urgent"}`} role={msg.kind === "ok" ? "status" : "alert"}><Icon name={msg.kind === "ok" ? "check" : "alert"} />{msg.text}</p>}
       </div>
@@ -138,7 +150,7 @@ export function Builder({ programId, initialName, initialWorkouts, version, libr
                             );
                           })}
                         </div>
-                        <button className="btn btn--sm btn--quiet" onClick={() => patchExercise(gi, ei, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets.at(-1) ?? { reps: 10, rest_seconds: 90 }) }] }))}><Icon name="plus" size={16} />סט</button>
+                        <button className="btn btn--sm btn--quiet" onClick={() => patchExercise(gi, ei, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets.at(-1) ?? prescribed(prefs,accessory)[0]) }] }))}><Icon name="plus" size={16} />סט</button>
                       </article>
                     ))}
                   </section>
@@ -152,6 +164,7 @@ export function Builder({ programId, initialName, initialWorkouts, version, libr
         </section>
 
         <aside className="panel pb-lib" aria-labelledby="lib-t">
+          <label><input type="checkbox" checked={accessory} onChange={e=>setAccessory(e.target.checked)}/> תרגיל עזר · {accessory?prefs.accessory:prefs.rest} שניות מנוחה</label>
           <h2 id="lib-t" style={{ fontSize: 18, marginBottom: 8 }}>מאגר תרגילים</h2>
           <label className="sr-only" htmlFor="libq">חיפוש תרגיל</label>
           <input id="libq" className="input" type="search" placeholder="חיפוש לפי שם או אזור" value={query} onChange={(e) => setQuery(e.target.value)} />

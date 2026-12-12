@@ -1,17 +1,22 @@
+import { Followup } from "./followup";
+import { Gallery } from "@/components/gallery";
+import { LineChart } from "@/components/ui/line-chart";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { loadClientProfile, workoutLabel } from "@/lib/client-profile";
-import { supabaseServer } from "@/lib/supabase/server";
+import { requestDb } from "@/lib/db/server";
 import { formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { Bidi } from "@/components/ui/bidi";
 import { PainSeenButton } from "./pain-seen";
-import { StartMembership } from "./start-membership";
+import { StartMembership, ReplaceMembership } from "./start-membership";
+import { workoutSuggestions } from "@/lib/suggest-server";
+import { SuggestionCard } from "@/components/coach/suggestion-card";
 import "./profile.css";
 
-export const metadata = { title: "פרופיל מתאמנת" };
+export const metadata = { title: "פרופיל מתאמן/ת" };
 const tabs = [["overview", "סקירה"], ["training", "אימונים"], ["tracking", "מעקב"], ["membership", "מסגרת"]] as const;
 type Tab = (typeof tabs)[number][0];
 const stateLabel: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", cancelled: "בוטל" };
@@ -26,8 +31,9 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const tab = (tabs.find(([k]) => k === sp.tab)?.[0] ?? (sp.pain ? "overview" : "overview")) as Tab;
   const openPains = p.pains.filter((x) => x.notificationId);
   const focus = sp.pain ? p.pains.find((x) => x.id === sp.pain) : null;
-  const m = p.membership as null | { tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
-  const plans = tab === "membership" && !m ? (((await (await supabaseServer()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean }[]).filter((x) => x.available) : [];
+  const m = p.membership as null | { id:string;revision:number;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
+  const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean; tier:string; state:string; effective_from:string; effective_until:string|null }[]).filter((x) => x.available && x.tier!==m?.tier && ["published","retired"].includes(x.state) && x.effective_from<=localDate(new Date()) && (!x.effective_until || x.effective_until>localDate(new Date()))) : [];
+  const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -57,6 +63,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         {tabs.map(([k, l]) => <Link key={k} href={`/coach/clients/${id}?tab=${k}`} aria-current={tab === k ? "page" : undefined}>{l}</Link>)}
       </nav>
 
+      {tab === "overview" && <SuggestionCard items={suggestions} relationshipId={id} />}
       {tab === "overview" && (
         <div className="cp-grid">
           <section className="panel" aria-labelledby="nx-t">
@@ -95,6 +102,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
       {tab === "tracking" && (
         <div className="stack">
+          <Followup id={id} premium={m?.tier==="premium"&&m.status==="active"}/>
           <section className="panel" aria-labelledby="cks-t">
             <div className="panel-title"><h2 id="cks-t">שאלוני מעקב</h2></div>
             {p.checkins.length === 0 ? <p className="muted">אין שאלונים.</p> : p.checkins.map((c) => (
@@ -111,6 +119,15 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 <tbody>{p.metrics.map((x) => <tr key={x.measured_on}><td><bdi className="num">{formatShortDate(x.measured_on + "T12:00:00Z")}</bdi></td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="מותן"><bdi className="num">{(x.circumferences_cm as { waist?: number } | null)?.waist?.toFixed(1) ?? "—"}</bdi></td></tr>)}</tbody></table>
             )}
           </section>
+          <section className="panel stack"><h2>מגמות וקבצים משותפים</h2>
+            <LineChart title="משקל" unit="ק״ג" series={[{key:"weight",label:"משקל",points:p.metrics.filter(x=>x.weight_kg!=null).map(x=>({date:x.measured_on,value:Number(x.weight_kg)}))}]}/>
+            <LineChart title="היקפים" unit="ס״מ" series={Object.entries({chest:"חזה",waist:"מותן",abdomen:"בטן",hips:"אגן",thigh:"ירך",arm:"זרוע"}).map(([key,label])=>({key,label,points:p.metrics.flatMap(x=>{
+              const value=(x.circumferences_cm as Record<string,number>|null)?.[key];
+              return value?[{date:x.measured_on,value}]:[];
+            })}))}/>
+            {p.metrics.map(x=>x.note&&<p key={x.measured_on}>{x.measured_on} · {x.note}</p>)}
+            <Gallery id={id}/>
+          </section>
           <section className="panel" aria-labelledby="hl-t">
             <div className="panel-title"><h2 id="hl-t">בריאות</h2></div>
             <p className="muted">הצהרת הבריאות והאישורים הרפואיים גלויים רק למתאמנת ולצוות המורשה, לפי מדיניות הפרטיות. דיווחי כאב מופיעים למעלה.</p>
@@ -126,22 +143,27 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
               <div><dt>תקופה</dt><dd><bdi className="num">{m.starts_on.split("-").reverse().join(".")}–{m.ends_on.split("-").reverse().join(".")}</bdi></dd></div>
               <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
-              <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency, maximumFractionDigits: 0 }).format(m.price_minor / 100)}</bdi></dd></div>
+              <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", maximumFractionDigits: 0 }).format(m.price_minor / 100)}</bdi></dd></div>
             </dl>
           ) : s.caps.owner ? <StartMembership relationshipId={id} plans={plans} today={localDate(new Date())} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
+          {m?.status==="active"&&s.caps.owner&&<ReplaceMembership id={m.id} revision={m.revision} plans={plans}/>}
         </section>
       )}
     </div>
   );
 }
 
-function CheckinSummary({ c }: { c: { weight_kg: number | null; previous_weight_kg: number | null; average_steps: number | null; planned_workouts: number | null; completed_workouts: number | null; partial_workouts: number | null; scores: unknown; worked: string | null; challenge: string | null; pain: boolean | null; pain_notes: string | null } }) {
+function CheckinSummary({ c }: { c: { weight_kg: number | null; previous_weight_kg: number | null; average_steps: number | null; planned_workouts: number | null; completed_workouts: number | null; partial_workouts: number | null; scores: unknown; worked: string | null; challenge: string | null; outlook:string|null; preparation:string|null; protein_goal:string|null; protein_grams:number|null; pain: boolean | null; pain_notes: string | null } }) {
   const scores = (c.scores ?? {}) as Record<string, number>;
   return (
     <div className="stack-sm">
       <p>{c.weight_kg !== null && <>משקל <bdi className="num">{c.weight_kg}</bdi> ק״ג · </>}{c.average_steps !== null && <><bdi className="num">{c.average_steps}</bdi> צעדים ביום · </>}אימונים <bdi className="num">{c.completed_workouts ?? 0}/{c.planned_workouts ?? 0}</bdi>{c.partial_workouts ? <> (<bdi className="num">{c.partial_workouts}</bdi> חלקי)</> : null}</p>
       <ul className="cp-scores">{Object.entries(scores).map(([k, v]) => <li key={k} className={v <= 2 ? "is-low" : ""}><span>{scoreLabel[k] ?? k}</span><b className="num">{v}/5</b>{v <= 2 && <span className="sr-only"> (נמוך)</span>}</li>)}</ul>
       {c.worked && <p><b>מה עבד:</b> {c.worked}</p>}
+      {c.outlook&&<p><b>מבט קדימה · </b>{c.outlook}</p>}
+      {c.preparation&&<p><b>הכנה למעקב · </b>{c.preparation}</p>}
+      {c.protein_grams!=null&&<p>חלבון יומי · {c.protein_grams} גרם</p>}
+      {c.protein_goal&&<p>עמידה ביעד · {c.protein_goal}</p>}
       {c.challenge && <p><b>אתגר:</b> {c.challenge}</p>}
       {c.pain && <p className="cp-flag"><Icon name="alert" size={16} /> דווח כאב בשאלון{c.pain_notes ? `: ${c.pain_notes}` : ""}</p>}
     </div>

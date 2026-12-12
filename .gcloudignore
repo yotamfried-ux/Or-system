@@ -1,0 +1,11 @@
+.git
+.env*
+.review-credentials*
+.verification-passed
+node_modules
+.next*
+verify-evidence
+test-results
+playwright-report
+*.key
+*.pem

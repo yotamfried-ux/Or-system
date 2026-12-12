@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { attentionQueue, coachClients, todayAgenda, weekSnapshot } from "@/lib/coach";
-import { dayShort, formatDate, formatTime } from "@/lib/dates";
+import { formatDate, formatTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Ring } from "@/components/ui/brand";
 import { HandledButton } from "./handled-button";
 import "./today.css";
-import { variant } from "@/lib/variant";
 import { clientRows } from "@/lib/clients";
-import { CoachTodayAlt } from "@/components/variants/coach-today";
+import { WeekMatrix } from "./week-matrix";
 
 export const metadata = { title: "היום שלי" };
 
@@ -23,25 +22,21 @@ const timeAgo = (iso?: string) => {
 export default async function CoachToday() {
   const s = await requireCoach();
   const clients = await coachClients();
-  const [queue, agenda, snap] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients)]);
+  const [queue, agenda, snap, rows] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients), clientRows(clients)]);
   const urgent = queue.filter((q) => q.urgent).length;
-  const v = await variant();
-  if (v === "a" || v === "b" || v === "c") {
-    const rows = await clientRows();
-    return <CoachTodayAlt v={v} name={s.displayName?.split(" ")[0] ?? ""} queue={queue} agenda={agenda} snap={snap} rows={rows.filter((r) => r.active)} />;
-  }
   return (
-    <div className="stack" style={{ gap: 20 }}>
+    <div className="stack ct-today">
       <header className="page-head">
         <div><p className="meta">{formatDate(new Date())}</p><h1>בוקר טוב{s.displayName ? `, ${s.displayName.split(" ")[0]}` : ""}</h1></div>
         <div className="row"><Link className="btn btn--quiet" href="/coach/clients?invite=1"><Icon name="plus" />הזמנת מתאמנת</Link><Link className="btn btn--primary" href="/coach/calendar?new=1"><Icon name="calendar" />שיבוץ אימון</Link></div>
       </header>
 
-      <section className="tiles" aria-label="תמונת מצב שבועית">
-        {urgent > 0 ? <a className="tile tile--urgent" href="#queue"><span><Icon name="alert" size={16} /> דחוף לטיפול</span><b>{urgent}</b></a> : <div className="tile"><span>דחוף לטיפול</span><b>0</b></div>}
-        <a className="tile tile--sky" href="#agenda"><span>מפגשים היום</span><b>{agenda.length}</b></a>
-        <a className="tile tile--lilac ct-ringtile" href="#week"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={64} stroke={7} tone="ink" label={<b className="num" style={{ fontSize: 17 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></a>
-        <Link className="tile" href="/coach/clients?f=all"><span>מתאמנות פעילות</span><b>{snap.active}</b></Link>
+      {/* Stat tiles lead to the data behind them (Or's feedback): urgent → clients needing attention, sessions → today in the calendar, week → the matrix, active → the full client list. */}
+      <section className="tiles" aria-label="תמונת מצב">
+        <Link className={`tile ${urgent > 0 ? "tile--urgent" : ""}`} href="/coach/clients?f=attention"><span>{urgent > 0 && <Icon name="alert" size={16} />} דחוף לטיפול</span><b>{urgent}</b></Link>
+        <Link className="tile tile--sky" href="#agenda"><span>מפגשים היום</span><b>{agenda.length}</b></Link>
+        <a className="tile tile--mid ct-ringtile" href="#week"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={48} stroke={3} tone="ink" label={<b className="num" style={{ fontSize: 12 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></a>
+        <Link className="tile tile--sky" href="/coach/clients?f=all"><span>מתאמנים/ות פעילים/ות</span><b>{snap.active}</b></Link>
       </section>
 
       <div className="ct-grid">
@@ -55,8 +50,8 @@ export default async function CoachToday() {
                 <li key={q.key} className={q.urgent ? "is-urgent" : ""}>
                   <span className="queue__n" aria-hidden="true" />
                   <div>
-                    <div className="queue__who">{q.who}</div>
-                    <div className="queue__what">{q.urgent && <><Icon name="alert" size={16} /> <b>דחוף · </b></>}{q.what}</div>
+                    <div className="queue__who">{q.who}{q.urgent&&<b><Icon name="alert" size={14}/>דחוף</b>}</div>
+                    <div className="queue__what">{q.what}</div>
                     {q.when && <div className="queue__when">{timeAgo(q.when)}</div>}
                   </div>
                   <div className="queue__act row">
@@ -84,20 +79,13 @@ export default async function CoachToday() {
           )}
         </section>
 
-        <section className="panel" id="week" aria-labelledby="wk-t">
-          <div className="panel-title"><h2 id="wk-t">השבוע</h2><span className="meta"><bdi className="num">{snap.completed}</bdi> בוצעו{snap.partial ? <> · <bdi className="num">{snap.partial}</bdi> חלקי</> : null} · <bdi className="num">{snap.planned}</bdi> מתוכננים</span></div>
-          <ol className="ct-week">
-            {snap.days.map((d) => (
-              <li key={d.date} className={`${d.isToday ? "is-today" : ""} ${d.planned === 0 ? "is-rest" : ""}`} aria-current={d.isToday ? "date" : undefined}>
-                <span className="ct-week__day">{dayShort(d.date)}<small className="num">{Number(d.date.slice(8))}.{Number(d.date.slice(5, 7))}</small></span>
-                <span className="ct-week__bar" aria-hidden="true">{Array.from({ length: d.planned }, (_, i) => <i key={i} className={i < d.completed ? "is-done" : i < d.completed + d.partial ? "is-partial" : ""} />)}</span>
-                <span className="ct-week__txt">{d.planned === 0 ? "אין אימונים" : <><bdi className="num">{d.planned}</bdi> {d.planned === 1 ? "אימון" : "אימונים"}{d.completed ? <> · <bdi className="num">{d.completed}</bdi> בוצע</> : null}{d.partial ? <> · <bdi className="num">{d.partial}</bdi> חלקי</> : null}</>}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
         </div>
       </div>
+
+      <section className="panel" id="week" aria-labelledby="wk-t">
+        <div className="panel-title"><h2 id="wk-t">השבוע</h2><span className="meta"><bdi className="num">{snap.completed}</bdi> בוצעו{snap.partial ? <> · <bdi className="num">{snap.partial}</bdi> חלקי</> : null} · <bdi className="num">{snap.planned}</bdi> מתוכננים</span></div>
+        <WeekMatrix rows={rows.filter((r) => r.active)} days={snap.days} />
+      </section>
     </div>
   );
 }

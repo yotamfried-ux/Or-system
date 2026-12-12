@@ -7,7 +7,7 @@ export function ResetForm() {
   const [state, action, pending] = useActionState<AuthState, FormData>(requestReset, {});
   if (state.sent) return (
     <div className="stack">
-      <p className="banner banner--ok" role="status">אם הכתובת <bdi>{state.email}</bdi> קיימת במערכת, נשלח אליה קישור לאיפוס. הקישור תקף לזמן מוגבל.</p>
+      <p className="banner banner--ok" role="status">אם הכתובת <bdi>{state.email}</bdi> קיימת במערכת, בקשת האיפוס תועבר לטיפול. בסביבת הסקירה אין שליחת דוא״ל.</p>
       <Link href="/login">חזרה לכניסה</Link>
     </div>
   );

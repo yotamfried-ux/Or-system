@@ -1,6 +1,7 @@
 // B13/B14: maps an authorised export payload (built in the database from the same
 // definitions as the owner screens) to workbook sheets. Money arrives as integer
 // minor units and is written as numeric major units; unknown is never written as 0.
+import type { PoolClient } from "pg";
 import { buildXlsx, type XlsxSheet } from "./xlsx";
 
 type Row = Record<string, unknown>;
@@ -193,4 +194,27 @@ export async function generateExport(rpc: ServiceRpc, jobId: string):
   }
   const data = ready.data as { download_token: string; expires_at: string };
   return { ok: true, rowCount: built.rowCount, downloadToken: data.download_token, expiresAt: data.expires_at };
+}
+
+export function pgServiceRpc(client: PoolClient): ServiceRpc {
+  return async (fn, args) => {
+    const operations = {
+      export_payload_v1: ["select public.export_payload_v1($1) as data", [args.p_job_id]],
+      fail_export_v1: ["select public.fail_export_v1($1,$2) as data", [args.p_job_id,args.p_code]],
+      complete_export_v1: ["select public.complete_export_v1(p_job_id=>$1,p_file_base64=>$2,p_row_count=>$3) as data",
+        [args.p_job_id,args.p_file_base64,args.p_row_count]],
+    } as const;
+    if (!Object.hasOwn(operations,fn)) throw new Error("unknown_export_operation");
+    const [sql,values] = operations[fn as keyof typeof operations];
+    await client.query("savepoint export_operation");
+    try {
+      const { rows } = await client.query<{ data: unknown }>(sql,[...values]);
+      await client.query("release savepoint export_operation");
+      return { data: rows[0]?.data ?? null, error: null };
+    } catch (error) {
+      await client.query("rollback to savepoint export_operation");
+      await client.query("release savepoint export_operation");
+      return { data: null, error };
+    }
+  };
 }
