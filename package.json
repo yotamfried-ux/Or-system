@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:db": "supabase db reset && supabase test db",
-    "test:integration": "node scripts/local-integration.mjs",
+    "test:integration": "node --env-file=.env.local scripts/local-integration.mjs",
     "db:start": "node scripts/local-db.mjs",
     "db:reset": "supabase db reset",
     "jobs:local": "node --env-file-if-exists=.env.local scripts/local-jobs.mjs",
