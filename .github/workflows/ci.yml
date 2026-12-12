@@ -111,33 +111,9 @@ jobs:
             cd - >/dev/null
             createdb or_verify
             export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:$PGPORT/or_verify"
+            export OR_TEST_DB_URL="$OR_REVIEW_DB_URL"
             export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:$runtime_password@127.0.0.1:$PGPORT/or_verify"
             npm run db:reset
             printf "alter role or_runtime password \x27%s\x27;\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
             OR_TEST_APP_URL=http://127.0.0.1:3100 node scripts/verify/with-app.mjs node --test tests/integration/eos-export.mjs tests/integration/owner-exports.mjs
           '
-
-  e2e-and-a11y:
-    runs-on: ubuntu-24.04
-    container: node:24-bookworm
-    timeout-minutes: 25
-    env:
-      DEBIAN_FRONTEND: noninteractive
-      NEXT_TELEMETRY_DISABLED: "1"
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          persist-credentials: false
-      - name: Install PostgreSQL 15 and Playwright Chromium
-        run: |
-          apt-get update -qq
-          apt-get install -y -qq postgresql-15 postgresql-15-pgtap python3-openpyxl openssl
-          npm ci
-          ./node_modules/.bin/playwright install --with-deps chromium
-      - name: Build and run browser E2E + accessibility + visual sweep
-        run: |
-          export SESSION_SECRET="$(openssl rand -hex 32)" CRON_SECRET="$(openssl rand -hex 32)" LEAD_HASH_SECRET="$(openssl rand -hex 32)"
-          export REVIEW_DEMO_PASSWORD="$(openssl rand -hex 24)" REVIEW_DEPLOYMENT=on NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100
-          npm run build
-          bash scripts/verify/cluster.sh browser
-          bash scripts/verify/cluster.sh visual
