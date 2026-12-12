@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { startMembership, changePlan } from "./actions";
 import { Bidi } from "@/components/ui/bidi";
 
-type Plan = { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null };
-const ils = (m: number, c: string) => new Intl.NumberFormat("he-IL", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(m / 100);
+type Plan = { id: string; title: string; price_minor: number; currency: string | null; contract_months: number; session_count: number | null };
+const ils = (m: number, c?: string | null) => new Intl.NumberFormat("he-IL", { style: "currency", currency: c || "ILS", maximumFractionDigits: 0 }).format(m / 100);
 
 export function StartMembership({ relationshipId, plans, today }: { relationshipId: string; plans: Plan[]; today: string }) {
   const router = useRouter(); const [pending, start] = useTransition();
