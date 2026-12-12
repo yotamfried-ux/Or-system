@@ -8,7 +8,12 @@ runtime_password="$(openssl rand -hex 24)"
 cluster="$(mktemp -d)"
 chown postgres:postgres "$cluster"
 cd /tmp
-printf '%s\n' "$PGPASSWORD" | runuser -u postgres -- initdb -D "$cluster" --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile=/dev/stdin >/dev/null
+pwfile="$(mktemp)"
+printf '%s\n' "$PGPASSWORD" > "$pwfile"
+chown postgres:postgres "$pwfile"
+chmod 600 "$pwfile"
+runuser -u postgres -- initdb -D "$cluster" --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile="$pwfile" >/dev/null
+rm -f "$pwfile"
 runuser -u postgres -- pg_ctl -D "$cluster" -l "$cluster/log" -o "-h 127.0.0.1 -p $PGPORT -k $cluster" -w start
 trap 'runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop' EXIT
 cd - >/dev/null
