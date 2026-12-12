@@ -37,7 +37,7 @@ export async function synthetic(email,password,coach=false,stepUp=false) {
   await transaction(async c=>{
     await c.query("insert into auth.users(id,email,password_hash,email_confirmed_at) values($1,$2,$3,now())",[id,email,hash]);
     if(coach) await c.query("update public.profiles set role='coach' where id=$1",[id]);
-    await c.query("insert into auth.sessions(id,user_id,aal,not_after) values($1,$2,$3,$4)",[session,id,aal,new Date(expires)]);
+    await c.query("insert into auth.sessions(id,user_id,aal,not_after,factor_at) values($1,$2,$3,$4,$5)",[session,id,aal,new Date(expires),stepUp?new Date():null]);
   });
   const claims={sub:id,session_id:session,aal,amr:stepUp?[{method:"totp",timestamp:Math.floor(Date.now()/1000)}]:[]};
   const payload=session+"."+expires;

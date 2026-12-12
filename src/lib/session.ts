@@ -1,9 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { requestIdentity } from "@/server/auth";
 import { redirect } from "next/navigation";
-import { findSessionUser } from "@/lib/auth/db";
-import { SESSION_COOKIE_NAME, verifySessionCookie } from "@/lib/auth/session";
 import { withRequestContext } from "@/lib/cloudsql-client";
 
 export type Capabilities = { coach: boolean; owner: boolean; step_up: boolean };
@@ -19,22 +17,11 @@ export type SessionContext = {
 // One authoritative read per request. Role and owner capability come from the
 // database (profiles + my_capabilities_v1), never from client state.
 export const getSession = cache(async (): Promise<SessionContext | null> => {
-  const cookieStore = await cookies();
-  const rawCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  if (!rawCookie) return null;
-
-  const verified = verifySessionCookie(rawCookie);
-  if (!verified) return null;
-
-  const user = await findSessionUser(verified.sessionId);
-  if (!user) return null;
-
-  const isDeleted = user.deletedAt != null;
-  const isBanned = user.bannedUntil != null && user.bannedUntil.getTime() > Date.now();
-  if (isDeleted || isBanned) return null;
-
+  const identity=await requestIdentity();
+  const {data:{user}}=await identity.auth.getUser();
+  if(!user) return null;
   return withRequestContext(
-    { uid: user.id, role: "authenticated", claims:{sub:user.id,role:"authenticated",session_id:verified.sessionId,aal:"aal1"} },
+    identity.contextFor(user),
     async (client) => {
       const profileRes = await client.query<{
         role: string | null;

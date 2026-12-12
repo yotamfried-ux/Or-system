@@ -1,4 +1,5 @@
 import "server-only";
+import { matchedCounter } from "./otp.mjs";
 import { cookies, headers } from "next/headers";
 import { randomUUID, createHash } from "node:crypto";
 import { withRequestContext, type RequestContext } from "@/lib/cloudsql-client";
@@ -27,15 +28,17 @@ export async function requestIdentity() {
     const id = verifySessionCookie(store.get("or_session")?.value)?.sessionId;
     if (!id) return null;
     return withRequestContext(identity,async db=>{
-      const r = await db.query<{id:string;email:string}>(`
-        select u.id,u.email from auth.sessions s join auth.users u on u.id=s.user_id
-        where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal='aal1' and ${validUser}`,[id]);
+      const r = await db.query<{id:string;email:string;factor_at:Date|null}>(`
+        select u.id,u.email,case when s.aal='aal2' then s.factor_at end as factor_at from auth.sessions s join auth.users u on u.id=s.user_id
+        where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal in ('aal1','aal2') and ${validUser}`,[id]);
       return r.rows[0] ? {...r.rows[0],session_id:id} : null;
     });
   }
   async function context():Promise<RequestContext> {
-    const u = await user();
-    return u ? {uid:u.id,role:"authenticated",claims:{sub:u.id,session_id:u.session_id,aal:"aal1",role:"authenticated"}} : {uid:null,role:"anon"};
+    return contextFor(await user());
+  }
+  function contextFor(u:Awaited<ReturnType<typeof user>>):RequestContext {
+    return u ? {uid:u.id,role:"authenticated",claims:{sub:u.id,session_id:u.session_id,aal:u.factor_at?"aal2":"aal1",amr:u.factor_at?[{method:"totp",timestamp:Math.floor(+u.factor_at/1000)}]:[],role:"authenticated"}} : {uid:null,role:"anon"};
   }
   async function allowed(email:string, purpose:string) {
     const h = await headers();
@@ -49,6 +52,18 @@ export async function requestIdentity() {
       }
       return true;
     });
+  }
+  async function stepUp(code:string) {
+    const u=await user();
+    if(!u || u.id!==process.env.OWNER_TOTP_USER_ID || !await allowed(u.id,"owner-factor")) return false;
+    const step=matchedCounter(process.env.OWNER_TOTP_SECRET,code);
+    if(step===null) return false;
+    const id=randomUUID();
+    const expiry=await withRequestContext(identity,async db=>(await db.query<{expires:Date|null}>(
+      "select auth.rotate_owner_session($1,$2,$3) as expires",[u.session_id,id,step])).rows[0]?.expires);
+    if(!expiry) return false;
+    store.set("or_session",signSessionCookie(id,expiry),sessionCookieOptions(expiry));
+    return true;
   }
   async function signOut() {
     const id=verifySessionCookie(store.get("or_session")?.value)?.sessionId;
@@ -67,7 +82,7 @@ export async function requestIdentity() {
     if (!credential || !(matches || await legacyPassword(password,credential.password_hash))) return unavailable;
     const id=randomUUID();
     const created=await withRequestContext(identity,async db=>{
-      const locked=await db.query("select 1 from auth.users where id=$1 and password_hash=$2 for update",[credential.id,credential.password_hash]);
+      const locked=await db.query(`select 1 from auth.users u where u.id=$1 and u.password_hash=$2 and ${validUser} for update`,[credential.id,credential.password_hash]);
       if (!locked.rowCount) return false;
       await db.query(`insert into auth.sessions(id,user_id,aal,not_after,created_at,updated_at)
         values($1,$2,'aal1',now()+$3*interval '1 second',now(),now())`,[id,credential.id,lifetime]);
@@ -110,7 +125,9 @@ export async function requestIdentity() {
     const hash=await passwordHash(password);
     const changed=await withRequestContext(identity,async db=>{
       const result=await db.query(`select r.user_id,r.invitation_id from auth.users c join auth.password_reset_tokens r on r.user_id=c.id
-        where r.id=$1 and r.token_hash=$2 for update of c`,[id,createHash("sha256").update(token!).digest("hex")]);
+        where r.id=$1 and r.token_hash=$2 and c.deleted_at is null
+          and (c.banned_until is null or c.banned_until<=now())
+          and (r.invitation_id is not null or c.email_confirmed_at is not null) for update of c`,[id,createHash("sha256").update(token!).digest("hex")]);
       const uid=result.rows[0]?.user_id;
       if(!uid) return false;
       const used=await db.query("update auth.password_reset_tokens set used_at=now() where id=$1 and used_at is null and expires_at>now()",[id]);
@@ -125,5 +142,5 @@ export async function requestIdentity() {
     await signOut();
     return ok;
   }
-  return {context, auth:{getUser:async()=>({data:{user:await user()}}),activate,signOut,signInWithPassword,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
+  return {context,contextFor, auth:{stepUp,getUser:async()=>({data:{user:await user()}}),activate,signOut,signInWithPassword,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
 }

@@ -12,7 +12,7 @@ test("invitation requires mailbox control, activation is single-use and reset re
   await page.getByRole("button",{name:"בקשת קישור לאימות הכתובת"}).click();
   await expect(page.getByRole("status").filter({hasText:"בקשת האימות"})).toBeVisible();
   const request=()=>sql(`select r.id from auth.password_reset_tokens r join auth.users u on u.id=r.user_id where u.email='${email}' and used_at is null`);
-  const link=()=>"/auth/callback?code="+signed("recovery",request());
+  const link=()=>"/auth/callback#code="+signed("recovery",request());
   const password=randomUUID();
   async function change(url:string,value:string) {
     await page.goto(url);

@@ -93,7 +93,7 @@ export async function findSessionUser(
      from auth.sessions s
      join auth.users u on u.id = s.user_id
      where s.id = $1
-       and s.not_after > now() and s.aal='aal1' and u.email_confirmed_at is not null
+       and s.not_after > now() and s.aal in ('aal1','aal2') and u.email_confirmed_at is not null
        and s.revoked_at is null
      limit 1`,
     [sessionId],

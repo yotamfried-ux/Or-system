@@ -3,7 +3,6 @@
 alter table auth.password_reset_tokens
  add column invitation_id uuid references or_private.invitations,
  add column delivered_at timestamptz;
-grant update(email_confirmed_at) on auth.users to or_identity;
 create function auth.queue_activation(mail text,invite text,request_id uuid,digest_hex text)
 returns void language plpgsql security definer set search_path='' as $$
 declare invitation or_private.invitations; account uuid;
@@ -37,4 +36,3 @@ begin
 end $$;
 revoke all on function auth.queue_activation(text,text,uuid,text),auth.activate_relationship(uuid) from public,anon,authenticated,service_role;
 grant execute on function auth.queue_activation(text,text,uuid,text),auth.activate_relationship(uuid) to or_identity;
-revoke update(email_confirmed_at) on auth.users from or_identity;

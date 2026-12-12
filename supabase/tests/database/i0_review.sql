@@ -45,5 +45,16 @@ update auth.sessions set revoked_at=now() where id='40000000-0000-4000-8000-0000
 set local role authenticated;
 set local request.jwt.claims='{"sub":"40000000-0000-4000-8000-000000000001","session_id":"40000000-0000-4000-8000-000000000011","role":"authenticated"}';
 select is_empty('select from public.training_defaults','revoked coach loses access');
+reset role;
+update auth.users set email_confirmed_at=now();
+update auth.sessions set not_after=now()+interval '10 minutes' where revoked_at is null;
+select or_private.grant_owner('40000000-0000-4000-8000-000000000001');
+insert into auth.sessions(id,user_id,not_after) values
+ ('40000000-0000-4000-8000-000000000014','40000000-0000-4000-8000-000000000001',now()+interval '1 hour');
+select ok(not has_function_privilege('authenticated','auth.rotate_owner_session(uuid,uuid,bigint)','execute'),'end users cannot promote sessions');
+select ok(auth.rotate_owner_session('40000000-0000-4000-8000-000000000012',gen_random_uuid(),floor(extract(epoch from now())/30)::bigint) is null,'trainee refused');
+select is(auth.rotate_owner_session('40000000-0000-4000-8000-000000000014','40000000-0000-4000-8000-000000000015',floor(extract(epoch from now())/30)::bigint),now()+interval '1 hour','factor rotates session with original expiry');
+select ok((select revoked_at is not null from auth.sessions where id='40000000-0000-4000-8000-000000000014'),'old cookie loses access');
+select ok(auth.rotate_owner_session('40000000-0000-4000-8000-000000000015',gen_random_uuid(),floor(extract(epoch from now())/30)::bigint) is null,'factor replay rejected');
 select * from finish();
 rollback;

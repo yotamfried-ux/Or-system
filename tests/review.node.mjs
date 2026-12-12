@@ -152,3 +152,13 @@ test("client copy retains each source line and table row across the content modu
   // Part E and the obsolete response hours are superseded by the separate updated terms.
   check("onboarding-questionnaire","intake",[[3,58],[78,102],[104,107]]);
 });
+
+test("owner factor uses RFC 6238 counters and refuses stale or invalid codes",async()=>{
+  const {matchedCounter}=await import("../src/server/otp.mjs");
+  const seed="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  assert.equal(matchedCounter(seed,"287082",59000),1);
+  assert.equal(matchedCounter(seed,"081804",1111111109000),37037036);
+  assert.equal(matchedCounter(seed,"287082",91000),null);
+  assert.equal(matchedCounter(undefined,"287082",59000),null);
+  assert.equal(matchedCounter(seed,"287082x",59000),null);
+});

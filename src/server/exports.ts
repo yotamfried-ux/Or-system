@@ -198,13 +198,22 @@ export async function generateExport(rpc: ServiceRpc, jobId: string):
 
 export function pgServiceRpc(client: PoolClient): ServiceRpc {
   return async (fn, args) => {
-    const keys = Object.keys(args);
-    const params = keys.map((k, i) => `${k} => $${i + 1}`).join(", ");
-    const sql = `select public.${fn}(${params}) as data`;
+    const operations = {
+      export_payload_v1: ["select public.export_payload_v1($1) as data", [args.p_job_id]],
+      fail_export_v1: ["select public.fail_export_v1($1,$2) as data", [args.p_job_id,args.p_code]],
+      complete_export_v1: ["select public.complete_export_v1(p_job_id=>$1,p_file_base64=>$2,p_row_count=>$3) as data",
+        [args.p_job_id,args.p_file_base64,args.p_row_count]],
+    } as const;
+    if (!Object.hasOwn(operations,fn)) throw new Error("unknown_export_operation");
+    const [sql,values] = operations[fn as keyof typeof operations];
+    await client.query("savepoint export_operation");
     try {
-      const { rows } = await client.query<{ data: unknown }>(sql, Object.values(args));
+      const { rows } = await client.query<{ data: unknown }>(sql,[...values]);
+      await client.query("release savepoint export_operation");
       return { data: rows[0]?.data ?? null, error: null };
     } catch (error) {
+      await client.query("rollback to savepoint export_operation");
+      await client.query("release savepoint export_operation");
       return { data: null, error };
     }
   };
