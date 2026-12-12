@@ -20,8 +20,8 @@ if [ "$(psql "$DB_URL" -Atc "select count(*) from or_private.schema_migrations")
   for f in $(ls supabase/migrations/*.sql | sort); do
     base="$(basename "$f")"
     if [[ "$base" < "20261212100001" ]]; then
-      psql -X -v ON_ERROR_STOP=1 "$DB_URL" -v fname="$base" -c \
-        "insert into or_private.schema_migrations(filename) values (:'fname') on conflict do nothing;"
+      psql -X -v ON_ERROR_STOP=1 "$DB_URL" -v fname="$base" \
+        <<< "insert into or_private.schema_migrations(filename) values (:'fname') on conflict do nothing;"
     fi
   done
 fi
@@ -32,8 +32,8 @@ for f in $(ls supabase/migrations/*.sql | sort); do
   if [ "$applied" = "0" ]; then
     echo "Applying new migration: $base"
     psql -X -v ON_ERROR_STOP=1 --single-transaction "$DB_URL" -f "$f"
-    psql -X -v ON_ERROR_STOP=1 "$DB_URL" -v fname="$base" -c \
-      "insert into or_private.schema_migrations(filename) values (:'fname');"
+    psql -X -v ON_ERROR_STOP=1 "$DB_URL" -v fname="$base" \
+      <<< "insert into or_private.schema_migrations(filename) values (:'fname');"
   fi
 done
 
