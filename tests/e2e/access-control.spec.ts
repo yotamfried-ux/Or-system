@@ -60,3 +60,13 @@ test("wrong password and unknown e-mail give the same generic error", async ({ p
   }
   expect(messages[0]).toBe(messages[1]);
 });
+
+test("an expired server session is rejected even though the cookie is still present", async ({ page }) => {
+  const { trainee } = await coachAndTrainee();
+  await login(page, trainee);
+  await page.goto("/app");
+  await expect(page).toHaveURL(/\/app/);
+  sql(`update auth.sessions set not_after = now() - interval '1 minute' where user_id='${trainee.id}'`);
+  await page.goto("/app/progress");
+  await expect(page).toHaveURL(/\/login/);
+});
