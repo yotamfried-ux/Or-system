@@ -17,3 +17,5 @@ test-results/
 .review-credentials.local.json
 docs/frontend/evidence/raw/
 .next*/
+.vercel
+.env*
