@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const index = process.env.LANDING_INDEXING === "on" && p.published;
   if (!p.published) return { title: "אור · אימונים וליווי אישי", robots: hiddenRobots() };
   const title = p.content.seo?.title || "אור · אימונים וליווי אישי";
-  const description = p.content.seo?.description || p.content.hero?.subtitle || "";
+  const description = p.content.seo?.description || p.content.hero?.subtitle || "אימונים וליווי אישי עם אור";
   const url = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
   return { title: { absolute: title }, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "he_IL", type: "website", siteName: "אור", images: [{ url: "/or/og.jpg", width: 1200, height: 630, alt: "אור · אימונים וליווי אישי" }] }, twitter: { card: "summary_large_image", images: ["/or/og.jpg"] }, robots: index ? { index, follow: index } : hiddenRobots() };
 }

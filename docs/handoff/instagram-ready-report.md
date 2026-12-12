@@ -63,3 +63,11 @@ Trainee/coach app routes require sign-in; until Antigravity confirms real data r
 **Clean full Playwright run, candidate `3a5c61f`, local public-mode build, PG16 (not PG15), no GCS:** 52 passed (26 tests x desktop and mobile), 0 failed, run with `review.spec.ts` E/F and A/G excluded (those need GCS and the review deployment). The earlier six failures are explained above.
 
 **Indicator scan on the final build (after `3a5c61f`):** `npm run check:indicators` PASS, 86 route/viewport combinations, no development indicators; all reachability probes 404.
+
+**Lighthouse (local production build, headless Chromium, no network throttling beyond Lighthouse defaults for mobile; landing page `/`):**
+| Form factor | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| Mobile | 96 | 100 | 100 | 61 | 2.4 s | 0.001 | 180 ms |
+| Desktop | 100 | 100 | 100 | 61 | 0.5 s | 0 | 10 ms |
+
+SEO 61 comes from two audits: "blocked from indexing" is intentional until the final host sets `LANDING_INDEXING=on`; "no meta description" was a real gap when the published content has no SEO text, now falling back to a neutral line. Not measured: field data, real devices, Instagram in-app browser, screen readers (NVDA/VoiceOver).
