@@ -27,3 +27,5 @@ The new DOCX overrides conflicting public landing-page requirements only. The ex
 | landing-update-original.docx | פיצרים לדף הנחיתה - מסודר.docx | 1807440 | 9e88a3b70f67f3f15b1b18a4e5aee1e889b79a3c8d054f357210f36f74958a6a | 7 pages | Authoritative new landing requirements and embedded visual references |
 
 Placement suggestions are not additional client mandates. Sections 2 and 4 match specific document illustrations. Inspect all embedded visual references and use suitable real images; don't force every photo into the page. Do not imply a solo portrait shows group training. Testimonials require real, approved quotes; no invented names/results. New creative wording requires review. Keep originals private and strip unnecessary metadata from public derivatives.
+
+**Remote verification (2026-12-12):** all eight files were downloaded back from GitHub (`yotamfried-ux/Or-system`, branch `claude/gallant-mccarthy-x84096`, commit `1f9a9d9226035cd7f95dac4f9c0275787ad8a4d0`) through the contents API and matched `originals/SHA256SUMS.txt` (8/8 OK).
