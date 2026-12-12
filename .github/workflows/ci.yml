@@ -67,47 +67,43 @@ jobs:
 
   postgres-and-integration:
     runs-on: ubuntu-24.04
+    container: node:24-bookworm
     timeout-minutes: 20
     env:
+      DEBIAN_FRONTEND: noninteractive
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        with:
-          node-version: 24
-          cache: npm
       - name: Install PostgreSQL 15, pgTAP, and openpyxl
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-15 postgresql-15-pgtap libtap-parser-sourcehandler-pgtap-perl python3-openpyxl openssl
+          apt-get update -qq
+          apt-get install -y -qq postgresql-15 postgresql-15-pgtap libtap-parser-sourcehandler-pgtap-perl python3-openpyxl openssl
       - run: npm ci
       - name: Build and run schema + integration gates
         run: |
           export SESSION_SECRET="$(openssl rand -hex 32)" CRON_SECRET="$(openssl rand -hex 32)" LEAD_HASH_SECRET="$(openssl rand -hex 32)"
           export REVIEW_DEMO_PASSWORD="$(openssl rand -hex 24)" REVIEW_DEPLOYMENT=on NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100
           npm run build
-          sudo -E bash scripts/verify/cluster.sh schema
-          sudo -E bash scripts/verify/cluster.sh integration
+          bash scripts/verify/cluster.sh schema
+          bash scripts/verify/cluster.sh integration
 
   e2e-and-a11y:
     runs-on: ubuntu-24.04
+    container: node:24-bookworm
     timeout-minutes: 25
     env:
+      DEBIAN_FRONTEND: noninteractive
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        with:
-          node-version: 24
-          cache: npm
       - name: Install PostgreSQL 15 and Playwright Chromium
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-15 postgresql-15-pgtap python3-openpyxl openssl
+          apt-get update -qq
+          apt-get install -y -qq postgresql-15 postgresql-15-pgtap python3-openpyxl openssl
           npm ci
           ./node_modules/.bin/playwright install --with-deps chromium
       - name: Build and run browser E2E + accessibility + visual sweep
@@ -115,5 +111,5 @@ jobs:
           export SESSION_SECRET="$(openssl rand -hex 32)" CRON_SECRET="$(openssl rand -hex 32)" LEAD_HASH_SECRET="$(openssl rand -hex 32)"
           export REVIEW_DEMO_PASSWORD="$(openssl rand -hex 24)" REVIEW_DEPLOYMENT=on NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100
           npm run build
-          sudo -E bash scripts/verify/cluster.sh browser
-          sudo -E bash scripts/verify/cluster.sh visual
+          bash scripts/verify/cluster.sh browser
+          bash scripts/verify/cluster.sh visual
