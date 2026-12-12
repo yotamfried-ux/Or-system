@@ -28,10 +28,10 @@ export async function Training({status}:{status?:string}) {
   const data=await defaults();
   return <section className="panel stack" id="training"><h2>אימוני כוח · ברירות מחדל</h2>
     <p>השינויים יחולו רק על תרגילים שיתווספו מעכשיו. בכל סט אפשר לערוך את היעד ואת הערת הטווח.</p>
-    <form className="stack" action={save}><div className="row" style={{flexWrap:"wrap"}}>
+    <form className="stack" action={save}><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,170px),1fr))",gap:12,alignItems:"end"}}>
       {fields.map(([key,label,min,max])=><label key={key} className="field">{label}
         <input className="input" type="number" name={key} min={min} max={max} required={key!=="weeks"&&key!=="rir"} defaultValue={data[key]??""}/>
-      </label>)}</div><button className="btn btn--primary">שמירת ברירות מחדל</button>
+      </label>)}</div><button className="btn btn--primary" style={{justifySelf:"start"}}>שמירת ברירות מחדל</button>
       {status==="saved" && <p role="status">ההגדרות נשמרו.</p>}
       {status==="invalid" && <p role="alert">בדקי את הטווחים. מספר החזרות המינימלי צריך להיות קטן מהמקסימום או שווה לו.</p>}
     </form></section>;
