@@ -44,6 +44,14 @@ jobs:
 
       - uses: google-github-actions/setup-gcloud@v2
 
+      - name: Run FULL Cloud Build verification (PG15 + GCS + E2E + A11y)
+        run: |
+          gcloud builds submit . \
+            --project="$GCP_PROJECT" \
+            --config=cloudbuild.p1-verify.yaml \
+            --substitutions="_TIER=full,_VERIFY_BUCKET=or-review-verify-staging,_RUN_ID=cd-${GITHUB_SHA::7}" \
+            --quiet
+
       - name: Build immutable image in Artifact Registry
         run: |
           gcloud builds submit . \
