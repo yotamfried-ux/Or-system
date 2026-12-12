@@ -7,6 +7,12 @@ export type AuthState = { error?: string; sent?: boolean; email?: string };
 
 const credentials = z.object({ email: z.string().trim().email(), password: z.string().min(1) });
 
+export async function signOutAction() {
+  const storeDb = await requestDb();
+  await storeDb.auth.signOut();
+  redirect("/login");
+}
+
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = credentials.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { error: "נא להזין אימייל וסיסמה.", email: String(form.get("email") ?? "") };
