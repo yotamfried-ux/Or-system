@@ -6,6 +6,7 @@ on:
     types: [completed]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -37,3 +38,4 @@ jobs:
             exit 0
           fi
           gh pr merge "$pr" --repo "$REPO" --merge
+          gh workflow run deploy.yml --repo "$REPO" --ref main
