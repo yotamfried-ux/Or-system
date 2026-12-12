@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Temporary imagery from the earlier design rounds (Or asked to keep it): no faces, always labelled, replaced by her own photos.
 const svcImg: Record<Service["kind"], string> = { online: "/temp-imagery/stilllife.jpg", personal: "/temp-imagery/barbell.jpg", group: "/temp-imagery/group.jpg" };
-const ils = (minor: number, cur = "ILS") => new Intl.NumberFormat("he-IL", { style: "currency", currency: cur, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
+const ils = (minor: number, cur?: string | null) => new Intl.NumberFormat("he-IL", { style: "currency", currency: cur || "ILS", maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
 
 function TempImg({ src, className = "" }: { src: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element

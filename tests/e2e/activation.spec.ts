@@ -36,7 +36,7 @@ test("invitation requires mailbox control, activation is single-use and reset re
   await page.context().clearCookies();
   await page.goto("/reset");
   await page.locator("[name=email]").fill(email);
-  await page.locator('button[type="submit"]').click();
+  await page.getByRole("button", { name: "שליחת קישור" }).click();
   await expect(page.getByRole("status").filter({hasText:"האיפוס"})).toBeVisible();
   await change(link(),randomUUID());
   await page.waitForURL("**/login?reset=done");
