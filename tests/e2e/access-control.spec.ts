@@ -36,7 +36,7 @@ test("logout revokes the server session, so the old cookie no longer works", asy
   expect(Number(before)).toBeGreaterThan(0);
   await page.goto("/app/account");
   await page.getByRole("button", { name: "יציאה" }).click();
-  await page.waitForURL(/\/login/);
+  await expect(page).toHaveURL(/\/login/);
   expect(sql(`select count(*) from auth.sessions where user_id='${trainee.id}' and revoked_at is null`)).toBe(String(Number(before) - 1));
   // Replay the stolen cookie in a fresh context: it must be rejected.
   await context.clearCookies();

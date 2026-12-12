@@ -5,7 +5,7 @@ export DEBIAN_FRONTEND=noninteractive NEXT_TELEMETRY_DISABLED=1
 apt-get update -qq
 apt-get install -y -qq python3-openpyxl postgresql-15 postgresql-15-pgtap libtap-parser-sourcehandler-pgtap-perl openssl
 export SESSION_SECRET="$(openssl rand -hex 32)" CRON_SECRET="$(openssl rand -hex 32)" LEAD_HASH_SECRET="$(openssl rand -hex 32)"
-export REVIEW_DEMO_PASSWORD="$(openssl rand -hex 24)" REVIEW_DEPLOYMENT=on NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100
+export REVIEW_DEMO_PASSWORD="$(openssl rand -hex 24)" REVIEW_DEPLOYMENT=on LEADS_ENABLED=on NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100
 npm ci
 npm audit --audit-level=high
 npm run test:review
