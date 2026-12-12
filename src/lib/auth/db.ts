@@ -12,6 +12,13 @@ export type AuthUserRecord = {
   deletedAt: Date | null;
 };
 
+export type AuthSessionUserRecord = {
+  id: string;
+  email: string | null;
+  bannedUntil: Date | null;
+  deletedAt: Date | null;
+};
+
 export type AuthSessionRecord = {
   id: string;
   expiresAt: Date;
@@ -22,6 +29,13 @@ type AuthUserRow = {
   email: string;
   password_hash: string;
   email_confirmed_at: Date | string | null;
+  banned_until: Date | string | null;
+  deleted_at: Date | string | null;
+};
+
+type AuthSessionUserRow = {
+  id: string;
+  email: string | null;
   banned_until: Date | string | null;
   deleted_at: Date | string | null;
 };
@@ -55,6 +69,36 @@ export async function findUserByEmail(
     email: row.email,
     passwordHash: row.password_hash,
     emailConfirmedAt: toNullableDate(row.email_confirmed_at),
+    bannedUntil: toNullableDate(row.banned_until),
+    deletedAt: toNullableDate(row.deleted_at),
+  };
+}
+
+/**
+ * Looks up an active session in `auth.sessions` joined to `auth.users` using a
+ * direct parameterized pool query. Returns `null` when no active session exists.
+ */
+export async function findSessionUser(
+  sessionId: string,
+): Promise<AuthSessionUserRecord | null> {
+  const result = await pool.query<AuthSessionUserRow>(
+    `select u.id, u.email, u.banned_until, u.deleted_at
+     from auth.sessions s
+     join auth.users u on u.id = s.user_id
+     where s.id = $1
+       and (s.not_after is null or s.not_after > now())
+     limit 1`,
+    [sessionId],
+  );
+
+  const row = result.rows[0];
+  if (!row) {
+    return null;
+  }
+
+  return {
+    id: row.id,
+    email: row.email ?? null,
     bannedUntil: toNullableDate(row.banned_until),
     deletedAt: toNullableDate(row.deleted_at),
   };
