@@ -1,3 +1,5 @@
+import { preferences } from "@/server/trainee";
+import { Guide } from "@/components/guide";
 import Link from "next/link";
 import { DataError, must } from "@/lib/supabase/must";
 import { redirect } from "next/navigation";
@@ -21,6 +23,7 @@ export default async function TraineeHome() {
   const ob = must(await supabase.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
   if (!ob?.completed_at) redirect("/onboarding");
 
+  const prefs=await preferences(s.relationshipId);
   const week = weekRange();
   const range = localRangeToUtc(week.start, week.end);
   const [calR, upcomingR, checkinsR, lastCoachR, health, metricsR] = await Promise.all([
@@ -50,6 +53,7 @@ export default async function TraineeHome() {
 
   return (
     <div className="stack" style={{ gap: 20 }}>
+      {prefs && !prefs.tour_seen && <Guide tier={prefs.tier} name={firstName(s.displayName)} start={prefs.welcome_seen?"tour":"welcome"}/>}
       <header className="page-head">
         <div><p className="meta">{formatDate(new Date())}</p><h1>היי {firstName(s.displayName)}</h1></div>
       </header>
@@ -115,7 +119,7 @@ export default async function TraineeHome() {
             <p className="meta" style={{ marginTop: 12 }}>{partial ? `אימון חלקי נספר כחלקי. ` : ""}ימים בלי אימון הם ימי מנוחה, והם חלק מהתוכנית.</p>
           </section>
 
-          <section className="panel" aria-labelledby="tk-t">
+          <section className="panel" id="checkins" aria-labelledby="tk-t">
             <div className="panel-title"><h2 id="tk-t">מחכה לך</h2></div>
             <ul className="list">
               {checkins?.[0] ? (

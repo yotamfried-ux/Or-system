@@ -72,7 +72,7 @@ export default async function Landing() {
   const contact = sections.includes("contact");
   const items = p.plans.map(pl => {
     const offer = Object.hasOwn(plans.offers, pl.tier) ? plans.offers[pl.tier as keyof typeof plans.offers] : null;
-    const title = offer && process.env.REVIEW_DEPLOYMENT === "1" ? offer.title : pl.title;
+    const title = offer && process.env.REVIEW_DEPLOYMENT === "on" ? offer.title : pl.title;
     return { ...pl, offer, title };
   });
   const links = <>
@@ -163,7 +163,7 @@ export default async function Landing() {
               <h3><Bidi text={pl.title} /></h3>
               <strong>{pl.price_minor != null ? ils(pl.price_minor,pl.currency) : "המחיר נמסר בשיחת ההיכרות"}</strong>
               <ul>{pl.offer?.features.map(f => <li key={f}>{f}</li>)}
-                {process.env.REVIEW_DEPLOYMENT !== "1" && <li>{pl.contract_months} חודשים{pl.session_count ? " · "+pl.session_count+" מפגשים" : ""}</li>}
+                {process.env.REVIEW_DEPLOYMENT !== "on" && <li>{pl.contract_months} חודשים{pl.session_count ? " · "+pl.session_count+" מפגשים" : ""}</li>}
               </ul>
               {pl.note && <p>{pl.note}</p>}
               {contact && <a className="btn btn--primary" href="#contact" data-plan={pl.code}>שאלה על המסלול</a>}

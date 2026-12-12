@@ -1,3 +1,8 @@
+import { Upload } from "@/components/media";
+import { Gallery } from "@/components/gallery";
+import { preferences } from "@/server/trainee";
+import { setSides } from "@/components/guide-actions";
+import measurements from "@/content/measurements.json";
 import { requireTrainee } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { must } from "@/lib/supabase/must";
@@ -8,7 +13,7 @@ import { Icon } from "@/components/ui/icons";
 import { MetricsForm } from "./metrics-form";
 
 export const metadata = { title: "התקדמות" };
-const circLabel: Record<string, string> = { waist: "מותן", hips: "ירכיים", chest: "חזה", arm: "זרוע", thigh: "ירך" };
+const circLabel: Record<string, string> = { waist: "מותן", abdomen:"בטן", hips: "אגן", chest: "חזה", arm: "זרוע", thigh: "ירך" };
 const short = (d: string) => formatShortDate(d + "T12:00:00Z");
 
 export default async function TraineeProgress() {
@@ -17,6 +22,7 @@ export default async function TraineeProgress() {
   const supabase = await supabaseServer();
   const today = localDate(new Date());
   const rows = must(await supabase.from("progress_metrics").select("measured_on, weight_kg, steps, body_fat_percent, circumferences_cm, note").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(60), true) ?? [];
+  const prefs=await preferences(s.relationshipId);
   const w = rows.filter((r) => r.weight_kg !== null);
   const delta = w.length >= 2 ? Number(w[0].weight_kg) - Number(w[w.length - 1].weight_kg) : null;
   const due = measurementsDue(rows, today);
@@ -42,6 +48,18 @@ export default async function TraineeProgress() {
         ))}
       </section>
 
+      <section className="panel stack">
+        <details><summary>{measurements.guide[0]}</summary>
+          {measurements.guide.slice(1).map(line=><p key={line} style={{marginBlock:10}}>{/^\d/.test(line)?<b>{line}</b>:line}</p>)}
+        </details>
+        <p>{s.displayName} · תחילת ליווי {prefs?.starts_on?short(prefs.starts_on):"טרם נקבע"}</p>
+        {prefs?.arm && prefs?.leg ? <p>צד קבוע למדידה · יד {prefs.arm==="right"?"ימין":"שמאל"} · רגל {prefs.leg==="right"?"ימין":"שמאל"}</p> :
+          <form action={setSides} className="row">
+            {["arm","leg"].map(key=><label key={key}>{key==="arm"?"יד קבועה":"רגל קבועה"}<select name={key} className="select" required><option value="">בחירה</option><option value="right">ימין</option><option value="left">שמאל</option></select></label>)}
+            <button className="btn">שמירת צד קבוע</button>
+          </form>}
+        {w.length>1&&<p>שינוי מהשקילה הקודמת · <bdi>{(Number(w[0].weight_kg)-Number(w[1].weight_kg)).toFixed(2)}</bdi> ק״ג</p>}
+      </section>
       <section className="panel" aria-labelledby="new-t"><div className="panel-title"><h2 id="new-t">מדידה חדשה</h2></div><MetricsForm today={today} openCirc={circDue} /></section>
 
       {(w.length > 0 || circSeries.length > 0) && (
@@ -69,7 +87,10 @@ export default async function TraineeProgress() {
         )}
       </section>
       <section className="panel" aria-labelledby="ph-t"><div className="panel-title"><h2 id="ph-t">תמונות התקדמות</h2></div>
-        <p className="muted">העלאת תמונות פרטיות דורשת אחסון מוצפן ותהליך אישור מחיקה. ההעלאה עדיין לא חוברה, ולכן תמונות לא נאספות.</p></section>
+        <p>סט חודשי · חזית, פרופיל וגב. העלאה נוספת לאותה זווית מחליפה את התמונה לחודש זה.</p>
+        <Upload kind="progress_photo"/></section>
+      {prefs?.tier==="premium"&&<section className="panel stack"><h2>סרטוני טכניקה · עד שלושה בשבוע</h2><Upload kind="technique_video"/></section>}
+      <section className="panel stack"><h2>הקבצים שלי</h2><Gallery id={s.relationshipId} owner/></section>
     </div>
   );
 }

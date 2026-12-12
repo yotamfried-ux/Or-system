@@ -1,3 +1,4 @@
+import { removeObject } from "@/server/gcs";
 import { cronAuthorized, errorResponse, jsonResponse } from "@/server/http";
 import { deliverNextReport, eosConfig } from "@/server/eos-export";
 import { jobClient } from "@/server/supabase";
@@ -18,8 +19,7 @@ async function deleteApprovedMedia(client: JobClient): Promise<boolean> {
       bucket_id: string;
       object_name: string;
     }) => {
-      const removal = await client.storage.from(bucket_id).remove([object_name]);
-      if (removal.error) return false;
+      try { await removeObject(bucket_id,object_name); } catch {return false;}
       const confirmation = await client.rpc("confirm_private_media_deletion_v1", { p_media_id: media_id });
       return !confirmation.error;
     }),

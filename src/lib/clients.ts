@@ -28,7 +28,7 @@ export async function clientRows(): Promise<ClientRow[]> {
     supabase.from("memberships").select("relationship_id, tier, ends_on, remaining_sessions, status").in("relationship_id", rels).eq("status", "active"),
     supabase.from("calendar_workouts").select("relationship_id, scheduled_at, state").in("relationship_id", rels).gte("scheduled_at", r.from).lt("scheduled_at", r.to),
     supabase.from("workout_sessions").select("relationship_id, finished_at").in("relationship_id", rels).not("finished_at", "is", null).order("finished_at", { ascending: false }).limit(500),
-    supabase.from("notifications").select("relationship_id, kind").is("read_at", null).in("kind", ["pain_reported", "checkin_low_score"]),
+    supabase.from("notifications").select("relationship_id, kind").is("read_at", null).in("kind", ["pain_reported", "checkin_pain", "checkin_low_score"]),
     supabase.from("checkins").select("relationship_id, status, scheduled_date").in("relationship_id", rels).neq("status", "submitted"),
   ]);
   const sched = must(await supabase.from("checkin_schedules").select("relationship_id, tier, cadence, anchor_date, enabled").eq("enabled", true), true) ?? [];
@@ -38,7 +38,7 @@ export async function clientRows(): Promise<ClientRow[]> {
     const mem = m.find((x) => x.relationship_id === cl.relationshipId);
     const week = c.filter((x) => x.relationship_id === cl.relationshipId && w.days.includes(localDate(x.scheduled_at)) && x.state !== "cancelled");
     const signals: ClientRow["signals"] = [];
-    if (n.some((x) => x.relationship_id === cl.relationshipId && x.kind === "pain_reported")) signals.push({ key: "pain", label: "דיווח כאב" });
+    if (n.some((x) => x.relationship_id === cl.relationshipId && (x.kind === "pain_reported" || x.kind==="checkin_pain"))) signals.push({ key: "pain", label: "דיווח כאב" });
     if (n.some((x) => x.relationship_id === cl.relationshipId && x.kind === "checkin_low_score")) signals.push({ key: "checkin_low", label: "ציון נמוך בשאלון" });
     if (k.some((x) => x.relationship_id === cl.relationshipId)) signals.push({ key: "checkin_due", label: "שאלון פתוח" });
     if (mem && mem.ends_on <= soonIso) signals.push({ key: "ending", label: "מסגרת מסתיימת" });

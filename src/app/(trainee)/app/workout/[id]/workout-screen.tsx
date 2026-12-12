@@ -2,7 +2,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { supabaseBrowser } from "@/lib/supabase/browser";
+import { sync as syncOperation, canonical } from "./actions";
 import { WorkoutQueue, type QueuedOp, type SendResult, type WorkoutCommand } from "@/lib/workout/queue";
 import type { LoadedWorkout, WorkoutItem, WorkoutSet } from "@/lib/workout/load";
 import { Icon } from "@/components/ui/icons";
@@ -25,9 +25,7 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
   const send = useCallback(async (op: QueuedOp): Promise<SendResult> => {
     if (typeof navigator !== "undefined" && !navigator.onLine) return { kind: "offline" };
     try {
-      const { data, error } = await supabaseBrowser().rpc("sync_workout_v1", {
-        p_session_id: op.sessionId, p_operation_id: op.opId, p_base_revision: op.baseRevision ?? 0, p_command: op.command as never,
-      });
+      const { data, error } = await syncOperation(op);
       if (error) {
         if (error.code === "PT409") return { kind: "conflict" };
         if (!error.code || error.message?.includes("Failed to fetch")) return { kind: "offline" };
@@ -47,8 +45,8 @@ export function WorkoutScreen({ initial }: { initial: LoadedWorkout }) {
     if (!r.stoppedBy) { setSync("saved"); setErrorMsg(null); if (r.accepted.some((x) => x.state !== "active")) setState(r.accepted.at(-1)!.state as LoadedWorkout["state"]); return; }
     if (r.stoppedBy.kind === "offline") setSync("offline");
     else if (r.stoppedBy.kind === "conflict") {
-      const { data: s } = await supabaseBrowser().from("workout_sessions").select("revision, state").eq("id", initial.sessionId).single();
-      const { data: sets } = await supabaseBrowser().from("workout_sets").select("item_id, ordinal, weight_kg, reps, completed").eq("session_id", initial.sessionId);
+      const {session:s,sets} = await canonical(initial.sessionId);
+      if(!s || !sets) { setSync("error"); return; }
       const differing = q.snapshot().filter((op) => {
         if (op.command.type !== "set") return true;
         const c = op.command; const canon = sets?.find((x) => x.item_id === c.item_id && x.ordinal === c.ordinal);

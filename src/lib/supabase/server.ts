@@ -1,24 +1,14 @@
 import "server-only";
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import { publicSupabaseEnv } from "./env";
+import { requestIdentity } from "@/server/auth";
+import { pgData } from "@/server/pg-data.mjs";
+import { withRequestContext } from "../cloudsql-client";
 
-// Per-request client bound to the signed-in user's cookie session. All reads
-// and RPCs run under RLS with the user's JWT.
+// Retain the generated schema's compile-time projection inference during cutover.
 export async function supabaseServer() {
-  const store = await cookies();
-  const { url, key } = publicSupabaseEnv();
-  return createServerClient<Database>(url, key, {
-    cookies: {
-      getAll: () => store.getAll(),
-      setAll: (list) => {
-        try {
-          for (const { name, value, options } of list) store.set(name, value, options);
-        } catch {
-          // Called from a Server Component: the proxy refreshes cookies instead.
-        }
-      },
-    },
-  });
+  const identity = await requestIdentity();
+  const db = pgData(async (fn: Parameters<typeof withRequestContext>[1]) =>
+    withRequestContext(await identity.context(),fn));
+  return { ...db, auth:identity.auth } as unknown as Pick<SupabaseClient<Database>,"from"|"rpc"> & Pick<typeof identity,"auth">;
 }

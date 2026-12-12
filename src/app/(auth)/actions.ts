@@ -15,7 +15,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   // Same message for unknown email and wrong password (no account enumeration).
   if (error) return { error: "האימייל או הסיסמה אינם נכונים. אפשר לנסות שוב או לאפס סיסמה.", email: parsed.data.email };
   const next = String(form.get("next") ?? "");
-  if (next.startsWith("/") && !next.startsWith("//") && next !== "/") redirect(next);
+  if (/^\/(app|coach|onboarding|join)([/?#]|$)/.test(next) && !next.includes("\\")) redirect(next);
   const { data: user } = await supabase.auth.getUser();
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.user!.id).maybeSingle();
   redirect(profile?.role === "coach" ? "/coach" : "/app");
@@ -25,8 +25,7 @@ export async function requestReset(_: AuthState, form: FormData): Promise<AuthSt
   const email = z.string().trim().email().safeParse(form.get("email"));
   if (!email.success) return { error: "נא להזין כתובת אימייל תקינה." };
   const supabase = await supabaseServer();
-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
-  await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: `${origin}/auth/callback?next=/reset/update` });
+  await supabase.auth.resetPasswordForEmail(email.data);
   // Neutral confirmation whether or not the address exists.
   return { sent: true, email: email.data };
 }

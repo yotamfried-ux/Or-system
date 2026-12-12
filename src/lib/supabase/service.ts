@@ -1,12 +1,11 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { pgData } from "@/server/pg-data.mjs";
+import { withRequestContext } from "../cloudsql-client";
 
-// Service-role client for the narrow server routes that need it (lead intake,
-// landing media proxy). Never imported by client components.
 export function supabaseService() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Server is missing SUPABASE_SECRET_KEY");
-  return createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const db = pgData((fn: Parameters<typeof withRequestContext>[1]) =>
+    withRequestContext({uid:null,role:"service_role"},fn));
+  return db as unknown as Pick<SupabaseClient<Database>,"rpc">;
 }

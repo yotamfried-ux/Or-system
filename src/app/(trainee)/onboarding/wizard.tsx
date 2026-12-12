@@ -6,11 +6,14 @@ import { HealthForm } from "@/components/health/health-form";
 import type { HealthContent, TermsContent } from "@/lib/onboarding";
 
 type Draft = Record<string, unknown>;
-const goals: [string, string][] = [["strength", "כוח"], ["body_composition", "הרכב גוף"], ["endurance", "סיבולת"], ["health", "בריאות ותחושה"]];
-const levels: [string, string][] = [["beginner", "מתחילים/ות"], ["returning", "חוזרים/ות אחרי הפסקה"], ["intermediate", "רמה בינונית"], ["advanced", "מתקדמים/ות"]];
-const locations: [string, string][] = [["studio", "בסטודיו"], ["gym", "בחדר כושר"], ["home", "בבית"], ["hybrid", "משולב"]];
-const tiers: [string, string][] = [["basic", "ליווי Basic"], ["premium", "ליווי Premium"], ["personal", "אימונים אישיים"], ["group", "קבוצתי"]];
-
+import intake from "@/content/intake.json";
+import termsV2 from "@/content/terms-v2.json";
+import { localDate } from "@/lib/dates";
+const {background:b,training:t,identity:a}=intake;
+const goals:[string,string][]=[["composition",b[5]],["weight",b[6]],["performance",b[7]],["habits",b[8]]];
+const levels:[string,string][]=[["beginner",t[2]],["returning",t[3]],["intermediate",t[4]],["advanced",t[5]]];
+const locations:[string,string][]=[["studio",t[18]],["gym",t[19]],["home",t[20]],["hybrid",t[21]]];
+const tiers:[string,string][]=[["basic",a[7]],["premium",a[8]],["personal","PRIVATE · אימונים אישיים"],["group","SHARED · אימונים קבוצתיים"]];
 export function Wizard({ initial, revision: rev0, assignedTier, health, healthDone, termsByTier, termsDone }: { initial: Draft; revision: number; assignedTier: string | null; health: HealthContent | null; healthDone: boolean; termsByTier: Record<string, TermsContent | null>; termsDone: boolean }) {
   const router = useRouter(); const [pending, start] = useTransition();
   const [step, setStep] = useState<1 | 2 | 3>(1); const [rev, setRev] = useState(rev0);
@@ -28,14 +31,16 @@ export function Wizard({ initial, revision: rev0, assignedTier, health, healthDo
   );
   const terms = termsByTier[String(d.tier)] ?? null;
   // Mirrors the server's completion check (save_onboarding_v1: onboarding_fields_required) so gaps surface on this step, not at the end.
-  const required: [string, string][] = [["full_name", "שם מלא"], ["age_years", "גיל"], ["email", "אימייל"], ["phone", "טלפון"], ["city", "עיר"], ["preferred_address", "איך לפנות אליך"], ["tier", "מסלול"], ["motivation", "מה הביא אותך עכשיו"], ["daily_routine", "איך נראה שבוע רגיל"], ["previous_experience", "ניסיון קודם"], ["workouts_per_week", "אימונים בשבוע"], ["workout_minutes", "אורך אימון"], ["training_location", "איפה נוח להתאמן"]];
+  const required: [string, string][] = [["full_name", "שם מלא"],  ["email", "אימייל"], ["phone", "טלפון"], ["city", "עיר"], ["preferred_address", "איך לפנות אליך"], ["tier", "מסלול"], ["motivation", "מה הביא אותך עכשיו"], ["daily_routine", "איך נראה שבוע רגיל"], ["previous_experience", "ניסיון קודם"], ["workouts_per_week", "אימונים בשבוע"], ["workout_minutes", "אורך אימון"], ["training_location", "איפה נוח להתאמן"]];
   const saveDetails = () => start(async () => { setErr(null);
     const missing = required.filter(([k]) => !String(d[k] ?? "").trim()).map(([, l]) => l);
-    if (!arr("goals").length) missing.push("מטרות"); if (!arr("training_levels").length) missing.push("ניסיון באימונים");
+    if(!d.birth_date && !d.age_years) missing.push("גיל או תאריך לידה");
+    if (!arr("goal_choices").length) missing.push("מטרות"); if (!arr("training_levels").length) missing.push("ניסיון באימונים");
     if (missing.length) { setErr(`חסר: ${missing.join(", ")}.`); return; }
-    const patch: Draft = { full_name: d.full_name, age_years: d.age_years === "" || d.age_years == null ? null : Number(d.age_years), email: d.email, phone: d.phone, preferred_address: d.preferred_address, city: d.city, tier: d.tier || null,
+    const patch: Draft = { full_name:d.full_name, birth_date:d.birth_date||null, age_years:d.birth_date ? null : d.age_years === "" || d.age_years == null ? null : Number(d.age_years), email: d.email, phone: d.phone, preferred_address: d.preferred_address, city: d.city, tier: d.tier || null,
       motivation: d.motivation, daily_routine: d.daily_routine, previous_experience: d.previous_experience, training_levels: arr("training_levels"), workouts_per_week: Number(d.workouts_per_week) || null,
-      workout_minutes: Number(d.workout_minutes) || null, training_location: d.training_location || null, equipment: String(d.equipment_text ?? (arr("equipment").join(", "))).split(",").map((x) => x.trim()).filter(Boolean), goals: arr("goals"), exercise_preferences: d.exercise_preferences ?? null };
+      workout_minutes: Number(d.workout_minutes) || null, training_location: d.training_location || null, equipment: String(d.equipment_text ?? (arr("equipment").join(", "))).split(",").map((x) => x.trim()).filter(Boolean), goal_choices:arr("goal_choices"), priorities:d.priorities, success_criteria:d.success_criteria, consistency:d.consistency, body_focus:d.body_focus,
+      goals:[...new Set(arr("goal_choices").map(k=>k==="performance"?"strength":k==="habits"?"health":"body_composition"))], exercise_preferences: d.exercise_preferences ?? null };
     const r = await saveOnboarding(rev, patch, false); if (!r.ok) { setErr(r.message); return; } setRev(r.data.revision); setSig(String(d.full_name ?? "")); setStep(2); });
   const finish = () => start(async () => { setErr(null); const r = await saveOnboarding(rev, {}, true); if (!r.ok) { setErr(r.message); return; } router.push("/app"); router.refresh(); });
   return (
@@ -44,19 +49,24 @@ export function Wizard({ initial, revision: rev0, assignedTier, health, healthDo
       {err && <p className="banner banner--urgent" role="alert">{err}</p>}
       {step === 1 && (
         <form className="panel stack" onSubmit={(e) => { e.preventDefault(); saveDetails(); }}>
-          <h2 className="ob-h">פרטים</h2>
-          <div className="ob-grid">{txt("full_name", "שם מלא")}{txt("age_years", "גיל", { mode: "numeric" })}{txt("email", "אימייל", { type: "email" })}{txt("phone", "טלפון", { type: "tel" })}{txt("city", "עיר")}{txt("preferred_address", "איך לפנות אליך? (את / אתה / בשם)")}</div>
-          <div className="field"><label htmlFor="ob-tier">מסלול</label><select id="ob-tier" className="select" value={String(d.tier ?? "")} disabled={!!assignedTier} onChange={(e) => set("tier", e.target.value)}><option value="">בחירה</option>{tiers.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>{assignedTier && <span className="meta">המסלול נקבע עם אור.</span>}</div>
-          <h2 className="ob-h">מטרות ושגרה</h2>
-          <fieldset className="hf-q"><legend>מטרות (עד 4)</legend><div className="choices">{goals.map(([k, l]) => <label key={k} className="choice"><input type="checkbox" checked={arr("goals").includes(k)} onChange={() => toggle("goals", k)} /><span>{l}</span></label>)}</div></fieldset>
-          <fieldset className="hf-q"><legend>ניסיון באימונים</legend><div className="choices">{levels.map(([k, l]) => <label key={k} className="choice"><input type="checkbox" checked={arr("training_levels").includes(k)} onChange={() => toggle("training_levels", k)} /><span>{l}</span></label>)}</div></fieldset>
+          <h2 className="ob-h">{a[0]}</h2>
+          <div className="ob-grid">{txt("full_name",a[1])}{txt("birth_date","תאריך לידה",{type:"date"})}{txt("age_years", "גיל (במקום תאריך לידה)", { mode: "numeric" })}{txt("email",a[4], { type: "email" })}{txt("phone",a[3], { type: "tel" })}{txt("city",a[5])}{txt("preferred_address", "איך לפנות אליך? (את / אתה / בשם)")}</div>
+          <div className="field"><label htmlFor="ob-tier">{a[6]}</label><select id="ob-tier" className="select" value={String(d.tier ?? "")} disabled={!!assignedTier} onChange={(e) => {set("tier", e.target.value);setTDone(false);}}><option value="">בחירה</option>{tiers.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>{assignedTier && <span className="meta">המסלול נקבע עם אור.</span>}</div>
+          <h2 className="ob-h">{b[0]}</h2>
+          {(d.tier==="personal"||d.tier==="group")&&<p>{a[9]}</p>}
+          {txt("motivation",b[1],{area:true})}{txt("daily_routine",b[2],{area:true})}{txt("previous_experience",b[3],{area:true})}
+          <fieldset className="hf-q"><legend>{b[4]}</legend><div className="choices">{goals.map(([k, l]) => <label key={k} className="choice"><input type="checkbox" checked={arr("goal_choices").includes(k)} onChange={() => toggle("goal_choices", k)} /><span>{l}</span></label>)}</div></fieldset>
+          {txt("priorities",b[9].replaceAll("_",""),{area:true})}{txt("success_criteria",b[10],{area:true})}
+          {txt("consistency",b[11],{area:true})}
+          <h2 className="ob-h">{t[0]}</h2>
+          <fieldset className="hf-q"><legend>{t[1]}</legend><div className="choices">{levels.map(([k, l]) => <label key={k} className="choice"><input type="checkbox" checked={arr("training_levels").includes(k)} onChange={() => toggle("training_levels", k)} /><span>{l}</span></label>)}</div></fieldset>
           <div className="ob-grid">
-            <div className="field"><label htmlFor="ob-wpw">אימונים בשבוע</label><select id="ob-wpw" className="select" value={String(d.workouts_per_week ?? "")} onChange={(e) => set("workouts_per_week", e.target.value)}><option value="">בחירה</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select></div>
-            <div className="field"><label htmlFor="ob-min">אורך אימון</label><select id="ob-min" className="select" value={String(d.workout_minutes ?? "")} onChange={(e) => set("workout_minutes", e.target.value)}><option value="">בחירה</option>{[30, 45, 60, 75].map((n) => <option key={n} value={n}>{n} דקות</option>)}</select></div>
-            <div className="field"><label htmlFor="ob-loc">איפה נוח לך להתאמן</label><select id="ob-loc" className="select" value={String(d.training_location ?? "")} onChange={(e) => set("training_location", e.target.value)}><option value="">בחירה</option>{locations.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+            <div className="field"><label htmlFor="ob-wpw">{t[6]}</label><select id="ob-wpw" className="select" value={String(d.workouts_per_week ?? "")} onChange={(e) => set("workouts_per_week", e.target.value)}><option value="">בחירה</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n===5?"5+":n}</option>)}</select></div>
+            <div className="field"><label htmlFor="ob-min">{t[12]}</label><select id="ob-min" className="select" value={String(d.workout_minutes ?? "")} onChange={(e) => set("workout_minutes", e.target.value)}><option value="">בחירה</option>{[30, 45, 60, 75].map((n) => <option key={n} value={n}>{n} דקות</option>)}</select></div>
+            <div className="field"><label htmlFor="ob-loc">{t[17]}</label><select id="ob-loc" className="select" value={String(d.training_location ?? "")} onChange={(e) => set("training_location", e.target.value)}><option value="">בחירה</option>{locations.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
           </div>
-          {txt("motivation", "מה הביא אותך דווקא עכשיו, ומה הכי חשוב לך להשיג?", { area: true, hint: "למשל: לחזור לכושר אחרי לידה, להתחזק לקראת ריצה, להרגיש טוב יותר בגוף." })}{txt("daily_routine", "איך נראה שבוע רגיל אצלך?", { area: true, hint: "שעות עבודה, מתי יש זמן פנוי לאימון, שינה ואנרגיה במהלך היום." })}{txt("previous_experience", "באיזה ספורט או אימונים עסקת עד היום?", { area: true, hint: "מה עשית, לכמה זמן, ומה אהבת או פחות אהבת." })}
-          {txt("equipment_text", "ציוד זמין, מופרד בפסיקים", { required: false })}{txt("exercise_preferences", "תרגילים שאהבת, או כאלה שעדיף להימנע מהם", { area: true, required: false, hint: "כולל רגישויות או כאבים שכדאי שאור תדע עליהם (בנוסף להצהרת הבריאות)." })}
+          {txt("equipment_text",t[22].replaceAll("_",""),{area:true,required:false})}
+          {txt("exercise_preferences",t[23],{area:true,required:false})}{txt("body_focus",t[24],{area:true})}
           <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending}>{pending ? "שומר…" : "שמירה והמשך"}</button>
         </form>
       )}
@@ -71,9 +81,14 @@ export function Wizard({ initial, revision: rev0, assignedTier, health, healthDo
           {!terms ? <p className="banner banner--info">אין תקנון מאושר למסלול שנבחר.</p> : <>
             <h3 style={{ fontSize: 17 }}>{terms.title}</h3><div className="ob-terms">{terms.text}</div>{terms.disclaimer && <p className="meta">{terms.disclaimer}</p>}
             {tDone ? <p className="banner banner--ok" role="status">התקנון אושר.</p> : <form className="stack" onSubmit={(e) => { e.preventDefault(); start(async () => { setErr(null); const r = await acceptTerms(terms.id, sig); if (r.ok) setTDone(true); else setErr(r.message); }); }}>
+              {terms.title.includes("V2")&&<label><input type="checkbox" required/> {termsV2.agreement}</label>}
+              <span>תאריך חתימה · {localDate(new Date())}</span>
               <div className="field"><label htmlFor="tr-sig">חתימה: שם מלא</label><input id="tr-sig" className="input" value={sig} onChange={(e) => setSig(e.target.value)} required /></div>
               <button className="btn btn--quiet" style={{ justifySelf: "start" }} disabled={pending}>קראתי ומאשר/ת את התקנון</button></form>}
           </>}
+          <details className="stack"><summary>{intake.next[0]}</summary>
+            {intake.next.slice(1).map((line,i)=><p key={i} style={{marginBlock:10}}>{/^\d/.test(line)?<b>{line}</b>:line}</p>)}
+          </details>
           <div className="row"><button className="btn btn--primary" disabled={!tDone || pending} onClick={finish}>{pending ? "מסיים…" : "סיום והתחלה"}</button><button className="btn btn--quiet" onClick={() => setStep(2)}>חזרה</button></div>
         </section>
       )}

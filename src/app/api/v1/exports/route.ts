@@ -3,7 +3,7 @@
 // server-side and the file is stored only until its one-time download.
 import { z } from "zod";
 import { generateExport } from "@/server/exports";
-import { bearerCredential, errorResponse, jsonResponse, rpcError } from "@/server/http";
+import { errorResponse, jsonResponse, rpcError } from "@/server/http";
 import { jobClient, userClient } from "@/server/supabase";
 
 export const dynamic = "force-dynamic";
@@ -17,11 +17,10 @@ const body = z.object({
 }).strict();
 
 export async function POST(request: Request) {
-  const token = bearerCredential(request.headers.get("authorization"));
-  if (!token) return errorResponse("login_required", 401);
+  const user = await userClient(request);
+  if (!user) return errorResponse("login_required", 401);
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return errorResponse("invalid_export_scope", 400);
-  const user = userClient(token);
   const service = jobClient();
   if (!user || !service) return errorResponse("service_unavailable", 503);
 

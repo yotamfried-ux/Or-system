@@ -1,3 +1,4 @@
+import { Guide } from "@/components/guide";
 import Link from "next/link";
 import { requireTrainee } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -27,6 +28,7 @@ export default async function Account() {
     <div className="stack" style={{ gap: 20, maxWidth: 860, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><h1>חשבון</h1><p><bdi>{s.displayName ?? ""}</bdi></p></div><form action="/auth/signout" method="post"><button className="btn btn--quiet" type="submit"><Icon name="logout" />יציאה</button></form></header>
 
+      <Guide start="help" tier={m?.tier??null} name={s.displayName?.split(" ")[0]??""}/>
       <section className="panel stack" aria-labelledby="m-t"><div className="panel-title"><h2 id="m-t">המסגרת שלי</h2></div>
         {m ? <>
           <p><b>{tierLabel[m.tier] ?? m.tier}</b> · <bdi className="num">{m.starts_on.split("-").reverse().join(".")}–{m.ends_on.split("-").reverse().join(".")}</bdi> · נותרו <bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</p>

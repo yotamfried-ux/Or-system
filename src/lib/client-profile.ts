@@ -19,8 +19,8 @@ export async function loadClientProfile(relationshipId: string) {
     supabase.from("program_assignments").select("id, program_id, program_version, assigned_at").eq("relationship_id", relationshipId).is("ended_at", null).order("assigned_at", { ascending: false }),
     supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, revision").eq("relationship_id", relationshipId).gte("scheduled_at", now).in("state", ["planned", "in_progress"]).order("scheduled_at").limit(8),
     supabase.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, revision").eq("relationship_id", relationshipId).lt("scheduled_at", now).order("scheduled_at", { ascending: false }).limit(10),
-    supabase.from("checkins").select("id, status, scheduled_date, submitted_at, weight_kg, previous_weight_kg, average_steps, planned_workouts, completed_workouts, partial_workouts, scores, worked, challenge, pain, pain_notes").eq("relationship_id", relationshipId).order("scheduled_at", { ascending: false }).limit(6),
-    supabase.from("progress_metrics").select("measured_on, weight_kg, steps, body_fat_percent, circumferences_cm").eq("relationship_id", relationshipId).order("measured_on", { ascending: false }).limit(8),
+    supabase.from("checkins").select("id, status, scheduled_date, submitted_at, weight_kg, previous_weight_kg, average_steps, planned_workouts, completed_workouts, partial_workouts, scores, worked, challenge, outlook, preparation, protein_goal, protein_grams, pain, pain_notes").eq("relationship_id", relationshipId).order("scheduled_at", { ascending: false }).limit(6),
+    supabase.from("progress_metrics").select("measured_on, weight_kg, steps, body_fat_percent, note, circumferences_cm").eq("relationship_id", relationshipId).order("measured_on", { ascending: false }).limit(8),
     supabase.rpc("membership_summary_v1", { p_relationship_id: relationshipId }),
   ]);
   const unread = new Map((must(painNotes, true) ?? []).map((n) => [n.dedupe_key.split(":")[1], n.id]));

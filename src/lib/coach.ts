@@ -21,7 +21,7 @@ export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_o
 export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
   const supabase = await supabaseServer();
   const byRel = new Map(clients.map((c) => [c.relationshipId, c]));
-  const notes = must(await supabase.from("notifications").select("id, relationship_id, kind, urgency, dedupe_key, created_at").is("read_at", null).in("kind", ["pain_reported", "checkin_low_score", "checkin_overdue"]).order("created_at", { ascending: false }).limit(200), true);
+  const notes = must(await supabase.from("notifications").select("id, relationship_id, kind, urgency, dedupe_key, created_at").is("read_at", null).in("kind", ["pain_reported", "checkin_pain", "checkin_low_score", "checkin_overdue"]).order("created_at", { ascending: false }).limit(200), true);
   const items: QueueItem[] = [];
   const painIds = (notes ?? []).filter((n) => n.kind === "pain_reported").map((n) => n.dedupe_key.split(":")[1]).filter(Boolean);
   const { data: pains } = painIds.length ? await supabase.from("pain_reports").select("id, notes, created_at, relationship_id").in("id", painIds) : { data: [] as { id: string; notes: string; created_at: string; relationship_id: string }[] };
@@ -34,6 +34,8 @@ export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
     if (n.kind === "pain_reported") {
       const p = pains?.find((x) => x.id === n.dedupe_key.split(":")[1]);
       items.push({ key: `pain:${n.id}`, kind: "pain", urgent: true, relationshipId: c.relationshipId, who: c.name, what: `דיווח כאב: ${p?.notes ?? "פרטים בדיווח"}`, when: n.created_at, href: `/coach/clients/${c.relationshipId}?pain=${p?.id ?? ""}#pain-${p?.id ?? ""}`, action: "לצפייה בדיווח", notificationIds: [n.id] });
+    } else if (n.kind === "checkin_pain") {
+      items.push({key:dedupe,kind:"pain",urgent:true,relationshipId:c.relationshipId,who:c.name,what:"דיווח כאב או פציעה בשאלון",when:n.created_at,href:`/coach/clients/${c.relationshipId}?tab=tracking`,action:"לשאלון",notificationIds:[n.id]});
     } else if (n.kind === "checkin_low_score") {
       items.push({ key: dedupe, kind: "checkin_low", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "ציון 1–2 בשאלון המעקב", when: n.created_at, href: `/coach/clients/${c.relationshipId}?tab=tracking`, action: "לשאלון", notificationIds: [n.id] });
     } else {

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { submitHealth } from "./actions";
+import intake from "@/content/intake.json";
 import type { HealthContent } from "@/lib/onboarding";
 
 export function HealthForm({ content, defaultName, onDone }: { content: HealthContent; defaultName: string; onDone?: (clearanceRequired: boolean) => void }) {
@@ -8,13 +9,17 @@ export function HealthForm({ content, defaultName, onDone }: { content: HealthCo
   const [answers, setAnswers] = useState<Record<string, boolean | undefined>>({});
   const [name, setName] = useState(defaultName); const [req] = useState(() => crypto.randomUUID());
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [details,setDetails]=useState("");
+  const [limitations,setLimitations]=useState("");
+  const positive=Object.values(answers).includes(true);
   const missing = content.questions.filter((q) => answers[q.id] === undefined).length;
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); setMsg(null);
       if (missing) { setMsg({ ok: false, text: `נשארו ${missing} שאלות בלי תשובה.` }); return; }
-      start(async () => { const r = await submitHealth(content.id, answers as Record<string, boolean>, name, req);
+      start(async () => { const r = await submitHealth(content.id, answers as Record<string, boolean>, name, req, limitations, positive?details:"");
         if (r.ok) { setMsg({ ok: true, text: r.data.clearanceRequired ? "ההצהרה נחתמה. לפי התשובות נדרש אישור רפואי לפני תחילת האימונים — אור תעדכן אותך בהמשך." : "ההצהרה נחתמה." }); onDone?.(r.data.clearanceRequired); }
         else setMsg({ ok: false, text: r.message }); }); }}>
+      <label className="field">{intake.limitations}<textarea className="textarea" value={limitations} maxLength={4000} onChange={e=>setLimitations(e.target.value)}/></label>
       <p className="meta">{content.title}</p>
       {content.questions.map((q, i) => (
         <fieldset key={q.id} className="hf-q"><legend><span className="num">{i + 1}.</span> {q.text}</legend>
@@ -24,8 +29,9 @@ export function HealthForm({ content, defaultName, onDone }: { content: HealthCo
           </div>
         </fieldset>
       ))}
+      {positive&&<label className="field">{intake.details}<textarea className="textarea" required maxLength={4000} value={details} onChange={e=>setDetails(e.target.value)}/></label>}
       <div className="field"><label htmlFor="hf-name">חתימה: שם מלא</label><input id="hf-name" className="input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} autoComplete="name" /></div>
-      <p className="meta">ההצהרה נשמרת באופן פרטי ותקפה לשנתיים. תשובה ״כן״ אינה פוסלת, אלא מחייבת אישור רפואי לפני תחילת האימונים.</p>
+      <p className="meta">{intake.health[1]} נדרש אישור לפי מדיניות הבריאות התקפה.</p>
       {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
       <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending || msg?.ok}>{pending ? "חתימה…" : "חתימה על ההצהרה"}</button>
     </form>

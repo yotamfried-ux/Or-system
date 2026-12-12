@@ -1,21 +1,16 @@
-import { createClient } from "@supabase/supabase-js";
-import { z } from "zod";
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabaseServer } from "@/lib/supabase/server";
+import { supabaseService } from "@/lib/supabase/service";
+import { sameOrigin } from "./auth";
 
-const connection = z.object({ url: z.url(), key: z.string().min(1) });
-
-function serverClient(key: string | undefined, token?: string) {
-  const config = connection.safeParse({ url: process.env.NEXT_PUBLIC_SUPABASE_URL, key });
-  if (!config.success) return null;
-  return createClient(config.data.url, config.data.key, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    ...(token && { accessToken: async () => token }),
-  });
-}
-
-export function userClient(token: string) {
-  return serverClient(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, token);
+export async function userClient(request:Request) {
+  if(request.method!=="GET" && !sameOrigin(request)) return null;
+  const client=await supabaseServer();
+  if(!(await client.auth.getUser()).data.user) return null;
+  return client as unknown as Pick<SupabaseClient,"rpc">;
 }
 
 export function jobClient() {
-  return serverClient(process.env.SUPABASE_SECRET_KEY);
+  return supabaseService() as unknown as Pick<SupabaseClient,"rpc">;
 }

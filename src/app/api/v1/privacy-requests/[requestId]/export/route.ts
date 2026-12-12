@@ -2,7 +2,7 @@
 // uses the shared one-time route POST /api/v1/exports/:id/download.
 import { z } from "zod";
 import { generateExport } from "@/server/exports";
-import { bearerCredential, errorResponse, jsonResponse, rpcError } from "@/server/http";
+import { errorResponse, jsonResponse, rpcError } from "@/server/http";
 import { jobClient, userClient } from "@/server/supabase";
 
 export const dynamic = "force-dynamic";
@@ -11,12 +11,11 @@ export const maxDuration = 60;
 const body = z.object({ id: z.uuid() }).strict();
 
 export async function POST(request: Request, context: { params: Promise<{ requestId: string }> }) {
-  const token = bearerCredential(request.headers.get("authorization"));
-  if (!token) return errorResponse("login_required", 401);
+  const user = await userClient(request);
+  if (!user) return errorResponse("login_required", 401);
   const requestId = z.uuid().safeParse((await context.params).requestId);
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!requestId.success || !parsed.success) return errorResponse("privacy_request_unavailable", 404);
-  const user = userClient(token);
   const service = jobClient();
   if (!user || !service) return errorResponse("service_unavailable", 503);
   const requested = await user.rpc("request_subject_export_v1", { p_job_id: parsed.data.id, p_request_id: requestId.data });

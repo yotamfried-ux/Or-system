@@ -3,7 +3,7 @@ import { Pool, type PoolClient } from "pg";
 
 export type RequestContext = {
   uid: string | null;
-  role: string;
+  role: "authenticated" | "anon" | "service_role" | "or_identity";
   claims?: Record<string, unknown>;
 };
 
@@ -26,6 +26,14 @@ export async function withRequestContext<T>(
 
   try {
     await client.query("BEGIN");
+    // Only hard-coded role names reach SET ROLE. GUCs alone do not enforce RLS.
+    switch (ctx.role) {
+      case "anon": await client.query("SET LOCAL ROLE anon"); break;
+      case "authenticated": await client.query("SET LOCAL ROLE authenticated"); break;
+      case "service_role": await client.query("SET LOCAL ROLE service_role"); break;
+      case "or_identity": await client.query("SET LOCAL ROLE or_identity"); break;
+      default: throw new Error("invalid database role");
+    }
     await client.query(
       "select set_config('request.jwt.claim.sub', $1, true)",
       [ctx.uid ?? ""],

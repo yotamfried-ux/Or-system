@@ -1,3 +1,5 @@
+import { Gallery } from "@/components/gallery";
+import { LineChart } from "@/components/ui/line-chart";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
@@ -115,6 +117,15 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 <tbody>{p.metrics.map((x) => <tr key={x.measured_on}><td><bdi className="num">{formatShortDate(x.measured_on + "T12:00:00Z")}</bdi></td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="מותן"><bdi className="num">{(x.circumferences_cm as { waist?: number } | null)?.waist?.toFixed(1) ?? "—"}</bdi></td></tr>)}</tbody></table>
             )}
           </section>
+          <section className="panel stack"><h2>מגמות וקבצים משותפים</h2>
+            <LineChart title="משקל" unit="ק״ג" series={[{key:"weight",label:"משקל",points:p.metrics.filter(x=>x.weight_kg!=null).map(x=>({date:x.measured_on,value:Number(x.weight_kg)}))}]}/>
+            <LineChart title="היקפים" unit="ס״מ" series={Object.entries({chest:"חזה",waist:"מותן",abdomen:"בטן",hips:"אגן",thigh:"ירך",arm:"זרוע"}).map(([key,label])=>({key,label,points:p.metrics.flatMap(x=>{
+              const value=(x.circumferences_cm as Record<string,number>|null)?.[key];
+              return value?[{date:x.measured_on,value}]:[];
+            })}))}/>
+            {p.metrics.map(x=>x.note&&<p key={x.measured_on}>{x.measured_on} · {x.note}</p>)}
+            <Gallery id={id}/>
+          </section>
           <section className="panel" aria-labelledby="hl-t">
             <div className="panel-title"><h2 id="hl-t">בריאות</h2></div>
             <p className="muted">הצהרת הבריאות והאישורים הרפואיים גלויים רק למתאמנת ולצוות המורשה, לפי מדיניות הפרטיות. דיווחי כאב מופיעים למעלה.</p>
@@ -139,13 +150,17 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   );
 }
 
-function CheckinSummary({ c }: { c: { weight_kg: number | null; previous_weight_kg: number | null; average_steps: number | null; planned_workouts: number | null; completed_workouts: number | null; partial_workouts: number | null; scores: unknown; worked: string | null; challenge: string | null; pain: boolean | null; pain_notes: string | null } }) {
+function CheckinSummary({ c }: { c: { weight_kg: number | null; previous_weight_kg: number | null; average_steps: number | null; planned_workouts: number | null; completed_workouts: number | null; partial_workouts: number | null; scores: unknown; worked: string | null; challenge: string | null; outlook:string|null; preparation:string|null; protein_goal:string|null; protein_grams:number|null; pain: boolean | null; pain_notes: string | null } }) {
   const scores = (c.scores ?? {}) as Record<string, number>;
   return (
     <div className="stack-sm">
       <p>{c.weight_kg !== null && <>משקל <bdi className="num">{c.weight_kg}</bdi> ק״ג · </>}{c.average_steps !== null && <><bdi className="num">{c.average_steps}</bdi> צעדים ביום · </>}אימונים <bdi className="num">{c.completed_workouts ?? 0}/{c.planned_workouts ?? 0}</bdi>{c.partial_workouts ? <> (<bdi className="num">{c.partial_workouts}</bdi> חלקי)</> : null}</p>
       <ul className="cp-scores">{Object.entries(scores).map(([k, v]) => <li key={k} className={v <= 2 ? "is-low" : ""}><span>{scoreLabel[k] ?? k}</span><b className="num">{v}/5</b>{v <= 2 && <span className="sr-only"> (נמוך)</span>}</li>)}</ul>
       {c.worked && <p><b>מה עבד:</b> {c.worked}</p>}
+      {c.outlook&&<p><b>מבט קדימה · </b>{c.outlook}</p>}
+      {c.preparation&&<p><b>הכנה למעקב · </b>{c.preparation}</p>}
+      {c.protein_grams!=null&&<p>חלבון יומי · {c.protein_grams} גרם</p>}
+      {c.protein_goal&&<p>עמידה ביעד · {c.protein_goal}</p>}
       {c.challenge && <p><b>אתגר:</b> {c.challenge}</p>}
       {c.pain && <p className="cp-flag"><Icon name="alert" size={16} /> דווח כאב בשאלון{c.pain_notes ? `: ${c.pain_notes}` : ""}</p>}
     </div>

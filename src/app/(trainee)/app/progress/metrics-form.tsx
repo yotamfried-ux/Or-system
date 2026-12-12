@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { recordMetrics } from "./actions";
 
-const circ: [string, string][] = [["waist", "מותן"], ["hips", "ירכיים"], ["chest", "חזה"], ["arm", "זרוע"], ["thigh", "ירך"]];
+const circ: [string, string][] = [["waist", "מותן"], ["abdomen","בטן"], ["hips", "אגן"], ["chest", "חזה"], ["arm", "זרוע"], ["thigh", "ירך"]];
 
 export function MetricsForm({ today, openCirc = false }: { today: string; openCirc?: boolean }) {
   const router = useRouter(); const [pending, start] = useTransition();
@@ -16,6 +16,7 @@ export function MetricsForm({ today, openCirc = false }: { today: string; openCi
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); setMsg(null);
       const c: Record<string, number> = {}; for (const [k] of circ) { const x = n(k); if (x !== null) c[k] = x; }
+      if(Object.values(c).some(x=>!Number.isFinite(x))){setMsg({ok:false,text:"נא להזין מספר תקין."});return;}
       start(async () => { const r = await recordMetrics({ date: v.date, weight: n("weight"), steps: n("steps"), bodyFat: n("bodyFat"), circumferences: c, note: v.note ?? "" });
         setMsg({ ok: r.ok, text: r.ok ? "המדידה נשמרה." : r.message }); if (r.ok) { setV({ date: v.date }); router.refresh(); } }); }}>
       <div className="field" style={{ maxWidth: 220 }}><label htmlFor="m-date">תאריך המדידה</label><input id="m-date" type="date" className="input" value={v.date} max={today} onChange={(e) => setV({ ...v, date: e.target.value })} /></div>

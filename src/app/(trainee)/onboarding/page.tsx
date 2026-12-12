@@ -1,3 +1,4 @@
+import { localDate } from "@/lib/dates";
 import { redirect } from "next/navigation";
 import { requireTrainee } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -23,7 +24,7 @@ export default async function Onboarding() {
   ]);
   const assignedTier = (mem.data?.tier as string | undefined) ?? null;
   const termsByTier = Object.fromEntries(await Promise.all(["basic", "premium", "personal", "group"].map(async (t) => [t, await activeTerms(t)] as const)));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDate(new Date());
   const d = decl.data?.[0];
   const healthDone = !!(d && health && d.content_version_id === health.id && d.expires_on > today);
   const tier = assignedTier ?? (ob?.tier as string | undefined) ?? null;

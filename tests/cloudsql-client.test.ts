@@ -53,6 +53,7 @@ describe("withRequestContext", () => {
     const calls = mockQuery.mock.calls.map((call: unknown[]) => [call[0], call[1]]);
     expect(calls).toEqual([
       ["BEGIN", undefined],
+      ["SET LOCAL ROLE authenticated", undefined],
       [
         "select set_config('request.jwt.claim.sub', $1, true)",
         ["11111111-1111-4111-8111-111111111111"],

@@ -1,3 +1,4 @@
+import { Upload } from "@/components/media";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -20,6 +21,10 @@ export default async function Settings() {
       <header className="page-head"><div><h1>הגדרות</h1><p>החשבון, דף הנחיתה והפניות שהגיעו ממנו.</p></div></header>
       <section className="panel stack" aria-labelledby="pf-t"><div className="panel-title"><h2 id="pf-t">החשבון</h2></div><NameForm current={s.displayName ?? ""} /></section>
       {s.caps.owner && <>
+        <details className="panel"><summary>נכסים לאתר ולמאגר המקצועי</summary>
+          <h3>תמונת אתר</h3><Upload kind="landing-media"/>
+          <h3>סרטון הדגמה</h3><Upload kind="professional"/>
+        </details>
         <section className="panel stack" aria-labelledby="lp-t"><div className="panel-title"><h2 id="lp-t">דף הנחיתה</h2><Link className="meta" href="/">לצפייה בדף</Link></div>
           <p>{live ? "הדף מפורסם." : "הדף לא מפורסם."} עריכת התוכן ופרסום גרסאות נעשים דרך השרת עם היסטוריית גרסאות; עורך חזותי לתוכן עוד לא נבנה בגרסת הבדיקה.</p></section>
         <section className="panel panel--flush" aria-labelledby="ld-t"><div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="ld-t">פניות מדף הנחיתה</h2><span className="meta">{items.filter((x) => x.status === "new").length} חדשות</span></div>
