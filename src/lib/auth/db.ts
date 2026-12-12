@@ -87,6 +87,7 @@ export async function findSessionUser(
      join auth.users u on u.id = s.user_id
      where s.id = $1
        and (s.not_after is null or s.not_after > now())
+       and s.revoked_at is null
      limit 1`,
     [sessionId],
   );
@@ -127,6 +128,19 @@ export async function createSession(
     id: row.id,
     expiresAt: row.not_after ? new Date(row.not_after) : expiresAt,
   };
+}
+
+/**
+ * Marks a session as revoked in `auth.sessions` if it has not already been revoked.
+ */
+export async function revokeSession(sessionId: string): Promise<void> {
+  await pool.query(
+    `update auth.sessions
+     set revoked_at = now()
+     where id = $1
+       and revoked_at is null`,
+    [sessionId],
+  );
 }
 
 /**
