@@ -1,5 +1,5 @@
 import { reviewScreens, reviewLink } from "@/lib/review-screens";
-import manifest from "../../../public/review-shots/manifest.json";
+import manifest from "../../../review-assets/shots/manifest.json";
 
 // /llms.txt (llmstxt.org convention): a plain-text map of the review site for AI assistants and testing tools.
 // Review deployment only (synthetic data); 404 elsewhere so a real launch never exposes demo-role links.

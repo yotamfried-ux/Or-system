@@ -1,3 +1,5 @@
+> **RETIRED — do not use.** Vercel is no longer an authorized host for Or-system (see INFRASTRUCTURE.md). Kept for audit history only.
+
 > **[SUPERSEDED / HISTORICAL — 2026-12-11]:** This Vercel + Supabase preview prompt is **retired**. OR-system now deploys to **Google Cloud Run** (`or-review-staging` in `or-review-client`, `us-central1`) with **Cloud SQL PostgreSQL 15** (`or-review-pg` / `or_review_db`). Do NOT execute the retired Supabase/Vercel steps below. See [INFRASTRUCTURE.md](../../INFRASTRUCTURE.md).
 
 # Prompt: deploy the OR review candidate to a Vercel preview

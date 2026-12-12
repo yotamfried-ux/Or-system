@@ -8,6 +8,7 @@ import "@/styles/ds.css";
 import { reviewTools } from "@/lib/review";
 import { ReviewBar } from "@/components/review/review-bar";
 import { getSession } from "@/lib/session";
+import { connection } from "next/server";
 
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
@@ -33,6 +34,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 // Hebrew-first: the document is RTL; LTR fragments (numbers, emails, English
 // names) are isolated where they appear.
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The CSP nonce (src/proxy.ts) is per request, so every page must render dynamically; a prerendered page has no nonce and its scripts are blocked.
+  await connection();
   // Review deployment only: which demo role is signed in, for the "view as" buttons. Never rendered in production.
   const review = reviewTools();
   const reviewRole = review ? await currentDemoRole() : "visitor";

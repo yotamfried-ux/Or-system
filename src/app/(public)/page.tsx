@@ -33,17 +33,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const index = process.env.LANDING_INDEXING === "on" && p.published;
   if (!p.published) return { title: "אור · אימונים וליווי אישי", robots: hiddenRobots() };
   const title = p.content.seo?.title || "אור · אימונים וליווי אישי";
-  const description = p.content.seo?.description || p.content.hero?.subtitle || "";
+  const description = p.content.seo?.description || p.content.hero?.subtitle || "אימונים וליווי אישי עם אור";
   const url = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
   return { title: { absolute: title }, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "he_IL", type: "website", siteName: "אור", images: [{ url: "/or/og.jpg", width: 1200, height: 630, alt: "אור · אימונים וליווי אישי" }] }, twitter: { card: "summary_large_image", images: ["/or/og.jpg"] }, robots: index ? { index, follow: index } : hiddenRobots() };
 }
 
 
-// Temporary imagery from the earlier design rounds (Or asked to keep it): no faces, always labelled, replaced by her own photos.
-const svcImg: Record<Service["kind"], string> = { online: "/temp-imagery/stilllife.jpg", personal: "/temp-imagery/barbell.jpg", group: "/temp-imagery/group.jpg" };
+// Faceless illustrative imagery (not Or, her studio or her clients); internal asset notes live in docs/handoff/illustrative-imagery.md.
+const svcImg: Record<Service["kind"], string> = { online: "/or/img/stilllife.jpg", personal: "/or/img/barbell.jpg", group: "/or/img/group.jpg" };
 const ils = (minor: number, cur?: string | null) => new Intl.NumberFormat("he-IL", { style: "currency", currency: cur || "ILS", maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
 
-function TempImg({ src, className = "" }: { src: string; className?: string }) {
+function SceneImg({ src, className = "" }: { src: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <figure className={`lp-img ${className}`}><img src={src} alt="" decoding="async" loading="lazy" /></figure>;
 }
@@ -68,7 +68,7 @@ export default async function Landing() {
   const gallery=c.photos?.filter(x=>x.slot==="gallery")??[];
   const picture=(asset:NonNullable<Content["photos"]>[number]|undefined,fallback:string)=>asset
     ? <figure className="lp-img"><img src={`/api/v1/landing/media/${asset.object.split("/")[1]}`} alt={asset.alt} loading="lazy"/></figure>
-    : <TempImg src={fallback}/>;
+    : <SceneImg src={fallback}/>;
   const services = (c.services ?? []).filter((s) => s.visible !== false);
   const sections = c.sections ?? ["about", "services", "plans", "contact"];
   const cta = c.hero?.cta_label || "לשיחת היכרות";
@@ -102,7 +102,7 @@ export default async function Landing() {
       </header>
 
       <main id="main">
-        {/* 1 · Hero: Momentus 7/5 split (copy column + image/note card). Or's own photo replaces the temporary one. */}
+        {/* 1 · Hero: Momentus 7/5 split (copy column + image/note card). */}
         <section className="lp-hero" aria-labelledby="hero-t">
           <div className="lp-hero__split">
             <div className="lp-hero__copy">
@@ -137,7 +137,7 @@ export default async function Landing() {
             <h2 id="about-t">{c.about?.title || "נעים להכיר, אני אור"}</h2>
             <p>{c.about?.body || plans.intro[0]}</p>
             <div className="lp-approach"><h3>הגישה שלי</h3><p>{c.about?.approach || plans.intro.slice(1,3).join(" ")}</p></div>
-            <div className="lp-about__photos">{picture(photo("about"),"/temp-imagery/floor.jpg")}{picture(gallery[0],"/temp-imagery/studio.jpg")}</div>
+            <div className="lp-about__photos">{picture(photo("about"),"/or/img/floor.jpg")}{picture(gallery[0],"/or/img/studio.jpg")}</div>
           </section>}
           {sections.includes("services") && services.length > 0 && <section className="lp-cubes" id="services" aria-label="איך אפשר להתאמן איתי">
             {services.map((s,i) => <article key={s.kind} className="cube">
@@ -199,7 +199,9 @@ export default async function Landing() {
               </ul>
 
             </div>
-            <LeadForm plans={items.map((x) => ({ code: x.code, title: x.title }))} />
+            {process.env.LEADS_ENABLED === "on"
+              ? <LeadForm plans={items.map((x) => ({ code: x.code, title: x.title }))} />
+              : <div className="lp-contact__closed" role="status"><h3>הפנייה דרך האתר תיפתח בקרוב</h3>{c.contact?.instagram && <p>בינתיים אפשר לפנות לאור ישירות דרך האינסטגרם.</p>}</div>}
           </section>
         )}
       </main>

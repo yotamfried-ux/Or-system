@@ -1,10 +1,10 @@
 import { authorizeScreen } from "../../scripts/verify/screen.mjs";
 // Screenshot gallery for AI/testing tools: every review screen via synthetic sign-in.
-// Writes public/review-shots/<role>-<screen>-<width>.jpg and public/review-shots/manifest.json.
-// Usage: BASE=https://or-review.vercel.app node tests/tools/ai-shots.mjs   (synthetic review data only)
+// Writes review-assets/shots/<role>-<screen>-<width>.jpg and review-assets/shots/manifest.json.
+// Usage: BASE=http://127.0.0.1:3100 node tests/tools/ai-shots.mjs   (synthetic review data only)
 import { chromium } from "playwright"; import { mkdirSync, writeFileSync, rmSync } from "node:fs"; import { execSync } from "node:child_process";
 import { reviewScreens, reviewLink } from "../../src/lib/review-screens.ts";
-const base = process.env.BASE ?? "http://127.0.0.1:3100"; const out = "public/review-shots";
+const base = process.env.BASE ?? "http://127.0.0.1:3100"; const out = "review-assets/shots";
 rmSync(out, { recursive: true, force: true });
 const b = await chromium.launch(); const shots = [];
 const shoot = async (g, s, w) => {
@@ -14,7 +14,7 @@ const shoot = async (g, s, w) => {
   const file = `${g.as}-${s.slug}-${w}.jpg`; mkdirSync(out, { recursive: true });
   await p.screenshot({ path: `${out}/${file}`, fullPage: true, type: "jpeg", quality: 62 });
   let next = null; if (s.discover) next = await p.locator(`a[href^="${s.discover}"]`).first().getAttribute("href").catch(() => null);
-  await ctx.close(); shots.push({ as: g.as, role: g.en, screen: s.en, he: s.he, path: s.path.replace(/[0-9a-f-]{36}/, ":id"), width: w, file: `/review-shots/${file}` });
+  await ctx.close(); shots.push({ as: g.as, role: g.en, screen: s.en, he: s.he, path: s.path.replace(/[0-9a-f-]{36}/, ":id"), width: w, file: `/review/shot/${file}` });
   return next;
 };
 for (const g of reviewScreens) for (const s0 of g.items) {

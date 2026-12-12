@@ -11,6 +11,7 @@ import { formatShortDate, formatTime } from "@/lib/dates";
 import { LeadActions, NameForm } from "./forms";
 
 export const metadata = { title: "הגדרות" };
+const closeReason: Record<string, string> = { joined: "הצטרפה", not_relevant: "לא רלוונטי", no_response: "אין מענה", duplicate: "פנייה כפולה", other: "אחר" };
 const leadState: Record<string, string> = { new: "חדשה", contacted: "חזרתי אליה", closed: "נסגרה" };
 
 export default async function Settings({searchParams}:{searchParams:Promise<{defaults?:string;website?:string;factor?:string;booking?:string}>}) {
@@ -38,7 +39,7 @@ export default async function Settings({searchParams}:{searchParams:Promise<{def
           {items.length === 0 ? <p className="muted" style={{ padding: 16 }}>אין פניות.</p> : (
             <table className="dtable"><caption className="sr-only">פניות</caption><thead><tr><th scope="col">שם</th><th scope="col">דרך חזרה</th><th scope="col">התקבלה</th><th scope="col">מצב</th><th scope="col"><span className="sr-only">פעולות</span></th></tr></thead>
               <tbody>{items.map((l) => <tr key={l.id}><td><b><bdi>{l.name}</bdi></b>{l.message && <span className="meta" style={{ display: "block" }}>{l.message}</span>}</td><td data-label="דרך חזרה"><bdi className="ltr">{l.contact}</bdi></td>
-                <td data-label="התקבלה"><bdi className="num">{formatShortDate(l.created_at)} {formatTime(l.created_at)}</bdi></td><td data-label="מצב">{leadState[l.status] ?? l.status}{l.close_reason ? ` · ${l.close_reason}` : ""}</td><td><LeadActions id={l.id} status={l.status} /></td></tr>)}</tbody></table>
+                <td data-label="התקבלה"><bdi className="num">{formatShortDate(l.created_at)} {formatTime(l.created_at)}</bdi></td><td data-label="מצב">{leadState[l.status] ?? l.status}{l.close_reason ? ` · ${closeReason[l.close_reason] ?? l.close_reason}` : ""}</td><td><LeadActions id={l.id} status={l.status} /></td></tr>)}</tbody></table>
           )}
         </section>
         <section className="panel stack" aria-labelledby="bk-t"><div className="panel-title"><h2 id="bk-t">מדיניות הזמנות</h2></div>

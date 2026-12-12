@@ -20,8 +20,9 @@ export function LeadActions({ id, status }: { id: string; status: string }) {
   return (
     <div className="row" style={{ gap: 6 }}>
       {status === "new" && <button className="btn btn--sm btn--quiet" disabled={pending} onClick={() => go("contacted")}>סימון שחזרתי</button>}
-      {status !== "closed" && <><label className="sr-only" htmlFor={`lr-${id}`}>סיבת סגירה</label><input id={`lr-${id}`} className="input" style={{ minHeight: 40, maxWidth: 180 }} placeholder="סיבת סגירה (רשות)" value={reason} onChange={(e) => setReason(e.target.value)} />
-        <button className="btn btn--sm btn--quiet" disabled={pending} onClick={() => go("closed")}>סגירה</button></>}
+      {status !== "closed" && <><label className="sr-only" htmlFor={`lr-${id}`}>סיבת סגירה</label><select id={`lr-${id}`} className="select" style={{ minHeight: 40, maxWidth: 180 }} value={reason} onChange={(e) => setReason(e.target.value)}>
+          <option value="">סיבת סגירה</option><option value="joined">הצטרפה</option><option value="not_relevant">לא רלוונטי</option><option value="no_response">אין מענה</option><option value="duplicate">פנייה כפולה</option><option value="other">אחר</option></select>
+        <button className="btn btn--sm btn--quiet" disabled={pending || !reason} onClick={() => go("closed")}>סגירה</button></>}
       {status === "closed" && <button className="btn btn--sm btn--ghost" disabled={pending} onClick={() => go("new")}>פתיחה מחדש</button>}
       {err && <span role="alert" className="meta" style={{ color: "var(--urgent)" }}>{err}</span>}
     </div>

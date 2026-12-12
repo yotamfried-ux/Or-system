@@ -1,4 +1,4 @@
-// Smoke test for a REVIEW deployment (local prod build or the Vercel preview). Usage: node tests/tools/review-deploy-check.mjs <baseUrl>
+// Smoke test for a REVIEW deployment (local production build). Usage: node tests/tools/review-deploy-check.mjs <baseUrl>
 // Checks: review page, one-click demo logins land on real data screens, one single design (no variant switcher), core routes render.
 import { chromium } from "playwright";
 const base = (process.argv[2] ?? "http://127.0.0.1:3200").replace(/\/$/, "");

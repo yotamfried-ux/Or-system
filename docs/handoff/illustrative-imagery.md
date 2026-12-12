@@ -1,4 +1,4 @@
-# Temporary imagery — AI-generated, NOT Or
+# Illustrative imagery (internal asset note — not shown to visitors)
 
 Generated 2026-12-02 with Figma AI image generation (model gpt-image-2.5-flare), owner-approved use of Figma AI credits.
 Purpose: test the imagery-led design direction (H-A) in the review candidate only. Replace with Or's own rights-cleared photos before any release.

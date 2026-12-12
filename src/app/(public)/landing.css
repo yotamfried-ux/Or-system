@@ -36,7 +36,11 @@
 .lp-kicker { font-weight:800; font-size:12px; color:var(--ink-3); }
 .lp-approach { border-top:1px solid var(--line); padding-top:12px; }
 .lp-approach h3 { font-size:14px; margin-bottom:6px; }
-.lp-about__photos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.lp-about__photos { display:block; position:relative; padding-block-end:56px; }
+.lp-about__photos > .lp-img:first-child { width:86%; margin-inline-start:auto; }
+.lp-about__photos > .lp-img:first-child img { height:auto; aspect-ratio:4/3; }
+.lp-about__photos > .lp-img:last-child { position:absolute; inset-block-end:0; inset-inline-start:0; width:46%; border:6px solid white; border-radius:var(--r-card,16px); background:white; box-shadow:0 6px 18px rgba(0,0,0,.12); }
+.lp-about__photos > .lp-img:last-child img { height:auto; aspect-ratio:1/1; }
 .lp-img img { width:100%; height:112px; object-fit:cover; }
 .cube { overflow:hidden; background:var(--sky); transition:transform .25s; }
 .cube:hover { transform:translateY(-3px); }
@@ -107,3 +111,6 @@
 .lp-menu__panel .btn { margin-top: 6px; }
 .lp-unpub { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; padding: 24px; }
 .lp-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+.lp-contact__closed { background:#fff; border-radius:24px; padding:28px; grid-column:span 7; }
+.lp-contact__closed h3 { margin:0 0 8px; }
