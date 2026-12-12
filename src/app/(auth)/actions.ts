@@ -2,14 +2,21 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createSession, findUserByEmail, getProfileRole } from "@/lib/auth/db";
-import { verifyPassword } from "@/lib/auth/password";
+import {
+  consumePasswordResetToken,
+  createPasswordResetToken,
+  createSession,
+  findUserByEmail,
+  findValidPasswordResetToken,
+  getProfileRole,
+  updateUserPassword,
+} from "@/lib/auth/db";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import {
   SESSION_COOKIE_NAME,
   sessionCookieOptions,
   signSessionCookie,
 } from "@/lib/auth/session";
-import { supabaseServer } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; sent?: boolean; email?: string };
 
@@ -46,9 +53,13 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
 export async function requestReset(_: AuthState, form: FormData): Promise<AuthState> {
   const email = z.string().trim().email().safeParse(form.get("email"));
   if (!email.success) return { error: "נא להזין כתובת אימייל תקינה." };
-  const supabase = await supabaseServer();
-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
-  await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: `${origin}/auth/callback?next=/reset/update` });
+  const user = await findUserByEmail(email.data);
+  if (user && user.deletedAt == null) {
+    const token = await createPasswordResetToken(user.id);
+    const origin = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
+    const url = `${origin}/reset/update?token=${token}`;
+    console.log(`[password-reset] ${url}`);
+  }
   // Neutral confirmation whether or not the address exists.
   return { sent: true, email: email.data };
 }
@@ -59,8 +70,12 @@ export async function updatePassword(_: AuthState, form: FormData): Promise<Auth
   const p = password.safeParse(form.get("password"));
   if (!p.success) return { error: p.error.issues[0].message };
   if (form.get("password") !== form.get("confirm")) return { error: "הסיסמאות אינן זהות." };
-  const supabase = await supabaseServer();
-  const { error } = await supabase.auth.updateUser({ password: p.data });
-  if (error) return { error: "הקישור לאיפוס פג או כבר נוצל. אפשר לבקש קישור חדש." };
+  const rawToken = form.get("token");
+  const token = typeof rawToken === "string" ? rawToken.trim() : "";
+  const resetToken = token ? await findValidPasswordResetToken(token) : null;
+  if (!resetToken) return { error: "הקישור לאיפוס פג או כבר נוצל. אפשר לבקש קישור חדש." };
+  const hash = await hashPassword(p.data);
+  await updateUserPassword(resetToken.userId, hash);
+  await consumePasswordResetToken(resetToken.id);
   redirect("/login?reset=done");
 }

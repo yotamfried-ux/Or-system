@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash, randomBytes } from "node:crypto";
 import { pool } from "../cloudsql-client";
 
 const DEFAULT_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -157,4 +158,83 @@ export async function getProfileRole(userId: string): Promise<string | null> {
   );
 
   return result.rows[0]?.role ?? null;
+}
+
+function hashResetToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+/**
+ * Generates a 32-byte plaintext password reset token, stores its sha256 hash
+ * in `auth.password_reset_tokens` with a 30-minute expiry, and returns the plaintext token.
+ */
+export async function createPasswordResetToken(userId: string): Promise<string> {
+  const token = randomBytes(32).toString("hex");
+  const tokenHash = hashResetToken(token);
+
+  await pool.query<{ id: string }>(
+    `insert into auth.password_reset_tokens (user_id, token_hash, expires_at)
+     values ($1, $2, now() + interval '30 minutes')
+     returning id`,
+    [userId, tokenHash],
+  );
+
+  return token;
+}
+
+/**
+ * Looks up an unused, unexpired password reset token by its sha256 hash.
+ * Returns `null` when no valid token row exists.
+ */
+export async function findValidPasswordResetToken(
+  token: string,
+): Promise<{ id: string; userId: string } | null> {
+  if (!token) return null;
+  const tokenHash = hashResetToken(token);
+
+  const result = await pool.query<{ id: string; user_id: string }>(
+    `select id, user_id
+     from auth.password_reset_tokens
+     where token_hash = $1
+       and used_at is null
+       and expires_at > now()
+     limit 1`,
+    [tokenHash],
+  );
+
+  const row = result.rows[0];
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    userId: row.user_id,
+  };
+}
+
+/**
+ * Marks a password reset token as consumed in `auth.password_reset_tokens`.
+ */
+export async function consumePasswordResetToken(tokenId: string): Promise<void> {
+  await pool.query(
+    `update auth.password_reset_tokens
+     set used_at = now()
+     where id = $1
+       and used_at is null`,
+    [tokenId],
+  );
+}
+
+/**
+ * Updates `auth.users.password_hash` for the given user ID.
+ */
+export async function updateUserPassword(
+  userId: string,
+  passwordHash: string,
+): Promise<void> {
+  await pool.query(
+    `update auth.users
+     set password_hash = $1
+     where id = $2`,
+    [passwordHash, userId],
+  );
 }
