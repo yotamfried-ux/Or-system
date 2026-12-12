@@ -32,3 +32,10 @@ Trainee/coach app routes require sign-in; until Antigravity confirms real data r
 - **Server-level collection switch:** `LEADS_ENABLED` must be `on` for `POST /api/v1/leads` and for the form to render; otherwise the endpoint returns 404 and the page shows a closed-contact notice.
 - **Regression checks:** `tests/public-release.test.ts` (unit) and `npm run check:indicators` (`scripts/verify/indicator-scan.mjs`: renders visitor, coach, trainee and onboarding routes at 390 and 1440, fails on forbidden wording/elements and on reachable review/demo URLs).
 - **Intentional internal functionality remaining:** review bar, demo login, `/review*`, `/llms.txt`, review screenshots — all server-gated by `REVIEW_DEPLOYMENT=on`, which must be unset on the public deployment.
+
+### Indicator scan result (candidate `ca64d3e`, public-release mode: `REVIEW_DEPLOYMENT` unset)
+- `npm run check:indicators`: **PASS** — 86 route/viewport combinations (visitor: `/`, login, reset, join, privacy, terms, accessibility, 404; coach: today, clients + 6 profiles, programs + builder, calendar, messages + threads, reports, settings, more; trainee: home, progress, calendar, messages, account, privacy, check-in; new trainee: onboarding, health) at 390 and 1440 px, with synthetic accounts on local PostgreSQL 16.
+- Reachability probes all 404: `/review`, `/review/shots`, `/review/map`, `/review/shot/*`, `/llms.txt`, `/review-shots/*`, `/temp-imagery/*`, `/api/review/switch`, `/or/img/README.md`.
+- Unit tests: 56 pass (includes `tests/public-release.test.ts`). Typecheck and production build pass.
+- Not covered by the scan: dialogs/drawers opened by interaction, error states other than 404, e-mail/notification text. Screenshots are generated locally (not committed) by `VERIFY_OUT_DIR=<dir> npm run check:indicators`.
+- Real-device Instagram browsers, PostgreSQL 15/Cloud SQL, Lighthouse, NVDA/VoiceOver: still not run.
