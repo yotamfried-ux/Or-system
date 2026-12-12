@@ -14,7 +14,7 @@ const out = process.env.VERIFY_OUT_DIR || "verify-evidence";
 const creds = JSON.parse(readFileSync(".review-credentials.local.json", "utf8")).accounts;
 
 const routes = {
-  visitor: ["/", "/login", "/reset", "/join", "/privacy", "/terms", "/accessibility", "/nonexistent-page"],
+  visitor: ["/", "/online", "/login", "/reset", "/join", "/privacy", "/terms", "/accessibility", "/nonexistent-page"],
   coach: ["/coach", "/coach/clients", "/coach/programs", "/coach/programs/exercises", "/coach/calendar", "/coach/messages", "/coach/reports", "/coach/settings", "/coach/more"],
   trainee: ["/app", "/app/progress", "/app/calendar", "/app/messages", "/app/account", "/app/account/privacy"],
   newbie: ["/onboarding"],
@@ -23,7 +23,9 @@ const routes = {
 // Interactive states: [role, path, label, action]
 const states = [
   ["visitor", "/", "mobile menu open", async (p) => { if ((p.viewportSize()?.width ?? 0) < 768) await p.locator(".lp-menu summary").click(); }],
-  ["visitor", "/", "faq + plan comparison open", async (p) => { await p.locator(".lp-faq details").first().locator("summary").click(); await p.locator("#plans details summary").click(); }],
+  ["visitor", "/", "faq item open", async (p) => { await p.locator(".lp-faq2 details").first().locator("summary").click(); }],
+  ["visitor", "/", "PRIVATE + SHARED cards turned over", async (p) => { for (const c of ["private", "shared"]) await p.locator(`[data-card=${c}] .svc-face--front button`).click(); await p.waitForTimeout(700); }],
+  ["visitor", "/", "questionnaire answered", async (p) => { const q = p.locator(".lp-quiz"); for (const n of ["להתחזק", "קצת ניסיון", "3"]) await q.getByRole("radio", { name: n, exact: true }).check(); await q.getByRole("radio").last().check(); }],
   ["visitor", "/", "lead form validation error", async (p) => { await p.getByRole("button", { name: "שליחת פנייה" }).click(); await p.waitForTimeout(400); }],
   ["visitor", "/login", "login error", async (p) => { await p.locator("#email").fill("nobody@example.test"); await p.locator("#password").fill("wrong-password-1"); await p.getByRole("button", { name: "כניסה", exact: true }).click(); await p.getByRole("alert").first().waitFor(); }],
   ["coach", "/coach/clients", "invite dialog open", async (p) => { await p.getByRole("button", { name: /הזמנת מתאמנת/ }).first().click(); await p.getByRole("dialog").waitFor(); }],
@@ -34,6 +36,8 @@ const states = [
 ];
 
 async function audit(page, role, label, width) {
+  // Reveal every scroll-revealed section first, so contrast is measured on the final, visible state.
+  await page.evaluate(async () => { const y0 = scrollY; for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } scrollTo(0, y0); await new Promise((r) => setTimeout(r, 700)); });
   const r = await new AxeBuilder({ page }).withTags(tags).analyze();
   return { role, label, url: page.url().replace(base, ""), width, passes: r.passes.length, incomplete: r.incomplete.map((v) => v.id),
     violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")) })) };

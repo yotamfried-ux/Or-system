@@ -115,6 +115,10 @@
 .svc-face--back li { display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:start; line-height:1.55; font-size:16px; }
 .svc-face--back li svg { margin-top:4px; }
 .is-flipped .svc-flip__inner { transform:rotateY(180deg); }
+/* The face turned away is hidden once it is past edge-on (it stays visible for the first half of the turn), so it
+   never stacks behind the visible face for contrast or hit-testing; the incoming face appears at once. */
+.svc-face { transition:visibility 0s 0s; }
+.svc-face[aria-hidden=true] { visibility:hidden; transition:visibility 0s .3s; }
 @media (prefers-reduced-motion:reduce) {
   .svc-flip__inner,.is-flipped .svc-flip__inner { transform:none !important; transition:none; }
   /* transition:none: otherwise the global 0.01ms reduced-motion transition keeps the face "hidden" for a frame and

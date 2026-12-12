@@ -34,7 +34,7 @@ export default async function OnlinePage() {
             <ol className="lp-online-steps">{O.includes.map((x, i) => <li key={x}><span className="num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{x}</li>)}</ol>
             <WaLink topic="online" className="btn lp-cta btn--primary"><WaIcon />לפרטים ולבדיקת התאמה</WaLink>
           </div>
-          <figure className="lp-online-hero__media"><Photo img={O.image} sizes="(min-width:1024px) 34vw, 92vw" priority /></figure>
+          <figure className="lp-online-hero__media"><Photo img={O.image} sizes="(min-width:768px) 38vw, calc(100vw - 80px)" priority /></figure>
         </section>
 
         <section aria-labelledby="pk-t" className="lp-pk">

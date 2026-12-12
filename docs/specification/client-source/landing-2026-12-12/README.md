@@ -29,3 +29,20 @@ The new DOCX overrides conflicting public landing-page requirements only. The ex
 Placement suggestions are not additional client mandates. Sections 2 and 4 match specific document illustrations. Inspect all embedded visual references and use suitable real images; don't force every photo into the page. Do not imply a solo portrait shows group training. Testimonials require real, approved quotes; no invented names/results. New creative wording requires review. Keep originals private and strip unnecessary metadata from public derivatives.
 
 **Remote verification (2026-12-12):** all eight files were downloaded back from GitHub (`yotamfried-ux/Or-system`, branch `claude/gallant-mccarthy-x84096`, commit `1f9a9d9226035cd7f95dac4f9c0275787ad8a4d0`) through the contents API and matched `originals/SHA256SUMS.txt` (8/8 OK).
+
+## Public derivatives and placements (implemented 2026-12-12)
+
+All derivatives are re-encoded WebP (quality 78) or JPEG made from the originals above. The originals had no EXIF/GPS. The derivatives carry no EXIF, XMP or ICC metadata (checked with Pillow). Or's face, body and appearance are unaltered: the only changes are resize and crop to the aspect ratio. No original byte stream exists under `public/` (a SHA-256 cross-check of `public/` against `originals/SHA256SUMS.txt` found 0 matches).
+
+| Source | Placement | Public derivative(s) | SHA-256 |
+|---|---|---|---|
+| 06-barbell-squat | §1 Hero (priority image, `alt`: "אור באימון סקוואט עם מוט") and OG image | `public/or/lp/hero-640.webp`, `hero-960.webp`; `public/or/og.jpg` (1200×630, with logo) | 22cae085…1469374, 6fe4a765…7fe0; a3b41feb…f518 |
+| 03-black-white-barbell | §2 Motivation (Or's page-1 illustration) | `motivation-480.webp`, `motivation-800.webp` | 0e4d0a2b…05e6, f09b4080…1d52 |
+| 04-seated-portrait | §4 About ("נעים להכיר, אני אור.") | `about-800.webp`, `about-1400.webp` | f799b38f…3464, 3cccceff…62da |
+| 07-dumbbell-portrait | §5 ONLINE card | `online-480.webp`, `online-800.webp` | e125d3ef…8043, 349e409f…a5b3 |
+| 01-dumbbell-mirror | §5 PRIVATE card | `private-480.webp`, `private-800.webp` | 8e5c15e0…db04, 2a2d2440…69d3 |
+| — | §5 SHARED card: typographic tile ("קבוצה קטנה"). No portrait, so a solo photo is never presented as a group session. | — | — |
+| 02-mirror-portrait | §10 Final ("הצעד הראשון הוא מילה אחת.") | `final-640.webp`, `final-960.webp` | d0450228…7435, 8202e7ed…55bc |
+| 05-side-portrait | `/online` page hero | `online-page-640.webp`, `online-page-960.webp` | 190a9a3d…5afc, 16f9bac0…6d02 |
+
+Full hashes: run `sha256sum public/or/lp/*.webp public/or/og.jpg`. Total landing image weight is 452 KB across 14 files; a page loads only the widths it needs. The AI scene images under `public/or/img/` are no longer used by the landing page.

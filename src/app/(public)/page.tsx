@@ -50,7 +50,7 @@ export default async function Landing() {
               </div>
             </div>
             <div className="lp-hero__media-col">
-              <figure className="lp-hero__media"><Photo img={L.heroImage} sizes="(min-width:1024px) 40vw, 92vw" priority /></figure>
+              <figure className="lp-hero__media"><Photo img={L.heroImage} sizes="(min-width:1024px) 34vw, (min-width:640px) calc(100vw - 128px), calc(100vw - 80px)" priority /></figure>
               <div className="lp-hero__note">
                 <span className="lp-eyebrow lp-hero__note-tag">ליווי מותאם אישית</span>
                 <p className="lp-hero__note-title">כוח, עקביות וליווי צמוד</p>
@@ -62,7 +62,7 @@ export default async function Landing() {
 
         {/* 2 · First connection: Or's page-1 composition (photo beside a large statement), in the Momentus palette. */}
         <section className="lp-motiv" aria-labelledby="motiv-t" data-reveal>
-          <figure><Photo img={L.motivation.image} sizes="(min-width:768px) 30vw, 80vw" /></figure>
+          <figure><Photo img={L.motivation.image} sizes="(min-width:640px) 32vw, calc(100vw - 80px)" /></figure>
           <div>
             <h2 id="motiv-t">{L.motivation.title}</h2>
             <p>{L.motivation.body}</p>
@@ -79,7 +79,7 @@ export default async function Landing() {
 
         {/* 4 · About Or. */}
         {sections.includes("about") && <section className="lp-about2" id="about" aria-labelledby="about-t" data-reveal>
-          <figure><Photo img={L.aboutImage} sizes="(min-width:1024px) 45vw, 92vw" /></figure>
+          <figure><Photo img={L.aboutImage} sizes="(min-width:1024px) 46vw, (min-width:640px) calc(100vw - 128px), calc(100vw - 80px)" /></figure>
           <div className="lp-about2__text">
             <h2 id="about-t">{c.about?.title || "נעים להכיר, אני אור."}</h2>
             {paragraphs(c.about?.body).map((t) => <p key={t}>{t}</p>)}
@@ -139,7 +139,7 @@ export default async function Landing() {
 
         {/* 10 · Closing: the first step is one word. */}
         {sections.includes("contact") && <section className="lp-final" id="contact" aria-labelledby="final-t">
-          <figure><Photo img={L.finale.image} sizes="(min-width:1024px) 34vw, 92vw" /></figure>
+          <figure><Photo img={L.finale.image} sizes="(min-width:768px) 38vw, calc(100vw - 80px)" /></figure>
           <div className="lp-final__copy">
             <h2 id="final-t">{L.finale.title}</h2>
             <p>{L.finale.body}</p>

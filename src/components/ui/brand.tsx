@@ -1,6 +1,6 @@
 export function Wordmark({ size = 30, tone = "ink" }: { size?: number; tone?: "ink" | "light" }) {
   return <span className="wordmark" style={{display:"inline-flex", alignItems:"center", gap:8, color:tone === "light" ? "#fff" : "var(--ink)"}}>
-    <img src="/or/logo.png" width={size*2.1} height={size*1.45} style={{objectFit:"cover",objectPosition:"50% 32%",borderRadius:10}} alt="Or Zandbank" />
+    <img src="/or/logo-192.webp" width={size*2.1} height={size*1.45} style={{objectFit:"cover",objectPosition:"50% 32%",borderRadius:10}} alt="Or Zandbank" />
     <span style={{fontSize:size*.8,fontWeight:900}}>אור</span>
   </span>;
 }

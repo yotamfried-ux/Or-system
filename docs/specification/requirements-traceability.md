@@ -111,12 +111,44 @@ Statuses: IMPLEMENTED (code exists), VERIFIED (revision-specific automated evide
 | OR-P1-01 | IMPLEMENTED, side-by-side checked by eye at 1440 and 390; automated pixel diff NOT DONE | Tokens in `src/styles/ds.css`; consistency audit over 22 routes (`scripts/verify/consistency-audit.mjs`); colour audit 0 violations; axe 0 violations on 4 pages |
 | OR-P1-02 | IMPLEMENTED, VERIFIED functionally | Landing and Coach Today in native React; E2E U16, T29, oracle-weekly pass; lead flow (journey A) passes |
 | OR-P1-03 | PARTIAL | All coach/trainee/auth routes styled and swept at 320–1920; width sweep covers 32 screenshots; no full-route visual regression suite |
-| OR-P1-04 | PARTIAL, CLIENT_APPROVAL_PENDING | Supplied logo in header/favicon/OG; six illustrative scene images are not Or's photos and are not presented as hers; Or must approve final assets and the OG image |
+| OR-P1-04 | IMPLEMENTED (Dec 12), CLIENT_APPROVAL_PENDING | The landing page now uses Or's own photos (7 originals, SHA-256 verified; WebP derivatives with metadata stripped; manifest in `client-source/landing-2026-12-12/README.md`). The AI scene images are no longer used. Or must approve the selection and the OG image |
 | OR-P1-05 | PARTIAL, CLIENT_APPROVAL_PENDING | Four tiers and approved texts in app; no prices invented; landing content and plans must be published by Antigravity; WhatsApp-hours conflict (09:00–19:00 vs 10:00–22:00) awaits Or |
 | OR-P1-06 | VERIFIED functionally | Onboarding E2E (U15, activation); health declaration and V2 terms flow; legal text is a draft until legal and Or approve |
-| OR-P1-07 | PARTIAL | Welcome and walkthrough present in account page; no dedicated E2E |
+| OR-P1-07 | VERIFIED functionally | `journeys-bd.spec.ts` journey B: the welcome shows once (10:00/22:00/14:00, not 09:00) and `welcome_seen` is set; the 4-step walkthrough runs once (`tour_seen`) and does not return after reload; the first workout opens |
 | OR-P1-08 | PARTIAL | Check-in (U07) and measurement (U08) VERIFIED; weekly-only fields, technique video and photos BLOCKED (need real GCS) |
 | OR-P1-09 | VERIFIED functionally | `program-publish.spec.ts`: publish, assign, Deload gated by explicit approval; package change `package-change.spec.ts` |
 | OR-P1-10 | PARTIAL | V2 terms displayed with versioning; 48h/7d/14d boundary logic is database-side and needs Antigravity's PG15 run |
 
 Cross-cutting: access control, logout, session expiry and owner TOTP are VERIFIED (`access-control.spec.ts`, `owner-totp.spec.ts`); public-release indicator scan PASS (86 route/viewport combinations).
+
+## Dec 12 landing update (OR-L12)
+
+Source: `client-source/landing-2026-12-12/originals/landing-update-original.docx` (SHA-256 9e88a3b7…). Evidence was gathered on branch `claude/gallant-mccarthy-x84096`, with a production build (`next start`), local PostgreSQL 16 and synthetic data. Statuses use the project vocabulary. Implementation status and verification status are listed separately.
+
+| ID | Requirement | Implementation | Verification |
+|---|---|---|---|
+| OR-L12-01 | Originals preserved byte-for-byte | DONE: `originals/` with `SHA256SUMS.txt` | PASS: 8/8 locally and 8/8 re-downloaded from the remote |
+| OR-L12-02 | Ten sections in Or's order | DONE: `src/app/(public)/page.tsx` | PASS: `landing-dec12.spec.ts` checks the section order (mobile and desktop) |
+| OR-L12-03 | Hero: photo 06, WhatsApp CTA, login link | DONE | PASS: E2E (hero WhatsApp message = general) and screenshots at 8 widths |
+| OR-L12-04 | Motivation (photo 03 and page-1 text) | DONE | PASS: content-completeness and screenshots |
+| OR-L12-05 | Three misconceptions with Or's explanations | DONE | PASS: E2E counts 3; text matches verbatim |
+| OR-L12-06 | About: "נעים להכיר, אני אור.", photo 04, full biography | DONE (biography comes from the CMS JSON) | PASS: E2E heading; completeness verbatim |
+| OR-L12-07 | Three public categories; four internal packages unchanged | DONE (`service-cards.tsx`); no schema or entitlement change | PASS: E2E; pgTAP 674/674 unchanged |
+| OR-L12-08 | ONLINE card links to `/online` | DONE | PASS: E2E navigation and back link (found and fixed a doubled-hash bug in the back link) |
+| OR-L12-09 | PRIVATE and SHARED flip cards (smooth; keyboard and touch; accessible; reduced motion; no clipping) | DONE | PASS: E2E (Enter, focus moves, `aria-expanded`, hidden face `aria-hidden`, card-surface click, back face within card bounds); axe 0 with both cards turned. Real touch device: PENDING |
+| OR-L12-10 | SHARED does not imply that a solo portrait shows a group | DONE (typographic tile) | PASS: E2E asserts no `img` in the SHARED card |
+| OR-L12-11 | Suitability: 6 yes, 3 no, CTA | DONE | PASS: E2E counts |
+| OR-L12-12 | Testimonials: genuine only | Section not rendered (`testimonials = []`) | PASS: E2E asserts the section is absent. Content: CLIENT_APPROVAL_PENDING |
+| OR-L12-13 | Questionnaire: question 4 with 3 exact options; recommendation leads to WhatsApp | DONE (`quiz.tsx`) | PASS: E2E for all three answers (online/frontal/undecided → message prefix); no sensitive data in the URL |
+| OR-L12-14 | FAQ: nine exact questions and answers in an accessible accordion | DONE | PASS: E2E compares all 9 questions and answers verbatim |
+| OR-L12-15 | Final section: "הצעד הראשון הוא מילה אחת.", plural copy, photo 02, WhatsApp | DONE (plural copy is AUTHORED) | PASS: E2E message "כוח". Copy: CLIENT_APPROVAL_PENDING |
+| OR-L12-16 | `/online`: intro steps, BASIC and PREMIUM, comparison, contextual WhatsApp, back link, no prices | DONE | PASS: E2E (2 cards, comparison rows, basic/premium messages, no ₪) |
+| OR-L12-17 | One canonical WhatsApp number; visitor-initiated messages | DONE (`src/content/business.ts`) | PASS: E2E checks every `wa.me` link (number, `_blank`, `noopener`); 12 links on `/`, no auto-send |
+| OR-L12-18 | Images: WebP, responsive, metadata stripped, OG; AI imagery replaced | DONE | PASS: Pillow metadata check; hash cross-check found no originals in `public/` |
+| OR-L12-19 | Originals and DOCX not reachable through public routes | DONE | PASS: `check:indicators` MUST_404 list includes source paths; 88 combinations PASS |
+| OR-L12-20 | Palette and no cream/brown/navy | DONE | PASS: colour audit 36 screens, 0 violations |
+| OR-L12-21 | Widths 320–1920, RTL | DONE | PASS: 16 captures (`/` and `/online` × 8 widths), 0 horizontal overflow |
+| OR-L12-22 | Accessibility (WCAG 2.2 AA rule set) | DONE | PASS (automated): axe-wide 72 audits, 0 violations, including flips, quiz and FAQ states. Manual screen reader and real device: PENDING. No legal-compliance claim |
+| OR-L12-23 | Performance: mobile LCP ≤2.5 s, CLS ≤0.1, performance ≥95 | Hero `sizes` corrected (640w instead of 960w); logo 19 KB → 2 KB; Inter not preloaded | PARTIAL: CLS 0 and desktop 99–100 PASS. Mobile performance 91–96 and LCP 2.6–3.5 s, highly variable in the shared local container (simulated throttling); re-measure on Cloud Run: PENDING |
+| OR-L12-24 | Instagram in-app browser | — | PENDING: real-device checklist in `instagram-ready-report.md` |
+| OR-L12-25 | Authored copy flagged for review | Marked `AUTHORED` in the content files | CLIENT_APPROVAL_PENDING |
