@@ -216,16 +216,91 @@ async function sendSmtp(
   });
 }
 
+async function sendGmailApi(
+  cfg: { clientId: string; clientSecret: string; refreshToken: string; from: string },
+  msg: { to: string; subject: string; text: string },
+): Promise<SendResult> {
+  try {
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: cfg.clientId,
+        client_secret: cfg.clientSecret,
+        refresh_token: cfg.refreshToken,
+        grant_type: "refresh_token",
+      }).toString(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!tokenRes.ok) {
+      return {
+        ok: false,
+        provider: "gmail_api",
+        errorCode: `OAUTH_${tokenRes.status}`,
+        errorClass: tokenRes.status >= 500 || tokenRes.status === 429 ? "transient" : "config",
+      };
+    }
+    const tokenJson = (await tokenRes.json().catch(() => null)) as { access_token?: string } | null;
+    const accessToken = tokenJson?.access_token;
+    if (!accessToken) {
+      return { ok: false, provider: "gmail_api", errorCode: "OAUTH_NO_TOKEN", errorClass: "config" };
+    }
+
+    const mime = [
+      `From: ${cfg.from}`,
+      `To: ${msg.to}`,
+      `Subject: =?UTF-8?B?${Buffer.from(msg.subject, "utf8").toString("base64")}?=`,
+      "MIME-Version: 1.0",
+      "Content-Type: text/plain; charset=UTF-8",
+      "Content-Transfer-Encoding: base64",
+      "",
+      Buffer.from(msg.text, "utf8").toString("base64"),
+    ].join("\r\n");
+
+    const raw = Buffer.from(mime, "utf8").toString("base64url");
+    const sendRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ raw }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (sendRes.ok) {
+      const body = (await sendRes.json().catch(() => null)) as { id?: string } | null;
+      return { ok: true, provider: "gmail_api", messageId: body?.id ?? null };
+    }
+    return {
+      ok: false,
+      provider: "gmail_api",
+      errorCode: `GMAIL_${sendRes.status}`,
+      errorClass: classifyHttpFailure(sendRes.status),
+    };
+  } catch (err) {
+    const code = err instanceof Error && err.name === "TimeoutError" ? "TIMEOUT" : "NETWORK_ERROR";
+    return { ok: false, provider: "gmail_api", errorCode: code, errorClass: "transient" };
+  }
+}
+
 export function resolveEmailTransport(): EmailTransport | null {
   const from = process.env.EMAIL_FROM?.trim();
   const appUrl = appBaseUrl();
   if (!from || !appUrl) return null;
 
-  const resendKey = process.env.RESEND_API_KEY?.trim();
-  if (resendKey) {
+  const gmailClientId = process.env.GMAIL_OAUTH_CLIENT_ID?.trim();
+  const gmailClientSecret = process.env.GMAIL_OAUTH_CLIENT_SECRET?.trim();
+  const gmailRefreshToken = process.env.GMAIL_OAUTH_REFRESH_TOKEN?.trim();
+  if (gmailClientId && gmailClientSecret && gmailRefreshToken) {
     return {
-      provider: "resend",
-      send: (msg) => sendResend(resendKey, from, msg),
+      provider: "gmail_api",
+      send: (msg) =>
+        sendGmailApi(
+          { clientId: gmailClientId, clientSecret: gmailClientSecret, refreshToken: gmailRefreshToken, from },
+          msg,
+        ),
     };
   }
 
@@ -237,6 +312,14 @@ export function resolveEmailTransport(): EmailTransport | null {
     return {
       provider: "smtp",
       send: (msg) => sendSmtp({ host: smtpHost, port, user: smtpUser, pass: smtpPass, from }, msg),
+    };
+  }
+
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  if (resendKey) {
+    return {
+      provider: "resend",
+      send: (msg) => sendResend(resendKey, from, msg),
     };
   }
 

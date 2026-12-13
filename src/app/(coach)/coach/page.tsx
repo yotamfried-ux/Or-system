@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
+import { asUser } from "@/server/trainee";
 import { attentionQueue, coachClients, todayAgenda, weekSnapshot } from "@/lib/coach";
 import { formatDate, formatTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
@@ -21,8 +22,14 @@ const timeAgo = (iso?: string) => {
 
 export default async function CoachToday() {
   const s = await requireCoach();
-  const clients = await coachClients();
-  const [queue, agenda, snap, rows] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients), clientRows(clients)]);
+  const { queue, agenda, snap, rows } = await asUser(async (db) => {
+    const clients = await coachClients(db);
+    const queue = await attentionQueue(clients, db);
+    const agenda = await todayAgenda(clients, db);
+    const snap = await weekSnapshot(clients, db);
+    const rows = await clientRows(clients, db);
+    return { queue, agenda, snap, rows };
+  });
   const urgent = queue.filter((q) => q.urgent).length;
   return (
     <div className="stack ct-today">

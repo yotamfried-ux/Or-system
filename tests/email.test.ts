@@ -36,8 +36,11 @@ describe("email delivery infrastructure", () => {
     }
   });
 
-  it("selects resend or smtp transport based on environment", () => {
+  it("selects gmail_api, smtp, or resend fallback transport in Google-first priority order", () => {
     const prev = {
+      GMAIL_OAUTH_CLIENT_ID: process.env.GMAIL_OAUTH_CLIENT_ID,
+      GMAIL_OAUTH_CLIENT_SECRET: process.env.GMAIL_OAUTH_CLIENT_SECRET,
+      GMAIL_OAUTH_REFRESH_TOKEN: process.env.GMAIL_OAUTH_REFRESH_TOKEN,
       RESEND_API_KEY: process.env.RESEND_API_KEY,
       EMAIL_FROM: process.env.EMAIL_FROM,
       NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
@@ -51,11 +54,15 @@ describe("email delivery infrastructure", () => {
       process.env.RESEND_API_KEY = "re_test_123";
       expect(resolveEmailTransport()?.provider).toBe("resend");
 
-      delete process.env.RESEND_API_KEY;
       process.env.EMAIL_SMTP_HOST = "smtp-relay.gmail.com";
       process.env.EMAIL_SMTP_USER = "sender@example.com";
       process.env.EMAIL_SMTP_PASS = "app-pass";
       expect(resolveEmailTransport()?.provider).toBe("smtp");
+
+      process.env.GMAIL_OAUTH_CLIENT_ID = "cid";
+      process.env.GMAIL_OAUTH_CLIENT_SECRET = "csec";
+      process.env.GMAIL_OAUTH_REFRESH_TOKEN = "rtok";
+      expect(resolveEmailTransport()?.provider).toBe("gmail_api");
     } finally {
       for (const [k, v] of Object.entries(prev)) {
         if (v === undefined) delete process.env[k];
