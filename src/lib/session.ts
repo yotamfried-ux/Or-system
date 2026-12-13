@@ -12,11 +12,12 @@ export type SessionContext = {
   displayName: string | null;
   caps: Capabilities;
   relationshipId: string | null; // trainee's active relationship with the coach
+  mustChangePassword: boolean; // signed in with an operator-issued temporary password
 };
 
 // One authoritative read per request. Role and owner capability come from the
 // database (profiles + my_capabilities_v1), never from client state.
-export const getSession = cache(async (): Promise<SessionContext | null> => {
+const sessionAny = cache(async (): Promise<SessionContext | null> => {
   const identity=await requestIdentity();
   const {data:{user}}=await identity.auth.getUser();
   if(!user) return null;
@@ -53,22 +54,35 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
         displayName: profile?.display_name ?? null,
         caps: caps ?? { coach: false, owner: false, step_up: false },
         relationshipId,
+        mustChangePassword: !!user.must_change_password,
       };
     },
   );
 });
 
-export async function requireCoach() {
-  const s = await getSession();
+// An account still on its temporary password counts as signed out everywhere except the coach account page.
+export const getSession = cache(async (): Promise<SessionContext | null> => {
+  const s = await sessionAny();
+  return s && !s.mustChangePassword ? s : null;
+});
+
+export const FIRST_PASSWORD_PATH = "/coach/account?first=1";
+
+/** `passwordChange`: only the coach layout, the account page and its change-password action may run while the
+ *  temporary password is still in use; everything else is sent to the password form. */
+export async function requireCoach(opts?: { passwordChange?: boolean }) {
+  const s = await sessionAny();
   if (!s) redirect("/login");
-  if (s.role !== "coach") redirect("/app");
+  if (s.role !== "coach") redirect(s.mustChangePassword ? "/login" : "/app");
+  if (s.mustChangePassword && !opts?.passwordChange) redirect(FIRST_PASSWORD_PATH);
   return s;
 }
 
 export async function requireTrainee() {
-  const s = await getSession();
+  const s = await sessionAny();
   if (!s) redirect("/login");
   if (s.role === "coach") redirect("/coach");
+  if (s.mustChangePassword) redirect("/login");
   return s;
 }
 

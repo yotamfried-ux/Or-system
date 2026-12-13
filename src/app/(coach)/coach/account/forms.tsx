@@ -10,14 +10,14 @@ function FormError({ state }: { state: FormState }) {
 }
 const err = (s: FormState, f: string) => (s.field === f ? s.error : undefined);
 
-export function ChangePasswordForm() {
+export function ChangePasswordForm({ temporary = false }: { temporary?: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(changePassword, {});
   return (
     <form action={action} className="stack acct-form" noValidate>
-      <PasswordField name="current" label="סיסמה נוכחית" autoComplete="current-password" error={err(state, "current")} />
+      <PasswordField name="current" label={temporary ? "הסיסמה הזמנית" : "סיסמה נוכחית"} autoComplete="current-password" error={err(state, "current")} />
       <NewPasswordPair idPrefix="ac-new-" errors={{ password: err(state, "password"), confirm: err(state, "confirm") }} />
       <FormError state={state} />
-      <button className="btn btn--primary acct-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? "מעדכנת…" : "עדכון הסיסמה"}</button>
+      <button className="btn btn--primary acct-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? "מעדכנת…" : temporary ? "שמירה וכניסה למערכת" : "עדכון הסיסמה"}</button>
     </form>
   );
 }

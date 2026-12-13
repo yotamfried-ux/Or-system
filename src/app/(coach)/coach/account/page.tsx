@@ -14,7 +14,8 @@ export const metadata = { title: "החשבון שלי" };
 type SP = { password?: string; factor?: string; verified?: string; devices?: string };
 
 export default async function Account({ searchParams }: { searchParams: Promise<SP> }) {
-  const s = await requireCoach();
+  const s = await requireCoach({ passwordChange: true });
+  if (s.mustChangePassword) return <FirstPassword name={s.displayName} />;
   const sp = await searchParams;
   const { account } = await requestIdentity();
   const [factor, others] = await Promise.all([account.factorState(), account.otherSessions()]);
@@ -93,6 +94,28 @@ export default async function Account({ searchParams }: { searchParams: Promise<
             {others > 0 && <form action={signOutOthers}><button className="btn btn--quiet" type="submit">ניתוק כל המכשירים האחרים</button></form>}
             <form action={signOutAction}><button className="btn btn--ghost" type="submit"><Icon name="logout" />יציאה מהחשבון</button></form>
           </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** First sign-in with the temporary password the team sent: the only screen available until a personal password is set. */
+function FirstPassword({ name }: { name: string | null }) {
+  return (
+    <div className="acct acct--first">
+      <header className="page-head acct-head">
+        <div>
+          <p className="acct-kicker"><Icon name="user" size={16} />כניסה ראשונה</p>
+          <h1>ברוכה הבאה{name ? `, ${name}` : ""}</h1>
+          <p>לפני שנכנסים למערכת, בוחרים סיסמה אישית במקום הסיסמה הזמנית שקיבלת. הסיסמה הזמנית תפסיק לעבוד מיד אחרי ההחלפה.</p>
+        </div>
+      </header>
+      <section id="password" className="panel acct-sec" aria-labelledby="pw-t">
+        <div className="acct-sec__head"><h2 id="pw-t">בחירת סיסמה אישית</h2><p>מקלידים את הסיסמה הזמנית, ואז סיסמה חדשה של 10 תווים לפחות, פעמיים.</p></div>
+        <div className="stack">
+          <ChangePasswordForm temporary />
+          <form action={signOutAction}><button className="btn btn--ghost btn--sm" type="submit"><Icon name="logout" />יציאה</button></form>
         </div>
       </section>
     </div>

@@ -30,14 +30,17 @@ export async function requestIdentity() {
     const id = verifySessionCookie(store.get("or_session")?.value)?.sessionId;
     if (!id) return null;
     return withRequestContext(identity,async db=>{
-      const r = await db.query<{id:string;email:string;factor_at:Date|null}>(`
-        select u.id,u.email,case when s.aal='aal2' then s.factor_at end as factor_at from auth.sessions s join auth.users u on u.id=s.user_id
+      const r = await db.query<{id:string;email:string;factor_at:Date|null;must_change_password:boolean}>(`
+        select u.id,u.email,case when s.aal='aal2' then s.factor_at end as factor_at,u.password_change_required as must_change_password from auth.sessions s join auth.users u on u.id=s.user_id
         where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal in ('aal1','aal2') and ${validUser}`,[id]);
       return r.rows[0] ? {...r.rows[0],session_id:id} : null;
     });
   }
+  // A signed-in account that still has its operator-issued temporary password gets no data access until it
+  // chooses its own password (only the account page's password form works; see requireCoach).
   async function context():Promise<RequestContext> {
-    return contextFor(await user());
+    const u=await user();
+    return contextFor(u?.must_change_password ? null : u);
   }
   function contextFor(u:Awaited<ReturnType<typeof user>>):RequestContext {
     return u ? {uid:u.id,role:"authenticated",claims:{sub:u.id,session_id:u.session_id,aal:u.factor_at?"aal2":"aal1",amr:u.factor_at?[{method:"totp",timestamp:Math.floor(+u.factor_at/1000)}]:[],role:"authenticated"}} : {uid:null,role:"anon"};
@@ -159,7 +162,7 @@ export async function requestIdentity() {
       if(!used.rowCount) return false;
       if(result.rows[0].invitation_id) await db.query("select auth.activate_relationship($1)",[id]);
       await db.query("update auth.password_reset_tokens set used_at=now() where user_id=$1 and used_at is null",[uid]);
-      await db.query("update auth.users set password_hash=$2 where id=$1",[uid,hash]);
+      await db.query("update auth.users set password_hash=$2,password_change_required=false where id=$1",[uid,hash]);
       await db.query("update auth.sessions set revoked_at=now(),not_after=now() where user_id=$1",[uid]);
       return true;
     });
@@ -190,7 +193,7 @@ export async function requestIdentity() {
     const hash=await passwordHash(next);
     const id=randomUUID();
     const ok=await withRequestContext(identity,async db=>{
-      const updated=await db.query(`update auth.users u set password_hash=$2 where u.id=$1 and ${validUser}`,[u.id,hash]);
+      const updated=await db.query(`update auth.users u set password_hash=$2,password_change_required=false where u.id=$1 and ${validUser}`,[u.id,hash]);
       if(!updated.rowCount) return false;
       await db.query("update auth.password_reset_tokens set used_at=now() where user_id=$1 and used_at is null",[u.id]);
       await db.query("update auth.sessions set revoked_at=now(),not_after=now() where user_id=$1 and revoked_at is null",[u.id]);

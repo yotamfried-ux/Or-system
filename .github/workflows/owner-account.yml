@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "status | issue | void | reset-factor"
+        description: "status | issue | void | temp-password | reset-factor"
         type: choice
-        options: [status, issue, void, reset-factor]
+        options: [status, issue, void, temp-password, reset-factor]
         default: status
       delivery:
         description: "issue only: auto (email if configured, otherwise private handover) | email | handover"
@@ -23,7 +23,7 @@ on:
         description: "issue only: link lifetime in hours (max 72)"
         default: "48"
       confirm:
-        description: "type OWNER to run issue, void or reset-factor"
+        description: "type OWNER to run issue, void, temp-password or reset-factor"
         default: ""
 
 concurrency:
@@ -108,6 +108,40 @@ jobs:
           echo "::add-mask::$ADMIN"
           export DATABASE_URL="$(printf '%s' "$ADMIN" | sed -E 's|\?host=.*||')?host=127.0.0.1&port=5432"
           echo "::add-mask::$DATABASE_URL"
+
+          # Destroys every non-destroyed version of a handover secret except the one named (or all when none).
+          destroy_versions() {
+            local secret="$1" keep="${2:-}" v
+            gcloud secrets describe "$secret" --project="$GCP_PROJECT" >/dev/null 2>&1 || return 0
+            for v in $(gcloud secrets versions list "$secret" --project="$GCP_PROJECT" --filter='state!=DESTROYED' --format='value(name.basename())'); do
+              [ "$v" = "$keep" ] || gcloud secrets versions destroy "$v" --secret="$secret" --project="$GCP_PROJECT" --quiet >/dev/null
+            done
+          }
+
+          if [ "$ACTION" = "temp-password" ]; then
+            # Temporary first password for a never-activated account. It exists only in this runner's
+            # private temp directory and in Secret Manager (OR_OWNER_TEMP_PASSWORD); it is never printed.
+            # The account must replace it at first sign-in. Refused for an activated account.
+            gcloud secrets describe OR_OWNER_TEMP_PASSWORD --project="$GCP_PROJECT" >/dev/null 2>&1 || \
+              gcloud secrets create OR_OWNER_TEMP_PASSWORD --project="$GCP_PROJECT" \
+                --replication-policy=automatic --labels=purpose=owner-handover >/dev/null || \
+              { echo "BLOCKED: the deployer cannot create the Secret Manager secret OR_OWNER_TEMP_PASSWORD."; exit 1; }
+            SECRET_OUT="$WORK/password" HASH_OUT="$WORK/hash" node scripts/ops/owner-account.mjs temp-password --phase=stage
+            echo "::add-mask::$(cat "$WORK/password")"
+            gcloud secrets versions add OR_OWNER_TEMP_PASSWORD --project="$GCP_PROJECT" --data-file="$WORK/password" >/dev/null || \
+              { echo "BLOCKED: could not store the password in Secret Manager; the account was not changed."; exit 1; }
+            latest="$(gcloud secrets versions list OR_OWNER_TEMP_PASSWORD --project="$GCP_PROJECT" --filter='state=ENABLED' --sort-by='~createTime' --format='value(name.basename())' | head -n1)"
+            if ! HASH_OUT="$WORK/hash" node scripts/ops/owner-account.mjs temp-password --phase=commit; then
+              destroy_versions OR_OWNER_TEMP_PASSWORD
+              echo "The account was not changed; the stored password was destroyed."
+              exit 1
+            fi
+            destroy_versions OR_OWNER_TEMP_PASSWORD "$latest"
+            # The activation link it replaces is obsolete (voided in the database); remove the stored copy too.
+            destroy_versions OR_OWNER_ACTIVATION_LINK
+            echo "Stored as OR_OWNER_TEMP_PASSWORD version $latest. Read it privately in Secret Manager and send it to Or directly."
+            exit 0
+          fi
 
           if [ "$ACTION" != "issue" ]; then
             node scripts/ops/owner-account.mjs "$ACTION"
