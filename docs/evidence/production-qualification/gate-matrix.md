@@ -1,0 +1,30 @@
+# Engineering Qualification Gate Matrix (Q01–Q22)
+
+- **Date:** 2026-12-13
+- **Branch:** `qual/production-qualification-c` (reconciled against `main` post-PR #30)
+- **Live Production Baseline:** `https://or-system-127461815212.us-central1.run.app/api/v1/health` → `{"status":"ok","apiVersion":1,"releaseSha":"fcedd1530524debbb4b6f14f9bacf844a60fbf8b"}`
+
+| Gate | Name | Status | Evidence & Observed Results | Remaining Blocker / Action |
+|---|---|---|---|---|
+| **Q01** | Source completeness | **PARTIAL** | [`source-manifest.md`](source-manifest.md) + [`requirements-ledger.json`](requirements-ledger.json) (191+ atomic items across all 9 source groups). | Complete runtime verification mapping for every P01–P13 row after A/B/C merge. |
+| **Q02** | Build/schema | **PASS (local) / PENDING (CI)** | `tsc --noEmit` (0 errors), `tests/email.test.ts` (4/4), `npm run check:inventory` (79 tables, 127 public fns), `npm run test:review` (11/11). `xlsx.test.ts` needs `openpyxl` in Python env (passes in Ubuntu CI). | Push PR to run full `postgres-and-integration` + `fast-and-build` in CI. |
+| **Q03** | Account lifecycle | **PARTIAL** | PR #29 (`fcedd15`) merged; PR #27 (`owner-account`) open (Session A); `auth.totp_factors` & `initial_password` in `main` (Session B). | Verify integrated A+B lifecycle flows on merged `main`. |
+| **Q04** | Mail | **PARTIAL (BLOCKED_CREDENTIALS)** | [`email-provider-decision.md`](email-provider-decision.md): Google Workspace/Gmail DWD blocked (no Workspace org/domain). Implemented provider-neutral `EmailTransport` (Resend + SMTP TLS) + `auth.email_outbox` (`SKIP LOCKED`, 5m lease, backoff, dead-letter, stale-token cancel). Unit tests pass. | Provision `RESEND_API_KEY`+`EMAIL_FROM` OR Workspace SMTP creds in Secret Manager and run live Cloud Run → inbox delivery trial. |
+| **Q05** | Data isolation | **PENDING (CI)** | Existing pgTAP + `tests/integration/backend.mjs` + `tests/e2e/access-control.spec.ts`. | Run full `postgres-and-integration` in CI + adapt Tori `01..04` direct DB/RLS checks. |
+| **Q06** | Coach workflows | **NOT_TESTED (end-to-end)** | Query optimization applied in `src/lib/clients.ts` & `src/lib/coach.ts` (`::uuid[]` indexable predicates + `distinct on`). | Run E2E coach synthetic workflow suite on isolated PG15 + Next.js build. |
+| **Q07** | Trainee workflows | **NOT_TESTED (end-to-end)** | Existing E2E specs (`trainee-workout.spec.ts`, `journeys.spec.ts`, `oracle-weekly.spec.ts`). | Execute full Playwright E2E suite against isolated build. |
+| **Q08** | Integrity/concurrency | **PARTIAL** | `auth.claim_email_outbox` `SKIP LOCKED` added; integration test added in `tests/integration/backend.mjs`. | Execute concurrent workout/booking/registration/token-redemption stress in isolated PG15. |
+| **Q09** | Private media | **PENDING (CI)** | 5 GCS buckets verified in `or-review-client`; `media_deletion` job in `backend.mjs`. | Verify signed URL expiry & post-revocation denial in isolated/staging run. |
+| **Q10** | Scheduled work | **BLOCKED (API_DISABLED)** | `gcloud scheduler jobs list` confirmed `cloudscheduler.googleapis.com` is **disabled** on `or-review-client`. Runbook [`jobs-and-scheduler.md`](../../runbooks/jobs-and-scheduler.md) created. | Enable `cloudscheduler.googleapis.com` and create `/api/internal/jobs` schedule (`Asia/Jerusalem`). |
+| **Q11** | Security | **PARTIAL** | `npm audit --audit-level=high` → `0 vulnerabilities`. Fixed `.github/workflows/codeql.yml` (`actions: read`). | Verify CodeQL + Gitleaks + adapted Tori `01..10` security scripts on merged `main`. |
+| **Q12** | Performance/capacity | **PARTIAL** | Fixed `::text = any` index-blocking casts in `src/lib/clients.ts` & `src/lib/coach.ts`; added `distinct on` for `workout_sessions`. | Run `tests/load/production-suite.mjs` with 25/100/500 synthetic trainees in isolated GCP topology. |
+| **Q13** | UI/UX non-regression | **NOT_TESTED** | `scripts/verify/width-sweep.mjs`, `landing-dec12.spec.ts`, `ux-measure.spec.ts` present. | Run Playwright width-sweep + visual regression on integrated candidate. |
+| **Q14** | Accessibility | **NOT_TESTED** | `tests/tools/axe-core.mjs` present; legal SI 5568 disclaimer documented. | Run `axe-core` + keyboard focus audit on integrated candidate. |
+| **Q15** | DR | **PARTIAL** | Verified `or-review-pg` backups `enabled: true`, `retainedBackups: 7`, `transactionLogRetentionDays: 7`. Runbook [`incident-and-restore.md`](../../runbooks/incident-and-restore.md) created. | Execute isolated Cloud SQL restore + GCS checksum verification (never over prod). |
+| **Q16** | Observability | **PARTIAL** | `gcloud monitoring policies list` returned **0 alert policies**. | Configure Cloud Monitoring uptime check (`/api/v1/health`), 5xx/latency, and job/outbox freshness alerts. |
+| **Q17** | Release | **PASS (pipeline) / PENDING (final SHA)** | `.github/workflows/ci.yml` + `deploy.yml` verified; live `/api/v1/health` matches `main` `fcedd15`. | Re-verify after PR merge and final integrated deploy. |
+| **Q18** | Privacy engineering | **PARTIAL** | `check:inventory` passes (79 tables, 127 public fns + `auth.email_outbox` documented). | Verify DSAR export/deletion/hold E2E on isolated DB. |
+| **Q19** | Infrastructure governance | **PARTIAL** | Inventoried Cloud Run, Cloud SQL (`or-review-pg`), 5 GCS buckets, 16 Secret Manager secrets. | Remove/archive unused legacy secrets (`SUPABASE_SECRET_KEY`, `VERCEL_OIDC_TOKEN`) if authorized. |
+| **Q20** | Operational acceptance | **PARTIAL** | 4 GCP runbooks created under `docs/runbooks/`. | Complete Session A owner handover + safe synthetic production smoke. |
+| **Q21** | Legal drafts | **READY_FOR_COUNSEL** | [`legal-review-package.md`](legal-review-package.md) completed in Hebrew; fixed `/terms` retrieval gap in `legal-doc.tsx` + `or_private.published_content`. | Owner (`O01–O17`) & counsel review/approval before commercial activation. |
+| **Q22** | Integrated acceptance | **PENDING** | Awaiting Session A & B merges + CI/CD + cloud experiments + credential/API enablement. | Final integrated run on merged `main` SHA. |

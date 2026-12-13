@@ -31,15 +31,15 @@ export async function clientRows(preloaded?: Client[]): Promise<ClientRow[]> {
   return asUser(async (client) => {
     const [members, cal, last, notes, checkins] = await Promise.all([
       client.query<{ relationship_id: string; tier: string; ends_on: Date | string; remaining_sessions: number | null; status: string }>(
-        "select relationship_id, tier, ends_on, remaining_sessions, status from memberships where relationship_id::text = any($1::text[]) and status = 'active'",
+        "select relationship_id, tier, ends_on, remaining_sessions, status from memberships where relationship_id = any($1::uuid[]) and status = 'active'",
         [rels],
       ),
       client.query<{ relationship_id: string; scheduled_at: Date | string; state: string }>(
-        "select relationship_id, scheduled_at, state from calendar_workouts where relationship_id::text = any($1::text[]) and scheduled_at >= $2 and scheduled_at < $3",
+        "select relationship_id, scheduled_at, state from calendar_workouts where relationship_id = any($1::uuid[]) and scheduled_at >= $2 and scheduled_at < $3",
         [rels, r.from, r.to],
       ),
       client.query<{ relationship_id: string; finished_at: Date | string }>(
-        "select relationship_id, finished_at from workout_sessions where relationship_id::text = any($1::text[]) and finished_at is not null order by finished_at desc limit 500",
+        "select distinct on (relationship_id) relationship_id, finished_at from workout_sessions where relationship_id = any($1::uuid[]) and finished_at is not null order by relationship_id, finished_at desc",
         [rels],
       ),
       client.query<{ relationship_id: string; kind: string }>(
@@ -47,7 +47,7 @@ export async function clientRows(preloaded?: Client[]): Promise<ClientRow[]> {
         [["pain_reported", "checkin_pain", "checkin_low_score"]],
       ),
       client.query<{ relationship_id: string; status: string; scheduled_date: Date | string }>(
-        "select relationship_id, status, scheduled_date from checkins where relationship_id::text = any($1::text[]) and status <> 'submitted'",
+        "select relationship_id, status, scheduled_date from checkins where relationship_id = any($1::uuid[]) and status <> 'submitted'",
         [rels],
       ),
     ]);

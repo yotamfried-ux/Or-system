@@ -237,6 +237,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 
 ### P1 review (2026-12-12)
 - `auth.totp_factors` (13.12.2026): the owner's authenticator secret, stored only AES-256-GCM sealed with a key derived from `SESSION_SECRET` and bound to the account ID. Never returned after enrolment; deleted with the account (cascade) or by the operator `reset-factor` action.
+- `auth.email_outbox` (13.12.2026): transactional authentication email queue (`idempotency_key`, `kind`, `recipient_email`, `user_id`, `token_id`, `subject`, `body_text`, delivery state/error codes without exposing tokens in logs). Retained for operational audit/retry; deleted with `user_id` cascade.
 - `auth.email_changes` (13.12.2026): pending sign-in email changes (new address, SHA-256 digest of a single-use link, 30-minute expiry). Superseded and used rows are voided; the address takes effect only after confirmation from the new mailbox. Purpose: account security. Retention: purge with expired recovery records.
 - `or_private.release_landing` (13.12.2026): operator-only publication of approved landing content; processes no personal data.
 - `auth.or_credentials`, `auth.or_recovery`, `auth.or_throttle` are restricted to the identity role. Password digests, single-use recovery IDs and keyed attempt counters never go to the client. Expire recovery after 20 minutes, counters after 10 minutes. Purge expired records with the maintenance job.
