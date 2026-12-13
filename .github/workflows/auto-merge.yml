@@ -13,8 +13,10 @@ concurrency:
 
 permissions:
   actions: write
+  checks: read
   contents: write
   pull-requests: write
+  statuses: read
 
 jobs:
   auto-merge:
@@ -54,7 +56,7 @@ jobs:
             pr="$(printf '%s' "$prs" | jq -r '.[0].number')"
           fi
 
-          pr_json="$(gh pr view "$pr" --repo "$REPO" --json state,isDraft,baseRefName,headRefOid,labels,reviewDecision,mergeStateStatus,statusCheckRollup)"
+          pr_json="$(gh pr view "$pr" --repo "$REPO" --json state,isDraft,baseRefName,headRefOid,labels,reviewDecision)"
           state="$(printf '%s' "$pr_json" | jq -r '.state')"
           base_ref="$(printf '%s' "$pr_json" | jq -r '.baseRefName')"
           current_head="$(printf '%s' "$pr_json" | jq -r '.headRefOid')"
@@ -79,10 +81,11 @@ jobs:
             exit 0
           fi
 
+          checks_json="$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs")"
           for req in secret-scan fast-and-build postgres-and-integration; do
-            conc="$(printf '%s' "$pr_json" | jq -r --arg name "$req" '[.statusCheckRollup[] | select(.name == $name)] | sort_by(.completedAt // "") | last | .conclusion // ""')"
-            if [ "$conc" != "SUCCESS" ]; then
-              echo "Required check '$req' on PR #$pr is '$conc' (expected SUCCESS); skipping auto-merge."
+            conc="$(printf '%s' "$checks_json" | jq -r --arg name "$req" '[.check_runs[] | select(.name == $name and .status == "completed")] | sort_by(.completed_at // "") | last | .conclusion // ""')"
+            if [ "$conc" != "success" ]; then
+              echo "Required check '$req' on $HEAD_SHA is '$conc' (expected success); skipping auto-merge."
               exit 0
             fi
           done
