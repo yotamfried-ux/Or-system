@@ -1,9 +1,15 @@
 // Asia/Jerusalem business calendar helpers (dates shown are local calendar dates).
 export const TZ = "Asia/Jerusalem";
 
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
 export function localDate(d: Date | string, tz = TZ): string {
-  const p = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(d));
-  return p; // YYYY-MM-DD
+  let fmt = dateFormatters.get(tz);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" });
+    dateFormatters.set(tz, fmt);
+  }
+  return fmt.format(new Date(d)); // YYYY-MM-DD
 }
 
 export function weekRange(today = new Date(), tz = TZ) {

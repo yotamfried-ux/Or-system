@@ -1,4 +1,5 @@
 import { asUser } from "@/server/trainee";
+import type { PoolClient } from "pg";
 import "server-only";
 import { localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
@@ -8,10 +9,13 @@ const toDateStr = (v: Date | string): string => (v instanceof Date ? localDate(v
 
 export type Client = { relationshipId: string; traineeId: string; name: string; active: boolean };
 
-export async function coachClients(): Promise<Client[]> {
+const withDb = <T>(shared: PoolClient | undefined, fn: (client: PoolClient) => Promise<T>): Promise<T> =>
+  shared ? fn(shared) : asUser(fn);
+
+export async function coachClients(sharedClient?: PoolClient): Promise<Client[]> {
   const session = await getSession();
   if (!session) return [];
-  return asUser(async (client) => {
+  return withDb(sharedClient, async (client) => {
     const { rows: rels } = await client.query<{ id: string; trainee_id: string; active: boolean }>(
       "select id, trainee_id, active from coach_trainees order by created_at",
     );
@@ -31,10 +35,10 @@ export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_o
   relationshipId: string; who: string; what: string; when?: string; href: string; action: string; notificationIds: string[] };
 
 /** SUX05: prioritized, de-duplicated attention queue; urgent pain reports first, never hidden. */
-export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
+export async function attentionQueue(clients: Client[], sharedClient?: PoolClient): Promise<QueueItem[]> {
   const session = await getSession();
   if (!session) return [];
-  return asUser(async (client) => {
+  return withDb(sharedClient, async (client) => {
     const byRel = new Map(clients.map((c) => [c.relationshipId, c]));
     const { rows: notes } = await client.query<{ id: string; relationship_id: string; kind: string; urgency: string; dedupe_key: string; created_at: Date | string }>(
       "select id, relationship_id, kind, urgency, dedupe_key, created_at from notifications where read_at is null and kind = any($1::text[]) order by created_at desc limit 200",
@@ -84,10 +88,10 @@ export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
   });
 }
 
-export async function todayAgenda(clients: Client[]) {
+export async function todayAgenda(clients: Client[], sharedClient?: PoolClient) {
   const session = await getSession();
   if (!session) return [] as { id: string; at: string; title: string; kind: "individual" | "group"; state: string; href: string }[];
-  return asUser(async (client) => {
+  return withDb(sharedClient, async (client) => {
     const w = weekRange();
     const r = localRangeToUtc(w.today, w.today);
     const byRel = new Map(clients.map((c) => [c.relationshipId, c.name]));
@@ -107,7 +111,7 @@ export async function todayAgenda(clients: Client[]) {
   });
 }
 
-export async function weekSnapshot(clients: Client[]) {
+export async function weekSnapshot(clients: Client[], sharedClient?: PoolClient) {
   const session = await getSession();
   const w = weekRange();
   if (!session) {
@@ -120,7 +124,7 @@ export async function weekSnapshot(clients: Client[]) {
       days: w.days.map((date) => ({ date, planned: 0, completed: 0, partial: 0, isToday: date === w.today, isPast: date < w.today })),
     };
   }
-  return asUser(async (client) => {
+  return withDb(sharedClient, async (client) => {
     const r = localRangeToUtc(w.start, w.end);
     const { rows: cal } = await client.query<{ scheduled_at: Date | string; state: string }>(
       "select scheduled_at, state from calendar_workouts where scheduled_at >= $1 and scheduled_at < $2",
