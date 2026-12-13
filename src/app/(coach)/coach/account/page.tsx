@@ -4,6 +4,7 @@ import { requestIdentity } from "@/server/auth";
 import { emailConfigured } from "@/server/email";
 import { NameForm } from "../settings/forms";
 import { Icon } from "@/components/ui/icons";
+import { Wordmark } from "@/components/ui/brand";
 import { signOutAction } from "@/app/(auth)/actions";
 import { ChangePasswordForm, EmailChangeForm, FactorEnrol } from "./forms";
 import { signOutOthers, verifyFactor } from "./actions";
@@ -104,18 +105,20 @@ export default async function Account({ searchParams }: { searchParams: Promise<
 function FirstPassword({ name }: { name: string | null }) {
   return (
     <div className="acct acct--first">
-      <header className="page-head acct-head">
-        <div>
-          <p className="acct-kicker"><Icon name="user" size={16} />כניסה ראשונה</p>
-          <h1>ברוכה הבאה{name ? `, ${name}` : ""}</h1>
-          <p>לפני שנכנסים למערכת, בוחרים סיסמה אישית במקום הסיסמה הזמנית שקיבלת. הסיסמה הזמנית תפסיק לעבוד מיד אחרי ההחלפה.</p>
-        </div>
-      </header>
+      <div className="acct-first__brand">
+        <Wordmark size={34} />
+      </div>
       <section id="password" className="panel acct-sec" aria-labelledby="pw-t">
-        <div className="acct-sec__head"><h2 id="pw-t">בחירת סיסמה אישית</h2><p>מקלידים את הסיסמה הזמנית, ואז סיסמה חדשה של 10 תווים לפחות, פעמיים.</p></div>
+        <div className="acct-sec__head">
+          <p className="acct-kicker"><Icon name="user" size={16} />כניסה ראשונה{name ? ` · ${name}` : ""}</p>
+          <h1 id="pw-t" className="acct-first__title">בחירת סיסמה אישית</h1>
+          <p>מקלידים את הסיסמה הזמנית, ואז בוחרים סיסמה חדשה של 8 תווים לפחות (אותיות ומספרים). מיד לאחר השמירה הסיסמה הזמנית תפסיק לעבוד.</p>
+        </div>
         <div className="stack">
           <ChangePasswordForm temporary />
-          <form action={signOutAction}><button className="btn btn--ghost btn--sm" type="submit"><Icon name="logout" />יציאה</button></form>
+          <div className="acct-first__out">
+            <form action={signOutAction}><button className="btn btn--ghost btn--sm" type="submit"><Icon name="logout" />יציאה מהחשבון</button></form>
+          </div>
         </div>
       </section>
     </div>

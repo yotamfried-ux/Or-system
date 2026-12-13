@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { isValidPassword, MAX_PASSWORD_LENGTH, PASSWORD_RULE_MESSAGE } from "@/lib/auth/password-policy";
 import { requireCoach } from "@/lib/session";
 import { requestIdentity } from "@/server/auth";
 
@@ -14,14 +15,14 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   const s = await requireCoach({ passwordChange: true });
   const current = str(form, "current"), next = str(form, "password"), confirm = str(form, "confirm");
   if (!current) return { error: "נא להזין את הסיסמה הנוכחית.", field: "current" };
-  if (next.length < 10) return { error: "הסיסמה החדשה צריכה לכלול לפחות 10 תווים.", field: "password" };
-  if (next.length > 1024) return { error: "הסיסמה החדשה ארוכה מדי.", field: "password" };
+  if (next.length > MAX_PASSWORD_LENGTH) return { error: "הסיסמה החדשה ארוכה מדי.", field: "password" };
+  if (!isValidPassword(next)) return { error: PASSWORD_RULE_MESSAGE, field: "password" };
   if (next !== confirm) return { error: "האימות אינו זהה לסיסמה החדשה.", field: "confirm" };
   const r = await (await requestIdentity()).account.changePassword(current, next);
   if (r === "ok") redirect(s.mustChangePassword ? "/coach" : "/coach/account?password=changed#password");
   if (r === "wrong" || r === "throttled_or_invalid") return { error: reauthError[r], field: "current" };
   if (r === "same") return { error: "הסיסמה החדשה זהה לנוכחית. כדאי לבחור סיסמה אחרת.", field: "password" };
-  if (r === "weak") return { error: "הסיסמה החדשה צריכה לכלול לפחות 10 תווים.", field: "password" };
+  if (r === "weak") return { error: PASSWORD_RULE_MESSAGE, field: "password" };
   redirect("/login");
 }
 

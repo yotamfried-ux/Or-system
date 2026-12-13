@@ -5,6 +5,7 @@ import { randomUUID, createHash } from "node:crypto";
 import { withRequestContext, type RequestContext } from "@/lib/cloudsql-client";
 import { signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/lib/auth/session";
 import { verifyPassword as legacyPassword } from "@/lib/auth/password";
+import { isValidPassword } from "@/lib/auth/password-policy";
 import { mac, passwordHash, verifyPassword, verified, signed } from "./credentials.mjs";
 import { deliverAuthEmailById, deliverEmailChange } from "./email";
 import { newSeed, openSeed, otpauthUri, sealSeed } from "./factor.mjs";
@@ -149,7 +150,7 @@ export async function requestIdentity() {
   async function updateUser({password}:{password:string}) {
     const token=store.get("or_recovery")?.value;
     const id=verified("recovery",token);
-    if(!id || password.length<10 || password.length>1024) return unavailable;
+    if(!id || !isValidPassword(password)) return unavailable;
     const hash=await passwordHash(password);
     const changed=await withRequestContext(identity,async db=>{
       const result=await db.query(`select r.user_id,r.invitation_id from auth.users c join auth.password_reset_tokens r on r.user_id=c.id
@@ -186,7 +187,7 @@ export async function requestIdentity() {
   async function changePassword(current:string, next:string) {
     const u=await user();
     if(!u) return "signed_out" as const;
-    if(next.length<10 || next.length>1024) return "weak" as const;
+    if(!isValidPassword(next)) return "weak" as const;
     const check=await checkPassword(u.id,current);
     if(check!=="ok") return check;
     if(current===next) return "same" as const;

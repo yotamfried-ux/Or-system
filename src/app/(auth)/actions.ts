@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { MAX_PASSWORD_LENGTH, PASSWORD_RULE_MESSAGE, isValidPassword } from "@/lib/auth/password-policy";
 import { requestDb } from "@/lib/db/server";
 import { requestIdentity } from "@/server/auth";
 
@@ -39,7 +40,7 @@ export async function requestReset(_: AuthState, form: FormData): Promise<AuthSt
   return { sent: true, email: email.data };
 }
 
-const password = z.string().min(10, "הסיסמה צריכה לכלול לפחות 10 תווים.").max(1024, "הסיסמה ארוכה מדי.");
+const password = z.string().max(MAX_PASSWORD_LENGTH, "הסיסמה ארוכה מדי.").refine(isValidPassword, PASSWORD_RULE_MESSAGE);
 
 export type PasswordState = { error?: string; field?: "password" | "confirm" | "current" | "form"; done?: boolean };
 

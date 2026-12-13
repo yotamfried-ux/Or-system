@@ -1,8 +1,9 @@
 "use client";
 import { useId, useState } from "react";
+import { hasLettersAndNumbers, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/password-policy";
 import { Icon } from "@/components/ui/icons";
 
-export const MIN_PASSWORD = 10;
+export const MIN_PASSWORD = MIN_PASSWORD_LENGTH;
 
 /** Password input with a show/hide toggle. Accessible name comes from the visible label. */
 export function PasswordField({ id: fixedId, name, label, autoComplete, hint, error, value, onChange, required = true }: {
@@ -18,7 +19,7 @@ export function PasswordField({ id: fixedId, name, label, autoComplete, hint, er
       <label htmlFor={id}>{label}</label>
       <div className="pw">
         <input id={id} name={name} type={shown ? "text" : "password"} className="input ltr" autoComplete={autoComplete}
-          required={required} maxLength={1024} spellCheck={false} autoCapitalize="none"
+          required={required} maxLength={MAX_PASSWORD_LENGTH} spellCheck={false} autoCapitalize="none"
           value={value} onChange={onChange ? (e) => onChange(e.target.value) : undefined}
           aria-invalid={error ? true : undefined} aria-describedby={described} />
         <button type="button" className="pw__toggle" onClick={() => setShown((v) => !v)} aria-pressed={shown}
@@ -35,7 +36,8 @@ export function PasswordField({ id: fixedId, name, label, autoComplete, hint, er
 /** Live requirement checklist for a new password + its confirmation. */
 export function PasswordRules({ password, confirm }: { password: string; confirm: string }) {
   const rules: [boolean, string][] = [
-    [password.length >= MIN_PASSWORD, `לפחות ${MIN_PASSWORD} תווים`],
+    [password.length >= MIN_PASSWORD_LENGTH, `לפחות ${MIN_PASSWORD_LENGTH} תווים`],
+    [hasLettersAndNumbers(password), "כוללת אותיות ומספרים"],
     [!!confirm && password === confirm, "האימות זהה לסיסמה"],
   ];
   return (
@@ -57,7 +59,7 @@ export function NewPasswordPair({ label = "סיסמה חדשה", errors, idPrefi
   return (
     <>
       <PasswordField id={`${idPrefix}password`} name="password" label={label} autoComplete="new-password" value={pw} onChange={setPw} error={errors?.password}
-        hint="מומלץ משפט קצר שקל לזכור ושלא משמש באתר אחר." />
+        hint="לפחות 8 תווים, עם אותיות ומספרים." />
       <PasswordField id={`${idPrefix}confirm`} name="confirm" label="אימות הסיסמה" autoComplete="new-password" value={cf} onChange={setCf} error={errors?.confirm} />
       <PasswordRules password={pw} confirm={cf} />
     </>
