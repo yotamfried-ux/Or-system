@@ -226,6 +226,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `set_lead_status_v1` | contact lead status | owner |
 | `landing_page_v1` | published public content only | anyone (anon) |
 | `submit_lead_v1` | contact (lead) | service role via server route only |
+| `service_access_v1` | relationship origin, membership tier, onboarding completion (no health data) | trainee or coach of the relationship |
 
 ## Other flows
 
@@ -238,6 +239,11 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 ### P1 review (2026-12-12)
 - `auth.totp_factors` (13.12.2026): the owner's authenticator secret, stored only AES-256-GCM sealed with a key derived from `SESSION_SECRET` and bound to the account ID. Never returned after enrolment; deleted with the account (cascade) or by the operator `reset-factor` action.
 - `auth.email_changes` (13.12.2026): pending sign-in email changes (new address, SHA-256 digest of a single-use link, 30-minute expiry). Superseded and used rows are voided; the address takes effect only after confirmation from the new mailbox. Purpose: account security. Retention: purge with expired recovery records.
+- `auth.registrations` (13.12.2026, self-registration): pending public sign-ups: normalized email, display name, scrypt password digest, SHA-256 digest of the single-use verification link (24 h), acknowledged privacy-notice version, coach id. Not readable by any client role; the server identity may read only id, email, name and delivery/expiry state. Grants nothing until verified. Purpose: account creation with proven mailbox ownership. Retention: unused rows deleted 7 days after expiry, completed rows after 30 days (opportunistically on each registration). Collected only while the registration gate is open (PUBLIC_REGISTRATION=on, email delivery configured, one owner, approved privacy notice).
+- `public.coach_trainees.origin` (13.12.2026): `invitation` or `self_registration`. Determines service entitlement together with `public.memberships`; no new personal data.
+- `public.notice_receipts` collection point `registration` (13.12.2026): the privacy-notice version a self-registered trainee acknowledged.
+- `auth.users.password_expires_at` (13.12.2026): expiry of an operator-issued temporary password (72 h); cleared when the account sets its own password.
+- Account-security emails (13.12.2026): password changed, authenticator removed, registration attempt on an existing address. Sent only to the account's own address through the configured provider; contain no access link except login/reset pages.
 - `or_private.release_landing` (13.12.2026): operator-only publication of approved landing content; processes no personal data.
 - `auth.or_credentials`, `auth.or_recovery`, `auth.or_throttle` are restricted to the identity role. Password digests, single-use recovery IDs and keyed attempt counters never go to the client. Expire recovery after 20 minutes, counters after 10 minutes. Purge expired records with the maintenance job.
 - `public.declaration_details` contains private limitations and conditional notes, keyed to the signed declaration. Only the declaring trainee can read or insert. No coach or analytics projection.

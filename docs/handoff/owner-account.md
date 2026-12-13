@@ -41,6 +41,8 @@ What `temp-password` does, in order:
 3. Sets it on Or's existing account (same user id, profile and owner grant) through `auth.set_initial_password`, which also voids every open activation/reset link and revokes every session.
 4. Destroys the stored copy of the old activation link (`OR_OWNER_ACTIVATION_LINK`).
 
+The temporary password expires **72 hours** after it is set (`auth.users.password_expires_at`). An expired one is refused at sign-in (Or sees "הסיסמה הזמנית פגה…") and ends any session that still uses it. A temporary password that already existed when the expiry was introduced (migration `20261213030000`) received a 7-day grace period from that deploy, so Or is not locked out by the release. Once a temporary password has expired, `temp-password` may issue a new one. While it is still valid, or after Or has chosen her own password, the workflow refuses as before.
+
 At first sign-in Or lands on `/coach`, which shows only "בחירת סיסמה אישית" (no dashboard, no data) until she replaces the temporary password. After that she is in `/coach`, the temporary password no longer works, and she can enrol her own authenticator under "החשבון שלי".
 
 Handover: Google Cloud Console → Security → Secret Manager → `OR_OWNER_TEMP_PASSWORD` → latest version → **View secret value**, then send it to Or privately (direct WhatsApp). Once she confirms she changed it, disable or destroy that secret version.

@@ -158,7 +158,7 @@ Source: `client-source/landing-2026-12-12/originals/landing-update-original.docx
 
 | ID | Requirement | Implementation | Verification |
 |---|---|---|---|
-| OR-ACC-01 | No public registration; no visitor can create a coach account | Accounts only by operator SQL / invitation; `auth.issue_account_link` executable by no runtime role | PASS (local): E2E role isolation; pgTAP grants unchanged |
+| OR-ACC-01 | No visitor can create a coach account (trainee self-registration: see OR-REG-*) | Accounts only by operator SQL / invitation; `auth.issue_account_link` executable by no runtime role | PASS (local): E2E role isolation; pgTAP grants unchanged |
 | OR-ACC-02 | Fresh single-use, expiring owner link; earlier and exposed links voided | `auth.issue_account_link` (≤72 h, voids open links); migration voids open owner links; `scripts/ops/owner-account.mjs`, `owner-account.yml` | PASS (local): E2E (valid, expired, reused, superseded, 72 h cap); ops script against a scratch DB. Production issuance: PENDING (main-only workflow) |
 | OR-ACC-03 | Hebrew activation screen: set and confirm password, validation, then sign in and reach `/coach` | `reset/update` (activation vs reset), `PasswordField`, `NewPasswordPair` | PASS (local): `account-lifecycle.spec.ts` mobile + desktop |
 | OR-ACC-04 | Account settings entry in coach navigation; no duplicate settings page | `/coach/account`; rail, mobile top bar, "עוד"; business settings link to it | PASS (local): E2E navigation |
@@ -186,3 +186,23 @@ Verification of the account-lifecycle candidate (local isolated PG15 + productio
 | PR CI on the pushed SHA | secret-scan, fast-and-build, postgres-and-integration all PASS |
 
 Production results are recorded after the deploy run.
+
+
+## Self-service registration and account experience (V1 §31, 13.12.2026)
+
+The trainee rule "invitation only" is superseded, subject to the release gates (OR-REG-04). Evidence: local isolated PostgreSQL 15 + production build. "integration" means `tests/integration/self-registration.mjs`.
+
+| ID | Requirement | Implementation | Verification |
+|---|---|---|---|
+| OR-REG-01 | One login for coach and trainees: email, password, show/hide, forgot, registration link, back to landing | `/login` (`login/page.tsx`, `form.tsx`) | PASS (local): integration, E2E |
+| OR-REG-02 | Routing from server-side role; `next` limited to the user's own area; signed-in visitor on `/login` redirected | `routeSignedIn`, `safeNext`/`homePath` (`src/lib/auth/next.ts`), `homeFor` | PASS (local): vitest `auth-next.test.ts`; integration (`next=/coach` ignored for trainee, `//evil` rejected) |
+| OR-REG-03 | Trainee self-registration with email verification: neutral answers, single-use 24 h link, resend voids earlier link, no account before verification, existing-account notice, honeypot, rate limits | `auth.begin_registration`, `resend_registration`, `complete_registration`; `/register`, `/register/check`, `/auth/verify` | PASS (local): pgTAP `j2_self_registration`; integration (incl. concurrent verification → one account) |
+| OR-REG-04 | Server-side release gate, default closed: switch, email configured, approved privacy notice, one owner | `registrationGate()` (`src/server/registration.ts`), `auth.registration_status()` | PASS (local): integration (closed without notice, open after). Production: CLOSED (`PUBLIC_REGISTRATION` unset; email not configured) |
+| OR-REG-05 | Registration grants no coach/owner privilege and no paid service | `complete_registration` (role trainee, origin `self_registration`, no membership); `require_service_entitlement` trigger; `requireService()` | PASS (local): pgTAP (PT403 on chat/metrics), integration (coach routes refused, owner export API refused, service pages gated) |
+| OR-REG-06 | Designed state for non-entitled trainees; Or notified once when onboarding completes | `ServicePending` (`/app`), `notify_self_registration_ready`, coach queue `new_signup` | PASS (local): integration, pgTAP |
+| OR-REG-07 | "החשבון שלי" for both roles: name, contact, email change with verification, password change, devices, sign out others, authenticator | `src/components/account/*`, `src/server/account-actions.ts`, `/app/account`, `/coach/account` | PASS (local): integration (trainee), E2E `account-lifecycle` (coach) |
+| OR-REG-08 | Password change: current required, confirmation, other sessions revoked, old password rejected, security email | `account.changePassword`, `deliverSecurityNotice` | PASS (local): integration |
+| OR-REG-09 | Optional trainee authenticator with replay protection; owner factor untouched | `auth.complete_factor_login`, `requires_login_factor`, `remove_trainee_factor`; `/login/code` | PASS (local): pgTAP, integration |
+| OR-REG-10 | Temporary password (PR #29): 72 h expiry, forced replacement, expired one refused and ends sessions, re-issue only after expiry; 7-day grace for an existing one at deploy | `password_expires_at`, `set_initial_password`, `liveCredential` | PASS (local): pgTAP, integration, `first-password.mjs` |
+| OR-REG-11 | Existing coach invitation flow preserved | `/join`, `coach_trainees.origin` default `invitation` | PASS (local): E2E `activation`/`journeys` |
+| OR-REG-12 | Subscriptions/payments: specification only, no provider, no prices | V1 §31 | NOT APPLICABLE (spec only) |

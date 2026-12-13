@@ -27,7 +27,7 @@ export async function coachClients(): Promise<Client[]> {
   });
 }
 
-export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance"; urgent: boolean;
+export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "new_signup"; urgent: boolean;
   relationshipId: string; who: string; what: string; when?: string; href: string; action: string; notificationIds: string[] };
 
 /** SUX05: prioritized, de-duplicated attention queue; urgent pain reports first, never hidden. */
@@ -38,7 +38,7 @@ export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
     const byRel = new Map(clients.map((c) => [c.relationshipId, c]));
     const { rows: notes } = await client.query<{ id: string; relationship_id: string; kind: string; urgency: string; dedupe_key: string; created_at: Date | string }>(
       "select id, relationship_id, kind, urgency, dedupe_key, created_at from notifications where read_at is null and kind::text = any($1::text[]) order by created_at desc limit 200",
-      [["pain_reported", "checkin_pain", "checkin_low_score", "checkin_overdue"]],
+      [["pain_reported", "checkin_pain", "checkin_low_score", "checkin_overdue", "self_signup_ready"]],
     );
     const items: QueueItem[] = [];
     const painIds = notes.filter((n) => n.kind === "pain_reported").map((n) => n.dedupe_key.split(":")[1]).filter(Boolean);
@@ -62,6 +62,8 @@ export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
         items.push({key:dedupe,kind:"pain",urgent:true,relationshipId:c.relationshipId,who:c.name,what:"דיווח כאב או פציעה בשאלון",when,href:`/coach/clients/${c.relationshipId}?tab=tracking`,action:"לשאלון",notificationIds:[n.id]});
       } else if (n.kind === "checkin_low_score") {
         items.push({ key: dedupe, kind: "checkin_low", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "ציון 1–2 בשאלון המעקב", when, href: `/coach/clients/${c.relationshipId}?tab=tracking`, action: "לשאלון", notificationIds: [n.id] });
+      } else if (n.kind === "self_signup_ready") {
+        items.push({ key: dedupe, kind: "new_signup", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "נרשמה בעצמה והשלימה את שאלון ההיכרות · ממתינה לבחירת מסלול", when, href: `/coach/clients/${c.relationshipId}?tab=membership`, action: "לבחירת מסלול", notificationIds: [n.id] });
       } else {
         items.push({ key: dedupe, kind: "checkin_overdue", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "שאלון המעקב לא מולא במועד", when, href: `/coach/messages/${c.relationshipId}`, action: "לשליחת הודעה", notificationIds: [n.id] });
       }
@@ -79,7 +81,7 @@ export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
     // Health declarations and clearances are trainee-only by backend policy (RLS + health_status_v1 checks
     // is_relationship_trainee; clearance review is service_role only). The coach queue therefore shows no
     // health items; the earlier call here always failed with relationship_unavailable and was silently ignored.
-    const rank = { pain: 0, health_clearance: 1, checkin_low: 2, health_expired: 3, membership_ending: 4, checkin_overdue: 5 };
+    const rank = { pain: 0, health_clearance: 1, checkin_low: 2, health_expired: 3, membership_ending: 4, new_signup: 5, checkin_overdue: 6 };
     return items.sort((a, b) => rank[a.kind] - rank[b.kind]);
   });
 }

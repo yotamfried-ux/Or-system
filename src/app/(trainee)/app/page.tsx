@@ -3,7 +3,8 @@ import { Guide } from "@/components/guide";
 import Link from "next/link";
 import { DataError, must } from "@/lib/db/must";
 import { redirect } from "next/navigation";
-import { requireTrainee } from "@/lib/session";
+import { requireTrainee, serviceAccess } from "@/lib/session";
+import { ServicePending } from "./service-pending";
 import { requestDb } from "@/lib/db/server";
 import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidnightUtc, localRangeToUtc, weekRange } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
@@ -22,6 +23,8 @@ export default async function TraineeHome() {
   const storeDb = await requestDb();
   const ob = must(await storeDb.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
   if (!ob?.completed_at) redirect("/onboarding");
+  const access = await serviceAccess();
+  if (!access?.entitled) return <ServicePending name={firstName(s.displayName)} />;
 
   const prefs=await preferences(s.relationshipId);
   const week = weekRange();

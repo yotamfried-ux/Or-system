@@ -7,7 +7,7 @@ import { signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/
 import { verifyPassword as legacyPassword } from "@/lib/auth/password";
 import { isValidPassword } from "@/lib/auth/password-policy";
 import { mac, passwordHash, verifyPassword, verified, signed } from "./credentials.mjs";
-import { deliverAuthEmailById, deliverEmailChange } from "./email";
+import { deliverAuthEmailById, deliverEmailChange, deliverRegistration, deliverExistingAccountNotice, deliverSecurityNotice } from "./email";
 import { newSeed, openSeed, otpauthUri, sealSeed } from "./factor.mjs";
 
 const identity = { uid:null, role:"or_identity" } as const;
@@ -17,6 +17,10 @@ const options = (maxAge:number) => ({
   secure:process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? true,
 });
 const validUser = "u.email_confirmed_at is not null and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now())";
+// An operator-issued temporary password that expired unused signs nothing in and keeps no session alive.
+const liveCredential = "not (u.password_change_required and u.password_expires_at is not null and u.password_expires_at<=now())";
+const sha256 = (v:string) => createHash("sha256").update(v).digest("hex");
+export type RegisterResult = "sent" | "delivery_failed" | "unavailable";
 const unavailable = { error:{message:"unavailable"} };
 const ok = { error:null };
 
@@ -33,7 +37,7 @@ export async function requestIdentity() {
     return withRequestContext(identity,async db=>{
       const r = await db.query<{id:string;email:string;factor_at:Date|null;must_change_password:boolean}>(`
         select u.id,u.email,case when s.aal='aal2' then s.factor_at end as factor_at,u.password_change_required as must_change_password from auth.sessions s join auth.users u on u.id=s.user_id
-        where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal in ('aal1','aal2') and ${validUser}`,[id]);
+        where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal in ('aal1','aal2') and ${validUser} and ${liveCredential}`,[id]);
       return r.rows[0] ? {...r.rows[0],session_id:id} : null;
     });
   }
@@ -46,11 +50,11 @@ export async function requestIdentity() {
   function contextFor(u:Awaited<ReturnType<typeof user>>):RequestContext {
     return u ? {uid:u.id,role:"authenticated",claims:{sub:u.id,session_id:u.session_id,aal:u.factor_at?"aal2":"aal1",amr:u.factor_at?[{method:"totp",timestamp:Math.floor(+u.factor_at/1000)}]:[],role:"authenticated"}} : {uid:null,role:"anon"};
   }
-  async function allowed(email:string, purpose:string) {
+  async function allowed(email:string, purpose:string, perValue=12, perSource=100) {
     const h = await headers();
     const source = h.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
     return withRequestContext(identity,async db=>{
-      for (const [value,limit] of [[email,12],[source,100]] as const) {
+      for (const [value,limit] of [[email,perValue],[source,perSource]] as const) {
         const r = await db.query(`insert into auth.or_throttle as t values($1,1,now()+interval '10 minutes')
           on conflict(fingerprint) do update set attempts=case when t.until_at<now() then 1 else t.attempts+1 end,
           until_at=case when t.until_at<now() then excluded.until_at else t.until_at end returning attempts`,[mac(purpose+limit,value)]);
@@ -84,29 +88,95 @@ export async function requestIdentity() {
     if(id) await withRequestContext(identity,db=>db.query("update auth.sessions set revoked_at=now(),not_after=now() where id=$1",[id]));
     store.set("or_session","",options(0));
     store.set("or_recovery","",options(0));
+    store.set("or_mfa","",options(0));
     return ok;
   }
-  async function signInWithPassword({email,password}:{email:string;password:string}) {
+  async function signInWithPassword({email,password}:{email:string;password:string}):Promise<{error:null|{message:string};factor?:boolean}> {
     email=email.trim().toLowerCase();
     if (!email || email.length>254 || !password || password.length>1024 || !await allowed(email,"login")) return unavailable;
-    const credential = await withRequestContext(identity,async db=>(await db.query(
-      `select u.id,u.password_hash from auth.users u
+    const credential = await withRequestContext(identity,async db=>(await db.query<{id:string;password_hash:string|null;temp_expired:boolean;factor:boolean}>(
+      `select u.id,u.password_hash,not (${liveCredential}) as temp_expired,auth.requires_login_factor(u.id) as factor
+       from auth.users u
        where lower(u.email)=$1 and ${validUser}`,[email])).rows[0]);
-    const matches=await verifyPassword(password,credential?.password_hash);
-    if (!credential || !(matches || await legacyPassword(password,credential.password_hash))) return unavailable;
+    const matches=await verifyPassword(password,credential?.password_hash ?? "");
+    if (!credential || !(matches || await legacyPassword(password,credential.password_hash ?? ""))) return unavailable;
+    // Only reported after the password itself was verified, so it reveals nothing to someone without it.
+    if (credential.temp_expired) return {error:{message:"temporary_expired"}};
     const id=randomUUID();
+    const pending=credential.factor;
+    const ttl=pending?300:lifetime;
     const created=await withRequestContext(identity,async db=>{
       const locked=await db.query(`select 1 from auth.users u where u.id=$1 and u.password_hash=$2 and ${validUser} for update`,[credential.id,credential.password_hash]);
       if (!locked.rowCount) return false;
       await db.query(`insert into auth.sessions(id,user_id,aal,not_after,created_at,updated_at)
-        values($1,$2,'aal1',now()+$3*interval '1 second',now(),now())`,[id,credential.id,lifetime]);
+        values($1,$2,$4,now()+$3*interval '1 second',now(),now())`,[id,credential.id,ttl,pending?"mfa_pending":"aal1"]);
       return true;
     });
     if(!created) return unavailable;
     await signOut();
-    const expires=new Date(Date.now()+lifetime*1000);
+    const expires=new Date(Date.now()+ttl*1000);
+    if (pending) { store.set("or_mfa",signSessionCookie(id,expires),sessionCookieOptions(expires)); return {error:null,factor:true}; }
     store.set("or_session",signSessionCookie(id,expires),sessionCookieOptions(expires));
     return ok;
+  }
+  /** Second sign-in step for a trainee who enrolled an authenticator. */
+  async function completeFactorLogin(code:string) {
+    const pendingId=verifySessionCookie(store.get("or_mfa")?.value)?.sessionId;
+    if(!pendingId) return "expired" as const;
+    if(!/^[0-9]{6}$/.test(code)) return "wrong" as const;
+    const uid=await withRequestContext(identity,async db=>(await db.query<{user_id:string}>(
+      "select user_id from auth.sessions where id=$1 and aal='mfa_pending' and revoked_at is null and not_after>now()",[pendingId])).rows[0]?.user_id);
+    if(!uid) { store.set("or_mfa","",options(0)); return "expired" as const; }
+    if(!await allowed(uid,"login-factor",8,100)) return "throttled" as const;
+    const step=matchedCounter(await factorSeed(uid,true),code);
+    if(step===null) return "wrong" as const;
+    const id=randomUUID();
+    const expiry=await withRequestContext(identity,async db=>(await db.query<{expires:Date|null}>(
+      "select auth.complete_factor_login($1,$2,$3,$4) as expires",[pendingId,id,step,lifetime])).rows[0]?.expires);
+    if(!expiry) return "wrong" as const;
+    store.set("or_mfa","",options(0));
+    store.set("or_session",signSessionCookie(id,expiry),sessionCookieOptions(expiry));
+    return "ok" as const;
+  }
+  function factorPending() { return !!verifySessionCookie(store.get("or_mfa")?.value); }
+  // ---- self-service registration (gate checked by the caller; see src/server/registration.ts) ----------------
+  /** Queue a registration and email its verification link. The visitor sees the same answer whether or not the
+   *  address already has an account (that address receives a notice instead of a link). */
+  async function register(input:{name:string;email:string;password:string;notice:string}):Promise<RegisterResult> {
+    const email=input.email.trim().toLowerCase();
+    const name=input.name.trim().replace(/\s+/g," ");
+    if(!isValidPassword(input.password)) return "unavailable";
+    if(!await allowed(email,"register",6,30)) return "sent";
+    const hash=await passwordHash(input.password);
+    const id=randomUUID();
+    const outcome=await withRequestContext(identity,async db=>(await db.query<{r:string}>(
+      "select auth.begin_registration($1,$2,$3,$4,$5,$6) as r",[id,email,name,hash,sha256(signed("registration",id)),input.notice])).rows[0]?.r);
+    if(outcome==="unavailable") return "unavailable";
+    if(outcome==="queued") return (await deliverRegistration(id).catch(()=>false)) ? "sent" : "delivery_failed";
+    if(outcome==="exists") return (await deliverExistingAccountNotice(email).catch(()=>false)) ? "sent" : "delivery_failed";
+    return "sent";
+  }
+  async function resendRegistration(emailInput:string):Promise<RegisterResult> {
+    const email=emailInput.trim().toLowerCase();
+    if(email.length>254 || !await allowed(email,"register-resend",4,30)) return "sent";
+    const id=randomUUID();
+    const queued=await withRequestContext(identity,async db=>(await db.query<{r:boolean}>(
+      "select auth.resend_registration($1,$2,$3) as r",[id,email,sha256(signed("registration",id))])).rows[0]?.r);
+    if(!queued) return "sent";
+    return (await deliverRegistration(id).catch(()=>false)) ? "sent" : "delivery_failed";
+  }
+  /** Verify the emailed link, create the account and sign it in. */
+  async function completeRegistration(code:string) {
+    const id=verified("registration",code);
+    if(!id) return false;
+    const sid=randomUUID();
+    const uid=await withRequestContext(identity,async db=>(await db.query<{uid:string|null}>(
+      "select auth.complete_registration($1,$2,$3,$4) as uid",[id,sha256(code),sid,lifetime])).rows[0]?.uid);
+    if(!uid) return false;
+    await signOut();
+    const expires=new Date(Date.now()+lifetime*1000);
+    store.set("or_session",signSessionCookie(sid,expires),sessionCookieOptions(expires));
+    return true;
   }
   // The approved delivery worker can sign a pending request UUID with the
   // recovery domain. No raw reset token is returned to the requester or logged.
@@ -205,6 +275,7 @@ export async function requestIdentity() {
     if(!ok) return "failed" as const;
     const expires=new Date(Date.now()+lifetime*1000);
     store.set("or_session",signSessionCookie(id,expires),sessionCookieOptions(expires));
+    await deliverSecurityNotice(u.email,"password_changed").catch(()=>false);
     return "ok" as const;
   }
   /** Sign out every other device; this session stays. */
@@ -285,5 +356,18 @@ export async function requestIdentity() {
     await signOut();
     return true;
   }
-  return {context,contextFor, account:{changePassword,signOutOthers,otherSessions,factorState,beginFactor,confirmFactor,cancelFactor,requestEmailChange,applyEmailChange}, auth:{stepUp,recoveryKind,getUser:async()=>({data:{user:await user()}}),activate,signOut,signInWithPassword,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
+  /** Remove the sign-in authenticator (trainee accounts only; the owner's is reset by the operator). */
+  async function removeFactor(password:string) {
+    const u=await user();
+    if(!u) return "signed_out" as const;
+    const check=await checkPassword(u.id,password);
+    if(check!=="ok") return check;
+    const removed=await withRequestContext(identity,async db=>(await db.query<{r:boolean}>("select auth.remove_trainee_factor($1) as r",[u.id])).rows[0]?.r);
+    if(!removed) return "failed" as const;
+    await deliverSecurityNotice(u.email,"factor_removed").catch(()=>false);
+    return "ok" as const;
+  }
+  return {context,contextFor, account:{changePassword,signOutOthers,otherSessions,factorState,beginFactor,confirmFactor,cancelFactor,removeFactor,requestEmailChange,applyEmailChange},
+    registration:{register,resendRegistration,completeRegistration},
+    auth:{stepUp,recoveryKind,getUser:async()=>({data:{user:await user()}}),activate,signOut,signInWithPassword,completeFactorLogin,factorPending,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
 }
