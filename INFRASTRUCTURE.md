@@ -34,8 +34,8 @@
 
 ## 3. Environment Topology
 
-- **Staging (`or-review-staging`)**: Deployed on Cloud Run in `or-review-client` (`us-central1`), connected via Cloud SQL Auth Proxy annotation `or-review-client:us-central1:or-review-pg`. Synthetic demo data only (`REVIEW_DEPLOYMENT=1`).
-- **Production**: Not yet provisioned. Will use an isolated Google Cloud project / billing handover to the client.
+- **Staging (`or-review-staging`)**: Deployed on Cloud Run in `or-review-client` (`us-central1`), connected via Cloud SQL Auth Proxy annotation `or-review-client:us-central1:or-review-pg`. Synthetic demo data only (`REVIEW_DEPLOYMENT=on`).
+- **Production (`or-system`)**: Deployed on Cloud Run in `or-review-client` (`us-central1`) at `https://or-system-127461815212.us-central1.run.app`, connected to `or_system_db` via least-privilege `or_runtime` (`OR_SYSTEM_DATABASE_URL`). Automated CI/CD via GitHub Actions + WIF + Artifact Registry (`docs/handoff/cicd-release-workflow.md`).
 - **Local / CI Verification**: Node 24 + PostgreSQL 15+ (`npm test`, `npm run typecheck`, `npm run build`, `npm run check:inventory`). Do not point local runs at production or other projects' databases.
 
 ---

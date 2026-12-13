@@ -18,7 +18,7 @@ export async function coachClients(): Promise<Client[]> {
     const ids = rels.map((r) => r.trainee_id);
     const profiles = ids.length
       ? (await client.query<{ id: string; display_name: string | null }>(
-          "select id, display_name from profiles where id::text = any($1::text[])",
+          "select id, display_name from profiles where id = any($1::uuid[])",
           [ids],
         )).rows
       : [];

@@ -25,7 +25,7 @@ printf "alter role or_runtime password '%s';\n" "$runtime_password" | psql -X -v
 case "$1" in
  schema) npm run types:db; npm run test:db ;;
  integration) npm run test:integration ;;
- browser) node scripts/verify/with-app.mjs npm run test:e2e ;;
+ browser) npm run review:seed; node scripts/verify/with-app.mjs npm run test:e2e ;;
  visual)
    npm run review:seed
    node scripts/verify/with-app.mjs bash -c '

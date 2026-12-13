@@ -22,7 +22,7 @@ const timeAgo = (iso?: string) => {
 export default async function CoachToday() {
   const s = await requireCoach();
   const clients = await coachClients();
-  const [queue, agenda, snap, rows] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients), clientRows()]);
+  const [queue, agenda, snap, rows] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients), clientRows(clients)]);
   const urgent = queue.filter((q) => q.urgent).length;
   return (
     <div className="stack ct-today">

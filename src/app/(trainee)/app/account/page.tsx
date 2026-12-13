@@ -1,6 +1,7 @@
 import { PolicyPreview } from "@/components/policy";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
+import { signOutAction } from "@/app/(auth)/actions";
 import { requireTrainee } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { tierLabel } from "@/lib/clients";
@@ -27,7 +28,7 @@ export default async function Account() {
   const hs = (health.data as { state?: string; expires_on?: string } | null);
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 860, marginInline: "auto", width: "100%" }}>
-      <header className="page-head"><div><h1>חשבון</h1><p><bdi>{s.displayName ?? ""}</bdi></p></div><form action="/auth/signout" method="post"><button className="btn btn--quiet" type="submit"><Icon name="logout" />יציאה</button></form></header>
+      <header className="page-head"><div><h1>חשבון</h1><p><bdi>{s.displayName ?? ""}</bdi></p></div><form action={signOutAction}><button className="btn btn--quiet" type="submit"><Icon name="logout" />יציאה</button></form></header>
       <PolicyPreview/>
 
       <Guide start="help" tier={m?.tier??null} name={s.displayName?.split(" ")[0]??""}/>

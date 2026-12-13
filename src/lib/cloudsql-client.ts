@@ -10,7 +10,12 @@ export type RequestContext = {
 const connectionString =
   process.env.CLOUD_SQL_DATABASE_URL || process.env.DATABASE_URL;
 
-export const pool = new Pool({ connectionString });
+export const pool = new Pool({
+  connectionString,
+  max: Number(process.env.PG_POOL_MAX ?? 15),
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 5_000,
+});
 
 /**
  * Acquires a pooled Postgres client, opens a transaction, binds per-transaction

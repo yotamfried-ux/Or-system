@@ -1,3 +1,4 @@
+import { signOutAction } from "@/app/(auth)/actions";
 import Link from "next/link";
 import "./shell.css";
 import { Wordmark } from "@/components/ui/brand";
@@ -27,7 +28,7 @@ export function CoachShell({ name, owner, children }: { name: string | null; own
         <div className="rail__foot">
           <NavLinks items={[{ href: "/coach/settings", label: "הגדרות", icon: "settings" }]} className="navlink" />
           <span className="rail__who">{name ?? "חשבון"}{owner ? " · בעלת העסק" : ""}</span>
-          <form action="/auth/signout" method="post"><button className="btn btn--ghost btn--sm" type="submit"><Icon name="logout" />יציאה</button></form>
+          <form action={signOutAction}><button className="btn btn--ghost btn--sm" type="submit"><Icon name="logout" />יציאה</button></form>
         </div>
       </nav>
       <BottomNav items={mobile} label="ניווט ראשי" />
