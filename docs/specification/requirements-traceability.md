@@ -168,3 +168,21 @@ Source: `client-source/landing-2026-12-12/originals/landing-update-original.docx
 | OR-ACC-08 | Owner authenticator: enrol, verify, replace with step-up; exposed shared seed retired | `auth.totp_factors`, `src/server/factor.mjs`, `stepUp` | PASS (local): E2E enrolment + step-up on mobile and desktop |
 | OR-ACC-09 | Sessions: logout, sign out other devices, expiry; unauthorized users kept out of coach routes | `signOutAction`, `account.signOutOthers` | PASS (local): E2E expiry, logout, trainee to `/coach` refused |
 | OR-ACC-10 | Approved landing content published by the release, versioned and idempotent | `or_private.release_landing`, `scripts/ops/release-landing.sh`, `deploy.yml` step + content smoke | PASS (local): changed→new version, same→no version, runtime roles refused. Production: PENDING deploy |
+
+Verification of the account-lifecycle candidate (local isolated PG15 + production build, 13.12.2026):
+
+| Check | Result |
+|---|---|
+| typecheck | PASS |
+| build | PASS |
+| vitest | 57/57 PASS |
+| `test:review` | 11/11 PASS |
+| `check:inventory` | PASS (79 tables, 127 public functions) |
+| pgTAP | 700/700 PASS, 20 files, including `j0_account_lifecycle` |
+| Playwright, mobile + desktop | 78 passed, 0 skipped. The 2 "private photos use real GCS" runs are BLOCKED locally because there is no bucket; they run in the Cloud Build FULL tier of `deploy.yml` |
+| axe-wide | 78 audits, 0 violations, including `/coach/account`, password-error state and the expired-link page |
+| width sweep | 32 captures |
+| development-indicator scan | 90 combinations, PASS |
+| PR CI on the pushed SHA | secret-scan, fast-and-build, postgres-and-integration all PASS |
+
+Production results are recorded after the deploy run.

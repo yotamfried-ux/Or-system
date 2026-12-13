@@ -15,7 +15,7 @@ const creds = JSON.parse(readFileSync(".review-credentials.local.json", "utf8"))
 
 const routes = {
   visitor: ["/", "/online", "/login", "/reset", "/join", "/privacy", "/terms", "/accessibility", "/nonexistent-page"],
-  coach: ["/coach", "/coach/clients", "/coach/programs", "/coach/programs/exercises", "/coach/calendar", "/coach/messages", "/coach/reports", "/coach/settings", "/coach/more"],
+  coach: ["/coach", "/coach/clients", "/coach/programs", "/coach/programs/exercises", "/coach/calendar", "/coach/messages", "/coach/reports", "/coach/settings", "/coach/account", "/coach/more"],
   trainee: ["/app", "/app/progress", "/app/calendar", "/app/messages", "/app/account", "/app/account/privacy"],
   newbie: ["/onboarding"],
 };
@@ -28,6 +28,8 @@ const states = [
   ["visitor", "/", "questionnaire answered", async (p) => { const q = p.locator(".lp-quiz"); for (const n of ["להתחזק", "קצת ניסיון", "3"]) await q.getByRole("radio", { name: n, exact: true }).check(); await q.getByRole("radio").last().check(); }],
   ["visitor", "/", "lead form validation error", async (p) => { await p.getByRole("button", { name: "שליחת פנייה" }).click(); await p.waitForTimeout(400); }],
   ["visitor", "/login", "login error", async (p) => { await p.locator("#email").fill("nobody@example.test"); await p.locator("#password").fill("wrong-password-1"); await p.getByRole("button", { name: "כניסה", exact: true }).click(); await p.getByRole("alert").first().waitFor(); }],
+  ["coach", "/coach/account", "password change errors", async (p) => { const f = p.locator("#password form"); await f.getByLabel("סיסמה נוכחית", { exact: true }).fill("wrong-password-1"); await p.locator("#ac-new-password").fill("short"); await p.locator("#ac-new-confirm").fill("other"); await f.getByRole("button", { name: "עדכון הסיסמה" }).click(); await p.waitForTimeout(800); }],
+  ["visitor", "/reset/update", "expired link page", async () => {}],
   ["coach", "/coach/clients", "invite dialog open", async (p) => { await p.getByRole("button", { name: /הזמנת מתאמנת/ }).first().click(); await p.getByRole("dialog").waitFor(); }],
   ["coach", "/coach/clients?f=all", "client profile tabs", async (p) => { await p.locator("a[href^='/coach/clients/']").first().click(); await p.waitForLoadState("networkidle"); }],
   ["coach", "/coach/programs", "program builder", async (p) => { await p.locator("a[href^='/coach/programs/']:not([href*=exercises])").first().click(); await p.waitForLoadState("networkidle"); }],
