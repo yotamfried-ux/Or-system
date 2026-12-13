@@ -45,7 +45,7 @@ jobs:
             HEAD_SHA="$REVIEW_HEAD_SHA"
           else
             HEAD_SHA="$WORKFLOW_HEAD_SHA"
-            prs="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq --arg sha "$HEAD_SHA" '[.[] | select(.state == "open" and .base.ref == "main" and .head.sha == $sha)]')"
+            prs="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" | jq --arg sha "$HEAD_SHA" '[.[] | select(.state == "open" and .base.ref == "main" and .head.sha == $sha)]')"
             count="$(printf '%s' "$prs" | jq 'length')"
             if [ "$count" -eq 0 ]; then
               echo "No open PR targeting main with head SHA $HEAD_SHA"
