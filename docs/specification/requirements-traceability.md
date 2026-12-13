@@ -153,3 +153,18 @@ Source: `client-source/landing-2026-12-12/originals/landing-update-original.docx
 | OR-L12-24 | Instagram in-app browser | — | PENDING: real-device checklist in `instagram-ready-report.md` |
 | OR-L12-25 | Authored copy flagged for review | Marked `AUTHORED` in the content files | CLIENT_APPROVAL_PENDING |
 | OR-L12-26 | UI/UX quality non-regression (owner, 12.12): recover the strongest earlier quality without the old palette/content | Historical `2b177cf` rendered in isolation; A/B/C classification; landing + ONLINE rebuilt (type ramp, rhythm, varied compositions, motion system); rule added to V1 §29, AGENTS.md, CLAUDE.md | IMPLEMENTED; verified locally: E2E 61/1 skipped, landing 6/6, axe 0/72, 16 widths 0 overflow. Evidence: `docs/design/quality-recovery-2026-12-12/`. Expert rubric score is not user evidence |
+
+## Coach account lifecycle (13.12.2026, V1 §30)
+
+| ID | Requirement | Implementation | Verification |
+|---|---|---|---|
+| OR-ACC-01 | No public registration; no visitor can create a coach account | Accounts only by operator SQL / invitation; `auth.issue_account_link` executable by no runtime role | PASS (local): E2E role isolation; pgTAP grants unchanged |
+| OR-ACC-02 | Fresh single-use, expiring owner link; earlier and exposed links voided | `auth.issue_account_link` (≤72 h, voids open links); migration voids open owner links; `scripts/ops/owner-account.mjs`, `owner-account.yml` | PASS (local): E2E (valid, expired, reused, superseded, 72 h cap); ops script against a scratch DB. Production issuance: PENDING (main-only workflow) |
+| OR-ACC-03 | Hebrew activation screen: set and confirm password, validation, then sign in and reach `/coach` | `reset/update` (activation vs reset), `PasswordField`, `NewPasswordPair` | PASS (local): `account-lifecycle.spec.ts` mobile + desktop |
+| OR-ACC-04 | Account settings entry in coach navigation; no duplicate settings page | `/coach/account`; rail, mobile top bar, "עוד"; business settings link to it | PASS (local): E2E navigation |
+| OR-ACC-05 | Password change: current re-verified, other sessions revoked, current rotated, old password rejected | `account.changePassword` | PASS (local): E2E (wrong current, second browser signed out, old rejected, new accepted) |
+| OR-ACC-06 | Email change only after verification of the new mailbox | `auth.email_changes`, `auth.apply_email_change`, `/auth/email` | IMPLEMENTED. Delivery needs Resend; NOT TESTED end-to-end against a real mailbox |
+| OR-ACC-07 | Forgotten password: neutral, expiring, single use | `/reset`, `/reset/update` | PASS (local): E2E. Production email delivery: BLOCKED until Resend is configured and verified |
+| OR-ACC-08 | Owner authenticator: enrol, verify, replace with step-up; exposed shared seed retired | `auth.totp_factors`, `src/server/factor.mjs`, `stepUp` | PASS (local): E2E enrolment + step-up on mobile and desktop |
+| OR-ACC-09 | Sessions: logout, sign out other devices, expiry; unauthorized users kept out of coach routes | `signOutAction`, `account.signOutOthers` | PASS (local): E2E expiry, logout, trainee to `/coach` refused |
+| OR-ACC-10 | Approved landing content published by the release, versioned and idempotent | `or_private.release_landing`, `scripts/ops/release-landing.sh`, `deploy.yml` step + content smoke | PASS (local): changed→new version, same→no version, runtime roles refused. Production: PENDING deploy |

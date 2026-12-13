@@ -70,6 +70,9 @@ jobs:
           for i in $(seq 1 30); do pg_isready -h 127.0.0.1 -p 5432 && break; sleep 1; done
           export OR_SYSTEM_ADMIN_URL="$(gcloud secrets versions access latest --secret=OR_SYSTEM_ADMIN_URL --project="$GCP_PROJECT")"
           bash scripts/db/migrate-live.sh
+          # Approved landing content (versioned, idempotent: no new version when the live one matches).
+          DB_URL="$(printf '%s' "$OR_SYSTEM_ADMIN_URL" | sed -E 's|\?host=.*||')?host=127.0.0.1&port=5432" \
+            bash scripts/ops/release-landing.sh src/content/landing-cms-2026-12-12.json
 
       - name: Deploy candidate revision without traffic, smoke test, and promote or rollback
         run: |
@@ -111,6 +114,12 @@ jobs:
           check_code "/coach" "307" || smoke_ok=0
           check_code "/review" "404" || smoke_ok=0
           check_code "/api/internal/jobs" "401" || smoke_ok=0
+          check_text() {
+            local path="$1" text="$2"
+            if curl -fsS "$CAND_URL$path" | grep -qF "$text"; then echo "SMOKE $path contains expected text"; else echo "SMOKE $path is missing expected text"; return 1; fi
+          }
+          check_text "/" "$(jq -r '.hero.title' src/content/landing-cms-2026-12-12.json)" || smoke_ok=0
+          check_text "/login" "כניסה לחשבון" || smoke_ok=0
 
           if [ "$smoke_ok" != "1" ]; then
             echo "Smoke tests FAILED on $NEW_REV. Keeping 100% traffic on $PREV_REV."

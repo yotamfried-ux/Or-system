@@ -71,3 +71,44 @@ begin
   return expires;
 end $$;
 revoke all on function auth.issue_account_link(uuid, uuid, text, interval) from public, anon, authenticated, service_role, or_identity;
+
+-- A previously issued owner activation link was exposed in a report. Void every
+-- outstanding link of a current owner once, at deploy; a fresh link is issued
+-- only through the operator workflow (.github/workflows/owner-account.yml).
+update auth.password_reset_tokens t set used_at = now()
+ where t.used_at is null
+   and t.user_id in (select g.profile_id from or_private.owner_grants g where g.revoked_at is null);
+
+-- Release publication of approved landing content (versioned, idempotent).
+-- Operator only (deploy workflow, admin connection): no runtime role may call it.
+-- If the live version already carries exactly this content, nothing changes.
+-- Otherwise the draft is replaced and a new immutable version is published on
+-- the owner's behalf; the audit row names the operator path explicitly.
+create function or_private.release_landing(p_content jsonb, p_request_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  owner uuid; live public.landing_versions; d public.landing_drafts; v public.landing_versions;
+  digest text := encode(extensions.digest(convert_to(p_content::text, 'UTF8'), 'sha256'), 'hex');
+begin
+  perform pg_advisory_xact_lock(hashtextextended('landing_publication', 0));
+  select g.profile_id into owner from or_private.owner_grants g where g.revoked_at is null order by g.granted_at limit 1;
+  if owner is null then raise exception using errcode = '42501', message = 'owner_required'; end if;
+  perform or_private.validate_landing_content(p_content);
+  if coalesce(btrim(p_content->'hero'->>'title'), '') = '' then
+    raise exception using errcode = '22023', message = 'landing_incomplete';
+  end if;
+  select lv.* into live from public.landing_state s join public.landing_versions lv on lv.id = s.live_version_id where s.id = 1;
+  if found and live.content_sha256 = digest then
+    return jsonb_build_object('changed', false, 'version', live.version, 'sha256', digest);
+  end if;
+  update public.landing_drafts set content = p_content, revision = revision + 1, updated_at = now(), updated_by = owner
+    where id = 1 returning * into d;
+  insert into public.landing_versions(id, version, content, plans, content_sha256, draft_revision, published_by)
+    select p_request_id, coalesce(max(version), 0) + 1, p_content, or_private.landing_plan_projection(p_content), digest, d.revision, owner
+      from public.landing_versions
+    returning * into v;
+  update public.landing_state set live_version_id = v.id, revision = revision + 1, changed_at = now(), changed_by = owner where id = 1;
+  perform or_private.audit_details(null, 'landing_released_by_operator', v.id, jsonb_build_object('version', v.version, 'sha256', digest));
+  return jsonb_build_object('changed', true, 'version', v.version, 'sha256', digest);
+end $$;
+revoke all on function or_private.release_landing(jsonb, uuid) from public, anon, authenticated, service_role, or_identity;
