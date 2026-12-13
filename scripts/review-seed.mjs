@@ -2,7 +2,7 @@
 import {admin,db,synthetic} from "./verify/fixture.mjs";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 const TZ = "Asia/Jerusalem";
 
 const sql = (statement) => execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", db, "-c", statement], { encoding: "utf8" }).trim();
@@ -244,19 +244,8 @@ async function main() {
   }
 
   // ---------------------------------------------------------------- landing page draft + publication (LP)
-  const landing = {
-    hero: { eyebrow: "אור · אימוני כוח וליווי אישי", title: "אימונים שמתאימים לחיים שלך", subtitle: "תוכנית אישית, ליווי אונליין ואימונים בסטודיו.", cta_label: "לשיחת היכרות" },
-    about: { title: "נעים להכיר, אני אור", body: catalog.intro[0], approach: catalog.intro.slice(1,3).join(" ") },
-    services: [
-      { kind: "online", title: "ליווי אונליין", body: "תוכנית אימונים אישית באפליקציה, שאלון מעקב קבוע ותקשורת ישירה." },
-      { kind: "personal", title: "אימון אישי", body: "אימון בסטודיו, בליווי אישי, עם תשומת לב לטכניקה ולהתקדמות." },
-      { kind: "group", title: "אימונים קבוצתיים", body: "קבוצות קטנות לכוח וכושר, בזמנים קבועים." },
-    ],
-    plans: plans.map(([code])=>({code,show_price:false})),
-    contact: {},
-    seo: { title: "אור · אימונים וליווי אישי", description: "אימוני כוח, ליווי אונליין ואימונים קבוצתיים. השאירו פרטים לשיחת היכרות." },
-    sections: ["about", "services", "plans", "contact"],
-  };
+  // The exact Dec 12 public landing content (same JSON the production publication uses).
+  const landing = JSON.parse(readFileSync("src/content/landing-cms-2026-12-12.json", "utf8"));
   const lp = await call(or.client, "save_landing_draft_v1", { p_expected_revision: 0, p_content: landing });
   await call(or.client, "publish_landing_v1", { p_request_id: randomUUID(), p_expected_revision: lp.revision });
   const service = admin;

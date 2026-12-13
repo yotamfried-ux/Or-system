@@ -20,6 +20,8 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
+  // Inter only sets short Latin labels (BASIC, PREMIUM, tags); Heebo carries the first paint, so Inter is not preloaded.
+  preload: false,
 });
 
 export const metadata: Metadata = {

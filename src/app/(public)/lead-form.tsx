@@ -40,7 +40,7 @@ export function LeadForm({ plans }: { plans: { code: string; title: string }[] }
         <label htmlFor="lead-name">שם</label>
         <input id="lead-name" name="name" className="input" autoComplete="name" required minLength={2} maxLength={80} aria-invalid={state.kind === "error" && state.field === "name" ? true : undefined} />
       </div>
-      <fieldset className="field">
+      <div className="lp-form__reach"><fieldset className="field">
         <legend>איך לחזור אליך?</legend>
         <div className="choices">
           <label className="choice"><input type="radio" name="kind" checked={kind === "phone"} onChange={() => setKind("phone")} /><span>טלפון</span></label>
@@ -50,9 +50,9 @@ export function LeadForm({ plans }: { plans: { code: string; title: string }[] }
       <div className="field">
         <label htmlFor="lead-contact">{kind === "phone" ? "מספר טלפון" : "כתובת אימייל"}</label>
         <input id="lead-contact" name="contact" className="input ltr" type={kind === "phone" ? "tel" : "email"} inputMode={kind === "phone" ? "tel" : "email"} autoComplete={kind === "phone" ? "tel" : "email"} required aria-invalid={state.kind === "error" && state.field === "contact" ? true : undefined} />
-      </div>
+      </div></div>
       {plans.length > 0 && (
-        <div className="field">
+        <div className="field lp-form__wide">
           <label htmlFor="lead-plan">מסלול שמעניין אותך <span className="meta">(רשות)</span></label>
           <select id="lead-plan" name="plan" className="select"><option value="">עוד לא יודע/ת</option>{plans.map((p) => <option key={p.code} value={p.code}>{p.title}</option>)}</select>
         </div>

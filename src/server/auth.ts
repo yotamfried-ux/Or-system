@@ -6,7 +6,8 @@ import { withRequestContext, type RequestContext } from "@/lib/cloudsql-client";
 import { signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/lib/auth/session";
 import { verifyPassword as legacyPassword } from "@/lib/auth/password";
 import { mac, passwordHash, verifyPassword, verified, signed } from "./credentials.mjs";
-import { deliverAuthEmailById } from "./email";
+import { deliverAuthEmailById, deliverEmailChange } from "./email";
+import { newSeed, openSeed, otpauthUri, sealSeed } from "./factor.mjs";
 
 const identity = { uid:null, role:"or_identity" } as const;
 const lifetime = 8*3600;
@@ -54,10 +55,18 @@ export async function requestIdentity() {
       return true;
     });
   }
+  // The account's own enrolled authenticator (auth.totp_factors). The former shared OWNER_TOTP_SECRET seed is not
+  // read: it was exposed, so it must authorise nothing. Owner status is enforced in auth.rotate_owner_session.
+  async function factorSeed(uid:string, confirmed:boolean) {
+    const row=await withRequestContext(identity,async db=>(await db.query<{secret_box:string;confirmed_at:Date|null}>(
+      "select secret_box,confirmed_at from auth.totp_factors where user_id=$1",[uid])).rows[0]);
+    if(!row || (confirmed && !row.confirmed_at) || (!confirmed && row.confirmed_at)) return null;
+    return openSeed(row.secret_box,uid) as string|null;
+  }
   async function stepUp(code:string) {
     const u=await user();
-    if(!u || u.id!==process.env.OWNER_TOTP_USER_ID || !await allowed(u.id,"owner-factor")) return false;
-    const step=matchedCounter(process.env.OWNER_TOTP_SECRET,code);
+    if(!u || !/^[0-9]{6}$/.test(code) || !await allowed(u.id,"owner-factor")) return false;
+    const step=matchedCounter(await factorSeed(u.id,true),code);
     if(step===null) return false;
     const id=randomUUID();
     const expiry=await withRequestContext(identity,async db=>(await db.query<{expires:Date|null}>(
@@ -118,6 +127,17 @@ export async function requestIdentity() {
     await withRequestContext(identity,db=>db.query("select auth.queue_activation($1,$2,$3,$4)",[email,token,id,digest]));
     await deliverAuthEmailById(id).catch(() => false);
   }
+  /** What the pending one-use link is for, without consuming it: first-time activation (no password yet) or reset. */
+  async function recoveryKind() {
+    const token=store.get("or_recovery")?.value;
+    const id=verified("recovery",token);
+    if(!id) return null;
+    const row=await withRequestContext(identity,async db=>(await db.query<{has_password:boolean}>(
+      `select (u.password_hash is not null) as has_password from auth.password_reset_tokens r join auth.users u on u.id=r.user_id
+       where r.id=$1 and r.token_hash=$2 and r.used_at is null and r.expires_at>now() and u.deleted_at is null`,
+      [id,createHash("sha256").update(token!).digest("hex")])).rows[0]);
+    return row ? (row.has_password ? "reset" as const : "activation" as const) : null;
+  }
   async function exchangeCodeForSession(code:string) {
     if (!verified("recovery",code)) return unavailable;
     store.set("or_recovery",code,options(1200));
@@ -147,5 +167,119 @@ export async function requestIdentity() {
     await signOut();
     return ok;
   }
-  return {context,contextFor, auth:{stepUp,getUser:async()=>({data:{user:await user()}}),activate,signOut,signInWithPassword,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
+  // ---- authenticated account management -------------------------------------------------------------------
+  async function credential(uid:string) {
+    return withRequestContext(identity,async db=>(await db.query<{password_hash:string|null;email:string}>(
+      `select u.password_hash,u.email from auth.users u where u.id=$1 and ${validUser}`,[uid])).rows[0]);
+  }
+  async function checkPassword(uid:string, password:string) {
+    if(!password || password.length>1024 || !await allowed(uid,"reauth")) return "throttled_or_invalid" as const;
+    const c=await credential(uid);
+    if(!c?.password_hash) return "wrong" as const;
+    return (await verifyPassword(password,c.password_hash)) || (await legacyPassword(password,c.password_hash)) ? "ok" as const : "wrong" as const;
+  }
+  /** Change the password of the signed-in account after re-verifying the current one. Every session of the
+   *  account is revoked (other devices are signed out) and this browser receives a fresh session. */
+  async function changePassword(current:string, next:string) {
+    const u=await user();
+    if(!u) return "signed_out" as const;
+    if(next.length<10 || next.length>1024) return "weak" as const;
+    const check=await checkPassword(u.id,current);
+    if(check!=="ok") return check;
+    if(current===next) return "same" as const;
+    const hash=await passwordHash(next);
+    const id=randomUUID();
+    const ok=await withRequestContext(identity,async db=>{
+      const updated=await db.query(`update auth.users u set password_hash=$2 where u.id=$1 and ${validUser}`,[u.id,hash]);
+      if(!updated.rowCount) return false;
+      await db.query("update auth.password_reset_tokens set used_at=now() where user_id=$1 and used_at is null",[u.id]);
+      await db.query("update auth.sessions set revoked_at=now(),not_after=now() where user_id=$1 and revoked_at is null",[u.id]);
+      await db.query(`insert into auth.sessions(id,user_id,aal,not_after,created_at,updated_at)
+        values($1,$2,'aal1',now()+$3*interval '1 second',now(),now())`,[id,u.id,lifetime]);
+      return true;
+    });
+    if(!ok) return "failed" as const;
+    const expires=new Date(Date.now()+lifetime*1000);
+    store.set("or_session",signSessionCookie(id,expires),sessionCookieOptions(expires));
+    return "ok" as const;
+  }
+  /** Sign out every other device; this session stays. */
+  async function signOutOthers() {
+    const u=await user();
+    if(!u) return 0;
+    return withRequestContext(identity,async db=>(await db.query(
+      "update auth.sessions set revoked_at=now(),not_after=now() where user_id=$1 and id<>$2 and revoked_at is null and not_after>now()",[u.id,u.session_id])).rowCount??0);
+  }
+  async function otherSessions() {
+    const u=await user();
+    if(!u) return 0;
+    return withRequestContext(identity,async db=>Number((await db.query<{n:string}>(
+      "select count(*) as n from auth.sessions where user_id=$1 and id<>$2 and revoked_at is null and not_after>now()",[u.id,u.session_id])).rows[0].n));
+  }
+  async function factorState() {
+    const u=await user();
+    if(!u) return {enrolled:false,pending:false};
+    const row=await withRequestContext(identity,async db=>(await db.query<{confirmed_at:Date|null}>(
+      "select confirmed_at from auth.totp_factors where user_id=$1",[u.id])).rows[0]);
+    return {enrolled:!!row?.confirmed_at,pending:!!row && !row.confirmed_at};
+  }
+  /** Start (or restart) private authenticator enrolment. Needs the current password; replacing a confirmed
+   *  authenticator additionally needs a valid code from it (verified step-up on this session). */
+  async function beginFactor(password:string, replacing:boolean, stepUpActive:boolean) {
+    const u=await user();
+    if(!u) return {error:"signed_out" as const};
+    const check=await checkPassword(u.id,password);
+    if(check!=="ok") return {error:check};
+    if(replacing && !stepUpActive) return {error:"step_up" as const};
+    const seed=newSeed();
+    const box=sealSeed(seed,u.id);
+    const written=await withRequestContext(identity,async db=>(await db.query(
+      `insert into auth.totp_factors as f(user_id,secret_box,confirmed_at) values($1,$2,null)
+       on conflict(user_id) do update set secret_box=excluded.secret_box,confirmed_at=null,created_at=now()
+       where f.confirmed_at is null or $3`,[u.id,box,replacing])).rowCount);
+    if(!written) return {error:"step_up" as const};
+    return {seed,uri:otpauthUri(seed)};
+  }
+  async function confirmFactor(code:string) {
+    const u=await user();
+    if(!u || !/^[0-9]{6}$/.test(code) || !await allowed(u.id,"factor-enrol")) return false;
+    const seed=await factorSeed(u.id,false);
+    if(matchedCounter(seed,code)===null) return false;
+    return withRequestContext(identity,async db=>!!(await db.query(
+      "update auth.totp_factors set confirmed_at=now() where user_id=$1 and confirmed_at is null",[u.id])).rowCount);
+  }
+  async function cancelFactor() {
+    const u=await user();
+    if(!u) return;
+    await withRequestContext(identity,db=>db.query("delete from auth.totp_factors where user_id=$1 and confirmed_at is null",[u.id]));
+  }
+  /** Ask to move the sign-in address. Nothing changes until the new mailbox confirms within 30 minutes. */
+  async function requestEmailChange(password:string, email:string) {
+    const u=await user();
+    if(!u) return "signed_out" as const;
+    email=email.trim().toLowerCase();
+    if(email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "invalid" as const;
+    const check=await checkPassword(u.id,password);
+    if(check!=="ok") return check;
+    if(email===u.email.toLowerCase()) return "same" as const;
+    const id=randomUUID();
+    const digest=createHash("sha256").update(signed("email-change",id)).digest("hex");
+    await withRequestContext(identity,async db=>{
+      await db.query("update auth.email_changes set used_at=now() where user_id=$1 and used_at is null",[u.id]);
+      // An address already in use gets no challenge, but the answer stays the same (no enumeration).
+      await db.query(`insert into auth.email_changes(id,user_id,new_email,token_hash,expires_at)
+        select $1,$2,$3,$4,now()+interval '30 minutes' where not exists(select 1 from auth.users where lower(email)=$3)`,[id,u.id,email,digest]);
+    });
+    return (await deliverEmailChange(id).catch(()=>false)) ? "sent" as const : "sent_unverified" as const;
+  }
+  async function applyEmailChange(code:string) {
+    const id=verified("email-change",code);
+    if(!id) return false;
+    const changed=await withRequestContext(identity,async db=>(await db.query<{uid:string|null}>(
+      "select auth.apply_email_change($1,$2) as uid",[id,createHash("sha256").update(code).digest("hex")])).rows[0]?.uid);
+    if(!changed) return false;
+    await signOut();
+    return true;
+  }
+  return {context,contextFor, account:{changePassword,signOutOthers,otherSessions,factorState,beginFactor,confirmFactor,cancelFactor,requestEmailChange,applyEmailChange}, auth:{stepUp,recoveryKind,getUser:async()=>({data:{user:await user()}}),activate,signOut,signInWithPassword,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
 }

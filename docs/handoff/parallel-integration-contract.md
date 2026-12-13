@@ -118,3 +118,12 @@
 - **Authorization:** Allowed **ONLY** when `REVIEW_DEPLOYMENT === "on"` or `NODE_ENV !== "production"`. Returns `404` / redirects to `/` in production.
 - **Responsible Agent:** Antigravity (server gate), Claude (review UI).
 - **Status:** `IMPLEMENTED`.
+
+---
+
+## Public release switches
+| Variable | Public release | Effect |
+|---|---|---|
+| `REVIEW_DEPLOYMENT` | **unset** | Review bar, demo logins, `/review*`, `/llms.txt`, review screenshots (now served only by `/review/shot/*`, never from `public/`) return 404 / are not rendered |
+| `LEADS_ENABLED` | `on` only after Or/legal approve the privacy notice | When not `on`, `POST /api/v1/leads` returns 404 and the landing page shows a closed-contact notice instead of the form |
+| `LANDING_INDEXING` | `on` on the final public host only | Enables indexing + sitemap; otherwise noindex and `Disallow: /` |

@@ -18,14 +18,15 @@ test("invitation requires mailbox control, activation is single-use and reset re
     await page.goto(url);
     await page.locator("#password").fill(value);
     await page.locator("#confirm").fill(value);
-    await page.getByRole("button",{name:"שמירת סיסמה"}).click();
+    await page.getByRole("button",{name:/^(הפעלת החשבון|שמירת הסיסמה)$/}).click();
   }
   const activation=link();
   expect(sql(`select count(*) from auth.users where email='${email}' and email_confirmed_at is not null`)).toBe("0");
   await change(activation,password);
-  await page.waitForURL("**/login?reset=done");
-  await change(activation,randomUUID());
-  await expect(page.getByRole("alert")).toBeVisible();
+  await page.waitForURL("**/login?activated=1");
+  await page.goto(activation);
+  await expect(page.getByRole("heading",{name:"הקישור כבר לא בתוקף"})).toBeVisible();
+  await expect(page.locator("#password")).toHaveCount(0);
   await page.goto("/login");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
@@ -37,7 +38,7 @@ test("invitation requires mailbox control, activation is single-use and reset re
   await page.goto("/reset");
   await page.locator("[name=email]").fill(email);
   await page.getByRole("button", { name: "שליחת קישור" }).click();
-  await expect(page.getByRole("status").filter({hasText:"האיפוס"})).toBeVisible();
+  await expect(page.getByRole("status").filter({hasText:"נשלח אליה קישור"})).toBeVisible();
   await change(link(),randomUUID());
   await page.waitForURL("**/login?reset=done");
   expect(sql(`select count(*) from auth.sessions s join auth.users u on u.id=s.user_id where u.email='${email}' and revoked_at is null`)).toBe("0");

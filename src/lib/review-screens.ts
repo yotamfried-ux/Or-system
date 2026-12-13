@@ -7,6 +7,7 @@ export type ReviewGroup = { as: "visitor" | "coach" | "trainee" | "newbie"; he: 
 export const reviewScreens: ReviewGroup[] = [
   { as: "visitor", he: "מבקרת באתר", en: "Visitor (public site)", widths: [390, 1440], items: [
     { path: "/", he: "דף הנחיתה", en: "Landing page", slug: "landing" },
+    { path: "/online", he: "ליווי אונליין (BASIC / PREMIUM)", en: "Online coaching details", slug: "online" },
     { path: "/privacy", he: "מדיניות פרטיות", en: "Privacy policy", slug: "privacy" },
     { path: "/terms", he: "תקנון", en: "Terms", slug: "terms" },
     { path: "/accessibility", he: "הצהרת נגישות", en: "Accessibility statement", slug: "accessibility" },

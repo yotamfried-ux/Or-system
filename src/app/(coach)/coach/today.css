@@ -71,3 +71,14 @@ a.tile:hover { box-shadow: inset 0 0 0 2px var(--ink); }
  .ct-today .queue > li { grid-template-columns:minmax(0,1fr); }
  .ct-today .queue > li > .queue__act { grid-column:1; }
 }
+/* Phones: fit the whole week (Or's reference shows all seven days at 390px) instead of hiding today's column off-screen. */
+@media (max-width: 600px) {
+  .wm { min-width: 290px; font-size: 13px; }
+  .wm th, .wm td { padding: 6px 1px; }
+  .wm thead th { font-size: 11.5px; }
+  .wm thead th small { font-size: 11px; }
+  .wm th[scope="row"] { padding-inline-end: 6px; max-width: 6.5em; overflow: hidden; text-overflow: ellipsis; }
+  .wm-alert { margin-inline-start: 2px; font-size: 0; gap: 0; }
+  .wm-alert svg { width: 13px; height: 13px; }
+  .wm-cell { width: 20px; height: 20px; }
+}

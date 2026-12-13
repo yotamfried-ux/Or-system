@@ -75,3 +75,33 @@ SEO 61 comes from two audits: "blocked from indexing" is intentional until the f
 **Re-measured SEO after the meta-description fallback:** 69; the only failing audit is "blocked from indexing", which is intentional until the final host sets `LANDING_INDEXING=on` (would then be 100 unless other audits fail).
 
 **Automated visual comparison with Or's reference HTML: BLOCKED in this environment.** The reference loads Tailwind from a CDN and placeholder images from a host the sandbox network does not allow, so it cannot be rendered here for a pixel comparison. The earlier comparison at 1440 and 390 was by eye. It needs a run on a machine with internet access (or an offline copy of the reference).
+
+## Update 12.12.2026: Or's landing update, ONLINE page, and UI/UX quality recovery
+
+**Scope:** Or's Dec 12 landing requirements (ten sections, PRIVATE/SHARED flip cards, questionnaire question 4, nine
+FAQ items, WhatsApp +972503501535 with contextual messages, `/online` with BASIC/PREMIUM and a comparison, no prices).
+After that came the owner's quality-regression feedback. The strongest earlier landing (`2b177cf`) was rendered in
+isolation and compared, and its hierarchy, rhythm, compositions and motion were recovered in Or's palette and Heebo.
+Details, screenshots and scores: `docs/design/quality-recovery-2026-12-12/README.md`. The non-regression rule is in
+V1 §29 and AGENTS.md.
+
+**Verification on the final candidate (local production build, synthetic data):**
+- Landing E2E: 6/6
+- Full E2E: 61 passed, 1 skipped
+- axe: 0 violations in 72 audits
+- 8 widths × 2 pages: 0 overflow
+- Indicators: PASS
+- Lighthouse desktop: 100
+- Lighthouse mobile `/`: performance 95–96, LCP 2.66–2.79 s (LCP target not met locally; re-measure on Cloud Run PENDING)
+
+**Release notes for Antigravity:**
+- Merge `claude/gallant-mccarthy-x84096` into `release/or-instagram-ready`.
+- Publish `src/content/landing-cms-2026-12-12.json` through the landing save/publish RPCs, as `scripts/review-seed.mjs` does.
+- Keep `LEADS_ENABLED` off until privacy/terms are approved; the closing section then shows WhatsApp only.
+- Deploy only to Cloud Run `or-review-staging` in `or-review-client`.
+
+**Still pending:**
+- Instagram in-app browser on a real iPhone and Android (open the bio link, scroll, turn the PRIVATE/SHARED cards, answer the questionnaire, tap WhatsApp and confirm the prefilled message, open `/online` and go back)
+- Firefox/WebKit
+- Mobile LCP on Cloud Run
+- Client approvals: testimonials, AUTHORED copy, photo/OG selection, prices, privacy/terms, accessibility coordinator

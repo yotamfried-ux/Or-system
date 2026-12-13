@@ -1,0 +1,149 @@
+name: Owner Account (operator)
+
+# Manual operator actions on the single owner (coach) account in production.
+# Runs only from main (WIF is IAM-restricted to refs/heads/main). Never creates an
+# account, never prints an email address, link, token or secret. The issued link
+# is delivered by email (when the runtime has a verified sender) or stored as a
+# new version of Secret Manager secret OR_OWNER_ACTIVATION_LINK for a private
+# handover; earlier versions are destroyed. See docs/handoff/owner-account.md.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "status | issue | void | reset-factor"
+        type: choice
+        options: [status, issue, void, reset-factor]
+        default: status
+      delivery:
+        description: "issue only: auto (email if configured, otherwise private handover) | email | handover"
+        type: choice
+        options: [auto, email, handover]
+        default: auto
+      hours:
+        description: "issue only: link lifetime in hours (max 72)"
+        default: "48"
+      confirm:
+        description: "type OWNER to run issue, void or reset-factor"
+        default: ""
+
+concurrency:
+  group: owner-account
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  operate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GCP_PROJECT: or-review-client
+      GCP_REGION: us-central1
+      CLOUD_RUN_SERVICE: or-system
+      CLOUDSQL_INSTANCE: or-review-client:us-central1:or-review-pg
+      PUBLIC_URL: https://or-system-127461815212.us-central1.run.app
+      ACTION: ${{ inputs.action }}
+      DELIVERY: ${{ inputs.delivery }}
+      HOURS: ${{ inputs.hours }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: Require confirmation for changes
+        run: |
+          case "$ACTION" in status) ;; *) [ "$CONFIRM" = "OWNER" ] || { echo "Type OWNER in 'confirm' to run $ACTION."; exit 1; } ;; esac
+          [[ "$HOURS" =~ ^[0-9]{1,2}$ ]] || { echo "hours must be a number"; exit 1; }
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install database driver only
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Run
+        run: |
+          set -euo pipefail
+          umask 077
+          WORK="$(mktemp -d)"
+          trap 'shred -u "$WORK"/* 2>/dev/null || true; rm -rf "$WORK"' EXIT
+
+          # Runtime configuration of the live service: plain values or Secret Manager references.
+          gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" \
+            --format=json | jq '.spec.template.spec.containers[0].env // []' > "$WORK/env.json"
+          # Writes a runtime value to $WORK/<name>; masked in the calling shell.
+          runtime() {
+            local name="$1" ref version
+            ref="$(jq -r --arg n "$name" '.[] | select(.name == $n) | .valueFrom.secretKeyRef.name // empty' "$WORK/env.json")"
+            if [ -n "$ref" ]; then
+              version="$(jq -r --arg n "$name" '.[] | select(.name == $n) | .valueFrom.secretKeyRef.key // "latest"' "$WORK/env.json")"
+              gcloud secrets versions access "$version" --secret="$ref" --project="$GCP_PROJECT" > "$WORK/$name" 2>/dev/null || : > "$WORK/$name"
+            else
+              jq -r --arg n "$name" '.[] | select(.name == $n) | .value // empty' "$WORK/env.json" | tr -d '\n' > "$WORK/$name"
+            fi
+            if [ -s "$WORK/$name" ]; then echo "::add-mask::$(cat "$WORK/$name")"; fi
+          }
+
+          curl -sSL https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.3/cloud-sql-proxy.linux.amd64 -o "$WORK/cloud-sql-proxy"
+          chmod +x "$WORK/cloud-sql-proxy"
+          "$WORK/cloud-sql-proxy" "$CLOUDSQL_INSTANCE" --port 5432 >/dev/null 2>&1 &
+          PROXY_PID=$!
+          trap 'kill $PROXY_PID 2>/dev/null || true; shred -u "$WORK"/* 2>/dev/null || true; rm -rf "$WORK"' EXIT
+          for i in $(seq 1 30); do (echo > /dev/tcp/127.0.0.1/5432) 2>/dev/null && break; sleep 1; done
+
+          ADMIN="$(gcloud secrets versions access latest --secret=OR_SYSTEM_ADMIN_URL --project="$GCP_PROJECT")"
+          echo "::add-mask::$ADMIN"
+          export DATABASE_URL="$(printf '%s' "$ADMIN" | sed -E 's|\?host=.*||')?host=127.0.0.1&port=5432"
+          echo "::add-mask::$DATABASE_URL"
+
+          if [ "$ACTION" != "issue" ]; then
+            node scripts/ops/owner-account.mjs "$ACTION"
+            exit 0
+          fi
+
+          for n in SESSION_SECRET NEXT_PUBLIC_APP_URL RESEND_API_KEY EMAIL_FROM; do runtime "$n"; done
+          export SESSION_SECRET="$(cat "$WORK/SESSION_SECRET")"
+          [ -n "$SESSION_SECRET" ] || { echo "BLOCKED: the deployer cannot read the service's SESSION_SECRET (needs secretAccessor on that secret)."; exit 1; }
+          APP_URL="$(cat "$WORK/NEXT_PUBLIC_APP_URL")"; export APP_URL="${APP_URL:-$PUBLIC_URL}"
+          export RESEND_API_KEY="$(cat "$WORK/RESEND_API_KEY")" EMAIL_FROM="$(cat "$WORK/EMAIL_FROM")"
+
+          mode="$DELIVERY"
+          if [ "$mode" = "auto" ]; then
+            if [ -n "$RESEND_API_KEY" ] && [ -n "$EMAIL_FROM" ]; then mode=email; else mode=handover; fi
+          fi
+          echo "Delivery: $mode"
+
+          if [ "$mode" = "email" ]; then
+            node scripts/ops/owner-account.mjs issue --deliver=email --hours="$HOURS"
+            exit 0
+          fi
+
+          # Private handover: the link only ever exists in this runner's private temp
+          # directory and in Secret Manager; older versions of the handover secret are destroyed.
+          gcloud secrets describe OR_OWNER_ACTIVATION_LINK --project="$GCP_PROJECT" >/dev/null 2>&1 || \
+            gcloud secrets create OR_OWNER_ACTIVATION_LINK --project="$GCP_PROJECT" \
+              --replication-policy=automatic --labels=purpose=owner-handover >/dev/null
+          LINK_OUT="$WORK/link" node scripts/ops/owner-account.mjs issue --deliver=file --hours="$HOURS"
+          if ! gcloud secrets versions add OR_OWNER_ACTIVATION_LINK --project="$GCP_PROJECT" --data-file="$WORK/link" >/dev/null; then
+            node scripts/ops/owner-account.mjs void
+            echo "BLOCKED: could not store the link in Secret Manager; it was voided."
+            exit 1
+          fi
+          latest="$(gcloud secrets versions list OR_OWNER_ACTIVATION_LINK --project="$GCP_PROJECT" --filter='state=ENABLED' --sort-by='~createTime' --format='value(name.basename())' | head -n1)"
+          for v in $(gcloud secrets versions list OR_OWNER_ACTIVATION_LINK --project="$GCP_PROJECT" --filter='state!=DESTROYED' --format='value(name.basename())'); do
+            [ "$v" = "$latest" ] || gcloud secrets versions destroy "$v" --secret=OR_OWNER_ACTIVATION_LINK --project="$GCP_PROJECT" --quiet >/dev/null
+          done
+          echo "Stored as OR_OWNER_ACTIVATION_LINK version $latest. Read it privately in Secret Manager and send it to Or directly."

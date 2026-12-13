@@ -7,7 +7,9 @@ const base = process.env.REVIEW_BASE_URL || "http://127.0.0.1:3100";
 const FORBIDDEN = [/תמונה זמנית/, /תמונות זמניות/, /אתר זמני/, /גרסת בדיקה/, /סביבת בדיקה/, /גרסת פיתוח/, /(^|[^א-ת])[בלכמוה]?דמו([^א-ת]|$)/, /אב[ -]?טיפוס/, /גרסת סקירה/, /גרסת דף/,
   /\btemporary image\b/i, /\bplaceholder\b/i, /\bdemo\b/i, /\bprototype\b/i, /\bpreview\b/i, /\breview (environment|bar)\b/i, /\btest mode\b/i, /\bdebug\b/i, /\blorem\b/i, /NOT IMPLEMENTED/, /סרגל גרסת/, /נתונים מומצאים/];
 const FORBIDDEN_SELECTORS = [".review-bar", "[data-not-built]", ".tmp-label", "[data-review]", "nextjs-portal"];
-const MUST_404 = ["/review", "/review/shots", "/review/map", "/review/shot/visitor-landing-390.jpg", "/llms.txt", "/review-shots/manifest.json", "/temp-imagery/barbell.jpg", "/api/review/switch", "/or/img/README.md"];
+const MUST_404 = ["/review", "/review/shots", "/review/map", "/review/shot/visitor-landing-390.jpg", "/llms.txt", "/review-shots/manifest.json", "/temp-imagery/barbell.jpg", "/api/review/switch", "/or/img/README.md",
+  // Dec 12 source package: originals stay in docs/, never in a public route.
+  "/docs/specification/client-source/landing-2026-12-12/README.md", "/originals/SHA256SUMS.txt", "/or/originals/SHA256SUMS.txt", "/landing-update-original.docx", "/or/06-barbell-squat.webp", "/or/lp/06-barbell-squat.webp"];
 const creds = JSON.parse(readFileSync(".review-credentials.local.json", "utf8")).accounts;
 const failures = []; const routes = new Set(); const shots = process.env.VERIFY_OUT_DIR ? `${process.env.VERIFY_OUT_DIR}/indicator-scan` : null;
 if (shots) mkdirSync(shots, { recursive: true });
@@ -34,7 +36,7 @@ try {
   }
   const robots = await (await fetch(base + "/robots.txt")).text();
   if (/review/i.test(robots) && /allow:\s*\/\s*$/im.test(robots) && !/disallow/i.test(robots)) failures.push("robots.txt allows review crawling");
-  for (const [label, who, start] of [["visitor", null, ["/", "/login", "/privacy", "/terms", "/accessibility", "/reset", "/join", "/nonexistent-page"]], ["coach", "owner", ["/coach"]], ["trainee", "trainee_noa", ["/app"]], ["onboarding", "trainee_new", ["/onboarding", "/app"]]]) {
+  for (const [label, who, start] of [["visitor", null, ["/", "/online", "/login", "/privacy", "/terms", "/accessibility", "/reset", "/join", "/nonexistent-page"]], ["coach", "owner", ["/coach"]], ["trainee", "trainee_noa", ["/app"]], ["onboarding", "trainee_new", ["/onboarding", "/app"]]]) {
     for (const width of [390, 1440]) {
       const ctx = await browser.newContext({ locale: "he-IL", viewport: { width, height: 900 } }); const page = await ctx.newPage();
       if (who) {

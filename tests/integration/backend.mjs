@@ -135,7 +135,9 @@ test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (
     assert.equal(response.headers.get("x-powered-by"), null);
     assert.match(response.headers.get("content-security-policy") ?? "", /default-src 'none'/);
     assert.equal(response.headers.get("x-frame-options"), "DENY");
-    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    // same-origin (commit 9203600): browsers send Origin: null on the logout POST under no-referrer, which broke logout;
+    // same-origin still never leaks a referrer to another origin.
+    assert.equal(response.headers.get("referrer-policy"), "same-origin");
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   });
 

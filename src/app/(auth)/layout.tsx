@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/ui/brand";
+import "./auth.css";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: "32px 16px" }}>
-      <main id="main" style={{ width: "100%", maxWidth: 420 }} className="stack">
-        <Link href="/" aria-label="לדף הבית של אור" style={{ textDecoration: "none", justifySelf: "start" }}><Wordmark size={34} /></Link>
+    <div className="auth">
+      <main id="main" className="auth__main stack">
+        <Link href="/" aria-label="לדף הבית של אור" className="auth__brand"><Wordmark size={34} /></Link>
         {children}
+        <p className="auth__help">צריכים עזרה בכניסה? <a href="https://wa.me/972503501535" rel="noopener" target="_blank">כתבו לאור בוואטסאפ</a></p>
       </main>
     </div>
   );

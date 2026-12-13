@@ -15,3 +15,7 @@ See [INFRASTRUCTURE.md](INFRASTRUCTURE.md) and [AGENTS.md](AGENTS.md) before pla
 9. **Update `INFRASTRUCTURE.md` and `docs/infrastructure/manifest.json`** whenever infrastructure changes.
 10. **Escalate genuine unresolved infrastructure contradictions** rather than guessing.
 
+
+## UI/UX quality non-regression
+
+Client-requested changes must not unintentionally reduce previously achieved UI/UX quality, animation quality, usability, accessibility, performance or functionality. Every substantial frontend change must preserve or improve the established quality baseline, except where a documented explicit requirement necessitates a trade-off. Future design changes must include appropriate visual and interaction regression verification. Do not treat matching a color palette as sufficient design fidelity. (See AGENTS.md and V1.md §29.)

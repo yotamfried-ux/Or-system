@@ -1,5 +1,5 @@
 import {BookingEditor,type BookingSnapshot} from "./booking";
-import {Factor} from "./security";
+import { Icon } from "@/components/ui/icons";
 import { LandingEditor,type Snapshot } from "./landing";
 import { PolicyPreview } from "@/components/policy";
 import { Training } from "./training";
@@ -8,7 +8,7 @@ import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { formatShortDate, formatTime } from "@/lib/dates";
-import { LeadActions, NameForm } from "./forms";
+import { LeadActions } from "./forms";
 
 export const metadata = { title: "הגדרות" };
 const closeReason: Record<string, string> = { joined: "הצטרפה", not_relevant: "לא רלוונטי", no_response: "אין מענה", duplicate: "פנייה כפולה", other: "אחר" };
@@ -23,12 +23,11 @@ export default async function Settings({searchParams}:{searchParams:Promise<{def
   const bk = booking?.data as unknown as BookingSnapshot|null;
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 980, marginInline: "auto", width: "100%" }}>
-      <header className="page-head"><div><h1>הגדרות</h1><p>החשבון, דף הנחיתה והפניות שהגיעו ממנו.</p></div></header>
+      <header className="page-head"><div><h1>הגדרות</h1><p>הגדרות העסק: דף הנחיתה, הפניות שהגיעו ממנו ומדיניות ההזמנות.</p></div></header>
       <PolicyPreview/>
-      <section className="panel stack" aria-labelledby="pf-t"><div className="panel-title"><h2 id="pf-t">החשבון</h2></div><NameForm current={s.displayName ?? ""} /></section>
+      <Link href="/coach/account" className="panel acct-link"><span><b>החשבון שלי</b><span className="meta">שם, אימייל, סיסמה, אימות דו-שלבי ומכשירים מחוברים</span></span><Icon name="arrow" /></Link>
       <Training status={(await searchParams).defaults}/>
       {s.caps.owner && <>
-        <Factor verified={s.caps.step_up} failed={(await searchParams).factor==="failed"} owner={s.userId}/>
         <details className="panel"><summary>נכסים לאתר ולמאגר המקצועי</summary>
           <h3>תמונת אתר</h3><Upload kind="landing-media"/>
           <h3>סרטון הדגמה</h3><Upload kind="professional"/>

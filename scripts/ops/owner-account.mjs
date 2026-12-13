@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Operator tool for the single owner (coach) account of a deployment.
+// Runs only from .github/workflows/owner-account.yml (main, WIF) or an operator
+// shell with the admin database URL. It never creates an account, never prints
+// an email address, a link, a token or a secret, and never touches a password.
+//
+//   status          — facts about the owner account (no secrets)
+//   issue           — void every open link, issue one fresh single-use link
+//                     (activation if no password yet, otherwise password reset)
+//                     and deliver it: --deliver=email (Resend, to the address on
+//                     file) or --deliver=file (written 0600 to LINK_OUT for a
+//                     private Secret Manager handover, then removed)
+//   void            — void every open link of the owner
+//   reset-factor    — remove the owner's authenticator (lost phone); she enrols
+//                     again from "החשבון שלי" after signing in with her password.
+//                     All of her sessions are signed out.
+import { createHash, randomUUID } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import pg from "pg";
+import { signed } from "../../src/server/credentials.mjs";
+
+const [action, ...rest] = process.argv.slice(2);
+const opt = Object.fromEntries(rest.map((a) => a.replace(/^--/, "").split("=")));
+const url = process.env.DATABASE_URL;
+if (!url) fail("DATABASE_URL required");
+
+function fail(message, code = 1) {
+  console.error(`owner-account: ${message}`);
+  process.exit(code);
+}
+
+const client = new pg.Client({ connectionString: url });
+await client.connect();
+const q = async (text, values) => (await client.query(text, values)).rows;
+
+try {
+  const owners = await q(`
+    select g.profile_id as id
+      from or_private.owner_grants g
+      join public.profiles p on p.id = g.profile_id and p.role = 'coach'
+      join auth.users u on u.id = g.profile_id and u.deleted_at is null
+     where g.revoked_at is null`);
+  if (owners.length !== 1) fail(`expected exactly one active owner, found ${owners.length}`);
+  const owner = owners[0].id;
+
+  const facts = async () => (await q(`
+    select (u.password_hash is not null) as password_set,
+           (u.email_confirmed_at is not null) as email_confirmed,
+           (u.banned_until is not null and u.banned_until > now()) as banned,
+           exists (select 1 from auth.totp_factors f where f.user_id = u.id and f.confirmed_at is not null) as authenticator,
+           (select count(*)::int from auth.password_reset_tokens t
+             where t.user_id = u.id and t.used_at is null and t.expires_at > now()) as open_links,
+           (select count(*)::int from auth.sessions s
+             where s.user_id = u.id and s.revoked_at is null and s.not_after > now()) as live_sessions,
+           (select max(s.created_at) from auth.sessions s where s.user_id = u.id) as last_sign_in
+      from auth.users u where u.id = $1`, [owner]))[0];
+
+  const voidLinks = () =>
+    client.query("update auth.password_reset_tokens set used_at = now() where user_id = $1 and used_at is null", [owner]);
+
+  if (action === "status") {
+    console.log(JSON.stringify({ owner_accounts: 1, coach: true, owner: true, ...(await facts()) }, null, 2));
+  } else if (action === "void") {
+    const { rowCount } = await voidLinks();
+    console.log(JSON.stringify({ voided_links: rowCount }));
+  } else if (action === "reset-factor") {
+    await client.query("begin");
+    const { rowCount } = await client.query("delete from auth.totp_factors where user_id = $1", [owner]);
+    await client.query("update auth.sessions set revoked_at = now() where user_id = $1 and revoked_at is null", [owner]);
+    await client.query("commit");
+    console.log(JSON.stringify({ authenticator_removed: rowCount === 1, sessions_signed_out: true }));
+  } else if (action === "issue") {
+    const deliver = opt.deliver;
+    const hours = Math.min(Math.max(Number(opt.hours ?? 48) || 48, 1), 72);
+    const appUrl = (process.env.APP_URL ?? "").trim().replace(/\/+$/, "");
+    if (!/^https:\/\/[^/\s]+$/.test(appUrl)) fail("APP_URL must be the public https origin");
+    if (deliver === "email" && !(process.env.RESEND_API_KEY && process.env.EMAIL_FROM)) fail("email delivery is not configured");
+    if (deliver === "file" && !process.env.LINK_OUT) fail("LINK_OUT required");
+    if (deliver !== "email" && deliver !== "file") fail("--deliver=email|file required");
+
+    const before = await facts();
+    const id = randomUUID();
+    const code = signed("recovery", id);
+    const digest = createHash("sha256").update(code).digest("hex");
+    const [{ expires }] = await q("select auth.issue_account_link($1, $2, $3, make_interval(hours => $4)) as expires",
+      [owner, id, digest, hours]);
+    const link = `${appUrl}/auth/callback#code=${encodeURIComponent(code)}`;
+    const kind = before.password_set ? "reset" : "activation";
+
+    let delivered = false;
+    if (deliver === "email") {
+      const [{ email }] = await q("select email from auth.users where id = $1", [owner]);
+      const subject = kind === "activation" ? "הפעלת החשבון שלך באתר" : "בחירת סיסמה חדשה לחשבון שלך";
+      const text = [
+        "שלום אור,",
+        "",
+        kind === "activation"
+          ? "החשבון שלך באתר מוכן. כדי להפעיל אותו, פתחי את הקישור ובחרי סיסמה:"
+          : "כדי לבחור סיסמה חדשה לחשבון, פתחי את הקישור:",
+        link,
+        "",
+        `הקישור אישי, עובד פעם אחת בלבד ותקף ${hours} שעות. אל תעבירי אותו לאף אחד.`,
+        "אם לא ציפית להודעה הזו, אפשר להתעלם ממנה.",
+      ].join("\n");
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [email], subject, text }),
+        signal: AbortSignal.timeout(10000),
+      }).catch(() => null);
+      delivered = Boolean(res?.ok);
+      if (delivered) await client.query("update auth.password_reset_tokens set delivered_at = now() where id = $1", [id]);
+      else console.error(`owner-account: email provider answered ${res ? res.status : "no response"}`);
+    } else {
+      writeFileSync(process.env.LINK_OUT, link + "\n", { mode: 0o600 });
+      delivered = true;
+    }
+    if (!delivered) {
+      await voidLinks();
+      fail("delivery failed; the new link was voided");
+    }
+    console.log(JSON.stringify({ issued: kind, delivery: deliver, expires_at: expires, earlier_links_voided: true }));
+  } else {
+    fail("usage: owner-account.mjs status|issue --deliver=email|file [--hours=48]|void|reset-factor", 2);
+  }
+} finally {
+  await client.end().catch(() => {});
+}
