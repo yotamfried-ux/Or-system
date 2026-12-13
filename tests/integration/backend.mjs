@@ -171,14 +171,16 @@ test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (
     const draftId = randomUUID();
     const pubId = randomUUID();
     sql(`insert into public.content_versions (id, kind, tier, version, locale, content, content_sha256, approved_at) values
-      ('${draftId}', 'terms', 'basic', 9901, 'he', '{"title":"טיוטה"}'::jsonb, decode('00', 'hex'), null),
-      ('${pubId}', 'terms', 'basic', 9902, 'he', '{"title":"תנאי שימוש מאושרים"}'::jsonb, decode('01', 'hex'), now() - interval '1 minute')`);
+      ('${draftId}', 'terms', 'basic', 9901, 'he-IL', '{"title":"טיוטה","text":"טיוטת תנאים סינתטית","disclaimer":"בדיקה"}'::jsonb, decode('00', 'hex'), null),
+      ('${pubId}', 'terms', 'basic', 9902, 'he-IL', '{"title":"תנאי שימוש מאושרים","text":"תנאים סינתטיים מאושרים","disclaimer":"בדיקה"}'::jsonb, decode('01', 'hex'), now() - interval '1 minute')`);
     try {
       const pub = result(await anonymous.rpc("published_content_v1", { p_kind: "terms", p_scope: "basic" }), "published terms");
       assert.equal(pub?.id, pubId);
       assert.equal(pub?.content?.title, "תנאי שימוש מאושרים");
     } finally {
-      sql(`delete from public.content_versions where id in ('${draftId}', '${pubId}')`);
+      // Approved versions are immutable by design (published_content_immutable); only the draft can be removed.
+      // The approved synthetic row stays in this disposable database.
+      sql(`delete from public.content_versions where id = '${draftId}'`);
     }
   });
 
