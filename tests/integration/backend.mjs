@@ -139,6 +139,9 @@ test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (
     // same-origin still never leaks a referrer to another origin.
     assert.equal(response.headers.get("referrer-policy"), "same-origin");
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    const body = await response.json();
+    assert.equal(body.status, "ok");
+    assert.equal(body.apiVersion, 1);
   });
 
   await t.test("cron requires its token and records successful heartbeats", async () => {
