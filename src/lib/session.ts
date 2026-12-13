@@ -60,6 +60,9 @@ const sessionAny = cache(async (): Promise<SessionContext | null> => {
   );
 });
 
+/** Signed-in account including one still on its temporary password (used only for routing decisions). */
+export const getAnySession = sessionAny;
+
 // An account still on its temporary password counts as signed out everywhere except the coach account page.
 export const getSession = cache(async (): Promise<SessionContext | null> => {
   const s = await sessionAny();
@@ -87,5 +90,27 @@ export async function requireTrainee() {
 }
 
 export function homeFor(s: SessionContext) {
+  if (s.mustChangePassword) return FIRST_PASSWORD_PATH;
   return s.role === "coach" ? "/coach" : "/app";
+}
+
+export type ServiceAccess = { origin: "invitation" | "self_registration"; entitled: boolean; membership_tier: string | null; onboarding_completed: boolean };
+
+/** Paid-service entitlement for the trainee's relationship, decided by the database (service_access_v1). */
+export const serviceAccess = cache(async (): Promise<ServiceAccess | null> => {
+  const s = await getSession();
+  if (!s?.relationshipId) return null;
+  const identity = await requestIdentity();
+  const { data: { user } } = await identity.auth.getUser();
+  if (!user) return null;
+  return withRequestContext(identity.contextFor(user), async (db) =>
+    (await db.query<{ a: ServiceAccess }>("select public.service_access_v1($1) as a", [s.relationshipId])).rows[0]?.a ?? null);
+});
+
+/** Coaching-service pages (workouts, calendar, progress, messages, check-ins) for entitled trainees only. */
+export async function requireService() {
+  const s = await requireTrainee();
+  const access = await serviceAccess();
+  if (!access?.entitled) redirect("/app");
+  return s;
 }

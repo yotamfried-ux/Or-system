@@ -1,9 +1,13 @@
 "use server";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { MAX_PASSWORD_LENGTH, PASSWORD_RULE_MESSAGE, isValidPassword } from "@/lib/auth/password-policy";
 import { requestDb } from "@/lib/db/server";
 import { requestIdentity } from "@/server/auth";
+import { registrationGate } from "@/server/registration";
+import { FIRST_PASSWORD_PATH, getAnySession } from "@/lib/session";
+import { safeNext } from "@/lib/auth/next";
 
 export type AuthState = { error?: string; sent?: boolean; email?: string };
 
@@ -17,18 +21,77 @@ export async function signOutAction() {
 
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = credentials.safeParse({ email: form.get("email"), password: form.get("password") });
-  if (!parsed.success) return { error: "נא להזין אימייל וסיסמה.", email: String(form.get("email") ?? "") };
-  const storeDb = await requestDb();
-  const { error } = await storeDb.auth.signInWithPassword(parsed.data);
+  if (!parsed.success) return { error: "נא להזין כתובת אימייל וסיסמה.", email: String(form.get("email") ?? "") };
+  const identity = await requestIdentity();
+  const result = await identity.auth.signInWithPassword(parsed.data);
+  if (result.error?.message === "temporary_expired")
+    return { error: "הסיסמה הזמנית פגה. כדי לקבל סיסמה חדשה, כתבו לצוות הטכני או לאור.", email: parsed.data.email };
   // Same message for unknown email and wrong password (no account enumeration).
-  if (error) return { error: "האימייל או הסיסמה אינם נכונים. אפשר לנסות שוב או לאפס סיסמה.", email: parsed.data.email };
-  const { data: user } = await storeDb.auth.getUser();
-  // Temporary (operator-issued) password: straight to the coach area, which asks for a new password first.
-  if (user.user?.must_change_password) redirect("/coach");
+  if (result.error) return { error: "האימייל או הסיסמה אינם נכונים. אפשר לנסות שוב או לאפס סיסמה.", email: parsed.data.email };
   const next = String(form.get("next") ?? "");
-  if (/^\/(app|coach|onboarding|join)([/?#]|$)/.test(next) && !next.includes("\\")) redirect(next);
-  const { data: profile } = await storeDb.from("profiles").select("role").eq("id", user.user!.id).maybeSingle();
-  redirect(profile?.role === "coach" ? "/coach" : "/app");
+  if (result.factor) redirect(next ? `/login/code?next=${encodeURIComponent(next)}` : "/login/code");
+  return routeSignedIn(next);
+}
+
+/** Destination after sign-in, from the database role (never from the submitted form). */
+async function routeSignedIn(next: string): Promise<never> {
+  const s = await getAnySession();
+  if (!s) redirect("/login");
+  // Temporary (operator-issued) password: the coach account page asks for a new password first.
+  if (s.mustChangePassword) redirect(FIRST_PASSWORD_PATH);
+  redirect(safeNext(next, s.role));
+}
+
+export async function signInCode(_: AuthState, form: FormData): Promise<AuthState> {
+  const { auth } = await requestIdentity();
+  const r = await auth.completeFactorLogin(String(form.get("otp") ?? "").trim());
+  if (r === "expired") redirect("/login?code=expired");
+  if (r === "throttled") return { error: "יותר מדי ניסיונות. אפשר לנסות שוב בעוד כמה דקות." };
+  if (r === "wrong") return { error: "הקוד לא אומת. כדאי להמתין לקוד הבא באפליקציה ולנסות שוב." };
+  return routeSignedIn(String(form.get("next") ?? ""));
+}
+
+// ---- self-service registration ------------------------------------------------------------------------------
+export type RegisterState = { errors?: Partial<Record<"name" | "email" | "password" | "confirm" | "privacy" | "form", string>>; values?: { name: string; email: string } };
+
+const registration = z.object({
+  name: z.string().trim().min(2, "נא להזין שם מלא (לפחות 2 תווים).").max(120, "השם ארוך מדי."),
+  email: z.string().trim().toLowerCase().max(254, "הכתובת ארוכה מדי.").email("נא להזין כתובת אימייל תקינה, למשל name@example.com."),
+  password: z.string().max(MAX_PASSWORD_LENGTH, "הסיסמה ארוכה מדי.").refine(isValidPassword, PASSWORD_RULE_MESSAGE),
+});
+
+export async function register(_: RegisterState, form: FormData): Promise<RegisterState> {
+  const values = { name: String(form.get("name") ?? ""), email: String(form.get("email") ?? "") };
+  // Bots fill every field; people never see this one.
+  if (String(form.get("website") ?? "")) redirect("/register/check");
+  const gate = await registrationGate();
+  if (!gate.open || !gate.noticeId) return { errors: { form: "ההרשמה העצמית עדיין לא פתוחה. אפשר לפנות לאור בוואטסאפ." }, values };
+  const parsed = registration.safeParse({ name: form.get("name"), email: form.get("email"), password: form.get("password") });
+  const errors: RegisterState["errors"] = {};
+  if (!parsed.success) for (const issue of parsed.error.issues) errors[issue.path[0] as "name"] ??= issue.message;
+  if (form.get("password") !== form.get("confirm")) errors.confirm = "האימות אינו זהה לסיסמה. כדאי להקליד שוב את שתיהן.";
+  if (form.get("privacy") !== "on") errors.privacy = "כדי לפתוח חשבון צריך לאשר את מדיניות הפרטיות.";
+  if (Object.keys(errors).length || !parsed.success) return { errors, values };
+  const { registration: reg } = await requestIdentity();
+  const result = await reg.register({ ...parsed.data, notice: gate.noticeId });
+  if (result === "unavailable") return { errors: { form: "ההרשמה העצמית לא זמינה כרגע. אפשר לנסות שוב מאוחר יותר או לפנות לאור." }, values };
+  if (result === "delivery_failed") return { errors: { form: "לא הצלחנו לשלוח את אימייל האישור כרגע, ולכן החשבון עוד לא נפתח. אפשר לנסות שוב בעוד כמה דקות." }, values };
+  // The address is shown on the next screen (to catch typos) without ever entering a URL or access log.
+  (await cookies()).set("or_reg_to", parsed.data.email, { path: "/register", httpOnly: true, sameSite: "lax", maxAge: 1800, secure: process.env.NODE_ENV === "production" });
+  redirect("/register/check");
+}
+
+export type ResendState = { done?: boolean; error?: string };
+
+export async function resendVerification(_: ResendState, form: FormData): Promise<ResendState> {
+  const email = z.string().trim().toLowerCase().email().max(254).safeParse(form.get("email"));
+  if (!email.success) return { error: "נא להזין את כתובת האימייל שאיתה נרשמת." };
+  const gate = await registrationGate();
+  if (!gate.open) return { error: "ההרשמה העצמית לא זמינה כרגע." };
+  const { registration: reg } = await requestIdentity();
+  const r = await reg.resendRegistration(email.data);
+  if (r === "delivery_failed") return { error: "לא הצלחנו לשלוח את האימייל כרגע. אפשר לנסות שוב בעוד כמה דקות." };
+  return { done: true };
 }
 
 export async function requestReset(_: AuthState, form: FormData): Promise<AuthState> {

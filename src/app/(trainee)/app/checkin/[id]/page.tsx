@@ -1,7 +1,7 @@
 import { Upload } from "@/components/media";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireTrainee } from "@/lib/session";
+import { requireService } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { must } from "@/lib/db/must";
 import { formatShortDate } from "@/lib/dates";
@@ -12,7 +12,7 @@ import "./checkin.css";
 export const metadata = { title: "שאלון מעקב" };
 
 export default async function CheckinPage({ params }: { params: Promise<{ id: string }> }) {
-  const s = await requireTrainee();
+  const s = await requireService();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id) || !s.relationshipId) notFound();
   const storeDb = await requestDb();
