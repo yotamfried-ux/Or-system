@@ -88,9 +88,10 @@ jobs:
             --quiet
 
           NEW_REV="$(gcloud run revisions list --service="$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --sort-by="~metadata.creationTimestamp" --limit=1 --format='value(metadata.name)')"
-          CAND_URL="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format="value(status.traffic.filter(tag=$CAND_TAG).url)")"
+          CAND_URL="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format=json | jq -r --arg tag "$CAND_TAG" '.status.traffic[] | select(.tag == $tag) | .url' | head -n 1)"
           if [ -z "$CAND_URL" ]; then
-            CAND_URL="https://${CAND_TAG}---or-system-127461815212.us-central1.run.app"
+            echo "Failed to resolve candidate URL for tag $CAND_TAG"
+            exit 1
           fi
           echo "Candidate revision: $NEW_REV ($CAND_URL)"
 
