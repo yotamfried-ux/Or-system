@@ -4,7 +4,12 @@
 // shell with the admin database URL. It never creates an account, never prints
 // an email address, a link, a token or a secret, and never touches a password.
 //
-//   status          — facts about the owner account (no secrets)
+//   status          — facts about the owner account (no secrets). If more than
+//                     one active owner grant exists, lists each one by an email
+//                     fingerprint (first 12 hex of sha256 of the lower-cased
+//                     address), never by the address itself.
+//   --owner=<fp>    — with more than one active grant, selects the account the
+//                     other actions apply to.
 //   issue           — void every open link, issue one fresh single-use link
 //                     (activation if no password yet, otherwise password reset)
 //                     and deliver it: --deliver=email (Resend, to the address on
@@ -35,15 +40,17 @@ const q = async (text, values) => (await client.query(text, values)).rows;
 
 try {
   const owners = await q(`
-    select g.profile_id as id
+    select g.profile_id as id,
+           left(encode(sha256(convert_to(lower(btrim(u.email)), 'UTF8')), 'hex'), 12) as fingerprint,
+           (lower(btrim(u.email)) ~ '(\\.test|\\.invalid|\\.example|@example\\.(com|org|net))$') as synthetic_domain,
+           g.granted_at, u.created_at as account_created_at
       from or_private.owner_grants g
       join public.profiles p on p.id = g.profile_id and p.role = 'coach'
       join auth.users u on u.id = g.profile_id and u.deleted_at is null
-     where g.revoked_at is null`);
-  if (owners.length !== 1) fail(`expected exactly one active owner, found ${owners.length}`);
-  const owner = owners[0].id;
+     where g.revoked_at is null
+     order by g.granted_at`);
 
-  const facts = async () => (await q(`
+  const factsOf = async (id) => (await q(`
     select (u.password_hash is not null) as password_set,
            (u.email_confirmed_at is not null) as email_confirmed,
            (u.banned_until is not null and u.banned_until > now()) as banned,
@@ -53,13 +60,33 @@ try {
            (select count(*)::int from auth.sessions s
              where s.user_id = u.id and s.revoked_at is null and s.not_after > now()) as live_sessions,
            (select max(s.created_at) from auth.sessions s where s.user_id = u.id) as last_sign_in
-      from auth.users u where u.id = $1`, [owner]))[0];
+      from auth.users u where u.id = $1`, [id]))[0];
+
+  if (action === "status" && owners.length !== 1 && !opt.owner) {
+    const list = [];
+    for (const o of owners) {
+      list.push({ fingerprint: o.fingerprint, synthetic_domain: o.synthetic_domain, granted_at: o.granted_at,
+        account_created_at: o.account_created_at, ...(await factsOf(o.id)) });
+    }
+    console.log(JSON.stringify({ owner_accounts: owners.length, owners: list }, null, 2));
+    process.exitCode = owners.length === 0 ? 1 : 0;
+    await client.end();
+    process.exit();
+  }
+  const chosen = opt.owner ? owners.filter((o) => o.fingerprint === String(opt.owner).toLowerCase()) : owners;
+  if (chosen.length !== 1) {
+    fail(opt.owner
+      ? "no active owner matches --owner"
+      : `expected exactly one active owner, found ${owners.length}; run status and pass --owner=<fingerprint>`);
+  }
+  const owner = chosen[0].id;
+  const facts = () => factsOf(owner);
 
   const voidLinks = () =>
     client.query("update auth.password_reset_tokens set used_at = now() where user_id = $1 and used_at is null", [owner]);
 
   if (action === "status") {
-    console.log(JSON.stringify({ owner_accounts: 1, coach: true, owner: true, ...(await facts()) }, null, 2));
+    console.log(JSON.stringify({ owner_accounts: owners.length, fingerprint: chosen[0].fingerprint, coach: true, owner: true, ...(await facts()) }, null, 2));
   } else if (action === "void") {
     const { rowCount } = await voidLinks();
     console.log(JSON.stringify({ voided_links: rowCount }));
@@ -121,7 +148,7 @@ try {
     }
     console.log(JSON.stringify({ issued: kind, delivery: deliver, expires_at: expires, earlier_links_voided: true }));
   } else {
-    fail("usage: owner-account.mjs status|issue --deliver=email|file [--hours=48]|void|reset-factor", 2);
+    fail("usage: owner-account.mjs status|issue --deliver=email|file [--hours=48]|void|reset-factor [--owner=<fingerprint>]", 2);
   }
 } finally {
   await client.end().catch(() => {});
