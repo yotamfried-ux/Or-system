@@ -166,4 +166,35 @@ test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (
     const rows = await oldClient.from("coach_trainees").select("id").eq("id", relationship);
     assert.deepEqual(result(rows, "revoked access"), []);
   });
+
+  await t.test("published_content_v1 serves approved terms and hides unapproved drafts", async () => {
+    const draftId = randomUUID();
+    const pubId = randomUUID();
+    sql(`insert into public.content_versions (id, kind, version, locale, content, content_sha256, approved_at) values
+      ('${draftId}', 'terms', 9901, 'he', '{"title":"טיוטה"}'::jsonb, decode('00', 'hex'), null),
+      ('${pubId}', 'terms', 9902, 'he', '{"title":"תנאי שימוש מאושרים"}'::jsonb, decode('01', 'hex'), now() - interval '1 minute')`);
+    try {
+      const pub = result(await anonymous.rpc("published_content_v1", { p_kind: "terms" }), "published terms");
+      assert.equal(pub?.id, pubId);
+      assert.equal(pub?.content?.title, "תנאי שימוש מאושרים");
+    } finally {
+      sql(`delete from public.content_versions where id in ('${draftId}', '${pubId}')`);
+    }
+  });
+
+  await t.test("auth.claim_email_outbox enforces idempotency and SKIP LOCKED lease", async () => {
+    const key = `integ:${randomUUID()}`;
+    sql(`insert into auth.email_outbox (idempotency_key, kind, recipient_email, subject, body_text)
+         values ('${key}', 'verification', 'synth@example.com', 'Verify', 'Code')
+         on conflict (idempotency_key) do nothing`);
+    sql(`insert into auth.email_outbox (idempotency_key, kind, recipient_email, subject, body_text)
+         values ('${key}', 'verification', 'synth@example.com', 'Verify', 'Code')
+         on conflict (idempotency_key) do nothing`);
+    assert.equal(sql(`select count(*) from auth.email_outbox where idempotency_key = '${key}'`), "1");
+    const claimed = sql(`select count(*) from auth.claim_email_outbox(10) where idempotency_key = '${key}'`);
+    assert.equal(claimed, "1");
+    const secondClaim = sql(`select count(*) from auth.claim_email_outbox(10) where idempotency_key = '${key}'`);
+    assert.equal(secondClaim, "0");
+    sql(`delete from auth.email_outbox where idempotency_key = '${key}'`);
+  });
 });
