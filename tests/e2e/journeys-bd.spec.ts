@@ -20,8 +20,9 @@ test("B: invited trainee activates, onboards, gets the welcome and walkthrough o
   await page.goto("/auth/callback#code=" + signed("recovery", request));
   await page.locator("#password").fill(password);
   await page.locator("#confirm").fill(password);
-  await page.getByRole("button", { name: "שמירת סיסמה" }).click();
-  await page.waitForURL("**/login?reset=done");
+  await expect(page.getByRole("heading", { name: "ברוכים הבאים! בוחרים סיסמה לחשבון" })).toBeVisible();
+  await page.getByRole("button", { name: "הפעלת החשבון" }).click();
+  await page.waitForURL("**/login?activated=1");
 
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);

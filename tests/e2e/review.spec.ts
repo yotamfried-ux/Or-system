@@ -1,5 +1,6 @@
 import {test,expect} from "@playwright/test";
 import {randomUUID} from "node:crypto";
+import {readFileSync} from "node:fs";
 import {coachAndTrainee,login,workoutToday,sql} from "./fixtures";
 
 test("B. BASIC welcome opens once and walkthrough reopens from the account",async({page})=>{
@@ -130,4 +131,11 @@ test("A/G. published offer, consultation, package request and coach approval",as
   await page.getByRole("button",{name:"אישור מעבר"}).click();
   await expect.poll(active).toBe("basic");
   expect(sql(`select count(*) from memberships where relationship_id='${relationshipId}' and status='changed'`)).toBe("1");
+});
+
+// A/G publishes a synthetic landing. Put the approved content back (operator path,
+// idempotent) so later specs see the real page whatever the order.
+test.afterAll(()=>{
+  const approved=readFileSync("src/content/landing-cms-2026-12-12.json","utf8").replaceAll("'","''");
+  sql(`select or_private.release_landing('${approved}'::jsonb, gen_random_uuid())`);
 });

@@ -44,7 +44,7 @@ test("first-time activation: Hebrew password setup, validation feedback, activat
   const link = issueLink(coach.id);
   await page.goto(link.url);
   await page.waitForURL(/\/reset\/update$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ברוכה הבאה! בוחרים סיסמה לחשבון");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ברוכים הבאים! בוחרים סיסמה לחשבון");
   await expect(page.getByText("1 מתוך 2")).toBeVisible();
 
   const pw = page.getByLabel("סיסמה חדשה", { exact: true });
@@ -103,7 +103,7 @@ test("activation links: invalid, expired and superseded links are refused; a fre
   await expect(page.getByRole("heading", { name: "הקישור כבר לא בתוקף" })).toBeVisible();
   await page.context().clearCookies();
   await page.goto(fresh.url);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ברוכה הבאה! בוחרים סיסמה לחשבון");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ברוכים הבאים! בוחרים סיסמה לחשבון");
   // Links are capped at 72 hours whatever the operator asks for.
   const long = issueLink(coach.id, 500);
   expect(Number(sql(`select extract(epoch from expires_at-now())/3600 from auth.password_reset_tokens where id=${q(long.rid)}`))).toBeLessThanOrEqual(72);

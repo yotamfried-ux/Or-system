@@ -19,7 +19,7 @@ export default async function UpdatePage() {
     <section className="panel stack auth-card" aria-labelledby="t">
       <div className="stack-sm">
         {activation && <p className="auth-step"><span className="num">1</span> מתוך 2 · הגדרת סיסמה</p>}
-        <h1 id="t" className="display auth-title">{activation ? "ברוכה הבאה! בוחרים סיסמה לחשבון" : "בחירת סיסמה חדשה"}</h1>
+        <h1 id="t" className="display auth-title">{activation ? "ברוכים הבאים! בוחרים סיסמה לחשבון" : "בחירת סיסמה חדשה"}</h1>
         <p className="muted">{activation
           ? "זה הצעד האחרון בהפעלת החשבון. אחרי השמירה נכנסים עם כתובת האימייל והסיסמה שבחרת."
           : "הסיסמה הקודמת תפסיק לעבוד, וכל המכשירים שמחוברים לחשבון ינותקו."}</p>
