@@ -206,3 +206,16 @@ The trainee rule "invitation only" is superseded, subject to the release gates (
 | OR-REG-10 | Temporary password (PR #29): 72 h expiry, forced replacement, expired one refused and ends sessions, re-issue only after expiry; 7-day grace for an existing one at deploy | `password_expires_at`, `set_initial_password`, `liveCredential` | PASS (local): pgTAP, integration, `first-password.mjs` |
 | OR-REG-11 | Existing coach invitation flow preserved | `/join`, `coach_trainees.origin` default `invitation` | PASS (local): E2E `activation`/`journeys` |
 | OR-REG-12 | Subscriptions/payments: specification only, no provider, no prices | V1 §31 | NOT APPLICABLE (spec only) |
+
+Verification of the self-registration candidate (local isolated PG15 + production build of the PR head, 13.12.2026):
+
+| Check | Result |
+|---|---|
+| typecheck, build | PASS |
+| vitest | 16 files / 65 tests PASS |
+| pgTAP | 22 files / 793 tests PASS (`j2_self_registration`: 79) |
+| `check:inventory` | PASS (79 tables, 128 public functions) |
+| integration | owner-exports + first-password 7/7 PASS; self-registration 3/3 PASS |
+| Playwright mobile + desktop (`LEADS_ENABLED=on`) | 78 passed. The 2 "private photos use real GCS" runs are BLOCKED locally (no bucket), same as before |
+| `scripts/verify/account-audit.mjs` | 13 screens/states × 8 widths: no horizontal overflow, RTL, axe WCAG 2.1 A/AA 0 violations at 390 and 1440; 2x screenshots in `docs/frontend/evidence/account-2026-12-13/` |
+| Lighthouse | NOT TESTED for the new screens in this candidate |

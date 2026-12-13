@@ -7,7 +7,7 @@
 .sp-steps li > span:nth-child(2) { display: grid; gap: 2px; }
 .sp-steps__mark { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; border: 1.5px solid var(--line-strong); color: var(--ink-2); }
 .sp-steps li[data-state="done"] .sp-steps__mark { background: var(--primary); border-color: var(--primary); color: var(--hi); }
-.sp-steps li[data-state="now"] .sp-steps__mark { background: var(--hi); border-color: var(--hi); color: var(--ink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--hi) 35%, transparent); animation: sp-pulse 2.4s ease-in-out infinite; }
+.sp-steps li[data-state="now"] .sp-steps__mark { background: var(--hi); border-color: var(--hi); color: var(--ink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--hi) 35%, transparent); animation: sp-pulse 2.4s ease-in-out 3; }
 .sp-steps li[data-state="next"] { color: var(--ink-2); }
 @keyframes sp-pulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--hi) 10%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .sp-steps li[data-state="now"] .sp-steps__mark { animation: none; } }

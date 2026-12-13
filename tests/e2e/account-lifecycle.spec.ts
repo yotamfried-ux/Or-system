@@ -62,7 +62,8 @@ test("first-time activation: Hebrew password setup, validation feedback, activat
   await page.getByRole("button", { name: "הצגת התווים" }).first().click();
   await expect(pw).toHaveAttribute("type", "text");
   await confirm.fill(password);
-  await expect(page.getByRole("list", { name: "דרישות הסיסמה" }).locator("li[data-ok]")).toHaveCount(2);
+  // All three rules met: length, letters and numbers, confirmation matches.
+  await expect(page.getByRole("list", { name: "דרישות הסיסמה" }).locator("li[data-ok]")).toHaveCount(3);
   await page.getByRole("button", { name: "הפעלת החשבון" }).click();
 
   await page.waitForURL(/\/login\?activated=1/);
