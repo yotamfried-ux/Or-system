@@ -21,9 +21,11 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const { error } = await storeDb.auth.signInWithPassword(parsed.data);
   // Same message for unknown email and wrong password (no account enumeration).
   if (error) return { error: "האימייל או הסיסמה אינם נכונים. אפשר לנסות שוב או לאפס סיסמה.", email: parsed.data.email };
+  const { data: user } = await storeDb.auth.getUser();
+  // Temporary (operator-issued) password: straight to the coach area, which asks for a new password first.
+  if (user.user?.must_change_password) redirect("/coach");
   const next = String(form.get("next") ?? "");
   if (/^\/(app|coach|onboarding|join)([/?#]|$)/.test(next) && !next.includes("\\")) redirect(next);
-  const { data: user } = await storeDb.auth.getUser();
   const { data: profile } = await storeDb.from("profiles").select("role").eq("id", user.user!.id).maybeSingle();
   redirect(profile?.role === "coach" ? "/coach" : "/app");
 }

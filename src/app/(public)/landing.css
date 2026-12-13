@@ -200,7 +200,7 @@
 .lp-fit__head { display: grid; gap: 14px; justify-items: start; }
 .lp-fit__head .btn { margin-top: 8px; }
 .lp-fit__lists { display: grid; gap: 16px; }
-.lp-fit ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.lp-fit :where(ul) { list-style: none; margin: 0; padding: 0; display: grid; }
 .lp-fit__yes { background: var(--surface); border-radius: var(--lp-r); padding: 8px 22px; box-shadow: var(--bubble-shadow); border: 1px solid var(--line); }
 .lp-fit__yes li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 14px 0; font-size: 17px; font-weight: 600; line-height: 1.5; }
 .lp-fit__yes li + li { border-top: 1px solid var(--line); }

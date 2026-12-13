@@ -31,3 +31,7 @@
 .acct-seed { display: block; font-family: var(--font-inter, Inter), monospace; font-size: 16px; letter-spacing: .08em; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; word-break: break-all; user-select: all; }
 @keyframes acct-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .acct-qr { animation: none; } }
+
+/* First sign-in with a temporary password: one focused column, no dashboard navigation. */
+.shell--first .shell__main { max-width: 640px; padding-bottom: 48px; }
+.acct--first .acct-sec { grid-template-columns: minmax(0, 1fr); }
