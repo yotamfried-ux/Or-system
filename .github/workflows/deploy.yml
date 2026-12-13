@@ -163,8 +163,9 @@ jobs:
             --image="$DEPLOY_IMAGE" \
             --no-traffic \
             --tag="$CAND_TAG" \
-            --set-env-vars="RELEASE_SHA=${GITHUB_SHA}" \
+            --update-env-vars="RELEASE_SHA=${GITHUB_SHA}" \
             --remove-env-vars="OWNER_TOTP_SECRET,OWNER_TOTP_USER_ID" \
+            --remove-secrets="OWNER_TOTP_SECRET,OWNER_TOTP_USER_ID" \
             --labels="commit-sha=${GITHUB_SHA}" \
             --quiet
 
