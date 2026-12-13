@@ -48,6 +48,9 @@ export async function settlePage(page) {
     }
     window.scrollTo(0, 0);
     await document.fonts.ready;
+    // Scroll reveals and hover transitions are measured settled, not mid-fade (same as axe-wide).
+    await new Promise((r) => setTimeout(r, 120));
+    for (const a of document.getAnimations()) { try { a.finish(); } catch { /* infinite */ } }
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
 }
