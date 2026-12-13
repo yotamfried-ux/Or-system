@@ -55,14 +55,14 @@ test("first-time activation: Hebrew password setup, validation feedback, activat
   await expect(page.getByRole("alert").filter({ hasText: "לפחות 8 תווים" })).toBeVisible();
   const password = `Activate-1${randomUUID().slice(0, 7)}`;
   await pw.fill(password); await confirm.fill(password + "x");
-  await expect(page.getByRole("list", { name: "דרישות הסיסמה" }).locator("li[data-ok]")).toHaveCount(2);
+  await expect(page.getByRole("list", { name: "דרישות הסיסמה" }).locator("li[data-ok]")).toHaveCount(3);
   await page.getByRole("button", { name: "הפעלת החשבון" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "האימות אינו זהה" })).toBeVisible();
   // Show/hide toggles the field type.
   await page.getByRole("button", { name: "הצגת התווים" }).first().click();
   await expect(pw).toHaveAttribute("type", "text");
   await confirm.fill(password);
-  await expect(page.getByRole("list", { name: "דרישות הסיסמה" }).locator("li[data-ok]")).toHaveCount(2);
+  await expect(page.getByRole("list", { name: "דרישות הסיסמה" }).locator("li[data-ok]")).toHaveCount(3);
   await page.getByRole("button", { name: "הפעלת החשבון" }).click();
 
   await page.waitForURL(/\/login\?activated=1/);
