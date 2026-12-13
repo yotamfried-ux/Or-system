@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requestDb } from "@/lib/db/server";
+import { requestIdentity } from "@/server/auth";
 
 export type AuthState = { error?: string; sent?: boolean; email?: string };
 
@@ -36,14 +37,17 @@ export async function requestReset(_: AuthState, form: FormData): Promise<AuthSt
   return { sent: true, email: email.data };
 }
 
-const password = z.string().min(10, "הסיסמה צריכה לכלול לפחות 10 תווים.");
+const password = z.string().min(10, "הסיסמה צריכה לכלול לפחות 10 תווים.").max(1024, "הסיסמה ארוכה מדי.");
 
-export async function updatePassword(_: AuthState, form: FormData): Promise<AuthState> {
+export type PasswordState = { error?: string; field?: "password" | "confirm" | "current" | "form"; done?: boolean };
+
+export async function updatePassword(_: PasswordState, form: FormData): Promise<PasswordState> {
   const p = password.safeParse(form.get("password"));
-  if (!p.success) return { error: p.error.issues[0].message };
-  if (form.get("password") !== form.get("confirm")) return { error: "הסיסמאות אינן זהות." };
-  const storeDb = await requestDb();
-  const { error } = await storeDb.auth.updateUser({ password: p.data });
-  if (error) return { error: "הקישור לאיפוס פג או כבר נוצל. אפשר לבקש קישור חדש." };
-  redirect("/login?reset=done");
+  if (!p.success) return { error: p.error.issues[0].message, field: "password" };
+  if (form.get("password") !== form.get("confirm")) return { error: "האימות אינו זהה לסיסמה. כדאי להקליד שוב את שתיהן.", field: "confirm" };
+  const { auth } = await requestIdentity();
+  const kind = await auth.recoveryKind();
+  const { error } = await auth.updateUser({ password: p.data });
+  if (error) return { error: "הקישור פג או כבר נוצל, ולכן הסיסמה לא נשמרה. אפשר לבקש קישור חדש בעמוד \"שכחתי סיסמה\".", field: "form" };
+  redirect(kind === "activation" ? "/login?activated=1" : "/login?reset=done");
 }

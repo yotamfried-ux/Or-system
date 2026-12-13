@@ -126,3 +126,27 @@ export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
   }
   return allOk;
 }
+
+/** Sends the address-change confirmation to the NEW mailbox, and a notice to the current one. */
+export async function deliverEmailChange(requestId: string): Promise<boolean> {
+  const cfg = emailConfig();
+  if (!cfg) return false;
+  const row = await withRequestContext(identity, async (db) =>
+    (await db.query<{ id: string; new_email: string; email: string }>(
+      `select c.id, c.new_email, u.email from auth.email_changes c join auth.users u on u.id = c.user_id
+       where c.id = $1 and c.used_at is null and c.delivered_at is null and c.expires_at > now()`,
+      [requestId],
+    )).rows[0] ?? null,
+  );
+  if (!row) return false;
+  const link = `${cfg.appUrl}/auth/email#code=${encodeURIComponent(signed("email-change", row.id))}`;
+  const sent = await sendResendEmail(cfg, row.new_email, "אישור כתובת אימייל חדשה לחשבון",
+    `התקבלה בקשה להעביר את הכניסה לחשבון שלך אצל אור לכתובת הזאת.\nלאישור, יש להיכנס לקישור (תקף ל-30 דקות, לשימוש אחד):\n${link}\nאם לא ביקשת זאת, אפשר להתעלם מההודעה. שום דבר לא ישתנה.\n`,
+  ).catch(() => false);
+  if (!sent) return false;
+  await sendResendEmail(cfg, row.email, "בקשה לשינוי כתובת האימייל בחשבון",
+    "התקבלה בקשה להעביר את הכניסה לחשבון שלך לכתובת אחרת. השינוי ייכנס לתוקף רק אחרי אישור מהכתובת החדשה.\nאם לא ביקשת זאת, כדאי להחליף סיסמה מיד בהגדרות החשבון.\n",
+  ).catch(() => false);
+  await withRequestContext(identity, (db) => db.query("update auth.email_changes set delivered_at = now() where id = $1", [row.id]));
+  return true;
+}

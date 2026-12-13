@@ -43,11 +43,11 @@ export function SiteHeader({ cta, home = false }: { cta: string; home?: boolean 
       <Link href="/" aria-label="אור · דף הבית" className="lp-pill__brand"><Wordmark size={26} /></Link>
       <nav aria-label="ניווט באתר" className="lp-pill__links">{links}</nav>
       <div className="lp-pill__actions">
-        <Link className="btn btn--sm btn--quiet lp-pill__login" href="/login"><Icon name="user" size={18} />כניסת מתאמנים</Link>
+        <Link className="btn btn--sm btn--quiet lp-pill__login" href="/login"><Icon name="user" size={18} />כניסה לחשבון</Link>
         <WaLink topic="general" className="btn btn--sm btn--primary">{cta}</WaLink>
         <details className="lp-menu">
           <summary className="iconbtn" aria-label="תפריט"><Icon name="list" /></summary>
-          <nav aria-label="ניווט באתר (נייד)" className="lp-menu__panel">{links}<Link className="btn btn--quiet" href="/login"><Icon name="user" />כניסת מתאמנים</Link></nav>
+          <nav aria-label="ניווט באתר (נייד)" className="lp-menu__panel">{links}<Link className="btn btn--quiet" href="/login"><Icon name="user" />כניסה לחשבון</Link></nav>
         </details>
       </div>
     </header>
@@ -58,7 +58,7 @@ export function SiteFooter() {
   return (
     <footer className="lp-foot">
       <Wordmark size={22} />
-      <nav aria-label="מידע משפטי" className="row"><Link href="/privacy">פרטיות</Link><Link href="/terms">תנאי שימוש</Link><Link href="/accessibility">נגישות</Link><Link href="/login">כניסת מתאמנים</Link></nav>
+      <nav aria-label="מידע משפטי" className="row"><Link href="/privacy">פרטיות</Link><Link href="/terms">תנאי שימוש</Link><Link href="/accessibility">נגישות</Link><Link href="/login">כניסה לחשבון</Link></nav>
       <p className="meta">וואטסאפ: <WaLink topic="general" className="lp-foot__wa"><bdi dir="ltr">{WHATSAPP.local.replace(/^(\d{3})(\d+)/, "$1-$2")}</bdi></WaLink> · © אור</p>
     </footer>
   );

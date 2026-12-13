@@ -20,13 +20,14 @@ export function CoachShell({ name, owner, children }: { name: string | null; own
   return (
     <div className="shell shell--coach">
       <header className="topbar"><Link href="/coach" aria-label="אור · היום שלי" style={{ textDecoration: "none" }}><Wordmark size={24} /></Link>
-        <Link className="iconbtn" href="/coach/settings" aria-label="הגדרות"><Icon name="settings" /></Link></header>
+        <span className="row" style={{ gap: 4 }}><Link className="iconbtn" href="/coach/account" aria-label="החשבון שלי"><Icon name="user" /></Link>
+        <Link className="iconbtn" href="/coach/settings" aria-label="הגדרות"><Icon name="settings" /></Link></span></header>
       <main id="main" className="shell__main" tabIndex={-1}>{children}</main>
       <nav className="rail" aria-label="ניווט ראשי">
         <Link className="rail__brand" href="/coach" aria-label="אור · היום שלי"><Wordmark size={28} /></Link>
         <NavLinks items={coachNav} className="navlink" />
         <div className="rail__foot">
-          <NavLinks items={[{ href: "/coach/settings", label: "הגדרות", icon: "settings" }]} className="navlink" />
+          <NavLinks items={[{ href: "/coach/account", label: "החשבון שלי", icon: "user" }, { href: "/coach/settings", label: "הגדרות", icon: "settings" }]} className="navlink" />
           <span className="rail__who">{name ?? "חשבון"}{owner ? " · בעלת העסק" : ""}</span>
           <form action={signOutAction}><button className="btn btn--ghost btn--sm" type="submit"><Icon name="logout" />יציאה</button></form>
         </div>
