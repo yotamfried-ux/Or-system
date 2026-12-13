@@ -1,4 +1,4 @@
-// Self-service trainee registration and account management (migration 20261213030000), end to end against an
+// Self-service trainee registration and account management (migration 20261213040000), end to end against an
 // isolated PostgreSQL database and the built app. Email goes to a local receiver (EMAIL_API_URL_LOOPBACK), never
 // to a real provider. Synthetic accounts only; never production.
 //

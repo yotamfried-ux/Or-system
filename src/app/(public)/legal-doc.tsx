@@ -7,11 +7,9 @@ import { Wordmark } from "@/components/ui/brand";
 export async function LegalDoc({ kind, title }: { kind: "privacy_notice" | "accessibility" | "terms"; title: string }) {
   type Doc = { version: number; content: { title?: string; text?: string; sections?: { heading: string; body: string }[] }; approved_at: string };
   let doc = null as Doc | null;
-  if (kind !== "terms") {
-    const storeDb = await requestDb();
-    const { data } = await storeDb.rpc("published_content_v1", { p_kind: kind });
-    doc = (data as Doc | null) ?? null;
-  }
+  const storeDb = await requestDb();
+  const { data } = await storeDb.rpc("published_content_v1", { p_kind: kind });
+  doc = (data as Doc | null) ?? null;
   return (
     <div style={{ width: "min(780px, calc(100% - 32px))", margin: "0 auto", padding: "24px 0 64px" }}>
       <Link href="/" aria-label="אור · לדף הבית" style={{ textDecoration: "none" }}><Wordmark size={28} /></Link>

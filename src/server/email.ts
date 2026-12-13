@@ -1,5 +1,8 @@
 import "server-only";
+import net from "node:net";
+import tls from "node:tls";
 import { withRequestContext } from "../lib/cloudsql-client";
+import { randomUUID } from "node:crypto";
 import { signed } from "./credentials.mjs";
 
 const identity = { uid: null, role: "or_identity" } as const;
@@ -12,41 +15,236 @@ function endpoint(): string {
   try { const u = new URL(override); return u.protocol === "http:" && u.hostname === "127.0.0.1" ? u.href : RESEND_ENDPOINT; } catch { return RESEND_ENDPOINT; }
 }
 
+export type TransactionalEmailKind =
+  | "verification"
+  | "verification_resend"
+  | "invite"
+  | "activation"
+  | "password_reset"
+  | "email_change_new"
+  | "email_change_notice"
+  | "security_notice";
+
+export type ErrorClass = "transient" | "permanent" | "config" | "unknown";
+
+export type SendResult =
+  | { ok: true; provider: string; messageId: string | null }
+  | { ok: false; provider: string; errorCode: string; errorClass: ErrorClass };
+
+export type EmailTransport = {
+  provider: string;
+  send: (msg: { to: string; subject: string; text: string; idempotencyKey: string }) => Promise<SendResult>;
+};
+
+type OutboxRow = {
+  id: string;
+  idempotency_key: string;
+  kind: TransactionalEmailKind;
+  recipient_email: string;
+  user_id: string | null;
+  token_id: string | null;
+  subject: string;
+  body_text: string;
+  attempts: number;
+  max_attempts: number;
+};
+
 type PendingTokenRow = {
   id: string;
+  user_id: string;
   email: string;
   is_activation: boolean;
 };
 
-function emailConfig(): { apiKey: string; from: string; appUrl: string } | null {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
+function appBaseUrl(): string | null {
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  return raw ? raw.replace(/\/+$/, "") : null;
+}
+
+export function classifyHttpFailure(status: number): ErrorClass {
+  if (status === 429 || status === 408 || status >= 500) return "transient";
+  if (status === 401 || status === 403) return "config";
+  if (status >= 400 && status < 500) return "permanent";
+  return "unknown";
+}
+
+export function computeBackoffSeconds(attempts: number, jitterRatio = 0.2): number {
+  const base = Math.min(3600, 30 * 2 ** Math.max(0, attempts - 1));
+  const jitter = Math.round(base * jitterRatio * Math.random());
+  return base + jitter;
+}
+
+async function sendResend(
+  apiKey: string,
+  from: string,
+  msg: { to: string; subject: string; text: string; idempotencyKey: string },
+): Promise<SendResult> {
+  try {
+    const res = await fetch(endpoint(), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": msg.idempotencyKey,
+      },
+      body: JSON.stringify({ from, to: [msg.to], subject: msg.subject, text: msg.text }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.ok) {
+      const body = (await res.json().catch(() => null)) as { id?: string } | null;
+      return { ok: true, provider: "resend", messageId: body?.id ?? null };
+    }
+    return {
+      ok: false,
+      provider: "resend",
+      errorCode: `HTTP_${res.status}`,
+      errorClass: classifyHttpFailure(res.status),
+    };
+  } catch (err) {
+    const code = err instanceof Error && err.name === "TimeoutError" ? "TIMEOUT" : "NETWORK_ERROR";
+    return { ok: false, provider: "resend", errorCode: code, errorClass: "transient" };
+  }
+}
+
+async function sendSmtp(
+  cfg: { host: string; port: number; user: string; pass: string; from: string },
+  msg: { to: string; subject: string; text: string },
+): Promise<SendResult> {
+  return new Promise((resolve) => {
+    const useImplicitTls = cfg.port === 465;
+    let settled = false;
+    const done = (result: SendResult) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(result);
+    };
+
+    const timeout = setTimeout(() => {
+      done({ ok: false, provider: "smtp", errorCode: "SMTP_TIMEOUT", errorClass: "transient" });
+    }, 8000);
+
+    const handleSocket = (sock: net.Socket | tls.TLSSocket) => {
+      let buf = "";
+      let step = 0;
+      const sendLine = (line: string) => sock.write(`${line}\r\n`);
+      const body = [
+        `From: ${cfg.from}`,
+        `To: ${msg.to}`,
+        `Subject: =?UTF-8?B?${Buffer.from(msg.subject, "utf8").toString("base64")}?=`,
+        "MIME-Version: 1.0",
+        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding: base64",
+        "",
+        Buffer.from(msg.text, "utf8").toString("base64"),
+        ".",
+      ].join("\r\n");
+
+      sock.on("data", (chunk) => {
+        buf += chunk.toString("utf8");
+        const lines = buf.split("\r\n");
+        buf = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!/^\d{3} /.test(line)) continue;
+          const code = Number(line.slice(0, 3));
+          if (code >= 400) {
+            clearTimeout(timeout);
+            const cls: ErrorClass = code >= 500 ? (code === 535 ? "config" : "permanent") : "transient";
+            return done({ ok: false, provider: "smtp", errorCode: `SMTP_${code}`, errorClass: cls });
+          }
+          if (step === 0) {
+            step = 1;
+            sendLine("EHLO or-system.local");
+          } else if (step === 1 && !useImplicitTls) {
+            step = 2;
+            sendLine("STARTTLS");
+          } else if ((step === 1 && useImplicitTls) || step === 2) {
+            if (step === 2) {
+              step = 3;
+              const upgraded = tls.connect({ socket: sock, servername: cfg.host });
+              upgraded.on("error", () => {
+                clearTimeout(timeout);
+                done({ ok: false, provider: "smtp", errorCode: "TLS_ERROR", errorClass: "transient" });
+              });
+              handleSocket(upgraded);
+              sendLine("EHLO or-system.local");
+              return;
+            }
+            step = 4;
+            sendLine("AUTH LOGIN");
+          } else if (step === 3) {
+            step = 4;
+            sendLine("AUTH LOGIN");
+          } else if (step === 4) {
+            step = 5;
+            sendLine(Buffer.from(cfg.user, "utf8").toString("base64"));
+          } else if (step === 5) {
+            step = 6;
+            sendLine(Buffer.from(cfg.pass, "utf8").toString("base64"));
+          } else if (step === 6) {
+            step = 7;
+            sendLine(`MAIL FROM:<${cfg.from}>`);
+          } else if (step === 7) {
+            step = 8;
+            sendLine(`RCPT TO:<${msg.to}>`);
+          } else if (step === 8) {
+            step = 9;
+            sendLine("DATA");
+          } else if (step === 9) {
+            step = 10;
+            sock.write(`${body}\r\n`);
+          } else if (step === 10) {
+            step = 11;
+            sendLine("QUIT");
+            clearTimeout(timeout);
+            done({ ok: true, provider: "smtp", messageId: null });
+          }
+        }
+      });
+
+      sock.on("error", () => {
+        clearTimeout(timeout);
+        done({ ok: false, provider: "smtp", errorCode: "SMTP_SOCKET_ERROR", errorClass: "transient" });
+      });
+    };
+
+    const socket = useImplicitTls
+      ? tls.connect({ host: cfg.host, port: cfg.port, servername: cfg.host })
+      : net.connect({ host: cfg.host, port: cfg.port });
+    handleSocket(socket);
+  });
+}
+
+export function resolveEmailTransport(): EmailTransport | null {
   const from = process.env.EMAIL_FROM?.trim();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (!apiKey || !from || !appUrl) return null;
-  return { apiKey, from, appUrl: appUrl.replace(/\/+$/, "") };
+  const appUrl = appBaseUrl();
+  if (!from || !appUrl) return null;
+
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  if (resendKey) {
+    return {
+      provider: "resend",
+      send: (msg) => sendResend(resendKey, from, msg),
+    };
+  }
+
+  const smtpHost = process.env.EMAIL_SMTP_HOST?.trim();
+  const smtpUser = process.env.EMAIL_SMTP_USER?.trim();
+  const smtpPass = process.env.EMAIL_SMTP_PASS?.trim();
+  if (smtpHost && smtpUser && smtpPass) {
+    const port = Number(process.env.EMAIL_SMTP_PORT ?? 587);
+    return {
+      provider: "smtp",
+      send: (msg) => sendSmtp({ host: smtpHost, port, user: smtpUser, pass: smtpPass, from }, msg),
+    };
+  }
+
+  return null;
 }
 
 export function emailConfigured(): boolean {
-  return emailConfig() !== null;
-}
-
-async function sendResendEmail(
-  cfg: { apiKey: string; from: string },
-  to: string,
-  subject: string,
-  text: string,
-): Promise<boolean> {
-  const res = await fetch(endpoint(), {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${cfg.apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ from: cfg.from, to: [to], subject, text }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
-  return res.ok;
+  return resolveEmailTransport() !== null;
 }
 
 function buildAuthEmail(appUrl: string, tokenId: string, isActivation: boolean) {
@@ -64,14 +262,164 @@ function buildAuthEmail(appUrl: string, tokenId: string, isActivation: boolean) 
   };
 }
 
+export async function enqueueTransactionalEmail(input: {
+  idempotencyKey: string;
+  kind: TransactionalEmailKind;
+  recipientEmail: string;
+  userId?: string | null;
+  tokenId?: string | null;
+  subject: string;
+  bodyText: string;
+}): Promise<boolean> {
+  const inserted = await withRequestContext(identity, async (db) => {
+    const res = await db.query<{ id: string }>(
+      `insert into auth.email_outbox
+         (idempotency_key, kind, recipient_email, user_id, token_id, subject, body_text)
+       values ($1, $2, $3, $4, $5, $6, $7)
+       on conflict (idempotency_key) do nothing
+       returning id`,
+      [
+        input.idempotencyKey,
+        input.kind,
+        input.recipientEmail,
+        input.userId ?? null,
+        input.tokenId ?? null,
+        input.subject,
+        input.bodyText,
+      ],
+    );
+    return res.rowCount === 1;
+  });
+  return inserted;
+}
+
+async function isStaleToken(row: OutboxRow): Promise<boolean> {
+  if (!row.token_id) return false;
+  if (row.kind === "password_reset" || row.kind === "activation" || row.kind === "invite") {
+    return withRequestContext(identity, async (db) => {
+      const res = await db.query<{ stale: boolean }>(
+        `select (used_at is not null or expires_at <= now()) as stale
+         from auth.password_reset_tokens where id = $1`,
+        [row.token_id],
+      );
+      return res.rows[0]?.stale ?? false;
+    });
+  }
+  if (row.kind === "verification" || row.kind === "verification_resend") {
+    // A newer link for the same address voids this one (used_at), as does verification or expiry.
+    return withRequestContext(identity, async (db) => {
+      const res = await db.query<{ stale: boolean }>(
+        "select (used_at is not null or expires_at <= now()) as stale from auth.registrations where id = $1",
+        [row.token_id],
+      );
+      return res.rows[0]?.stale ?? true;
+    });
+  }
+  if (row.kind === "email_change_new" || row.kind === "email_change_notice") {
+    return withRequestContext(identity, async (db) => {
+      const res = await db.query<{ stale: boolean }>(
+        `select (used_at is not null or expires_at <= now()) as stale
+         from auth.email_changes where id = $1`,
+        [row.token_id],
+      );
+      return res.rows[0]?.stale ?? false;
+    });
+  }
+  return false;
+}
+
+export async function processEmailOutbox(
+  limit = 20,
+  transportOverride?: EmailTransport | null,
+): Promise<boolean> {
+  const transport = transportOverride === undefined ? resolveEmailTransport() : transportOverride;
+  if (!transport) return true;
+
+  const claimed = await withRequestContext(identity, async (db) => {
+    const res = await db.query<OutboxRow>("select * from auth.claim_email_outbox($1)", [limit]);
+    return res.rows;
+  });
+
+  let allOk = true;
+  for (const row of claimed) {
+    if (await isStaleToken(row)) {
+      await withRequestContext(identity, (db) =>
+        db.query(
+          `update auth.email_outbox
+           set status = 'cancelled', cancelled_at = now(), locked_until = null
+           where id = $1`,
+          [row.id],
+        ),
+      );
+      continue;
+    }
+
+    const res = await transport.send({
+      to: row.recipient_email,
+      subject: row.subject,
+      text: row.body_text,
+      idempotencyKey: row.idempotency_key,
+    });
+
+    if (res.ok) {
+      await withRequestContext(identity, async (db) => {
+        await db.query(
+          `update auth.email_outbox
+           set status = 'sent', sent_at = now(), locked_until = null,
+               provider = $2, provider_message_id = $3, last_error_code = null, last_error_class = null
+           where id = $1`,
+          [row.id, res.provider, res.messageId],
+        );
+        if (row.token_id && (row.kind === "password_reset" || row.kind === "activation" || row.kind === "invite")) {
+          await db.query(
+            "update auth.password_reset_tokens set delivered_at = coalesce(delivered_at, now()) where id = $1",
+            [row.token_id],
+          );
+        } else if (row.token_id && (row.kind === "verification" || row.kind === "verification_resend")) {
+          await db.query(
+            "update auth.registrations set delivered_at = coalesce(delivered_at, now()) where id = $1",
+            [row.token_id],
+          );
+        } else if (row.token_id && row.kind === "email_change_new") {
+          await db.query(
+            "update auth.email_changes set delivered_at = coalesce(delivered_at, now()) where id = $1",
+            [row.token_id],
+          );
+        }
+      });
+    } else {
+      allOk = false;
+      const exhausted = res.errorClass === "permanent" || row.attempts >= row.max_attempts;
+      const delay = computeBackoffSeconds(row.attempts);
+      await withRequestContext(identity, (db) =>
+        db.query(
+          `update auth.email_outbox
+           set status = $2,
+               locked_until = null,
+               provider = $3,
+               last_error_code = $4,
+               last_error_class = $5,
+               dead_lettered_at = case when $2 = 'dead_letter' then now() else null end,
+               next_attempt_at = case when $2 = 'failed' then now() + ($6 || ' seconds')::interval else next_attempt_at end
+           where id = $1`,
+          [row.id, exhausted ? "dead_letter" : "failed", res.provider, res.errorCode, res.errorClass, String(delay)],
+        ),
+      );
+    }
+  }
+
+  return allOk;
+}
+
 /** Delivers a single pending auth challenge email if configured and not yet sent. */
 export async function deliverAuthEmailById(tokenId: string): Promise<boolean> {
-  const cfg = emailConfig();
-  if (!cfg) return false;
+  const transport = resolveEmailTransport();
+  const appUrl = appBaseUrl();
+  if (!transport || !appUrl) return false;
 
   const row = await withRequestContext(identity, async (db) => {
     const res = await db.query<PendingTokenRow>(
-      `select t.id, u.email, (t.invitation_id is not null) as is_activation
+      `select t.id, t.user_id, u.email, (t.invitation_id is not null) as is_activation
        from auth.password_reset_tokens t
        join auth.users u on u.id = t.user_id
        where t.id = $1
@@ -79,32 +427,37 @@ export async function deliverAuthEmailById(tokenId: string): Promise<boolean> {
          and t.used_at is null
          and t.expires_at > now()
          and u.deleted_at is null
-         and u.banned_until is null
-       limit 1`,
+         and u.banned_until is null`,
       [tokenId],
     );
     return res.rows[0] ?? null;
   });
 
   if (!row) return false;
-  const msg = buildAuthEmail(cfg.appUrl, row.id, row.is_activation);
-  const sent = await sendResendEmail(cfg, row.email, msg.subject, msg.text).catch(() => false);
-  if (!sent) return false;
+  const msg = buildAuthEmail(appUrl, row.id, row.is_activation);
+  const idempotencyKey = `auth_token:${row.id}`;
+  await enqueueTransactionalEmail({
+    idempotencyKey,
+    kind: row.is_activation ? "activation" : "password_reset",
+    recipientEmail: row.email,
+    userId: row.user_id,
+    tokenId: row.id,
+    subject: msg.subject,
+    bodyText: msg.text,
+  });
 
-  await withRequestContext(identity, (db) =>
-    db.query("update auth.password_reset_tokens set delivered_at = now() where id = $1 and delivered_at is null", [row.id]),
-  );
-  return true;
+  return processEmailOutbox(1, transport);
 }
 
-/** Delivers up to `limit` queued auth emails. No-op when email provider is unconfigured. */
+/** Drains pending auth emails (outbox + any un-enqueued tokens) up to `limit`. */
 export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
-  const cfg = emailConfig();
-  if (!cfg) return true;
+  const transport = resolveEmailTransport();
+  const appUrl = appBaseUrl();
+  if (!transport || !appUrl) return true;
 
   const rows = await withRequestContext(identity, async (db) => {
     const res = await db.query<PendingTokenRow>(
-      `select t.id, u.email, (t.invitation_id is not null) as is_activation
+      `select t.id, t.user_id, u.email, (t.invitation_id is not null) as is_activation
        from auth.password_reset_tokens t
        join auth.users u on u.id = t.user_id
        where t.delivered_at is null
@@ -119,51 +472,80 @@ export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
     return res.rows;
   });
 
-  let allOk = true;
   for (const row of rows) {
-    const msg = buildAuthEmail(cfg.appUrl, row.id, row.is_activation);
-    const sent = await sendResendEmail(cfg, row.email, msg.subject, msg.text).catch(() => false);
-    if (sent) {
-      await withRequestContext(identity, (db) =>
-        db.query("update auth.password_reset_tokens set delivered_at = now() where id = $1 and delivered_at is null", [row.id]),
-      );
-    } else {
-      allOk = false;
-    }
+    const msg = buildAuthEmail(appUrl, row.id, row.is_activation);
+    await enqueueTransactionalEmail({
+      idempotencyKey: `auth_token:${row.id}`,
+      kind: row.is_activation ? "activation" : "password_reset",
+      recipientEmail: row.email,
+      userId: row.user_id,
+      tokenId: row.id,
+      subject: msg.subject,
+      bodyText: msg.text,
+    });
   }
-  return allOk;
+
+  return processEmailOutbox(limit, transport);
 }
 
 /** Sends the address-change confirmation to the NEW mailbox, and a notice to the current one. */
 export async function deliverEmailChange(requestId: string): Promise<boolean> {
-  const cfg = emailConfig();
-  if (!cfg) return false;
+  const transport = resolveEmailTransport();
+  const appUrl = appBaseUrl();
+  if (!transport || !appUrl) return false;
+
   const row = await withRequestContext(identity, async (db) =>
-    (await db.query<{ id: string; new_email: string; email: string }>(
-      `select c.id, c.new_email, u.email from auth.email_changes c join auth.users u on u.id = c.user_id
-       where c.id = $1 and c.used_at is null and c.delivered_at is null and c.expires_at > now()`,
-      [requestId],
-    )).rows[0] ?? null,
+    (
+      await db.query<{ id: string; user_id: string; new_email: string; email: string }>(
+        `select c.id, c.user_id, c.new_email, u.email from auth.email_changes c join auth.users u on u.id = c.user_id
+         where c.id = $1 and c.used_at is null and c.delivered_at is null and c.expires_at > now()`,
+        [requestId],
+      )
+    ).rows[0] ?? null,
   );
   if (!row) return false;
-  const link = `${cfg.appUrl}/auth/email#code=${encodeURIComponent(signed("email-change", row.id))}`;
-  const sent = await sendResendEmail(cfg, row.new_email, "אישור כתובת אימייל חדשה לחשבון",
-    `התקבלה בקשה להעביר את הכניסה לחשבון שלך אצל אור לכתובת הזאת.\nלאישור, יש להיכנס לקישור (תקף ל-30 דקות, לשימוש אחד):\n${link}\nאם לא ביקשת זאת, אפשר להתעלם מההודעה. שום דבר לא ישתנה.\n`,
-  ).catch(() => false);
-  if (!sent) return false;
-  await sendResendEmail(cfg, row.email, "בקשה לשינוי כתובת האימייל בחשבון",
-    "התקבלה בקשה להעביר את הכניסה לחשבון שלך לכתובת אחרת. השינוי ייכנס לתוקף רק אחרי אישור מהכתובת החדשה.\nאם לא ביקשת זאת, כדאי להחליף סיסמה מיד בהגדרות החשבון.\n",
-  ).catch(() => false);
-  await withRequestContext(identity, (db) => db.query("update auth.email_changes set delivered_at = now() where id = $1", [row.id]));
-  return true;
+
+  const link = `${appUrl}/auth/email#code=${encodeURIComponent(signed("email-change", row.id))}`;
+  await enqueueTransactionalEmail({
+    idempotencyKey: `email_change_new:${row.id}`,
+    kind: "email_change_new",
+    recipientEmail: row.new_email,
+    userId: row.user_id,
+    tokenId: row.id,
+    subject: "אור · אישור שינוי כתובת אימייל",
+    bodyText: `ביקשת לעדכן את כתובת האימייל בחשבון לכתובת זו.\nלאישור השינוי, יש להיכנס לקישור (תקף ל-20 דקות):\n${link}\n`,
+  });
+  await enqueueTransactionalEmail({
+    idempotencyKey: `email_change_notice:${row.id}`,
+    kind: "email_change_notice",
+    recipientEmail: row.email,
+    userId: row.user_id,
+    tokenId: row.id,
+    subject: "אור · בקשה לשינוי כתובת אימייל",
+    bodyText: `התקבלה בקשה לשנות את כתובת האימייל בחשבונך ל-${row.new_email}.\nאם לא ביקשת זאת, מומלץ להחליף סיסמה מיד.\n`,
+  });
+
+  return processEmailOutbox(2, transport);
 }
 
 // ---- self-service registration and account-security notices ------------------------------------------------
+// These go through the outbox like every other transactional email. Each call reports success only when its own
+// message was accepted by the transport now; a failed attempt stays in the outbox for the scheduled retry, but the
+// visitor is never told an email was sent when it was not.
+
+async function sendThroughOutbox(transport: EmailTransport, input: Parameters<typeof enqueueTransactionalEmail>[0]): Promise<boolean> {
+  await enqueueTransactionalEmail(input);
+  await processEmailOutbox(5, transport);
+  const status = await withRequestContext(identity, async (db) =>
+    (await db.query<{ status: string }>("select status from auth.email_outbox where idempotency_key = $1", [input.idempotencyKey])).rows[0]?.status);
+  return status === "sent";
+}
 
 /** Sends the verification link of a pending registration (24 h, single use). False if not configured or not sent. */
-export async function deliverRegistration(registrationId: string): Promise<boolean> {
-  const cfg = emailConfig();
-  if (!cfg) return false;
+export async function deliverRegistration(registrationId: string, resend = false): Promise<boolean> {
+  const transport = resolveEmailTransport();
+  const appUrl = appBaseUrl();
+  if (!transport || !appUrl) return false;
   const row = await withRequestContext(identity, async (db) =>
     (await db.query<{ id: string; email: string; display_name: string }>(
       `select id, email, display_name from auth.registrations
@@ -172,25 +554,34 @@ export async function deliverRegistration(registrationId: string): Promise<boole
     )).rows[0] ?? null,
   );
   if (!row) return false;
-  const link = `${cfg.appUrl}/auth/verify#code=${encodeURIComponent(signed("registration", row.id))}`;
+  const link = `${appUrl}/auth/verify#code=${encodeURIComponent(signed("registration", row.id))}`;
   const first = row.display_name.split(" ")[0];
-  const sent = await sendResendEmail(cfg, row.email, "אישור כתובת האימייל · החשבון אצל אור",
-    `היי ${first},\n\nכדי להשלים את פתיחת החשבון, יש לאשר את כתובת האימייל בקישור הזה (תקף ל-24 שעות, לשימוש אחד):\n${link}\n\n` +
-    `אחרי האישור נכנסים ישר לחשבון וממשיכים לשאלון ההיכרות.\nאם לא ביקשת לפתוח חשבון, אפשר להתעלם מההודעה. שום חשבון לא ייפתח בלי האישור.\n`,
-  ).catch(() => false);
-  if (!sent) return false;
-  await withRequestContext(identity, (db) => db.query("update auth.registrations set delivered_at = now() where id = $1 and delivered_at is null", [row.id]));
-  return true;
+  return sendThroughOutbox(transport, {
+    idempotencyKey: `registration:${row.id}`,
+    kind: resend ? "verification_resend" : "verification",
+    recipientEmail: row.email,
+    tokenId: row.id,
+    subject: "אישור כתובת האימייל · החשבון אצל אור",
+    bodyText:
+      `היי ${first},\n\nכדי להשלים את פתיחת החשבון, יש לאשר את כתובת האימייל בקישור הזה (תקף ל-24 שעות, לשימוש אחד):\n${link}\n\n` +
+      `אחרי האישור נכנסים ישר לחשבון וממשיכים לשאלון ההיכרות.\nאם לא ביקשת לפתוח חשבון, אפשר להתעלם מההודעה. שום חשבון לא ייפתח בלי האישור.\n`,
+  }).catch(() => false);
 }
 
 /** Someone tried to register an address that already has an account: tell the owner of the mailbox, not the visitor. */
 export async function deliverExistingAccountNotice(email: string): Promise<boolean> {
-  const cfg = emailConfig();
-  if (!cfg) return false;
-  return sendResendEmail(cfg, email, "כבר יש לך חשבון אצל אור",
-    `התקבלה בקשה לפתוח חשבון חדש עם כתובת האימייל הזאת, אבל כבר קיים חשבון שמשויך אליה.\n\n` +
-    `כניסה לחשבון: ${cfg.appUrl}/login\nשכחת סיסמה? ${cfg.appUrl}/reset\n\nאם לא ביקשת זאת, אפשר להתעלם מההודעה. החשבון שלך לא השתנה.\n`,
-  ).catch(() => false);
+  const transport = resolveEmailTransport();
+  const appUrl = appBaseUrl();
+  if (!transport || !appUrl) return false;
+  return sendThroughOutbox(transport, {
+    idempotencyKey: `existing_account:${randomUUID()}`,
+    kind: "security_notice",
+    recipientEmail: email,
+    subject: "כבר יש לך חשבון אצל אור",
+    bodyText:
+      `התקבלה בקשה לפתוח חשבון חדש עם כתובת האימייל הזאת, אבל כבר קיים חשבון שמשויך אליה.\n\n` +
+      `כניסה לחשבון: ${appUrl}/login\nשכחת סיסמה? ${appUrl}/reset\n\nאם לא ביקשת זאת, אפשר להתעלם מההודעה. החשבון שלך לא השתנה.\n`,
+  }).catch(() => false);
 }
 
 const securityText: Record<"password_changed" | "factor_removed", [string, string]> = {
@@ -200,10 +591,15 @@ const securityText: Record<"password_changed" | "factor_removed", [string, strin
 
 /** Best-effort account-security notice to the account's address. Never contains a link that grants access. */
 export async function deliverSecurityNotice(email: string, kind: keyof typeof securityText): Promise<boolean> {
-  const cfg = emailConfig();
-  if (!cfg) return false;
+  const transport = resolveEmailTransport();
+  const appUrl = appBaseUrl();
+  if (!transport || !appUrl) return false;
   const [subject, body] = securityText[kind];
-  return sendResendEmail(cfg, email, subject,
-    `${body}\n\nאם זה היית את/ה, אין צורך לעשות דבר.\nאם לא, כדאי לבחור סיסמה חדשה מיד: ${cfg.appUrl}/reset\nולכתוב לאור.\n`,
-  ).catch(() => false);
+  return sendThroughOutbox(transport, {
+    idempotencyKey: `security:${kind}:${randomUUID()}`,
+    kind: "security_notice",
+    recipientEmail: email,
+    subject,
+    bodyText: `${body}\n\nאם זה היית את/ה, אין צורך לעשות דבר.\nאם לא, כדאי לבחור סיסמה חדשה מיד: ${appUrl}/reset\nולכתוב לאור.\n`,
+  }).catch(() => false);
 }

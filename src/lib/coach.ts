@@ -37,14 +37,14 @@ export async function attentionQueue(clients: Client[]): Promise<QueueItem[]> {
   return asUser(async (client) => {
     const byRel = new Map(clients.map((c) => [c.relationshipId, c]));
     const { rows: notes } = await client.query<{ id: string; relationship_id: string; kind: string; urgency: string; dedupe_key: string; created_at: Date | string }>(
-      "select id, relationship_id, kind, urgency, dedupe_key, created_at from notifications where read_at is null and kind::text = any($1::text[]) order by created_at desc limit 200",
+      "select id, relationship_id, kind, urgency, dedupe_key, created_at from notifications where read_at is null and kind = any($1::text[]) order by created_at desc limit 200",
       [["pain_reported", "checkin_pain", "checkin_low_score", "checkin_overdue", "self_signup_ready"]],
     );
     const items: QueueItem[] = [];
     const painIds = notes.filter((n) => n.kind === "pain_reported").map((n) => n.dedupe_key.split(":")[1]).filter(Boolean);
     const pains = painIds.length
       ? (await client.query<{ id: string; notes: string | null; created_at: Date | string; relationship_id: string }>(
-          "select id, notes, created_at, relationship_id from pain_reports where id::text = any($1::text[])",
+          "select id, notes, created_at, relationship_id from pain_reports where id = any($1::uuid[])",
           [painIds],
         )).rows
       : [];

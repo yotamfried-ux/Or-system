@@ -163,7 +163,7 @@ export async function requestIdentity() {
     const queued=await withRequestContext(identity,async db=>(await db.query<{r:boolean}>(
       "select auth.resend_registration($1,$2,$3) as r",[id,email,sha256(signed("registration",id))])).rows[0]?.r);
     if(!queued) return "sent";
-    return (await deliverRegistration(id).catch(()=>false)) ? "sent" : "delivery_failed";
+    return (await deliverRegistration(id, true).catch(()=>false)) ? "sent" : "delivery_failed";
   }
   /** Verify the emailed link, create the account and sign it in. */
   async function completeRegistration(code:string) {
