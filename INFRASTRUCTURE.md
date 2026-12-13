@@ -48,6 +48,7 @@
 - `REVIEW_DEMO_PASSWORD`
 - `REVIEW_VARIANTS`
 - `REVIEW_DEPLOYMENT`
+- Account email and self-registration (optional; see `docs/handoff/account-runbook.md`): `RESEND_API_KEY` (Secret Manager), `EMAIL_FROM`, `PUBLIC_REGISTRATION` (`on` opens trainee self-registration; unset = closed). Currently not set in production.
 - Transitional (to be removed once `cloudsql-client.ts` cutover completes): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
 
 ---

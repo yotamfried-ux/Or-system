@@ -119,4 +119,9 @@ jobs:
             npm run db:reset
             printf "alter role or_runtime password \x27%s\x27;\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
             OR_TEST_APP_URL=http://127.0.0.1:3100 node scripts/verify/with-app.mjs node --test tests/integration/owner-exports.mjs tests/integration/first-password.mjs
+            # Self-registration runs last, on its own app instance: it opens the registration gate with a local email
+            # receiver (no real provider) and leaves exactly one synthetic owner.
+            PUBLIC_REGISTRATION=on RESEND_API_KEY=ci-local-receiver EMAIL_FROM="Momentus CI <no-reply@example.test>" \
+              EMAIL_API_URL_LOOPBACK=http://127.0.0.1:3199/emails OR_TEST_APP_URL=http://127.0.0.1:3100 \
+              node scripts/verify/with-app.mjs node --test tests/integration/self-registration.mjs
           '

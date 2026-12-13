@@ -3,7 +3,7 @@ import { Gallery } from "@/components/gallery";
 import { preferences } from "@/server/trainee";
 import { setSides } from "@/components/guide-actions";
 import measurements from "@/content/measurements.json";
-import { requireTrainee } from "@/lib/session";
+import { requireService } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { must } from "@/lib/db/must";
 import { formatShortDate, localDate } from "@/lib/dates";
@@ -17,7 +17,7 @@ const circLabel: Record<string, string> = { waist: "מותן", abdomen:"בטן",
 const short = (d: string) => formatShortDate(d + "T12:00:00Z");
 
 export default async function TraineeProgress() {
-  const s = await requireTrainee();
+  const s = await requireService();
   if (!s.relationshipId) return <div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3></div>;
   const storeDb = await requestDb();
   const today = localDate(new Date());

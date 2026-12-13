@@ -2,10 +2,18 @@ import "server-only";
 import net from "node:net";
 import tls from "node:tls";
 import { withRequestContext } from "../lib/cloudsql-client";
+import { randomUUID } from "node:crypto";
 import { signed } from "./credentials.mjs";
 
 const identity = { uid: null, role: "or_identity" } as const;
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
+/** Verification only: an isolated test may point delivery at a local receiver. Any non-loopback value is ignored,
+ *  so this can never redirect real mail elsewhere. */
+function endpoint(): string {
+  const override = process.env.EMAIL_API_URL_LOOPBACK;
+  if (!override) return RESEND_ENDPOINT;
+  try { const u = new URL(override); return u.protocol === "http:" && u.hostname === "127.0.0.1" ? u.href : RESEND_ENDPOINT; } catch { return RESEND_ENDPOINT; }
+}
 
 export type TransactionalEmailKind =
   | "verification"
@@ -72,7 +80,7 @@ async function sendResend(
   msg: { to: string; subject: string; text: string; idempotencyKey: string },
 ): Promise<SendResult> {
   try {
-    const res = await fetch(RESEND_ENDPOINT, {
+    const res = await fetch(endpoint(), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -380,6 +388,16 @@ async function isStaleToken(row: OutboxRow): Promise<boolean> {
       return res.rows[0]?.stale ?? false;
     });
   }
+  if (row.kind === "verification" || row.kind === "verification_resend") {
+    // A newer link for the same address voids this one (used_at), as does verification or expiry.
+    return withRequestContext(identity, async (db) => {
+      const res = await db.query<{ stale: boolean }>(
+        "select (used_at is not null or expires_at <= now()) as stale from auth.registrations where id = $1",
+        [row.token_id],
+      );
+      return res.rows[0]?.stale ?? true;
+    });
+  }
   if (row.kind === "email_change_new" || row.kind === "email_change_notice") {
     return withRequestContext(identity, async (db) => {
       const res = await db.query<{ stale: boolean }>(
@@ -438,6 +456,11 @@ export async function processEmailOutbox(
         if (row.token_id && (row.kind === "password_reset" || row.kind === "activation" || row.kind === "invite")) {
           await db.query(
             "update auth.password_reset_tokens set delivered_at = coalesce(delivered_at, now()) where id = $1",
+            [row.token_id],
+          );
+        } else if (row.token_id && (row.kind === "verification" || row.kind === "verification_resend")) {
+          await db.query(
+            "update auth.registrations set delivered_at = coalesce(delivered_at, now()) where id = $1",
             [row.token_id],
           );
         } else if (row.token_id && row.kind === "email_change_new") {
@@ -565,7 +588,7 @@ export async function deliverEmailChange(requestId: string): Promise<boolean> {
   );
   if (!row) return false;
 
-  const link = `${appUrl}/auth/email#code=${encodeURIComponent(signed("email_change", row.id))}`;
+  const link = `${appUrl}/auth/email#code=${encodeURIComponent(signed("email-change", row.id))}`;
   await enqueueTransactionalEmail({
     idempotencyKey: `email_change_new:${row.id}`,
     kind: "email_change_new",
@@ -586,4 +609,80 @@ export async function deliverEmailChange(requestId: string): Promise<boolean> {
   });
 
   return processEmailOutbox(2, transport);
+}
+
+// ---- self-service registration and account-security notices ------------------------------------------------
+// These go through the outbox like every other transactional email. Each call reports success only when its own
+// message was accepted by the transport now; a failed attempt stays in the outbox for the scheduled retry, but the
+// visitor is never told an email was sent when it was not.
+
+async function sendThroughOutbox(transport: EmailTransport, input: Parameters<typeof enqueueTransactionalEmail>[0]): Promise<boolean> {
+  await enqueueTransactionalEmail(input);
+  await processEmailOutbox(5, transport);
+  const status = await withRequestContext(identity, async (db) =>
+    (await db.query<{ status: string }>("select status from auth.email_outbox where idempotency_key = $1", [input.idempotencyKey])).rows[0]?.status);
+  return status === "sent";
+}
+
+/** Sends the verification link of a pending registration (24 h, single use). False if not configured or not sent. */
+export async function deliverRegistration(registrationId: string, resend = false): Promise<boolean> {
+  const transport = resolveEmailTransport();
+  const appUrl = appBaseUrl();
+  if (!transport || !appUrl) return false;
+  const row = await withRequestContext(identity, async (db) =>
+    (await db.query<{ id: string; email: string; display_name: string }>(
+      `select id, email, display_name from auth.registrations
+       where id = $1 and used_at is null and delivered_at is null and expires_at > now()`,
+      [registrationId],
+    )).rows[0] ?? null,
+  );
+  if (!row) return false;
+  const link = `${appUrl}/auth/verify#code=${encodeURIComponent(signed("registration", row.id))}`;
+  const first = row.display_name.split(" ")[0];
+  return sendThroughOutbox(transport, {
+    idempotencyKey: `registration:${row.id}`,
+    kind: resend ? "verification_resend" : "verification",
+    recipientEmail: row.email,
+    tokenId: row.id,
+    subject: "אישור כתובת האימייל · החשבון אצל אור",
+    bodyText:
+      `היי ${first},\n\nכדי להשלים את פתיחת החשבון, יש לאשר את כתובת האימייל בקישור הזה (תקף ל-24 שעות, לשימוש אחד):\n${link}\n\n` +
+      `אחרי האישור נכנסים ישר לחשבון וממשיכים לשאלון ההיכרות.\nאם לא ביקשת לפתוח חשבון, אפשר להתעלם מההודעה. שום חשבון לא ייפתח בלי האישור.\n`,
+  }).catch(() => false);
+}
+
+/** Someone tried to register an address that already has an account: tell the owner of the mailbox, not the visitor. */
+export async function deliverExistingAccountNotice(email: string): Promise<boolean> {
+  const transport = resolveEmailTransport();
+  const appUrl = appBaseUrl();
+  if (!transport || !appUrl) return false;
+  return sendThroughOutbox(transport, {
+    idempotencyKey: `existing_account:${randomUUID()}`,
+    kind: "security_notice",
+    recipientEmail: email,
+    subject: "כבר יש לך חשבון אצל אור",
+    bodyText:
+      `התקבלה בקשה לפתוח חשבון חדש עם כתובת האימייל הזאת, אבל כבר קיים חשבון שמשויך אליה.\n\n` +
+      `כניסה לחשבון: ${appUrl}/login\nשכחת סיסמה? ${appUrl}/reset\n\nאם לא ביקשת זאת, אפשר להתעלם מההודעה. החשבון שלך לא השתנה.\n`,
+  }).catch(() => false);
+}
+
+const securityText: Record<"password_changed" | "factor_removed", [string, string]> = {
+  password_changed: ["הסיסמה לחשבון שלך שונתה", "הסיסמה לחשבון שלך אצל אור שונתה עכשיו, וכל המכשירים האחרים נותקו."],
+  factor_removed: ["אפליקציית האימות נותקה מהחשבון", "אפליקציית האימות נותקה מהחשבון שלך אצל אור. מעכשיו הכניסה היא עם סיסמה בלבד."],
+};
+
+/** Best-effort account-security notice to the account's address. Never contains a link that grants access. */
+export async function deliverSecurityNotice(email: string, kind: keyof typeof securityText): Promise<boolean> {
+  const transport = resolveEmailTransport();
+  const appUrl = appBaseUrl();
+  if (!transport || !appUrl) return false;
+  const [subject, body] = securityText[kind];
+  return sendThroughOutbox(transport, {
+    idempotencyKey: `security:${kind}:${randomUUID()}`,
+    kind: "security_notice",
+    recipientEmail: email,
+    subject,
+    bodyText: `${body}\n\nאם זה היית את/ה, אין צורך לעשות דבר.\nאם לא, כדאי לבחור סיסמה חדשה מיד: ${appUrl}/reset\nולכתוב לאור.\n`,
+  }).catch(() => false);
 }

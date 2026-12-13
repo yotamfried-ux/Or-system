@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireTrainee } from "@/lib/session";
+import { requireService } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { must } from "@/lib/db/must";
 import { addDaysIso, formatDate, formatTime, localDate, localMidnightUtc } from "@/lib/dates";
@@ -9,7 +9,7 @@ export const metadata = { title: "לוח שנה" };
 const stateLabel: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", cancelled: "בוטל" };
 
 export default async function TraineeCalendar() {
-  const s = await requireTrainee();
+  const s = await requireService();
   if (!s.relationshipId) return <div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3></div>;
   const storeDb = await requestDb();
   const today = localDate(new Date());
