@@ -23,17 +23,21 @@ Skipped or failed stages fail the gate.
 ## 2. Automated Integration & Auto-Merge (`.github/workflows/auto-merge.yml`)
 
 - Coding agents (Claude, Codex, Antigravity) work on isolated branches (`claude/*`, `codex/*`, `antigravity/*`) and open a Pull Request targeting `main`.
-- When `CI` completes with `success` on an open PR targeting `main` that is **not** a draft and has **no** `do-not-merge` or `wip` label, `auto-merge.yml` merges it into `main` automatically.
+- `ci.yml` triggers on `pull_request` (`opened`, `synchronize`, `reopened`, `ready_for_review`), `workflow_call`, and `workflow_dispatch`. Marking a draft PR ready for review always triggers fresh CI verification.
+- `auto-merge.yml` triggers on `workflow_run` (`CI` completed) and `pull_request_review` (`submitted` with `approved`), verifies that `headRefOid` matches the verified `HEAD_SHA`, checks `isDraft == false`, labels, `reviewDecision`, and all required checks, merges atomically with `--match-head-commit`, and dispatches `deploy.yml` on `main` with `expected_sha` (since `GITHUB_TOKEN` merges do not trigger `on: push`).
 - Direct pushes to arbitrary branches never deploy.
 
 ---
 
 ## 3. Automated Deployment & Rollback (`.github/workflows/deploy.yml`)
 
-Triggered on `push` to `main` (excluding docs-only changes) or `workflow_dispatch`:
-1. Re-runs `ci.yml` (`verify` job).
-2. Authenticates to GCP via **Workload Identity Federation** (`GCP_WIF_PROVIDER` + `GCP_DEPLOYER_SA`, `or-cd-deployer@or-review-client.iam.gserviceaccount.com`, IAM-restricted to `refs/heads/main`).
-3. Builds an immutable Docker image via [Dockerfile](../../Dockerfile) tagged `us-central1-docker.pkg.dev/or-review-client/cloud-run-source-deploy/or-system:$GITHUB_SHA`.
+Triggered on `push` to `main` (excluding docs-only changes) or `workflow_dispatch` (authorized manual retry / `auto-merge.yml` dispatch):
+1. `preflight` verifies `github.sha` matches `expected_sha` (if provided) and is still `HEAD` of `main` (preventing out-of-order releases).
+2. Re-runs `ci.yml` (`verify` job).
+3. Authenticates to GCP via **Workload Identity Federation** (`GCP_WIF_PROVIDER` + `GCP_DEPLOYER_SA`, `or-cd-deployer@or-review-client.iam.gserviceaccount.com`, IAM-restricted to `refs/heads/main`).
+4. Skips if the active Cloud Run revision already has `commit-sha == github.sha` (unless `force: true`).
+5. Runs FULL Cloud Build verification (`cloudbuild.p1-verify.yaml`, `_TIER=full`).
+6. Builds an immutable Docker image via [Dockerfile](../../Dockerfile), resolves its `@sha256:...` digest from Artifact Registry, and records it in `$GITHUB_STEP_SUMMARY`.
 4. Runs **non-destructive** migrations, then publishes the approved landing CMS file through `scripts/ops/release-landing.sh` (idempotent: a new version only when the live content differs) via [scripts/db/migrate-live.sh](../../scripts/db/migrate-live.sh) (`or_private.schema_migrations` tracks applied files; never resets, reseeds, or alters existing accounts/data/landing state).
 5. Deploys the immutable image to `or-system` with `--no-traffic --tag=cand-${GITHUB_SHA::7} --labels=commit-sha=$GITHUB_SHA`.
 6. Runs live smoke checks against the candidate revision URL: `/api/v1/health` (`200`), `/api/v1/health?ready=1` (`200`), `/` (`200`), `/login` (`200`), `/coach` (`307`), `/review` (`404`), `/api/internal/jobs` (`401`).

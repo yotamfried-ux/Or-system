@@ -4,6 +4,12 @@ on:
   workflow_run:
     workflows: ["CI"]
     types: [completed]
+  pull_request_review:
+    types: [submitted]
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number || github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
 
 permissions:
   actions: write
@@ -13,29 +19,79 @@ permissions:
 jobs:
   auto-merge:
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request'
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'pull_request') ||
+      (github.event_name == 'pull_request_review' &&
+       github.event.review.state == 'approved' &&
+       github.event.pull_request.base.ref == 'main' &&
+       !github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Merge eligible PR into main
+      - name: Merge eligible PR into main and trigger deploy
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REVIEW_PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEW_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
         run: |
-          prs="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '[.[] | select(.state == "open" and .base.ref == "main")]')"
-          count="$(printf '%s' "$prs" | jq 'length')"
-          if [ "$count" -eq 0 ]; then
-            echo "No open PR targeting main for $HEAD_SHA"
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "pull_request_review" ]; then
+            pr="$REVIEW_PR_NUMBER"
+            HEAD_SHA="$REVIEW_HEAD_SHA"
+          else
+            HEAD_SHA="$WORKFLOW_HEAD_SHA"
+            prs="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq --arg sha "$HEAD_SHA" '[.[] | select(.state == "open" and .base.ref == "main" and .head.sha == $sha)]')"
+            count="$(printf '%s' "$prs" | jq 'length')"
+            if [ "$count" -eq 0 ]; then
+              echo "No open PR targeting main with head SHA $HEAD_SHA"
+              exit 0
+            fi
+            pr="$(printf '%s' "$prs" | jq -r '.[0].number')"
+          fi
+
+          pr_json="$(gh pr view "$pr" --repo "$REPO" --json state,isDraft,baseRefName,headRefOid,labels,reviewDecision,mergeStateStatus,statusCheckRollup)"
+          state="$(printf '%s' "$pr_json" | jq -r '.state')"
+          base_ref="$(printf '%s' "$pr_json" | jq -r '.baseRefName')"
+          current_head="$(printf '%s' "$pr_json" | jq -r '.headRefOid')"
+          draft="$(printf '%s' "$pr_json" | jq -r '.isDraft')"
+          blocked="$(printf '%s' "$pr_json" | jq -r '[.labels[].name] | any(. == "do-not-merge" or . == "wip")')"
+          review_decision="$(printf '%s' "$pr_json" | jq -r '.reviewDecision // ""')"
+
+          if [ "$state" != "OPEN" ] || [ "$base_ref" != "main" ]; then
+            echo "PR #$pr is not an open PR targeting main (state=$state base=$base_ref); skipping."
             exit 0
           fi
-          pr="$(printf '%s' "$prs" | jq -r '.[0].number')"
-          draft="$(printf '%s' "$prs" | jq -r '.[0].draft')"
-          blocked="$(printf '%s' "$prs" | jq -r '[.[0].labels[].name] | any(. == "do-not-merge" or . == "wip")')"
+          if [ "$current_head" != "$HEAD_SHA" ]; then
+            echo "PR #$pr head moved ($current_head != $HEAD_SHA); skipping stale commit."
+            exit 0
+          fi
           if [ "$draft" = "true" ] || [ "$blocked" = "true" ]; then
             echo "PR #$pr is draft or labeled do-not-merge/wip; skipping auto-merge."
             exit 0
           fi
-          gh pr merge "$pr" --repo "$REPO" --merge
-          gh workflow run deploy.yml --repo "$REPO" --ref main
+          if [ "$review_decision" = "REVIEW_REQUIRED" ] || [ "$review_decision" = "CHANGES_REQUESTED" ]; then
+            echo "PR #$pr reviewDecision=$review_decision; waiting for required approval."
+            exit 0
+          fi
+
+          for req in secret-scan fast-and-build postgres-and-integration; do
+            conc="$(printf '%s' "$pr_json" | jq -r --arg name "$req" '[.statusCheckRollup[] | select(.name == $name)] | sort_by(.completedAt // "") | last | .conclusion // ""')"
+            if [ "$conc" != "SUCCESS" ]; then
+              echo "Required check '$req' on PR #$pr is '$conc' (expected SUCCESS); skipping auto-merge."
+              exit 0
+            fi
+          done
+
+          gh pr merge "$pr" --repo "$REPO" --merge --match-head-commit "$HEAD_SHA"
+          merge_sha="$(gh api "repos/$REPO/commits/main" --jq '.sha')"
+          needs_deploy="$(gh api "repos/$REPO/commits/$merge_sha" --jq '[.files[].filename] | any((endswith(".md") or startswith("docs/")) | not)')"
+          if [ "$needs_deploy" != "true" ]; then
+            echo "Merge $merge_sha only touched documentation; skipping production deploy."
+            exit 0
+          fi
+          gh workflow run deploy.yml --repo "$REPO" --ref main -f "expected_sha=$merge_sha"

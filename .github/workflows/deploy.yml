@@ -7,6 +7,14 @@ on:
       - '**.md'
       - 'docs/**'
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: "Optional commit SHA expected at HEAD of main"
+        default: ""
+      force:
+        description: "Deploy even if commit-sha already matches live revision"
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-production
@@ -17,11 +25,41 @@ permissions:
   id-token: write
 
 jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      should_deploy: ${{ steps.check.outputs.should_deploy }}
+    steps:
+      - name: Check commit freshness against main
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "$EXPECTED_SHA" ] && [ "${{ github.sha }}" != "$EXPECTED_SHA" ]; then
+            echo "Run SHA ${{ github.sha }} does not match expected_sha $EXPECTED_SHA; skipping."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          latest_main="$(gh api "repos/$REPO/commits/main" --jq '.sha')"
+          if [ "${{ github.sha }}" != "$latest_main" ]; then
+            echo "Commit ${{ github.sha }} is superseded by $latest_main on main; skipping out-of-order deploy."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+
   verify:
+    needs: [preflight]
+    if: needs.preflight.outputs.should_deploy == 'true'
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    needs: [verify]
+    needs: [preflight, verify]
+    if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -31,6 +69,7 @@ jobs:
       CLOUDSQL_INSTANCE: or-review-client:us-central1:or-review-pg
       IMAGE_URI: us-central1-docker.pkg.dev/or-review-client/cloud-run-source-deploy/or-system:${{ github.sha }}
       PUBLIC_URL: https://or-system-127461815212.us-central1.run.app
+      FORCE_DEPLOY: ${{ inputs.force }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -44,7 +83,24 @@ jobs:
 
       - uses: google-github-actions/setup-gcloud@v2
 
+      - name: Check if commit is already live
+        id: live_check
+        run: |
+          set -euo pipefail
+          PREV_REV="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(status.traffic[0].revisionName)')"
+          LIVE_SHA=""
+          if [ -n "$PREV_REV" ]; then
+            LIVE_SHA="$(gcloud run revisions describe "$PREV_REV" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(metadata.labels.commit-sha)' 2>/dev/null || true)"
+          fi
+          if [ "$LIVE_SHA" = "${{ github.sha }}" ] && [ "$FORCE_DEPLOY" != "true" ]; then
+            echo "Commit ${{ github.sha }} is already live on $PREV_REV; skipping duplicate deploy."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run FULL Cloud Build verification (PG15 + GCS + E2E + A11y)
+        if: steps.live_check.outputs.skip != 'true'
         run: |
           gcloud builds submit . \
             --project="$GCP_PROJECT" \
@@ -52,15 +108,33 @@ jobs:
             --substitutions="_TIER=full,_VERIFY_BUCKET=or-review-verify-staging,_RUN_ID=cd-${GITHUB_SHA::7}" \
             --quiet
 
-      - name: Build immutable image in Artifact Registry
+      - name: Build immutable image in Artifact Registry and record digest
+        id: build_image
+        if: steps.live_check.outputs.skip != 'true'
         run: |
+          set -euo pipefail
           gcloud builds submit . \
             --project="$GCP_PROJECT" \
             --tag="$IMAGE_URI" \
             --quiet
+          IMAGE_DIGEST="$(gcloud artifacts docker images describe "$IMAGE_URI" --project="$GCP_PROJECT" --format='value(image_summary.digest)')"
+          if [ -z "$IMAGE_DIGEST" ]; then
+            echo "Failed to resolve immutable image digest for $IMAGE_URI"
+            exit 1
+          fi
+          DEPLOY_IMAGE="us-central1-docker.pkg.dev/or-review-client/cloud-run-source-deploy/or-system@${IMAGE_DIGEST}"
+          echo "digest=$IMAGE_DIGEST" >> "$GITHUB_OUTPUT"
+          echo "deploy_image=$DEPLOY_IMAGE" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Production Release Candidate"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Image: \`${DEPLOY_IMAGE}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run non-destructive Cloud SQL migrations
+      - name: Run non-destructive Cloud SQL migrations and idempotent CMS release
+        if: steps.live_check.outputs.skip != 'true'
         run: |
+          set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
           curl -sSL https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.3/cloud-sql-proxy.linux.amd64 -o /tmp/cloud-sql-proxy
           chmod +x /tmp/cloud-sql-proxy
@@ -70,11 +144,13 @@ jobs:
           for i in $(seq 1 30); do pg_isready -h 127.0.0.1 -p 5432 && break; sleep 1; done
           export OR_SYSTEM_ADMIN_URL="$(gcloud secrets versions access latest --secret=OR_SYSTEM_ADMIN_URL --project="$GCP_PROJECT")"
           bash scripts/db/migrate-live.sh
-          # Approved landing content (versioned, idempotent: no new version when the live one matches).
           DB_URL="$(printf '%s' "$OR_SYSTEM_ADMIN_URL" | sed -E 's|\?host=.*||')?host=127.0.0.1&port=5432" \
             bash scripts/ops/release-landing.sh src/content/landing-cms-2026-12-12.json
 
       - name: Deploy candidate revision without traffic, smoke test, and promote or rollback
+        if: steps.live_check.outputs.skip != 'true'
+        env:
+          DEPLOY_IMAGE: ${{ steps.build_image.outputs.deploy_image }}
         run: |
           set -euo pipefail
           PREV_REV="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(status.traffic[0].revisionName)')"
@@ -84,9 +160,11 @@ jobs:
           gcloud run deploy "$CLOUD_RUN_SERVICE" \
             --project="$GCP_PROJECT" \
             --region="$GCP_REGION" \
-            --image="$IMAGE_URI" \
+            --image="$DEPLOY_IMAGE" \
             --no-traffic \
             --tag="$CAND_TAG" \
+            --set-env-vars="RELEASE_SHA=${GITHUB_SHA}" \
+            --remove-env-vars="OWNER_TOTP_SECRET,OWNER_TOTP_USER_ID" \
             --labels="commit-sha=${GITHUB_SHA}" \
             --quiet
 
@@ -114,6 +192,12 @@ jobs:
           check_code "/coach" "307" || smoke_ok=0
           check_code "/review" "404" || smoke_ok=0
           check_code "/api/internal/jobs" "401" || smoke_ok=0
+
+          if [ "$(curl -fsS "$CAND_URL/api/v1/health" | jq -r '.releaseSha // ""')" != "$GITHUB_SHA" ]; then
+            echo "SMOKE releaseSha mismatch on $CAND_URL"
+            smoke_ok=0
+          fi
+
           check_text() {
             local path="$1" text="$2"
             if curl -fsS "$CAND_URL$path" | grep -qF "$text"; then echo "SMOKE $path contains expected text"; else echo "SMOKE $path is missing expected text"; return 1; fi
@@ -124,16 +208,22 @@ jobs:
           if [ "$smoke_ok" != "1" ]; then
             echo "Smoke tests FAILED on $NEW_REV. Keeping 100% traffic on $PREV_REV."
             if [ -n "$PREV_REV" ]; then
-              gcloud run services update-traffic "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --to-revisions="$PREV_REV=100" --quiet
+              gcloud run services update-traffic "$CLOUD_RUN_SERVICE" \
+                --project="$GCP_PROJECT" \
+                --region="$GCP_REGION" \
+                --to-revisions="$PREV_REV=100" \
+                --quiet || true
             fi
             exit 1
           fi
 
+          echo "Smoke tests passed. Promoting 100% traffic to $NEW_REV..."
           gcloud run services update-traffic "$CLOUD_RUN_SERVICE" \
             --project="$GCP_PROJECT" \
             --region="$GCP_REGION" \
             --to-revisions="$NEW_REV=100" \
             --quiet
 
-          curl -fsS "$PUBLIC_URL/api/v1/health?ready=1"
-          echo "Promoted $NEW_REV (commit $GITHUB_SHA) to 100% traffic."
+          echo "Verifying live public URL $PUBLIC_URL..."
+          curl -fsS "$PUBLIC_URL/api/v1/health?ready=1" | jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .database == "ok" and .releaseSha == $sha'
+          echo "LIVE VERIFIED: $PUBLIC_URL is serving $NEW_REV ($GITHUB_SHA)"
