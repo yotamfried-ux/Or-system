@@ -15,6 +15,9 @@ permissions:
   actions: write
   contents: write
   pull-requests: write
+  # `gh pr view --json statusCheckRollup` reads check runs and commit statuses.
+  checks: read
+  statuses: read
 
 jobs:
   auto-merge:
