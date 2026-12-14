@@ -206,20 +206,20 @@ begin
     from or_private.customer_rows_internal(coalesce(p_filters, '{}'::jsonb)) x
   ),
   c as (
-    select count(*) as total from r
+    select count(*) as cnt from r
   ),
   paged as (
-    select x
+    select r.x
     from r
     order by
-      case when p_sort = 'name' then x->>'name' end collate "C" asc nulls last,
-      case when p_sort = 'last_activity' then x->>'last_activity_at' end desc nulls last,
-      case when p_sort = 'remaining_sessions' then (x->>'remaining_sessions')::integer end asc nulls last,
-      case when p_sort = 'expiry' then x->>'ends_on' end asc nulls last,
-      x->>'relationship_id'
+      case when p_sort = 'name' then r.x->>'name' end collate "C" asc nulls last,
+      case when p_sort = 'last_activity' then r.x->>'last_activity_at' end desc nulls last,
+      case when p_sort = 'remaining_sessions' then (r.x->>'remaining_sessions')::integer end asc nulls last,
+      case when p_sort = 'expiry' then r.x->>'ends_on' end asc nulls last,
+      r.x->>'relationship_id'
     offset p_offset limit p_limit
   )
-  select (select total from c), coalesce(jsonb_agg(x), '[]'::jsonb)
+  select (select c.cnt from c), coalesce(jsonb_agg(paged.x), '[]'::jsonb)
   into total, rows
   from paged;
 
