@@ -1,22 +1,34 @@
-# Performance & Capacity Load Report (Q12)
+# Performance & Capacity Load Report (`Q12`)
 
 - **Date:** 2026-12-14
-- **Environment:** Isolated Cloud Build (`node:24-bookworm`, ephemeral PostgreSQL 15, Next.js 16.4.6 production build, `tests/load/production-suite.mjs`)
-- **Dataset:** **500 synthetic trainees** with active memberships, workout sessions, and published landing page
+- **Cloud Build Run:** `8829390d-6dcd-4077-ad23-7d130fdc2691` (`E2_HIGHCPU_8`, `or-verify-base`, ephemeral PostgreSQL 15, Next.js 16.4.6 production build, `tests/load/production-suite.mjs`)
+- **Dataset:** Progressive **25 → 100 → 500 synthetic trainees** with active memberships, onboarding records, and published landing page
 - **Important Caveat:** Measurements are from an isolated single-container Cloud Build environment (`127.0.0.1:3100`), NOT production Cloud Run + `db-f1-micro` Cloud SQL (`or-review-pg`) or Israel-origin RTT.
 
-## 1. 500-Trainee Load Suite Results (Before vs After Coach Optimization)
+## 1. Historical vs Current 500-Trainee Coach Dashboard (`c=15`, 75 requests)
 
-| Stage | Concurrency | Reqs | Baseline (`d8fb42f7`) p50 / p95 / RPS | Step 1 (`733ba499`) p50 / p95 / RPS | Step 2 (`19b8dd97`) p50 / p95 / RPS | Errors |
-|---|---:|---:|---|---|---|---:|
-| `health_liveness_baseline` | 5 | 100 | 16.4ms / 49.8ms / 211.3 | 17.2ms / 55.5ms / 195.9 | 17.9ms / 57.5ms / 192.9 | 0 |
-| `health_db_readiness` | 10 | 100 | 28.6ms / 131.8ms / 244.6 | 29.7ms / 129.6ms / 228.4 | 33.6ms / 140.0ms / 213.7 | 0 |
-| `landing_page_burst_c25` | 25 | 150 | 521.2ms / 1051.5ms / 40.7 | 586.3ms / 1126.5ms / 37.8 | 560.3ms / 1124.5ms / 39.1 | 0 |
-| `lead_intake_sustained_c10` | 10 | 50 | 48.5ms / 160.0ms / 134.6 | 55.4ms / 212.3ms / 118.8 | 59.5ms / 181.5ms / 122.3 | 0 |
-| `coach_dashboard_reads_c15` | 15 | 75 | **16,978ms / 19,821ms / 0.9** | **15,545ms / 17,810ms / 1.0** | **7,868ms / 8,161ms / 1.9** | 0 |
-| `landing_spike_c50` | 50 | 200 | 937.8ms / 1237.2ms / 50.2 | 968.4ms / 1238.5ms / 49.2 | 1015.0ms / 1161.8ms / 47.1 | 0 |
-| `recovery_health_c5` | 5 | 50 | 11.7ms / 66.7ms / 295.9 | 13.1ms / 93.8ms / 245.7 | 13.0ms / 59.6ms / 285.5 | 0 |
+| Stage | p95 Latency | Improvement vs Baseline |
+|---|---|---|
+| Baseline (unbounded queries) | 19,821 ms | — |
+| 1st optimization (initial indexes) | 17,810 ms | -10.1% |
+| 2nd optimization (JS slice) | 8,161 ms | -58.8% |
+| **Current (SQL `LIMIT`/`OFFSET` + bounded aggregates + `idx_coach_trainees_coach_active_created`)** | **2,186.47 ms** | **-89.0% (-73.2% vs 2nd opt)** |
 
-## 2. Measured Impact of Software Optimizations
-- **Step 1 (`733ba499`):** Single `PoolClient` sharing across `/coach`, `O(N)` `Map` grouping in `src/lib/clients.ts`, cached `Intl.DateTimeFormat` in `src/lib/dates.ts` (p95: `19,821ms` → `17,810ms`).
-- **Step 2 (`19b8dd97`):** Server-side pagination (`PAGE_SIZE = 25`) on `/coach` `WeekMatrix` & `/coach/clients`, SQL `GROUP BY` aggregation in `weekSnapshot`, and 5 composite partial indexes (`20261214000000_coach_dashboard_indexes.sql`) → **p95 reduced by 58.8% (`19,821ms` → `8,161ms`), throughput more than doubled (`0.9` → `1.9 RPS`), 0 errors across 725 requests (~520ms single-user equivalent under 15x concurrency)**.
+## 2. Tiered Capacity Benchmarks (`8829390d-6dcd-4077-ad23-7d130fdc2691`)
+
+| Stage | Concurrency | Requests | Errors | p50 (ms) | p95 (ms) | p99 (ms) | RPS |
+|---|---|---|---|---|---|---|---|
+| `coach_dashboard_single_user_25` | 1 | 20 | 0 | 97.58 | 123.41 | 375.83 | 8.7 |
+| `coach_clients_single_user_25` | 1 | 20 | 0 | 82.08 | 101.67 | 109.31 | 11.8 |
+| `coach_dashboard_single_user_100` | 1 | 20 | 0 | 175.24 | 207.43 | 217.82 | 5.5 |
+| `coach_clients_single_user_100` | 1 | 20 | 0 | 169.50 | 197.43 | 201.43 | 5.8 |
+| `coach_dashboard_single_user_500` | 1 | 20 | 0 | 609.76 | 644.39 | 654.75 | 1.6 |
+| `coach_clients_single_user_500` | 1 | 20 | 0 | 615.52 | 637.18 | 655.85 | 1.6 |
+| `coach_clients_search_500` | 1 | 20 | 0 | 777.83 | 795.89 | 808.06 | 1.3 |
+| `coach_dashboard_reads_c15` (500 trainees) | 15 | 75 | 0 | 1820.10 | 2186.47 | 2328.07 | 8.0 |
+| `coach_clients_reads_c15` (500 trainees) | 15 | 75 | 0 | 1822.71 | 2204.33 | 2294.10 | 8.0 |
+| `health_liveness_baseline` | 5 | 100 | 0 | 8.90 | 20.29 | 22.34 | 459.3 |
+| `health_db_readiness` | 10 | 100 | 0 | 17.76 | 37.82 | 41.36 | 450.6 |
+| `landing_page_burst_c25` | 25 | 150 | 0 | 321.94 | 502.42 | 592.38 | 73.1 |
+| `landing_spike_c50` | 50 | 200 | 0 | 551.20 | 659.35 | 693.08 | 87.5 |
+| `recovery_health_c5` | 5 | 50 | 0 | 7.70 | 10.43 | 10.94 | 620.3 |

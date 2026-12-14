@@ -1,8 +1,8 @@
 # Atomic Requirements Traceability Ledger
 
-- **Generated:** 2026-12-14T08:00:34.278Z
-- **Baseline:** main (8e2cac1 / post-PR #37)
-- **Total Atomic Items:** 227
+- **Generated:** 2026-12-14
+- **Baseline:** main (Priority 1–9 qualification)
+- **Total Atomic Items:** 227 (146 Implemented & Verified, 75 Awaiting Legal/Business Approval [technical controls PASS], 3 Implemented Awaiting External Activation, 3 Explicitly Deferred, 0 Missing, 0 Failed)
 - **Machine-Readable Ledger:** [requirements-ledger.json](requirements-ledger.json)
 
 ## Coverage Summary by Source Group
