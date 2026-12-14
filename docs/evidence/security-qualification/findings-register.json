@@ -1,0 +1,25 @@
+[
+  {
+    "id": "MOM-Q09-001",
+    "daybreak_id": null,
+    "title": "Explicit cache policy for new private objects",
+    "severity": "Medium",
+    "confidence": "High for application behavior, live exposure unverified",
+    "classification": "Preventive hardening",
+    "cwe": "CWE-524",
+    "requirement": "Q09, Q18, SEC05, OWASP ASVS 5.0.0 V14 Data Protection",
+    "tested_baseline": "9a606a32067fd6bee199daa0c7b0668da47bc364",
+    "source": "src/server/gcs.ts:48-56 at tested_baseline",
+    "boundary": "Private Storage object to authorized browser",
+    "precondition": "A private file is served through a signed GET to a cache-capable client.",
+    "impact": "Sensitive bytes may persist beyond intended viewing. No customer exposure observed or tested.",
+    "cause": "The application set fetch and JSON response cache options without explicitly setting the uploaded object's cache metadata.",
+    "validation": "Three new upload assertions and two receipt assertions failed on the baseline. Seven tests passed after the change with synthetic responses.",
+    "remediation": "Send private, no-store with bytes in the create-only operation and require confirmation before the database receipt.",
+    "regression": ["tests/private-storage.test.ts", "tests/integration/backend.mjs", "supabase/tests/database/k0_private_media_runtime.sql"],
+    "commit": "de1f88972bbd95e534471e99d6d9f2eafc0198b9",
+    "pull_request": "https://github.com/yotamfried-ux/Or-system/pull/47",
+    "status": "Implemented and verified locally with synthetic storage. Independent verification and integration pending.",
+    "remaining": "Verify the dedicated test bucket, receipt and actual GET headers. Existing objects unchanged. Historical policy and already issued URLs need separate assessment."
+  }
+]
