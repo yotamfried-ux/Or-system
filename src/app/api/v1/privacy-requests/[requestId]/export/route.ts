@@ -33,6 +33,7 @@ export async function POST(request: Request, context: { params: Promise<{ reques
     return rpcError(err as { code?: string; message?: string });
   }
   if (requested?.state !== "generating") return jsonResponse({ id: parsed.data.id, state: requested?.state });
+  // nosemgrep -- reviewed: runs only after the user-context request_*export_v1 call created or re-confirmed this job for the caller (MOM-SEC-S2).
   const generated = await withRequestContext(
     { uid: null, role: "service_role" },
     (client) => generateExport(pgServiceRpc(client), parsed.data.id),

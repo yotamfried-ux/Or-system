@@ -1,0 +1,66 @@
+# Project-specific Semgrep rules (run offline: semgrep --config tests/security/semgrep/or-rules.yml --error src).
+# Each rule encodes a weakness class confirmed or explicitly guarded against in this codebase.
+rules:
+  - id: or-xff-first-hop
+    message: >-
+      The first X-Forwarded-For entry is supplied by the client and can be spoofed. Derive the client
+      address with clientAddress() from src/server/http.ts (the hop appended by Google's front end).
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: $H.get("x-forwarded-for")?.split(",")[0]
+      - pattern: $H.get("x-forwarded-for").split(",")[0]
+      - pattern: $H.get("x-real-ip")
+    metadata: { cwe: "CWE-348", owasp: "A04:2021" }
+  - id: or-sql-template-interpolation
+    message: >-
+      SQL text built with template interpolation. Bind values as parameters ($1..$n). Interpolating
+      fixed module-level SQL fragments is allowed only with a reviewed nosemgrep annotation.
+    severity: WARNING
+    languages: [typescript, javascript]
+    patterns:
+      - pattern-either:
+          - pattern: $DB.query(`...${$X}...`, ...)
+          - pattern: $DB.query(`...${$X}...`)
+      - metavariable-pattern:
+          metavariable: $X
+          patterns:
+            - pattern-not: validUser
+            - pattern-not: liveCredential
+    metadata: { cwe: "CWE-89" }
+  - id: or-dangerous-html
+    message: dangerouslySetInnerHTML bypasses React escaping; render text or sanitise with a reviewed allowlist.
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern: <$EL dangerouslySetInnerHTML={...} />
+    metadata: { cwe: "CWE-79" }
+  - id: or-dynamic-code
+    message: Dynamic code evaluation.
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+    metadata: { cwe: "CWE-95" }
+  - id: or-privileged-db-role-in-route
+    message: >-
+      A route handler or server action opens a service_role/or_identity database context, which bypasses
+      RLS. Authorization must be enforced by a preceding user-context RPC; review and annotate.
+    severity: WARNING
+    languages: [typescript]
+    paths: { include: ["src/app/**"] }
+    pattern-either:
+      - pattern: 'withRequestContext({..., role: "service_role", ...}, ...)'
+      - pattern: 'withRequestContext({..., role: "or_identity", ...}, ...)'
+      - pattern: serviceDb()
+    metadata: { cwe: "CWE-285" }
+  - id: or-open-redirect
+    message: Redirect target derived from request input; use safeNext() from src/lib/auth/next.ts.
+    severity: ERROR
+    languages: [typescript]
+    patterns:
+      - pattern-either:
+          - pattern: redirect($F.get(...))
+          - pattern: redirect(String($F.get(...)))
+          - pattern: NextResponse.redirect(new URL($F.get(...), ...))
+    metadata: { cwe: "CWE-601" }

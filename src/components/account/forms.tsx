@@ -44,6 +44,7 @@ export function EmailChangeForm({ current, available }: { current: string; avail
 
 function Qr({ text }: { text: string }) {
   const svg = useMemo(() => { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 5, margin: 3, scalable: true }); }, [text]);
+  // nosemgrep -- SVG generated locally by qrcode-generator from a server-made otpauth URI; it contains only path data (reviewed MOM-SEC-S2).
   return <div className="acct-qr" role="img" aria-label="קוד QR לסריקה באפליקציית האימות" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
