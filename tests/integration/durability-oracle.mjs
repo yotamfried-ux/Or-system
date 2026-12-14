@@ -40,8 +40,21 @@ test("data durability oracle: historical workout preservation, video race of 3, 
     const planRow = await c.query(
       "select p.id as plan_id, pv.id as version_id from public.plans p join public.plan_versions pv on pv.plan_id = p.id where p.tier = 'premium' and pv.state = 'published' limit 1"
     );
-    planId = planRow.rows[0].plan_id;
-    planVerId = planRow.rows[0].version_id;
+    if (planRow.rows.length > 0) {
+      planId = planRow.rows[0].plan_id;
+      planVerId = planRow.rows[0].version_id;
+    } else {
+      planId = uid();
+      planVerId = uid();
+      await c.query(
+        "insert into public.plans (id, code, tier, title) values ($1, $2, 'premium', 'אונליין פרימיום')",
+        [planId, `oracle_${planId.slice(0, 8)}`]
+      );
+      await c.query(
+        "insert into public.plan_versions (id, plan_id, version, state, price_minor, currency, contract_months) values ($1, $2, 1, 'published', 55000, 'ILS', 3)",
+        [planVerId, planId]
+      );
+    }
     await c.query(
       "insert into public.memberships (id, relationship_id, plan_version_id, tier, status, starts_on, ends_on, initial_months) values ($1, $2, $3, 'premium', 'active', current_date, current_date + 90, 3)",
       [memId, relId, planVerId]
