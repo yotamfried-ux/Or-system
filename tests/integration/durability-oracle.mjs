@@ -24,8 +24,8 @@ async function rpc(client, fn, params) {
 }
 
 test("data durability oracle: historical workout preservation, video race of 3, optimistic concurrency, ON DELETE RESTRICT, and >150 customer pagination", async () => {
-  const coach = await synthetic("coach");
-  const trainee = await synthetic("trainee");
+  const coach = await synthetic(`coach-oracle-${uid().slice(0, 8)}@example.com`, "OraclePass123!A", true);
+  const trainee = await synthetic(`trainee-oracle-${uid().slice(0, 8)}@example.com`, "OraclePass123!A", false);
   const relId = uid();
   const memId = uid();
   let planId;
