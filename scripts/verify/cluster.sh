@@ -27,6 +27,8 @@ case "$1" in
  integration)
    npm run test:integration
    if [[ "${GCS_PROGRESS_BUCKET:-}" =~ ^or-review-verify-[a-z0-9-]+$ ]]; then
+     npm run db:reset
+     printf "alter role or_runtime password '%s';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
      npm run review:seed
      node scripts/verify/with-app.mjs ./node_modules/.bin/playwright test --grep "use real GCS"
    fi
