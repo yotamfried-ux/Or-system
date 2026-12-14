@@ -38,13 +38,13 @@ test("data durability oracle: historical workout preservation, video race of 3, 
       [relId, coach.id, trainee.id]
     );
     const planRow = await c.query(
-      "select p.id as plan_id, pv.id as version_id from public.plans p join public.plan_versions pv on pv.plan_id = p.id where p.tier = 'premium' and pv.status = 'published' limit 1"
+      "select p.id as plan_id, pv.id as version_id from public.plans p join public.plan_versions pv on pv.plan_id = p.id where p.tier = 'premium' and pv.state = 'published' limit 1"
     );
     planId = planRow.rows[0].plan_id;
     planVerId = planRow.rows[0].version_id;
     await c.query(
-      "insert into public.memberships (id, relationship_id, plan_id, plan_version_id, tier, status, starts_on, ends_on, price_minor, currency) values ($1, $2, $3, $4, 'premium', 'active', current_date, current_date + 30, 55000, 'ILS')",
-      [memId, relId, planId, planVerId]
+      "insert into public.memberships (id, relationship_id, plan_version_id, tier, status, starts_on, ends_on, initial_months) values ($1, $2, $3, 'premium', 'active', current_date, current_date + 90, 3)",
+      [memId, relId, planVerId]
     );
   });
 
@@ -178,8 +178,8 @@ test("data durability oracle: historical workout preservation, video race of 3, 
         [t.relationshipId, coach.id, t.userId]
       );
       await c.query(
-        "insert into public.memberships (id, relationship_id, plan_id, plan_version_id, tier, status, starts_on, ends_on, price_minor, currency) values ($1, $2, $3, $4, $5, $6, current_date, current_date + 30, $7, 'ILS') on conflict do nothing",
-        [t.membershipId, t.relationshipId, planId, planVerId, t.tier, t.status, t.payAmountMinor]
+        "insert into public.memberships (id, relationship_id, plan_version_id, tier, status, starts_on, ends_on, initial_months) values ($1, $2, $3, $4, $5, current_date, current_date + 90, 3) on conflict do nothing",
+        [t.membershipId, t.relationshipId, planVerId, t.tier, t.status]
       );
     }
     await c.query("COMMIT");

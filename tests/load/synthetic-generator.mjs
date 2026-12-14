@@ -33,7 +33,7 @@ export function buildSyntheticManifest({ tier = "S0", seed = 20261214, overrideT
   const traineeCount = overrideTrainees ?? cfg.trainees;
   const rng = mulberry32(seed);
   const tiers = ["basic", "premium", "personal", "group"];
-  const statuses = ["active", "active", "active", "frozen", "onboarding", "ended"];
+  const statuses = ["active", "active", "active", "expired", "cancelled"];
 
   let expectedWorkouts = 0;
   let expectedSets = 0;
