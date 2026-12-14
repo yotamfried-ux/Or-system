@@ -29,7 +29,7 @@ export type ErrorClass = "transient" | "permanent" | "config" | "unknown";
 
 export type SendResult =
   | { ok: true; provider: string; messageId: string | null }
-  | { ok: false; provider: string; errorCode: string; errorClass: ErrorClass };
+  | { ok: false; provider: string; errorCode: string; errorClass: ErrorClass; retryAfterSeconds?: number };
 
 export type EmailTransport = {
   provider: string;
@@ -74,6 +74,38 @@ export function computeBackoffSeconds(attempts: number, jitterRatio = 0.2): numb
   return base + jitter;
 }
 
+function escapeHtml(s: string): string {
+  return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+/** Render Momentus-branded, accessible Hebrew RTL HTML alongside plain-text email bodies. */
+export function renderMomentusEmailHtml(subject: string, bodyText: string): string {
+  const lines = bodyText.trim().split(/\r?\n/);
+  const blocks = lines.map((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return "";
+    if (/^https?:\/\/\S+$/.test(trimmed)) {
+      const safe = escapeHtml(trimmed);
+      return `<p style="margin:20px 0;"><a href="${safe}" style="display:inline-block;background:#102A43;color:#FFFFFF;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:700;font-size:15px;">להמשך לחשבון Momentus</a></p><p style="margin:8px 0 0;font-size:12px;color:#52606D;word-break:break-all;">אם הכפתור אינו נפתח, העתיקו את הקישור:<br>${safe}</p>`;
+    }
+    return `<p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:#102A43;">${escapeHtml(trimmed)}</p>`;
+  }).filter(Boolean).join("\n");
+
+  return `<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:24px 12px;background:#F6F1E9;font-family:Arial,Helvetica,sans-serif;direction:rtl;text-align:right;">
+  <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E2D9CC;border-radius:16px;padding:28px 24px;">
+    <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;color:#1D4E89;margin-bottom:16px;">MOMENTUS · OR</div>
+    <h1 style="margin:0 0 16px;font-size:20px;line-height:1.35;color:#102A43;">${escapeHtml(subject)}</h1>
+    ${blocks}
+    <hr style="border:0;border-top:1px solid #EDE6DA;margin:24px 0 12px;">
+    <p style="margin:0;font-size:12px;color:#627D98;">הודעה תפעולית אוטומטית ממערכת Momentus. אין להשיב להודעה זו.</p>
+  </div>
+</body>
+</html>`;
+}
+
 async function sendResend(
   apiKey: string,
   from: string,
@@ -85,9 +117,15 @@ async function sendResend(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "Idempotency-Key": msg.idempotencyKey,
+        "Idempotency-Key": msg.idempotencyKey.slice(0, 256),
       },
-      body: JSON.stringify({ from, to: [msg.to], subject: msg.subject, text: msg.text }),
+      body: JSON.stringify({
+        from,
+        to: [msg.to],
+        subject: msg.subject,
+        text: msg.text,
+        html: renderMomentusEmailHtml(msg.subject, msg.text),
+      }),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
@@ -95,11 +133,15 @@ async function sendResend(
       const body = (await res.json().catch(() => null)) as { id?: string } | null;
       return { ok: true, provider: "resend", messageId: body?.id ?? null };
     }
+    const retryRaw = res.headers.get("retry-after");
+    const retryParsed = retryRaw ? Number(retryRaw) : NaN;
+    const retryAfterSeconds = Number.isFinite(retryParsed) && retryParsed > 0 ? Math.min(3600, Math.ceil(retryParsed)) : undefined;
     return {
       ok: false,
       provider: "resend",
       errorCode: `HTTP_${res.status}`,
       errorClass: classifyHttpFailure(res.status),
+      retryAfterSeconds,
     };
   } catch (err) {
     const code = err instanceof Error && err.name === "TimeoutError" ? "TIMEOUT" : "NETWORK_ERROR";
@@ -286,14 +328,33 @@ async function sendGmailApi(
 }
 
 export function resolveEmailTransport(): EmailTransport | null {
+  const explicit = process.env.EMAIL_PROVIDER?.trim().toLowerCase();
+  if (explicit === "disabled" || explicit === "none") return null;
+
   const from = process.env.EMAIL_FROM?.trim();
   const appUrl = appBaseUrl();
   if (!from || !appUrl) return null;
 
-  const gmailClientId = process.env.GMAIL_OAUTH_CLIENT_ID?.trim();
-  const gmailClientSecret = process.env.GMAIL_OAUTH_CLIENT_SECRET?.trim();
-  const gmailRefreshToken = process.env.GMAIL_OAUTH_REFRESH_TOKEN?.trim();
-  if (gmailClientId && gmailClientSecret && gmailRefreshToken) {
+  // Verification-only loopback transport; endpoint() strictly rejects any non-127.0.0.1 URL.
+  if (explicit === "test_loopback") {
+    const loopback = endpoint();
+    if (loopback === RESEND_ENDPOINT) return null;
+    const testKey = process.env.RESEND_API_KEY?.trim() || "test-loopback";
+    return { provider: "resend", send: (msg) => sendResend(testKey, from, msg) };
+  }
+
+  // Preferred and default production provider: Resend (fail closed if key missing; never silently falls back).
+  if (!explicit || explicit === "resend") {
+    const resendKey = process.env.RESEND_API_KEY?.trim();
+    if (!resendKey) return null;
+    return { provider: "resend", send: (msg) => sendResend(resendKey, from, msg) };
+  }
+
+  if (explicit === "gmail_api") {
+    const gmailClientId = process.env.GMAIL_OAUTH_CLIENT_ID?.trim();
+    const gmailClientSecret = process.env.GMAIL_OAUTH_CLIENT_SECRET?.trim();
+    const gmailRefreshToken = process.env.GMAIL_OAUTH_REFRESH_TOKEN?.trim();
+    if (!gmailClientId || !gmailClientSecret || !gmailRefreshToken) return null;
     return {
       provider: "gmail_api",
       send: (msg) =>
@@ -304,22 +365,15 @@ export function resolveEmailTransport(): EmailTransport | null {
     };
   }
 
-  const smtpHost = process.env.EMAIL_SMTP_HOST?.trim();
-  const smtpUser = process.env.EMAIL_SMTP_USER?.trim();
-  const smtpPass = process.env.EMAIL_SMTP_PASS?.trim();
-  if (smtpHost && smtpUser && smtpPass) {
+  if (explicit === "smtp") {
+    const smtpHost = process.env.EMAIL_SMTP_HOST?.trim();
+    const smtpUser = process.env.EMAIL_SMTP_USER?.trim();
+    const smtpPass = process.env.EMAIL_SMTP_PASS?.trim();
+    if (!smtpHost || !smtpUser || !smtpPass) return null;
     const port = Number(process.env.EMAIL_SMTP_PORT ?? 587);
     return {
       provider: "smtp",
       send: (msg) => sendSmtp({ host: smtpHost, port, user: smtpUser, pass: smtpPass, from }, msg),
-    };
-  }
-
-  const resendKey = process.env.RESEND_API_KEY?.trim();
-  if (resendKey) {
-    return {
-      provider: "resend",
-      send: (msg) => sendResend(resendKey, from, msg),
     };
   }
 
@@ -429,8 +483,9 @@ export async function processEmailOutbox(
       await withRequestContext(identity, (db) =>
         db.query(
           `update auth.email_outbox
-           set status = 'cancelled', cancelled_at = now(), locked_until = null
-           where id = $1`,
+           set status = 'cancelled', delivery_status = 'cancelled', delivery_updated_at = now(),
+               cancelled_at = now(), locked_until = null
+           where id = $1 and locked_until is not null`,
           [row.id],
         ),
       );
@@ -448,9 +503,12 @@ export async function processEmailOutbox(
       await withRequestContext(identity, async (db) => {
         await db.query(
           `update auth.email_outbox
-           set status = 'sent', sent_at = now(), locked_until = null,
+           set status = 'sent',
+               delivery_status = 'accepted',
+               delivery_updated_at = now(),
+               sent_at = now(), locked_until = null,
                provider = $2, provider_message_id = $3, last_error_code = null, last_error_class = null
-           where id = $1`,
+           where id = $1 and locked_until is not null`,
           [row.id, res.provider, res.messageId],
         );
         if (row.token_id && (row.kind === "password_reset" || row.kind === "activation" || row.kind === "invite")) {
@@ -473,11 +531,13 @@ export async function processEmailOutbox(
     } else {
       allOk = false;
       const exhausted = res.errorClass === "permanent" || row.attempts >= row.max_attempts;
-      const delay = computeBackoffSeconds(row.attempts);
+      const delay = Math.max(computeBackoffSeconds(row.attempts), res.retryAfterSeconds ?? 0);
       await withRequestContext(identity, (db) =>
         db.query(
           `update auth.email_outbox
            set status = $2,
+               delivery_status = case when $2 = 'dead_letter' then 'failed' else delivery_status end,
+               delivery_updated_at = case when $2 = 'dead_letter' then now() else delivery_updated_at end,
                locked_until = null,
                provider = $3,
                last_error_code = $4,

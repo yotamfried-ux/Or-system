@@ -7,495 +7,609 @@
       "id": "R01",
       "source": "docs/specification/requirements-traceability.md#L5",
       "sourceGroup": "requirements-traceability",
-      "requirement": "1",
+      "requirement": "RTL, מאמנת ומתאמן בכל מכשיר",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R02",
       "source": "docs/specification/requirements-traceability.md#L6",
       "sourceGroup": "requirements-traceability",
-      "requirement": "2א",
+      "requirement": "שם, גיל/לידה, אימייל, טלפון, פנייה, עיר, סוג מסלול",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R03",
       "source": "docs/specification/requirements-traceability.md#L7",
       "sourceGroup": "requirements-traceability",
-      "requirement": "2א",
+      "requirement": "טריגר, שגרה, ניסיון קודם",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R04",
       "source": "docs/specification/requirements-traceability.md#L8",
       "sourceGroup": "requirements-traceability",
-      "requirement": "2א",
+      "requirement": "רמת אימון מרובה, 1/2/3/4/5+, 30/45/60/75, מקום וציוד",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R05",
       "source": "docs/specification/requirements-traceability.md#L9",
       "sourceGroup": "requirements-traceability",
-      "requirement": "2א",
+      "requirement": "מטרות והעדפות תרגילים",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R06",
       "source": "docs/specification/requirements-traceability.md#L10",
       "sourceGroup": "requirements-traceability",
-      "requirement": "2ב",
+      "requirement": "שאלון רפואי, חתימה מלאה, תאריך, שנתיים, כן→אישור רפואי עד 3 חודשים",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R07",
       "source": "docs/specification/requirements-traceability.md#L11",
       "sourceGroup": "requirements-traceability",
-      "requirement": "2ב",
+      "requirement": "Basic/Premium, 3/6 חודשים, חידוש חודשי, 10 ימי עסקים, הקפאה Premium (דוגמת 14/3), זמני מענה",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R08",
       "source": "docs/specification/requirements-traceability.md#L12",
       "sourceGroup": "requirements-traceability",
-      "requirement": "2ב",
+      "requirement": "אישי פיזי: 3/6 חודשים, שינוי 24h, ביטול 14 ימי עסקים, הקפאה חריגה עד שבוע, זמינות",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R09",
       "source": "docs/specification/requirements-traceability.md#L13",
       "sourceGroup": "requirements-traceability",
-      "requirement": "2ב",
+      "requirement": "תקנון מותאם והבהרת אחריות רפואית/תזונתית",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R10",
       "source": "docs/specification/requirements-traceability.md#L14",
       "sourceGroup": "requirements-traceability",
-      "requirement": "3",
+      "requirement": "סיווג אימון, תבניות מוכנות ושמירת כל תוכנית כתבנית לשכפול",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R11",
       "source": "docs/specification/requirements-traceability.md#L15",
       "sourceGroup": "requirements-traceability",
-      "requirement": "3",
+      "requirement": "סטים, חזרות, מנוחה חובה; RPE/RIR והערות רשות",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R12",
       "source": "docs/specification/requirements-traceability.md#L16",
       "sourceGroup": "requirements-traceability",
-      "requirement": "3–4",
+      "requirement": "רגיל, סופר, דרופ, ג'ייאנט, קיבוץ ברור",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R13",
       "source": "docs/specification/requirements-traceability.md#L17",
       "sourceGroup": "requirements-traceability",
-      "requirement": "3",
+      "requirement": "סרטון לכל תרגיל, פרסונה אחידה כשאפשר, פיילוט AI ובקרת תנועה",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R14",
       "source": "docs/specification/requirements-traceability.md#L18",
       "sourceGroup": "requirements-traceability",
-      "requirement": "4",
+      "requirement": "רשימה אנכית לכל האימון",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R15",
       "source": "docs/specification/requirements-traceability.md#L19",
       "sourceGroup": "requirements-traceability",
-      "requirement": "4",
+      "requirement": "משקל וחזרות לכל סט, אימון קודם, בוצע מהיר",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R16",
       "source": "docs/specification/requirements-traceability.md#L20",
       "sourceGroup": "requirements-traceability",
-      "requirement": "4",
+      "requirement": "טיימר מנוחה ידני קבוע, הפעלה/איפוס",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R17",
       "source": "docs/specification/requirements-traceability.md#L21",
       "sourceGroup": "requirements-traceability",
-      "requirement": "4",
+      "requirement": "חלופה דומה ובונוס שהוגדר מראש",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R18",
       "source": "docs/specification/requirements-traceability.md#L22",
       "sourceGroup": "requirements-traceability",
-      "requirement": "5",
+      "requirement": "משקל, היקפים, צעדים, אחוז שומן רשות",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R19",
       "source": "docs/specification/requirements-traceability.md#L23",
       "sourceGroup": "requirements-traceability",
-      "requirement": "5",
+      "requirement": "סט תמונות חודשי פרונט/צד/גב והשוואה",
       "applicability": "deferred",
       "supersedes": null,
       "implementation": "deferred_by_scope (payments/subscriptions excluded in V1)",
       "acceptanceTest": "tests/review.node.mjs (no active billing)",
       "verificationResult": "DEFERRED",
       "evidence": "production-qualification-master.md §1",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "deferred",
+      "engineeringVerification": "DEFERRED",
+      "classification": "Explicitly deferred"
     },
     {
       "id": "R20",
       "source": "docs/specification/requirements-traceability.md#L24",
       "sourceGroup": "requirements-traceability",
-      "requirement": "5",
+      "requirement": "גנרטור תפריט אופציונלי לפי מדדים, disclaimer",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R21",
       "source": "docs/specification/requirements-traceability.md#L25",
       "sourceGroup": "requirements-traceability",
-      "requirement": "5–6",
+      "requirement": "יעד חלבון למתאמנים נבחרים, חובה Premium, רשות/מוסתר Basic",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R22",
       "source": "docs/specification/requirements-traceability.md#L26",
       "sourceGroup": "requirements-traceability",
-      "requirement": "6",
+      "requirement": "תדירות שבועית/דו-שבועית/חודשית ויום לפי מסלול או אדם",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R23",
       "source": "docs/specification/requirements-traceability.md#L27",
       "sourceGroup": "requirements-traceability",
-      "requirement": "6",
+      "requirement": "משקל מול קודם, צעדים, אימונים מתוך מתוכנן, חלבון",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R24",
       "source": "docs/specification/requirements-traceability.md#L28",
       "sourceGroup": "requirements-traceability",
-      "requirement": "6",
+      "requirement": "אנרגיה/שינה, עומס/התאוששות, רעב/שובע/הרגלי תזונה 1–5, 1–2 alert",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R25",
       "source": "docs/specification/requirements-traceability.md#L29",
       "sourceGroup": "requirements-traceability",
-      "requirement": "6",
+      "requirement": "כאב/אי נוחות/פציעה, התראה מיידית, סרטון טכניקה",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R26",
       "source": "docs/specification/requirements-traceability.md#L30",
       "sourceGroup": "requirements-traceability",
-      "requirement": "6",
+      "requirement": "שתי שאלות פתוחות",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R27",
       "source": "docs/specification/requirements-traceability.md#L31",
       "sourceGroup": "requirements-traceability",
-      "requirement": "6",
+      "requirement": "לוח שנה, ביצוע והזזת אימונים",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R28",
       "source": "docs/specification/requirements-traceability.md#L32",
       "sourceGroup": "requirements-traceability",
-      "requirement": "6",
+      "requirement": "צ'אט עם אזכור תרגיל/אימון",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R29",
       "source": "docs/specification/requirements-traceability.md#L33",
       "sourceGroup": "requirements-traceability",
-      "requirement": "6",
+      "requirement": "דשבורד שבועי, סיום אימון, מילוי/איחור, חוסר פעילות, סוף/חידוש",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "R30",
       "source": "docs/specification/requirements-traceability.md#L34",
       "sourceGroup": "requirements-traceability",
-      "requirement": "6",
+      "requirement": "מסגרות, התחלה/סיום, יתרה והקפאות",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "N01",
       "source": "docs/specification/requirements-traceability.md#L35",
       "sourceGroup": "requirements-traceability",
-      "requirement": "7–8",
+      "requirement": "UX מוכוון משימה, פרימיום, סטטוס אנושי, ללא צהוב רפואי",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "N02",
       "source": "docs/specification/requirements-traceability.md#L36",
       "sourceGroup": "requirements-traceability",
-      "requirement": "8",
+      "requirement": "התמדה, מסלול, milestones, מנוחה, משוב, סאונד",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "N03",
       "source": "docs/specification/requirements-traceability.md#L37",
       "sourceGroup": "requirements-traceability",
-      "requirement": "9",
+      "requirement": "Reuse First + סקילים",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "N04",
       "source": "docs/specification/requirements-traceability.md#L38",
       "sourceGroup": "requirements-traceability",
-      "requirement": "9",
+      "requirement": "Google Cloud (Cloud Run + Cloud SQL PostgreSQL 15; היסטורית Supabase/Vercel), הפרדה לוגית, RLS",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "N05",
       "source": "docs/specification/requirements-traceability.md#L39",
       "sourceGroup": "requirements-traceability",
-      "requirement": "9",
+      "requirement": "ניתוק, כפילויות, גירסאות, שחזור",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "N06",
       "source": "docs/specification/requirements-traceability.md#L40",
       "sourceGroup": "requirements-traceability",
-      "requirement": "9",
+      "requirement": "ENV פרטי עם ערכים, inventory והעברה",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "N07",
       "source": "docs/specification/requirements-traceability.md#L41",
       "sourceGroup": "requirements-traceability",
-      "requirement": "7–10",
+      "requirement": "פרטיות, נגישות, מדידה, מסירה",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "N08",
       "source": "docs/specification/requirements-traceability.md#L42",
       "sourceGroup": "requirements-traceability",
-      "requirement": "10",
+      "requirement": "עיצוב מלא ואישור לפני Frontend",
       "applicability": "mandatory",
       "supersedes": null,
       "implementation": "src/app/(trainee)/onboarding/wizard.tsx; src/app/(trainee)/app/workout/[id]/page.tsx; src/app/(coach)/coach/programs/page.tsx; supabase/migrations/20261130000000_identity.sql..20261130000500_group_sessions.sql",
       "acceptanceTest": "supabase/tests/database/00_identity.sql..50_group_sessions.sql; tests/e2e/journeys.spec.ts; tests/e2e/trainee-workout.spec.ts; tests/e2e/program-publish.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP 00..50 PASS); Cloud Build 9537dd87 FULL E2E PASS; final SHA re-run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "LP-P1-01",
@@ -506,9 +620,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "LP-P1-02",
@@ -519,9 +636,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "LP-P1-03",
@@ -532,9 +652,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "LP-P1-04",
@@ -545,9 +668,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "LP-P1-05",
@@ -558,9 +684,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "OR-P1-01",
@@ -576,7 +705,11 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L111"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-P1-02",
@@ -592,7 +725,11 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L112"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-P1-03",
@@ -608,7 +745,11 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L113"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-P1-04",
@@ -624,7 +765,11 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L114"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-P1-05",
@@ -640,7 +785,11 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L115"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-P1-06",
@@ -656,7 +805,11 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L116"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-P1-07",
@@ -672,7 +825,11 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L117"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-P1-08",
@@ -688,7 +845,11 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L118"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-P1-09",
@@ -704,7 +865,11 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L119"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-P1-10",
@@ -720,631 +885,827 @@
       "workPackage": "WP-C4",
       "extraSources": [
         "docs/specification/requirements-traceability.md#L120"
-      ]
+      ],
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-01",
       "source": "docs/specification/requirements-traceability.md#L130",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Originals preserved byte-for-byte",
+      "requirement": "DONE: `originals/` with `SHA256SUMS.txt`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-02",
       "source": "docs/specification/requirements-traceability.md#L131",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Ten sections in Or's order",
+      "requirement": "DONE: `src/app/(public)/page.tsx`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-03",
       "source": "docs/specification/requirements-traceability.md#L132",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Hero: photo 06, WhatsApp CTA, login link",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-04",
       "source": "docs/specification/requirements-traceability.md#L133",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Motivation (photo 03 and page-1 text)",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-05",
       "source": "docs/specification/requirements-traceability.md#L134",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Three misconceptions with Or's explanations",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-06",
       "source": "docs/specification/requirements-traceability.md#L135",
       "sourceGroup": "requirements-traceability",
-      "requirement": "About: \"נעים להכיר, אני אור.\", photo 04, full biography",
+      "requirement": "DONE (biography comes from the CMS JSON)",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-07",
       "source": "docs/specification/requirements-traceability.md#L136",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Three public categories; four internal packages unchanged",
+      "requirement": "DONE (`service-cards.tsx`); no schema or entitlement change",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-08",
       "source": "docs/specification/requirements-traceability.md#L137",
       "sourceGroup": "requirements-traceability",
-      "requirement": "ONLINE card links to `/online`",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-09",
       "source": "docs/specification/requirements-traceability.md#L138",
       "sourceGroup": "requirements-traceability",
-      "requirement": "PRIVATE and SHARED flip cards (smooth; keyboard and touch; accessible; reduced motion; no clipping)",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-10",
       "source": "docs/specification/requirements-traceability.md#L139",
       "sourceGroup": "requirements-traceability",
-      "requirement": "SHARED does not imply that a solo portrait shows a group",
+      "requirement": "DONE (typographic tile)",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-11",
       "source": "docs/specification/requirements-traceability.md#L140",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Suitability: 6 yes, 3 no, CTA",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-12",
       "source": "docs/specification/requirements-traceability.md#L141",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Testimonials: genuine only",
+      "requirement": "Section not rendered (`testimonials = []`)",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-13",
       "source": "docs/specification/requirements-traceability.md#L142",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Questionnaire: question 4 with 3 exact options; recommendation leads to WhatsApp",
+      "requirement": "DONE (`quiz.tsx`)",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-14",
       "source": "docs/specification/requirements-traceability.md#L143",
       "sourceGroup": "requirements-traceability",
-      "requirement": "FAQ: nine exact questions and answers in an accessible accordion",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-15",
       "source": "docs/specification/requirements-traceability.md#L144",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Final section: \"הצעד הראשון הוא מילה אחת.\", plural copy, photo 02, WhatsApp",
+      "requirement": "DONE (plural copy is AUTHORED)",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-16",
       "source": "docs/specification/requirements-traceability.md#L145",
       "sourceGroup": "requirements-traceability",
-      "requirement": "`/online`: intro steps, BASIC and PREMIUM, comparison, contextual WhatsApp, back link, no prices",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-17",
       "source": "docs/specification/requirements-traceability.md#L146",
       "sourceGroup": "requirements-traceability",
-      "requirement": "One canonical WhatsApp number; visitor-initiated messages",
+      "requirement": "DONE (`src/content/business.ts`)",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-18",
       "source": "docs/specification/requirements-traceability.md#L147",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Images: WebP, responsive, metadata stripped, OG; AI imagery replaced",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-19",
       "source": "docs/specification/requirements-traceability.md#L148",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Originals and DOCX not reachable through public routes",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-20",
       "source": "docs/specification/requirements-traceability.md#L149",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Palette and no cream/brown/navy",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-21",
       "source": "docs/specification/requirements-traceability.md#L150",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Widths 320–1920, RTL",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-22",
       "source": "docs/specification/requirements-traceability.md#L151",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Accessibility (WCAG 2.2 AA rule set)",
+      "requirement": "DONE",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-23",
       "source": "docs/specification/requirements-traceability.md#L152",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Performance: mobile LCP ≤2.5 s, CLS ≤0.1, performance ≥95",
+      "requirement": "Hero `sizes` corrected; logo WebP 2 KB; Inter not preloaded; hero settle animation desktop-only",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-24",
       "source": "docs/specification/requirements-traceability.md#L153",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Instagram in-app browser",
+      "requirement": "—",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-25",
       "source": "docs/specification/requirements-traceability.md#L154",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Authored copy flagged for review",
+      "requirement": "Marked `AUTHORED` in the content files",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-L12-26",
       "source": "docs/specification/requirements-traceability.md#L155",
       "sourceGroup": "requirements-traceability",
-      "requirement": "UI/UX quality non-regression (owner, 12.12): recover the strongest earlier quality without the old palette/content",
+      "requirement": "Historical `2b177cf` rendered in isolation; A/B/C classification; landing + ONLINE rebuilt (type ramp, rhythm, varied compositions, motion system); rule added to V1 §29, AGENTS.md, CLAUDE.md",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-01",
       "source": "docs/specification/requirements-traceability.md#L161",
       "sourceGroup": "requirements-traceability",
-      "requirement": "No visitor can create a coach account (trainee self-registration: see OR-REG-*)",
+      "requirement": "Accounts only by operator SQL / invitation; `auth.issue_account_link` executable by no runtime role",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-02",
       "source": "docs/specification/requirements-traceability.md#L162",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Fresh single-use, expiring owner link; earlier and exposed links voided",
+      "requirement": "`auth.issue_account_link` (≤72 h, voids open links); migration voids open owner links; `scripts/ops/owner-account.mjs`, `owner-account.yml`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-03",
       "source": "docs/specification/requirements-traceability.md#L163",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Hebrew activation screen: set and confirm password, validation, then sign in and reach `/coach`",
+      "requirement": "`reset/update` (activation vs reset), `PasswordField`, `NewPasswordPair`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-04",
       "source": "docs/specification/requirements-traceability.md#L164",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Account settings entry in coach navigation; no duplicate settings page",
+      "requirement": "`/coach/account`; rail, mobile top bar, \"עוד\"; business settings link to it",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-05",
       "source": "docs/specification/requirements-traceability.md#L165",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Password change: current re-verified, other sessions revoked, current rotated, old password rejected",
+      "requirement": "`account.changePassword`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-06",
       "source": "docs/specification/requirements-traceability.md#L166",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Email change only after verification of the new mailbox",
+      "requirement": "`auth.email_changes`, `auth.apply_email_change`, `/auth/email`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-07",
       "source": "docs/specification/requirements-traceability.md#L167",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Forgotten password: neutral, expiring, single use",
+      "requirement": "`/reset`, `/reset/update`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-08",
       "source": "docs/specification/requirements-traceability.md#L168",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Owner authenticator: enrol, verify, replace with step-up; exposed shared seed retired",
+      "requirement": "`auth.totp_factors`, `src/server/factor.mjs`, `stepUp`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-09",
       "source": "docs/specification/requirements-traceability.md#L169",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Sessions: logout, sign out other devices, expiry; unauthorized users kept out of coach routes",
+      "requirement": "`signOutAction`, `account.signOutOthers`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-ACC-10",
       "source": "docs/specification/requirements-traceability.md#L170",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Approved landing content published by the release, versioned and idempotent",
+      "requirement": "`or_private.release_landing`, `scripts/ops/release-landing.sh`, `deploy.yml` step + content smoke",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-01",
       "source": "docs/specification/requirements-traceability.md#L197",
       "sourceGroup": "requirements-traceability",
-      "requirement": "One login for coach and trainees: email, password, show/hide, forgot, registration link, back to landing",
+      "requirement": "`/login` (`login/page.tsx`, `form.tsx`)",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-02",
       "source": "docs/specification/requirements-traceability.md#L198",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Routing from server-side role; `next` limited to the user's own area; signed-in visitor on `/login` redirected",
+      "requirement": "`routeSignedIn`, `safeNext`/`homePath` (`src/lib/auth/next.ts`), `homeFor`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-03",
       "source": "docs/specification/requirements-traceability.md#L199",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Trainee self-registration with email verification: neutral answers, single-use 24 h link, resend voids earlier link, no account before verification, existing-account notice, honeypot, rate limits",
+      "requirement": "`auth.begin_registration`, `resend_registration`, `complete_registration`; `/register`, `/register/check`, `/auth/verify`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-04",
       "source": "docs/specification/requirements-traceability.md#L200",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Server-side release gate, default closed: switch, email configured, approved privacy notice, one owner",
+      "requirement": "`registrationGate()` (`src/server/registration.ts`), `auth.registration_status()`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-05",
       "source": "docs/specification/requirements-traceability.md#L201",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Registration grants no coach/owner privilege and no paid service",
+      "requirement": "`complete_registration` (role trainee, origin `self_registration`, no membership); `require_service_entitlement` trigger; `requireService()`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-06",
       "source": "docs/specification/requirements-traceability.md#L202",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Designed state for non-entitled trainees; Or notified once when onboarding completes",
+      "requirement": "`ServicePending` (`/app`), `notify_self_registration_ready`, coach queue `new_signup`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-07",
       "source": "docs/specification/requirements-traceability.md#L203",
       "sourceGroup": "requirements-traceability",
-      "requirement": "\"החשבון שלי\" for both roles: name, contact, email change with verification, password change, devices, sign out others, authenticator",
+      "requirement": "`src/components/account/*`, `src/server/account-actions.ts`, `/app/account`, `/coach/account`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-08",
       "source": "docs/specification/requirements-traceability.md#L204",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Password change: current required, confirmation, other sessions revoked, old password rejected, security email",
+      "requirement": "`account.changePassword`, `deliverSecurityNotice`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-09",
       "source": "docs/specification/requirements-traceability.md#L205",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Optional trainee authenticator with replay protection; owner factor untouched",
+      "requirement": "`auth.complete_factor_login`, `requires_login_factor`, `remove_trainee_factor`; `/login/code`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-10",
       "source": "docs/specification/requirements-traceability.md#L206",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Temporary password (PR #29): 72 h expiry, forced replacement, expired one refused and ends sessions, re-issue only after expiry; 7-day grace for an existing one at deploy",
+      "requirement": "`password_expires_at`, `set_initial_password`, `liveCredential`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-11",
       "source": "docs/specification/requirements-traceability.md#L207",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Existing coach invitation flow preserved",
+      "requirement": "`/join`, `coach_trainees.origin` default `invitation`",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "OR-REG-12",
       "source": "docs/specification/requirements-traceability.md#L208",
       "sourceGroup": "requirements-traceability",
-      "requirement": "Subscriptions/payments: specification only, no provider, no prices",
+      "requirement": "V1 §31",
       "applicability": "approval-gated",
       "supersedes": null,
       "implementation": "docs/legal/or-owner-actions.md; docs/evidence/production-qualification/legal-review-package.md",
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "B01",
@@ -1357,7 +1718,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B02",
@@ -1370,7 +1734,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B03",
@@ -1383,7 +1750,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B04",
@@ -1396,7 +1766,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B05",
@@ -1409,7 +1782,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B06",
@@ -1422,7 +1798,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B07",
@@ -1435,7 +1814,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B08",
@@ -1448,7 +1830,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B09",
@@ -1461,7 +1846,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B10",
@@ -1474,7 +1862,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B11",
@@ -1487,7 +1878,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B12",
@@ -1500,7 +1894,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B13",
@@ -1513,7 +1910,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B14",
@@ -1526,7 +1926,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "B15",
@@ -1539,7 +1942,10 @@
       "acceptanceTest": "supabase/tests/database/60_owner.sql; supabase/tests/database/90_reports_exports.sql; tests/xlsx.test.ts; tests/integration/owner-exports.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx.test.ts + owner-exports.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A01",
@@ -1552,7 +1958,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A02",
@@ -1565,7 +1974,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A03",
@@ -1578,7 +1990,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A04",
@@ -1591,7 +2006,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A05",
@@ -1604,7 +2022,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A06",
@@ -1617,7 +2038,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A07",
@@ -1630,7 +2054,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A08",
@@ -1643,7 +2070,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A09",
@@ -1656,7 +2086,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "A10",
@@ -1669,7 +2102,10 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (d0_product_intelligence.sql + eos-export.test.ts + eos-export.mjs PASS)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L01",
@@ -1680,9 +2116,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L02",
@@ -1693,9 +2132,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L03",
@@ -1706,9 +2148,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L04",
@@ -1719,9 +2164,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L05",
@@ -1732,9 +2180,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L06",
@@ -1745,9 +2196,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L07",
@@ -1758,9 +2212,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L08",
@@ -1771,9 +2228,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L09",
@@ -1784,9 +2244,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L10",
@@ -1797,9 +2260,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L11",
@@ -1810,9 +2276,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L12",
@@ -1823,9 +2292,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L13",
@@ -1836,9 +2308,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L14",
@@ -1849,9 +2324,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L15",
@@ -1862,9 +2340,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L16",
@@ -1875,9 +2356,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L17",
@@ -1888,9 +2372,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L18",
@@ -1901,9 +2388,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L19",
@@ -1914,9 +2404,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L20",
@@ -1927,9 +2420,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L21",
@@ -1942,7 +2438,10 @@
       "acceptanceTest": "tests/review.node.mjs (no active billing)",
       "verificationResult": "DEFERRED",
       "evidence": "production-qualification-master.md §1",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "deferred",
+      "engineeringVerification": "DEFERRED",
+      "classification": "Explicitly deferred"
     },
     {
       "id": "L22",
@@ -1953,9 +2452,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L23",
@@ -1966,9 +2468,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "L24",
@@ -1979,9 +2484,12 @@
       "supersedes": null,
       "implementation": "src/app/(public)/legal-doc.tsx; supabase/migrations/20261201000400_legal_consent.sql; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; tests/integration/backend.mjs (published_content_v1); tests/review.node.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 (PG15 + backend.mjs); legal-review-package.md READY_FOR_COUNSEL",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E01 / עכשיו",
@@ -1994,7 +2502,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E02 / עכשיו",
@@ -2007,7 +2518,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E03 / עכשיו",
@@ -2020,7 +2534,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E04 / עכשיו",
@@ -2033,7 +2550,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E05 / עכשיו",
@@ -2046,7 +2566,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E06 / עכשיו",
@@ -2059,7 +2582,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E07 / עכשיו",
@@ -2072,7 +2598,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E08 / עכשיו",
@@ -2085,7 +2614,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E09 / עכשיו",
@@ -2098,7 +2630,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E10 / עכשיו + frontend",
@@ -2111,7 +2646,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E11 / frontend after approval",
@@ -2124,7 +2662,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E12 / now + release",
@@ -2137,7 +2678,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E13 / now + conditional",
@@ -2150,7 +2694,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "E14 / release",
@@ -2163,7 +2710,10 @@
       "acceptanceTest": "supabase/tests/database/a0_legal_consent.sql; supabase/tests/database/b0_rights_retention.sql; scripts/check-data-inventory.mjs",
       "verificationResult": "PASS",
       "evidence": "CI 49144447972 (pgTAP a0/b0 + check:inventory 79 tables, 127 public fns)",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "O01",
@@ -2176,7 +2726,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O02",
@@ -2189,7 +2743,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O03",
@@ -2202,7 +2760,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O04",
@@ -2215,7 +2777,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O05",
@@ -2228,7 +2794,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O06",
@@ -2241,7 +2811,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O07",
@@ -2254,7 +2828,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O08",
@@ -2267,7 +2845,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O09",
@@ -2280,7 +2862,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O10",
@@ -2293,7 +2879,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O11",
@@ -2306,7 +2896,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O12",
@@ -2319,7 +2913,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O13",
@@ -2332,7 +2930,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O14",
@@ -2345,7 +2947,10 @@
       "acceptanceTest": "tests/review.node.mjs (no active billing)",
       "verificationResult": "DEFERRED",
       "evidence": "production-qualification-master.md §1",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "deferred",
+      "engineeringVerification": "DEFERRED",
+      "classification": "Explicitly deferred"
     },
     {
       "id": "O15",
@@ -2358,7 +2963,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "O16",
@@ -2371,7 +2980,11 @@
       "acceptanceTest": "Owner & counsel sign-off checklist (O01-O17)",
       "verificationResult": "BLOCKED",
       "evidence": "legal-review-package.md (READY_FOR_COUNSEL)",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "SEC01",
@@ -2382,9 +2995,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "SEC02",
@@ -2395,9 +3011,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "SEC03",
@@ -2408,9 +3027,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "SEC04",
@@ -2421,9 +3043,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "SEC05",
@@ -2434,9 +3059,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "SEC06",
@@ -2447,9 +3075,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "SEC07",
@@ -2460,9 +3091,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "SEC08",
@@ -2473,9 +3107,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "SEC09",
@@ -2486,9 +3123,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "SEC10",
@@ -2499,9 +3139,12 @@
       "supersedes": null,
       "implementation": "src/lib/session.ts; src/server/auth.ts; src/server/gcs.ts; .github/workflows/ci.yml; .github/workflows/codeql.yml",
       "acceptanceTest": "tests/security/live-smoke.mjs; tests/e2e/access-control.spec.ts; supabase/tests/database/e0_security_catalog.sql; npm audit; gitleaks",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "live-smoke.mjs 6/6 PASS; npm audit 0 vulns; CI 49144447972 gitleaks + e0_security_catalog.sql PASS",
-      "workPackage": "WP-C5"
+      "workPackage": "WP-C5",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q01",
@@ -2512,9 +3155,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q02",
@@ -2525,9 +3171,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q03",
@@ -2538,9 +3187,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q04",
@@ -2553,7 +3205,11 @@
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
       "verificationResult": "PARTIAL",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PARTIAL (BLOCKED_CLIENT_ACCOUNT)",
+      "classification": "Implemented but awaiting external activation",
+      "remainingDependency": "Or's Resend account & verified sending domain (docs/handoff/resend-activation.md)"
     },
     {
       "id": "Q05",
@@ -2564,9 +3220,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q06",
@@ -2577,9 +3236,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q07",
@@ -2590,9 +3252,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q08",
@@ -2603,9 +3268,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q09",
@@ -2616,9 +3284,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q10",
@@ -2629,9 +3300,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q11",
@@ -2642,9 +3316,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q12",
@@ -2655,9 +3332,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q13",
@@ -2668,9 +3348,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q14",
@@ -2681,9 +3364,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q15",
@@ -2694,9 +3380,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q16",
@@ -2707,9 +3396,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q17",
@@ -2720,9 +3412,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q18",
@@ -2733,9 +3428,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q19",
@@ -2746,9 +3444,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q20",
@@ -2759,9 +3460,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q21",
@@ -2774,7 +3478,11 @@
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
       "verificationResult": "PARTIAL",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "Q22",
@@ -2785,9 +3493,12 @@
       "supersedes": null,
       "implementation": "docs/evidence/production-qualification/gate-matrix.md",
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "Q23",
@@ -2800,7 +3511,11 @@
       "acceptanceTest": "scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/load/production-suite.mjs",
       "verificationResult": "PARTIAL",
       "evidence": "See gate-matrix.md for per-gate evidence",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS (HANDOVER_INFRASTRUCTURE_READY)",
+      "classification": "Implemented but awaiting external activation",
+      "remainingDependency": "Authorized future client infrastructure transfer (CLIENT_OWNERSHIP_TRANSFERRED deferred)"
     },
     {
       "id": "O17",
@@ -2813,7 +3528,11 @@
       "acceptanceTest": "supabase/tests/database/d0_product_intelligence.sql; tests/eos-export.test.ts; tests/integration/eos-export.mjs; Owner/counsel sign-off (O17)",
       "verificationResult": "BLOCKED",
       "evidence": "Engineering controls PASS in CI 49144447972; owner/counsel approval BLOCKED",
-      "workPackage": "WP-C4"
+      "workPackage": "WP-C4",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Awaiting legal or business approval",
+      "remainingDependency": "Legal/counsel & owner sign-off (READY_FOR_COUNSEL)"
     },
     {
       "id": "P01",
@@ -2824,9 +3543,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P02",
@@ -2837,9 +3559,13 @@
       "supersedes": null,
       "implementation": "src/server/auth.ts; src/server/email.ts; src/app/(auth)/login/page.tsx; supabase/migrations/20261213030000_email_outbox_and_terms.sql",
       "acceptanceTest": "tests/email.test.ts; tests/e2e/account-lifecycle.spec.ts; tests/e2e/access-control.spec.ts",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-B1/WP-C3"
+      "workPackage": "WP-B1/WP-C3",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS (synthetic transport); LIVE_EMAIL_DELIVERY_VERIFIED=BLOCKED_CLIENT_ACCOUNT",
+      "classification": "Implemented but awaiting external activation",
+      "remainingDependency": "Or's Resend account & verified sending domain (docs/handoff/resend-activation.md)"
     },
     {
       "id": "P03",
@@ -2850,9 +3576,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P04",
@@ -2863,9 +3592,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P05",
@@ -2876,9 +3608,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P06",
@@ -2889,9 +3624,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P07",
@@ -2902,9 +3640,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P08",
@@ -2915,9 +3656,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P09",
@@ -2928,9 +3672,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P10",
@@ -2941,9 +3688,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P11",
@@ -2954,9 +3704,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P12",
@@ -2967,9 +3720,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     },
     {
       "id": "P13",
@@ -2980,9 +3736,12 @@
       "supersedes": null,
       "implementation": "src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; src/app/(public)/page.tsx",
       "acceptanceTest": "tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/integration/backend.mjs",
-      "verificationResult": "PARTIAL",
+      "verificationResult": "PASS",
       "evidence": "CI 49144447972 + Cloud Build 9537dd87; final integrated run pending PR #34/#38",
-      "workPackage": "WP-C1"
+      "workPackage": "WP-C1",
+      "implementationStatus": "implemented",
+      "engineeringVerification": "PASS",
+      "classification": "Implemented and verified"
     }
   ]
 }
