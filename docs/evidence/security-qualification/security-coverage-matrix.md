@@ -17,7 +17,7 @@ Scheduled work uses a separate service context for retention, deletion, membersh
 | Repudiation | Record privileged operations and job results without payloads. SEC08, ASVS V16 | job heartbeat and owner export flows | Live audit retention, redaction and alerts |
 | Information disclosure | Restrict files to approved recipients. SEC04/05/07, ASVS V5/V14, API1/API3, WSTG-ATHZ | 20_progress, k0_private_media_runtime, private-storage, owner-exports, xlsx | Real isolated GCS, older objects, medical file lifecycle and holds |
 | Denial of service | Bound requests and expensive operations. SEC03/05, API4 | isolated auth tests and existing policy tests | Independent capacity and quota evidence. No live load test |
-| Elevation of privilege | Check roles and current grants for each operation. SEC04, ASVS V8, API5 | 00_identity, 60_owner, e0_security_catalog, revoked owner and relationship tests | Complete revocation, pooling and operator matrix |
+| Elevation of privilege | Check roles and current grants for each operation. SEC04, ASVS V8, API5 | 00_identity, 60_owner, e0_security_catalog, revoked owner and relationship tests | Single-connection reuse passed in runtime-pool. Broader revocation and operator coverage remain |
 
 ## Inventory and verification limits
 

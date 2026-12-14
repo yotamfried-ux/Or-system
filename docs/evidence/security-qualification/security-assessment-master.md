@@ -29,6 +29,14 @@ Cloud workspace, Node 24.22.3, npm 11.19.1, Next.js 16.4.6, Vitest 5.1.2, Playwr
 | Browser | 24/24 access-control, account-lifecycle and activation checks across mobile and desktop Chromium. |
 | CI | [Run 49246446600](https://github.com/yotamfried-ux/Or-system/actions/runs/49246446600) passed secret-scan, fast-and-build, postgres-and-integration and ci-summary on the code PR before the evidence-only update. |
 
+### Follow-up on the unchanged application tree
+
+At `2a696f70d7bf7b286250917b4dc677eba69866b4`, [CI run 49247109888](https://github.com/yotamfried-ux/Or-system/actions/runs/49247109888) passed all four jobs. The complete browser suite passed 78/80. The two failures were the mobile and desktop versions of the real-storage case in `tests/e2e/review.spec.ts`. No disposable bucket was configured here. Both passed separately with simulated storage. Real Google Cloud Storage remains unverified. See the [coordination handoff](https://github.com/yotamfried-ux/Or-system/issues/31#issuecomment-7692875388).
+
+**Q05.** On a freshly initialized disposable cluster, run `node --conditions=react-server --test tests/integration/runtime-pool.mjs` after the cluster helper has set the runtime password and both database URLs. The new standalone test uses the actual application pool with one connection. The parent test and all three subtests passed. They check that the same PostgreSQL backend serves both synthetic trainees, that each sees only its own profile, that transaction-local claims and roles clear after commit and rollback, and that queued service, anonymous and trainee contexts stay separate. No CI workflow changes.
+
+**Q11.** `npm sbom --sbom-format=cyclonedx --package-lock-only` produced a CycloneDX 1.5 inventory covering 191 unique dependency versions including dev and optional packages. All component SHA-512 values matched the lockfile, and all 192 graph nodes including the root were reachable. The lockfile SHA-256 is `dbf2ff984c95d76618b8e561838a297297f7fe209dfbf4e828a25cdc58b503e3`. An initial npm 11.19.1 filtered export omitted 11 entries from the 117 non-development versions compared. Use the full export here. This checks metadata consistency only. The candidate image needs a separate inventory.
+
 ### Reproduction and patch risk
 
 1. Use a disposable verification environment matching [CI](../../../.github/workflows/ci.yml). Run `npm ci`, `npm test`, `npm run test:review`, `npm run check:inventory`, `npm run typecheck` and `npm run build`. For a focused check run `npx vitest run tests/private-storage.test.ts`. Compare against the baseline with just this test added.
@@ -42,10 +50,10 @@ This is an additive handoff to the [gate matrix](../production-qualification/gat
 
 | Gate | Status | Evidence still needed |
 |---|---|---|
-| Q05 | PARTIAL | Runtime media tests passed. Complete the role, pool reuse and worker matrix. |
+| Q05 | PARTIAL | Runtime media and single-connection reuse tests passed. Complete the role and worker matrix across pool sizes. |
 | Q08 | PARTIAL | Concurrent registration, workout revision and outbox checks passed. Booking, freeze and quota races remain. |
 | Q09 | PARTIAL | Real isolated object service and elapsed expiry verification remain. |
-| Q11 | PARTIAL | Obtain independent findings, artifact SCA, CodeQL results, SBOM, provenance, image and release-specific verification. |
+| Q11 | PARTIAL | Full JavaScript lockfile inventory verified. Obtain independent findings, artifact SCA, CodeQL results, image SBOM, provenance and release-specific verification. |
 | Q18 | PARTIAL | Inventory and personal export tests passed. Verify end-to-end deletion, re-deletion, retention, legal holds and restored-data handling. |
 | Q19 | UNVERIFIED | Operator evidence for current live resources and effective access is absent. |
 
