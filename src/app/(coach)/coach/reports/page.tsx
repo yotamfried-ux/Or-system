@@ -73,7 +73,7 @@ function prevRange(from: string, to: string) {
 export default async function Reports({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; to?: string; tier?: string; compare?: string }>;
+  searchParams: Promise<{ from?: string; to?: string; tier?: string; compare?: string; custQuery?: string; custTier?: string; custStatus?: string; custExpiring?: string }>;
 }) {
   const s = await requireCoach();
   const sp = await searchParams;
@@ -82,6 +82,12 @@ export default async function Reports({
   const to = sp.to && /^\d{4}-\d{2}-\d{2}$/.test(sp.to) ? sp.to : today;
   const tier = sp.tier && VALID_TIERS.has(sp.tier) ? sp.tier : "";
   const compare = sp.compare !== "0";
+  const initialCustomerFilters = {
+    query: (sp.custQuery ?? "").trim() || undefined,
+    tier: sp.custTier && VALID_TIERS.has(sp.custTier) ? sp.custTier : undefined,
+    status: (sp.custStatus ?? "").trim() || undefined,
+    expiring_within_days: sp.custExpiring && /^\d+$/.test(sp.custExpiring) ? Number(sp.custExpiring) : undefined,
+  };
 
   const db = await requestDb();
   const prev = prevRange(from, to);
@@ -91,7 +97,7 @@ export default async function Reports({
         db.rpc("business_report_v1", { p_from: from, p_to: to, p_tier: tier || undefined, p_compare: compare }),
         db.rpc("financial_report_v1", { p_from: from, p_to: to, p_tier: tier || undefined }),
         compare ? db.rpc("financial_report_v1", { p_from: prev.from, p_to: prev.to, p_tier: tier || undefined }) : Promise.resolve({ data: null, error: null }),
-        db.rpc("owner_customers_v1", { p_filters: {}, p_sort: "name", p_offset: 0, p_limit: 100 }),
+        db.rpc("owner_customers_v1", { p_filters: {}, p_sort: "name", p_offset: 0, p_limit: 25 }),
       ])
     : [null, null, null, null];
 
@@ -383,7 +389,7 @@ export default async function Reports({
 
           <section className="panel" id="export" aria-labelledby="ex-t">
             <div className="panel-title"><h2 id="ex-t">ייצוא Excel מאובטח (מתאמנות וכספים)</h2></div>
-            <ExportPanel from={from} to={to} tier={tier} customerMatchCount={custPayload?.total} />
+            <ExportPanel from={from} to={to} tier={tier} customerFilters={initialCustomerFilters} customerMatchCount={custPayload?.total} />
           </section>
         </>
       )}

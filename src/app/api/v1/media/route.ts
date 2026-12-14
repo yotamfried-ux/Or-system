@@ -32,7 +32,10 @@ export async function POST(req:Request) {
     p_media_id:id,p_relationship_id:s.relationshipId,p_kind:kind,p_share_with_coach:form.get("share")==="on",
     ...(!video ? {p_photo_angle:angle,p_photo_month:localDate(new Date()).slice(0,7)+"-01"}:{}),
   });
-  if(error||!data) return new Response(null,{status:error?.code==="PT429"?429:403});
+  if(error||!data) {
+    const status=error?.code==="PT429"?429:error?.code==="PT409"?409:403;
+    return Response.json({error:error?.message??"media_forbidden"},{status});
+  }
   const logical=video?"or-technique-videos":"or-progress-photos";
   try {
     await putObject(logical,id,file);

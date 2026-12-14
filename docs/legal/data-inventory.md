@@ -140,6 +140,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `confirm_private_media_deletion_v1` | health (media deletion) | service |
 | `save_exercise_v1` | training (catalog) | coach |
 | `save_exercise_v2` | training (catalog: English name, key points, common mistakes) | coach |
+| `save_exercise_v3` | training (catalog: optimistic revision-checked exercise updates) | coach |
 | `set_exercise_archived_v1` | training (catalog) | coach |
 | `set_exercise_alternative_v1` | training (catalog) | coach |
 | `add_exercise_video_v1` | training (external video link) | coach |
@@ -186,6 +187,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `lift_booking_restriction_v1` | booking | owner |
 | `booking_restrictions_v1` | booking | owner; trainee (own active scope) |
 | `owner_customers_v1` | contact (names, email, phone), financial (balances), membership | owner |
+| `owner_customers_count_v1` | operational (filtered customer count for export preview) | owner |
 | `owner_customer_detail_v1` | contact, financial, training (recent sessions) | owner |
 | `membership_dashboard_v1` | membership, contact (names) | owner |
 | `business_report_v1` | membership, training (aggregates) | owner |

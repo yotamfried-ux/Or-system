@@ -11,9 +11,14 @@ export const metadata = { title: "מאגר תרגילים" };
 const strip = (s: string) => s.replace(/^לדוגמה:\s*/, "");
 const points = (s: string) => s.split(/\s*[·\n]\s*/).map((x) => x.trim()).filter(Boolean);
 
-export default async function Exercises({ searchParams }: { searchParams: Promise<{ q?: string; archived?: string; area?: string; missing?: string }> }) {
+const PAGE_SIZE = 30;
+const isBodyweight = (x: { equipment?: string[] | null; category?: string | null }) =>
+  Boolean(x.equipment?.some((e) => e === "משקל גוף" || e === "ללא ציוד") || x.category === "משקל גוף");
+
+export default async function Exercises({ searchParams }: { searchParams: Promise<{ q?: string; archived?: string; area?: string; missing?: string; page?: string }> }) {
   await requireCoach();
   const sp = await searchParams; const q = (sp.q ?? "").trim(); const area = (sp.area ?? "").trim(); const showArchived = sp.archived === "1"; const onlyMissing = sp.missing === "1";
+  const rawPage = Number(sp.page ?? 1);
   const storeDb = await requestDb();
   let query = storeDb.from("exercises").select("id, name, name_en, muscles, category, equipment, instructions, key_points, common_mistakes, notes, archived_at").order("name");
   query = showArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
@@ -28,12 +33,12 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
   const videoOf = new Map((allVideos ?? []).filter((v) => v.reviewed_at && !v.withdrawn_at).map((v) => [v.exercise_id, v.url]));
   const altSet = new Set((allAlts ?? []).map((a) => a.exercise_id));
   const isMissingContent = (x: typeof all[number]) =>
-    !x.name_en?.trim() || !x.muscles?.trim() || !x.equipment?.length || !x.instructions?.trim() || !x.key_points?.trim() || !x.common_mistakes?.trim() || !videoOf.has(x.id);
+    !x.name_en?.trim() || !x.muscles?.trim() || (!x.equipment?.length && !isBodyweight(x)) || !x.instructions?.trim() || !x.key_points?.trim() || !x.common_mistakes?.trim() || !videoOf.has(x.id) || !altSet.has(x.id);
   const coverage = {
     total: all.length,
     missingEn: all.filter((x) => !x.name_en?.trim()).length,
     missingMuscles: all.filter((x) => !x.muscles?.trim()).length,
-    missingEquipment: all.filter((x) => !x.equipment?.length).length,
+    missingEquipment: all.filter((x) => !x.equipment?.length && !isBodyweight(x)).length,
     missingInstructions: all.filter((x) => !x.instructions?.trim()).length,
     missingCues: all.filter((x) => !x.key_points?.trim()).length,
     missingMistakes: all.filter((x) => !x.common_mistakes?.trim()).length,
@@ -44,6 +49,19 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
   const areas = [...new Set(all.map((x) => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
   const ql = q.toLowerCase();
   const rows = all.filter((x) => (!q || x.name.includes(q) || x.name_en.toLowerCase().includes(ql) || x.category.includes(q) || x.muscles.includes(q)) && (!area || x.category === area) && (!onlyMissing || isMissingContent(x)));
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
+  const pagedRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageHref = (p: number) => {
+    const u = new URLSearchParams();
+    if (q) u.set("q", q);
+    if (area) u.set("area", area);
+    if (showArchived) u.set("archived", "1");
+    if (onlyMissing) u.set("missing", "1");
+    if (p > 1) u.set("page", String(p));
+    const s = u.toString();
+    return `/coach/programs/exercises${s ? `?${s}` : ""}`;
+  };
   const href = (a: string, m = onlyMissing) => { const p = new URLSearchParams(); if (q) p.set("q", q); if (a) p.set("area", a); if (showArchived) p.set("archived", "1"); if (m) p.set("missing", "1"); const s = p.toString(); return `/coach/programs/exercises${s ? `?${s}` : ""}`; };
 
   return (
@@ -63,7 +81,7 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
       </nav>}
       <section className="panel panel--flush" aria-label="רשימת תרגילים">
         {rows.length === 0 ? <p className="muted" style={{ padding: 16 }}>{q ? `אין תרגילים שתואמים “${q}”.` : showArchived ? "הארכיון ריק." : "עוד אין תרגילים. הוסיפו את הראשון בכפתור “תרגיל חדש”."}</p> : (
-          <ul className="ex-list">{rows.map((x) => {
+          <ul className="ex-list">{pagedRows.map((x) => {
             const video = videoOf.get(x.id); const keys = points(x.key_points); const mistakes = points(x.common_mistakes); const how = strip(x.instructions);
             return (
               <li key={x.id} className="ex-item">
@@ -87,6 +105,15 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
           })}</ul>
         )}
       </section>
+      {totalPages > 1 && (
+        <nav className="row" aria-label="דפדוף במאגר התרגילים" style={{ justifyContent: "space-between" }}>
+          <span className="meta">עמוד <bdi className="num">{page}</bdi> מתוך <bdi className="num">{totalPages}</bdi> · <bdi className="num">{rows.length}</bdi> תרגילים</span>
+          <div className="row">
+            {page > 1 && <Link className="btn btn--sm btn--quiet" href={pageHref(page - 1)}>הקודם</Link>}
+            {page < totalPages && <Link className="btn btn--sm btn--quiet" href={pageHref(page + 1)}>הבא</Link>}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/icons";
 
 const CUSTOMER_COLUMNS: [string, string][] = [
@@ -31,6 +31,11 @@ const errText: Record<string, string> = {
   rate_limited: "נשלחו יותר מדי בקשות ייצוא. נסי שוב מאוחר יותר.",
   export_in_progress: "ייצוא אחר עדיין בהכנה.",
   invalid_export_scope: "טווח הייצוא או הסינון אינו תקין.",
+  export_too_large: "הייצוא חורג ממגבלת 20,000 הרשומות. צמצמי את הסינון ונסי שוב.",
+  export_failed: "הכנת הקובץ נכשלה בשרת. נסי שוב.",
+  export_unavailable: "הקובץ אינו זמין להורדה. נסי להפיק מחדש.",
+  step_up_required: "נדרש אימות דו-שלבי (MFA) מחדש לביצוע ייצוא.",
+  login_required: "פג תוקף ההתחברות. התחברי מחדש ונסי שוב.",
   forbidden: "אין הרשאה לביצוע ייצוא.",
 };
 
@@ -71,52 +76,79 @@ export function ExportPanel({
     return { kind: "customers" as const, filters, columns: cols };
   }
 
-  function requestConfirm() {
-    const scopeLabel =
-      kind === "financial"
-        ? `דוח כספי לתקופה ${from} עד ${to}${tier ? ` (מסלול ${tier})` : ""} — ${finSheets.length} גיליונות`
-        : `רשימת מתאמנות (${cols.length} עמודות${customerMatchCount !== undefined && !custStatus && !custTier && !custQuery && !custExpiring ? `, ${customerMatchCount} רשומות תואמות` : ", לפי המסננים שנבחרו"})`;
+  const lastJobId = useRef<string | null>(null);
+
+  async function requestConfirm() {
+    lastJobId.current = null;
+    if (kind === "financial") {
+      const scopeLabel = `דוח כספי לתקופה ${from} עד ${to}${tier ? ` (מסלול ${tier})` : ""} — ${finSheets.length} גיליונות`;
+      setSt({ k: "confirm", kind, label: scopeLabel });
+      return;
+    }
+    let matchCount = !custStatus && !custTier && !custQuery && !custExpiring ? customerMatchCount : undefined;
+    try {
+      const qs = new URLSearchParams({ mode: "count" });
+      if (custQuery) qs.set("query", custQuery);
+      if (custStatus) qs.set("status", custStatus);
+      if (custTier) qs.set("tier", custTier);
+      if (custExpiring) qs.set("expiring_within_days", custExpiring);
+      const res = await fetch(`/api/v1/owner/customers?${qs.toString()}`);
+      if (res.ok) {
+        const j = await res.json();
+        if (typeof j.total === "number") matchCount = j.total;
+      }
+    } catch {
+      // Fall back to generic label if count preview is unreachable
+    }
+    const colNames = CUSTOMER_COLUMNS.filter(([k]) => cols.includes(k)).map(([, l]) => l).join(", ");
+    const scopeLabel = `רשימת מתאמנות (${cols.length} עמודות: ${colNames}${matchCount !== undefined ? ` · ${matchCount} רשומות תואמות` : " · לפי המסננים שנבחרו"})`;
     setSt({ k: "confirm", kind, label: scopeLabel });
   }
 
-  async function runExport() {
+  async function runExport(reuseJob = false) {
     const payload = buildPayload();
     setSt({ k: "working", text: "מכינה את קובץ ה-Excel בשרת…" });
-    const id = crypto.randomUUID();
-    const r = await fetch("/api/v1/exports", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id, ...payload }),
-    });
-    const body = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const c = body?.error?.code ?? body?.code ?? "unknown";
-      setSt({ k: "error", text: errText[c] ?? "הייצוא לא הושלם. נסי שוב." });
-      return;
+    const id = reuseJob && lastJobId.current ? lastJobId.current : crypto.randomUUID();
+    lastJobId.current = id;
+    try {
+      const r = await fetch("/api/v1/exports", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id, ...payload }),
+      });
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const c = body?.error?.code ?? body?.code ?? "unknown";
+        setSt({ k: "error", text: errText[c] ?? "הייצוא לא הושלם. נסי שוב." });
+        return;
+      }
+      if (!body.downloadToken) {
+        setSt({ k: "error", text: "הקובץ פג או לא מוכן להורדה. לחצי על ניסיון חוזר." });
+        return;
+      }
+      setSt({ k: "working", text: "מורידה קובץ…" });
+      const d = await fetch(`/api/v1/exports/${id}/download`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: body.downloadToken }),
+      });
+      if (!d.ok) {
+        setSt({ k: "error", text: "ההורדה נכשלה או שהקישור החד-פעמי פג. נסי שוב." });
+        return;
+      }
+      const blob = await d.blob();
+      lastJobId.current = null;
+      const name = /filename="([^"]+)"/.exec(d.headers.get("content-disposition") ?? "")?.[1] ?? `${payload.kind}.xlsx`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+      setSt({ k: "done", rows: Number(body.rowCount ?? 0), kind: payload.kind });
+    } catch {
+      setSt({ k: "error", text: "שגיאת רשת בזמן הכנת/הורדת הקובץ. לחצי על ניסיון חוזר." });
     }
-    if (!body.downloadToken) {
-      setSt({ k: "error", text: "הקובץ פג או לא מוכן להורדה. לחצי על ניסיון חוזר." });
-      return;
-    }
-    setSt({ k: "working", text: "מורידה קובץ…" });
-    const d = await fetch(`/api/v1/exports/${id}/download`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ token: body.downloadToken }),
-    });
-    if (!d.ok) {
-      setSt({ k: "error", text: "ההורדה נכשלה או שהקישור החד-פעמי פג. נסי שוב." });
-      return;
-    }
-    const blob = await d.blob();
-    const name = /filename="([^"]+)"/.exec(d.headers.get("content-disposition") ?? "")?.[1] ?? `${payload.kind}.xlsx`;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    a.click();
-    URL.revokeObjectURL(url);
-    setSt({ k: "done", rows: Number(body.rowCount ?? 0), kind: payload.kind });
   }
 
   const toggle = (list: string[], setList: (v: string[]) => void, k: string) =>
@@ -212,7 +244,7 @@ export function ExportPanel({
         <div className="banner banner--info row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <span>אישור ייצוא: {st.label}</span>
           <div className="row" style={{ gap: 8 }}>
-            <button type="button" className="btn btn--primary" onClick={runExport}>אישור והורדה</button>
+            <button type="button" className="btn btn--primary" onClick={() => runExport(false)}>אישור והורדה</button>
             <button type="button" className="btn btn--ghost" onClick={() => setSt({ k: "idle" })}>ביטול</button>
           </div>
         </div>
@@ -223,7 +255,7 @@ export function ExportPanel({
             <span>{busy ? st.text : kind === "financial" ? "הכנת דוח כספי (XLSX)" : "הכנת רשימת מתאמנות (XLSX)"}</span>
           </button>
           {st.k === "error" && (
-            <button type="button" className="btn btn--quiet" onClick={runExport}>ניסיון חוזר</button>
+            <button type="button" className="btn btn--quiet" onClick={() => runExport(true)}>ניסיון חוזר</button>
           )}
         </div>
       )}

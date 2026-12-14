@@ -1596,6 +1596,9 @@ isOneToOne: false
 "owner_customer_detail_v1":
 { Args: { "p_relationship_id": string }; Returns: Json
                            },
+"owner_customers_count_v1":
+{ Args: { "p_filters"?: Json }; Returns: number
+                           },
 "owner_customers_v1":
 { Args: { "p_filters"?: Json,"p_limit"?: number,"p_offset"?: number,"p_sort"?: string }; Returns: Json
                            },

@@ -115,7 +115,7 @@ jobs:
 
   postgres-and-integration:
     runs-on: ubuntu-24.04
-    container: node:24-bookworm
+    container: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
     timeout-minutes: 15
     env:
       DEBIAN_FRONTEND: noninteractive
@@ -124,13 +124,17 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - name: Cache npm, Next.js, and Playwright browsers
+      - name: Cache Playwright browsers
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: /root/.cache/ms-playwright
+          key: pg-pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Cache npm and Next.js
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             /root/.npm
             .next/cache
-            /root/.cache/ms-playwright
           key: pg-int-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.ts') }}
           restore-keys: |
             pg-int-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-

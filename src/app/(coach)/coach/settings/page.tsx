@@ -28,7 +28,7 @@ export default async function Settings({searchParams}:{searchParams:Promise<{def
         storeDb.rpc("business_settings_v1", { p_category: "notifications" }),
         storeDb.rpc("list_plans_v1", {}),
         storeDb.rpc("pi_controls_v1"),
-        storeDb.rpc("pi_preview_v1", { p_window_start: today.slice(0, 8) + "01" }),
+        storeDb.rpc("pi_preview_v1", { p_window_start: new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 1)).toISOString().slice(0, 10) }),
         storeDb.rpc("privacy_request_queue_v1", { p_open_only: false }),
         storeDb.rpc("published_content_v1", { p_kind: "terms" }),
         storeDb.rpc("published_content_v1", { p_kind: "privacy" }),

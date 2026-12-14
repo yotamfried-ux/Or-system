@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { recordPaymentAction, recordRefundAction, reverseLedgerEntryAction } from "./actions";
 
@@ -33,6 +33,11 @@ export function RecordPaymentForm({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [clientList, setClientList] = useState<ClientOption[]>(clients ?? []);
+  const [clientSearch, setClientSearch] = useState("");
+  const [clientOffset, setClientOffset] = useState(0);
+  const [clientTotal, setClientTotal] = useState<number | null>(null);
+  const [searching, setSearching] = useState(false);
   const [relationshipId, setRelationshipId] = useState(fixedRelationshipId ?? clients?.[0]?.relationship_id ?? "");
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("bit");
@@ -40,15 +45,44 @@ export function RecordPaymentForm({
   const [receivedOn, setReceivedOn] = useState(defaultDate);
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const submitOpId = useRef<string | null>(null);
 
-  const selectedClient = clients?.find((c) => c.relationship_id === relationshipId);
+  const selectedClient = clientList.find((c) => c.relationship_id === relationshipId) ?? clients?.find((c) => c.relationship_id === relationshipId);
+
+  async function fetchClients(nextQuery: string, nextOffset: number) {
+    setSearching(true);
+    try {
+      const qs = new URLSearchParams({ offset: String(nextOffset), limit: "25" });
+      if (nextQuery.trim()) qs.set("query", nextQuery.trim());
+      const res = await fetch(`/api/v1/owner/customers?${qs.toString()}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const rows = (data.rows ?? []) as { relationship_id: string; name?: string | null; membership_id?: string | null; plan_title?: string | null }[];
+      const mapped: ClientOption[] = rows.map((r) => ({
+        relationship_id: r.relationship_id,
+        name: r.name || "פרופיל מתאמנת",
+        membership_id: r.membership_id ?? null,
+        plan_title: r.plan_title ?? null,
+      }));
+      setClientList(mapped);
+      setClientTotal(typeof data.total === "number" ? data.total : null);
+      setClientOffset(nextOffset);
+      if (mapped.length > 0 && !mapped.some((c) => c.relationship_id === relationshipId)) {
+        setRelationshipId(mapped[0].relationship_id);
+      }
+    } finally {
+      setSearching(false);
+    }
+  }
   const membershipId = fixedMembershipId !== undefined ? fixedMembershipId : (selectedClient?.membership_id ?? null);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
     startTransition(async () => {
+      if (!submitOpId.current) submitOpId.current = crypto.randomUUID();
       const res = await recordPaymentAction({
+        idempotencyKey: submitOpId.current,
         relationshipId,
         membershipId,
         amountMajor: Number(amount),
@@ -62,6 +96,7 @@ export function RecordPaymentForm({
         setMsg({ ok: false, text: res.message });
         return;
       }
+      submitOpId.current = null;
       setAmount("");
       setExtRef("");
       setNote("");
@@ -74,16 +109,44 @@ export function RecordPaymentForm({
     <form onSubmit={submit} className="stack" style={{ gap: 12 }}>
       <div className="row" style={{ flexWrap: "wrap", gap: 12 }}>
         {!fixedRelationshipId && (
-          <div className="field" style={{ minWidth: 200 }}>
+          <div className="field" style={{ minWidth: 240 }}>
+            <label htmlFor="pay-client-q">חיפוש מתאמנת</label>
+            <div className="row" style={{ gap: 6, marginBottom: 6 }}>
+              <input
+                id="pay-client-q"
+                className="input"
+                type="search"
+                value={clientSearch}
+                onChange={(e) => setClientSearch(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void fetchClients(clientSearch, 0); } }}
+                placeholder="שם, אימייל או טלפון…"
+              />
+              <button type="button" className="btn btn--sm btn--quiet" disabled={searching} onClick={() => void fetchClients(clientSearch, 0)}>
+                {searching ? "מחפשת…" : "חיפוש"}
+              </button>
+            </div>
             <label htmlFor="pay-client">מתאמנת</label>
-            <select id="pay-client" className="input" value={relationshipId} onChange={(e) => setRelationshipId(e.target.value)} required>
-              {(!clients || clients.length === 0) && <option value="">אין מתאמנות</option>}
-              {clients?.map((c) => (
+            <select id="pay-client" className="input" value={relationshipId} onChange={(e) => { submitOpId.current = null; setRelationshipId(e.target.value); }} required>
+              {clientList.length === 0 && <option value="">אין מתאמנות תואמות</option>}
+              {clientList.map((c) => (
                 <option key={c.relationship_id} value={c.relationship_id}>
                   {c.name}{c.plan_title ? ` (${c.plan_title})` : ""}
                 </option>
               ))}
             </select>
+            {(clientTotal !== null && clientTotal > 25) && (
+              <div className="row" style={{ gap: 6, marginTop: 4, alignItems: "center" }}>
+                <span className="meta">
+                  <bdi className="num">{clientOffset + 1}–{Math.min(clientOffset + 25, clientTotal)}</bdi> מתוך <bdi className="num">{clientTotal}</bdi>
+                </span>
+                {clientOffset > 0 && (
+                  <button type="button" className="btn btn--sm btn--quiet" disabled={searching} onClick={() => void fetchClients(clientSearch, Math.max(0, clientOffset - 25))}>הקודם</button>
+                )}
+                {clientOffset + 25 < clientTotal && (
+                  <button type="button" className="btn btn--sm btn--quiet" disabled={searching} onClick={() => void fetchClients(clientSearch, clientOffset + 25)}>הבא</button>
+                )}
+              </div>
+            )}
           </div>
         )}
         <div className="field">

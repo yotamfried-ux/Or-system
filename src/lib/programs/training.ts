@@ -25,19 +25,45 @@ export function reducedVolume(workouts:Workout[]):Workout[] {
 }
 
 // A structure only. Exercises and prescriptions require the coach's review.
-export function outline(category:string):Workout[] {
+export function outline(
+  category:string,
+  library?:{id:string;name:string;category:string}[],
+  defaults:Defaults=baseline,
+):Workout[] {
   if(!categories.includes(category)) return [];
   const parts=category==="Upper/Lower"?[["פלג גוף עליון","upper_body"],["פלג גוף תחתון","lower_body"]]:
     category==="Push/Pull/Legs"?[["דחיפה","push"],["משיכה","pull"],["רגליים","legs"]]:
     category==="נשים"?[["פלג גוף תחתון וליבה","lower_body"],["פלג גוף עליון","upper_body"],["גוף מלא","full_body"]]:
     category==="גברים"?[["חזה ויד אחורית","push"],["גב ויד קדמית","pull"],["רגליים וכתפיים","lower_body"]]:
     [[category,category==="Full Body"?"full_body":"other"]];
-  return parts.map(([name,classification],i)=>({
-    uid:"outline-"+i,
-    key:String.fromCharCode(65+i),
-    name,
-    classification,
-    notes:"מבנה טיוטה בלבד — יש לשבץ תרגילים מאושרים ולבדוק לפני פרסום",
-    groups:[],
-  }));
+  const d = category==="כוח" ? { ...defaults, rep_min: 5, rep_max: 6, rest: 120 }
+    : category==="היפרטרופיה" ? { ...defaults, rep_min: 8, rep_max: 12, rest: 90 }
+    : category==="מתחילים" ? { ...defaults, sets: 2, rep_min: 10, rep_max: 12, rest: 90 }
+    : defaults;
+  return parts.map(([name,classification],i)=>{
+    const pool = (library ?? []).filter((ex) => {
+      if (classification === "lower_body" || classification === "legs") return /רגליים|ירך|ישבן|תחתון|סקוואט|דדליפט/i.test(ex.category + " " + ex.name);
+      if (classification === "upper_body" || classification === "push" || classification === "pull") return /חזה|גב|כתפ|יד|עליון|לחיצ|משיכ/i.test(ex.category + " " + ex.name);
+      return true;
+    });
+    const chosen = (pool.length ? pool : (library ?? [])).slice(0, 4);
+    const groups = chosen.map((ex, gi) => ({
+      uid: `outline-${i}-g-${gi}`,
+      type: "regular" as const,
+      exercises: [{
+        uid: `outline-${i}-e-${gi}`,
+        exercise_id: ex.id,
+        name: ex.name,
+        sets: prescribed(d, gi >= 2),
+      }],
+    }));
+    return {
+      uid:"outline-"+i,
+      key:String.fromCharCode(65+i),
+      name,
+      classification,
+      notes:"טיוטה מוצעת — יש לבדוק ולאשר תרגילים, סטים ומנוחות לפני פרסום",
+      groups,
+    };
+  });
 }
