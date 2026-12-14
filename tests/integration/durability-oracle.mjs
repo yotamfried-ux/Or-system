@@ -56,7 +56,7 @@ test("data durability oracle: historical workout preservation, video race of 3, 
       );
     }
     await c.query(
-      "insert into public.memberships (id, relationship_id, plan_version_id, tier, status, starts_on, ends_on, initial_months) values ($1, $2, $3, 'premium', 'active', current_date, current_date + 90, 3)",
+      "insert into public.memberships (id, relationship_id, plan_version_id, tier, status, starts_on, ends_on, initial_months, price_minor, currency) values ($1, $2, $3, 'premium', 'active', current_date, current_date + 90, 3, 55000, 'ILS')",
       [memId, relId, planVerId]
     );
   });
@@ -191,8 +191,8 @@ test("data durability oracle: historical workout preservation, video race of 3, 
         [t.relationshipId, coach.id, t.userId]
       );
       await c.query(
-        "insert into public.memberships (id, relationship_id, plan_version_id, tier, status, starts_on, ends_on, initial_months) values ($1, $2, $3, $4, $5, current_date, current_date + 90, 3) on conflict do nothing",
-        [t.membershipId, t.relationshipId, planVerId, t.tier, t.status]
+        "insert into public.memberships (id, relationship_id, plan_version_id, tier, status, starts_on, ends_on, initial_months, price_minor, currency) values ($1, $2, $3, $4, $5, current_date, current_date + 90, 3, $6, 'ILS') on conflict do nothing",
+        [t.membershipId, t.relationshipId, planVerId, t.tier, t.status, t.payAmountMinor]
       );
     }
     await c.query("COMMIT");
