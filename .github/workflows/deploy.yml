@@ -340,14 +340,14 @@ jobs:
           export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:${RUNTIME_PW}@127.0.0.1:5439/or_verify"
           export REVIEW_BASE_URL="http://127.0.0.1:3100"
           export PLAYWRIGHT_WORKERS=2
-          docker run -d --name pg-e2e -p 127.0.0.1:5439:5432 "${{ needs.preflight.outputs.verify_image }}" \
-            bash -ec "mkdir -p /var/lib/postgresql/15/data && chown -R postgres:postgres /var/lib/postgresql/15/data && printf '%s\n' '${PGPASSWORD}' > /tmp/pw && chown postgres:postgres /tmp/pw && chmod 600 /tmp/pw && su - postgres -c '/usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/data --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile=/tmp/pw >/dev/null' && rm -f /tmp/pw && exec su - postgres -c '/usr/lib/postgresql/15/bin/postgres -D /var/lib/postgresql/15/data -h 0.0.0.0 -p 5432'" >/dev/null
+          docker run -d --name pg-e2e --network=host "${{ needs.preflight.outputs.verify_image }}" \
+            bash -ec "mkdir -p /var/lib/postgresql/15/data && chown -R postgres:postgres /var/lib/postgresql/15/data && printf '%s\n' '${PGPASSWORD}' > /tmp/pw && chown postgres:postgres /tmp/pw && chmod 600 /tmp/pw && su - postgres -c '/usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/data --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile=/tmp/pw >/dev/null' && rm -f /tmp/pw && exec su - postgres -c '/usr/lib/postgresql/15/bin/postgres -D /var/lib/postgresql/15/data -h 127.0.0.1 -p 5439'" >/dev/null
           cleanup() {
             docker rm -f app-e2e pg-e2e >/dev/null 2>&1 || true
           }
           trap cleanup EXIT
           for i in $(seq 1 40); do
-            docker exec pg-e2e pg_isready -h 127.0.0.1 -p 5432 -U postgres >/dev/null 2>&1 && break
+            docker exec pg-e2e pg_isready -h 127.0.0.1 -p 5439 -U postgres >/dev/null 2>&1 && break
             sleep 0.5
           done
           PGPASSWORD="$PGPASSWORD" psql -h 127.0.0.1 -p 5439 -U postgres -d postgres -c "create database or_verify;" >/dev/null
@@ -433,14 +433,14 @@ jobs:
           export OR_REVIEW_DB_URL="postgresql://postgres:${PGPASSWORD}@127.0.0.1:5439/or_verify"
           export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:${RUNTIME_PW}@127.0.0.1:5439/or_verify"
           export REVIEW_BASE_URL="http://127.0.0.1:3100"
-          docker run -d --name pg-vis -p 127.0.0.1:5439:5432 "${{ needs.preflight.outputs.verify_image }}" \
-            bash -ec "mkdir -p /var/lib/postgresql/15/data && chown -R postgres:postgres /var/lib/postgresql/15/data && printf '%s\n' '${PGPASSWORD}' > /tmp/pw && chown postgres:postgres /tmp/pw && chmod 600 /tmp/pw && su - postgres -c '/usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/data --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile=/tmp/pw >/dev/null' && rm -f /tmp/pw && exec su - postgres -c '/usr/lib/postgresql/15/bin/postgres -D /var/lib/postgresql/15/data -h 0.0.0.0 -p 5432'" >/dev/null
+          docker run -d --name pg-vis --network=host "${{ needs.preflight.outputs.verify_image }}" \
+            bash -ec "mkdir -p /var/lib/postgresql/15/data && chown -R postgres:postgres /var/lib/postgresql/15/data && printf '%s\n' '${PGPASSWORD}' > /tmp/pw && chown postgres:postgres /tmp/pw && chmod 600 /tmp/pw && su - postgres -c '/usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/data --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile=/tmp/pw >/dev/null' && rm -f /tmp/pw && exec su - postgres -c '/usr/lib/postgresql/15/bin/postgres -D /var/lib/postgresql/15/data -h 127.0.0.1 -p 5439'" >/dev/null
           cleanup() {
             docker rm -f app-vis pg-vis >/dev/null 2>&1 || true
           }
           trap cleanup EXIT
           for i in $(seq 1 40); do
-            docker exec pg-vis pg_isready -h 127.0.0.1 -p 5432 -U postgres >/dev/null 2>&1 && break
+            docker exec pg-vis pg_isready -h 127.0.0.1 -p 5439 -U postgres >/dev/null 2>&1 && break
             sleep 0.5
           done
           PGPASSWORD="$PGPASSWORD" psql -h 127.0.0.1 -p 5439 -U postgres -d postgres -c "create database or_verify;" >/dev/null
