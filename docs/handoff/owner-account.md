@@ -50,7 +50,7 @@ Handover: Google Cloud Console → Security → Secret Manager → `OR_OWNER_TEM
 ## Required permissions (Antigravity / operator)
 
 The deployer service account (`GCP_DEPLOYER_SA`) needs:
-- `secretmanager.secretAccessor` on the secrets the service uses for `SESSION_SECRET`, and on `RESEND_API_KEY` and `EMAIL_FROM` if configured;
+- `secretmanager.secretAccessor` on the secrets the service uses for `SESSION_SECRET`, and on `GMAIL_OAUTH_CLIENT_ID`, `GMAIL_OAUTH_CLIENT_SECRET`, `GMAIL_OAUTH_REFRESH_TOKEN`, `EMAIL_FROM` (or `RESEND_API_KEY` fallback only if authorized) if configured;
 - `secretmanager.admin` on `OR_OWNER_ACTIVATION_LINK` and `OR_OWNER_TEMP_PASSWORD`, or project-level create permission once.
 
 If a permission is missing, the run stops with `BLOCKED: …` and issues nothing usable.

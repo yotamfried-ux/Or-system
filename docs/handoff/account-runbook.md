@@ -10,8 +10,8 @@ Registration is **closed by default**. `/register` explains that it is not open 
 |---|---|---|---|
 | 1 | Owner and legal approval for customer self-signup (`cicd-release-workflow.md`) | Recorded decision | Or + legal |
 | 2 | Approved privacy notice published | Content approval flow (`content_versions`, `privacy_notice`, `approved_at`) | Or / legal |
-| 3 | Sending domain verified at Resend (SPF/DKIM) | Resend dashboard + DNS | Antigravity |
-| 4 | `RESEND_API_KEY` (secret) and `EMAIL_FROM` (e.g. `Momentus <no-reply@<verified domain>>`) on Cloud Run `or-system` | Secret Manager + `gcloud run services update --update-secrets / --update-env-vars` | Antigravity |
+| 3 | Native Google sender authorized (`gmail.send` OAuth via `scripts/ops/gmail-oauth-setup.mjs` or Workspace SMTP Relay) | Google Cloud OAuth Consent + authorized sender mailbox | Or / Antigravity |
+| 4 | `GMAIL_OAUTH_CLIENT_ID`, `GMAIL_OAUTH_CLIENT_SECRET`, `GMAIL_OAUTH_REFRESH_TOKEN`, and `EMAIL_FROM` on Cloud Run `or-system` (Resend remains inactive fallback only) | Secret Manager + `gcloud run services update --update-secrets / --update-env-vars` | Antigravity |
 | 5 | Exactly one active owner grant | `select count(*) from or_private.owner_grants where revoked_at is null` = 1 | Antigravity |
 | 6 | `PUBLIC_REGISTRATION=on` on Cloud Run `or-system` | `gcloud run services update or-system --project=or-review-client --region=us-central1 --update-env-vars=PUBLIC_REGISTRATION=on` | Antigravity, after 1–5 |
 
