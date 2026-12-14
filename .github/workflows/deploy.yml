@@ -371,7 +371,7 @@ jobs:
             docker logs app-e2e || true
             exit 1
           fi
-          npx playwright test --shard=${{ matrix.shard }}/2
+          npx playwright test --shard=${{ matrix.shard }}/2 --grep-invert "use real GCS"
       - name: Diagnostics on failure
         if: failure()
         run: |
