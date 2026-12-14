@@ -85,7 +85,7 @@ export function ServiceCards({ online, personal, group }: { online: Svc; persona
       {personal && <FlipCard id="svc-private" tag={S.private.tag} kicker={S.private.kicker} title={personal.title} body={personal.body || S.private.body}
         media={<Pic img={S.private.image} />} back={S.private.back} backTitle={S.private.backTitle} topic="private" />}
       {group && <FlipCard id="svc-shared" tag={S.shared.tag} kicker={S.shared.kicker} title={group.title} body={group.body || S.shared.body}
-        media={<img src="/or/img/group.jpg" width={1000} height={1250} sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw" alt="אימוני כוח בקבוצה קטנה" loading="lazy" decoding="async" />}
+        media={<div className="svc-tile" aria-hidden="true"><Icon name="users" size={44} /><span>קבוצה קטנה</span></div>}
         back={S.shared.back} backTitle={S.shared.backTitle} topic="shared" />}
     </div>
   );
