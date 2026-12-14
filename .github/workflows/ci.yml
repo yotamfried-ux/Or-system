@@ -26,16 +26,26 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Cache gitleaks binary
+        id: gitleaks-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/gitleaks
+          key: gitleaks-8.30.1-linux-x64
       - name: Scan Git history for secrets
         shell: bash
         run: |
-          work="$(mktemp -d)"
-          trap 'rm -rf "$work"' EXIT
-          release="https://github.com/gitleaks/gitleaks/releases/download/v8.30.1"
-          curl --fail --silent --show-error --location --retry 2 "$release/gitleaks_8.30.1_linux_x64.tar.gz" --output "$work/gitleaks.tgz"
-          (cd "$work" && printf '%s  %s\n' 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb gitleaks.tgz | sha256sum -c)
-          tar -xzf "$work/gitleaks.tgz" -C "$work" gitleaks
-          "$work/gitleaks" git --redact --no-banner --log-opts="--all"
+          set -euo pipefail
+          mkdir -p ~/.local/share/gitleaks
+          if [ ! -x ~/.local/share/gitleaks/gitleaks ]; then
+            work="$(mktemp -d)"
+            trap 'rm -rf "$work"' EXIT
+            release="https://github.com/gitleaks/gitleaks/releases/download/v8.30.1"
+            curl --fail --silent --show-error --location --retry 2 "$release/gitleaks_8.30.1_linux_x64.tar.gz" --output "$work/gitleaks.tgz"
+            (cd "$work" && printf '%s  %s\n' 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb gitleaks.tgz | sha256sum -c)
+            tar -xzf "$work/gitleaks.tgz" -C ~/.local/share/gitleaks gitleaks
+          fi
+          ~/.local/share/gitleaks/gitleaks git --redact --no-banner --log-opts="--all"
 
   fast-and-build:
     runs-on: ubuntu-24.04
@@ -50,12 +60,27 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.ts') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - name: Cache openpyxl venv
+        id: xlsx-cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/xlsx-venv
+          key: openpyxl-3.1.5-${{ runner.os }}
+      - run: npm ci --prefer-offline --no-audit
       - name: Independent workbook reader for export tests
         run: |
-          python3 -m venv "$RUNNER_TEMP/xlsx"
-          "$RUNNER_TEMP/xlsx/bin/pip" install --disable-pip-version-check openpyxl==3.1.5
-          echo "OR_TEST_PYTHON=$RUNNER_TEMP/xlsx/bin/python" >> "$GITHUB_ENV"
+          if [ ! -x .cache/xlsx-venv/bin/python ]; then
+            python3 -m venv .cache/xlsx-venv
+            .cache/xlsx-venv/bin/pip install --disable-pip-version-check openpyxl==3.1.5
+          fi
+          echo "OR_TEST_PYTHON=$PWD/.cache/xlsx-venv/bin/python" >> "$GITHUB_ENV"
       - run: npm audit --audit-level=high
       - run: npm run test:review
       - run: npm run check:inventory
@@ -74,7 +99,7 @@ jobs:
   postgres-and-integration:
     runs-on: ubuntu-24.04
     container: node:24-bookworm
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       DEBIAN_FRONTEND: noninteractive
       NEXT_TELEMETRY_DISABLED: "1"
@@ -82,13 +107,28 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
+      - name: Cache npm, Next.js, and Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: |
+            /root/.npm
+            .next/cache
+            /root/.cache/ms-playwright
+          key: pg-int-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.ts') }}
+          restore-keys: |
+            pg-int-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Install PostgreSQL 15, pgTAP, and openpyxl
         run: |
           apt-get update -qq
-          apt-get install -y -qq postgresql-15 postgresql-15-pgtap libtap-parser-sourcehandler-pgtap-perl python3-openpyxl openssl
-      - run: npm ci
+          apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap libtap-parser-sourcehandler-pgtap-perl python3-openpyxl openssl
+      - run: npm ci --prefer-offline --no-audit
       - name: Browser for the first-sign-in integration test
-        run: npx playwright install --with-deps chromium
+        run: |
+          if ls /root/.cache/ms-playwright/chromium* >/dev/null 2>&1; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
       - name: Build and run schema + integration gates
         run: |
           export SESSION_SECRET="$(openssl rand -hex 32)" CRON_SECRET="$(openssl rand -hex 32)" LEAD_HASH_SECRET="$(openssl rand -hex 32)"
@@ -110,18 +150,30 @@ jobs:
             runuser -u postgres -- initdb -D "$cluster" --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile="$pwfile" >/dev/null
             rm -f "$pwfile"
             runuser -u postgres -- pg_ctl -D "$cluster" -l "$cluster/log" -o "-h 127.0.0.1 -p $PGPORT -k $cluster" -w start
-            trap "runuser -u postgres -- pg_ctl -D $cluster -m fast -w stop" EXIT
+            trap '\''runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop'\'' EXIT
             cd - >/dev/null
             createdb or_verify
             export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:$PGPORT/or_verify"
-            export OR_TEST_DB_URL="$OR_REVIEW_DB_URL"
             export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:$runtime_password@127.0.0.1:$PGPORT/or_verify"
             npm run db:reset
-            printf "alter role or_runtime password \x27%s\x27;\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
-            OR_TEST_APP_URL=http://127.0.0.1:3100 node scripts/verify/with-app.mjs node --test tests/integration/owner-exports.mjs tests/integration/first-password.mjs
-            # Self-registration runs last, on its own app instance: it opens the registration gate with a local email
-            # receiver (no real provider) and leaves exactly one synthetic owner.
-            PUBLIC_REGISTRATION=on RESEND_API_KEY=ci-local-receiver EMAIL_FROM="Momentus CI <no-reply@example.test>" \
-              EMAIL_API_URL_LOOPBACK=http://127.0.0.1:3199/emails OR_TEST_APP_URL=http://127.0.0.1:3100 \
-              node scripts/verify/with-app.mjs node --test tests/integration/self-registration.mjs
+            printf "alter role or_runtime password '\''%s'\'';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
+            npm run test:integration
           '
+
+  ci-summary:
+    needs: [secret-scan, fast-and-build, postgres-and-integration]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Write CI summary
+        run: |
+          {
+            echo "### CI Verification Summary"
+            echo "- Source SHA: \`${{ github.sha }}\`"
+            echo "- secret-scan: \`${{ needs.secret-scan.result }}\`"
+            echo "- fast-and-build: \`${{ needs.fast-and-build.result }}\`"
+            echo "- postgres-and-integration: \`${{ needs.postgres-and-integration.result }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ needs.secret-scan.result }}" != "success" ] || [ "${{ needs.fast-and-build.result }}" != "success" ] || [ "${{ needs.postgres-and-integration.result }}" != "success" ]; then
+            exit 1
+          fi

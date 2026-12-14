@@ -7,7 +7,7 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
-  workers: 1,
+  workers: process.env.PLAYWRIGHT_WORKERS ? Number(process.env.PLAYWRIGHT_WORKERS) : (process.env.CI ? 2 : 1),
   reporter: [["list"], ["json", { outputFile: "docs/frontend/evidence/raw/e2e-results.json" }]],
   use: { baseURL: process.env.REVIEW_BASE_URL ?? "http://127.0.0.1:3100", trace: "off", locale: "he-IL", timezoneId: "Asia/Jerusalem",
   },
