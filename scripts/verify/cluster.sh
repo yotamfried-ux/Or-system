@@ -24,16 +24,8 @@ npm run db:reset
 printf "alter role or_runtime password '%s';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
 case "$1" in
  schema) npm run types:db; npm run test:db ;;
- integration)
-   npm run test:integration
-   if [[ "${GCS_PROGRESS_BUCKET:-}" =~ ^or-review-verify-[a-z0-9-]+$ ]]; then
-     dropdb or_verify && createdb or_verify
-     npm run db:reset
-     printf "alter role or_runtime password '%s';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
-     npm run review:seed
-     node scripts/verify/with-app.mjs ./node_modules/.bin/playwright test --grep "use real GCS"
-   fi
-   ;;
+ integration) npm run test:integration ;;
+ gcs-e2e) npm run review:seed; node scripts/verify/with-app.mjs ./node_modules/.bin/playwright test --grep "use real GCS" ;;
  browser) npm run review:seed; node scripts/verify/with-app.mjs npm run test:e2e ;;
  visual)
    npm run review:seed
