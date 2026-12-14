@@ -80,7 +80,7 @@ create or replace function or_private.save_exercise_v3(
   p_common_mistakes text,
   p_name_en text default '',
   p_key_points text default '',
-  p_body_area text default 'full_body',
+  p_notes text default '',
   p_expected_revision integer default null
 )
 returns jsonb
@@ -108,7 +108,7 @@ begin
       common_mistakes = coalesce(p_common_mistakes, ''),
       name_en = coalesce(p_name_en, ''),
       key_points = coalesce(p_key_points, ''),
-      body_area = coalesce(p_body_area, 'full_body'),
+      notes = coalesce(p_notes, ''),
       revision = e.revision + 1
     where e.id = p_id
       and e.coach_id = v_uid
@@ -121,7 +121,7 @@ begin
   else
     insert into public.exercises (
       id, coach_id, name, category, equipment, instructions, common_mistakes,
-      name_en, key_points, body_area, revision
+      name_en, key_points, notes, revision
     )
     values (
       coalesce(p_id, gen_random_uuid()),
@@ -133,7 +133,7 @@ begin
       coalesce(p_common_mistakes, ''),
       coalesce(p_name_en, ''),
       coalesce(p_key_points, ''),
-      coalesce(p_body_area, 'full_body'),
+      coalesce(p_notes, ''),
       1
     )
     on conflict (id) do update
@@ -144,7 +144,7 @@ begin
           common_mistakes = excluded.common_mistakes,
           name_en = excluded.name_en,
           key_points = excluded.key_points,
-          body_area = excluded.body_area,
+          notes = excluded.notes,
           revision = public.exercises.revision + 1
       where public.exercises.coach_id = v_uid
     returning revision into v_rev;
@@ -167,7 +167,7 @@ create or replace function public.save_exercise_v3(
   p_common_mistakes text,
   p_name_en text default '',
   p_key_points text default '',
-  p_body_area text default 'full_body',
+  p_notes text default '',
   p_expected_revision integer default null
 )
 returns jsonb
@@ -177,7 +177,7 @@ set search_path = ''
 as $$
   select or_private.save_exercise_v3(
     p_id, p_name, p_category, p_equipment, p_instructions, p_common_mistakes,
-    p_name_en, p_key_points, p_body_area, p_expected_revision
+    p_name_en, p_key_points, p_notes, p_expected_revision
   );
 $$;
 

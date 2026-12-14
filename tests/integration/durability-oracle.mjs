@@ -66,21 +66,21 @@ test("data durability oracle: historical workout preservation, video race of 3, 
   const r1 = await rpc(coach.client, "save_exercise_v3", {
     p_id: exId, p_name: "סקוואט", p_category: "רגליים", p_equipment: ["מוט"],
     p_instructions: "לרדת מבוקר", p_common_mistakes: "קריסת ברכיים",
-    p_name_en: "Squat", p_key_points: "גב ישר", p_body_area: "lower_body", p_expected_revision: null,
+    p_name_en: "Squat", p_key_points: "גב ישר", p_notes: "", p_expected_revision: null,
   });
   assert.equal(r1.revision, 1);
 
   const r2 = await rpc(coach.client, "save_exercise_v3", {
     p_id: exId, p_name: "סקוואט עמוק", p_category: "רגליים", p_equipment: ["מוט"],
     p_instructions: "לרדת מבוקר", p_common_mistakes: "קריסת ברכיים",
-    p_name_en: "Deep Squat", p_key_points: "גב ישר", p_body_area: "lower_body", p_expected_revision: 1,
+    p_name_en: "Deep Squat", p_key_points: "גב ישר", p_notes: "", p_expected_revision: 1,
   });
   assert.equal(r2.revision, 2);
 
   const stale = await coach.client.rpc("save_exercise_v3", {
     p_id: exId, p_name: "דריסה ישנה", p_category: "רגליים", p_equipment: ["מוט"],
     p_instructions: "x", p_common_mistakes: "y",
-    p_name_en: "Stale", p_key_points: "z", p_body_area: "lower_body", p_expected_revision: 1,
+    p_name_en: "Stale", p_key_points: "z", p_notes: "", p_expected_revision: 1,
   });
   assert.equal(stale.error?.code, "PT409");
   assert.match(stale.error?.message ?? "", /exercise_revision_conflict/);
