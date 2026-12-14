@@ -11,27 +11,52 @@ export const metadata = { title: "מאגר תרגילים" };
 const strip = (s: string) => s.replace(/^לדוגמה:\s*/, "");
 const points = (s: string) => s.split(/\s*[·\n]\s*/).map((x) => x.trim()).filter(Boolean);
 
-export default async function Exercises({ searchParams }: { searchParams: Promise<{ q?: string; archived?: string; area?: string }> }) {
+export default async function Exercises({ searchParams }: { searchParams: Promise<{ q?: string; archived?: string; area?: string; missing?: string }> }) {
   await requireCoach();
-  const sp = await searchParams; const q = (sp.q ?? "").trim(); const area = (sp.area ?? "").trim(); const showArchived = sp.archived === "1";
+  const sp = await searchParams; const q = (sp.q ?? "").trim(); const area = (sp.area ?? "").trim(); const showArchived = sp.archived === "1"; const onlyMissing = sp.missing === "1";
   const storeDb = await requestDb();
   let query = storeDb.from("exercises").select("id, name, name_en, muscles, category, equipment, instructions, key_points, common_mistakes, notes, archived_at").order("name");
   query = showArchived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   const all = must(await query, true) ?? [];
+  const allIds = all.map((x) => x.id);
+  const [{ data: allVideos }, { data: allAlts }] = allIds.length
+    ? await Promise.all([
+        storeDb.from("exercise_videos").select("exercise_id, url, reviewed_at, withdrawn_at").in("exercise_id", allIds),
+        storeDb.from("exercise_alternatives").select("exercise_id").in("exercise_id", allIds),
+      ])
+    : [{ data: [] as { exercise_id: string; url: string; reviewed_at: string | null; withdrawn_at: string | null }[] }, { data: [] as { exercise_id: string }[] }];
+  const videoOf = new Map((allVideos ?? []).filter((v) => v.reviewed_at && !v.withdrawn_at).map((v) => [v.exercise_id, v.url]));
+  const altSet = new Set((allAlts ?? []).map((a) => a.exercise_id));
+  const isMissingContent = (x: typeof all[number]) =>
+    !x.name_en?.trim() || !x.muscles?.trim() || !x.equipment?.length || !x.instructions?.trim() || !x.key_points?.trim() || !x.common_mistakes?.trim() || !videoOf.has(x.id);
+  const coverage = {
+    total: all.length,
+    missingEn: all.filter((x) => !x.name_en?.trim()).length,
+    missingMuscles: all.filter((x) => !x.muscles?.trim()).length,
+    missingEquipment: all.filter((x) => !x.equipment?.length).length,
+    missingInstructions: all.filter((x) => !x.instructions?.trim()).length,
+    missingCues: all.filter((x) => !x.key_points?.trim()).length,
+    missingMistakes: all.filter((x) => !x.common_mistakes?.trim()).length,
+    missingVideo: all.filter((x) => !videoOf.has(x.id)).length,
+    missingAlts: all.filter((x) => !altSet.has(x.id)).length,
+    anyMissing: all.filter(isMissingContent).length,
+  };
   const areas = [...new Set(all.map((x) => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
   const ql = q.toLowerCase();
-  const rows = all.filter((x) => (!q || x.name.includes(q) || x.name_en.toLowerCase().includes(ql) || x.category.includes(q)||x.muscles.includes(q)) && (!area || x.category === area));
-  const ids = rows.map((x) => x.id);
-  const { data: videos } = ids.length ? await storeDb.from("exercise_videos").select("exercise_id, url, reviewed_at, withdrawn_at").in("exercise_id", ids) : { data: [] as { exercise_id: string; url: string; reviewed_at: string | null; withdrawn_at: string | null }[] };
-  const videoOf = new Map((videos ?? []).filter((v) => v.reviewed_at && !v.withdrawn_at).map((v) => [v.exercise_id, v.url]));
-  const href = (a: string) => { const p = new URLSearchParams(); if (q) p.set("q", q); if (a) p.set("area", a); if (showArchived) p.set("archived", "1"); const s = p.toString(); return `/coach/programs/exercises${s ? `?${s}` : ""}`; };
+  const rows = all.filter((x) => (!q || x.name.includes(q) || x.name_en.toLowerCase().includes(ql) || x.category.includes(q) || x.muscles.includes(q)) && (!area || x.category === area) && (!onlyMissing || isMissingContent(x)));
+  const href = (a: string, m = onlyMissing) => { const p = new URLSearchParams(); if (q) p.set("q", q); if (a) p.set("area", a); if (showArchived) p.set("archived", "1"); if (m) p.set("missing", "1"); const s = p.toString(); return `/coach/programs/exercises${s ? `?${s}` : ""}`; };
 
   return (
     <div className="stack" style={{ gap: 20 }}>
       <header className="page-head"><div><h1>מאגר תרגילים</h1><p>התרגילים שמהם בונים תוכניות. לכל תרגיל: איך מבצעים, דגשים, טעויות נפוצות וסרטון הדגמה. סרטונים וחלופות מוצגים למתאמנים רק אחרי אישור.</p></div><ExerciseEditor /></header>
       <nav className="tabs" aria-label="תוכניות ומאגר"><Link href="/coach/programs">תוכניות ותבניות</Link><Link aria-current="page" href="/coach/programs/exercises">מאגר תרגילים</Link></nav>
-      <form className="row" role="search" action="/coach/programs/exercises"><label className="sr-only" htmlFor="exq">חיפוש</label><input id="exq" name="q" className="input" defaultValue={q} placeholder="חיפוש בעברית או באנגלית" style={{ maxWidth: 360 }} />{area && <input type="hidden" name="area" value={area} />}{showArchived && <input type="hidden" name="archived" value="1" />}<button className="btn btn--quiet">חיפוש</button>
+      <form className="row" role="search" action="/coach/programs/exercises"><label className="sr-only" htmlFor="exq">חיפוש</label><input id="exq" name="q" className="input" defaultValue={q} placeholder="חיפוש בעברית או באנגלית" style={{ maxWidth: 360 }} />{area && <input type="hidden" name="area" value={area} />}{showArchived && <input type="hidden" name="archived" value="1" />}{onlyMissing && <input type="hidden" name="missing" value="1" />}<button className="btn btn--quiet">חיפוש</button>
+        <Link className="btn btn--ghost" href={href(area, !onlyMissing)}>{onlyMissing ? "הצגת הכול" : `ממתינים להשלמת תוכן (${coverage.anyMissing})`}</Link>
         <Link className="btn btn--ghost" href={showArchived ? "/coach/programs/exercises" : "/coach/programs/exercises?archived=1"}>{showArchived ? "לתרגילים הפעילים" : "לארכיון"}</Link></form>
+      <section className="banner banner--info" aria-label="כיסוי תוכן מקצועי במאגר">
+        <strong>כיסוי מאגר ({coverage.total} תרגילים):</strong>{" "}
+        חסר סרטון מאושר: <span className="num">{coverage.missingVideo}</span> · חסרות הנחיות: <span className="num">{coverage.missingInstructions}</span> · חסרים דגשים: <span className="num">{coverage.missingCues}</span> · חסרות טעויות נפוצות: <span className="num">{coverage.missingMistakes}</span> · חסרים שרירי מטרה: <span className="num">{coverage.missingMuscles}</span> · חסר שם באנגלית: <span className="num">{coverage.missingEn}</span> · חסר ציוד: <span className="num">{coverage.missingEquipment}</span> · ללא חלופות: <span className="num">{coverage.missingAlts}</span>
+      </section>
       {areas.length > 1 && <nav className="ex-areas" aria-label="סינון לפי אזור בגוף">
         <Link className="ex-area" aria-current={!area ? "true" : undefined} href={href("")}>הכול <bdi className="num">{all.length}</bdi></Link>
         {areas.map((a) => <Link key={a} className="ex-area" aria-current={area === a ? "true" : undefined} href={href(a)}>{a} <bdi className="num">{all.filter((x) => x.category === a).length}</bdi></Link>)}
