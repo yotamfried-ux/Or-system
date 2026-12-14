@@ -160,8 +160,8 @@ test("data durability oracle: historical workout preservation, video race of 3, 
   const rejected = videoAttempts.filter((r) => r.error);
   assert.equal(succeeded.length, 3, "Exactly 3 technique video reservations should succeed");
   assert.equal(rejected.length, 1, "4th concurrent technique video reservation must be rejected");
-  assert.equal(rejected[0].error.code, "PT409");
-  assert.match(rejected[0].error.message, /technique_video_limit_reached/);
+  assert.equal(rejected[0].error.code, "PT429");
+  assert.match(rejected[0].error.message, /weekly_video_limit/);
 
   // 4. ON DELETE RESTRICT prevents accidental CASCADE deletion of checkins/chat_messages
   await withClient(async (c) => {
