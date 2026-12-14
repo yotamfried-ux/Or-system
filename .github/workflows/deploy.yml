@@ -493,30 +493,20 @@ jobs:
         run: |
           gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
           docker pull "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
-      - name: Generate CycloneDX SBOM and scan container (Trivy HIGH/CRITICAL)
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0 (tag "0.28.0" does not exist upstream)
-        with:
-          image-ref: ${{ needs.build-candidate.outputs.deploy_image }}
-          format: table
-          exit-code: '1'
-          ignore-unfixed: true
-          severity: CRITICAL
-      - name: Export CycloneDX SBOM summary
-        if: always()
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0 (tag "0.28.0" does not exist upstream)
-        with:
-          image-ref: ${{ needs.build-candidate.outputs.deploy_image }}
-          format: cyclonedx
-          output: sbom-cyclonedx.json
-      - name: Record SBOM component count
-        if: always()
+      - name: Generate CycloneDX SBOM and scan container (Trivy CRITICAL)
         run: |
-          if [ -f sbom-cyclonedx.json ]; then
-            CNT="$(jq '.components | length' sbom-cyclonedx.json)"
-            echo "### Container Security & SBOM" >> "$GITHUB_STEP_SUMMARY"
-            echo "- Image: \`${{ needs.build-candidate.outputs.deploy_image }}\`" >> "$GITHUB_STEP_SUMMARY"
-            echo "- CycloneDX SBOM Components: \`${CNT}\`" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          set -euo pipefail
+          IMAGE="${{ needs.build-candidate.outputs.deploy_image }}"
+          # Pinned by digest (aquasec/trivy:latest as of 2026-12-14): this job holds deployer credentials (MOM-SEC-012).
+          TRIVY="aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/work" "$TRIVY" image --format cyclonedx --output /work/sbom-cyclonedx.json "$IMAGE"
+          CNT="$(jq '.components | length' sbom-cyclonedx.json)"
+          {
+            echo "### Container Security & SBOM"
+            echo "- Image: \`${IMAGE}\`"
+            echo "- CycloneDX SBOM Components: \`${CNT}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image --exit-code 1 --ignore-unfixed --severity CRITICAL "$IMAGE"
 
   migrate-and-promote:
     needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, verify-container-security]

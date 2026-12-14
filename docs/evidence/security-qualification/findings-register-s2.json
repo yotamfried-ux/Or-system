@@ -235,24 +235,24 @@
       "status": "ACCEPTED_RESIDUAL"
     },
     {
-      "tested_sha": "2f5a489 (main after PR #56)",
+      "tested_sha": "4dd08f7 (main after PR #58)",
       "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
       "fix_commit": "pending",
       "id": "MOM-SEC-012",
-      "title": "Third-party scanner composite action with nested mutable references runs in a job holding deployer credentials",
+      "title": "Container scanner in the deploy job holding deployer credentials was fetched by mutable reference",
       "severity": "Medium",
       "confidence": "Confirmed (configuration review)",
       "cwe": "CWE-829",
       "requirement": "Q18 supply chain",
       "component": ".github/workflows/deploy.yml verify-container-security",
-      "source_ref": "trivy-action v0.28.0 action.yaml uses aquasecurity/setup-trivy@v0.2.1 and actions/cache@v4 (tags)",
-      "impact": "Pinning the outer action does not pin the nested actions. Code delivered through those tags runs after google-github-actions/auth has written WIF credentials for GCP_DEPLOYER_SA into the job. Scanner actions have been a real target of tag-hijacking attacks.",
+      "source_ref": "deploy.yml verify-container-security: first trivy-action v0.28.0, with nested setup-trivy and cache tags; since PR #58, docker run aquasec/trivy:latest with the Docker socket mounted",
+      "impact": "Code fetched through a mutable reference runs in a job where the deployer's WIF credentials and Docker registry credentials are present, and since PR #58 it also has access to the Docker socket. Scanner images and actions have been real targets of tag hijacking.",
       "evidence": "Static review of the pinned action's action.yaml.",
       "root_cause": "Composite actions resolve nested references at run time.",
-      "remediation": "Recommended: install the Trivy binary at a pinned version with checksum verification (the same pattern CI already uses for gitleaks), or run the scan in a job without cloud credentials (for example, export the image as an artifact or scan it from the registry with a read-only identity). Owned by the CI/CD work package (Antigravity).",
+      "remediation": "PR #58 (Antigravity) replaced the composite action with the official Docker image, which removes the nested action tags. WP-S2 pinned that image by digest (sha256:6c905f47\u2026, aquasec/trivy:latest as of 2026-12-14). Remaining recommendation: run the scan in a job without cloud credentials, and update the pin deliberately.",
       "regression_test": "n/a",
       "verification": "n/a",
-      "status": "OPEN_HANDED_OFF"
+      "status": "MITIGATED_PENDING_MERGE"
     }
   ],
   "false_positives": [

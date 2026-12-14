@@ -12,5 +12,5 @@
 | RR-08 | Dependency vulnerability data limited to npm audit (OSV blocked) | Low | Medium | npm audit 0 | Run OSV in CI where egress allows |
 | RR-09 | Volumetric DoS not tested | Unknown | Medium | Cloud Run scaling limits; credential limiter | Out of scope by rules of engagement |
 | RR-10 | `or_private` helpers directly executable (MOM-SEC-008) | Low | Medium | self-checking functions; fuzzer 0 candidates | Optional hardening |
-| RR-12 | Nested mutable action references in the container-scan job that holds deployer credentials (MOM-SEC-012) | Low | High | outer action SHA-pinned | Antigravity: checksum-verified binary or a credential-free job |
+| RR-12 | Scanner image runs in the job that holds deployer credentials, with the Docker socket mounted (MOM-SEC-012) | Low | High | image pinned by digest | Antigravity: move the scan to a job without credentials |
 | RR-11 | Fuzzer inconclusive coverage (105 functions) | Low | High if present | pgTAP + isolation suite | Extend argument synthesis |

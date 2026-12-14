@@ -40,7 +40,7 @@
 
 1. MOM-SEC-004: how releases are approved (branch protection plan vs. owner-approval step in `auto-merge.yml`).
 2. MOM-SEC-006: CodeQL now runs without upload (PR #56). Confirm whether CodeQL's licence terms allow it on this private proprietary repository without GHAS. Semgrep CE is an independent gate either way.
-4. MOM-SEC-012: run Trivy from a checksum-verified binary, or move it out of the job that holds deployer credentials (Antigravity).
+4. MOM-SEC-012: the Trivy image is now pinned by digest. Moving the scan to a job without deployer credentials is still recommended (Antigravity).
 3. Read-only cloud review by an authorised operator (checklist in `cloud-security-review.md`).
 
 ## WP-S2 evidence set
