@@ -338,7 +338,7 @@ jobs:
           export OR_EPHEMERAL=1
           export OR_REVIEW_DB_URL="postgresql://postgres:${PGPASSWORD}@127.0.0.1:5439/or_verify"
           export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:${RUNTIME_PW}@127.0.0.1:5439/or_verify"
-          export REVIEW_BASE_URL="http://127.0.0.1:3100"
+          export REVIEW_BASE_URL="http://127.0.0.1:8080"
           export PLAYWRIGHT_WORKERS=2
           docker run -d --name pg-e2e --network=host "${{ needs.preflight.outputs.verify_image }}" \
             bash -ec "mkdir -p /var/lib/postgresql/15/data && chown -R postgres:postgres /var/lib/postgresql/15/data && printf '%s\n' '${PGPASSWORD}' > /tmp/pw && chown postgres:postgres /tmp/pw && chmod 600 /tmp/pw && su - postgres -c '/usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/data --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile=/tmp/pw >/dev/null' && rm -f /tmp/pw && exec su - postgres -c '/usr/lib/postgresql/15/bin/postgres -D /var/lib/postgresql/15/data -h 127.0.0.1 -p 5439'" >/dev/null
@@ -355,19 +355,22 @@ jobs:
           psql "$OR_REVIEW_DB_URL" -X -v ON_ERROR_STOP=1 -c "alter role or_runtime password '${RUNTIME_PW}';" >/dev/null
           npm run review:seed
           docker run -d --name app-e2e --network=host \
-            -e PORT=3100 -e NODE_ENV=production -e NEXT_TELEMETRY_DISABLED=1 \
+            -e PORT=8080 -e NODE_ENV=production -e NEXT_TELEMETRY_DISABLED=1 \
             -e RELEASE_SHA="${{ github.sha }}" \
             -e CLOUD_SQL_DATABASE_URL="$CLOUD_SQL_DATABASE_URL" \
             -e SESSION_SECRET="$SESSION_SECRET" -e CRON_SECRET="$CRON_SECRET" \
             -e LEAD_HASH_SECRET="$LEAD_HASH_SECRET" -e REVIEW_DEMO_PASSWORD="$REVIEW_DEMO_PASSWORD" \
             -e REVIEW_DEPLOYMENT=on -e LEADS_ENABLED=on \
-            -e NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100 \
+            -e NEXT_PUBLIC_APP_URL=http://127.0.0.1:8080 \
             "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
           for i in $(seq 1 80); do
-            if curl -fsS http://127.0.0.1:3100/api/v1/health >/dev/null 2>&1; then break; fi
+            if curl -fsS http://127.0.0.1:8080/api/v1/health >/dev/null 2>&1; then break; fi
             sleep 0.25
           done
-          curl -fsS http://127.0.0.1:3100/api/v1/health >/dev/null
+          if ! curl -fsS http://127.0.0.1:8080/api/v1/health >/dev/null; then
+            docker logs app-e2e || true
+            exit 1
+          fi
           npx playwright test --shard=${{ matrix.shard }}/2
       - name: Diagnostics on failure
         if: failure()
@@ -432,7 +435,7 @@ jobs:
           export OR_EPHEMERAL=1
           export OR_REVIEW_DB_URL="postgresql://postgres:${PGPASSWORD}@127.0.0.1:5439/or_verify"
           export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:${RUNTIME_PW}@127.0.0.1:5439/or_verify"
-          export REVIEW_BASE_URL="http://127.0.0.1:3100"
+          export REVIEW_BASE_URL="http://127.0.0.1:8080"
           docker run -d --name pg-vis --network=host "${{ needs.preflight.outputs.verify_image }}" \
             bash -ec "mkdir -p /var/lib/postgresql/15/data && chown -R postgres:postgres /var/lib/postgresql/15/data && printf '%s\n' '${PGPASSWORD}' > /tmp/pw && chown postgres:postgres /tmp/pw && chmod 600 /tmp/pw && su - postgres -c '/usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/data --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile=/tmp/pw >/dev/null' && rm -f /tmp/pw && exec su - postgres -c '/usr/lib/postgresql/15/bin/postgres -D /var/lib/postgresql/15/data -h 127.0.0.1 -p 5439'" >/dev/null
           cleanup() {
@@ -448,19 +451,22 @@ jobs:
           psql "$OR_REVIEW_DB_URL" -X -v ON_ERROR_STOP=1 -c "alter role or_runtime password '${RUNTIME_PW}';" >/dev/null
           npm run review:seed
           docker run -d --name app-vis --network=host \
-            -e PORT=3100 -e NODE_ENV=production -e NEXT_TELEMETRY_DISABLED=1 \
+            -e PORT=8080 -e NODE_ENV=production -e NEXT_TELEMETRY_DISABLED=1 \
             -e RELEASE_SHA="${{ github.sha }}" \
             -e CLOUD_SQL_DATABASE_URL="$CLOUD_SQL_DATABASE_URL" \
             -e SESSION_SECRET="$SESSION_SECRET" -e CRON_SECRET="$CRON_SECRET" \
             -e LEAD_HASH_SECRET="$LEAD_HASH_SECRET" -e REVIEW_DEMO_PASSWORD="$REVIEW_DEMO_PASSWORD" \
             -e REVIEW_DEPLOYMENT=on -e LEADS_ENABLED=on \
-            -e NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100 \
+            -e NEXT_PUBLIC_APP_URL=http://127.0.0.1:8080 \
             "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
           for i in $(seq 1 80); do
-            if curl -fsS http://127.0.0.1:3100/api/v1/health >/dev/null 2>&1; then break; fi
+            if curl -fsS http://127.0.0.1:8080/api/v1/health >/dev/null 2>&1; then break; fi
             sleep 0.25
           done
-          curl -fsS http://127.0.0.1:3100/api/v1/health >/dev/null
+          if ! curl -fsS http://127.0.0.1:8080/api/v1/health >/dev/null; then
+            docker logs app-vis || true
+            exit 1
+          fi
           failed=0
           for audit in scripts/verify/width-sweep.mjs scripts/verify/axe-audit.mjs tests/tools/color-audit.mjs; do
             echo "Running $audit"
