@@ -3,7 +3,7 @@
 **Overall: NOT COMPLETE.** Branch work is verified locally in isolated environments; after-merge verification, live cloud review and owner decisions are outstanding. Nothing here is a compliance claim.
 
 - **Tested SHA:** baseline `af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2`; branch `claude/ecstatic-fermi-0f7d1w`
-- **Confirmed findings:** Critical 0 · High 0 · Medium 4 · Low 4 · Info 3 (`findings-register-s2.json`)
+- **Confirmed findings:** Critical 0 · High 0 · Medium 5 · Low 4 · Info 3 (`findings-register-s2.json`)
 - **Remediated on branch:** MOM-SEC-001, 002, 003, 005; 006 mitigated (Semgrep gate) pending owner decision on CodeQL
 
 ## Milestones
@@ -33,13 +33,14 @@
 | Q08 Authorization / isolation | fuzzer 0 candidates; media/upload matrix; role matrix | PASS for covered scope (fuzzer limits stated) |
 | Q09 Abuse resistance | MOM-SEC-001/002 fixed | PARTIAL (volumetric not tested) |
 | Q11 Data protection | private media matrix, export ownership, error hygiene | PARTIAL (cloud bucket policy UNVERIFIED) |
-| Q18 CI/CD & supply chain | SHA pinning, Semgrep gate, gitleaks | PARTIAL (MOM-SEC-004, 006 decision, 007) |
+| Q18 CI/CD & supply chain | SHA pinning (incl. the broken Trivy reference on main), Semgrep gate, gitleaks | PARTIAL (MOM-SEC-004, 006 licence, 007, 012) |
 | Q19 Monitoring & IR | signals + playbooks | PARTIAL (not exercised; alerting UNVERIFIED) |
 
 ## Owner decisions requested
 
 1. MOM-SEC-004: how releases are approved (branch protection plan vs. owner-approval step in `auto-merge.yml`).
-2. MOM-SEC-006: disable `codeql.yml` (always failing) or enable GHAS.
+2. MOM-SEC-006: CodeQL now runs without upload (PR #56). Confirm whether CodeQL's licence terms allow it on this private proprietary repository without GHAS. Semgrep CE is an independent gate either way.
+4. MOM-SEC-012: run Trivy from a checksum-verified binary, or move it out of the job that holds deployer credentials (Antigravity).
 3. Read-only cloud review by an authorised operator (checklist in `cloud-security-review.md`).
 
 ## WP-S2 evidence set

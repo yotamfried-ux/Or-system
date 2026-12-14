@@ -7,7 +7,7 @@
   "severity_counts": {
     "Critical": 0,
     "High": 0,
-    "Medium": 4,
+    "Medium": 5,
     "Low": 4,
     "Info": 3
   },
@@ -26,7 +26,7 @@
       "component": "src/app/api/v1/leads/route.ts, src/server/auth.ts (allowed())",
       "source_ref": "leads/route.ts address = XFF[0] || x-real-ip; auth.ts allowed() source",
       "impact": "An anonymous client rotating the first XFF value gets a fresh per-source bucket on every request, defeating per-source throttles for lead spam and source-level login throttling.",
-      "evidence": "Red unit test (tests/security-hardening.test.ts) showed different source hashes for two spoofed hops; live isolated replay: 8 requests with rotated spoofed first hops → 201×5 then 429×3, single source hash after fix.",
+      "evidence": "Red unit test (tests/security-hardening.test.ts) showed different source hashes for two spoofed hops; live isolated replay: 8 requests with rotated spoofed first hops \u2192 201\u00d75 then 429\u00d73, single source hash after fix.",
       "root_cause": "Trusting the left-most hop, which the client controls; Cloud Run's front end appends the real peer as the last hop.",
       "remediation": "Added clientAddress() (last hop, validated charset/length, 'unknown' otherwise) used by leads and auth throttles; Semgrep rule or-xff-first-hop prevents regression.",
       "regression_test": "tests/security-hardening.test.ts (MOM-SEC-001); tests/security/semgrep/or-rules.yml",
@@ -49,7 +49,7 @@
       "impact": "~64 MiB / ~250 ms scrypt jobs from anonymous login attempts occupy all 4 default threadpool slots, delaying unrelated fs/dns/crypto work for every user of the instance (microbenchmark: 32 parallel verifications delayed fs+dns by ~2 s vs 4 ms idle).",
       "evidence": "Microbenchmark in isolated environment; red unit test observed peak concurrency > limit.",
       "root_cause": "No concurrency bound on password hashing work reachable before authentication.",
-      "remediation": "Bounded limiter (default 2 active, configurable 1–4 via OR_CREDENTIAL_CONCURRENCY, queue 32); overflow raises credential_busy, which callers map to the existing uniform 'unavailable' response.",
+      "remediation": "Bounded limiter (default 2 active, configurable 1\u20134 via OR_CREDENTIAL_CONCURRENCY, queue 32); overflow raises credential_busy, which callers map to the existing uniform 'unavailable' response.",
       "regression_test": "tests/security-hardening.test.ts (MOM-SEC-002)",
       "verification": "PASS unit; flood test 60 concurrent sign-ins all returned uniform error; strong threadpool measurement under load NOT TESTED on Cloud Run",
       "status": "FIXED_PENDING_MERGE"
@@ -109,7 +109,7 @@
       "impact": "A moved tag in a third-party action would execute in the deploy job that holds WIF credentials and the DB admin URL.",
       "evidence": "Workflow review.",
       "root_cause": "Tag pinning.",
-      "remediation": "Pinned every third-party action to a full commit SHA (resolved with git ls-remote) with version comments.",
+      "remediation": "Pinned every third-party action to a full commit SHA (resolved with git ls-remote) with version comments. After merging main (PR #56), also pinned the new verify-container-security job: google-github-actions auth/setup-gcloud and aquasecurity/trivy-action. The upstream repo has no '0.28.0' tag (only 'v0.28.0'), so that job failed at 'Set up job' on the live deploy run 49269654374. It is now pinned to 915b19bb (commit dated 2024-10-15, consistent with the v0.28.0 release).",
       "regression_test": "Checkov CKV_GHA checks; review",
       "verification": "PASS (static)",
       "status": "FIXED_PENDING_MERGE"
@@ -119,7 +119,7 @@
       "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
       "fix_commit": "pending",
       "id": "MOM-SEC-006",
-      "title": "CodeQL workflow fails on every run; no functioning SAST gate",
+      "title": "CodeQL code scanning not usable on this private repository as originally configured",
       "severity": "Low",
       "confidence": "Confirmed",
       "cwe": "CWE-1395",
@@ -129,10 +129,10 @@
       "impact": "False assurance; licence terms do not permit CodeQL on private proprietary code without GitHub Advanced Security.",
       "evidence": "Workflow run history.",
       "root_cause": "Plan/licence.",
-      "remediation": "Added Semgrep CE (LGPL engine, project-local rules, no registry, no metrics) as a blocking step in the existing secret-scan job. Owner decision: disable codeql.yml or buy GHAS.",
+      "remediation": "Antigravity (PR #56) changed codeql.yml to analyse without upload and fail on error-level SARIF results, so the workflow now runs. WP-S2 pinned its actions and added Semgrep CE as an independent blocking gate. Open owner decision: CodeQL's licence terms for private proprietary code without GitHub Advanced Security.",
       "regression_test": "tests/security/semgrep/or-rules.yml (0 findings on branch, 5 on baseline)",
       "verification": "PASS local",
-      "status": "MITIGATED_DECISION_PENDING"
+      "status": "MITIGATED_LICENCE_DECISION_PENDING"
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
@@ -233,6 +233,26 @@
       "regression_test": "unit tests document the assumption",
       "verification": "n/a",
       "status": "ACCEPTED_RESIDUAL"
+    },
+    {
+      "tested_sha": "2f5a489 (main after PR #56)",
+      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
+      "fix_commit": "pending",
+      "id": "MOM-SEC-012",
+      "title": "Third-party scanner composite action with nested mutable references runs in a job holding deployer credentials",
+      "severity": "Medium",
+      "confidence": "Confirmed (configuration review)",
+      "cwe": "CWE-829",
+      "requirement": "Q18 supply chain",
+      "component": ".github/workflows/deploy.yml verify-container-security",
+      "source_ref": "trivy-action v0.28.0 action.yaml uses aquasecurity/setup-trivy@v0.2.1 and actions/cache@v4 (tags)",
+      "impact": "Pinning the outer action does not pin the nested actions. Code delivered through those tags runs after google-github-actions/auth has written WIF credentials for GCP_DEPLOYER_SA into the job. Scanner actions have been a real target of tag-hijacking attacks.",
+      "evidence": "Static review of the pinned action's action.yaml.",
+      "root_cause": "Composite actions resolve nested references at run time.",
+      "remediation": "Recommended: install the Trivy binary at a pinned version with checksum verification (the same pattern CI already uses for gitleaks), or run the scan in a job without cloud credentials (for example, export the image as an artifact or scan it from the registry with a read-only identity). Owned by the CI/CD work package (Antigravity).",
+      "regression_test": "n/a",
+      "verification": "n/a",
+      "status": "OPEN_HANDED_OFF"
     }
   ],
   "false_positives": [

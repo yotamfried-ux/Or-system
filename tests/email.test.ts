@@ -7,15 +7,18 @@ vi.mock("../src/lib/cloudsql-client", () => ({
     fn({ query: mockQuery }),
 }));
 
+import { createHmac } from "node:crypto";
 import {
   classifyHttpFailure,
   computeBackoffSeconds,
   deliverPendingAuthEmails,
   emailConfigured,
   processEmailOutbox,
+  renderMomentusEmailHtml,
   resolveEmailTransport,
   type EmailTransport,
 } from "../src/server/email";
+import { verifySvixSignature } from "../src/server/resend-webhook";
 
 describe("email delivery infrastructure", () => {
   it("fails closed when RESEND_API_KEY or EMAIL_FROM is missing", async () => {
@@ -36,8 +39,9 @@ describe("email delivery infrastructure", () => {
     }
   });
 
-  it("selects gmail_api, smtp, or resend fallback transport in Google-first priority order", () => {
+  it("selects resend by default, honors explicit EMAIL_PROVIDER, and fails closed when unconfigured", () => {
     const prev = {
+      EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
       GMAIL_OAUTH_CLIENT_ID: process.env.GMAIL_OAUTH_CLIENT_ID,
       GMAIL_OAUTH_CLIENT_SECRET: process.env.GMAIL_OAUTH_CLIENT_SECRET,
       GMAIL_OAUTH_REFRESH_TOKEN: process.env.GMAIL_OAUTH_REFRESH_TOKEN,
@@ -49,16 +53,30 @@ describe("email delivery infrastructure", () => {
       EMAIL_SMTP_PASS: process.env.EMAIL_SMTP_PASS,
     };
     try {
+      delete process.env.EMAIL_PROVIDER;
       process.env.EMAIL_FROM = "noreply@example.com";
       process.env.NEXT_PUBLIC_APP_URL = "https://example.com";
       process.env.RESEND_API_KEY = "re_test_123";
       expect(resolveEmailTransport()?.provider).toBe("resend");
 
+      // Explicit EMAIL_PROVIDER=resend fails closed if RESEND_API_KEY is missing, even if SMTP/Gmail exist
+      process.env.EMAIL_PROVIDER = "resend";
+      delete process.env.RESEND_API_KEY;
       process.env.EMAIL_SMTP_HOST = "smtp-relay.gmail.com";
       process.env.EMAIL_SMTP_USER = "sender@example.com";
       process.env.EMAIL_SMTP_PASS = "app-pass";
+      expect(resolveEmailTransport()).toBeNull();
+
+      // Explicit EMAIL_PROVIDER=disabled always fails closed
+      process.env.RESEND_API_KEY = "re_test_123";
+      process.env.EMAIL_PROVIDER = "disabled";
+      expect(resolveEmailTransport()).toBeNull();
+
+      // Explicit EMAIL_PROVIDER=smtp / gmail_api honored when selected
+      process.env.EMAIL_PROVIDER = "smtp";
       expect(resolveEmailTransport()?.provider).toBe("smtp");
 
+      process.env.EMAIL_PROVIDER = "gmail_api";
       process.env.GMAIL_OAUTH_CLIENT_ID = "cid";
       process.env.GMAIL_OAUTH_CLIENT_SECRET = "csec";
       process.env.GMAIL_OAUTH_REFRESH_TOKEN = "rtok";
@@ -140,5 +158,42 @@ describe("email delivery infrastructure", () => {
     expect(send).toHaveBeenCalledTimes(2); // o1 skipped because stale
     const lastUpdate = mockQuery.mock.calls.at(-1)?.[1];
     expect(lastUpdate?.[1]).toBe("dead_letter");
+  });
+
+  it("renders accessible Hebrew RTL Momentus HTML templates alongside plain text", () => {
+    const html = renderMomentusEmailHtml(
+      "Momentus — אימות כתובת אימייל",
+      "שלום,\nלאימות החשבון:\nhttps://or.example.com/auth/verify?t=abc\nהקישור תקף ל-24 שעות.",
+    );
+    expect(html).toContain('lang="he" dir="rtl"');
+    expect(html).toContain("MOMENTUS · OR");
+    expect(html).toContain("https://or.example.com/auth/verify?t=abc");
+    expect(html).toContain("להמשך לחשבון Momentus");
+  });
+
+  it("verifies Svix webhook signatures and rejects expired/tampered requests", () => {
+    const secretBytes = Buffer.from("0123456789abcdef0123456789abcdef");
+    const secret = `whsec_${secretBytes.toString("base64")}`;
+    const body = JSON.stringify({ type: "email.delivered", data: { email_id: "re_123" } });
+    const nowSec = 1_765_000_000;
+    const id = "msg_abc123";
+    const ts = String(nowSec);
+    const sig = createHmac("sha256", secretBytes).update(`${id}.${ts}.${body}`, "utf8").digest("base64");
+
+    expect(
+      verifySvixSignature(body, { id, timestamp: ts, signature: `v1,${sig}` }, secret, nowSec * 1000),
+    ).toEqual({ ok: true });
+
+    expect(
+      verifySvixSignature(body, { id, timestamp: ts, signature: "v1,bad" }, secret, nowSec * 1000),
+    ).toEqual({ ok: false, reason: "signature_mismatch" });
+
+    expect(
+      verifySvixSignature(body, { id, timestamp: String(nowSec - 400), signature: `v1,${sig}` }, secret, nowSec * 1000),
+    ).toEqual({ ok: false, reason: "timestamp_out_of_window" });
+
+    expect(
+      verifySvixSignature(body, { id, timestamp: ts, signature: `v1,${sig}` }, undefined, nowSec * 1000),
+    ).toEqual({ ok: false, reason: "webhook_not_configured" });
   });
 });

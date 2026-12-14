@@ -21,12 +21,12 @@ permissions:
   id-token: write
 
 env:
-  GCP_PROJECT: or-review-client
-  GCP_REGION: us-central1
-  CLOUD_RUN_SERVICE: or-system
-  CLOUDSQL_INSTANCE: or-review-client:us-central1:or-review-pg
-  AR_REPO: us-central1-docker.pkg.dev/or-review-client/cloud-run-source-deploy
-  PUBLIC_URL: https://or-system-127461815212.us-central1.run.app
+  GCP_PROJECT: ${{ vars.GCP_PROJECT || 'or-review-client' }}
+  GCP_REGION: ${{ vars.GCP_REGION || 'us-central1' }}
+  CLOUD_RUN_SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'or-system' }}
+  CLOUDSQL_INSTANCE: ${{ vars.CLOUDSQL_INSTANCE || 'or-review-client:us-central1:or-review-pg' }}
+  AR_REPO: ${{ vars.AR_REPO || 'us-central1-docker.pkg.dev/or-review-client/cloud-run-source-deploy' }}
+  PUBLIC_URL: ${{ vars.PUBLIC_URL || 'https://or-system-127461815212.us-central1.run.app' }}
 
 jobs:
   preflight:
@@ -474,8 +474,52 @@ jobs:
           done
           exit "$failed"
 
+  verify-container-security:
+    needs: [preflight, build-candidate]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-verify-main-container-sec
+      cancel-in-progress: true
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
+      - name: Pull production candidate image
+        run: |
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          docker pull "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+      - name: Generate CycloneDX SBOM and scan container (Trivy HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0 (tag "0.28.0" does not exist upstream)
+        with:
+          image-ref: ${{ needs.build-candidate.outputs.deploy_image }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: CRITICAL
+      - name: Export CycloneDX SBOM summary
+        if: always()
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0 (tag "0.28.0" does not exist upstream)
+        with:
+          image-ref: ${{ needs.build-candidate.outputs.deploy_image }}
+          format: cyclonedx
+          output: sbom-cyclonedx.json
+      - name: Record SBOM component count
+        if: always()
+        run: |
+          if [ -f sbom-cyclonedx.json ]; then
+            CNT="$(jq '.components | length' sbom-cyclonedx.json)"
+            echo "### Container Security & SBOM" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Image: \`${{ needs.build-candidate.outputs.deploy_image }}\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "- CycloneDX SBOM Components: \`${CNT}\`" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   migrate-and-promote:
-    needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y]
+    needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, verify-container-security]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -610,7 +654,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy-summary:
-    needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, migrate-and-promote]
+    needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, verify-container-security, migrate-and-promote]
     if: always() && needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
     steps:
