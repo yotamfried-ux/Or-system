@@ -6,9 +6,10 @@ import { withRequestContext, type RequestContext } from "@/lib/cloudsql-client";
 import { signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/lib/auth/session";
 import { verifyPassword as legacyPassword } from "@/lib/auth/password";
 import { isValidPassword } from "@/lib/auth/password-policy";
-import { mac, passwordHash, verifyPassword, verified, signed } from "./credentials.mjs";
+import { boundedCredentialWork, mac, needsRehash, passwordHash, verifyPassword, verified, signed } from "./credentials.mjs";
 import { deliverAuthEmailById, deliverEmailChange, deliverRegistration, deliverExistingAccountNotice, deliverSecurityNotice } from "./email";
 import { newSeed, openSeed, otpauthUri, sealSeed } from "./factor.mjs";
+import { clientAddress } from "./http";
 
 const identity = { uid:null, role:"or_identity" } as const;
 const lifetime = 8*3600;
@@ -52,7 +53,7 @@ export async function requestIdentity() {
   }
   async function allowed(email:string, purpose:string, perValue=12, perSource=100) {
     const h = await headers();
-    const source = h.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
+    const source = clientAddress(h);
     return withRequestContext(identity,async db=>{
       for (const [value,limit] of [[email,perValue],[source,perSource]] as const) {
         const r = await db.query(`insert into auth.or_throttle as t values($1,1,now()+interval '10 minutes')
@@ -98,8 +99,14 @@ export async function requestIdentity() {
       `select u.id,u.password_hash,not (${liveCredential}) as temp_expired,auth.requires_login_factor(u.id) as factor
        from auth.users u
        where lower(u.email)=$1 and ${validUser}`,[email])).rows[0]);
-    const matches=await verifyPassword(password,credential?.password_hash ?? "");
-    if (!credential || !(matches || await legacyPassword(password,credential.password_hash ?? ""))) return unavailable;
+    // credential_busy (bounded derivation work, see credentials.mjs) is answered like any other failed sign-in.
+    const matches=await verifyPassword(password,credential?.password_hash ?? "").catch(()=>null);
+    if (matches===null) return unavailable;
+    const legacy=!matches && !!credential && await boundedCredentialWork(()=>legacyPassword(password,credential.password_hash ?? "")).catch(()=>null);
+    if (legacy===null) return unavailable;
+    if (!credential || !(matches || legacy)) return unavailable;
+    // A verified pre-s1 hash is replaced with the current format (best effort; the sign-in does not depend on it).
+    const upgraded=legacy && needsRehash(credential.password_hash) ? await passwordHash(password).catch(()=>null) : null;
     // Only reported after the password itself was verified, so it reveals nothing to someone without it.
     if (credential.temp_expired) return {error:{message:"temporary_expired"}};
     const id=randomUUID();
@@ -110,6 +117,7 @@ export async function requestIdentity() {
       if (!locked.rowCount) return false;
       await db.query(`insert into auth.sessions(id,user_id,aal,not_after,created_at,updated_at)
         values($1,$2,$4,now()+$3*interval '1 second',now(),now())`,[id,credential.id,ttl,pending?"mfa_pending":"aal1"]);
+      if (upgraded) await db.query("update auth.users set password_hash=$3 where id=$1 and password_hash=$2",[credential.id,credential.password_hash,upgraded]);
       return true;
     });
     if(!created) return unavailable;
@@ -147,7 +155,8 @@ export async function requestIdentity() {
     const name=input.name.trim().replace(/\s+/g," ");
     if(!isValidPassword(input.password)) return "unavailable";
     if(!await allowed(email,"register",6,30)) return "sent";
-    const hash=await passwordHash(input.password);
+    const hash=await passwordHash(input.password).catch(()=>null);
+    if(!hash) return "unavailable";
     const id=randomUUID();
     const outcome=await withRequestContext(identity,async db=>(await db.query<{r:string}>(
       "select auth.begin_registration($1,$2,$3,$4,$5,$6) as r",[id,email,name,hash,sha256(signed("registration",id)),input.notice])).rows[0]?.r);
@@ -221,7 +230,8 @@ export async function requestIdentity() {
     const token=store.get("or_recovery")?.value;
     const id=verified("recovery",token);
     if(!id || !isValidPassword(password)) return unavailable;
-    const hash=await passwordHash(password);
+    const hash=await passwordHash(password).catch(()=>null);
+    if(!hash) return unavailable;
     const changed=await withRequestContext(identity,async db=>{
       const result=await db.query(`select r.user_id,r.invitation_id from auth.users c join auth.password_reset_tokens r on r.user_id=c.id
         where r.id=$1 and r.token_hash=$2 and c.deleted_at is null
@@ -250,7 +260,12 @@ export async function requestIdentity() {
     if(!password || password.length>1024 || !await allowed(uid,"reauth")) return "throttled_or_invalid" as const;
     const c=await credential(uid);
     if(!c?.password_hash) return "wrong" as const;
-    return (await verifyPassword(password,c.password_hash)) || (await legacyPassword(password,c.password_hash)) ? "ok" as const : "wrong" as const;
+    const matches=await verifyPassword(password,c.password_hash).catch(()=>null);
+    if(matches===null) return "throttled_or_invalid" as const;
+    if(matches) return "ok" as const;
+    const legacy=await boundedCredentialWork(()=>legacyPassword(password,c.password_hash ?? "")).catch(()=>null);
+    if(legacy===null) return "throttled_or_invalid" as const;
+    return legacy ? "ok" as const : "wrong" as const;
   }
   /** Change the password of the signed-in account after re-verifying the current one. Every session of the
    *  account is revoked (other devices are signed out) and this browser receives a fresh session. */
@@ -261,7 +276,8 @@ export async function requestIdentity() {
     const check=await checkPassword(u.id,current);
     if(check!=="ok") return check;
     if(current===next) return "same" as const;
-    const hash=await passwordHash(next);
+    const hash=await passwordHash(next).catch(()=>null);
+    if(!hash) return "failed" as const;
     const id=randomUUID();
     const ok=await withRequestContext(identity,async db=>{
       const updated=await db.query(`update auth.users u set password_hash=$2,password_change_required=false where u.id=$1 and ${validUser}`,[u.id,hash]);
