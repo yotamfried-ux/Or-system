@@ -24,7 +24,7 @@ async function rpc(client, fn, params) {
 }
 
 test("data durability oracle: historical workout preservation, video race of 3, optimistic concurrency, ON DELETE RESTRICT, and >150 customer pagination", async () => {
-  const coach = await synthetic(`coach-oracle-${uid().slice(0, 8)}@example.com`, "OraclePass123!A", true);
+  const coach = await synthetic(`coach-oracle-${uid().slice(0, 8)}@example.com`, "OraclePass123!A", true, true);
   const trainee = await synthetic(`trainee-oracle-${uid().slice(0, 8)}@example.com`, "OraclePass123!A", false);
   const relId = uid();
   const memId = uid();
@@ -106,14 +106,16 @@ test("data durability oracle: historical workout preservation, video race of 3, 
   });
   await rpc(coach.client, "schedule_workout_v1", {
     p_id: cwId, p_assignment_id: assignId, p_workout_key: "A",
-    p_scheduled_at: new Date(Date.now() - 3600_000).toISOString(), p_time_zone: "Asia/Jerusalem",
+    p_scheduled_at: new Date(Date.now() + 48 * 3600_000).toISOString(), p_time_zone: "Asia/Jerusalem",
   });
+  const session = await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: cwId });
+  const itemRow = await trainee.client.from("workout_items").select("id").eq("session_id", session.id).single();
+  assert.equal(itemRow.error, null);
   await rpc(trainee.client, "sync_workout_v1", {
-    p_calendar_workout_id: cwId,
+    p_session_id: session.id,
+    p_operation_id: uid(),
     p_base_revision: 0,
-    p_operations: [
-      { op_id: uid(), type: "finish_workout", state: "completed", note: "done" },
-    ],
+    p_command: { type: "set", item_id: itemRow.data.id, ordinal: 1, reps: 8, completed: true, weight_kg: 60 },
   });
 
   // Publish v2 with different reps (15 instead of 8)
