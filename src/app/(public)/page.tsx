@@ -8,6 +8,7 @@ import { ServiceCards } from "./service-cards";
 import { Quiz } from "./quiz";
 import { Reveal } from "./reveal";
 import { WaIcon, WaLink } from "./wa";
+import { FaqAsk } from "./faq-ask";
 import { load, Photo, SiteHeader, SiteFooter, type Page, type Service } from "./site";
 import * as L from "@/content/landing-2026-12-12";
 import "./landing.css";
@@ -141,7 +142,7 @@ export default async function Landing() {
             <p className="lp-kicker">שאלות ותשובות</p>
             <h2 id="faq-t" className="lp-h2">{L.faq.title}</h2>
             <p className="lp-sub">{L.faq.ask}</p>
-            <WaLink topic="general" className="btn btn--quiet lp-cta"><WaIcon />לשאול בוואטסאפ</WaLink>
+            <FaqAsk />
           </div>
           <div className="lp-faq2__list" data-reveal data-reveal-delay="1">
             {L.faq.items.map(([q, a]) => <details key={q}><summary><span>{q}</span><span className="lp-faq2__t" aria-hidden="true"><Icon name="plus" size={18} /></span></summary><div className="lp-faq2__a"><p>{a}</p></div></details>)}

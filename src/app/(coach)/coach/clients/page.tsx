@@ -5,6 +5,7 @@ import { asUser } from "@/server/trainee";
 import { dayShort, formatShortDate } from "@/lib/dates";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { InviteDialog } from "./invite-dialog";
+import { requestDb } from "@/lib/db/server";
 import "./clients.css";
 
 export const metadata = { title: "הלקוחות שלי" };
@@ -30,20 +31,45 @@ function matches(r: ClientRow, f: FilterKey) {
 
 const PAGE_SIZE = 25;
 
-export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; invite?: string; page?: string }> }) {
+const VALID_TIERS = new Set(["basic", "premium", "personal", "group"]);
+const VALID_STATUSES = new Set(["active", "frozen", "onboarding", "ended"]);
+const VALID_SORTS = new Set(["name", "last_activity", "remaining_sessions", "expiry"]);
+
+export default async function ClientsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; f?: string; invite?: string; page?: string; tier?: string; status?: string; exp?: string; sort?: string }>;
+}) {
   const s = await requireCoach();
   const sp = await searchParams;
   const f = (filters.find((x) => x.key === sp.f)?.key ?? "all") as FilterKey;
   const q = (sp.q ?? "").trim();
+  const tier = sp.tier && VALID_TIERS.has(sp.tier) ? sp.tier : "";
+  const status = sp.status && VALID_STATUSES.has(sp.status) ? sp.status : "";
+  const exp = sp.exp && /^\d+$/.test(sp.exp) && Number(sp.exp) > 0 ? Number(sp.exp) : 0;
+  const sort = sp.sort && VALID_SORTS.has(sp.sort) ? sp.sort : "name";
+  const ownerMode = s.caps.owner && Boolean(tier || status || exp || sp.sort);
   const rawPage = Number(sp.page ?? 1);
   const { counts, pagedVisible, page, totalPages, totalFiltered } = await asUser(async (db) => {
     const counts = await clientFilterCounts(q, db);
     const totalFiltered = counts[f];
     const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
     const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
-    const pagedVisible = await clientPageRows({ filter: f, search: q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, db);
+    const pagedVisible = ownerMode ? [] : await clientPageRows({ filter: f, search: q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, db);
     return { counts, pagedVisible, page, totalPages, totalFiltered };
   });
+  let ownerData: null | { total: number; rows: { relationship_id: string; name: string | null; plan_title: string | null; tier: string | null; status: string | null; starts_on: string | null; ends_on: string | null; remaining_sessions: number | null; restricted: boolean }[] } = null;
+  const ownerPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  if (ownerMode) {
+    const reqDb = await requestDb();
+    const oFilters: Record<string, string | number> = {};
+    if (q) oFilters.query = q;
+    if (tier) oFilters.tier = tier;
+    if (status) oFilters.status = status;
+    if (exp) oFilters.expiring_within_days = exp;
+    const res = await reqDb.rpc("owner_customers_v1", { p_filters: oFilters, p_sort: sort, p_offset: (ownerPage - 1) * PAGE_SIZE, p_limit: PAGE_SIZE });
+    ownerData = (res.data ?? { total: 0, rows: [] }) as unknown as { total: number; rows: { relationship_id: string; name: string | null; plan_title: string | null; tier: string | null; status: string | null; starts_on: string | null; ends_on: string | null; remaining_sessions: number | null; restricted: boolean }[] };
+  }
   const count = (k: FilterKey) => counts[k];
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -55,12 +81,37 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         </div>
       </header>
 
-      <form className="cl-search" role="search" action="/coach/clients">
-        <label className="sr-only" htmlFor="q">חיפוש לפי שם</label>
+      <form className="cl-search" role="search" action="/coach/clients" style={{ flexWrap: "wrap", gap: 8 }}>
+        <label className="sr-only" htmlFor="q">חיפוש לפי שם, מייל או טלפון</label>
         <Icon name="search" />
-        <input id="q" name="q" type="search" defaultValue={q} placeholder="חיפוש לפי שם" className="cl-search__input" />
-        {f !== "all" && <input type="hidden" name="f" value={f} />}
-        <button className="btn btn--sm btn--quiet" type="submit">חיפוש</button>
+        <input id="q" name="q" type="search" defaultValue={q} placeholder="חיפוש לפי שם, מייל או טלפון" className="cl-search__input" />
+        {s.caps.owner && (
+          <>
+            <select name="tier" aria-label="סינון לפי מסלול" className="input" defaultValue={tier}>
+              <option value="">כל המסלולים</option>
+              <option value="basic">Basic</option>
+              <option value="premium">Premium</option>
+              <option value="personal">אישי</option>
+              <option value="group">קבוצתי</option>
+            </select>
+            <select name="status" aria-label="סינון לפי סטטוס" className="input" defaultValue={status}>
+              <option value="">כל הסטטוסים</option>
+              <option value="active">פעיל</option>
+              <option value="frozen">מוקפא</option>
+              <option value="onboarding">בהצטרפות</option>
+              <option value="ended">הסתיים</option>
+            </select>
+            <input name="exp" type="number" min="1" max="365" defaultValue={exp || ""} placeholder="תפוגה (ימים)" aria-label="מסתיים בתוך ימים" className="input" style={{ width: 120 }} />
+            <select name="sort" aria-label="מיון" className="input" defaultValue={sort}>
+              <option value="name">מיון: שם</option>
+              <option value="last_activity">מיון: פעילות אחרונה</option>
+              <option value="remaining_sessions">מיון: אימונים שנותרו</option>
+              <option value="expiry">מיון: תאריך סיום</option>
+            </select>
+          </>
+        )}
+        {f !== "all" && !ownerMode && <input type="hidden" name="f" value={f} />}
+        <button className="btn btn--sm btn--quiet" type="submit">חיפוש וסינון</button>
       </form>
 
       <nav className="cl-filters" aria-label="סינון">
@@ -72,7 +123,28 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
       </nav>
 
       <section className="panel panel--flush" aria-label="רשימת מתאמנים ומתאמנות">
-        {pagedVisible.length === 0 ? (
+        {ownerMode ? (
+          (ownerData?.rows ?? []).length === 0 ? (
+            <div className="empty"><Icon name="users" size={28} /><h3>אין תוצאות תואמות לסינון</h3></div>
+          ) : (
+            <table className="dtable cl-table">
+              <thead><tr><th>שם</th><th>מסלול</th><th>סטטוס</th><th>התחלה</th><th>סיום</th><th>אימונים שנותרו</th><th>הגבלה</th></tr></thead>
+              <tbody>
+                {(ownerData?.rows ?? []).map((r) => (
+                  <tr key={r.relationship_id}>
+                    <td><Link className="rowlink" href={`/coach/clients/${r.relationship_id}`}><bdi>{r.name || "מתאמנת"}</bdi></Link></td>
+                    <td>{r.plan_title ?? (r.tier ? tierLabel[r.tier] : "—")}</td>
+                    <td>{r.status ?? "—"}</td>
+                    <td className="num">{r.starts_on ?? "—"}</td>
+                    <td className="num">{r.ends_on ?? "—"}</td>
+                    <td className="num">{r.remaining_sessions ?? "—"}</td>
+                    <td>{r.restricted ? "מוגבלת" : "ללא"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
+        ) : pagedVisible.length === 0 ? (
           <div className="empty"><Icon name="users" size={28} /><h3>{q ? `אין תוצאות עבור “${q}”` : "אין מתאמנים/ות בסינון הזה"}</h3>{counts.all + counts.inactive === 0 && <p>אפשר להזמין מתאמנת ראשונה בכפתור ההזמנה.</p>}</div>
         ) : (
           <table className="dtable cl-table">
