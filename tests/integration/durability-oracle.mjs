@@ -51,7 +51,7 @@ test("data durability oracle: historical workout preservation, video race of 3, 
         [planId, `oracle_${planId.slice(0, 8)}`]
       );
       await c.query(
-        "insert into public.plan_versions (id, plan_id, version, state, price_minor, currency, contract_months) values ($1, $2, 1, 'published', 55000, 'ILS', 3)",
+        "insert into public.plan_versions (id, plan_id, version, state, price_minor, currency, contract_months, effective_from) values ($1, $2, 1, 'published', 55000, 'ILS', 3, current_date)",
         [planVerId, planId]
       );
     }
