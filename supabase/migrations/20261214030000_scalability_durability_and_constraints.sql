@@ -22,8 +22,8 @@ create index if not exists idx_payment_records_membership_id
 create index if not exists idx_memberships_dates
   on public.memberships (starts_on, ends_on);
 
-create index if not exists idx_checkins_open_status
-  on public.checkins (relationship_id, scheduled_for)
+create index if not exists idx_checkins_status_sched_open
+  on public.checkins (status, scheduled_date)
   where status <> 'submitted';
 
 create index if not exists idx_exercises_coach_active_name
@@ -36,8 +36,8 @@ create index if not exists idx_private_media_rel_state_kind_uploaded
 create index if not exists idx_chat_messages_rel_created_desc
   on public.chat_messages (relationship_id, created_at desc, id desc);
 
-create index if not exists idx_progress_metrics_rel_recorded_desc
-  on public.progress_metrics (relationship_id, recorded_at desc, id desc);
+create index if not exists idx_progress_metrics_rel_measured_desc
+  on public.progress_metrics (relationship_id, measured_on desc);
 
 -- 2. Prevent accidental cascading deletion of business-critical engagement/health history
 -- if a coach_trainees row were ever deleted directly. Authorized privacy erasure uses explicit
