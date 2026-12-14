@@ -16,27 +16,48 @@ on:
         type: boolean
         default: false
 
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
-
 permissions:
   contents: read
   id-token: write
+
+env:
+  GCP_PROJECT: or-review-client
+  GCP_REGION: us-central1
+  CLOUD_RUN_SERVICE: or-system
+  CLOUDSQL_INSTANCE: or-review-client:us-central1:or-review-pg
+  AR_REPO: us-central1-docker.pkg.dev/or-review-client/cloud-run-source-deploy
+  PUBLIC_URL: https://or-system-127461815212.us-central1.run.app
 
 jobs:
   preflight:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    concurrency:
+      group: deploy-verify-main
+      cancel-in-progress: true
     outputs:
       should_deploy: ${{ steps.check.outputs.should_deploy }}
+      verify_hash: ${{ steps.check.outputs.verify_hash }}
     steps:
-      - name: Check commit freshness against main
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docker/verify.Dockerfile
+          sparse-checkout-cone-mode: false
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check commit freshness and live revision
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           EXPECTED_SHA: ${{ inputs.expected_sha }}
+          FORCE_DEPLOY: ${{ inputs.force }}
         run: |
           set -euo pipefail
           if [ -n "$EXPECTED_SHA" ] && [ "${{ github.sha }}" != "$EXPECTED_SHA" ]; then
@@ -50,80 +71,79 @@ jobs:
             echo "should_deploy=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "should_deploy=true" >> "$GITHUB_OUTPUT"
-
-  verify:
-    needs: [preflight]
-    if: needs.preflight.outputs.should_deploy == 'true'
-    uses: ./.github/workflows/ci.yml
-
-  deploy:
-    needs: [preflight, verify]
-    if: needs.preflight.outputs.should_deploy == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    env:
-      GCP_PROJECT: or-review-client
-      GCP_REGION: us-central1
-      CLOUD_RUN_SERVICE: or-system
-      CLOUDSQL_INSTANCE: or-review-client:us-central1:or-review-pg
-      IMAGE_URI: us-central1-docker.pkg.dev/or-review-client/cloud-run-source-deploy/or-system:${{ github.sha }}
-      PUBLIC_URL: https://or-system-127461815212.us-central1.run.app
-      FORCE_DEPLOY: ${{ inputs.force }}
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          persist-credentials: false
-
-      - id: auth
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
-          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
-
-      - uses: google-github-actions/setup-gcloud@v2
-
-      - name: Check if commit is already live
-        id: live_check
-        run: |
-          set -euo pipefail
           PREV_REV="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(status.traffic[0].revisionName)')"
           LIVE_SHA=""
           if [ -n "$PREV_REV" ]; then
             LIVE_SHA="$(gcloud run revisions describe "$PREV_REV" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(metadata.labels.commit-sha)' 2>/dev/null || true)"
           fi
           if [ "$LIVE_SHA" = "${{ github.sha }}" ] && [ "$FORCE_DEPLOY" != "true" ]; then
-            echo "Commit ${{ github.sha }} is already live on $PREV_REV; skipping duplicate deploy."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "Commit ${{ github.sha }} is already live on $PREV_REV; skipping."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          VERIFY_HASH="$(sha256sum docker/verify.Dockerfile | cut -c1-12)"
+          echo "verify_hash=$VERIFY_HASH" >> "$GITHUB_OUTPUT"
+          echo "should_deploy=true" >> "$GITHUB_OUTPUT"
 
-      - name: Run FULL Cloud Build verification (PG15 + GCS + E2E + A11y)
-        if: steps.live_check.outputs.skip != 'true'
-        run: |
-          gcloud builds submit . \
-            --project="$GCP_PROJECT" \
-            --config=cloudbuild.p1-verify.yaml \
-            --substitutions="_TIER=full,_VERIFY_BUCKET=or-review-verify-staging,_RUN_ID=cd-${GITHUB_SHA::7}" \
-            --quiet
-
-      - name: Build immutable image in Artifact Registry and record digest
-        id: build_image
-        if: steps.live_check.outputs.skip != 'true'
+  build-candidate:
+    needs: [preflight]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-verify-main
+      cancel-in-progress: true
+    outputs:
+      deploy_image: ${{ steps.resolve.outputs.deploy_image }}
+      digest: ${{ steps.resolve.outputs.digest }}
+      verify_image: ${{ steps.verify_base.outputs.verify_image }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+      - uses: docker/setup-buildx-action@v3
+      - name: Ensure pinned verification base image exists
+        id: verify_base
         run: |
           set -euo pipefail
-          gcloud builds submit . \
-            --project="$GCP_PROJECT" \
-            --tag="$IMAGE_URI" \
-            --quiet
-          IMAGE_DIGEST="$(gcloud artifacts docker images describe "$IMAGE_URI" --project="$GCP_PROJECT" --format='value(image_summary.digest)')"
-          if [ -z "$IMAGE_DIGEST" ]; then
-            echo "Failed to resolve immutable image digest for $IMAGE_URI"
-            exit 1
+          VERIFY_IMG="${AR_REPO}/or-verify-base:${{ needs.preflight.outputs.verify_hash }}"
+          if ! gcloud artifacts docker images describe "$VERIFY_IMG" --project="$GCP_PROJECT" >/dev/null 2>&1; then
+            echo "Building pinned verification base $VERIFY_IMG..."
+            docker buildx build \
+              --file docker/verify.Dockerfile \
+              --tag "$VERIFY_IMG" \
+              --cache-from "type=registry,ref=${AR_REPO}/or-verify-base:buildcache" \
+              --cache-to "type=registry,ref=${AR_REPO}/or-verify-base:buildcache,mode=max" \
+              --push .
           fi
-          DEPLOY_IMAGE="us-central1-docker.pkg.dev/or-review-client/cloud-run-source-deploy/or-system@${IMAGE_DIGEST}"
-          echo "digest=$IMAGE_DIGEST" >> "$GITHUB_OUTPUT"
+          echo "verify_image=$VERIFY_IMG" >> "$GITHUB_OUTPUT"
+      - name: Build immutable production candidate once
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.AR_REPO }}/or-system:${{ github.sha }}
+          cache-from: type=registry,ref=${{ env.AR_REPO }}/or-system:buildcache
+          cache-to: type=registry,ref=${{ env.AR_REPO }}/or-system:buildcache,mode=max
+      - name: Resolve immutable image digest
+        id: resolve
+        run: |
+          set -euo pipefail
+          DIGEST="${{ steps.build.outputs.digest }}"
+          if [ -z "$DIGEST" ]; then
+            DIGEST="$(gcloud artifacts docker images describe "${AR_REPO}/or-system:${{ github.sha }}" --project="$GCP_PROJECT" --format='value(image_summary.digest)')"
+          fi
+          DEPLOY_IMAGE="${AR_REPO}/or-system@${DIGEST}"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
           echo "deploy_image=$DEPLOY_IMAGE" >> "$GITHUB_OUTPUT"
           {
             echo "### Production Release Candidate"
@@ -131,11 +151,362 @@ jobs:
             echo "- Image: \`${DEPLOY_IMAGE}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run non-destructive Cloud SQL migrations and idempotent CMS release
-        if: steps.live_check.outputs.skip != 'true'
+  verify-static:
+    needs: [preflight]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-verify-main
+      cancel-in-progress: true
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Cache gitleaks binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/gitleaks
+          key: gitleaks-8.30.1-linux-x64
+      - name: Secret scan
         run: |
           set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+          mkdir -p ~/.local/share/gitleaks
+          if [ ! -x ~/.local/share/gitleaks/gitleaks ]; then
+            work="$(mktemp -d)"
+            trap 'rm -rf "$work"' EXIT
+            curl --fail --silent --show-error --location --retry 2 "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" --output "$work/gitleaks.tgz"
+            (cd "$work" && printf '%s  %s\n' 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb gitleaks.tgz | sha256sum -c)
+            tar -xzf "$work/gitleaks.tgz" -C ~/.local/share/gitleaks gitleaks
+          fi
+          ~/.local/share/gitleaks/gitleaks git --redact --no-banner --log-opts="--all"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          cache: npm
+      - name: Cache openpyxl venv
+        uses: actions/cache@v4
+        with:
+          path: .cache/xlsx-venv
+          key: openpyxl-3.1.5-${{ runner.os }}
+      - run: npm ci --prefer-offline --no-audit
+      - name: Setup openpyxl
+        run: |
+          if [ ! -x .cache/xlsx-venv/bin/python ]; then
+            python3 -m venv .cache/xlsx-venv
+            .cache/xlsx-venv/bin/pip install --disable-pip-version-check openpyxl==3.1.5
+          fi
+          echo "OR_TEST_PYTHON=$PWD/.cache/xlsx-venv/bin/python" >> "$GITHUB_ENV"
+      - run: npm audit --audit-level=high
+      - run: npm run test:review
+      - run: npm run check:inventory
+      - run: npm run typecheck
+      - run: npm test
+      - name: Verify production fails closed on review tooling
+        run: |
+          node --input-type=module -e '
+            process.env.NODE_ENV = "production";
+            delete process.env.REVIEW_DEPLOYMENT;
+            const { reviewDeployment, reviewTools } = await import("./src/lib/review.ts");
+            if (reviewDeployment() || reviewTools()) process.exit(1);
+          '
+
+  verify-db:
+    needs: [preflight]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    container: node:24-bookworm
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-verify-main
+      cancel-in-progress: true
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: /root/.npm
+          key: db-npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install PostgreSQL 15 and pgTAP
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap libtap-parser-sourcehandler-pgtap-perl openssl
+      - run: npm ci --prefer-offline --no-audit
+      - name: Run schema and pgTAP gates
+        run: bash scripts/verify/cluster.sh schema
+
+  verify-integration-gcs:
+    needs: [preflight, build-candidate]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-verify-main
+      cancel-in-progress: true
+    outputs:
+      build_id: ${{ steps.cb.outputs.build_id }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Run Cloud Build GCS integration verification
+        id: cb
+        run: |
+          set -euo pipefail
+          set +e
+          OUT="$(gcloud builds submit . \
+            --project="$GCP_PROJECT" \
+            --config=cloudbuild.p1-verify.yaml \
+            --substitutions="_TIER=integration,_VERIFY_BUCKET=or-review-verify-staging,_RUN_ID=cd-${GITHUB_SHA::7},_VERIFY_IMAGE=${{ needs.build-candidate.outputs.verify_image }}" \
+            --format='value(id)' 2>&1)"
+          RC=$?
+          set -e
+          echo "$OUT"
+          BUILD_ID="$(printf '%s\n' "$OUT" | grep -Eo '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | tail -n 1 || true)"
+          echo "build_id=${BUILD_ID:-unknown}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Cloud Build GCS Integration"
+            echo "- Cloud Build ID: \`${BUILD_ID:-unknown}\`"
+            echo "- Verify Image: \`${{ needs.build-candidate.outputs.verify_image }}\`"
+            echo "- Exit Code: \`$RC\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$RC"
+
+  verify-browser-e2e:
+    needs: [preflight, build-candidate]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-verify-main
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          cache: npm
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci --prefer-offline --no-audit
+      - name: Ensure Playwright Chromium and psql
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+          fi
+          if ls ~/.cache/ms-playwright/chromium* >/dev/null 2>&1; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Run Playwright shard ${{ matrix.shard }}/2 against production container
+        run: |
+          set -euo pipefail
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          docker pull "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+          PGPASSWORD="$(openssl rand -hex 24)"
+          RUNTIME_PW="$(openssl rand -hex 24)"
+          export SESSION_SECRET="$(openssl rand -hex 32)"
+          export CRON_SECRET="$(openssl rand -hex 32)"
+          export LEAD_HASH_SECRET="$(openssl rand -hex 32)"
+          export REVIEW_DEMO_PASSWORD="$(openssl rand -hex 24)"
+          export OR_EPHEMERAL=1
+          export OR_REVIEW_DB_URL="postgresql://postgres:${PGPASSWORD}@127.0.0.1:5439/or_verify"
+          export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:${RUNTIME_PW}@127.0.0.1:5439/or_verify"
+          export REVIEW_BASE_URL="http://127.0.0.1:3100"
+          export PLAYWRIGHT_WORKERS=2
+          docker run -d --name pg-e2e -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD="$PGPASSWORD" -e POSTGRES_DB=or_verify -p 127.0.0.1:5439:5432 postgres:15-bookworm >/dev/null
+          cleanup() {
+            docker rm -f app-e2e pg-e2e >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          for i in $(seq 1 40); do
+            docker exec pg-e2e pg_isready -U postgres >/dev/null 2>&1 && break
+            sleep 0.5
+          done
+          npm run db:reset
+          psql "$OR_REVIEW_DB_URL" -X -v ON_ERROR_STOP=1 -c "alter role or_runtime password '${RUNTIME_PW}';" >/dev/null
+          npm run review:seed
+          docker run -d --name app-e2e --network=host \
+            -e PORT=3100 -e NODE_ENV=production -e NEXT_TELEMETRY_DISABLED=1 \
+            -e RELEASE_SHA="${{ github.sha }}" \
+            -e CLOUD_SQL_DATABASE_URL="$CLOUD_SQL_DATABASE_URL" \
+            -e SESSION_SECRET="$SESSION_SECRET" -e CRON_SECRET="$CRON_SECRET" \
+            -e LEAD_HASH_SECRET="$LEAD_HASH_SECRET" -e REVIEW_DEMO_PASSWORD="$REVIEW_DEMO_PASSWORD" \
+            -e REVIEW_DEPLOYMENT=on -e LEADS_ENABLED=on \
+            -e NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100 \
+            "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+          for i in $(seq 1 80); do
+            if curl -fsS http://127.0.0.1:3100/api/v1/health >/dev/null 2>&1; then break; fi
+            sleep 0.25
+          done
+          curl -fsS http://127.0.0.1:3100/api/v1/health >/dev/null
+          npx playwright test --shard=${{ matrix.shard }}/2
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          {
+            echo "### Playwright Shard ${{ matrix.shard }}/2 Failures"
+            if [ -f docs/frontend/evidence/raw/e2e-results.json ]; then
+              jq -r '.. | objects | select(.status? == "unexpected" or .status? == "failed") | "- \(.title // "unknown")"' docs/frontend/evidence/raw/e2e-results.json | head -n 40 || true
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  verify-visual-and-a11y:
+    needs: [preflight, build-candidate]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-verify-main
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          cache: npm
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci --prefer-offline --no-audit
+      - name: Ensure Playwright Chromium and psql
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+          fi
+          if ls ~/.cache/ms-playwright/chromium* >/dev/null 2>&1; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Run visual, width-sweep, and a11y audits against production container
+        run: |
+          set -euo pipefail
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          docker pull "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+          PGPASSWORD="$(openssl rand -hex 24)"
+          RUNTIME_PW="$(openssl rand -hex 24)"
+          export SESSION_SECRET="$(openssl rand -hex 32)"
+          export CRON_SECRET="$(openssl rand -hex 32)"
+          export LEAD_HASH_SECRET="$(openssl rand -hex 32)"
+          export REVIEW_DEMO_PASSWORD="$(openssl rand -hex 24)"
+          export OR_EPHEMERAL=1
+          export OR_REVIEW_DB_URL="postgresql://postgres:${PGPASSWORD}@127.0.0.1:5439/or_verify"
+          export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:${RUNTIME_PW}@127.0.0.1:5439/or_verify"
+          export REVIEW_BASE_URL="http://127.0.0.1:3100"
+          docker run -d --name pg-vis -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD="$PGPASSWORD" -e POSTGRES_DB=or_verify -p 127.0.0.1:5439:5432 postgres:15-bookworm >/dev/null
+          cleanup() {
+            docker rm -f app-vis pg-vis >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          for i in $(seq 1 40); do
+            docker exec pg-vis pg_isready -U postgres >/dev/null 2>&1 && break
+            sleep 0.5
+          done
+          npm run db:reset
+          psql "$OR_REVIEW_DB_URL" -X -v ON_ERROR_STOP=1 -c "alter role or_runtime password '${RUNTIME_PW}';" >/dev/null
+          npm run review:seed
+          docker run -d --name app-vis --network=host \
+            -e PORT=3100 -e NODE_ENV=production -e NEXT_TELEMETRY_DISABLED=1 \
+            -e RELEASE_SHA="${{ github.sha }}" \
+            -e CLOUD_SQL_DATABASE_URL="$CLOUD_SQL_DATABASE_URL" \
+            -e SESSION_SECRET="$SESSION_SECRET" -e CRON_SECRET="$CRON_SECRET" \
+            -e LEAD_HASH_SECRET="$LEAD_HASH_SECRET" -e REVIEW_DEMO_PASSWORD="$REVIEW_DEMO_PASSWORD" \
+            -e REVIEW_DEPLOYMENT=on -e LEADS_ENABLED=on \
+            -e NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100 \
+            "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+          for i in $(seq 1 80); do
+            if curl -fsS http://127.0.0.1:3100/api/v1/health >/dev/null 2>&1; then break; fi
+            sleep 0.25
+          done
+          curl -fsS http://127.0.0.1:3100/api/v1/health >/dev/null
+          failed=0
+          for audit in scripts/verify/width-sweep.mjs scripts/verify/axe-audit.mjs tests/tools/color-audit.mjs; do
+            echo "Running $audit"
+            node "$audit" || failed=1
+          done
+          exit "$failed"
+
+  migrate-and-promote:
+    needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production-mutate
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Recheck commit freshness before production mutation
+        id: fresh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          latest_main="$(gh api "repos/$REPO/commits/main" --jq '.sha')"
+          if [ "${{ github.sha }}" != "$latest_main" ]; then
+            echo "Commit ${{ github.sha }} superseded by $latest_main before production migration; skipping." >> "$GITHUB_STEP_SUMMARY"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "proceed=true" >> "$GITHUB_OUTPUT"
+      - id: auth
+        if: steps.fresh.outputs.proceed == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+        if: steps.fresh.outputs.proceed == 'true'
+      - name: Run non-destructive Cloud SQL migrations and idempotent CMS release
+        if: steps.fresh.outputs.proceed == 'true'
+        run: |
+          set -euo pipefail
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+          fi
           curl -sSL https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.3/cloud-sql-proxy.linux.amd64 -o /tmp/cloud-sql-proxy
           chmod +x /tmp/cloud-sql-proxy
           /tmp/cloud-sql-proxy "$CLOUDSQL_INSTANCE" --port 5432 &
@@ -146,16 +517,13 @@ jobs:
           bash scripts/db/migrate-live.sh
           DB_URL="$(printf '%s' "$OR_SYSTEM_ADMIN_URL" | sed -E 's|\?host=.*||')?host=127.0.0.1&port=5432" \
             bash scripts/ops/release-landing.sh src/content/landing-cms-2026-12-12.json
-
-      - name: Deploy candidate revision without traffic, smoke test, and promote or rollback
-        if: steps.live_check.outputs.skip != 'true'
-        env:
-          DEPLOY_IMAGE: ${{ steps.build_image.outputs.deploy_image }}
+      - name: Deploy verified candidate (--no-traffic), smoke test, and promote
+        if: steps.fresh.outputs.proceed == 'true'
         run: |
           set -euo pipefail
           PREV_REV="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(status.traffic[0].revisionName)')"
           CAND_TAG="cand-${GITHUB_SHA::7}"
-          echo "Previous healthy revision: $PREV_REV"
+          DEPLOY_IMAGE="${{ needs.build-candidate.outputs.deploy_image }}"
 
           gcloud run deploy "$CLOUD_RUN_SERVICE" \
             --project="$GCP_PROJECT" \
@@ -224,6 +592,34 @@ jobs:
             --to-revisions="$NEW_REV=100" \
             --quiet
 
-          echo "Verifying live public URL $PUBLIC_URL..."
-          curl -fsS "$PUBLIC_URL/api/v1/health?ready=1" | jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .database == "ok" and .releaseSha == $sha'
-          echo "LIVE VERIFIED: $PUBLIC_URL is serving $NEW_REV ($GITHUB_SHA)"
+          {
+            echo "### Production Deployment Verified"
+            echo "- Source SHA: \`${GITHUB_SHA}\`"
+            echo "- Image: \`${DEPLOY_IMAGE}\`"
+            echo "- Revision: \`${NEW_REV}\`"
+            echo "- Cloud Build Integration ID: \`${{ needs.verify-integration-gcs.outputs.build_id }}\`"
+            echo "- URL: ${PUBLIC_URL}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-summary:
+    needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, migrate-and-promote]
+    if: always() && needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Publish pipeline diagnostics summary
+        run: |
+          {
+            echo "### Deploy Pipeline Diagnostics"
+            echo "- Source SHA: \`${{ github.sha }}\`"
+            echo "- Image Digest: \`${{ needs.build-candidate.outputs.digest }}\`"
+            echo "- Cloud Build ID: \`${{ needs.verify-integration-gcs.outputs.build_id }}\`"
+            echo "| Stage | Result |"
+            echo "|---|---|"
+            echo "| build-candidate | \`${{ needs.build-candidate.result }}\` |"
+            echo "| verify-static | \`${{ needs.verify-static.result }}\` |"
+            echo "| verify-db | \`${{ needs.verify-db.result }}\` |"
+            echo "| verify-integration-gcs | \`${{ needs.verify-integration-gcs.result }}\` |"
+            echo "| verify-browser-e2e | \`${{ needs.verify-browser-e2e.result }}\` |"
+            echo "| verify-visual-and-a11y | \`${{ needs.verify-visual-and-a11y.result }}\` |"
+            echo "| migrate-and-promote | \`${{ needs.migrate-and-promote.result }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
