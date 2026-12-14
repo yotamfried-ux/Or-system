@@ -26,7 +26,7 @@ export default async function ProgramBuilderPage({ params,searchParams }: { para
   if(isNew) {
     const {kind,who}=await searchParams;
     if(kind && (who==="אישה"||who==="גבר")) {
-      workouts=outline(kind);
+      workouts=outline(kind, lib.data ?? []);
       if(workouts.length) name=kind+" · "+who;
     }
   }

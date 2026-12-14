@@ -1,0 +1,44 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const PUBLIC_ROUTES = ["/", "/online", "/join", "/accessibility", "/login"];
+const WIDTHS = [320, 375, 390, 430, 768, 1024, 1440, 1920];
+
+test.describe("Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA)", () => {
+  for (const route of PUBLIC_ROUTES) {
+    test(`axe WCAG 2.2 AA, landmarks, skip link, and RTL on ${route}`, async ({ page }) => {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+
+      const htmlAttrs = await page.evaluate(() => ({
+        lang: document.documentElement.lang,
+        dir: document.documentElement.dir,
+        mainCount: document.querySelectorAll("main").length,
+        mainIdCount: document.querySelectorAll("#main").length,
+        skipHref: document.querySelector("a.skip")?.getAttribute("href") ?? null,
+      }));
+      expect(htmlAttrs.lang).toBe("he");
+      expect(htmlAttrs.dir).toBe("rtl");
+      expect(htmlAttrs.mainCount).toBe(1);
+      expect(htmlAttrs.mainIdCount).toBe(1);
+      expect(htmlAttrs.skipHref).toBe("#main");
+
+      const results = await new AxeBuilder({ page: page as never })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+
+      const blocking = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
+      expect(blocking, `Blocking axe violations on ${route}: ${JSON.stringify(blocking.map((v) => ({ id: v.id, nodes: v.nodes.length })))}`).toEqual([]);
+    });
+  }
+
+  for (const width of WIDTHS) {
+    test(`zero horizontal overflow at ${width}px on / and /login`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      for (const route of ["/", "/login"]) {
+        await page.goto(route, { waitUntil: "domcontentloaded" });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `Horizontal overflow at ${width}px on ${route}`).toBeLessThanOrEqual(1);
+      }
+    });
+  }
+});

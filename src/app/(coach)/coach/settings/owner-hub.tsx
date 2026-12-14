@@ -105,20 +105,43 @@ export function NotificationPrefsForm({ snap }: { snap: BusinessSettingSnap | nu
   );
 }
 
+function prevMonthStart(today: string) {
+  const [y, m] = today.slice(0, 7).split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 2, 1));
+  return d.toISOString().slice(0, 10);
+}
+
 export function ProductIntelligencePanel({
   controls,
   preview,
   today,
 }: {
-  controls: { local_measurement?: boolean; research_export?: boolean; updated_at?: string; last_report?: { status?: string; created_at?: string; error?: string | null } | null } | null;
-  preview: { eligible_count?: number; consented_count?: number; total_count?: number; window_start?: string } | null;
+  controls: {
+    local_measurement_enabled?: boolean;
+    research_export_enabled?: boolean;
+    measurement_approved?: boolean;
+    export_approved?: boolean;
+    k_threshold?: number;
+    consent_coverage?: { local_measurement?: number };
+    queue?: { id: string; window_start: string; state: string; rows?: number; suppressed?: number }[];
+  } | null;
+  preview: { body?: { rows?: unknown[] }; suppressed?: number; state?: string } | null;
   today: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [localM, setLocalM] = useState(Boolean(controls?.local_measurement));
-  const [researchE, setResearchE] = useState(Boolean(controls?.research_export));
+  const [localM, setLocalM] = useState(Boolean(controls?.local_measurement_enabled));
+  const [researchE, setResearchE] = useState(Boolean(controls?.research_export_enabled));
   const [msg, setMsg] = useState<string | null>(null);
+  const closedMonth = prevMonthStart(today);
+  const latestQueued = controls?.queue?.[0];
+  const stateLabel: Record<string, string> = {
+    not_built: "טרם הופק",
+    queued: "ממתין לשליחה",
+    sent: "נשלח",
+    cancelled: "בוטל",
+    failed: "נכשל",
+  };
 
   function saveControls() {
     setMsg(null);
@@ -132,7 +155,7 @@ export function ProductIntelligencePanel({
   function runAggregateBuild() {
     setMsg(null);
     startTransition(async () => {
-      const res = await buildPiReport(today.slice(0, 8) + "01");
+      const res = await buildPiReport(closedMonth);
       setMsg(res.ok ? "דוח אגרגטיבי נבנה בהצלחה (ללא מידע מזהה או רפואי גולמי)." : res.message);
       if (res.ok) router.refresh();
     });
@@ -154,9 +177,9 @@ export function ProductIntelligencePanel({
         </label>
       </div>
       <div className="tiles">
-        <div className="tile"><span>כיסוי הסכמה</span><b className="num">{preview?.consented_count ?? 0} / {preview?.total_count ?? 0}</b></div>
-        <div className="tile"><span>רשומות זכאיות לאגרגציה</span><b className="num">{preview?.eligible_count ?? 0}</b></div>
-        <div className="tile"><span>סטטוס דוח אחרון</span><b>{controls?.last_report?.status ?? "לא הופק עדיין"}</b></div>
+        <div className="tile"><span>הסכמות למדידה מקומית</span><b className="num">{controls?.consent_coverage?.local_measurement ?? 0}</b></div>
+        <div className="tile"><span>שורות אגרגטיביות ({closedMonth.slice(0, 7)})</span><b className="num">{preview?.body?.rows?.length ?? 0} ({preview?.suppressed ?? 0} מודחקות, k≥{controls?.k_threshold ?? 20})</b></div>
+        <div className="tile"><span>סטטוס דוח אחרון</span><b>{(latestQueued?.state && stateLabel[latestQueued.state]) ?? (preview?.state && stateLabel[preview.state]) ?? "טרם הופק"}</b></div>
       </div>
       <div className="row" style={{ gap: 10, flexWrap: "wrap", alignItems: "center" }}>
         <button type="button" className="btn btn--quiet" disabled={pending} onClick={saveControls}>שמירת בקרות פרטיות</button>

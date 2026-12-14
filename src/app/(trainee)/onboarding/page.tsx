@@ -14,7 +14,7 @@ export const metadata = { title: "הצטרפות" };
 export default async function Onboarding({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const s = await requireTrainee();
   const { welcome } = await searchParams;
-  if (!s.relationshipId) return <main id="main" className="ob"><div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3><p>צריך לפתוח את קישור ההזמנה שהתקבל מאור.</p></div></main>;
+  if (!s.relationshipId) return <div className="ob"><div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3><p>צריך לפתוח את קישור ההזמנה שהתקבל מאור.</p></div></div>;
   const storeDb = await requestDb();
   const ob = must(await storeDb.from("onboarding").select("*").eq("relationship_id", s.relationshipId).maybeSingle(), true) as Record<string, unknown> | null;
   if (ob?.completed_at) redirect("/app");
@@ -36,13 +36,13 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   const selfRegistered = access?.origin === "self_registration" && !access.entitled;
   const initial = { ...(ob ?? {}), full_name: ob?.full_name ?? s.displayName ?? "", email: ob?.email ?? u.user?.email ?? "", equipment_text: ((ob?.equipment as string[] | undefined) ?? []).join(", ") };
   return (
-    <main id="main" className="ob">
+    <div className="ob">
       <Wordmark size={30} />
       {welcome && <p className="banner banner--ok ob-welcome" role="status"><Icon name="check" size={18} />כתובת האימייל אושרה והחשבון נפתח. נשאר רק להכיר.</p>}
       <header><h1 className="display ob-title">נעים להכיר</h1><p className="muted">{selfRegistered
         ? "שלושה שלבים קצרים. אחר כך אור עוברת על הפרטים וחוזרת אלייך לגבי המסלול המתאים. אפשר לעצור ולחזור; הפרטים נשמרים."
         : "שלושה שלבים קצרים, ואז אור בונה לך תוכנית אישית. אפשר לעצור ולחזור; הפרטים נשמרים."}</p></header>
       <Wizard initial={initial} revision={Number(ob?.revision ?? 0)} assignedTier={assignedTier} health={health} healthDone={healthDone} termsByTier={termsByTier} termsDone={termsDone} />
-    </main>
+    </div>
   );
 }

@@ -214,7 +214,7 @@ jobs:
     needs: [preflight]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
-    container: node:24-bookworm
+    container: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
     timeout-minutes: 10
     concurrency:
       group: deploy-verify-main-db
@@ -489,13 +489,18 @@ jobs:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
           service_account: ${{ secrets.GCP_DEPLOYER_SA }}
       - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
-      - name: Pull production candidate image
+      - name: Pull production candidate image and strip cloud credentials
         run: |
           gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
           docker pull "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+          # MOM-SEC-012: revoke/remove all GCP & Docker registry credentials before mounting docker.sock into Trivy.
+          rm -f ~/.docker/config.json
+          rm -rf "${RUNNER_TEMP:-/tmp}"/gha-creds-*.json
+          gcloud auth revoke --all --quiet 2>/dev/null || true
       - name: Generate CycloneDX SBOM and scan container (Trivy CRITICAL)
         run: |
           set -euo pipefail
+          unset GOOGLE_APPLICATION_CREDENTIALS CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
           IMAGE="${{ needs.build-candidate.outputs.deploy_image }}"
           # Pinned by digest (aquasec/trivy:latest as of 2026-12-14): this job holds deployer credentials (MOM-SEC-012).
           TRIVY="aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
@@ -628,10 +633,12 @@ jobs:
           fi
 
           echo "Smoke tests passed. Promoting 100% traffic to $NEW_REV..."
+          CAND_TAG="cand-${GITHUB_SHA::7}"
           gcloud run services update-traffic "$CLOUD_RUN_SERVICE" \
             --project="$GCP_PROJECT" \
             --region="$GCP_REGION" \
             --to-revisions="$NEW_REV=100" \
+            --remove-tags="$CAND_TAG" \
             --quiet
 
           {

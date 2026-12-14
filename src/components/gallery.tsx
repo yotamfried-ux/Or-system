@@ -22,7 +22,7 @@ export async function Gallery({ id, owner = false }: { id: string; owner?: boole
     if (m.kind === "progress_photo" && (m.photo_angle === "front" || m.photo_angle === "side" || m.photo_angle === "back")) {
       const month = m.photo_month ?? (m.uploaded_at ? m.uploaded_at.slice(0, 7) + "-01" : "unknown");
       photos.push({ id: m.id, month, angle: m.photo_angle, date, shared: Boolean(m.share_with_coach) });
-    } else {
+    } else if (m.kind === "technique_video") {
       videos.push({ id: m.id, date, shared: Boolean(m.share_with_coach) });
     }
   }

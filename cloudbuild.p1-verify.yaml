@@ -2,7 +2,7 @@ substitutions:
   _TIER: fast
   _RUN_ID: manual
   _VERIFY_BUCKET: ''
-  _VERIFY_IMAGE: node:24-bookworm
+  _VERIFY_IMAGE: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
   _SKIP_STATIC: '0'
 steps:
   - id: verify

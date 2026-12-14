@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
+import { jobClient } from "@/server/clients";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 import type { Json } from "@/types/database";
 
@@ -70,7 +71,9 @@ export async function updatePiControls(localMeasurement: boolean, researchExport
 export async function buildPiReport(windowStart: string): Promise<ActionResult<unknown>> {
   const s = await requireCoach();
   if (!s.caps.owner) return { ok: false, code: "owner_required", message: "פעולה זו זמינה רק לבעלת העסק." };
-  const db = await requestDb();
+  if (!/^\d{4}-\d{2}-01$/.test(windowStart)) return { ok: false, code: "invalid_window", message: "חלון חודשי לא תקין." };
+  const db = jobClient();
+  if (!db) return { ok: false, code: "db_unavailable", message: "שירות בסיס הנתונים אינו זמין." };
   const { data, error } = await db.rpc("pi_build_report_v1", { p_window_start: windowStart });
   if (error) return toActionError(error);
   revalidatePath("/coach/settings");
