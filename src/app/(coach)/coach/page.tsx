@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
-import { attentionQueue, coachClients, todayAgenda, weekSnapshot } from "@/lib/coach";
+import { attentionQueue, coachClientCounts, coachClientPage, todayAgenda, weekSnapshot } from "@/lib/coach";
 import { formatDate, formatTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Ring } from "@/components/ui/brand";
@@ -27,15 +27,14 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
   const sp = searchParams ? await searchParams : {};
   const rawPage = Number(sp.page ?? 1);
   const { queue, agenda, snap, rows, page, totalPages, totalActive } = await asUser(async (db) => {
-    const clients = await coachClients(db);
-    const activeClients = clients.filter((c) => c.active);
-    const totalActive = activeClients.length;
+    const counts = await coachClientCounts(db);
+    const totalActive = counts.active;
     const totalPages = Math.max(1, Math.ceil(totalActive / PAGE_SIZE));
     const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
-    const pageClients = activeClients.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-    const queue = await attentionQueue(clients, db);
-    const agenda = await todayAgenda(clients, db);
-    const snap = await weekSnapshot(clients, db);
+    const pageClients = await coachClientPage({ activeOnly: true, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, db);
+    const queue = await attentionQueue(undefined, db);
+    const agenda = await todayAgenda(undefined, db);
+    const snap = await weekSnapshot(undefined, db, totalActive);
     const rows = await clientRows(pageClients, db);
     return { queue, agenda, snap, rows, page, totalPages, totalActive };
   });

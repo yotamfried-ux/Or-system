@@ -12,6 +12,97 @@ export type Client = { relationshipId: string; traineeId: string; name: string; 
 const withDb = <T>(shared: PoolClient | undefined, fn: (client: PoolClient) => Promise<T>): Promise<T> =>
   shared ? fn(shared) : asUser(fn);
 
+export type ClientFilter = "all" | "attention" | "ending" | "inactive";
+
+/** Lightweight SQL aggregate counts for coach client roster under RLS. */
+export async function coachClientCounts(sharedClient?: PoolClient): Promise<{ active: number; inactive: number; total: number }> {
+  const session = await getSession();
+  if (!session) return { active: 0, inactive: 0, total: 0 };
+  return withDb(sharedClient, async (client) => {
+    const { rows } = await client.query<{ active: number; inactive: number }>(
+      `select count(*) filter (where active)::int as active,
+              count(*) filter (where not active)::int as inactive
+       from coach_trainees`,
+    );
+    const active = rows[0]?.active ?? 0;
+    const inactive = rows[0]?.inactive ?? 0;
+    return { active, inactive, total: active + inactive };
+  });
+}
+
+/** SQL-paginated, server-filtered coach client list under runtime RLS. */
+export async function coachClientPage(
+  opts: { activeOnly?: boolean; filter?: ClientFilter; search?: string; limit?: number; offset?: number },
+  sharedClient?: PoolClient,
+): Promise<Client[]> {
+  const session = await getSession();
+  if (!session) return [];
+  return withDb(sharedClient, async (client) => {
+    const conds: string[] = [];
+    const params: unknown[] = [];
+    const filter = opts.filter ?? (opts.activeOnly ? "all" : undefined);
+    if (filter === "inactive") {
+      conds.push("not ct.active");
+    } else if (opts.activeOnly || filter === "all" || filter === "attention" || filter === "ending") {
+      conds.push("ct.active");
+    }
+    if (filter === "attention") {
+      conds.push(`exists (
+        select 1 from notifications n
+        where n.relationship_id = ct.id
+          and n.read_at is null
+          and n.kind = any($${params.length + 1}::text[])
+      )`);
+      params.push(["pain_reported", "checkin_pain", "checkin_low_score"]);
+    } else if (filter === "ending") {
+      conds.push(`exists (
+        select 1 from memberships m
+        where m.relationship_id = ct.id
+          and m.status = 'active'
+          and (m.ends_on <= (current_date + interval '14 days')::date or (m.remaining_sessions is not null and m.remaining_sessions <= 2))
+      )`);
+    }
+    const q = opts.search?.trim();
+    if (q) {
+      conds.push(`coalesce(p.display_name, '') ilike '%' || $${params.length + 1} || '%'`);
+      params.push(q);
+    }
+    const where = conds.length ? `where ${conds.join(" and ")}` : "";
+    const limit = Math.max(1, Math.min(100, opts.limit ?? 25));
+    const offset = Math.max(0, opts.offset ?? 0);
+    params.push(limit, offset);
+    const { rows } = await client.query<{ id: string; trainee_id: string; active: boolean; display_name: string | null }>(
+      `select ct.id, ct.trainee_id, ct.active, p.display_name
+       from coach_trainees ct
+       left join profiles p on p.id = ct.trainee_id
+       ${where}
+       order by ct.created_at
+       limit $${params.length - 1} offset $${params.length}`,
+      params,
+    );
+    return rows.map((r) => ({
+      relationshipId: r.id,
+      traineeId: r.trainee_id,
+      name: r.display_name ?? "מתאמנת",
+      active: r.active,
+    }));
+  });
+}
+
+async function resolveRelNames(client: PoolClient, relIds: string[], preloaded?: Client[]): Promise<Map<string, Client>> {
+  if (preloaded?.length) return new Map(preloaded.map((c) => [c.relationshipId, c]));
+  const unique = [...new Set(relIds.filter(Boolean))];
+  if (!unique.length) return new Map();
+  const { rows } = await client.query<{ id: string; trainee_id: string; active: boolean; display_name: string | null }>(
+    `select ct.id, ct.trainee_id, ct.active, p.display_name
+     from coach_trainees ct
+     left join profiles p on p.id = ct.trainee_id
+     where ct.id = any($1::uuid[])`,
+    [unique],
+  );
+  return new Map(rows.map((r) => [r.id, { relationshipId: r.id, traineeId: r.trainee_id, name: r.display_name ?? "מתאמנת", active: r.active }]));
+}
+
 export async function coachClients(sharedClient?: PoolClient): Promise<Client[]> {
   const session = await getSession();
   if (!session) return [];
@@ -35,15 +126,15 @@ export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_o
   relationshipId: string; who: string; what: string; when?: string; href: string; action: string; notificationIds: string[] };
 
 /** SUX05: prioritized, de-duplicated attention queue; urgent pain reports first, never hidden. */
-export async function attentionQueue(clients: Client[], sharedClient?: PoolClient): Promise<QueueItem[]> {
+export async function attentionQueue(clients?: Client[], sharedClient?: PoolClient): Promise<QueueItem[]> {
   const session = await getSession();
   if (!session) return [];
   return withDb(sharedClient, async (client) => {
-    const byRel = new Map(clients.map((c) => [c.relationshipId, c]));
     const { rows: notes } = await client.query<{ id: string; relationship_id: string; kind: string; urgency: string; dedupe_key: string; created_at: Date | string }>(
       "select id, relationship_id, kind, urgency, dedupe_key, created_at from notifications where read_at is null and kind = any($1::text[]) order by created_at desc limit 200",
       [["pain_reported", "checkin_pain", "checkin_low_score", "checkin_overdue", "self_signup_ready"]],
     );
+    const byRel = await resolveRelNames(client, notes.map((n) => n.relationship_id), clients);
     const items: QueueItem[] = [];
     const painIds = notes.filter((n) => n.kind === "pain_reported").map((n) => n.dedupe_key.split(":")[1]).filter(Boolean);
     const pains = painIds.length
@@ -90,17 +181,18 @@ export async function attentionQueue(clients: Client[], sharedClient?: PoolClien
   });
 }
 
-export async function todayAgenda(clients: Client[], sharedClient?: PoolClient) {
+export async function todayAgenda(clients?: Client[], sharedClient?: PoolClient) {
   const session = await getSession();
   if (!session) return [] as { id: string; at: string; title: string; kind: "individual" | "group"; state: string; href: string }[];
   return withDb(sharedClient, async (client) => {
     const w = weekRange();
     const r = localRangeToUtc(w.today, w.today);
-    const byRel = new Map(clients.map((c) => [c.relationshipId, c.name]));
     const { rows: cal } = await client.query<{ id: string; relationship_id: string; scheduled_at: Date | string; state: string; workout_key: string | null }>(
       "select id, relationship_id, scheduled_at, state, workout_key from calendar_workouts where scheduled_at >= $1 and scheduled_at < $2 and state <> $3 order by scheduled_at",
       [r.from, r.to, "cancelled"],
     );
+    const byRelMap = await resolveRelNames(client, cal.map((c) => c.relationship_id), clients);
+    const byRel = new Map([...byRelMap.entries()].map(([k, v]) => [k, v.name]));
     const { rows: groups } = await client.query<{ id: string; label: string; scheduled_at: Date | string; state: string }>(
       "select id, label, scheduled_at, state from group_sessions where scheduled_at >= $1 and scheduled_at < $2 and state = $3 order by scheduled_at",
       [r.from, r.to, "planned"],
@@ -113,7 +205,7 @@ export async function todayAgenda(clients: Client[], sharedClient?: PoolClient) 
   });
 }
 
-export async function weekSnapshot(clients: Client[], sharedClient?: PoolClient) {
+export async function weekSnapshot(clients?: Client[], sharedClient?: PoolClient, activeCount?: number) {
   const session = await getSession();
   const w = weekRange();
   if (!session) {
@@ -155,6 +247,7 @@ export async function weekSnapshot(clients: Client[], sharedClient?: PoolClient)
       const cur = byDay.get(date) ?? { planned: 0, completed: 0, partial: 0 };
       return { date, planned: cur.planned, completed: cur.completed, partial: cur.partial, isToday: date === w.today, isPast: date < w.today };
     });
-    return { planned, completed, partial, active: clients.filter((c) => c.active).length, checkinsOpen, days };
+    const active = activeCount ?? (clients ? clients.filter((c) => c.active).length : Number((await client.query<{ count: string }>("select count(*) from coach_trainees where active")).rows[0]?.count ?? 0));
+    return { planned, completed, partial, active, checkinsOpen, days };
   });
 }
