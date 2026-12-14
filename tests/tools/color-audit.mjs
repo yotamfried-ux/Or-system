@@ -10,7 +10,7 @@ import { authorizeScreen } from "../../scripts/verify/screen.mjs";
 // Usage: BASE=http://127.0.0.1:3100 node tests/tools/color-audit.mjs   (synthetic review data only; uses fixture login)
 import { chromium } from "playwright";
 import { reviewScreens } from "../../src/lib/review-screens.ts";
-const base = process.env.BASE ?? "http://127.0.0.1:3100";
+const base = process.env.BASE ?? process.env.REVIEW_BASE_URL ?? "http://127.0.0.1:3100";
 const b = await chromium.launch(); const violations = []; let checked = 0;
 
 for (const g of reviewScreens) for (const s of g.items) for (const w of g.widths) {
