@@ -13,8 +13,10 @@ test.describe("Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA)", () =>
         const step = Math.max(240, Math.round(window.innerHeight * 0.75));
         for (let y = 0; y <= maxY; y += step) {
           window.scrollTo(0, y);
-          await new Promise((r) => setTimeout(r, 40));
+          await new Promise((r) => setTimeout(r, 50));
         }
+        window.scrollTo(0, maxY);
+        await new Promise((r) => setTimeout(r, 450));
         window.scrollTo(0, 0);
         await document.fonts.ready;
       });
@@ -37,7 +39,7 @@ test.describe("Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA)", () =>
         .analyze();
 
       const blocking = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
-      expect(blocking, `Blocking axe violations on ${route}: ${JSON.stringify(blocking.map((v) => ({ id: v.id, nodes: v.nodes.length })))}`).toEqual([]);
+      expect(blocking, `Blocking axe violations on ${route}: ${JSON.stringify(blocking.map((v) => ({ id: v.id, targets: v.nodes.slice(0, 3).map((n) => n.target) })))}`).toEqual([]);
     });
   }
 
@@ -51,8 +53,10 @@ test.describe("Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA)", () =>
         const step = Math.max(240, Math.round(window.innerHeight * 0.75));
         for (let y = 0; y <= maxY; y += step) {
           window.scrollTo(0, y);
-          await new Promise((r) => setTimeout(r, 40));
+          await new Promise((r) => setTimeout(r, 50));
         }
+        window.scrollTo(0, maxY);
+        await new Promise((r) => setTimeout(r, 450));
         window.scrollTo(0, 0);
         await document.fonts.ready;
       });
