@@ -32,6 +32,7 @@ if [[ "$1" == "integration" || "$1" == "full" ]]; then
   [[ "${GCS_PROGRESS_BUCKET:-}" =~ ^or-review-verify-[a-z0-9-]+$ ]] || { echo 'Set a dedicated disposable GCS_PROGRESS_BUCKET'; exit 2; }
   if [[ "$1" == "integration" ]]; then
     bash scripts/verify/cluster.sh integration
+    bash scripts/verify/cluster.sh gcs-e2e
     exit 0
   fi
 fi
