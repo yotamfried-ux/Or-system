@@ -301,13 +301,15 @@ $$;
 
 -- 6. Enforce weekly technique_video limit of 3 atomically in reserve_private_media
 -- Failed/expired reservations do not permanently consume the allowance.
+drop function if exists or_private.reserve_private_media(uuid, uuid, text, boolean, text, date);
+
 create or replace function or_private.reserve_private_media(
   p_media_id uuid,
   p_relationship_id uuid,
   p_kind text,
-  p_share_with_coach boolean,
+  p_photo_month date default null,
   p_photo_angle text default null,
-  p_photo_month date default null
+  p_share_with_coach boolean default false
 )
 returns public.private_media
 language plpgsql
