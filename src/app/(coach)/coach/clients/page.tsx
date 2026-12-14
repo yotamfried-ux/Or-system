@@ -27,13 +27,19 @@ function matches(r: ClientRow, f: FilterKey) {
   return r.active;
 }
 
-export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; invite?: string }> }) {
+const PAGE_SIZE = 25;
+
+export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; invite?: string; page?: string }> }) {
   const s = await requireCoach();
   const sp = await searchParams;
   const f = (filters.find((x) => x.key === sp.f)?.key ?? "all") as FilterKey;
   const q = (sp.q ?? "").trim();
   const rows = await clientRows();
   const visible = rows.filter((r) => matches(r, f) && (!q || r.name.includes(q)));
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const rawPage = Number(sp.page ?? 1);
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
+  const pagedVisible = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const count = (k: FilterKey) => rows.filter((r) => matches(r, k)).length;
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -69,7 +75,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
             <caption className="sr-only">מתאמנים/ות, מסלול, התקדמות השבוע, מועד המעקב הבא וסיום מסגרת</caption>
             <thead><tr><th scope="col">שם</th><th scope="col">מה חשוב עכשיו</th><th scope="col">מסלול</th><th scope="col">השבוע</th><th scope="col">מעקב הבא</th><th scope="col">אימון אחרון</th><th scope="col">סיום מסגרת</th></tr></thead>
             <tbody>
-              {visible.map((r) => (
+              {pagedVisible.map((r) => (
                 <tr key={r.relationshipId}>
                   <td><Link className="rowlink" href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link></td>
                   <td>
@@ -88,6 +94,15 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           </table>
         )}
       </section>
+      {totalPages > 1 && (
+        <nav className="row" aria-label="דפדוף ברשימת הלקוחות" style={{ justifyContent: "space-between" }}>
+          <span className="meta">עמוד <bdi className="num">{page}</bdi> מתוך <bdi className="num">{totalPages}</bdi> · <bdi className="num">{visible.length}</bdi> תוצאות</span>
+          <div className="row">
+            {page > 1 && <Link className="btn btn--sm btn--quiet" href={`/coach/clients?f=${f}${q ? `&q=${encodeURIComponent(q)}` : ""}&page=${page - 1}`}>הקודם</Link>}
+            {page < totalPages && <Link className="btn btn--sm btn--quiet" href={`/coach/clients?f=${f}${q ? `&q=${encodeURIComponent(q)}` : ""}&page=${page + 1}`}>הבא</Link>}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

@@ -128,21 +128,33 @@ export async function weekSnapshot(clients: Client[], sharedClient?: PoolClient)
   }
   return withDb(sharedClient, async (client) => {
     const r = localRangeToUtc(w.start, w.end);
-    const { rows: cal } = await client.query<{ scheduled_at: Date | string; state: string }>(
-      "select scheduled_at, state from calendar_workouts where scheduled_at >= $1 and scheduled_at < $2",
+    const { rows: calAgg } = await client.query<{ day: string; state: string; cnt: number }>(
+      `select to_char(scheduled_at at time zone 'Asia/Jerusalem', 'YYYY-MM-DD') as day, state, count(*)::int as cnt
+       from calendar_workouts
+       where scheduled_at >= $1 and scheduled_at < $2 and state <> 'cancelled'
+       group by 1, 2`,
       [r.from, r.to],
     );
-    const inWeek = cal.filter((c) => w.days.includes(localDate(c.scheduled_at)) && c.state !== "cancelled");
     const { rows: countRows } = await client.query<{ count: string }>(
       "select count(*) from checkins where status <> $1",
       ["submitted"],
     );
     const checkinsOpen = Number(countRows[0]?.count ?? 0);
-    // Per local day (Sunday-first). Cancelled workouts are excluded, like the weekly totals.
+    const byDay = new Map<string, { planned: number; completed: number; partial: number }>();
+    let planned = 0, completed = 0, partial = 0;
+    for (const row of calAgg) {
+      if (!w.days.includes(row.day)) continue;
+      const cur = byDay.get(row.day) ?? { planned: 0, completed: 0, partial: 0 };
+      cur.planned += row.cnt;
+      planned += row.cnt;
+      if (row.state === "completed") { cur.completed += row.cnt; completed += row.cnt; }
+      else if (row.state === "partial") { cur.partial += row.cnt; partial += row.cnt; }
+      byDay.set(row.day, cur);
+    }
     const days = w.days.map((date) => {
-      const d = inWeek.filter((c) => localDate(c.scheduled_at) === date);
-      return { date, planned: d.length, completed: d.filter((c) => c.state === "completed").length, partial: d.filter((c) => c.state === "partial").length, isToday: date === w.today, isPast: date < w.today };
+      const cur = byDay.get(date) ?? { planned: 0, completed: 0, partial: 0 };
+      return { date, planned: cur.planned, completed: cur.completed, partial: cur.partial, isToday: date === w.today, isPast: date < w.today };
     });
-    return { planned: inWeek.length, completed: inWeek.filter((c) => c.state === "completed").length, partial: inWeek.filter((c) => c.state === "partial").length, active: clients.filter((c) => c.active).length, checkinsOpen, days };
+    return { planned, completed, partial, active: clients.filter((c) => c.active).length, checkinsOpen, days };
   });
 }
