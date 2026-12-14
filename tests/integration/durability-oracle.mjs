@@ -166,8 +166,8 @@ test("data durability oracle: historical workout preservation, video race of 3, 
   // 4. ON DELETE RESTRICT prevents accidental CASCADE deletion of checkins/chat_messages
   await withClient(async (c) => {
     await c.query(
-      "insert into public.chat_messages (id, relationship_id, sender_id, body) values ($1, $2, $3, 'בדיקת שימור')",
-      [uid(), relId, trainee.id]
+      "insert into public.chat_messages (id, relationship_id, sender_id, client_message_id, body) values ($1, $2, $3, $4, 'בדיקת שימור')",
+      [uid(), relId, trainee.id, uid()]
     );
     await assert.rejects(
       () => c.query("delete from public.coach_trainees where id = $1", [relId]),
