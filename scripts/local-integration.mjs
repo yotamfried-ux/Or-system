@@ -49,7 +49,7 @@ try {
     }
   }
   if (!listening) throw new Error("The local API did not become ready.");
-  const args = ["--test","--test-concurrency=1", "tests/integration/backend.mjs", "tests/integration/owner-exports.mjs", "tests/integration/eos-export.mjs"];
+  const args = ["--test","--test-concurrency=1", "tests/integration/backend.mjs", "tests/integration/owner-exports.mjs", "tests/integration/eos-export.mjs", "tests/security/isolation-suite.mjs"];
   const tests = spawn(process.execPath, args, { env, stdio: "inherit" });
   process.exitCode = await new Promise((resolve, reject) => {
     tests.on("error", reject);

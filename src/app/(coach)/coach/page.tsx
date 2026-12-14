@@ -20,15 +20,24 @@ const timeAgo = (iso?: string) => {
   return formatDate(iso, { day: "numeric", month: "numeric" });
 };
 
-export default async function CoachToday() {
+const PAGE_SIZE = 25;
+
+export default async function CoachToday({ searchParams }: { searchParams?: Promise<{ page?: string }> }) {
   const s = await requireCoach();
-  const { queue, agenda, snap, rows } = await asUser(async (db) => {
+  const sp = searchParams ? await searchParams : {};
+  const rawPage = Number(sp.page ?? 1);
+  const { queue, agenda, snap, rows, page, totalPages, totalActive } = await asUser(async (db) => {
     const clients = await coachClients(db);
+    const activeClients = clients.filter((c) => c.active);
+    const totalActive = activeClients.length;
+    const totalPages = Math.max(1, Math.ceil(totalActive / PAGE_SIZE));
+    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
+    const pageClients = activeClients.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     const queue = await attentionQueue(clients, db);
     const agenda = await todayAgenda(clients, db);
     const snap = await weekSnapshot(clients, db);
-    const rows = await clientRows(clients, db);
-    return { queue, agenda, snap, rows };
+    const rows = await clientRows(pageClients, db);
+    return { queue, agenda, snap, rows, page, totalPages, totalActive };
   });
   const urgent = queue.filter((q) => q.urgent).length;
   return (
@@ -91,7 +100,16 @@ export default async function CoachToday() {
 
       <section className="panel" id="week" aria-labelledby="wk-t">
         <div className="panel-title"><h2 id="wk-t">השבוע</h2><span className="meta"><bdi className="num">{snap.completed}</bdi> בוצעו{snap.partial ? <> · <bdi className="num">{snap.partial}</bdi> חלקי</> : null} · <bdi className="num">{snap.planned}</bdi> מתוכננים</span></div>
-        <WeekMatrix rows={rows.filter((r) => r.active)} days={snap.days} />
+        <WeekMatrix rows={rows} days={snap.days} />
+        {totalPages > 1 && (
+          <nav className="row" aria-label="דפדוף בטבלת השבוע" style={{ justifyContent: "space-between", marginTop: 12 }}>
+            <span className="meta">עמוד <bdi className="num">{page}</bdi> מתוך <bdi className="num">{totalPages}</bdi> · <bdi className="num">{totalActive}</bdi> מתאמנים פעילים</span>
+            <div className="row">
+              {page > 1 && <Link className="btn btn--sm btn--quiet" href={`/coach?page=${page - 1}#week`}>הקודם</Link>}
+              {page < totalPages && <Link className="btn btn--sm btn--quiet" href={`/coach?page=${page + 1}#week`}>הבא</Link>}
+            </div>
+          </nav>
+        )}
       </section>
     </div>
   );

@@ -1,14 +1,14 @@
 # Atomic Requirements Traceability Ledger
 
-- **Generated:** 2026-12-13T18:29:22.777Z
+- **Generated:** 2026-12-14T08:00:34.278Z
 - **Baseline:** main (8e2cac1 / post-PR #37)
-- **Total Atomic Items:** 214
+- **Total Atomic Items:** 227
 - **Machine-Readable Ledger:** [requirements-ledger.json](requirements-ledger.json)
 
 ## Coverage Summary by Source Group
 | Source Group | Count |
 |---|---:|
-| requirements-traceability | 89 |
+| requirements-traceability | 101 |
 | business-owner-controls | 10 |
 | customer-management-xlsx | 5 |
 | product-intelligence | 10 |
@@ -16,15 +16,15 @@
 | legal-engineering | 14 |
 | legal-owner-actions | 17 |
 | security-plan | 10 |
-| master-gates | 22 |
+| master-gates | 23 |
 | master-product-acceptance | 13 |
 
 ## Verification Status Summary
 | Status | Count |
 |---|---:|
-| PARTIAL | 110 |
+| PARTIAL | 111 |
 | DEFERRED | 3 |
-| BLOCKED | 62 |
+| BLOCKED | 74 |
 | PASS | 39 |
 
 ## Ledger
@@ -119,6 +119,18 @@
 | OR-ACC-08 | docs/specification/requirements-traceability.md#L168 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
 | OR-ACC-09 | docs/specification/requirements-traceability.md#L169 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
 | OR-ACC-10 | docs/specification/requirements-traceability.md#L170 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-01 | docs/specification/requirements-traceability.md#L197 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-02 | docs/specification/requirements-traceability.md#L198 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-03 | docs/specification/requirements-traceability.md#L199 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-04 | docs/specification/requirements-traceability.md#L200 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-05 | docs/specification/requirements-traceability.md#L201 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-06 | docs/specification/requirements-traceability.md#L202 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-07 | docs/specification/requirements-traceability.md#L203 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-08 | docs/specification/requirements-traceability.md#L204 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-09 | docs/specification/requirements-traceability.md#L205 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-10 | docs/specification/requirements-traceability.md#L206 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-11 | docs/specification/requirements-traceability.md#L207 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
+| OR-REG-12 | docs/specification/requirements-traceability.md#L208 | approval-gated | BLOCKED | docs/legal/or-owner-actions.md; docs/evidence/production-qualific | Owner & counsel sign-off checklist (O01-O17) | legal-review-package.md (READY_FOR_COUNSEL) |
 | B01 | docs/specification/business-owner-controls-and-reports.md#L14 | mandatory | PASS | src/app/(coach)/coach/clients/page.tsx; src/app/(coach)/coach/rep | supabase/tests/database/60_owner.sql; supabase/tests/database/90_ | CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx |
 | B02 | docs/specification/business-owner-controls-and-reports.md#L15 | mandatory | PASS | src/app/(coach)/coach/clients/page.tsx; src/app/(coach)/coach/rep | supabase/tests/database/60_owner.sql; supabase/tests/database/90_ | CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx |
 | B03 | docs/specification/business-owner-controls-and-reports.md#L16 | mandatory | PASS | src/app/(coach)/coach/clients/page.tsx; src/app/(coach)/coach/rep | supabase/tests/database/60_owner.sql; supabase/tests/database/90_ | CI 49144447972 (60_owner.sql + 90_reports_exports.sql + xlsx |
@@ -230,6 +242,7 @@
 | Q20 | docs/specification/production-qualification-master.md#L72 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q21 | docs/specification/production-qualification-master.md#L73 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q22 | docs/specification/production-qualification-master.md#L74 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
+| Q23 | docs/specification/production-qualification-master.md#L75 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | O17 | docs/design/product-intelligence-implementation.md#L15; docs/specification/production-qualification-master.md#L368 | approval-gated | BLOCKED | supabase/migrations/20261201000700_product_intelligence.sql; src/ | supabase/tests/database/d0_product_intelligence.sql; tests/eos-ex | Engineering controls PASS in CI 49144447972; owner/counsel a |
 | P01 | docs/specification/production-qualification-master.md#L30 | mandatory | PARTIAL | src/app/(coach)/coach/page.tsx; src/app/(trainee)/app/page.tsx; s | tests/e2e/journeys.spec.ts; tests/e2e/journeys-bd.spec.ts; tests/ | CI 49144447972 + Cloud Build 9537dd87; final integrated run  |
 | P02 | docs/specification/production-qualification-master.md#L31 | mandatory | PARTIAL | src/server/auth.ts; src/server/email.ts; src/app/(auth)/login/pag | tests/email.test.ts; tests/e2e/account-lifecycle.spec.ts; tests/e | CI 49144447972 + Cloud Build 9537dd87; final integrated run  |

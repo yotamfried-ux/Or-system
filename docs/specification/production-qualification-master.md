@@ -72,6 +72,7 @@ Adapt Tori's 26 gates, not its old provider implementation or PASS claims. Sourc
 | Q20 Operational acceptance | Actual owner handover A (private credential, no reset/reissue), actual supported trainee invite/create instructions, safe production smoke with approved synthetic accounts only, support/recovery contacts, no fabricated client login or customer data |
 | Q21 Legal drafts and decisions | §8 lawyer-ready package and open O01–17, actual publication mechanism tested on synthetic approved text; legal approval separate |
 | Q22 Integrated acceptance | Re-run applicable gates at final SHA after A/B/C merged, independent review evidence, no skipped mandatory tests, outstanding decision register, signed technical release report and separately authorized commercial activation |
+| Q23 Future client ownership and transferability | Application infrastructure (Gmail sender, GCP project, billing, Cloud SQL, GCS, CI/CD, GitHub, Secret Manager, IAM) must be transferable to Or via delegated permissions without code changes or user account migration (`docs/handoff/client-infrastructure-transfer.md`); current target `HANDOVER_INFRASTRUCTURE_READY`, actual transfer deferred |
 Map all 26 Tori gates and existing Or SEC/L/E/O/A/B requirements explicitly to Q01–22; retain any uncovered applicable scenario. This is a minimum, not a cap.
 
 ## 7. Cloud experiments and acceptance thresholds
