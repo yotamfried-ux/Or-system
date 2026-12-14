@@ -181,11 +181,11 @@ test("data durability oracle: historical workout preservation, video race of 3, 
     await c.query("BEGIN");
     for (const t of manifest.trainees) {
       await c.query(
-        "insert into auth.users (id, email, encrypted_password, email_confirmed_at) values ($1, $2, 'hash', now()) on conflict do nothing",
+        "insert into auth.users (id, email, password_hash, email_confirmed_at) values ($1, $2, 'hash', now()) on conflict do nothing",
         [t.userId, t.email]
       );
       await c.query(
-        "insert into public.profiles (id, role, display_name) values ($1, 'trainee', $2) on conflict do nothing",
+        "insert into public.profiles (id, role, display_name) values ($1, 'trainee', $2) on conflict (id) do update set display_name = excluded.display_name",
         [t.userId, t.name]
       );
       await c.query(
