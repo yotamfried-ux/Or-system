@@ -13,9 +13,9 @@
 | pgTAP (`supabase/tests/database`, 22 files) | 793/793 | 793/793 | PG16 locally; CI PG15 pending |
 | `tests/security/isolation-suite.mjs` | PASS | PASS | |
 | `tests/security/http-authz.mjs` (new) | n/a | 5/5 subtests PASS | CSRF, media matrix, uploads, session tampering, jobs auth, error hygiene |
-| `tests/security/authz-fuzz.mjs` (new) | n/a | 0 candidates | 253 functions × 6 actors |
-| CI replay (owner-exports, first-password, isolation, http-authz) | n/a | 20/20 PASS | second isolated cluster |
-| CI replay: self-registration | n/a | see note | replay artefact: the build embeds `NEXT_PUBLIC_APP_URL` for port 3100 while the replay ran on 3200, so the e-mailed link targeted the other app. Re-run on the matching port recorded below. |
+| `tests/security/authz-fuzz.mjs` (new) | n/a | 0 candidates | 253 functions × 6 actors; also 0 after the full replay (224 victim objects) |
+| CI replay (owner-exports, first-password, isolation, http-authz) | n/a | 20/20 PASS | second isolated cluster, final branch code, app on the CI port 3100 |
+| CI replay: self-registration | n/a | 3/3 PASS | first attempt on port 3200 failed 1/3 as a replay artefact (build-time `NEXT_PUBLIC_APP_URL` pointed at 3100); re-run on 3100 with the final code passed |
 | Semgrep project rules | 5 locations | 0 unsuppressed | |
 | gitleaks (history) | 0 | 0 | |
 | npm audit | 0 | 0 | |

@@ -47,7 +47,17 @@ Cross-site `Origin` POSTs to 8 state-changing routes → 403 and the victim sess
 
 ### Authenticated (synthetic trainee session)
 
-<!-- WP-S2-ZAP-AUTH -->
+Spider + active scan with a synthetic trainee session injected by header replacer (session still valid after the scan, so authenticated pages were exercised).
+
+| Plugin | ZAP risk | Instances | Triage |
+|---|---|---|---|
+| 10202 Absence of anti-CSRF tokens | Medium | 324 | False positive (as above) |
+| 10055 CSP `style-src 'unsafe-inline'` | Medium | 207 | Accepted Low (ACC-01) |
+| 10044 Big redirect on `/coach/*` | Low | 11 | Expected: trainee redirected away from coach area; body holds no coach data |
+| 10058 GET for POST (`/app/account`) | Info | 70 | Not exploitable: server actions replayed as GET with action parameters did **not** execute — synthetic DB checked afterwards, no `ZAP`-valued rows in profiles, onboarding, programs, exercises or leads |
+| 10031 / 10027 / 10104 / 10109 | Info | — | as anonymous scan |
+
+No injection, XSS, path-traversal or authorization alerts.
 
 ## 6. Not tested
 
