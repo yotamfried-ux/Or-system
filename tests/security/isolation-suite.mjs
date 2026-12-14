@@ -1,9 +1,10 @@
 // Comprehensive Security & Isolation Verification Suite (Q05 / Q11)
 // Adapted from Tori scripts/security/01..10 for Momentus Cloud SQL + Cloud Run.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { admin, anonymous, synthetic } from "../../scripts/verify/fixture.mjs";
+import { anonymous, db, synthetic } from "../../scripts/verify/fixture.mjs";
 
 const app = process.env.OR_TEST_APP_URL;
 
@@ -11,7 +12,8 @@ test("Q05/Q11 security & isolation suite", async (t) => {
   const coach = await synthetic(`sec-coach.${randomUUID()}@example.com`, `SecCoach-1${randomUUID().slice(0, 6)}`, true);
   const traineeA = await synthetic(`sec-a.${randomUUID()}@example.com`, `SecTrainee-1${randomUUID().slice(0, 6)}`, false);
   const traineeB = await synthetic(`sec-b.${randomUUID()}@example.com`, `SecTrainee-1${randomUUID().slice(0, 6)}`, false);
-  await admin.from("coach_trainees").insert({ coach_id: coach.user.id, trainee_id: traineeA.user.id, active: true });
+  execFileSync("psql", ["-X", "-v", "ON_ERROR_STOP=1", db, "-c",
+    `insert into coach_trainees (coach_id, trainee_id, active) values ('${coach.user.id}', '${traineeA.user.id}', true);`]);
 
   await t.test("01 unauthenticated pages and internal jobs denied", async () => {
     for (const path of ["/coach", "/coach/clients", "/coach/reports", "/app", "/app/account"]) {

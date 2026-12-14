@@ -154,10 +154,14 @@ jobs:
             cd - >/dev/null
             createdb or_verify
             export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:$PGPORT/or_verify"
+            export OR_TEST_DB_URL="$OR_REVIEW_DB_URL"
             export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:$runtime_password@127.0.0.1:$PGPORT/or_verify"
             npm run db:reset
             printf "alter role or_runtime password '\''%s'\'';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
-            npm run test:integration
+            OR_TEST_APP_URL=http://127.0.0.1:3100 node scripts/verify/with-app.mjs node --test tests/integration/owner-exports.mjs tests/integration/first-password.mjs tests/security/isolation-suite.mjs
+            PUBLIC_REGISTRATION=on RESEND_API_KEY=ci-local-receiver EMAIL_FROM="Momentus CI <no-reply@example.test>" \
+              EMAIL_API_URL_LOOPBACK=http://127.0.0.1:3199/emails OR_TEST_APP_URL=http://127.0.0.1:3100 \
+              node scripts/verify/with-app.mjs node --test tests/integration/self-registration.mjs
           '
 
   ci-summary:
