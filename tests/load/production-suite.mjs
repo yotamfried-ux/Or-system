@@ -57,17 +57,33 @@ async function runStage(name, concurrency, totalRequests, fn) {
   };
 }
 
-// Seed 500 synthetic trainees for realistic coach dashboard / roster load
+// Seed 25 -> 100 -> 500 synthetic trainees for tiered capacity benchmarks (Q12).
 const coachEmail = `load-coach.${randomUUID()}@example.com`;
 const coachPass = `Synthetic-${randomUUID()}-Load!`;
 const coach = await synthetic(coachEmail, coachPass, true, true);
 sql(`update public.profiles set role='coach' where id='${coach.user.id}';
-  insert into or_private.owner_grants(profile_id) values ('${coach.user.id}') on conflict do nothing;
-  insert into auth.users(id,email) select gen_random_uuid(), 'loadt'||g||'.${randomUUID()}@example.com' from generate_series(1,500) g;
+  insert into or_private.owner_grants(profile_id) values ('${coach.user.id}') on conflict do nothing;`);
+
+function seedTrainees(count) {
+  sql(`insert into auth.users(id,email) select gen_random_uuid(), 'loadt'||g||'.${randomUUID()}@example.com' from generate_series(1,${count}) g;
   insert into public.coach_trainees(coach_id,trainee_id) select '${coach.user.id}', id from auth.users where email like 'loadt%' and id not in (select trainee_id from public.coach_trainees);
-  insert into public.onboarding(relationship_id,full_name) select id, 'מתאמן '||row_number() over () from public.coach_trainees where coach_id='${coach.user.id}';
+  insert into public.onboarding(relationship_id,full_name) select id, 'מתאמן '||row_number() over () from public.coach_trainees where coach_id='${coach.user.id}' and id not in (select relationship_id from public.onboarding);
   insert into public.memberships(relationship_id,tier,starts_on,ends_on,initial_months,remaining_sessions,initial_sessions)
-    select id, 'premium', current_date-5, current_date+60, 3, 12, 12 from public.coach_trainees where coach_id='${coach.user.id}';`);
+    select id, 'premium', current_date-5, current_date+60, 3, 12, 12 from public.coach_trainees where coach_id='${coach.user.id}' and id not in (select relationship_id from public.memberships);`);
+}
+
+seedTrainees(25);
+results.push(await runStage("coach_dashboard_single_user_25", 1, 20, async () => (await fetch(`${app}/coach`, { headers: { cookie: `or_session=${coach.token}` } })).status === 200));
+results.push(await runStage("coach_clients_single_user_25", 1, 20, async () => (await fetch(`${app}/coach/clients`, { headers: { cookie: `or_session=${coach.token}` } })).status === 200));
+
+seedTrainees(75); // total = 100
+results.push(await runStage("coach_dashboard_single_user_100", 1, 20, async () => (await fetch(`${app}/coach`, { headers: { cookie: `or_session=${coach.token}` } })).status === 200));
+results.push(await runStage("coach_clients_single_user_100", 1, 20, async () => (await fetch(`${app}/coach/clients`, { headers: { cookie: `or_session=${coach.token}` } })).status === 200));
+
+seedTrainees(400); // total = 500
+results.push(await runStage("coach_dashboard_single_user_500", 1, 20, async () => (await fetch(`${app}/coach`, { headers: { cookie: `or_session=${coach.token}` } })).status === 200));
+results.push(await runStage("coach_clients_single_user_500", 1, 20, async () => (await fetch(`${app}/coach/clients`, { headers: { cookie: `or_session=${coach.token}` } })).status === 200));
+results.push(await runStage("coach_clients_search_500", 1, 20, async () => (await fetch(`${app}/coach/clients?q=${encodeURIComponent("מתאמן")}`, { headers: { cookie: `or_session=${coach.token}` } })).status === 200));
 
 // Publish a synthetic landing page so POST /api/v1/leads exercises the real submit_lead_v1 path
 const lp = await coach.client.rpc("save_landing_draft_v1", {
@@ -107,10 +123,16 @@ results.push(
   }),
 );
 
-// 4. Coach Dashboard Reads (500-client roster)
+// 4. Coach Dashboard & Clients Roster Reads (500-client roster)
 results.push(
   await runStage("coach_dashboard_reads_c15", 15, 75, async () => {
     const res = await fetch(`${app}/coach`, { headers: { cookie: `or_session=${coach.token}` } });
+    return res.status === 200;
+  }),
+);
+results.push(
+  await runStage("coach_clients_reads_c15", 15, 75, async () => {
+    const res = await fetch(`${app}/coach/clients?page=2`, { headers: { cookie: `or_session=${coach.token}` } });
     return res.status === 200;
   }),
 );

@@ -1,7 +1,7 @@
 import { asUser } from "@/server/trainee";
 import type { PoolClient } from "pg";
 import "server-only";
-import { coachClients, type Client } from "./coach";
+import { coachClientPage, coachClients, type Client, type ClientFilter } from "./coach";
 import { localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
 
@@ -22,6 +22,54 @@ import { cadenceLabel, followUpCadence, nextOccurrence } from "./cadence";
 export { followUpCadence, nextOccurrence };
 
 /** One canonical list (SUX03): relationship + membership + this week's plan + open signals, all under RLS. */
+/** Lightweight SQL aggregate filter counts for /coach/clients under runtime RLS. */
+export async function clientFilterCounts(search?: string, sharedClient?: PoolClient): Promise<Record<ClientFilter, number>> {
+  const session = await getSession();
+  if (!session) return { all: 0, attention: 0, ending: 0, inactive: 0 };
+  const run = async (client: PoolClient): Promise<Record<ClientFilter, number>> => {
+    const q = search?.trim();
+    const params: unknown[] = [["pain_reported", "checkin_pain", "checkin_low_score"]];
+    const searchJoin = q ? "left join profiles p on p.id = ct.trainee_id" : "";
+    const searchWhere = q ? "where coalesce(p.display_name, '') ilike '%' || $2 || '%'" : "";
+    if (q) params.push(q);
+    const { rows } = await client.query<{ all_cnt: number; att_cnt: number; end_cnt: number; inact_cnt: number }>(
+      `select
+         count(*) filter (where ct.active)::int as all_cnt,
+         count(*) filter (where ct.active and exists (
+           select 1 from notifications n
+           where n.relationship_id = ct.id and n.read_at is null and n.kind = any($1::text[])
+         ))::int as att_cnt,
+         count(*) filter (where ct.active and exists (
+           select 1 from memberships m
+           where m.relationship_id = ct.id and m.status = 'active'
+             and (m.ends_on <= (current_date + interval '14 days')::date or (m.remaining_sessions is not null and m.remaining_sessions <= 2))
+         ))::int as end_cnt,
+         count(*) filter (where not ct.active)::int as inact_cnt
+       from coach_trainees ct
+       ${searchJoin}
+       ${searchWhere}`,
+      params,
+    );
+    const r = rows[0];
+    return { all: r?.all_cnt ?? 0, attention: r?.att_cnt ?? 0, ending: r?.end_cnt ?? 0, inactive: r?.inact_cnt ?? 0 };
+  };
+  return sharedClient ? run(sharedClient) : asUser(run);
+}
+
+/** SQL-paginated, server-filtered clientRows under runtime RLS. */
+export async function clientPageRows(
+  opts: { filter: ClientFilter; search?: string; limit: number; offset: number },
+  sharedClient?: PoolClient,
+): Promise<ClientRow[]> {
+  const session = await getSession();
+  if (!session) return [];
+  const run = async (client: PoolClient): Promise<ClientRow[]> => {
+    const pageClients = await coachClientPage(opts, client);
+    return clientRows(pageClients, client);
+  };
+  return sharedClient ? run(sharedClient) : asUser(run);
+}
+
 export async function clientRows(preloaded?: Client[], sharedClient?: PoolClient): Promise<ClientRow[]> {
   const session = await getSession();
   if (!session) return [];
