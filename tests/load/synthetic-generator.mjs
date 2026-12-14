@@ -32,7 +32,7 @@ export function buildSyntheticManifest({ tier = "S0", seed = 20261214, overrideT
   const cfg = SCALE_TIERS[tier] ?? SCALE_TIERS.S0;
   const traineeCount = overrideTrainees ?? cfg.trainees;
   const rng = mulberry32(seed);
-  const tiers = ["online_basic", "online_premium", "private", "shared"];
+  const tiers = ["basic", "premium", "personal", "group"];
   const statuses = ["active", "active", "active", "frozen", "onboarding", "ended"];
 
   let expectedWorkouts = 0;
@@ -55,7 +55,7 @@ export function buildSyntheticManifest({ tier = "S0", seed = 20261214, overrideT
     const payCount = Math.max(1, Math.round(cfg.avgPayments * (0.5 + rng())));
     const planTier = tiers[Math.floor(rng() * tiers.length)];
     const status = statuses[Math.floor(rng() * statuses.length)];
-    const payAmountMinor = planTier === "private" ? 120000 : planTier === "shared" ? 85000 : planTier === "online_premium" ? 55000 : 35000;
+    const payAmountMinor = planTier === "personal" ? 120000 : planTier === "group" ? 85000 : planTier === "premium" ? 55000 : 35000;
 
     expectedWorkouts += wCount;
     expectedSets += wCount * 12; // avg 4 exercises x 3 sets

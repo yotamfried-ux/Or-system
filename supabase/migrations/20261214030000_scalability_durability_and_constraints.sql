@@ -12,7 +12,7 @@ create index if not exists idx_notifications_rel_kind_unread
   where read_at is null;
 
 create index if not exists idx_program_assignments_active
-  on public.program_assignments (relationship_id, coach_id)
+  on public.program_assignments (relationship_id, assigned_at desc)
   where ended_at is null;
 
 create index if not exists idx_payment_records_membership_id
