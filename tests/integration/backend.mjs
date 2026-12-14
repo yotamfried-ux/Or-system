@@ -116,6 +116,9 @@ test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (
     assert.equal(link.expiresInSeconds, 60);
     const media = await fetch(link.url);
     assert.equal(media.status, 200);
+    const directives = media.headers.get("cache-control")?.toLowerCase().split(/\s*,\s*/);
+    assert.ok(directives?.includes("private") && directives.includes("no-store"),
+      "the object response itself must forbid storage");
     assert.equal(Buffer.compare(Buffer.from(await media.arrayBuffer()), syntheticImage), 0);
     await rpc(trainee.client, "set_private_media_sharing_v1", { p_media_id: mediaId, p_shared: false });
     assert.equal((await download(coach.token)).status, 404);
