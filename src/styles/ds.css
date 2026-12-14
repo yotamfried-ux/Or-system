@@ -269,12 +269,28 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .file-pick__input:focus-visible + label { outline: 3px solid var(--ink, #222); outline-offset: 2px; }
 .file-pick__name { color: #555; font-size: 14px; overflow-wrap: anywhere; }
 
-/* password field (auth + account settings) */
+/* password field (auth + account settings): physical right-side toggle matches .input.ltr so text never collides */
 .pw { position: relative; }
-.pw .input { padding-inline-end: 52px; }
-.pw__toggle { position: absolute; inset-block: 0; inset-inline-end: 2px; width: 48px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink-2); border-radius: var(--r-field); cursor: pointer; }
+.pw .input { padding-right: 52px; padding-left: 16px; }
+.pw__toggle { position: absolute; inset-block: 0; right: 2px; width: 48px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink-2); border-radius: var(--r-field); cursor: pointer; }
 .pw__toggle:hover { color: var(--ink); }
 .pw__toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+input::-ms-reveal,
+input[type="password"]::-ms-reveal {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+input::-ms-clear,
+input[type="password"]::-ms-clear {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
 .pw-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
 .pw-rules li { display: flex; align-items: center; gap: 8px; }
 .pw-rules__mark { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-strong); display: grid; place-items: center; transition: background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease); }
