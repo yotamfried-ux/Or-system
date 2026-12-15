@@ -1,6 +1,21 @@
-.cl-search { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 6px 0 16px; padding-inline-start: 16px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--line-strong); }
-.cl-search:focus-within { border-color: var(--link); box-shadow: 0 0 0 3px rgba(34, 34, 34, .2); }
+/* Search + filters: one panel (never a pill that stretches into an oval when filters wrap). Search pill on top, a symmetric
+   grid of filters (2 columns on phones, 4 on desktop), actions below. */
+.cl-search { display: grid; gap: 12px; padding: 14px; border-radius: var(--r-panel); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--bubble-shadow); }
+.cl-search__field { display: flex; align-items: center; gap: 10px; min-height: 52px; padding-inline: 16px; border-radius: 999px; background: var(--canvas); border: 1.5px solid var(--line-strong); }
+.cl-search__field:focus-within { border-color: var(--link); box-shadow: 0 0 0 3px rgba(34, 34, 34, .2); }
+.cl-search__field svg { flex: none; }
 .cl-search__input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 16px; min-height: 48px; }
+.cl-search__filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cl-search__filters .input { min-width: 0; text-overflow: ellipsis; }
+.cl-search__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cl-search__actions .btn { flex: 1 1 140px; }
+@media (min-width: 900px) {
+  .cl-search { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .cl-search__field { grid-column: 1 / -1; }
+  .cl-search__filters { grid-column: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cl-search__actions { grid-column: 2; flex-wrap: nowrap; }
+  .cl-search__actions .btn { flex: none; }
+}
 .cl-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .cl-filter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
 .cl-filter .num { font-size: 13px; color: var(--ink-3); }

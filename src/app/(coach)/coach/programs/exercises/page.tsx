@@ -68,13 +68,13 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
     <div className="stack" style={{ gap: 20 }}>
       <header className="page-head"><div><h1>מאגר תרגילים</h1><p>התרגילים שמהם בונים תוכניות. לכל תרגיל: איך מבצעים, דגשים, טעויות נפוצות וסרטון הדגמה. סרטונים וחלופות מוצגים למתאמנים רק אחרי אישור.</p></div><ExerciseEditor /></header>
       <nav className="tabs" aria-label="תוכניות ומאגר"><Link href="/coach/programs">תוכניות ותבניות</Link><Link aria-current="page" href="/coach/programs/exercises">מאגר תרגילים</Link></nav>
-      <form className="row" role="search" action="/coach/programs/exercises"><label className="sr-only" htmlFor="exq">חיפוש</label><input id="exq" name="q" className="input" defaultValue={q} placeholder="חיפוש בעברית או באנגלית" style={{ maxWidth: 360 }} />{area && <input type="hidden" name="area" value={area} />}{showArchived && <input type="hidden" name="archived" value="1" />}{onlyMissing && <input type="hidden" name="missing" value="1" />}<button className="btn btn--quiet">חיפוש</button>
+      <form className="row" role="search" action="/coach/programs/exercises"><label className="sr-only" htmlFor="exq">חיפוש</label><input id="exq" name="q" className="input" defaultValue={q} placeholder="חיפוש בעברית או באנגלית" style={{ maxWidth: 360, flex: "1 1 200px", width: "auto" }} />{area && <input type="hidden" name="area" value={area} />}{showArchived && <input type="hidden" name="archived" value="1" />}{onlyMissing && <input type="hidden" name="missing" value="1" />}<button className="btn btn--quiet">חיפוש</button>
         <Link className="btn btn--ghost" href={href(area, !onlyMissing)}>{onlyMissing ? "הצגת הכול" : `ממתינים להשלמת תוכן (${coverage.anyMissing})`}</Link>
         <Link className="btn btn--ghost" href={showArchived ? "/coach/programs/exercises" : "/coach/programs/exercises?archived=1"}>{showArchived ? "לתרגילים הפעילים" : "לארכיון"}</Link></form>
-      <section className="banner banner--info" aria-label="כיסוי תוכן מקצועי במאגר">
+      <section className="banner banner--info" aria-label="כיסוי תוכן מקצועי במאגר"><p>
         <strong>כיסוי מאגר ({coverage.total} תרגילים):</strong>{" "}
         חסר סרטון מאושר: <span className="num">{coverage.missingVideo}</span> · חסרות הנחיות: <span className="num">{coverage.missingInstructions}</span> · חסרים דגשים: <span className="num">{coverage.missingCues}</span> · חסרות טעויות נפוצות: <span className="num">{coverage.missingMistakes}</span> · חסרים שרירי מטרה: <span className="num">{coverage.missingMuscles}</span> · חסר שם באנגלית: <span className="num">{coverage.missingEn}</span> · חסר ציוד: <span className="num">{coverage.missingEquipment}</span> · ללא חלופות: <span className="num">{coverage.missingAlts}</span>
-      </section>
+      </p></section>
       {areas.length > 1 && <nav className="ex-areas" aria-label="סינון לפי אזור בגוף">
         <Link className="ex-area" aria-current={!area ? "true" : undefined} href={href("")}>הכול <bdi className="num">{all.length}</bdi></Link>
         {areas.map((a) => <Link key={a} className="ex-area" aria-current={area === a ? "true" : undefined} href={href(a)}>{a} <bdi className="num">{all.filter((x) => x.category === a).length}</bdi></Link>)}

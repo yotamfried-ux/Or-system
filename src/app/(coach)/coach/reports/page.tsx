@@ -151,7 +151,7 @@ export default async function Reports({
         <p className="banner banner--info">הדוחות והניהול הכספי זמינים לבעלת העסק.</p>
       ) : (
         <>
-          <form className="row" action="/coach/reports" aria-label="סינון דוחות" style={{ flexWrap: "wrap", gap: 10 }}>
+          <form className="form-grid" action="/coach/reports" aria-label="סינון דוחות">
             <div className="field">
               <label htmlFor="r-from">מתאריך</label>
               <input id="r-from" name="from" type="date" className="input" defaultValue={from} />
@@ -177,9 +177,9 @@ export default async function Reports({
                 <option value="0">ללא השוואה</option>
               </select>
             </div>
-            <button className="btn btn--primary" style={{ alignSelf: "end" }}>עדכון</button>
-            <Link className="btn btn--ghost" style={{ alignSelf: "end" }} href={`/coach/reports?from=${addDaysIso(today, -29)}&to=${today}&tier=${tier}&compare=${compare ? "1" : "0"}`}>30 יום</Link>
-            <Link className="btn btn--ghost" style={{ alignSelf: "end" }} href={`/coach/reports?from=${addDaysIso(today, -89)}&to=${today}&tier=${tier}&compare=${compare ? "1" : "0"}`}>90 יום</Link>
+            <div className="row span-all"><button className="btn btn--primary">עדכון</button>
+            <Link className="btn btn--ghost" href={`/coach/reports?from=${addDaysIso(today, -29)}&to=${today}&tier=${tier}&compare=${compare ? "1" : "0"}`}>30 יום</Link>
+            <Link className="btn btn--ghost" href={`/coach/reports?from=${addDaysIso(today, -89)}&to=${today}&tier=${tier}&compare=${compare ? "1" : "0"}`}>90 יום</Link></div>
           </form>
 
           {(bizRes?.error || finRes?.error) && (

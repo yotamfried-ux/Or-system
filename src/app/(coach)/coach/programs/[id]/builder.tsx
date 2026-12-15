@@ -138,7 +138,7 @@ export function Builder({ prefs, suggestions, programId, initialName, initialWor
                           {e.sets.map((s, si) => {
                             const sp = setProblem(s);
                             const field = (k: keyof SetRx, label: string, mode: "numeric" | "decimal" | "text" = "numeric") => (
-                              <label className="pb-cell" role="cell"><span className="sr-only">{label}, סט {si + 1}</span>
+                              <label className="pb-cell" role="cell"><span className="sr-only">{label}<span className="pb-cell__set">, סט {si + 1}</span></span>
                                 <input className="input num" inputMode={mode === "text" ? undefined : mode} value={(s[k] as string | number | undefined) ?? ""} aria-invalid={sp && (k === "reps" || k === "rest_seconds") ? true : undefined}
                                   onChange={(ev) => patchExercise(gi, ei, (x) => ({ ...x, sets: x.sets.map((y, j) => (j === si ? { ...y, [k]: mode === "text" ? ev.target.value : num(ev.target.value) } : y)) }))} />
                               </label>

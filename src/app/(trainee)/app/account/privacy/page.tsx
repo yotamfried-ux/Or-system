@@ -20,7 +20,7 @@ export default async function PrivacyAndConsents() {
     <div className="stack" style={{ gap: 20, maxWidth: 860, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><Link className="meta" href="/app/account">← חזרה לחשבון</Link><h1>פרטיות והסכמות</h1><p>מה נשמר עליך, אילו שימושים אישרת, ובקשות לעיון, עותק או מחיקה.</p></div></header>
       <section className="panel stack" aria-labelledby="c-t"><div className="panel-title"><h2 id="c-t">הסכמות</h2></div>
-        <ul className="list">{cs.map((c) => <li key={c.purpose} className="spread" style={{ padding: "10px 0", borderTop: "1px solid var(--line)" }}><span>{purposeLabel[c.purpose] ?? c.purpose}</span><span className="meta">{c.category === "essential" ? "חלק מהשירות" : !c.active ? "לא פעיל — ממתין לאישור מדיניות" : c.decision === "granted" ? "מאושר" : "לא מאושר"}</span></li>)}</ul>
+        <ul className="list">{cs.map((c) => <li key={c.purpose} className="priv-row"><span>{purposeLabel[c.purpose] ?? c.purpose}</span><span className="meta">{c.category === "essential" ? "חלק מהשירות" : !c.active ? "לא פעיל — ממתין לאישור מדיניות" : c.decision === "granted" ? "מאושר" : "לא מאושר"}</span></li>)}</ul>
         <p className="meta">שימושים שיווקיים ומחקריים כבויים כברירת מחדל, ואינם זמינים עד שהמדיניות שלהם תאושר משפטית.</p>
       </section>
       <section className="panel stack" aria-labelledby="p-t"><div className="panel-title"><h2 id="p-t">בקשות פרטיות</h2><span className="row" style={{ gap: 12 }}><Link className="meta" href="/privacy">מדיניות הפרטיות</Link><Link className="meta" href="/terms">תקנון</Link></span></div>

@@ -25,12 +25,18 @@ function FlipCard({ id, tag, kicker, title, body, media, back, backTitle, topic 
   const frontBtn = useRef<HTMLButtonElement>(null), backBtn = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
   const turn = (to: boolean) => { moved.current = true; setFlipped(to); };
-  // Focus follows the turn after React has committed it and the browser has restyled the faces: Chromium will not
-  // focus into a subtree in the same task that removed its inert/visibility:hidden, so wait one frame.
+  // Focus follows the turn. The incoming face becomes visible at the edge-on midpoint of the turn (.35s), and the browser
+  // will not focus a visibility:hidden element, so retry each frame until focus lands (or ~1s passes).
   useEffect(() => {
     if (!moved.current) return;
-    const id = requestAnimationFrame(() => (flipped ? backBtn : frontBtn).current?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(id);
+    const target = () => (flipped ? backBtn : frontBtn).current;
+    let raf = 0; const t0 = performance.now();
+    const attempt = () => {
+      const el = target(); el?.focus({ preventScroll: true });
+      if (el && document.activeElement !== el && performance.now() - t0 < 1000) raf = requestAnimationFrame(attempt);
+    };
+    raf = requestAnimationFrame(attempt);
+    return () => cancelAnimationFrame(raf);
   }, [flipped]);
   const surface = (to: boolean) => (e: React.MouseEvent) => { if (!(e.target as Element).closest("a,button")) turn(to); };
   return (

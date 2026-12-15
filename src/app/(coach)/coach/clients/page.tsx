@@ -118,12 +118,14 @@ export default async function ClientsPage({
         </div>
       </header>
 
-      <form className="cl-search" role="search" action="/coach/clients" style={{ flexWrap: "wrap", gap: 8 }}>
-        <label className="sr-only" htmlFor="q">חיפוש לפי שם, מייל או טלפון</label>
-        <Icon name="search" />
-        <input id="q" name="q" type="search" defaultValue={q} placeholder="חיפוש לפי שם, מייל או טלפון" className="cl-search__input" />
+      <form className="cl-search" role="search" action="/coach/clients">
+        <div className="cl-search__field">
+          <label className="sr-only" htmlFor="q">חיפוש לפי שם, מייל או טלפון</label>
+          <Icon name="search" />
+          <input id="q" name="q" type="search" defaultValue={q} placeholder="חיפוש לפי שם, מייל או טלפון" className="cl-search__input" />
+        </div>
         {s.caps.owner && (
-          <>
+          <div className="cl-search__filters">
             <select name="tier" aria-label="סינון לפי מסלול" className="input" defaultValue={tier}>
               <option value="">כל המסלולים</option>
               <option value="basic">Basic</option>
@@ -138,17 +140,19 @@ export default async function ClientsPage({
               <option value="onboarding">בהצטרפות</option>
               <option value="ended">הסתיים</option>
             </select>
-            <input name="exp" type="number" min="1" max="365" defaultValue={exp || ""} placeholder="תפוגה (ימים)" aria-label="מסתיים בתוך ימים" className="input" style={{ width: 120 }} />
+            <input name="exp" type="number" min="1" max="365" defaultValue={exp || ""} placeholder="תפוגה (ימים)" aria-label="מסתיים בתוך ימים" className="input" />
             <select name="sort" aria-label="מיון" className="input" defaultValue={sort}>
               <option value="name">מיון: שם</option>
               <option value="last_activity">מיון: פעילות אחרונה</option>
               <option value="remaining_sessions">מיון: אימונים שנותרו</option>
               <option value="expiry">מיון: תאריך סיום</option>
             </select>
-          </>
+          </div>
         )}
-        <button className="btn btn--sm btn--quiet" type="submit">חיפוש וסינון</button>
-        {hasAnyFilter && <Link className="btn btn--sm btn--quiet" href="/coach/clients">איפוס</Link>}
+        <div className="cl-search__actions">
+          <button className="btn btn--sm btn--primary" type="submit">חיפוש וסינון</button>
+          {hasAnyFilter && <Link className="btn btn--sm btn--quiet" href="/coach/clients">איפוס</Link>}
+        </div>
       </form>
 
       <nav className="cl-filters" aria-label="סינון">
