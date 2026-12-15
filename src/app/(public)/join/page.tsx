@@ -22,7 +22,7 @@ export default async function Join({searchParams}:{searchParams:Promise<{token?:
   }
   return <main id="main" className="panel stack" style={{maxWidth:480,margin:"10vh auto",padding:24}}>
     <Wordmark size={36}/><h1>הצטרפות בהזמנה</h1>
-    {state==="pending"?<p role="status">אם הכתובת תואמת להזמנה חדשה, בקשת האימות תועבר לטיפול. בסביבת הסקירה אין שליחת דוא״ל.</p>:
+    {state==="pending"?<p role="status">אם הכתובת תואמת להזמנה חדשה, בקשת האימות תישלח אליה בדוא״ל.</p>:
       valid?<form className="stack" action={accept}>
         {session?<p>אישור ההזמנה לחשבון <bdi>{session.email}</bdi></p>:<label className="field">כתובת הדוא״ל שהוזמנה
           <input className="input" name="email" type="email" dir="ltr" autoComplete="email" required maxLength={254}/></label>}
