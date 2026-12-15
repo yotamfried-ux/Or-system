@@ -145,7 +145,7 @@ export default async function Landing() {
             <FaqAsk />
           </div>
           <div className="lp-faq2__list" data-reveal data-reveal-delay="1">
-            {L.faq.items.map(([q, a]) => <details key={q}><summary><span>{q}</span><span className="lp-faq2__t" aria-hidden="true"><Icon name="plus" size={18} /></span></summary><div className="lp-faq2__a"><p>{a}</p></div></details>)}
+            {L.faq.items.map(([q, a]) => <details key={q} name="faq"><summary><span>{q}</span><span className="lp-faq2__t" aria-hidden="true"><Icon name="plus" size={18} /></span></summary><div className="lp-faq2__a"><p>{a}</p></div></details>)}
           </div>
         </section>
 
