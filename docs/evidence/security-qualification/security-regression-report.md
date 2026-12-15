@@ -10,7 +10,7 @@
 | `npm test` (vitest) | 68/68 (16 files) | **74/74** (17 files) | +6 security tests in `tests/security-hardening.test.ts`; 5 of them failed on baseline (red) |
 | `npx tsc --noEmit` | clean | clean | |
 | `next build` | success | success | |
-| pgTAP (`supabase/tests/database`, 22 files) | 793/793 | 793/793 | PG16 locally; CI PG15 pending |
+| pgTAP (`supabase/tests/database`, 22 files) | 793/793 | 793/793 | PG16 locally; CI PG15 PASS (run 49273596794) |
 | `tests/security/isolation-suite.mjs` | PASS | PASS | |
 | `tests/security/http-authz.mjs` (new) | n/a | 5/5 subtests PASS | CSRF, media matrix, uploads, session tampering, jobs auth, error hygiene |
 | `tests/security/authz-fuzz.mjs` (new) | n/a | 0 candidates | 253 functions × 6 actors; also 0 after the full replay (224 victim objects) |

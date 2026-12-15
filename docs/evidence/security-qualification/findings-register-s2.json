@@ -14,8 +14,8 @@
   "findings": [
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-001",
       "title": "Lead intake rate limit keyed on client-controlled X-Forwarded-For first hop",
       "severity": "Medium",
@@ -30,13 +30,13 @@
       "root_cause": "Trusting the left-most hop, which the client controls; Cloud Run's front end appends the real peer as the last hop.",
       "remediation": "Added clientAddress() (last hop, validated charset/length, 'unknown' otherwise) used by leads and auth throttles; Semgrep rule or-xff-first-hop prevents regression.",
       "regression_test": "tests/security-hardening.test.ts (MOM-SEC-001); tests/security/semgrep/or-rules.yml",
-      "verification": "PASS locally (vitest 73/73) and live isolated replay; CI pending",
-      "status": "FIXED_PENDING_MERGE"
+      "verification": "PASS locally (vitest 73/73) and live isolated replay; CI pending; after merge: CI 49273596794 and deploy 49274248416 green, revision or-system-00027-toh passed releaseSha smoke",
+      "status": "FIXED_VERIFIED_AFTER_MERGE"
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-002",
       "title": "Unauthenticated scrypt work can saturate the libuv threadpool",
       "severity": "Medium",
@@ -51,13 +51,13 @@
       "root_cause": "No concurrency bound on password hashing work reachable before authentication.",
       "remediation": "Bounded limiter (default 2 active, configurable 1\u20134 via OR_CREDENTIAL_CONCURRENCY, queue 32); overflow raises credential_busy, which callers map to the existing uniform 'unavailable' response.",
       "regression_test": "tests/security-hardening.test.ts (MOM-SEC-002)",
-      "verification": "PASS unit; flood test 60 concurrent sign-ins all returned uniform error; strong threadpool measurement under load NOT TESTED on Cloud Run",
-      "status": "FIXED_PENDING_MERGE"
+      "verification": "PASS unit; flood test 60 concurrent sign-ins all returned uniform error; strong threadpool measurement under load NOT TESTED on Cloud Run; after merge: CI 49273596794 and deploy 49274248416 green, revision or-system-00027-toh passed releaseSha smoke",
+      "status": "FIXED_VERIFIED_AFTER_MERGE"
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-003",
       "title": "Legacy password hashes never upgraded to current scrypt parameters",
       "severity": "Low",
@@ -71,13 +71,13 @@
       "root_cause": "Missing rehash-on-login.",
       "remediation": "needsRehash() + conditional update in the login transaction.",
       "regression_test": "tests/security-hardening.test.ts (MOM-SEC-003); manual Playwright replay",
-      "verification": "PASS isolated",
-      "status": "FIXED_PENDING_MERGE"
+      "verification": "PASS isolated; after merge: CI 49273596794 and deploy 49274248416 green, revision or-system-00027-toh passed releaseSha smoke",
+      "status": "FIXED_VERIFIED_AFTER_MERGE"
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-004",
       "title": "Release authorization: unprotected main and automatic merge+deploy of any non-draft PR with green checks",
       "severity": "Medium",
@@ -96,8 +96,8 @@
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-005",
       "title": "Privileged workflows used mutable action tags",
       "severity": "Medium",
@@ -111,13 +111,13 @@
       "root_cause": "Tag pinning.",
       "remediation": "Pinned every third-party action to a full commit SHA (resolved with git ls-remote) with version comments. After merging main (PR #56), also pinned the new verify-container-security job: google-github-actions auth/setup-gcloud and aquasecurity/trivy-action. The upstream repo has no '0.28.0' tag (only 'v0.28.0'), so that job failed at 'Set up job' on the live deploy run 49269654374. It is now pinned to 915b19bb (commit dated 2024-10-15, consistent with the v0.28.0 release).",
       "regression_test": "Checkov CKV_GHA checks; review",
-      "verification": "PASS (static)",
-      "status": "FIXED_PENDING_MERGE"
+      "verification": "PASS (static); after merge: CI 49273596794 and deploy 49274248416 green, revision or-system-00027-toh passed releaseSha smoke",
+      "status": "FIXED_VERIFIED_AFTER_MERGE"
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-006",
       "title": "CodeQL code scanning not usable on this private repository as originally configured",
       "severity": "Low",
@@ -136,8 +136,8 @@
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-007",
       "title": "Container base images not digest-pinned",
       "severity": "Low",
@@ -156,8 +156,8 @@
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-008",
       "title": "or_private helpers directly executable by authenticated",
       "severity": "Info",
@@ -176,8 +176,8 @@
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-009",
       "title": "Email transport lacks its own CR/LF guard on header values",
       "severity": "Info",
@@ -196,8 +196,8 @@
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-010",
       "title": "Per-email login throttle allows targeted lockout of a known address",
       "severity": "Low",
@@ -216,8 +216,8 @@
     },
     {
       "tested_sha": "af8ab8880e8ac7a09d6e200fb0bf03ba9a686dd2",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-011",
       "title": "clientAddress assumes Cloud Run front end is the only proxy",
       "severity": "Info",
@@ -236,8 +236,8 @@
     },
     {
       "tested_sha": "4dd08f7 (main after PR #58)",
-      "pr": "pending (branch claude/ecstatic-fermi-0f7d1w)",
-      "fix_commit": "pending",
+      "pr": "yotamfried-ux/Or-system#57",
+      "fix_commit": "53a3a713cc4875b9179903d1d2fc70d04ee3f087 (merge)",
       "id": "MOM-SEC-012",
       "title": "Container scanner in the deploy job holding deployer credentials was fetched by mutable reference",
       "severity": "Medium",
@@ -251,8 +251,8 @@
       "root_cause": "Composite actions resolve nested references at run time.",
       "remediation": "PR #58 (Antigravity) replaced the composite action with the official Docker image, which removes the nested action tags. WP-S2 pinned that image by digest (sha256:6c905f47\u2026, aquasec/trivy:latest as of 2026-12-14). Remaining recommendation: run the scan in a job without cloud credentials, and update the pin deliberately.",
       "regression_test": "n/a",
-      "verification": "n/a",
-      "status": "MITIGATED_PENDING_MERGE"
+      "verification": "n/a; after merge: CI 49273596794 and deploy 49274248416 green, revision or-system-00027-toh passed releaseSha smoke",
+      "status": "MITIGATED_VERIFIED_AFTER_MERGE"
     }
   ],
   "false_positives": [
