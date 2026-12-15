@@ -54,8 +54,8 @@ export default async function TraineeProgress() {
         </details>
         <p>{s.displayName} · תחילת ליווי {prefs?.starts_on?short(prefs.starts_on):"טרם נקבע"}</p>
         {prefs?.arm && prefs?.leg ? <p>צד קבוע למדידה · יד {prefs.arm==="right"?"ימין":"שמאל"} · רגל {prefs.leg==="right"?"ימין":"שמאל"}</p> :
-          <form action={setSides} className="row">
-            {["arm","leg"].map(key=><label key={key}>{key==="arm"?"יד קבועה":"רגל קבועה"}<select name={key} className="select" required><option value="">בחירה</option><option value="right">ימין</option><option value="left">שמאל</option></select></label>)}
+          <form action={setSides} className="form-grid">
+            {["arm","leg"].map(key=><label key={key} className="field">{key==="arm"?"יד קבועה":"רגל קבועה"}<select name={key} className="select" required><option value="">בחירה</option><option value="right">ימין</option><option value="left">שמאל</option></select></label>)}
             <button className="btn">שמירת צד קבוע</button>
           </form>}
         {w.length>1&&<p>שינוי מהשקילה הקודמת · <bdi>{(Number(w[0].weight_kg)-Number(w[1].weight_kg)).toFixed(2)}</bdi> ק״ג</p>}

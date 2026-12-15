@@ -107,11 +107,11 @@ export function RecordPaymentForm({
 
   return (
     <form onSubmit={submit} className="stack" style={{ gap: 12 }}>
-      <div className="row" style={{ flexWrap: "wrap", gap: 12 }}>
+      <div className="form-grid">
         {!fixedRelationshipId && (
-          <div className="field" style={{ minWidth: 240 }}>
+          <div className="field span-all">
             <label htmlFor="pay-client-q">חיפוש מתאמנת</label>
-            <div className="row" style={{ gap: 6, marginBottom: 6 }}>
+            <div className="row" style={{ gap: 6, marginBottom: 6, flexWrap: "nowrap" }}>
               <input
                 id="pay-client-q"
                 className="input"
@@ -167,7 +167,7 @@ export function RecordPaymentForm({
           <label htmlFor="pay-date">תאריך קבלה</label>
           <input id="pay-date" type="date" className="input" value={receivedOn} onChange={(e) => setReceivedOn(e.target.value)} required />
         </div>
-        <div className="field" style={{ minWidth: 180 }}>
+        <div className="field">
           <label htmlFor="pay-note">הערה (אופציונלי)</label>
           <input id="pay-note" type="text" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="תשלום ידני" />
         </div>

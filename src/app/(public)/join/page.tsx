@@ -20,7 +20,7 @@ export default async function Join({searchParams}:{searchParams:Promise<{token?:
     await db.auth.activate(String(form.get("email")??""),token);
     redirect("/join?state=pending");
   }
-  return <main id="main" className="panel stack" style={{maxWidth:480,margin:"10vh auto",padding:24}}>
+  return <main id="main" className="panel stack" style={{maxWidth:480,width:"calc(100% - 32px)",margin:"10vh auto",padding:24}}>
     <Wordmark size={36}/><h1>הצטרפות בהזמנה</h1>
     {state==="pending"?<p role="status">אם הכתובת תואמת להזמנה חדשה, בקשת האימות תישלח אליה בדוא״ל.</p>:
       valid?<form className="stack" action={accept}>

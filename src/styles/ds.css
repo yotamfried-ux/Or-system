@@ -296,3 +296,15 @@ input[type="password"]::-ms-clear {
 .pw-rules__mark { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-strong); display: grid; place-items: center; transition: background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease); }
 .pw-rules li[data-ok] { color: var(--ink); font-weight: 600; }
 .pw-rules li[data-ok] .pw-rules__mark { background: var(--primary); border-color: var(--primary); color: var(--hi); }
+
+/* ---------------------------------------------------------------- audit fixes (15 Dec 2026)
+   .form-grid: filter/entry forms as an even grid (never ragged, never a stray control on its own row). */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; align-items: end; }
+.form-grid > .span-all { grid-column: 1 / -1; }
+.form-grid .field { min-width: 0; }
+/* native checkboxes match the site's ink colour at a touch-friendly size (zero specificity: components can override) */
+:where(input[type="checkbox"]) { accent-color: var(--ink); width: 22px; height: 22px; flex: none; }
+
+/* privacy consents: every row is title (start) + status (end) on one line when it fits, otherwise stacked — never mixed per row */
+.priv-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); }
+@media (max-width: 600px) { .priv-row { grid-template-columns: minmax(0, 1fr); } }
