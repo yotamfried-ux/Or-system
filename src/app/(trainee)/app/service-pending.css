@@ -1,0 +1,13 @@
+.sp { gap: 20px; max-width: 860px; margin-inline: auto; width: 100%; }
+.sp-hero { gap: 12px; }
+.sp-hero p { max-width: 60ch; }
+.sp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.sp-steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px 0; border-top: 1px solid var(--line); }
+.sp-steps li:first-child { border-top: 0; }
+.sp-steps li > span:nth-child(2) { display: grid; gap: 2px; }
+.sp-steps__mark { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; border: 1.5px solid var(--line-strong); color: var(--ink-2); }
+.sp-steps li[data-state="done"] .sp-steps__mark { background: var(--primary); border-color: var(--primary); color: var(--hi); }
+.sp-steps li[data-state="now"] .sp-steps__mark { background: var(--hi); border-color: var(--hi); color: var(--ink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--hi) 35%, transparent); animation: sp-pulse 2.4s ease-in-out 3; }
+.sp-steps li[data-state="next"] { color: var(--ink-2); }
+@keyframes sp-pulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--hi) 10%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .sp-steps li[data-state="now"] .sp-steps__mark { animation: none; } }

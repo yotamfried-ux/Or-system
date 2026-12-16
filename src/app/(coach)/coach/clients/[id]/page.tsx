@@ -12,6 +12,8 @@ import { Icon } from "@/components/ui/icons";
 import { Bidi } from "@/components/ui/bidi";
 import { PainSeenButton } from "./pain-seen";
 import { StartMembership, ReplaceMembership } from "./start-membership";
+import { BookingRestrictionControls, CustomerContactEditor, MembershipLifecycleControls } from "./business-controls";
+import { LedgerEntryActions, RecordPaymentForm } from "../../reports/finance-panel";
 import { workoutSuggestions } from "@/lib/suggest-server";
 import { SuggestionCard } from "@/components/coach/suggestion-card";
 import "./profile.css";
@@ -34,6 +36,22 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const m = p.membership as null | { id:string;revision:number;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
   const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean; tier:string; state:string; effective_from:string; effective_until:string|null }[]).filter((x) => x.available && x.tier!==m?.tier && ["published","retired"].includes(x.state) && x.effective_from<=localDate(new Date()) && (!x.effective_until || x.effective_until>localDate(new Date()))) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
+  const today = localDate(new Date());
+  const db = await requestDb();
+  const ownerDetail = s.caps.owner && (tab === "membership" || tab === "overview")
+    ? ((await db.rpc("owner_customer_detail_v1", { p_relationship_id: id })).data as null | {
+        email?: string | null;
+        phone?: string | null;
+        city?: string | null;
+        onboarding_revision?: number;
+        payments?: { id: string; received_on: string; amount_minor: number; currency: string; method: string; external_reference: string }[];
+        restrictions?: { id: string; actions: string[]; reason: string; starts_at: string; ends_at: string | null }[];
+      })
+    : null;
+  const onboardingRes = s.caps.owner && tab === "overview"
+    ? await db.from("onboarding").select("revision, full_name, email, phone, city").eq("relationship_id", id).maybeSingle()
+    : null;
+  const obData = onboardingRes?.data;
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -64,6 +82,21 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       </nav>
 
       {tab === "overview" && <SuggestionCard items={suggestions} relationshipId={id} />}
+      {tab === "overview" && s.caps.owner && onboardingRes?.data && (
+        <section className="panel stack" style={{ gap: 10 }} aria-labelledby="cc-t">
+          <div className="panel-title"><h2 id="cc-t">פרטי קשר וניהול לקוחה</h2></div>
+          <CustomerContactEditor
+            relationshipId={id}
+            revision={onboardingRes.data.revision ?? 0}
+            initial={{
+              full_name: obData?.full_name ?? p.client.name,
+              email: obData?.email ?? ownerDetail?.email ?? "",
+              phone: obData?.phone ?? ownerDetail?.phone ?? "",
+              city: obData?.city ?? ownerDetail?.city ?? "",
+            }}
+          />
+        </section>
+      )}
       {tab === "overview" && (
         <div className="cp-grid">
           <section className="panel" aria-labelledby="nx-t">
@@ -115,8 +148,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
           <section className="panel panel--flush" aria-labelledby="mt-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="mt-t">מדידות</h2></div>
             {p.metrics.length === 0 ? <p className="muted" style={{ padding: 16 }}>אין מדידות.</p> : (
-              <table className="dtable"><caption className="sr-only">מדידות לפי תאריך</caption><thead><tr><th scope="col">תאריך</th><th scope="col">משקל (ק״ג)</th><th scope="col">צעדים</th><th scope="col">היקף מותן (ס״מ)</th></tr></thead>
-                <tbody>{p.metrics.map((x) => <tr key={x.measured_on}><td><bdi className="num">{formatShortDate(x.measured_on + "T12:00:00Z")}</bdi></td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="מותן"><bdi className="num">{(x.circumferences_cm as { waist?: number } | null)?.waist?.toFixed(1) ?? "—"}</bdi></td></tr>)}</tbody></table>
+              <table className="dtable"><caption className="sr-only">מדידות והיקפים לפי תאריך</caption><thead><tr><th scope="col">תאריך</th><th scope="col">משקל (ק״ג)</th><th scope="col">צעדים</th><th scope="col">חזה</th><th scope="col">מותן</th><th scope="col">בטן</th><th scope="col">אגן</th><th scope="col">ירך</th><th scope="col">זרוע</th></tr></thead>
+                <tbody>{p.metrics.map((x) => { const c = (x.circumferences_cm as Record<string, number> | null) ?? {}; return <tr key={x.measured_on}><td><bdi className="num">{formatShortDate(x.measured_on + "T12:00:00Z")}</bdi></td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="חזה"><bdi className="num">{c.chest != null ? c.chest.toFixed(1) : "—"}</bdi></td><td data-label="מותן"><bdi className="num">{c.waist != null ? c.waist.toFixed(1) : "—"}</bdi></td><td data-label="בטן"><bdi className="num">{c.abdomen != null ? c.abdomen.toFixed(1) : "—"}</bdi></td><td data-label="אגן"><bdi className="num">{c.hips != null ? c.hips.toFixed(1) : "—"}</bdi></td><td data-label="ירך"><bdi className="num">{c.thigh != null ? c.thigh.toFixed(1) : "—"}</bdi></td><td data-label="זרוע"><bdi className="num">{c.arm != null ? c.arm.toFixed(1) : "—"}</bdi></td></tr>; })}</tbody></table>
             )}
           </section>
           <section className="panel stack"><h2>מגמות וקבצים משותפים</h2>
@@ -136,18 +169,69 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       )}
 
       {tab === "membership" && (
-        <section className="panel" aria-labelledby="ms-t">
-          <div className="panel-title"><h2 id="ms-t">מסגרת</h2></div>
-          {m ? (
-            <dl className="cp-dl">
-              <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
-              <div><dt>תקופה</dt><dd><bdi className="num">{m.starts_on.split("-").reverse().join(".")}–{m.ends_on.split("-").reverse().join(".")}</bdi></dd></div>
-              <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
-              <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", maximumFractionDigits: 0 }).format(m.price_minor / 100)}</bdi></dd></div>
-            </dl>
-          ) : s.caps.owner ? <StartMembership relationshipId={id} plans={plans} today={localDate(new Date())} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
-          {m?.status==="active"&&s.caps.owner&&<ReplaceMembership id={m.id} revision={m.revision} plans={plans}/>}
-        </section>
+        <div className="stack" style={{ gap: 16 }}>
+          <section className="panel" aria-labelledby="ms-t">
+            <div className="panel-title"><h2 id="ms-t">מסגרת</h2></div>
+            {m ? (
+              <dl className="cp-dl">
+                <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
+                <div><dt>תקופה</dt><dd><bdi className="num">{m.starts_on.split("-").reverse().join(".")}–{m.ends_on.split("-").reverse().join(".")}</bdi></dd></div>
+                <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
+                <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", maximumFractionDigits: 0 }).format(m.price_minor / 100)}</bdi></dd></div>
+              </dl>
+            ) : s.caps.owner ? <StartMembership relationshipId={id} plans={plans} today={today} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
+            {m && s.caps.owner && (
+              <MembershipLifecycleControls
+                relationshipId={id}
+                membershipId={m.id}
+                revision={m.revision}
+                status={m.status}
+                today={today}
+              />
+            )}
+            {m?.status === "active" && s.caps.owner && <ReplaceMembership id={m.id} revision={m.revision} plans={plans} />}
+          </section>
+
+          {s.caps.owner && (
+            <>
+              <section className="panel stack" style={{ gap: 12 }} aria-labelledby="rst-t">
+                <div className="panel-title"><h2 id="rst-t">הגבלות הזמנה ושחרור</h2></div>
+                <BookingRestrictionControls relationshipId={id} restrictions={ownerDetail?.restrictions ?? []} />
+              </section>
+
+              <section className="panel stack" style={{ gap: 12 }} aria-labelledby="cpay-t">
+                <div className="panel-title"><h2 id="cpay-t">תשלומים ויתרות לקוחה</h2></div>
+                <RecordPaymentForm defaultDate={today} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null} />
+                {(ownerDetail?.payments ?? []).length === 0 ? (
+                  <p className="meta">אין תשלומים רשומים ללקוחה זו.</p>
+                ) : (
+                  <div style={{ overflowX: "auto" }}>
+                    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+                      <thead>
+                        <tr style={{ textAlign: "right", borderBottom: "1px solid var(--line, #ddd)" }}>
+                          <th>תאריך</th><th>סכום</th><th>אמצעי</th><th>אסמכתא</th><th>פעולות</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(ownerDetail?.payments ?? []).map((pay) => (
+                          <tr key={pay.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
+                            <td className="num">{pay.received_on}</td>
+                            <td className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: pay.currency || "ILS", maximumFractionDigits: 0 }).format(pay.amount_minor / 100)}</td>
+                            <td>{pay.method}</td>
+                            <td className="num">{pay.external_reference}</td>
+                            <td>
+                              <LedgerEntryActions kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={pay.amount_minor / 100} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+        </div>
       )}
     </div>
   );

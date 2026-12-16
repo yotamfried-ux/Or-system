@@ -116,6 +116,9 @@ test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (
     assert.equal(link.expiresInSeconds, 60);
     const media = await fetch(link.url);
     assert.equal(media.status, 200);
+    const directives = media.headers.get("cache-control")?.toLowerCase().split(/\s*,\s*/);
+    assert.ok(directives?.includes("private") && directives.includes("no-store"),
+      "the object response itself must forbid storage");
     assert.equal(Buffer.compare(Buffer.from(await media.arrayBuffer()), syntheticImage), 0);
     await rpc(trainee.client, "set_private_media_sharing_v1", { p_media_id: mediaId, p_shared: false });
     assert.equal((await download(coach.token)).status, 404);
@@ -139,6 +142,9 @@ test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (
     // same-origin still never leaks a referrer to another origin.
     assert.equal(response.headers.get("referrer-policy"), "same-origin");
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    const body = await response.json();
+    assert.equal(body.status, "ok");
+    assert.equal(body.apiVersion, 1);
   });
 
   await t.test("cron requires its token and records successful heartbeats", async () => {
@@ -162,5 +168,38 @@ test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (
     const oldClient=trainee.client;
     const rows = await oldClient.from("coach_trainees").select("id").eq("id", relationship);
     assert.deepEqual(result(rows, "revoked access"), []);
+  });
+
+  await t.test("published_content_v1 serves approved terms and hides unapproved drafts", async () => {
+    const draftId = randomUUID();
+    const pubId = randomUUID();
+    sql(`insert into public.content_versions (id, kind, tier, version, locale, content, content_sha256, approved_at) values
+      ('${draftId}', 'terms', 'basic', 9901, 'he-IL', '{"title":"טיוטה","text":"טיוטת תנאים סינתטית","disclaimer":"בדיקה"}'::jsonb, decode('00', 'hex'), null),
+      ('${pubId}', 'terms', 'basic', 9902, 'he-IL', '{"title":"תנאי שימוש מאושרים","text":"תנאים סינתטיים מאושרים","disclaimer":"בדיקה"}'::jsonb, decode('01', 'hex'), now() - interval '1 minute')`);
+    try {
+      const pub = result(await anonymous.rpc("published_content_v1", { p_kind: "terms", p_scope: "basic" }), "published terms");
+      assert.equal(pub?.id, pubId);
+      assert.equal(pub?.content?.title, "תנאי שימוש מאושרים");
+    } finally {
+      // Approved versions are immutable by design (published_content_immutable); only the draft can be removed.
+      // The approved synthetic row stays in this disposable database.
+      sql(`delete from public.content_versions where id = '${draftId}'`);
+    }
+  });
+
+  await t.test("auth.claim_email_outbox enforces idempotency and SKIP LOCKED lease", async () => {
+    const key = `integ:${randomUUID()}`;
+    sql(`insert into auth.email_outbox (idempotency_key, kind, recipient_email, subject, body_text)
+         values ('${key}', 'verification', 'synth@example.com', 'Verify', 'Code')
+         on conflict (idempotency_key) do nothing`);
+    sql(`insert into auth.email_outbox (idempotency_key, kind, recipient_email, subject, body_text)
+         values ('${key}', 'verification', 'synth@example.com', 'Verify', 'Code')
+         on conflict (idempotency_key) do nothing`);
+    assert.equal(sql(`select count(*) from auth.email_outbox where idempotency_key = '${key}'`), "1");
+    const claimed = sql(`select count(*) from auth.claim_email_outbox(10) where idempotency_key = '${key}'`);
+    assert.equal(claimed, "1");
+    const secondClaim = sql(`select count(*) from auth.claim_email_outbox(10) where idempotency_key = '${key}'`);
+    assert.equal(secondClaim, "0");
+    sql(`delete from auth.email_outbox where idempotency_key = '${key}'`);
   });
 });

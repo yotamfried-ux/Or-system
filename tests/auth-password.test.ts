@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { hasLettersAndNumbers, isValidPassword } from "../src/lib/auth/password-policy";
 
 vi.mock("server-only", () => ({}));
 
@@ -34,5 +35,16 @@ describe("password helper", () => {
     for (const stored of malformedValues) {
       await expect(verifyPassword("any-password", stored)).resolves.toBe(false);
     }
+  });
+});
+
+describe("password policy", () => {
+  it("requires at least 8 characters with letters and numbers", () => {
+    expect(isValidPassword("Or123456")).toBe(true);
+    expect(isValidPassword("אבגד1234")).toBe(true);
+    expect(isValidPassword("Or12345")).toBe(false);
+    expect(isValidPassword("onlyletters")).toBe(false);
+    expect(isValidPassword("12345678")).toBe(false);
+    expect(hasLettersAndNumbers("a1")).toBe(true);
   });
 });

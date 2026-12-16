@@ -16,13 +16,18 @@
 //                     file) or --deliver=file (written 0600 to LINK_OUT for a
 //                     private Secret Manager handover, then removed)
 //   void            — void every open link of the owner
+//   temp-password   — only for an account that was never activated (no password yet):
+//                     set a strong random temporary password that must be replaced
+//                     at first sign-in, void every open link and revoke sessions.
+//                     --phase=stage writes it 0600 for a private Secret Manager
+//                     handover; --phase=commit applies it. Never printed.
 //   reset-factor    — remove the owner's authenticator (lost phone); she enrols
 //                     again from "החשבון שלי" after signing in with her password.
 //                     All of her sessions are signed out.
-import { createHash, randomUUID } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { createHash, randomInt, randomUUID } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 import pg from "pg";
-import { signed } from "../../src/server/credentials.mjs";
+import { passwordHash, signed } from "../../src/server/credentials.mjs";
 
 const [action, ...rest] = process.argv.slice(2);
 const opt = Object.fromEntries(rest.map((a) => a.replace(/^--/, "").split("=")));
@@ -37,6 +42,16 @@ function fail(message, code = 1) {
 const client = new pg.Client({ connectionString: url });
 await client.connect();
 const q = async (text, values) => (await client.query(text, values)).rows;
+
+// 4 groups of 4 from an alphabet without look-alikes (0/O, 1/l/I): ~22.6 bits per group, ~90 bits in all.
+// Easy to type on a phone, impossible to guess. At least one upper, lower and digit.
+function temporaryPassword() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  for (;;) {
+    const chars = Array.from({ length: 16 }, () => alphabet[randomInt(alphabet.length)]).join("");
+    if (/[A-Z]/.test(chars) && /[a-z]/.test(chars) && /[0-9]/.test(chars)) return chars.match(/.{4}/g).join("-");
+  }
+}
 
 try {
   const owners = await q(`
@@ -54,6 +69,7 @@ try {
     select (u.password_hash is not null) as password_set,
            (u.email_confirmed_at is not null) as email_confirmed,
            (u.banned_until is not null and u.banned_until > now()) as banned,
+           u.password_change_required as temporary_password,
            exists (select 1 from auth.totp_factors f where f.user_id = u.id and f.confirmed_at is not null) as authenticator,
            (select count(*)::int from auth.password_reset_tokens t
              where t.user_id = u.id and t.used_at is null and t.expires_at > now()) as open_links,
@@ -90,6 +106,25 @@ try {
   } else if (action === "void") {
     const { rowCount } = await voidLinks();
     console.log(JSON.stringify({ voided_links: rowCount }));
+  } else if (action === "temp-password") {
+    // Two phases so the password is safely stored before the account depends on it:
+    //   --phase=stage   writes the password to SECRET_OUT and its hash to HASH_OUT (both 0600); no database change
+    //   --phase=commit  sets the hash from HASH_OUT on the account (refused if a password already exists)
+    const before = await facts();
+    if (before.password_set) fail("REFUSED: the account is already activated (a password exists). It is not reset without explicit authorization; use issue to send a password-reset link instead.", 3);
+    if (opt.phase === "stage") {
+      if (!process.env.SECRET_OUT || !process.env.HASH_OUT) fail("SECRET_OUT and HASH_OUT required");
+      const password = temporaryPassword();
+      writeFileSync(process.env.HASH_OUT, await passwordHash(password), { mode: 0o600 });
+      writeFileSync(process.env.SECRET_OUT, password, { mode: 0o600 });
+      console.log(JSON.stringify({ staged: true }));
+    } else if (opt.phase === "commit") {
+      if (!process.env.HASH_OUT) fail("HASH_OUT required");
+      await q("select auth.set_initial_password($1, $2)", [owner, readFileSync(process.env.HASH_OUT, "utf8").trim()]);
+      const after = await facts();
+      console.log(JSON.stringify({ temporary_password_set: after.password_set, change_required: after.temporary_password,
+        open_links: after.open_links, live_sessions: after.live_sessions }));
+    } else fail("--phase=stage|commit required", 2);
   } else if (action === "reset-factor") {
     await client.query("begin");
     const { rowCount } = await client.query("delete from auth.totp_factors where user_id = $1", [owner]);
@@ -148,7 +183,7 @@ try {
     }
     console.log(JSON.stringify({ issued: kind, delivery: deliver, expires_at: expires, earlier_links_voided: true }));
   } else {
-    fail("usage: owner-account.mjs status|issue --deliver=email|file [--hours=48]|void|reset-factor [--owner=<fingerprint>]", 2);
+    fail("usage: owner-account.mjs status|issue --deliver=email|file [--hours=48]|void|temp-password|reset-factor [--owner=<fingerprint>]", 2);
   }
 } finally {
   await client.end().catch(() => {});

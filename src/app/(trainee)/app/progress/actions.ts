@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { requireTrainee } from "@/lib/session";
+import { requireService } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 
@@ -8,7 +8,7 @@ export type MetricsInput = { date: string; weight: number | null; steps: number 
 
 /** U08: record (merge) one day's measurements; mirrors record_progress_metrics_v2 validation (adds the free "general feeling" note). */
 export async function recordMetrics(m: MetricsInput): Promise<ActionResult<null>> {
-  const s = await requireTrainee();
+  const s = await requireService();
   if (!s.relationshipId) return { ok: false, code: "relationship_unavailable", message: "החשבון לא מחובר לאור." };
   const note = (m.note ?? "").trim() || null;
   const circ = Object.fromEntries(Object.entries(m.circumferences).filter(([, v]) => Number.isFinite(v)));

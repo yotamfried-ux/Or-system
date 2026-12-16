@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { z } from "zod";
 import { serviceDb } from "@/lib/db/service";
-import { errorResponse, jsonResponse } from "@/server/http";
+import { clientAddress, errorResponse, jsonResponse } from "@/server/http";
 
 // LP05 narrow public intake. Validates, drops honeypot submissions, derives a
 // keyed hash of the client address (no raw IP stored) and calls the
@@ -33,8 +33,9 @@ export async function POST(request: Request) {
     return jsonResponse({ error: { code: "invalid_lead", field: typeof field === "string" ? field : undefined } }, 400);
   }
   const v = parsed.data;
-  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
+  const address = clientAddress(request.headers);
   const sourceHash = createHmac("sha256", secret).update(address).digest("hex");
+  // nosemgrep -- reviewed: service-only intake RPC with validated input, idempotent per lead id and rate limited per source (MOM-SEC-S2).
   const { data, error } = await serviceDb().rpc("submit_lead_v1", {
     p_lead_id: v.id, p_name: v.name, p_contact_kind: v.contactKind, p_contact: v.contact,
     p_plan_code: v.planCode || null, p_message: v.message?.trim() || null, p_notice_version: v.noticeVersion, p_source_hash: sourceHash,

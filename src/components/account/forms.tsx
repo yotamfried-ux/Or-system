@@ -3,21 +3,21 @@ import { useActionState, useMemo } from "react";
 import qrcode from "qrcode-generator";
 import { NewPasswordPair, PasswordField } from "@/components/auth/password-field";
 import { Icon } from "@/components/ui/icons";
-import { beginFactor, cancelFactor, changePassword, confirmFactor, requestEmailChange, type EnrolState, type FormState } from "./actions";
+import { beginFactor, cancelFactor, changePassword, confirmFactor, removeFactor, requestEmailChange, saveContact, saveName, type EnrolState, type FormState } from "@/server/account-actions";
 
 function FormError({ state }: { state: FormState }) {
   return state.field === "form" && state.error ? <p className="banner banner--urgent" role="alert"><Icon name="alert" size={18} />{state.error}</p> : null;
 }
 const err = (s: FormState, f: string) => (s.field === f ? s.error : undefined);
 
-export function ChangePasswordForm() {
+export function ChangePasswordForm({ temporary = false }: { temporary?: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(changePassword, {});
   return (
     <form action={action} className="stack acct-form" noValidate>
-      <PasswordField name="current" label="סיסמה נוכחית" autoComplete="current-password" error={err(state, "current")} />
+      <PasswordField name="current" label={temporary ? "הסיסמה הזמנית" : "סיסמה נוכחית"} autoComplete="current-password" error={err(state, "current")} />
       <NewPasswordPair idPrefix="ac-new-" errors={{ password: err(state, "password"), confirm: err(state, "confirm") }} />
       <FormError state={state} />
-      <button className="btn btn--primary acct-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? "מעדכנת…" : "עדכון הסיסמה"}</button>
+      <button className="btn btn--primary acct-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? "מעדכנת…" : temporary ? "שמירה וכניסה למערכת" : "עדכון הסיסמה"}</button>
     </form>
   );
 }
@@ -44,15 +44,16 @@ export function EmailChangeForm({ current, available }: { current: string; avail
 
 function Qr({ text }: { text: string }) {
   const svg = useMemo(() => { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 5, margin: 3, scalable: true }); }, [text]);
+  // nosemgrep -- SVG generated locally by qrcode-generator from a server-made otpauth URI; it contains only path data (reviewed MOM-SEC-S2).
   return <div className="acct-qr" role="img" aria-label="קוד QR לסריקה באפליקציית האימות" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
-export function FactorEnrol({ replacing }: { replacing: boolean }) {
+export function FactorEnrol({ replacing, purpose = "owner" }: { replacing: boolean; purpose?: "owner" | "signin" }) {
   const [start, startAction, starting] = useActionState<EnrolState, FormData>(beginFactor, {});
   const [conf, confAction, confirming] = useActionState<FormState, FormData>(confirmFactor, {});
   if (!start.seed) return (
     <form action={startAction} className="stack acct-form" noValidate>
-      <p>{replacing ? "בהחלפה, הקודים מהאפליקציה הקודמת מפסיקים לעבוד מיד, והאפליקציה החדשה פעילה אחרי אישור הקוד הראשון." : "כדי להתחיל, מאשרים את הסיסמה הנוכחית. מיד אחר כך יוצג קוד QR לסריקה."}</p>
+      <p>{replacing ? "בהחלפה, הקודים מהאפליקציה הקודמת מפסיקים לעבוד מיד, והאפליקציה החדשה פעילה אחרי אישור הקוד הראשון." : purpose === "signin" ? "אחרי החיבור, בכל כניסה לחשבון תתבקשו גם לקוד מהאפליקציה. מאשרים את הסיסמה הנוכחית, ומיד יוצג קוד QR לסריקה." : "כדי להתחיל, מאשרים את הסיסמה הנוכחית. מיד אחר כך יוצג קוד QR לסריקה."}</p>
       <PasswordField name="current" label="סיסמה נוכחית" autoComplete="current-password" error={err(start, "current")} />
       {start.error && start.field !== "current" && <p className="banner banner--warn" role="alert"><Icon name="alert" size={18} />{start.error}</p>}
       <button className="btn btn--primary acct-submit" type="submit" disabled={starting} aria-busy={starting}>{starting ? "מכינה…" : replacing ? "החלפת אפליקציית אימות" : "חיבור אפליקציית אימות"}</button>
@@ -85,5 +86,66 @@ export function FactorEnrol({ replacing }: { replacing: boolean }) {
       </form>
       <form action={cancelFactor}><button className="btn btn--ghost btn--sm" type="submit">ביטול</button></form>
     </div>
+  );
+}
+
+/** Saved feedback that is announced to screen readers and fades in (respecting reduced motion via ds tokens). */
+function Saved({ text }: { text?: string }) {
+  return text ? <p className="acct-saved" role="status"><Icon name="check" size={16} />{text}</p> : null;
+}
+
+export function NameForm({ current }: { current: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveName, {});
+  return (
+    <form action={action} className="stack-sm acct-form" noValidate>
+      <div className="field">
+        <label htmlFor="ac-name">שם מלא</label>
+        <div className="acct-inline">
+          <input id="ac-name" name="name" className="input" defaultValue={current} autoComplete="name" maxLength={120} required
+            aria-invalid={err(state, "name") ? true : undefined} aria-describedby={err(state, "name") ? "ac-name-e" : undefined} />
+          <button className="btn btn--quiet" type="submit" disabled={pending} aria-busy={pending}>{pending ? "שומרת…" : "שמירה"}</button>
+        </div>
+        {err(state, "name") && <p id="ac-name-e" className="error" role="alert"><Icon name="alert" size={16} />{err(state, "name")}</p>}
+      </div>
+      <Saved text={state.ok} />
+    </form>
+  );
+}
+
+export function ContactForm({ phone, city }: { phone: string; city: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveContact, {});
+  return (
+    <form action={action} className="stack acct-form" noValidate>
+      <div className="acct-pair">
+        <div className="field">
+          <label htmlFor="ac-phone">טלפון</label>
+          <input id="ac-phone" name="phone" type="tel" className="input ltr" defaultValue={phone} autoComplete="tel" inputMode="tel" maxLength={35} required
+            aria-invalid={err(state, "phone") ? true : undefined} aria-describedby={err(state, "phone") ? "ac-phone-e" : undefined} />
+          {err(state, "phone") && <p id="ac-phone-e" className="error" role="alert"><Icon name="alert" size={16} />{err(state, "phone")}</p>}
+        </div>
+        <div className="field">
+          <label htmlFor="ac-city">עיר</label>
+          <input id="ac-city" name="city" className="input" defaultValue={city} autoComplete="address-level2" maxLength={200} required
+            aria-invalid={err(state, "city") ? true : undefined} aria-describedby={err(state, "city") ? "ac-city-e" : undefined} />
+          {err(state, "city") && <p id="ac-city-e" className="error" role="alert"><Icon name="alert" size={16} />{err(state, "city")}</p>}
+        </div>
+      </div>
+      <FormError state={state} />
+      <Saved text={state.ok} />
+      <button className="btn btn--quiet acct-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? "שומרת…" : "שמירת פרטי הקשר"}</button>
+    </form>
+  );
+}
+
+export function RemoveFactorForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(removeFactor, {});
+  return (
+    <form action={action} className="stack acct-form" noValidate>
+      <p>אחרי הניתוק, הכניסה לחשבון תהיה עם סיסמה בלבד. אפשר לחבר אפליקציה מחדש בכל רגע.</p>
+      <PasswordField name="current" label="סיסמה נוכחית (לאישור)" autoComplete="current-password" error={err(state, "current")} />
+      <FormError state={state} />
+      {state.error && state.field !== "current" && state.field !== "form" && <p className="banner banner--warn" role="alert"><Icon name="alert" size={18} />{state.error}</p>}
+      <button className="btn btn--quiet acct-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? "מנתקת…" : "ניתוק אפליקציית האימות"}</button>
+    </form>
   );
 }

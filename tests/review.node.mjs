@@ -120,7 +120,8 @@ test("verification guard refuses staging, remote hosts and connection overrides"
 test("template structures are independent and require actual prescriptions",async()=>{
   const {outline,categories}=await import("../src/lib/programs/training.ts");
   const {validate}=await import("../src/lib/programs/model.ts");
-  assert.equal(categories.length,8);
+  assert.equal(categories.length,10);
+  assert.ok(categories.includes("נשים") && categories.includes("גברים"));
   for(const category of categories) {
     const base=outline(category);
     assert.ok(base.length);

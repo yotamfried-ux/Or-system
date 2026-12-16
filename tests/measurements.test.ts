@@ -17,6 +17,12 @@ describe("measurementsDue", () => {
     const [w] = measurementsDue([{ measured_on: "2026-12-04", weight_kg: "62.5", circumferences_cm: null }], "2026-12-05");
     expect(w.due).toBe(false);
   });
+  it("supports per-plan and per-trainee cadence overrides", () => {
+    const rows = [{ measured_on: "2026-11-28", weight_kg: 63, circumferences_cm: { waist: 70 } }];
+    const [w, c] = measurementsDue(rows, "2026-12-12", { weightEveryDays: 14, circumferencesEveryDays: 14 });
+    expect([w.due, w.cadence, w.dueOn]).toEqual([true, "פעם בשבועיים", "2026-12-12"]);
+    expect([c.due, c.cadence, c.dueOn]).toEqual([true, "פעם בשבועיים", "2026-12-12"]);
+  });
 });
 
 describe("nextOccurrence (coach follow-up date)", () => {

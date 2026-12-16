@@ -21,12 +21,14 @@ export function Builder({ prefs, suggestions, programId, initialName, initialWor
   const [workouts, setWorkouts] = useState<Workout[]>(initialWorkouts.length ? initialWorkouts : [{ uid: uid(), key: "A", name: "אימון A", classification: "full_body", groups: [] }]);
   const [active, setActive] = useState(0);
   const [query, setQuery] = useState("");
+  const [pickerLimit, setPickerLimit] = useState(40);
   const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [assignTo, setAssignTo] = useState("");
   const [pending, start] = useTransition();
   const w = workouts[active];
   const problems = useMemo(() => validate(name, workouts), [name, workouts]);
-  const results = library.filter((l) => !query || l.name.includes(query) || l.category.includes(query)).slice(0, 40);
+  const allResults = library.filter((l) => !query || l.name.includes(query) || l.category.includes(query));
+  const results = allResults.slice(0, pickerLimit);
 
   function patchWorkout(fn: (w: Workout) => Workout) { setWorkouts((all) => all.map((x, i) => (i === active ? fn(x) : x))); setMsg(null); }
   function patchGroup(gi: number, fn: (g: Group) => Group) { patchWorkout((x) => ({ ...x, groups: x.groups.map((g, i) => (i === gi ? fn(g) : g)) })); }
@@ -136,7 +138,7 @@ export function Builder({ prefs, suggestions, programId, initialName, initialWor
                           {e.sets.map((s, si) => {
                             const sp = setProblem(s);
                             const field = (k: keyof SetRx, label: string, mode: "numeric" | "decimal" | "text" = "numeric") => (
-                              <label className="pb-cell" role="cell"><span className="sr-only">{label}, סט {si + 1}</span>
+                              <label className="pb-cell" role="cell"><span className="sr-only">{label}<span className="pb-cell__set">, סט {si + 1}</span></span>
                                 <input className="input num" inputMode={mode === "text" ? undefined : mode} value={(s[k] as string | number | undefined) ?? ""} aria-invalid={sp && (k === "reps" || k === "rest_seconds") ? true : undefined}
                                   onChange={(ev) => patchExercise(gi, ei, (x) => ({ ...x, sets: x.sets.map((y, j) => (j === si ? { ...y, [k]: mode === "text" ? ev.target.value : num(ev.target.value) } : y)) }))} />
                               </label>
@@ -167,10 +169,17 @@ export function Builder({ prefs, suggestions, programId, initialName, initialWor
           <label><input type="checkbox" checked={accessory} onChange={e=>setAccessory(e.target.checked)}/> תרגיל עזר · {accessory?prefs.accessory:prefs.rest} שניות מנוחה</label>
           <h2 id="lib-t" style={{ fontSize: 18, marginBottom: 8 }}>מאגר תרגילים</h2>
           <label className="sr-only" htmlFor="libq">חיפוש תרגיל</label>
-          <input id="libq" className="input" type="search" placeholder="חיפוש לפי שם או אזור" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input id="libq" className="input" type="search" placeholder="חיפוש לפי שם או אזור" value={query} onChange={(e) => { setQuery(e.target.value); setPickerLimit(40); }} />
           <p className="meta" style={{ margin: "8px 0" }}>לחיצה מוסיפה לאימון <bdi>{w?.key}</bdi>. אם הקבוצה האחרונה היא סופר-סט או ג׳ייאנט-סט שעוד לא מלאה, התרגיל מצטרף אליה.</p>
           {library.length === 0 ? <p className="muted">המאגר ריק. אפשר להוסיף תרגילים בלשונית מאגר התרגילים.</p> : (
-            <ul className="pb-libl">{results.map((l) => <li key={l.id}><button onClick={() => addExercise(l)}><span><b>{l.name}</b><span className="meta">{l.category}</span></span><Icon name="plus" /></button></li>)}</ul>
+            <>
+              <ul className="pb-libl">{results.map((l) => <li key={l.id}><button type="button" onClick={() => addExercise(l)}><span><b>{l.name}</b><span className="meta">{l.category}</span></span><Icon name="plus" /></button></li>)}</ul>
+              {allResults.length > results.length && (
+                <button type="button" className="btn btn--sm btn--quiet" style={{ marginTop: 8, width: "100%" }} onClick={() => setPickerLimit((n) => n + 40)}>
+                  הצג עוד ({allResults.length - results.length} נוספים)
+                </button>
+              )}
+            </>
           )}
         </aside>
       </div>

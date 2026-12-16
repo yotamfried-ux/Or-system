@@ -1,11 +1,11 @@
-import { requireTrainee } from "@/lib/session";
+import { requireService } from "@/lib/session";
 import { loadThread } from "@/lib/chat";
 import { ChatThread } from "@/components/chat/thread";
 
 export const metadata = { title: "הודעות" };
 
 export default async function TraineeMessages() {
-  const s = await requireTrainee();
+  const s = await requireService();
   if (!s.relationshipId) return <div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3></div>;
   const messages = await loadThread(s.relationshipId, s.userId);
   return (

@@ -8,16 +8,20 @@ export const traineeNav: NavItem[] = [
   { href: "/app/progress", label: "התקדמות", icon: "chart" },
   { href: "/app/calendar", label: "לוח שנה", icon: "calendar" },
   { href: "/app/messages", label: "הודעות", icon: "chat" },
-  { href: "/app/account", label: "חשבון", icon: "user" },
+  { href: "/app/account", label: "החשבון שלי", short: "חשבון", icon: "user" },
 ];
 
-export function TraineeShell({ children }: { children: React.ReactNode }) {
+/** Before Or starts a service, only the home status and the account are reachable (the rest is gated server-side). */
+export const pendingNav: NavItem[] = [traineeNav[0], traineeNav[traineeNav.length - 1]];
+
+export function TraineeShell({ children, limited = false }: { children: React.ReactNode; limited?: boolean }) {
+  const items = limited ? pendingNav : traineeNav;
   return (
     <div className="shell shell--trainee">
       <header className="tnav"><Link href="/app" aria-label="אור · היום" style={{ textDecoration: "none" }}><Wordmark size={26} /></Link>
-        <nav aria-label="ניווט ראשי"><NavLinks items={traineeNav} className="" /></nav></header>
+        <nav aria-label="ניווט ראשי"><NavLinks items={items} className="" /></nav></header>
       <main id="main" className="shell__main" tabIndex={-1}>{children}</main>
-      <BottomNav items={traineeNav} label="ניווט ראשי" />
+      <BottomNav items={items} label="ניווט ראשי" />
     </div>
   );
 }

@@ -2,6 +2,8 @@ import { requireCoach } from "@/lib/session";
 import { CoachShell } from "@/components/shell/coach-shell";
 
 export default async function CoachLayout({ children }: { children: React.ReactNode }) {
-  const s = await requireCoach();
+  const s = await requireCoach({ passwordChange: true });
+  // Temporary password still in use: no navigation into the dashboard until a new password is chosen.
+  if (s.mustChangePassword) return <div className="shell shell--first"><main id="main" className="shell__main" tabIndex={-1}>{children}</main></div>;
   return <CoachShell name={s.displayName} owner={s.caps.owner}>{children}</CoachShell>;
 }

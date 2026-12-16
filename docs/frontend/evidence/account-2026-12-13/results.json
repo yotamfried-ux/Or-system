@@ -1,0 +1,626 @@
+[
+  {
+    "name": "login",
+    "path": "/login",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "login-error",
+    "path": "/login",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "register",
+    "path": "/register",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "register-errors",
+    "path": "/register",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "register-check",
+    "path": "/register/check",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "register-link-expired",
+    "path": "/register/check",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "reset",
+    "path": "/reset",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "onboarding-welcome",
+    "path": "/onboarding",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "app-service-pending",
+    "path": "/app",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "app-account",
+    "path": "/app/account",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "coach-account",
+    "path": "/coach/account",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "login-code",
+    "path": "/login/code",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  },
+  {
+    "name": "register-closed",
+    "path": "/register",
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 375,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 430,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "dir": "rtl"
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "dir": "rtl",
+        "axe": []
+      },
+      {
+        "width": 1920,
+        "overflow": false,
+        "dir": "rtl"
+      }
+    ]
+  }
+]

@@ -23,3 +23,8 @@ Recovered and sanitized from `.bridge/roadmap_checklist.md` and `.bridge/P1_BRIE
 12. **R-12 / R-13 (Palette Purity & Audits):** Remove any leftover prototype/host refs; update color-audit to Momentus palette without weakening contrast/status checks.
 13. **R-14 / R-15 / R-18 / R-19 (Manifest, Traceability, Content Checks, Visual Diff):** Asset manifest, atomic coverage matrix in `docs/specification/requirements-traceability.md`, automated Hebrew content completeness tests, Playwright screenshots vs `design/references/or-momentus-2026-12-11.html` at `320..1920`, and E2E journeys A–I.
 14. **R-17 (Private GCS Media Storage):** Storage adapter + signed upload/read URLs + PostgreSQL metadata + coach/trainee isolation (request GCP bucket provisioning separately when ready).
+
+## Account experience and self-service (V1 §31, 13.12.2026)
+- `[x]` **R-20**: One login, role routing from server permissions, trainee self-registration with email verification (gated, default closed), "החשבון שלי" for both roles, trainee authenticator, temporary-password expiry, service-pending state.
+- `[ ]` **R-21 (Operator)**: Verify the Resend sending domain and set `RESEND_API_KEY` / `EMAIL_FROM` on Cloud Run. Then, after owner and legal approval plus an approved privacy notice, set `PUBLIC_REGISTRATION=on` (`docs/handoff/account-runbook.md`).
+- `[ ]` **R-22 (Future, spec only)**: Subscriptions and payments. A verified provider event creates or extends a `membership`; renewal, cancellation and invoices go through a provider chosen by Or. Prices are set by Or. Nothing is implemented until the provider and the legal terms are approved.

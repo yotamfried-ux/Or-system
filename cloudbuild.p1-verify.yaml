@@ -2,18 +2,30 @@ substitutions:
   _TIER: fast
   _RUN_ID: manual
   _VERIFY_BUCKET: ''
+  _VERIFY_IMAGE: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+  _SKIP_STATIC: '0'
 steps:
   - id: verify
-    name: node:24-bookworm
+    name: '${_VERIFY_IMAGE}'
     entrypoint: bash
     env:
       - 'TIER=${_TIER}'
+      - 'SKIP_STATIC_CHECKS=${_SKIP_STATIC}'
       - 'GCS_PROGRESS_BUCKET=${_VERIFY_BUCKET}'
       - 'GCS_TECHNIQUE_BUCKET=${_VERIFY_BUCKET}'
       - 'GCS_MEDICAL_BUCKET=${_VERIFY_BUCKET}'
       - 'GCS_SITE_BUCKET=${_VERIFY_BUCKET}'
       - 'GCS_PROFESSIONAL_BUCKET=${_VERIFY_BUCKET}'
-    args: ['-ec', 'bash scripts/verify/cloud.sh "$$TIER" && echo "$BUILD_ID" > /workspace/.verification-passed']
+    args:
+      - -ec
+      - |
+        if bash scripts/verify/cloud.sh "$$TIER"; then
+          echo "$BUILD_ID" > /workspace/.verification-passed
+        else
+          rc=$$?
+          echo "$${rc}" > /workspace/.verification-failed
+          exit "$$rc"
+        fi
     allowExitCodes: [1, 2]
   - id: evidence
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
@@ -22,11 +34,16 @@ steps:
     args:
       - -euc
       - |
-        if [[ "$$TIER" == full && "$$BUCKET" =~ ^or-review-verify-[a-z0-9-]+$$ && "$$RUN_ID" =~ ^[A-Za-z0-9_-]{1,64}$$ && -d verify-evidence ]]; then
-          gcloud storage cp -r verify-evidence "gs://$$BUCKET/runs/$$RUN_ID/$BUILD_ID/"
+        if [[ "$$TIER" =~ ^(full|integration)$$ && "$$BUCKET" =~ ^or-review-verify-[a-z0-9-]+$$ && "$$RUN_ID" =~ ^[A-Za-z0-9_-]{1,64}$$ && -d verify-evidence ]]; then
+          gcloud storage cp -r verify-evidence "gs://$$BUCKET/runs/$$RUN_ID/$BUILD_ID/" || true
+        fi
+        if [[ -f /workspace/.verification-failed ]]; then
+          rc="$$(cat /workspace/.verification-failed)"
+          echo "Cloud Build verification stage ($$TIER) failed with exit code $$rc (BUILD_ID=$BUILD_ID)" >&2
+          exit "$$rc"
         fi
         test "$$(cat /workspace/.verification-passed)" = "$BUILD_ID"
-timeout: 3600s
+timeout: 1800s
 options:
   machineType: E2_HIGHCPU_8
   logging: CLOUD_LOGGING_ONLY

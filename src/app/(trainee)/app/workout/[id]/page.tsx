@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadWorkout } from "@/lib/workout/load";
+import { requireService } from "@/lib/session";
 import { formatDate, formatTime } from "@/lib/dates";
 import { StartWorkoutButton } from "../../start-button";
 import { WorkoutScreen } from "./workout-screen";
@@ -9,6 +10,7 @@ import "./workout.css";
 export const metadata = { title: "אימון" };
 
 export default async function WorkoutPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireService();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const w = await loadWorkout(id);

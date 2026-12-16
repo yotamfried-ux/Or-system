@@ -14,10 +14,10 @@ export async function reportPain(calendarWorkoutId: string, notes: string, opera
 }
 
 import type { QueuedOp } from "@/lib/workout/queue";
-import { requireTrainee } from "@/lib/session";
+import { requireService } from "@/lib/session";
 
 export async function sync(op:QueuedOp) {
-  await requireTrainee();
+  await requireService();
   const db=await requestDb();
   const {data,error}=await db.rpc("sync_workout_v1",{
     p_session_id:op.sessionId,p_operation_id:op.opId,p_base_revision:op.baseRevision??0,p_command:op.command as never,
@@ -26,7 +26,7 @@ export async function sync(op:QueuedOp) {
 }
 
 export async function canonical(id:string) {
-  await requireTrainee();
+  await requireService();
   const db=await requestDb();
   const {data:session}=await db.from("workout_sessions").select("revision, state").eq("id",id).single();
   const {data:sets}=await db.from("workout_sets").select("item_id, ordinal, weight_kg, reps, completed").eq("session_id",id);

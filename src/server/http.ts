@@ -4,6 +4,16 @@ export function bearerCredential(header: string | null): string | null {
   return /^Bearer ([A-Za-z0-9._~-]{1,8192})$/i.exec(header ?? "")?.[1] ?? null;
 }
 
+/** Client address for abuse controls (rate limits, throttles). Cloud Run's Google front end appends the address it
+ *  observed as the LAST X-Forwarded-For entry; earlier entries are client-supplied and must never key a limit.
+ *  X-Real-IP is not set by Google and is ignored. Without a usable hop every request shares one bucket (fail closed).
+ *  If an external HTTPS load balancer is placed in front, it appends its own address: revisit before that change. */
+export function clientAddress(headers: Headers): string {
+  const hops = (headers.get("x-forwarded-for") ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+  const last = hops.at(-1);
+  return last && last.length <= 64 && /^[0-9a-fA-F.:]+$/.test(last) ? last : "unknown";
+}
+
 export function cronAuthorized(header: string | null, secret: string | undefined): boolean {
   const token = bearerCredential(header);
   if (!token || !secret) return false;

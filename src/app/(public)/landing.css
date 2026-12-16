@@ -102,16 +102,21 @@
 @media (min-width: 768px) { .lp-motiv { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; padding: 28px; } .lp-motiv__text { padding: 24px 0; padding-inline-end: 32px; } }
 
 /* --------------------------------------------------------------- 3 · misconceptions: open editorial row */
-.lp-myths__list { list-style: none; margin: 0; padding: 0; display: grid; }
-.lp-myths__list li { display: grid; gap: 12px; align-content: start; padding: 28px 4px; border-top: 1px solid var(--line); }
-.lp-myths__n { font-family: var(--font-inter, Inter), sans-serif; font-weight: 800; font-size: 14px; color: var(--ink-3); letter-spacing: .08em; }
-.lp-myths__q { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 2.3vw, 28px); line-height: 1.3; color: var(--ink); text-wrap: balance; }
+.lp-myths__list { list-style: none; margin: 0; padding: 0; display: grid; border-bottom: 1px solid var(--line); }
+.lp-myths__list li { display: grid; gap: 12px; align-items: start; padding: 28px 4px; border-top: 1px solid var(--line); }
+.lp-myths__n { font-family: var(--font-inter, Inter), sans-serif; font-weight: 800; font-size: 13px; color: var(--ink-3); letter-spacing: .08em; }
+.lp-myths__q { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 2.3vw, 28px); line-height: 1.3; color: var(--ink); text-wrap: balance; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--ink-3); }
 .lp-myths__a { color: var(--ink-2); font-size: 16.5px; }
 @media (min-width: 860px) {
-  .lp-myths__list { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-  .lp-myths__list li { border-top: 0; padding: 32px 28px 8px; }
-  .lp-myths__list li + li { border-inline-start: 1px solid var(--line); }
+  .lp-myths__list li { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.3fr); gap: 28px; padding: 32px 4px; align-items: baseline; }
 }
+
+.lp-faq-ask { display: grid; gap: 10px; margin-top: 16px; }
+.lp-faq-ask__label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.lp-faq-ask__input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: inherit; background: var(--surface, #fff); color: var(--ink); resize: vertical; }
+.lp-faq-ask__pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-faq-ask__pill { border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.lp-faq-ask__pill[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
 
 /* --------------------------------------------------------------- 4 · about: overlapping media + text on the page */
 .lp-about2 { display: grid; gap: 40px; align-items: center; }
@@ -173,9 +178,11 @@
 .lp .svc-flip { background: transparent; perspective: 1600px; }
 .svc-flip:not(.is-flipped):hover .svc-face--front { box-shadow: var(--shadow); }
 .svc-flip:not(.is-flipped):hover .svc-media img { transform: scale(1.04); }
-.svc-flip__inner { display: grid; flex: 1; transition: transform .75s var(--lp-ease); transform-style: preserve-3d; }
+.svc-flip__inner { display: grid; flex: 1; transition: transform .7s cubic-bezier(.65, 0, .35, 1); transform-style: preserve-3d; will-change: transform; }
 .svc-face { grid-area: 1 / 1; display: flex; flex-direction: column; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--sky);
-  border-radius: var(--lp-r); cursor: pointer; transition: box-shadow var(--lp-hover) var(--lp-ease), visibility 0s 0s; }
+  border-radius: var(--lp-r); cursor: pointer; transition: box-shadow var(--lp-hover) var(--lp-ease), visibility 0s .35s; }
+/* Safari/iOS ignore the face's backface-visibility for positioned children (badge, WhatsApp link): hide them too. */
+.svc-face * { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .svc-face--back { transform: rotateY(180deg); padding: 26px 22px 22px; gap: 14px; }
 .svc-face--back h4 { font-family: var(--font-display); font-size: 26px; font-weight: 900; line-height: 1.2; }
 .svc-face--back ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
@@ -191,16 +198,16 @@
 .lp .svc-card[data-card=shared] .svc-face--back .btn--accent { background: var(--primary); border-color: var(--primary); color: #fff; }
 .lp .svc-card[data-card=shared] .svc-face--back .btn--quiet { background: transparent; }
 .is-flipped .svc-flip__inner { transform: rotateY(180deg); }
-/* The face turned away is hidden once past edge-on (visible for the first half of the turn), so it never stacks
-   behind the visible face for contrast or hit-testing; the incoming face appears at once. */
-.svc-face[aria-hidden=true] { visibility: hidden; transition: box-shadow var(--lp-hover) var(--lp-ease), visibility 0s .35s; }
+/* Exactly one face is visible at any moment: the turned-away face hides, and the incoming one appears, at the edge-on
+   midpoint (.35s = half of the .7s symmetric turn), so nothing from the front ever shows through the back. */
+.svc-face[aria-hidden=true] { visibility: hidden; }
 
 /* --------------------------------------------------------------- 6 · suitability */
 .lp-fit { display: grid; gap: 32px; align-items: start; }
 .lp-fit__head { display: grid; gap: 14px; justify-items: start; }
 .lp-fit__head .btn { margin-top: 8px; }
 .lp-fit__lists { display: grid; gap: 16px; }
-.lp-fit ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.lp-fit :where(ul) { list-style: none; margin: 0; padding: 0; display: grid; }
 .lp-fit__yes { background: var(--surface); border-radius: var(--lp-r); padding: 8px 22px; box-shadow: var(--bubble-shadow); border: 1px solid var(--line); }
 .lp-fit__yes li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 14px 0; font-size: 17px; font-weight: 600; line-height: 1.5; }
 .lp-fit__yes li + li { border-top: 1px solid var(--line); }
@@ -227,7 +234,7 @@
 .lp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .lp-chip { position: relative; display: inline-flex; }
 .lp-chip input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.lp-chip span { display: inline-flex; align-items: center; min-height: 46px; padding: 9px 18px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); font-weight: 700; line-height: 1.35;
+.lp-chip span { display: inline-flex; align-items: center; min-height: 46px; padding: 9px 18px; border-radius: 26px; border: 1.5px solid var(--line-strong); background: var(--surface); font-weight: 700; line-height: 1.35;
   transition: background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease), color var(--t-state) var(--ease), transform var(--t-press) var(--ease); }
 .lp-chip input:hover + span { border-color: var(--ink); }
 .lp-chip input:active + span { transform: scale(.97); }
@@ -247,15 +254,16 @@
 .lp-faq2__head { display: grid; gap: 12px; justify-items: start; }
 .lp-faq2__head .btn { margin-top: 6px; }
 .lp-faq2__list { display: grid; gap: 10px; }
-.lp-faq2 details { background: var(--surface); border-radius: 22px; box-shadow: 0 1px 2px rgb(26 26 26 / 5%); border: 1px solid var(--line); transition: box-shadow var(--t-state) var(--ease), border-color var(--t-state) var(--ease); }
+.lp-faq2 details { background: var(--surface); border-radius: 22px; box-shadow: 0 1px 2px rgb(26 26 26 / 5%); border: 1px solid var(--line); transition: box-shadow var(--t-state) var(--ease), border-color var(--t-state) var(--ease), background-color var(--t-state) var(--ease); }
 .lp-faq2 details:hover { border-color: var(--line-strong); }
-.lp-faq2 details[open] { box-shadow: var(--bubble-shadow); }
+/* Opening a question closes the previous one (details[name]); the open one turns light blue. */
+.lp-faq2 details[open] { box-shadow: var(--bubble-shadow); background: var(--sky); border-color: var(--sky-2); }
 .lp-faq2 summary { list-style: none; cursor: pointer; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; padding-inline-start: 22px; font-weight: 800; font-size: 17px; line-height: 1.4; border-radius: 22px; }
 .lp-faq2 summary::-webkit-details-marker { display: none; }
 .lp-faq2 summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .lp-faq2__t { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; transition: transform .45s var(--lp-ease), background-color var(--t-state) var(--ease), color var(--t-state) var(--ease); }
-.lp-faq2 details[open] .lp-faq2__t { transform: rotate(45deg); background: var(--hi); color: var(--ink); }
-.lp-faq2__a p { padding: 0 22px 20px; color: var(--ink-2); max-width: 64ch; }
+.lp-faq2 details[open] .lp-faq2__t { transform: rotate(45deg); background: var(--primary); color: #fff; }
+.lp-faq2__a p { padding: 0 22px 20px; color: var(--ink); max-width: 64ch; }
 /* Smooth open where supported (progressive enhancement); other browsers open instantly. */
 @supports (interpolate-size: allow-keywords) {
   .lp-faq2 { interpolate-size: allow-keywords; }

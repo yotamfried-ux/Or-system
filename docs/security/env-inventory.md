@@ -13,6 +13,7 @@ Owner clarification: the private, encrypted/securely stored master ENV file must
 | CRON_SECRET | Server scheduler and matching API runtime only. Use a high-entropy URL-safe value. |
 | SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, VERCEL_TOKEN | Operator or dedicated deployment workflow only. |
 | RESEND_API_KEY, EMAIL_FROM, AI_PROVIDER_API_KEY | Unprovisioned optional integrations gated on provider and content approval. |
+| PUBLIC_REGISTRATION | Non-secret switch; `on` opens trainee self-registration only if email, an approved privacy notice and a single owner are also present (server-side gate). Unset in production. |
 
 To rotate runtime credentials, create a scoped replacement in the approved project, enroll it in the encrypted master, update only its consuming process, run an isolated health and authorization check, then revoke the previous value. Deployment credentials follow the same sequence from their operator scope. Rotate the scheduled-job credential in both the scheduler and its private endpoint; check a successful heartbeat and reject the retired credential. Leave field values empty in source control.
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
-import { attentionQueue, coachClients, todayAgenda, weekSnapshot } from "@/lib/coach";
+import { asUser } from "@/server/trainee";
+import { attentionQueue, coachClientCounts, coachClientPage, todayAgenda, weekSnapshot } from "@/lib/coach";
 import { formatDate, formatTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Ring } from "@/components/ui/brand";
@@ -19,10 +20,24 @@ const timeAgo = (iso?: string) => {
   return formatDate(iso, { day: "numeric", month: "numeric" });
 };
 
-export default async function CoachToday() {
+const PAGE_SIZE = 25;
+
+export default async function CoachToday({ searchParams }: { searchParams?: Promise<{ page?: string }> }) {
   const s = await requireCoach();
-  const clients = await coachClients();
-  const [queue, agenda, snap, rows] = await Promise.all([attentionQueue(clients), todayAgenda(clients), weekSnapshot(clients), clientRows(clients)]);
+  const sp = searchParams ? await searchParams : {};
+  const rawPage = Number(sp.page ?? 1);
+  const { queue, agenda, snap, rows, page, totalPages, totalActive } = await asUser(async (db) => {
+    const counts = await coachClientCounts(db);
+    const totalActive = counts.active;
+    const totalPages = Math.max(1, Math.ceil(totalActive / PAGE_SIZE));
+    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
+    const pageClients = await coachClientPage({ activeOnly: true, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, db);
+    const queue = await attentionQueue(undefined, db);
+    const agenda = await todayAgenda(undefined, db);
+    const snap = await weekSnapshot(undefined, db, totalActive);
+    const rows = await clientRows(pageClients, db);
+    return { queue, agenda, snap, rows, page, totalPages, totalActive };
+  });
   const urgent = queue.filter((q) => q.urgent).length;
   return (
     <div className="stack ct-today">
@@ -84,7 +99,16 @@ export default async function CoachToday() {
 
       <section className="panel" id="week" aria-labelledby="wk-t">
         <div className="panel-title"><h2 id="wk-t">השבוע</h2><span className="meta"><bdi className="num">{snap.completed}</bdi> בוצעו{snap.partial ? <> · <bdi className="num">{snap.partial}</bdi> חלקי</> : null} · <bdi className="num">{snap.planned}</bdi> מתוכננים</span></div>
-        <WeekMatrix rows={rows.filter((r) => r.active)} days={snap.days} />
+        <WeekMatrix rows={rows} days={snap.days} />
+        {totalPages > 1 && (
+          <nav className="row" aria-label="דפדוף בטבלת השבוע" style={{ justifyContent: "space-between", marginTop: 12 }}>
+            <span className="meta">עמוד <bdi className="num">{page}</bdi> מתוך <bdi className="num">{totalPages}</bdi> · <bdi className="num">{totalActive}</bdi> מתאמנים פעילים</span>
+            <div className="row">
+              {page > 1 && <Link className="btn btn--sm btn--quiet" href={`/coach?page=${page - 1}#week`}>הקודם</Link>}
+              {page < totalPages && <Link className="btn btn--sm btn--quiet" href={`/coach?page=${page + 1}#week`}>הבא</Link>}
+            </div>
+          </nav>
+        )}
       </section>
     </div>
   );
