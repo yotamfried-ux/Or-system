@@ -22,6 +22,10 @@ on:
       hours:
         description: "issue only: link lifetime in hours (max 72)"
         default: "48"
+      owner:
+        description: "only if status lists more than one owner: the fingerprint of the account to act on"
+        required: false
+        default: ""
       confirm:
         description: "type OWNER to run issue, void, temp-password or reset-factor"
         default: ""
@@ -49,6 +53,7 @@ jobs:
       DELIVERY: ${{ inputs.delivery }}
       HOURS: ${{ inputs.hours }}
       CONFIRM: ${{ inputs.confirm }}
+      OWNER_FP: ${{ inputs.owner }}
     steps:
       - name: Require confirmation for changes
         run: |
@@ -143,7 +148,7 @@ jobs:
           fi
 
           if [ "$ACTION" != "issue" ]; then
-            node scripts/ops/owner-account.mjs "$ACTION"
+            node scripts/ops/owner-account.mjs "$ACTION" ${OWNER_FP:+--owner="$OWNER_FP"}
             exit 0
           fi
 
@@ -160,7 +165,7 @@ jobs:
           echo "Delivery: $mode"
 
           if [ "$mode" = "email" ]; then
-            node scripts/ops/owner-account.mjs issue --deliver=email --hours="$HOURS"
+            node scripts/ops/owner-account.mjs issue --deliver=email --hours="$HOURS" ${OWNER_FP:+--owner="$OWNER_FP"}
             exit 0
           fi
 
@@ -169,9 +174,9 @@ jobs:
           gcloud secrets describe OR_OWNER_ACTIVATION_LINK --project="$GCP_PROJECT" >/dev/null 2>&1 || \
             gcloud secrets create OR_OWNER_ACTIVATION_LINK --project="$GCP_PROJECT" \
               --replication-policy=automatic --labels=purpose=owner-handover >/dev/null
-          LINK_OUT="$WORK/link" node scripts/ops/owner-account.mjs issue --deliver=file --hours="$HOURS"
+          LINK_OUT="$WORK/link" node scripts/ops/owner-account.mjs issue --deliver=file --hours="$HOURS" ${OWNER_FP:+--owner="$OWNER_FP"}
           if ! gcloud secrets versions add OR_OWNER_ACTIVATION_LINK --project="$GCP_PROJECT" --data-file="$WORK/link" >/dev/null; then
-            node scripts/ops/owner-account.mjs void
+            node scripts/ops/owner-account.mjs void ${OWNER_FP:+--owner="$OWNER_FP"}
             echo "BLOCKED: could not store the link in Secret Manager; it was voided."
             exit 1
           fi
