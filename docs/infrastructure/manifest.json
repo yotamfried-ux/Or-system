@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project_name": "Or-system",
-  "last_verified": "2026-12-11",
+  "last_verified": "2026-12-16",
   "classification": "MIGRATED",
   "gcp_project_ids": [
     "or-review-client"
@@ -82,7 +82,7 @@
     "Client billing handover for or-review-client",
     "GCS bucket provisioning for private file uploads",
     "Migrating .github/workflows/backend.yml from Supabase CLI to PostgreSQL 15 container",
-    "Resend sending domain verification and RESEND_API_KEY/EMAIL_FROM provisioning on Cloud Run or-system (required before PUBLIC_REGISTRATION=on)"
+    "Resend custom sending domain verification at resend.com/domains and switching EMAIL_FROM from transitional onboarding@resend.dev (required before external recipients and PUBLIC_REGISTRATION=on)"
   ],
   "optional_env_vars": [
     "RESEND_API_KEY",

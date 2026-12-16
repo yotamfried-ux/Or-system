@@ -1,6 +1,6 @@
 # OR-system Infrastructure Contract (Canonical)
 
-**Last Verified:** 2026-12-11
+**Last Verified:** 2026-12-16
 **Status:** `MIGRATED` (Staging verified on Google Cloud; production handover pending)
 **GCP Project:** `or-review-client` (100% isolated client-handover project)
 
@@ -19,7 +19,8 @@
 | **Database** | Google Cloud SQL (PostgreSQL 15) | Instance `or-review-pg` (`us-central1-c`, `db-f1-micro`), DB `or_review_db` (48 tables restored) | `ACTIVE` |
 | **Auth & Session** | First-party Cloud SQL session + Postgres RLS shim | `or_session` HMAC-signed HTTP-only cookie + `auth.uid()`/`auth.role()`/`auth.jwt()` SQL shim (`src/lib/cloudsql-client.ts` on active review branch); transitional Supabase env vars remain during cutover | `MIGRATING` |
 | **Object Storage** | Google Cloud Storage (planned for user uploads) | Only `run-sources-or-review-client-us-central1` exists for Cloud Run source deploys; no app upload bucket provisioned yet | `ACTIVE` (deploy) / `NOT_DEPLOYED` (app uploads) |
-| **Secrets** | Google Secret Manager | `CLOUD_SQL_DATABASE_URL`, `LEAD_HASH_SECRET`, `REVIEW_DEMO_PASSWORD`, operator handover secrets `OR_OWNER_ACTIVATION_LINK` / `OR_OWNER_TEMP_PASSWORD` (written only by `.github/workflows/owner-account.yml`; see `docs/handoff/owner-account.md`) (+ transitional `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `VERCEL_OIDC_TOKEN`) | `ACTIVE` |
+| **Secrets** | Google Secret Manager | `CLOUD_SQL_DATABASE_URL`, `LEAD_HASH_SECRET`, `REVIEW_DEMO_PASSWORD`, `RESEND_API_KEY`, operator handover secrets `OR_OWNER_ACTIVATION_LINK` / `OR_OWNER_TEMP_PASSWORD` (written only by `.github/workflows/owner-account.yml`; see `docs/handoff/owner-account.md`) (+ transitional `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `VERCEL_OIDC_TOKEN`) | `ACTIVE` |
+| **Email** | Resend | `RESEND_API_KEY` in Secret Manager + attached to `or-system` & `or-review-staging`; transitional `EMAIL_FROM=OR-system <onboarding@resend.dev>` (custom domain verification pending) | `ACTIVE` (sandboxed) |
 | **CI/CD** | Google Cloud Build + GitHub Actions | `cloudbuild.yaml` (Node 24: `npm ci`, `npm audit`, `npm test`, `check:inventory`, `typecheck`, `build`); Artifact Registry `cloud-run-source-deploy` (`us-central1`); `.github/workflows/codeql.yml` | `ACTIVE` |
 | **Legacy CI** | GitHub Actions (`backend.yml`) | Still references Docker Supabase for `test:db` / `test:integration`; queued for migration to PostgreSQL 15 service container | `LEGACY` |
 
