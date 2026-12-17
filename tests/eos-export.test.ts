@@ -13,8 +13,8 @@ describe("EOS adapter configuration (A07)", () => {
     }
     const loop = { ...base, EOS_RECEIVER_URL: "http://127.0.0.1:3310/v1/aggregate-reports", OR_EOS_ALLOW_LOOPBACK: "1" };
     expect(eosConfig(loop)).not.toBeNull();
-    expect(eosConfig({ ...loop, VERCEL_ENV: "production" })).toBeNull();
-    expect(eosConfig({ ...loop, VERCEL_ENV: "preview" })).toBeNull();
+    expect(eosConfig({ ...loop, K_SERVICE: "or-review-staging" })).toBeNull();
+    expect(eosConfig({ ...loop, K_SERVICE: "or-system" })).toBeNull();
     expect(eosConfig({ ...base, EOS_RECEIVER_URL: "https://eos.example/v1/aggregate-reports", EOS_INSTALLATION_CODE: "OR PROD" })).toBeNull();
     expect(eosConfig({ ...base, EOS_RECEIVER_URL: "https://eos.example/v1/aggregate-reports", EOS_INSTALLATION_KEY: "short" })).toBeNull();
   });
