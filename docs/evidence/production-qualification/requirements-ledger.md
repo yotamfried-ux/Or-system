@@ -1,6 +1,6 @@
 # Atomic Requirements Traceability Ledger
 
-- **Generated:** 2026-12-14
+- **Generated:** 2026-12-19 (evidence updated from 2026-12-14 baseline; see [`production-readiness-2026-12.md`](production-readiness-2026-12.md))
 - **Baseline:** main (Priority 1–9 qualification)
 - **Total Atomic Items:** 227 (146 Implemented & Verified, 75 Awaiting Legal/Business Approval [technical controls PASS], 3 Implemented Awaiting External Activation, 3 Explicitly Deferred, 0 Missing, 0 Failed)
 - **Machine-Readable Ledger:** [requirements-ledger.json](requirements-ledger.json)
@@ -22,10 +22,10 @@
 ## Verification Status Summary
 | Status | Count |
 |---|---:|
-| PARTIAL | 111 |
+| PARTIAL | 109 |
 | DEFERRED | 3 |
 | BLOCKED | 74 |
-| PASS | 39 |
+| PASS | 41 |
 
 ## Ledger
 | ID | Source | Applicability | Status | Implementation | Acceptance Test | Evidence |
@@ -224,17 +224,17 @@
 | Q02 | docs/specification/production-qualification-master.md#L54 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q03 | docs/specification/production-qualification-master.md#L55 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q04 | docs/specification/production-qualification-master.md#L56 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
-| Q05 | docs/specification/production-qualification-master.md#L57 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
+| Q05 | docs/specification/production-qualification-master.md#L57 | mandatory | PASS | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | security-audit-2026-12.md; Cloud Build ce342528-c83e-4ac5-9f25-44120639e406 (pgTAP 23/805, HTTP authz 6/6, isolation 7/7) |
 | Q06 | docs/specification/production-qualification-master.md#L58 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q07 | docs/specification/production-qualification-master.md#L59 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q08 | docs/specification/production-qualification-master.md#L60 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q09 | docs/specification/production-qualification-master.md#L61 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q10 | docs/specification/production-qualification-master.md#L62 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
-| Q11 | docs/specification/production-qualification-master.md#L63 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
-| Q12 | docs/specification/production-qualification-master.md#L64 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
+| Q11 | docs/specification/production-qualification-master.md#L63 | mandatory | PASS | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | security-audit-2026-12.md; Cloud Build ce342528-c83e-4ac5-9f25-44120639e406 (npm audit 0, SEC-A-01..06/08, 15/15 node sec) |
+| Q12 | docs/specification/production-qualification-master.md#L64 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | scale-data-2026-12.md; Cloud Build e97d375a-f840-4df0-91f8-2688920335bc (5,200 users, EXPLAIN 11/11); staging load pending |
 | Q13 | docs/specification/production-qualification-master.md#L65 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
-| Q14 | docs/specification/production-qualification-master.md#L66 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
-| Q15 | docs/specification/production-qualification-master.md#L67 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
+| Q14 | docs/specification/production-qualification-master.md#L66 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | a11y-is5568-2026-12.md (712263e, e8655c8; no-DB a11y-keyboard 26/26); manual NVDA/VoiceOver & O11 TODO(owner) pending |
+| Q15 | docs/specification/production-qualification-master.md#L67 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | scale-data-2026-12.md (read-only: or-review-pg 7 daily backups 02:00 UTC, PITR DISABLED) |
 | Q16 | docs/specification/production-qualification-master.md#L68 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q17 | docs/specification/production-qualification-master.md#L69 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
 | Q18 | docs/specification/production-qualification-master.md#L70 | mandatory | PARTIAL | docs/evidence/production-qualification/gate-matrix.md | scripts/verify/cloud.sh; tests/security/live-smoke.mjs; tests/loa | See gate-matrix.md for per-gate evidence |
