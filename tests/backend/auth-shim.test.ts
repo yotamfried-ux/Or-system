@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PoolClient } from "pg";
 
 const { mockQuery, mockRelease, mockConnect } = vi.hoisted(() => {
+  vi.stubEnv("DATABASE_URL", "postgres://test:test@127.0.0.1:5432/test");
   const mockQuery = vi.fn();
   const mockRelease = vi.fn();
   const mockConnect = vi.fn(async () => ({
@@ -27,6 +28,10 @@ const { revokeSession } = await import("../../src/lib/auth/db");
 
 describe("auth shim qualification", () => {
   let prevSecret: string | undefined;
+
+  afterAll(() => {
+    vi.unstubAllEnvs();
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
