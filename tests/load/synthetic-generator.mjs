@@ -3,10 +3,12 @@
 import { createHash } from "node:crypto";
 
 export const SCALE_TIERS = {
-  S0: { trainees: 500, avgWorkouts: 80, avgMetrics: 40, avgMessages: 60, avgMedia: 12, avgPayments: 6 },
-  S1: { trainees: 2000, avgWorkouts: 160, avgMetrics: 80, avgMessages: 120, avgMedia: 24, avgPayments: 12 },
-  S2: { trainees: 10000, avgWorkouts: 240, avgMetrics: 120, avgMessages: 180, avgMedia: 10, avgPayments: 18 },
-  S3: { trainees: 100000, avgWorkouts: 240, avgMetrics: 120, avgMessages: 180, avgMedia: 10, avgPayments: 18 },
+  S0: { coaches: 25, trainees: 500, avgWorkouts: 80, avgMetrics: 40, avgMessages: 60, avgMedia: 12, avgPayments: 6 },
+  S1: { coaches: 100, trainees: 2000, avgWorkouts: 160, avgMetrics: 80, avgMessages: 120, avgMedia: 24, avgPayments: 12 },
+  // EXPLAIN qualification baseline: >=5,000 users, >=200 coaches, >=200k hot-table rows.
+  S2_EXPLAIN: { coaches: 200, trainees: 5000, avgWorkouts: 20, avgMetrics: 10, avgMessages: 12, avgMedia: 2, avgPayments: 2 },
+  S2: { coaches: 200, trainees: 10000, avgWorkouts: 240, avgMetrics: 120, avgMessages: 180, avgMedia: 10, avgPayments: 18 },
+  S3: { coaches: 500, trainees: 100000, avgWorkouts: 240, avgMetrics: 120, avgMessages: 180, avgMedia: 10, avgPayments: 18 },
 };
 
 export function mulberry32(seed) {
@@ -28,9 +30,15 @@ export function deterministicUuid(namespace, index) {
  * Generates a deterministic synthetic dataset manifest with skewed activity distributions
  * (heavy users, inactive users, long-running multi-year users, and edge cases).
  */
-export function buildSyntheticManifest({ tier = "S0", seed = 20261214, overrideTrainees = null } = {}) {
+export function buildSyntheticManifest({ tier = "S0", seed = 20261214, overrideTrainees = null, overrideCoaches = null } = {}) {
   const cfg = SCALE_TIERS[tier] ?? SCALE_TIERS.S0;
   const traineeCount = overrideTrainees ?? cfg.trainees;
+  const coachCount = overrideCoaches ?? cfg.coaches ?? 1;
+  const coaches = Array.from({ length: coachCount }, (_, i) => ({
+    coachId: deterministicUuid(`coach:${seed}`, i),
+    name: `מאמנת סינתטית ${String(i + 1).padStart(4, "0")}`,
+    email: `synthetic-coach-${seed}-${i}@example.invalid`,
+  }));
   const rng = mulberry32(seed);
   const tiers = ["basic", "premium", "personal", "group"];
   const statuses = ["active", "active", "active", "expired", "cancelled"];
@@ -68,6 +76,7 @@ export function buildSyntheticManifest({ tier = "S0", seed = 20261214, overrideT
     trainees.push({
       index: i,
       userId: deterministicUuid(`user:${seed}`, i),
+      coachId: coaches[i % coachCount].coachId,
       relationshipId: deterministicUuid(`rel:${seed}`, i),
       membershipId: deterministicUuid(`mem:${seed}`, i),
       name: `מתאמנת סינתטית ${String(i + 1).padStart(6, "0")}`,
@@ -86,8 +95,12 @@ export function buildSyntheticManifest({ tier = "S0", seed = 20261214, overrideT
   return {
     tier,
     seed,
+    coachCount,
     traineeCount,
+    coaches,
     expectedCounts: {
+      users: coachCount + traineeCount,
+      coaches: coachCount,
       trainees: traineeCount,
       memberships: traineeCount,
       calendar_workouts: expectedWorkouts,

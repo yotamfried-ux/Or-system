@@ -23,7 +23,7 @@ export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:$runtime_password@127.0.0
 npm run db:reset
 printf "alter role or_runtime password '%s';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
 case "$1" in
- schema) npm run types:db; npm run test:db ;;
+ schema) npm run types:db; npm run test:db; bash scripts/verify/explain.sh ;;
  integration) npm run test:integration ;;
  gcs-e2e) npm run review:seed; node scripts/verify/with-app.mjs ./node_modules/.bin/playwright test --grep "use real GCS" ;;
  browser) npm run review:seed; node scripts/verify/with-app.mjs npm run test:e2e ;;

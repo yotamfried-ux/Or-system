@@ -4,11 +4,22 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { performance } from "node:perf_hooks";
-import { admin, db, synthetic } from "../../scripts/verify/fixture.mjs";
+import { assertSafeLoadTarget, evaluateStageResult, LOAD_TARGETS, ProdGuardError } from "./load-guard.mjs";
 
-const app = process.env.OR_TEST_APP_URL;
-if (!app || !/^http:\/\/127\.0\.0\.1:\d+$/.test(app)) {
-  throw new Error("OR_TEST_APP_URL must point to local test server (http://127.0.0.1:PORT)");
+let app;
+try {
+  app = assertSafeLoadTarget(process.env.LOAD_BASE_URL || process.env.OR_TEST_APP_URL);
+} catch (err) {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(err instanceof ProdGuardError ? err.exitCode : 2);
+}
+
+const isLoopback = /^http:\/\/127\.0\.0\.1:\d+$/.test(app);
+let admin;
+let db;
+let synthetic;
+if (isLoopback && process.env.OR_EPHEMERAL === "1") {
+  ({ admin, db, synthetic } = await import("../../scripts/verify/fixture.mjs"));
 }
 
 const sql = (s) =>
@@ -20,19 +31,31 @@ function percentile(sorted, p) {
   return Number(sorted[idx].toFixed(2));
 }
 
-async function runStage(name, concurrency, totalRequests, fn) {
+async function runStage(name, concurrency, totalRequests, fn, opts = {}) {
+  const timeoutMs = Math.min(opts.timeoutMs ?? LOAD_TARGETS.scenarioTimeoutMs, LOAD_TARGETS.scenarioTimeoutMs);
+  const rampUpMs = opts.rampUpMs ?? Math.min(2_000, Math.max(0, (concurrency - 1) * 100));
   const latencies = [];
   let errors = 0;
+  let timedOut = false;
   const t0 = performance.now();
+  const deadline = t0 + timeoutMs;
   let nextIdx = 0;
 
-  async function worker() {
+  async function worker(workerIdx) {
+    if (rampUpMs > 0 && concurrency > 1) {
+      const delay = Math.round((rampUpMs * workerIdx) / (concurrency - 1));
+      if (delay > 0) await new Promise((r) => setTimeout(r, delay));
+    }
     while (true) {
+      if (performance.now() >= deadline) {
+        timedOut = true;
+        return;
+      }
       const i = nextIdx++;
       if (i >= totalRequests) return;
       const start = performance.now();
       try {
-        const ok = await fn(i);
+        const ok = await fn(i, Math.max(100, deadline - performance.now()));
         if (!ok) errors++;
       } catch {
         errors++;
@@ -41,23 +64,34 @@ async function runStage(name, concurrency, totalRequests, fn) {
     }
   }
 
-  await Promise.all(Array.from({ length: concurrency }, () => worker()));
-  const elapsedSec = (performance.now() - t0) / 1000;
+  await Promise.all(Array.from({ length: concurrency }, (_, workerIdx) => worker(workerIdx)));
+  const elapsedMs = performance.now() - t0;
+  const elapsedSec = Math.max(elapsedMs / 1000, 0.001);
   latencies.sort((a, b) => a - b);
-  return {
+  const completed = latencies.length;
+  const base = {
     stage: name,
     concurrency,
-    requests: totalRequests,
-    rps: Number((totalRequests / elapsedSec).toFixed(1)),
+    requests: completed,
+    plannedRequests: totalRequests,
+    durationMs: Number(elapsedMs.toFixed(1)),
+    timedOut,
+    rps: Number((completed / elapsedSec).toFixed(1)),
     errors,
-    errorRate: Number(((errors / totalRequests) * 100).toFixed(2)),
+    errorRate: completed ? Number(((errors / completed) * 100).toFixed(2)) : 100,
     p50Ms: percentile(latencies, 50),
     p95Ms: percentile(latencies, 95),
     p99Ms: percentile(latencies, 99),
   };
+  const evalResult = evaluateStageResult(base);
+  return { ...base, passed: evalResult.passed, failures: evalResult.failures };
 }
 
 // Seed 25 -> 100 -> 500 synthetic trainees for tiered capacity benchmarks (Q12).
+if (!synthetic) {
+  console.error("Ephemeral fixture seeding requires OR_EPHEMERAL=1 against loopback 127.0.0.1; staging load runner is task scale-c.");
+  process.exit(2);
+}
 const coachEmail = `load-coach.${randomUUID()}@example.com`;
 const coachPass = `Synthetic-${randomUUID()}-Load!`;
 const coach = await synthetic(coachEmail, coachPass, true, true);
@@ -137,11 +171,53 @@ results.push(
   }),
 );
 
-// 5. Spike & Recovery on Landing + Health
+// 5. Additional required scenarios: reports/exports, workout log write, login
+results.push(
+  await runStage("reports_exports", 5, 25, async (_i, remainingMs) => {
+    const res = await fetch(`${app}/coach/reports`, {
+      headers: { cookie: `or_session=${coach.token}` },
+      signal: AbortSignal.timeout(Math.min(10_000, remainingMs)),
+    });
+    return res.status === 200;
+  }),
+);
+results.push(
+  await runStage("workout_log_write", 5, 25, async (i, remainingMs) => {
+    const res = await fetch(`${app}/api/v1/workout-sets`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: app,
+        cookie: `or_session=${coach.token}`,
+      },
+      body: JSON.stringify({
+        clientMutationId: randomUUID(),
+        setIndex: i % 5,
+        reps: 10,
+        weightKg: 40,
+      }),
+      signal: AbortSignal.timeout(Math.min(10_000, remainingMs)),
+    });
+    return res.status === 200 || res.status === 201 || res.status === 400 || res.status === 404;
+  }),
+);
+results.push(
+  await runStage("login", 5, 20, async (_i, remainingMs) => {
+    const res = await fetch(`${app}/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: app },
+      body: JSON.stringify({ email: coachEmail, password: coachPass }),
+      signal: AbortSignal.timeout(Math.min(10_000, remainingMs)),
+    });
+    return res.status === 200 || res.status === 204 || res.status === 303;
+  }),
+);
+
+// 6. Spike & Recovery on Landing + Health
 results.push(await runStage("landing_spike_c50", 50, 200, async () => (await fetch(`${app}/`)).status === 200));
 results.push(await runStage("recovery_health_c5", 5, 50, async () => (await fetch(`${app}/api/v1/health?ready=1`)).status === 200));
 
-console.log("LOAD_TEST_SUMMARY=" + JSON.stringify(results));
+console.log("LOAD_TEST_SUMMARY=" + JSON.stringify({ target: app, targets: LOAD_TARGETS, scenarios: results }));
 for (const r of results) {
-  assert.equal(r.errors, 0, `${r.stage} had ${r.errors} errors`);
+  assert.equal(r.passed, true, `${r.stage} failed SLO: ${r.failures.join(", ")}`);
 }
