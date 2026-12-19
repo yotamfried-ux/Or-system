@@ -34,6 +34,49 @@ Branch: `agy/orsys-security` | Worktree: `D:\temp\wt\orsys-security` | Scope: ap
 4. Unapproved/cross-tenant exercise video access tests for `GET /api/v1/demos/[name]`.
 5. Shared distributed rate limiting (e.g., Redis/Cloud Armor) before multi-replica production scaling.
 
+---
+
+# Task A2b — IDOR & Multi-Tenant Isolation Audit (2026-12-19)
+
+Branch: `agy/orsys-security` | Worktree: `D:\temp\wt\orsys-security` | Status: **tests added & wired into `scripts/verify/cluster.sh`; live DB/HTTP pass pending Cloud Build `database` tier.**
+
+## Gap Analysis Summary
+
+- **RLS catalog:** 46 `CREATE POLICY` rules across `public.*` and `or_private.*`. Every table has RLS enabled (verified by `supabase/tests/database/e0_security_catalog.sql`). Default-deny (no SELECT policy, SECURITY DEFINER RPC-only) covers `or_private.export_jobs`, `public.payment_records`, `public.payment_refunds`, `public.plans`, `public.plan_versions`, `public.privacy_requests`, and `public.landing_leads`.
+- **SQL helper review:** `or_private.is_coach()`, `or_private.can_access()`, and `or_private.is_relationship_coach()` are all `SECURITY DEFINER SET search_path = ''`, check `or_private.has_live_session()`, check `coach_trainees.active`, and verify `auth.uid() in (coach_id, trainee_id)`. No Critical/High RLS leaks found during static audit.
+- **Gaps closed in test suites:**
+  - `tests/security/isolation-suite.mjs` (`07 cross-tenant SQL/RLS isolation`): added direct PostgreSQL `SET LOCAL ROLE authenticated` + `auth.uid()`/`request.jwt.claims` checks for `coachA vs coachB` and `traineeA vs traineeB` across `coach_trainees`, `profiles`, `programs`, `program_assignments`, `calendar_workouts`, `workout_sessions`, `progress_metrics`, `protein_entries`, `checkins`, `chat_messages`, `private_media` (including `medical_document` with `share_with_coach=true`), `or_private.export_jobs`, `payment_records`, `privacy_requests`, and `landing_leads`.
+  - `tests/security/http-authz.mjs`: added HTTP checks for `GET /api/v1/exports/[jobId]`, `POST /api/v1/exports/[jobId]/download`, `POST /api/v1/privacy-requests/[requestId]/export`, `GET /api/v1/owner/customers`, `GET /api/v1/demos/[name]` (including path traversal), `GET /api/v1/leads`, and trainee access to `/coach`, `/coach/clients`, `/coach/reports`.
+  - `scripts/verify/cluster.sh`: wired `isolation-suite.mjs` + `http-authz.mjs` into `schema)` (`_TIER=database`, no GCS bucket required) and `http-authz.mjs` into `integration)`.
+
+## Isolation Matrix (Resource x Actor)
+
+Status reflects static audit + test coverage added (pending Cloud Build execution):
+
+| Resource | Layer | Anon | Coach A vs B | Trainee A vs B | Trainee vs Coach/Owner |
+| --- | --- | --- | --- | --- | --- |
+| `coach_trainees` (clients) | SQL/RLS | DENY (covered) | DENY S/U/D (added `07`) | DENY S (covered + `07`) | N/A |
+| `profiles` | SQL/RLS | DENY (covered) | DENY S (added `07`) | DENY S (added `07`) | N/A |
+| `programs` / `program_assignments` | SQL/RLS | DENY | DENY S/U/D (added `07`) | DENY S (added `07`) | N/A |
+| `calendar_workouts` / `workout_sessions` | SQL/RLS | DENY | DENY S (added `07`) | DENY S | N/A |
+| `progress_metrics` / `protein_entries` / `checkins` | SQL/RLS | DENY | DENY S/U/D (added `07`) | DENY S (added `07`) | N/A |
+| `chat_messages` | SQL/RLS | DENY | DENY S/D (added `07`) | DENY S (added `07`) | N/A |
+| `private_media` (+ `medical_document`) | SQL/RLS | DENY | DENY S incl. shared med doc (added `07`) | DENY S (added `07`) | N/A |
+| `or_private.export_jobs` | SQL/RLS | DENY | DENY S (added `07`) | DENY S (added `07`) | Default-deny |
+| `payment_records` | SQL/RLS | DENY | DENY S (added `07`) | DENY S (added `07`) | Default-deny |
+| `privacy_requests` | SQL/RLS | DENY | DENY S (added `07`) | DENY S (added `07`) | Default-deny |
+| `landing_leads` | SQL/RLS + HTTP | DENY (added) | DENY S/D (added `07`) | DENY S (added `07`) | Default-deny |
+| `/api/v1/media/[mediaId]/download` | HTTP | 401 (covered) | 404 (covered) | 404 (covered) | 404 unshared (covered) |
+| `/api/v1/exports/[jobId]` | HTTP | 401 (added) | 403/404 (added) | 403/404 (added) | 403/404 (added) |
+| `/api/v1/exports/[jobId]/download` | HTTP | 401 (added) | 403/404/410 (added) | 403/404/410 (added) | 403/404/410 (added) |
+| `/api/v1/privacy-requests/[requestId]/export` | HTTP | 401 (added) | 403/404 (added) | 403/404 (added) | 403/404 (added) |
+| `/api/v1/owner/customers` | HTTP | 401 (added) | N/A | N/A | 403 trainee & non-owner coach (added) |
+| `/api/v1/demos/[name]` | HTTP | 401 (added) | 404 unknown/traversal (added) | 404 unknown/traversal (added) | Auth + RLS |
+| `/coach`, `/coach/clients`, `/coach/reports` | HTTP | 302/303/307 (covered) | N/A | N/A | 302/303/307/403 (added) |
+
+**Cloud Build (ephemeral DB, `_TIER=database`):** pending submit.
+
+
 ## Note on Cross-Track Item
 
 - `src/server/auth.ts` (`sameOrigin`): already checks exact `Origin` match. Consider additionally rejecting `Sec-Fetch-Site: cross-site` if ever relaxing Origin handling (no edit made outside `security` track ownership).

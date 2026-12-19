@@ -111,4 +111,64 @@ test("HTTP authorization regression suite", { skip: !app && "OR_TEST_APP_URL not
       assert.match(res.headers.get("cache-control") ?? "", /no-store/);
     }
   });
+
+  await t.test("id-param routes and owner/coach-only endpoints enforce tenant and role isolation", async () => {
+    const fakeJobId = randomUUID();
+    const fakeReqId = randomUUID();
+    const reqA = randomUUID();
+    sql(`insert into public.privacy_requests(id, requester_id, kind, details, state) values('${reqA}','${a.id}','access','synthetic','received')`);
+    const badOrigin = "https://evil.example";
+
+    // GET /api/v1/exports/[jobId]
+    assert.equal((await get(`/api/v1/exports/${fakeJobId}`, null)).status, 401, "exports status anon");
+    assert.equal((await get("/api/v1/exports/not-a-uuid", a.token)).status, 404, "exports status malformed");
+    for (const [label, tok] of [["trainee", a.token], ["otherCoach", otherCoach.token]]) {
+      const r = await get(`/api/v1/exports/${fakeJobId}`, tok);
+      assert.ok([403, 404].includes(r.status), `exports status ${label} got ${r.status}`);
+      assert.ok(!leaks(await r.text()), `exports status ${label} leaked internals`);
+    }
+
+    // POST /api/v1/exports/[jobId]/download
+    const dlBody = JSON.stringify({ token: "a".repeat(64) });
+    assert.equal((await get(`/api/v1/exports/${fakeJobId}/download`, null, { method: "POST", headers: { origin, "content-type": "application/json" }, body: dlBody })).status, 401, "exports dl anon");
+    assert.equal((await get(`/api/v1/exports/${fakeJobId}/download`, a.token, { method: "POST", headers: { origin: badOrigin, "content-type": "application/json" }, body: dlBody })).status, 403, "exports dl cross-origin");
+    assert.equal((await get(`/api/v1/exports/${fakeJobId}/download`, a.token, { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ token: "bad" }) })).status, 404, "exports dl bad token");
+    for (const [label, tok] of [["trainee", a.token], ["otherCoach", otherCoach.token]]) {
+      const r = await get(`/api/v1/exports/${fakeJobId}/download`, tok, { method: "POST", headers: { origin, "content-type": "application/json" }, body: dlBody });
+      assert.ok([403, 404, 410].includes(r.status), `exports dl ${label} got ${r.status}`);
+      assert.ok(!leaks(await r.text()), `exports dl ${label} leaked internals`);
+    }
+
+    // POST /api/v1/privacy-requests/[requestId]/export
+    const prBody = JSON.stringify({ id: randomUUID() });
+    assert.equal((await get(`/api/v1/privacy-requests/${fakeReqId}/export`, null, { method: "POST", headers: { origin, "content-type": "application/json" }, body: prBody })).status, 401, "privacy export anon");
+    assert.equal((await get(`/api/v1/privacy-requests/${reqA}/export`, b.token, { method: "POST", headers: { origin: badOrigin, "content-type": "application/json" }, body: prBody })).status, 403, "privacy export cross-origin");
+    assert.equal((await get("/api/v1/privacy-requests/not-a-uuid/export", a.token, { method: "POST", headers: { origin, "content-type": "application/json" }, body: prBody })).status, 404, "privacy export malformed");
+    for (const [label, tok] of [["peer traineeB", b.token], ["unrelated coach", otherCoach.token]]) {
+      const r = await get(`/api/v1/privacy-requests/${reqA}/export`, tok, { method: "POST", headers: { origin, "content-type": "application/json" }, body: prBody });
+      assert.ok([403, 404].includes(r.status), `privacy export ${label} on A got ${r.status}`);
+      assert.ok(!leaks(await r.text()), `privacy export ${label} leaked internals`);
+    }
+
+    // GET /api/v1/owner/customers (owner-only)
+    assert.equal((await get("/api/v1/owner/customers", null)).status, 401, "owner customers anon");
+    assert.equal((await get("/api/v1/owner/customers", a.token)).status, 403, "owner customers trainee");
+    assert.equal((await get("/api/v1/owner/customers", coach.token)).status, 403, "owner customers non-owner coach");
+
+    // GET /api/v1/demos/[name] (traversal + auth)
+    assert.equal((await get(`/api/v1/demos/${randomUUID()}.mp4`, null)).status, 401, "demos anon");
+    assert.equal((await get("/api/v1/demos/not-a-uuid.mp4", a.token)).status, 404, "demos malformed");
+    assert.equal((await get("/api/v1/demos/..%2Fsecret.mp4", a.token)).status, 404, "demos traversal");
+    assert.equal((await get(`/api/v1/demos/${randomUUID()}.mp4`, a.token)).status, 404, "demos unknown");
+
+    // GET /api/v1/leads (no unauthenticated read)
+    const leadsGet = await get("/api/v1/leads", null);
+    assert.ok([401, 403, 404, 405].includes(leadsGet.status), `GET /api/v1/leads anon returned ${leadsGet.status}`);
+
+    // Trainee blocked from coach-only routes
+    for (const path of ["/coach", "/coach/clients", "/coach/reports"]) {
+      const r = await get(path, a.token);
+      assert.ok([302, 303, 307, 403].includes(r.status), `trainee on ${path} got ${r.status}`);
+    }
+  });
 });
