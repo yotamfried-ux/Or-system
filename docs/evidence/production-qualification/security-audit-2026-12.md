@@ -74,7 +74,7 @@ Status reflects static audit + test coverage added (pending Cloud Build executio
 | `/api/v1/demos/[name]` | HTTP | 401 (added) | 404 unknown/traversal (added) | 404 unknown/traversal (added) | Auth + RLS |
 | `/coach`, `/coach/clients`, `/coach/reports` | HTTP | 302/303/307 (covered) | N/A | N/A | 302/303/307/403 (added) |
 
-**Cloud Build (ephemeral DB, `_TIER=database`):** pending submit.
+**Cloud Build (ephemeral DB, `_TIER=database`):** `5d771126-f624-453f-8319-d73b18620281` (submitted async from commit `d4b2913`; status `QUEUED` at submission).
 
 
 ## Note on Cross-Track Item
