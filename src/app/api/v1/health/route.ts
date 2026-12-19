@@ -1,4 +1,4 @@
-import { pool } from "@/lib/cloudsql-client";
+import { checkDbHealth } from "@/lib/db/health";
 import { errorResponse, jsonResponse } from "@/server/http";
 
 export const dynamic = "force-dynamic";
@@ -10,10 +10,9 @@ export async function GET(request: Request) {
   if (!ready) {
     return jsonResponse({ status: "ok", apiVersion: 1, ...identity });
   }
-  try {
-    await pool.query("select 1");
-    return jsonResponse({ status: "ok", apiVersion: 1, database: "ok", ...identity });
-  } catch {
+  const result = await checkDbHealth();
+  if (!result.ok) {
     return errorResponse("service_unavailable", 503);
   }
+  return jsonResponse({ status: "ok", apiVersion: 1, database: "ok", ...identity });
 }
