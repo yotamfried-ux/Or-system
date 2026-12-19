@@ -9,6 +9,35 @@ import { anonymous, db, synthetic } from "../../scripts/verify/fixture.mjs";
 
 const app = process.env.OR_TEST_APP_URL;
 
+function pgEnv(connectionUrl) {
+  const u = new URL(connectionUrl);
+  const env = {
+    ...process.env,
+    PGHOST: u.searchParams.get("host") || u.hostname,
+    PGPORT: u.port || "5432",
+    PGUSER: decodeURIComponent(u.username),
+    PGPASSWORD: decodeURIComponent(u.password),
+    PGDATABASE: decodeURIComponent(u.pathname.replace(/^\//, "")),
+  };
+  const sslmode = u.searchParams.get("sslmode");
+  if (sslmode) env.PGSSLMODE = sslmode;
+  return env;
+}
+
+function redactDsn(text) {
+  return String(text).replace(/postgres(?:ql)?:\/\/[^@\s'"]+@/gi, "postgresql://[REDACTED]@");
+}
+
+function runPsql(args, stmt) {
+  try {
+    return execFileSync("psql", [...args, "-c", stmt], { encoding: "utf8", env: pgEnv(db) }).trim();
+  } catch (err) {
+    const detail = redactDsn(err?.stderr || (err instanceof Error ? err.message : String(err)));
+    const status = err?.status ?? err?.code ?? "unknown";
+    throw new Error(`psql failed (${status}): ${detail}`.trim());
+  }
+}
+
 async function asRole(user, fn) {
   const client = new Client({ connectionString: db });
   await client.connect();
@@ -41,8 +70,8 @@ test("Q05/Q11 security & isolation suite", async (t) => {
   const coach = await synthetic(`sec-coach.${randomUUID()}@example.com`, `SecCoach-1${randomUUID().slice(0, 6)}`, true);
   const traineeA = await synthetic(`sec-a.${randomUUID()}@example.com`, `SecTrainee-1${randomUUID().slice(0, 6)}`, false);
   const traineeB = await synthetic(`sec-b.${randomUUID()}@example.com`, `SecTrainee-1${randomUUID().slice(0, 6)}`, false);
-  execFileSync("psql", ["-X", "-v", "ON_ERROR_STOP=1", db, "-c",
-    `insert into coach_trainees (coach_id, trainee_id, active) values ('${coach.user.id}', '${traineeA.user.id}', true);`]);
+  runPsql(["-X", "-v", "ON_ERROR_STOP=1"],
+    `insert into coach_trainees (coach_id, trainee_id, active) values ('${coach.user.id}', '${traineeA.user.id}', true);`);
 
   await t.test("01 unauthenticated pages and internal jobs denied", async () => {
     for (const path of ["/coach", "/coach/clients", "/coach/reports", "/app", "/app/account"]) {
@@ -97,7 +126,7 @@ test("Q05/Q11 security & isolation suite", async (t) => {
   await t.test("07 cross-tenant SQL/RLS isolation (coachA vs coachB, traineeA vs traineeB)", async () => {
     const coachB = await synthetic(`sec-coach-b.${randomUUID()}@example.com`, `SecCoachB-1${randomUUID().slice(0, 6)}`, true);
     const traineeC = await synthetic(`sec-c.${randomUUID()}@example.com`, `SecTraineeC-1${randomUUID().slice(0, 6)}`, false);
-    const sqlRun = (stmt) => execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", db, "-c", stmt], { encoding: "utf8" }).trim();
+    const sqlRun = (stmt) => runPsql(["-X", "-At", "-v", "ON_ERROR_STOP=1"], stmt);
     const relA = sqlRun(`select id from public.coach_trainees where coach_id='${coach.user.id}' and trainee_id='${traineeA.user.id}' limit 1`).split("\n")[0];
     const relB = sqlRun(`insert into public.coach_trainees (coach_id, trainee_id, active) values ('${coachB.user.id}', '${traineeC.user.id}', true) returning id`).split("\n")[0];
     const progB = randomUUID();
@@ -106,7 +135,7 @@ test("Q05/Q11 security & isolation suite", async (t) => {
     const medDocA = randomUUID();
     const leadId = randomUUID();
     const privacyB = randomUUID();
-    sqlRun(`insert into public.programs (id, coach_id, name, latest_version) values ('${progB}', '${coachB.user.id}', 'Coach B Private', 1)`);
+    sqlRun(`BEGIN; SET CONSTRAINTS programs_latest_version_fk DEFERRED; insert into public.programs (id, coach_id, name, latest_version) values ('${progB}', '${coachB.user.id}', 'Coach B Private', 1); insert into public.program_versions (program_id, version, name, workouts) values ('${progB}', 1, 'Coach B Private', '[]'::jsonb); COMMIT;`);
     sqlRun(`insert into public.progress_metrics (relationship_id, measured_on, weight_kg) values ('${relB}', current_date, 71.5)`);
     sqlRun(`insert into public.protein_entries (relationship_id, consumed_on, grams) values ('${relB}', current_date, 140)`);
     sqlRun(`insert into public.chat_messages (id, relationship_id, sender_id, client_message_id, body) values ('${msgB}', '${relB}', '${coachB.user.id}', '${randomUUID()}', 'Coach B secret')`);

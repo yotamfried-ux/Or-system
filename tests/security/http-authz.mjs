@@ -10,7 +10,32 @@ import { db, synthetic } from "../../scripts/verify/fixture.mjs";
 
 const app = process.env.OR_TEST_APP_URL;
 const origin = app && new URL(app).origin;
-const sql = (statement) => execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", db, "-c", statement], { encoding: "utf8" }).trim();
+function pgEnv(connectionUrl) {
+  const u = new URL(connectionUrl);
+  const env = {
+    ...process.env,
+    PGHOST: u.searchParams.get("host") || u.hostname,
+    PGPORT: u.port || "5432",
+    PGUSER: decodeURIComponent(u.username),
+    PGPASSWORD: decodeURIComponent(u.password),
+    PGDATABASE: decodeURIComponent(u.pathname.replace(/^\//, "")),
+  };
+  const sslmode = u.searchParams.get("sslmode");
+  if (sslmode) env.PGSSLMODE = sslmode;
+  return env;
+}
+function redactDsn(text) {
+  return String(text).replace(/postgres(?:ql)?:\/\/[^@\s'"]+@/gi, "postgresql://[REDACTED]@");
+}
+const sql = (statement) => {
+  try {
+    return execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", "-c", statement], { encoding: "utf8", env: pgEnv(db) }).trim();
+  } catch (err) {
+    const detail = redactDsn(err?.stderr || (err instanceof Error ? err.message : String(err)));
+    const status = err?.status ?? err?.code ?? "unknown";
+    throw new Error(`psql failed (${status}): ${detail}`.trim());
+  }
+};
 const get = (path, token, init = {}) => fetch(`${app}${path}`, { redirect: "manual", ...init,
   headers: { ...(token ? { cookie: `or_session=${token}` } : {}), ...(init.headers ?? {}) } });
 const leaks = (text) => /(stack|at \w+ \(|postgres|relation "|syntax error|or_private\.|ECONN|SELECT |TypeError)/i.test(text);
