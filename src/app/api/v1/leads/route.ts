@@ -1,7 +1,10 @@
 import { createHmac } from "node:crypto";
 import { z } from "zod";
 import { serviceDb } from "@/lib/db/service";
+import { checkRateLimit, clientKeyFromHeaders, rateLimitResponse } from "@/lib/security/rate-limit";
 import { clientAddress, errorResponse, jsonResponse } from "@/server/http";
+
+const LEADS_LIMIT = { limit: 10, windowMs: 60_000 };
 
 // LP05 narrow public intake. Validates, drops honeypot submissions, derives a
 // keyed hash of the client address (no raw IP stored) and calls the
@@ -15,12 +18,14 @@ const Lead = z.object({
   message: z.string().max(1000).optional(),
   noticeVersion: z.number().int().positive(),
   website: z.string().max(0).optional(), // honeypot: must stay empty
-}).superRefine((v, ctx) => {
+}).strict().superRefine((v, ctx) => {
   const ok = v.contactKind === "phone" ? /^\+?[0-9 -]{7,20}$/.test(v.contact) : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.contact);
   if (!ok) ctx.addIssue({ code: "custom", path: ["contact"], message: "invalid_contact" });
 });
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit("api:v1:leads", clientKeyFromHeaders(request.headers), LEADS_LIMIT);
+  if (!rl.allowed) return rateLimitResponse(rl);
   // Personal-data collection stays off until Or and legal approve the privacy notice (LEADS_ENABLED=on).
   if (process.env.LEADS_ENABLED !== "on") return errorResponse("collection_disabled", 404);
   const secret = process.env.LEAD_HASH_SECRET;

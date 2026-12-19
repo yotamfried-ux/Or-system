@@ -15,6 +15,7 @@ export async function POST(req:Request) {
   const form=await req.formData().catch(()=>null);
   const file=form?.get("file"), kind=form?.get("kind");
   const video=kind==="technique_video"||kind==="professional";
+  if(file instanceof File && file.size>25*1024*1024) return new Response(null,{status:413});
   if(!form || !(file instanceof File) || !await validUpload(file,video)) return new Response(null,{status:400});
   const id=randomUUID();
   if(kind==="professional"||kind==="landing-media") {
