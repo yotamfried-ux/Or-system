@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAnySession, homeFor } from "@/lib/session";
 import { registrationGate } from "@/server/registration";
@@ -9,9 +10,11 @@ import { Steps } from "../steps";
 export const metadata = { title: "פתיחת חשבון" };
 
 export default async function RegisterPage() {
-  const s = await getAnySession();
+  const hasSession = Boolean((await cookies()).get("or_session")?.value);
+  const s = hasSession ? await getAnySession() : null;
   if (s) redirect(homeFor(s));
-  const gate = await registrationGate();
+  const hasDb = Boolean(process.env.CLOUD_SQL_DATABASE_URL || process.env.DATABASE_URL);
+  const gate = hasDb ? await registrationGate() : { open: false, noticeId: null, reasons: ["business_ambiguous"] as const };
   if (!gate.open) return (
     <section className="panel stack auth-card" aria-labelledby="t">
       <div className="stack-sm">
