@@ -93,6 +93,39 @@ Command: `gcloud sql instances describe or-review-pg --project or-review-client 
 - Unit tests: `tests/scale-load-guard.test.ts` (including CLI exit-code-2 check).
 - Local load smoke: deferred to `scale-c` (staging) because `production-suite.mjs` requires an ephemeral Postgres fixture and no local DB is running.
 
+---
+
+# Scale & Data Qualification — Part B2 (`A3` EXPLAIN Gate PASS)
+
+- **Date:** 2026-12-19
+- **Branch:** `agy/orsys-scale` (seed fix commit `72a364b`)
+- **Prior build:** `e0599354-5ce0-4f6f-a7ec-325753fb1fdf` (`FAILURE` — `coach_trainees_check1`: `active = false` with `closed_at = null`)
+- **Passing build (`_TIER=database`):** `e97d375a-f840-4df0-91f8-2688920335bc` (`SUCCESS`, 234s, `EXIT=0`)
+- **Seeded volume:** `200` coaches, `5,000` trainees (`5,200` users), `270,600` hot rows
+- **Gate thresholds:** `maxExecMs = 200`, `seqScanRowLimit = 10,000` — **11/11 PASS**
+
+## 1. Per-Query EXPLAIN Results
+
+| query | rows (target) | plan (seq scans >10k) | exec ms | planning ms | shared hit / read | verdict |
+| --- | ---: | --- | ---: | ---: | ---: | --- |
+| `coach_clients_page` | 5,000 | none (`largeSeqScans: []`) | 1.14 | 0.44 | 120 / 0 | PASS |
+| `coach_client_by_id` | 5,000 | none (`largeSeqScans: []`) | 0.03 | 0.13 | 7 / 0 | PASS |
+| `attention_queue_notifications` | 25,000 | none (`largeSeqScans: []`) | 0.16 | 0.22 | 77 / 0 | PASS |
+| `attention_queue_memberships` | 5,000 | none (`largeSeqScans: []`) | 0.15 | 0.27 | 152 / 0 | PASS |
+| `today_agenda_calendar_workouts` | 100,000 | none (`largeSeqScans: []`) | 0.16 | 0.22 | 201 / 0 | PASS |
+| `today_agenda_group_sessions` | 15,000 | none (`largeSeqScans: []`) | 0.12 | 0.14 | 156 / 0 | PASS |
+| `client_rows_notifications` | 25,000 | none (`largeSeqScans: []`) | 0.12 | 0.10 | 102 / 0 | PASS |
+| `client_profile_upcoming_workouts` | 100,000 | none (`largeSeqScans: []`) | 0.06 | 0.23 | 12 / 0 | PASS |
+| `client_profile_past_workouts` | 100,000 | none (`largeSeqScans: []`) | 0.06 | 0.07 | 12 / 0 | PASS |
+| `client_profile_metrics` | 50,000 | none (`largeSeqScans: []`) | 0.03 | 0.15 | 11 / 0 | PASS |
+| `chat_messages_page` | 60,000 | none (`largeSeqScans: []`) | 0.05 | 0.20 | 15 / 0 | PASS |
+
+## 2. Schema-Driven Seed Audit Notes
+- `coach_trainees`: **fixed** — added `closed_at` (`case when g % 10 = 0 then now() - ((g % 30) || ' days')::interval else null end`) to satisfy `check (active = (closed_at is null))` (`coach_trainees_check1`).
+- `auth.users`, `profiles`, `programs`, `program_versions`, `program_assignments`, `calendar_workouts`, `progress_metrics`, `chat_messages`, `notifications`, `memberships`, `group_sessions`: all NOT NULL/CHECK/FK/deferrable/UNIQUE constraints and BEFORE INSERT triggers verified compatible under fresh-DB superuser seed inside transaction (`programs_latest_version_fk` is `deferrable initially deferred`).
+- No additional index migration required (all 11 queries passed with zero large Seq Scans and max `1.14ms`).
+
+
 ## 4. Verification Evidence
 - `npx tsc --noEmit`: exit 0 (`29.6s`)
 - `npx vitest run --testTimeout=60000 --exclude tests/xlsx.test.ts`: exit 0 (`26/26` files, `183/183` tests passed, `67.3s` wall / `53.31s` vitest)
