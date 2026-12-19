@@ -1,7 +1,7 @@
 import { asUser } from "@/server/trainee";
 import type { PoolClient } from "pg";
 import "server-only";
-import { coachClientPage, coachClients, type Client, type ClientFilter } from "./coach";
+import { clampLimit, clampOffset, coachClientPage, coachClients, DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT, type Client, type ClientFilter } from "./coach";
 import { localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
 
@@ -64,7 +64,10 @@ export async function clientPageRows(
   const session = await getSession();
   if (!session) return [];
   const run = async (client: PoolClient): Promise<ClientRow[]> => {
-    const pageClients = await coachClientPage(opts, client);
+    const pageClients = await coachClientPage(
+      { ...opts, limit: clampLimit(opts.limit, DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT), offset: clampOffset(opts.offset) },
+      client,
+    );
     return clientRows(pageClients, client);
   };
   return sharedClient ? run(sharedClient) : asUser(run);
@@ -91,15 +94,16 @@ export async function clientRows(preloaded?: Client[], sharedClient?: PoolClient
       [rels],
     );
     const notes = await client.query<{ relationship_id: string; kind: string }>(
-      "select relationship_id, kind from notifications where read_at is null and kind = any($1::text[])",
-      [["pain_reported", "checkin_pain", "checkin_low_score"]],
+      "select relationship_id, kind from notifications where relationship_id = any($2::uuid[]) and read_at is null and kind = any($1::text[])",
+      [["pain_reported", "checkin_pain", "checkin_low_score"], rels],
     );
     const checkins = await client.query<{ relationship_id: string; status: string; scheduled_date: Date | string }>(
       "select relationship_id, status, scheduled_date from checkins where relationship_id = any($1::uuid[]) and status <> 'submitted'",
       [rels],
     );
     const { rows: sched } = await client.query<{ relationship_id: string | null; tier: string | null; cadence: string; anchor_date: Date | string; enabled: boolean }>(
-      "select relationship_id, tier, cadence, anchor_date, enabled from checkin_schedules where enabled = true",
+      "select relationship_id, tier, cadence, anchor_date, enabled from checkin_schedules where enabled = true and (relationship_id = any($1::uuid[]) or relationship_id is null)",
+      [rels],
     );
     const mByRel = new Map(members.rows.map((x) => [x.relationship_id, x]));
     const lastByRel = new Map(last.rows.map((x) => [x.relationship_id, x]));

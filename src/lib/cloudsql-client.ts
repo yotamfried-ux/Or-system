@@ -1,5 +1,5 @@
 import "server-only";
-import { Pool, type PoolClient } from "pg";
+import { Pool, type PoolClient, type PoolConfig } from "pg";
 
 export type RequestContext = {
   uid: string | null;
@@ -7,15 +7,37 @@ export type RequestContext = {
   claims?: Record<string, unknown>;
 };
 
-const connectionString =
-  process.env.CLOUD_SQL_DATABASE_URL || process.env.DATABASE_URL;
+/**
+ * Conservative pool defaults sized for Cloud SQL `db-f1-micro`
+ * (`max_connections` ~25; reserve 5 for admin/migrations/health = 20 usable):
+ * - Staging (`or-review-staging`, `maxScale=3`): `3 * 4 = 12 <= 20` (headroom 8).
+ * - Prod (`or-system`, `maxScale=5`): `5 * 4 = 20 <= 20` (headroom 0 above reserve).
+ * Override via `PG_POOL_MAX` only when Cloud SQL tier / `max_connections` grows.
+ */
+export const DEFAULT_PG_POOL_MAX = 4;
+export const MAX_PG_POOL_MAX = 20;
+export const DEFAULT_PG_IDLE_TIMEOUT_MS = 30_000;
+export const DEFAULT_PG_CONNECTION_TIMEOUT_MS = 5_000;
+export const DEFAULT_PG_STATEMENT_TIMEOUT_MS = 10_000;
 
-export const pool = new Pool({
-  connectionString,
-  max: Number(process.env.PG_POOL_MAX ?? 15),
-  idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
-});
+function parseBoundedInt(raw: string | undefined, fallback: number, min: number, max: number): number {
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
+  return Math.max(min, Math.min(max, Math.floor(parsed)));
+}
+
+export function resolvePoolConfig(env: Record<string, string | undefined> = process.env): PoolConfig {
+  return {
+    connectionString: env.CLOUD_SQL_DATABASE_URL || env.DATABASE_URL,
+    max: parseBoundedInt(env.PG_POOL_MAX, DEFAULT_PG_POOL_MAX, 1, MAX_PG_POOL_MAX),
+    idleTimeoutMillis: parseBoundedInt(env.PG_IDLE_TIMEOUT_MS, DEFAULT_PG_IDLE_TIMEOUT_MS, 1_000, 300_000),
+    connectionTimeoutMillis: parseBoundedInt(env.PG_CONNECTION_TIMEOUT_MS, DEFAULT_PG_CONNECTION_TIMEOUT_MS, 500, 30_000),
+    statement_timeout: parseBoundedInt(env.PG_STATEMENT_TIMEOUT_MS, DEFAULT_PG_STATEMENT_TIMEOUT_MS, 1_000, 60_000),
+  };
+}
+
+export const pool = new Pool(resolvePoolConfig());
 
 /**
  * Acquires a pooled Postgres client, opens a transaction, binds per-transaction

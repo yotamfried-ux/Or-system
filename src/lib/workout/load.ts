@@ -130,9 +130,12 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
         [s.relationship_id],
       ),
     ]);
-    const cues=await client.query<Coaching>(
-      "select id,name_en,category,muscles,key_points,common_mistakes from public.exercises where id=any($1::uuid[])",
-      [items.map(it=>it.exercise_id)]);
+    const cues = items.length
+      ? await client.query<Coaching>(
+          "select id,name_en,category,muscles,key_points,common_mistakes from public.exercises where id=any($1::uuid[])",
+          [items.map((it) => it.exercise_id)],
+        )
+      : { rows: [] as Coaching[] };
     const alts = altsR.rows;
     const videos = videosR.rows;
     const bonuses = bonusesR.rows;
@@ -146,26 +149,35 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       : { rows: [] as { id: string; name: string }[] };
     const nameOf = new Map(namesR.rows.map((n) => [n.id, n.name]));
 
-    const prior = await Promise.all(
-      items.map(async (it) => {
-        const { rows } = await client.query<{
-          past_at: Date | string;
-          set_ordinal: number;
-          weight_kg: number | string | null;
-          reps: number | null;
-        }>("select * from prior_exercise_performance_v1($1, $2)", [s.id, it.id]);
-        return rows.length
-          ? {
-              at: toIso(rows[0].past_at),
-              sets: rows.map((r) => ({
-                ordinal: r.set_ordinal,
-                weightKg: r.weight_kg === null ? null : Number(r.weight_kg),
-                reps: r.reps,
-              })),
-            }
-          : null;
-      }),
-    );
+    const priorByItem = new Map<string, { at: string; sets: { ordinal: number; weightKg: number | null; reps: number | null }[] }>();
+    if (items.length) {
+      const { rows: priorRows } = await client.query<{
+        item_id: string;
+        past_at: Date | string;
+        set_ordinal: number;
+        weight_kg: number | string | null;
+        reps: number | null;
+      }>(
+        `select u.item_id, p.past_at, p.set_ordinal, p.weight_kg, p.reps
+         from unnest($2::uuid[]) as u(item_id)
+         join lateral public.prior_exercise_performance_v1($1::uuid, u.item_id) as p on true
+         order by u.item_id, p.set_ordinal asc`,
+        [s.id, items.map((it) => it.id)],
+      );
+      for (const r of priorRows) {
+        let entry = priorByItem.get(r.item_id);
+        if (!entry) {
+          entry = { at: toIso(r.past_at), sets: [] };
+          priorByItem.set(r.item_id, entry);
+        }
+        entry.sets.push({
+          ordinal: r.set_ordinal,
+          weightKg: r.weight_kg === null ? null : Number(r.weight_kg),
+          reps: r.reps,
+        });
+      }
+    }
+    const prior = items.map((it) => priorByItem.get(it.id) ?? null);
 
     return {
       sessionId: s.id,
