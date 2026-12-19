@@ -38,43 +38,46 @@ Branch: `agy/orsys-security` | Worktree: `D:\temp\wt\orsys-security` | Scope: ap
 
 # Task A2b — IDOR & Multi-Tenant Isolation Audit (2026-12-19)
 
-Branch: `agy/orsys-security` | Worktree: `D:\temp\wt\orsys-security` | Status: **tests added & wired into `scripts/verify/cluster.sh`; live DB/HTTP pass pending Cloud Build `database` tier.**
+Branch: `agy/orsys-security` | Worktree: `D:\temp\wt\orsys-security` | Status: **PASS in Cloud Build `ce342528-c83e-4ac5-9f25-44120639e406` (`_TIER=database`, 2026-12-19).**
 
 ## Gap Analysis Summary
 
 - **RLS catalog:** 46 `CREATE POLICY` rules across `public.*` and `or_private.*`. Every table has RLS enabled (verified by `supabase/tests/database/e0_security_catalog.sql`). Default-deny (no SELECT policy, SECURITY DEFINER RPC-only) covers `or_private.export_jobs`, `public.payment_records`, `public.payment_refunds`, `public.plans`, `public.plan_versions`, `public.privacy_requests`, and `public.landing_leads`.
 - **SQL helper review:** `or_private.is_coach()`, `or_private.can_access()`, and `or_private.is_relationship_coach()` are all `SECURITY DEFINER SET search_path = ''`, check `or_private.has_live_session()`, check `coach_trainees.active`, and verify `auth.uid() in (coach_id, trainee_id)`. No Critical/High RLS leaks found during static audit.
 - **Gaps closed in test suites:**
-  - `tests/security/isolation-suite.mjs` (`07 cross-tenant SQL/RLS isolation`): added direct PostgreSQL `SET LOCAL ROLE authenticated` + `auth.uid()`/`request.jwt.claims` checks for `coachA vs coachB` and `traineeA vs traineeB` across `coach_trainees`, `profiles`, `programs`, `program_assignments`, `calendar_workouts`, `workout_sessions`, `progress_metrics`, `protein_entries`, `checkins`, `chat_messages`, `private_media` (including `medical_document` with `share_with_coach=true`), `or_private.export_jobs`, `payment_records`, `privacy_requests`, and `landing_leads`.
+  - `tests/security/isolation-suite.mjs` (`07 cross-tenant SQL/RLS isolation`): added direct PostgreSQL `SET LOCAL ROLE authenticated` + `auth.uid()`/`request.jwt.claims` checks for `coachA vs coachB` and `traineeA vs traineeB` across `coach_trainees`, `profiles`, `programs`, `program_assignments`, `calendar_workouts`, `workout_sessions`, `progress_metrics`, `protein_entries`, `checkins`, `chat_messages`, `private_media` (including `medical_document` with `share_with_coach=false`, as `share_with_coach=true` is forbidden by CHECK constraint), `or_private.export_jobs`, `payment_records`, `privacy_requests`, and `landing_leads`.
   - `tests/security/http-authz.mjs`: added HTTP checks for `GET /api/v1/exports/[jobId]`, `POST /api/v1/exports/[jobId]/download`, `POST /api/v1/privacy-requests/[requestId]/export`, `GET /api/v1/owner/customers`, `GET /api/v1/demos/[name]` (including path traversal), `GET /api/v1/leads`, and trainee access to `/coach`, `/coach/clients`, `/coach/reports`.
   - `scripts/verify/cluster.sh`: wired `isolation-suite.mjs` + `http-authz.mjs` into `schema)` (`_TIER=database`, no GCS bucket required) and `http-authz.mjs` into `integration)`.
 
 ## Isolation Matrix (Resource x Actor)
 
-Status reflects static audit + test coverage added (pending Cloud Build execution):
+All rows **PASS** in Cloud Build `ce342528-c83e-4ac5-9f25-44120639e406` (`_TIER=database`, 2026-12-19):
 
-| Resource | Layer | Anon | Coach A vs B | Trainee A vs B | Trainee vs Coach/Owner |
-| --- | --- | --- | --- | --- | --- |
-| `coach_trainees` (clients) | SQL/RLS | DENY (covered) | DENY S/U/D (added `07`) | DENY S (covered + `07`) | N/A |
-| `profiles` | SQL/RLS | DENY (covered) | DENY S (added `07`) | DENY S (added `07`) | N/A |
-| `programs` / `program_assignments` | SQL/RLS | DENY | DENY S/U/D (added `07`) | DENY S (added `07`) | N/A |
-| `calendar_workouts` / `workout_sessions` | SQL/RLS | DENY | DENY S (added `07`) | DENY S | N/A |
-| `progress_metrics` / `protein_entries` / `checkins` | SQL/RLS | DENY | DENY S/U/D (added `07`) | DENY S (added `07`) | N/A |
-| `chat_messages` | SQL/RLS | DENY | DENY S/D (added `07`) | DENY S (added `07`) | N/A |
-| `private_media` (+ `medical_document`) | SQL/RLS | DENY | DENY S incl. shared med doc (added `07`) | DENY S (added `07`) | N/A |
-| `or_private.export_jobs` | SQL/RLS | DENY | DENY S (added `07`) | DENY S (added `07`) | Default-deny |
-| `payment_records` | SQL/RLS | DENY | DENY S (added `07`) | DENY S (added `07`) | Default-deny |
-| `privacy_requests` | SQL/RLS | DENY | DENY S (added `07`) | DENY S (added `07`) | Default-deny |
-| `landing_leads` | SQL/RLS + HTTP | DENY (added) | DENY S/D (added `07`) | DENY S (added `07`) | Default-deny |
-| `/api/v1/media/[mediaId]/download` | HTTP | 401 (covered) | 404 (covered) | 404 (covered) | 404 unshared (covered) |
-| `/api/v1/exports/[jobId]` | HTTP | 401 (added) | 403/404 (added) | 403/404 (added) | 403/404 (added) |
-| `/api/v1/exports/[jobId]/download` | HTTP | 401 (added) | 403/404/410 (added) | 403/404/410 (added) | 403/404/410 (added) |
-| `/api/v1/privacy-requests/[requestId]/export` | HTTP | 401 (added) | 403/404 (added) | 403/404 (added) | 403/404 (added) |
-| `/api/v1/owner/customers` | HTTP | 401 (added) | N/A | N/A | 403 trainee & non-owner coach (added) |
-| `/api/v1/demos/[name]` | HTTP | 401 (added) | 404 unknown/traversal (added) | 404 unknown/traversal (added) | Auth + RLS |
-| `/coach`, `/coach/clients`, `/coach/reports` | HTTP | 302/303/307 (covered) | N/A | N/A | 302/303/307/403 (added) |
+| Resource | Layer | Anon | Coach A vs B | Trainee A vs B | Trainee vs Coach/Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `coach_trainees` (clients) | SQL/RLS | DENY | DENY S/U/D (`07`) | DENY S (`07`) | N/A | PASS (`ce342528`) |
+| `profiles` | SQL/RLS | DENY | DENY S (`07`) | DENY S (`07`) | N/A | PASS (`ce342528`) |
+| `programs` / `program_assignments` | SQL/RLS | DENY | DENY S/U/D (`07`) | DENY S (`07`) | N/A | PASS (`ce342528`) |
+| `calendar_workouts` / `workout_sessions` | SQL/RLS | DENY | DENY S (`07`) | DENY S | N/A | PASS (`ce342528`) |
+| `progress_metrics` / `protein_entries` / `checkins` | SQL/RLS | DENY | DENY S/U/D (`07`) | DENY S (`07`) | N/A | PASS (`ce342528`) |
+| `chat_messages` | SQL/RLS | DENY | DENY S/D (`07`) | DENY S (`07`) | N/A | PASS (`ce342528`) |
+| `private_media` (+ `medical_document`) | SQL/RLS | DENY | DENY S incl. `medical_document` (`07`) | DENY S (`07`) | N/A | PASS (`ce342528`) |
+| `or_private.export_jobs` | SQL/RLS | DENY | DENY S (`07`) | DENY S (`07`) | Default-deny | PASS (`ce342528`) |
+| `payment_records` | SQL/RLS | DENY | DENY S (`07`) | DENY S (`07`) | Default-deny | PASS (`ce342528`) |
+| `privacy_requests` | SQL/RLS | DENY | DENY S (`07`) | DENY S (`07`) | Default-deny | PASS (`ce342528`) |
+| `landing_leads` | SQL/RLS + HTTP | DENY | DENY S/D (`07`) | DENY S (`07`) | Default-deny | PASS (`ce342528`) |
+| `/api/v1/media/[mediaId]/download` | HTTP | 401 | 404 | 404 | 404 unshared | PASS (`ce342528`) |
+| `/api/v1/exports/[jobId]` | HTTP | 401 | 403/404 | 403/404 | 403/404 | PASS (`ce342528`) |
+| `/api/v1/exports/[jobId]/download` | HTTP | 401 | 403/404/410 | 403/404/410 | 403/404/410 | PASS (`ce342528`) |
+| `/api/v1/privacy-requests/[requestId]/export` | HTTP | 401 | 403/404 | 403/404 | 403/404 | PASS (`ce342528`) |
+| `/api/v1/owner/customers` | HTTP | 401 | N/A | N/A | 403 trainee & non-owner coach | PASS (`ce342528`) |
+| `/api/v1/demos/[name]` | HTTP | 401 | 404 unknown/traversal | 404 unknown/traversal | Auth + RLS | PASS (`ce342528`) |
+| `/coach`, `/coach/clients`, `/coach/reports` | HTTP | 302/303/307 | N/A | N/A | 302/303/307/403 | PASS (`ce342528`) |
 
-**Cloud Build (ephemeral DB, `_TIER=database`):** `5d771126-f624-453f-8319-d73b18620281` (submitted async from commit `d4b2913`; status `QUEUED` at submission).
+**Cloud Build (ephemeral DB, `_TIER=database`):**
+- `ce342528-c83e-4ac5-9f25-44120639e406` (commit `441a032`): **SUCCESS** — unit 11/11 pass, pgTAP 23 files / 805 tests PASS, HTTP authz 6/6 pass, Q05/Q11 isolation 7/7 pass (15/15 node security tests, 0 fail).
+- `c042741f-c91f-4d00-8951-979d8e36df7d` (commit `a7107a1`): FAILURE — all schema fixtures and HTTP authz 6/6 passed; `07` failed with `25P02` because `assertDeniedOrEmpty` lacked savepoints after an expected `42501` denial. Fixed in `441a032`.
+- `5d771126-f624-453f-8319-d73b18620281` (commit `d4b2913`): superseded initial submission.
 
 
 ## Note on Cross-Track Item
