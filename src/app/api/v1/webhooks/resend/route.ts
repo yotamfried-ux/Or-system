@@ -1,5 +1,12 @@
+import { z } from "zod";
 import { errorResponse, jsonResponse } from "@/server/http";
 import { processResendWebhookEvent, verifySvixSignature, type ResendWebhookPayload } from "@/server/resend-webhook";
+
+const ResendWebhookSchema = z.object({
+  type: z.string().min(1).max(120).optional(),
+  created_at: z.string().max(64).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
+}).passthrough();
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +38,11 @@ export async function POST(request: Request) {
 
   let payload: ResendWebhookPayload;
   try {
-    payload = JSON.parse(rawBody) as ResendWebhookPayload;
+    const parsed = ResendWebhookSchema.safeParse(JSON.parse(rawBody));
+    if (!parsed.success) {
+      return errorResponse("invalid_payload", 400);
+    }
+    payload = parsed.data as ResendWebhookPayload;
   } catch {
     return errorResponse("invalid_json", 400);
   }
