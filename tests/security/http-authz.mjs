@@ -71,12 +71,25 @@ test("HTTP authorization regression suite", { skip: !app && "OR_TEST_APP_URL not
   });
 
   await t.test("private media links are issued only to the owner and the sharing coach", async () => {
-    const link = async (id, token) => (await get(`/api/v1/media/${id}/download`, token)).status;
+    const linkRes = async (id, token) => get(`/api/v1/media/${id}/download`, token);
+    const link = async (id, token) => (await linkRes(id, token)).status;
+    // 200 = authorized and storage signer configured (e.g. Cloud Build _VERIFY_BUCKET);
     // 503 = authorized but no storage signer in this isolated environment; 404 = authorization refused.
+    const assertAuthorizedSigning = async (id, token, label) => {
+      const res = await linkRes(id, token);
+      if (process.env.GCS_PROGRESS_BUCKET && res.status === 200) {
+        const body = await res.json();
+        assert.equal(typeof body.url, "string", `${label}: signed url`);
+        assert.match(body.url, /^https:\/\/storage\.googleapis\.com\//, `${label}: gcs host`);
+        assert.equal(body.expiresInSeconds, 60, `${label}: expiry`);
+        return;
+      }
+      assert.equal(res.status, 503, label);
+    };
     assert.equal(await link(unshared, null), 401, "anonymous");
-    assert.equal(await link(unshared, a.token), 503, "owner reaches signing");
-    assert.equal(await link(shared, a.token), 503, "owner reaches signing (shared)");
-    assert.equal(await link(shared, coach.token), 503, "assigned coach reaches signing when shared");
+    await assertAuthorizedSigning(unshared, a.token, "owner reaches signing");
+    await assertAuthorizedSigning(shared, a.token, "owner reaches signing (shared)");
+    await assertAuthorizedSigning(shared, coach.token, "assigned coach reaches signing when shared");
     assert.equal(await link(unshared, coach.token), 404, "coach without sharing");
     assert.equal(await link(shared, b.token), 404, "peer trainee of the same coach");
     assert.equal(await link(shared, otherCoach.token), 404, "unrelated coach");
