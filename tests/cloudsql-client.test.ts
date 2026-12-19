@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PoolClient } from "pg";
 
 const { mockQuery, mockRelease, mockConnect } = vi.hoisted(() => {
+  vi.stubEnv("DATABASE_URL", "postgres://test:test@127.0.0.1:5432/test");
   const mockQuery = vi.fn();
   const mockRelease = vi.fn();
   const mockConnect = vi.fn(async () => ({
@@ -25,6 +26,14 @@ vi.mock("pg", () => {
 const { withRequestContext } = await import("../src/lib/cloudsql-client");
 
 describe("withRequestContext", () => {
+  beforeAll(() => {
+    vi.stubEnv("DATABASE_URL", "postgres://test:test@127.0.0.1:5432/test");
+  });
+
+  afterAll(() => {
+    vi.unstubAllEnvs();
+  });
+
   beforeEach(() => {
     mockQuery.mockReset();
     mockRelease.mockReset();
@@ -113,5 +122,15 @@ describe("withRequestContext", () => {
 
     expect(mockRelease).toHaveBeenCalledTimes(1);
     expect(mockRelease).toHaveBeenCalledWith(true);
+  });
+
+  it("rejects with database_not_configured on first DB use when env is unset", async () => {
+    vi.stubEnv("DATABASE_URL", "");
+    vi.stubEnv("CLOUD_SQL_DATABASE_URL", "");
+    vi.resetModules();
+    const fresh = await import("../src/lib/cloudsql-client");
+    await expect(
+      fresh.withRequestContext({ uid: null, role: "anon" }, async () => "unreachable"),
+    ).rejects.toThrow("database_not_configured");
   });
 });

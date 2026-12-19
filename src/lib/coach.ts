@@ -22,6 +22,14 @@ export function clampOffset(value: number | undefined): number {
   return Math.max(0, Math.floor(value));
 }
 
+/** Parse a `?page=` query param into a valid 1-based page integer, clamped to [1, totalPages]. */
+export function parsePageParam(raw: string | number | undefined, totalPages = Number.MAX_SAFE_INTEGER): number {
+  const maxPage = Number.isFinite(totalPages) && totalPages >= 1 ? Math.floor(totalPages) : 1;
+  const parsed = typeof raw === "string" ? (raw.trim() === "" ? NaN : Number(raw)) : raw;
+  if (typeof parsed !== "number" || !Number.isFinite(parsed) || parsed < 1) return 1;
+  return Math.min(Math.floor(parsed), maxPage);
+}
+
 export type Client = { relationshipId: string; traineeId: string; name: string; active: boolean };
 
 const withDb = <T>(shared: PoolClient | undefined, fn: (client: PoolClient) => Promise<T>): Promise<T> =>

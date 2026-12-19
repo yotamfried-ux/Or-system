@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAnySession, homeFor } from "@/lib/session";
+import { hasDatabaseConfig } from "@/lib/cloudsql-client";
 import { registrationGate } from "@/server/registration";
 import { LoginForm } from "./form";
 import { reviewTools } from "@/lib/review";
@@ -26,7 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const s = hasSession ? await getAnySession() : null;
   if (s) redirect(homeFor(s));
   const sp = await searchParams;
-  const hasDb = Boolean(process.env.CLOUD_SQL_DATABASE_URL || process.env.DATABASE_URL);
+  const hasDb = hasDatabaseConfig();
   const gate = hasDb ? await registrationGate() : { open: false, noticeId: null, reasons: ["business_ambiguous"] as const };
   const key = sp.activated ? "activated" : sp.reset === "done" ? "reset" : sp.link === "expired" ? "link"
     : sp.email === "changed" ? "emailChanged" : sp.email === "expired" ? "emailExpired" : sp.signedout === "password" ? "password" : sp.code === "expired" ? "code" : null;

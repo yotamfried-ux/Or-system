@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
-import { coachClients } from "@/lib/coach";
+import { coachClientById } from "@/lib/coach";
 import { loadThread } from "@/lib/chat";
 import { ChatThread } from "@/components/chat/thread";
 import { Icon } from "@/components/ui/icons";
@@ -14,7 +14,7 @@ export default async function CoachThread({ params }: { params: Promise<{ id: st
   const s = await requireCoach();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const c = (await coachClients()).find((x) => x.relationshipId === id);
+  const c = await coachClientById(s.userId, id);
   if (!c) notFound();
   const [messages, suggestions] = await Promise.all([loadThread(id, s.userId), workoutSuggestions(id, s.userId)]);
   return (
