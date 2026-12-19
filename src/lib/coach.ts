@@ -143,6 +143,30 @@ export async function coachClients(
   });
 }
 
+/** Single-row coach client lookup by coach user id and relationship id (under runtime RLS). */
+export async function coachClientById(
+  coachId: string,
+  clientId: string,
+  sharedClient?: PoolClient,
+): Promise<Client | null> {
+  const session = await getSession();
+  if (!session || !coachId || !clientId) return null;
+  if (session.userId !== coachId) return null;
+  return withDb(sharedClient, async (client) => {
+    const { rows } = await client.query<{ id: string; trainee_id: string; active: boolean; display_name: string | null }>(
+      `select ct.id, ct.trainee_id, ct.active, p.display_name
+       from coach_trainees ct
+       left join profiles p on p.id = ct.trainee_id
+       where ct.coach_id = $1 and ct.id = $2
+       limit 1`,
+      [coachId, clientId],
+    );
+    const row = rows[0];
+    if (!row) return null;
+    return { relationshipId: row.id, traineeId: row.trainee_id, name: row.display_name ?? "מתאמנת", active: row.active };
+  });
+}
+
 export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "new_signup"; urgent: boolean;
   relationshipId: string; who: string; what: string; when?: string; href: string; action: string; notificationIds: string[] };
 

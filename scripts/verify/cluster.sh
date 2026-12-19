@@ -26,6 +26,7 @@ case "$1" in
  schema)
    npm run types:db
    npm run test:db
+   bash scripts/verify/explain.sh
    OR_TEST_APP_URL=http://127.0.0.1:3100 node scripts/verify/with-app.mjs node --test --test-concurrency=1 tests/security/isolation-suite.mjs tests/security/http-authz.mjs
    ;;
  integration)
