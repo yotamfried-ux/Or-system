@@ -25,7 +25,7 @@
 
 .ex-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; padding: 6px 18px 18px; background: var(--sky); }
 .ex-body section { min-width: 0; }
-.ex-body h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); letter-spacing: .01em; }
+.ex-body h2 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); letter-spacing: .01em; }
 .ex-body p { margin: 0; color: var(--ink); line-height: 1.6; }
 .ex-points { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .ex-points li { position: relative; padding-inline-start: 16px; color: var(--ink); line-height: 1.5; }

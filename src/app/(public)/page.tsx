@@ -174,11 +174,14 @@ export default async function Landing() {
 
 function Unpublished() {
   return (
-    <main id="main" className="lp-unpub">
-      <Wordmark size={40} />
-      <h1 className="display">הדף עוד לא פורסם</h1>
-      <p className="muted">מתאמנים/ות קיימים/ות יכולים/ות להיכנס לחשבון.</p>
-      <Link className="btn btn--primary" href="/login">כניסה</Link>
-    </main>
+    <div className="lp">
+      <main id="main" className="lp-unpub">
+        <Wordmark size={40} />
+        <h1 className="display">הדף עוד לא פורסם</h1>
+        <p className="muted">מתאמנים/ות קיימים/ות יכולים/ות להיכנס לחשבון.</p>
+        <Link className="btn btn--primary" href="/login">כניסה</Link>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

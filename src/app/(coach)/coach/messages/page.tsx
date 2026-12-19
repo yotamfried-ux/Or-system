@@ -17,7 +17,7 @@ export default async function CoachMessages() {
     <div className="stack" style={{ gap: 20 }}>
       <header className="page-head"><div><h1>הודעות</h1><p>שיחה אחת עם כל מתאמן/ת. ההודעות נשמרות בשרת ומגיעות לשני הצדדים.</p></div></header>
       <section className="panel panel--flush" aria-label="שיחות">
-        {rows.length === 0 ? <div className="empty"><Icon name="chat" size={28} /><h3>אין עדיין מתאמנים/ות פעילים/ות</h3></div> : (
+        {rows.length === 0 ? <div className="empty"><Icon name="chat" size={28} /><h2>אין עדיין מתאמנים/ות פעילים/ות</h2></div> : (
           <ul className="inbox">
             {rows.map(({ c, last }) => (
               <li key={c.relationshipId}>
