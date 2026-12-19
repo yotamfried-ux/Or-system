@@ -58,10 +58,15 @@ async function asRole(user, fn) {
 }
 
 async function assertDeniedOrEmpty(client, sqlText, params, label) {
+  await client.query("SAVEPOINT sp_probe");
   try {
     const res = await client.query(sqlText, params);
+    await client.query("RELEASE SAVEPOINT sp_probe");
     assert.equal(res.rowCount ?? 0, 0, `${label}: expected 0 rows, got ${res.rowCount}`);
   } catch (err) {
+    await client.query("ROLLBACK TO SAVEPOINT sp_probe").catch(() => {});
+    await client.query("RELEASE SAVEPOINT sp_probe").catch(() => {});
+    if (err instanceof assert.AssertionError) throw err;
     assert.equal(err?.code, "42501", `${label}: unexpected SQL error ${err?.code}: ${err?.message}`);
   }
 }
