@@ -21,6 +21,25 @@
 
 - **Staging load results:** **pending** (not executed in this documentation/evidence pack; live `or-review-staging` runs on `or-review-pg` `db-f1-micro` — never run destructive or high-volume load tests against production `or-system` / `or_system_db`).
 
+### Staging Deploy & Live Smoke (`2026-12-19`, commit `58a598c`)
+
+- **Service:** `or-review-staging` (`or-review-client`, `us-central1`, `https://or-review-staging-dtghxha5oq-uc.a.run.app`)
+- **Revision before:** `or-review-staging-00009-24d` (buildpack `build-base-image` annotation)
+- **Revision deployed:** `or-review-staging-00010-hbv` (`gcloud run deploy --source=. --clear-base-image --quiet`, Dockerfile build, 3m35s, exit 0)
+- **Rollback executed:** **YES** — `update-traffic --to-revisions=or-review-staging-00009-24d=100` (12s, exit 0; verified 100% traffic on `or-review-staging-00009-24d`)
+- **Migrations:** `pending: supabase/migrations/20261219000000_scale_indexes.sql (additive indexes)` — not applied (no documented staging migration path).
+
+| Check | Result on `00010-hbv` | Notes |
+| :--- | :--- | :--- |
+| `GET /api/health` | **PASS (200)** | `{"status":"ok","db":"ok"}`; CSP, HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` present. |
+| `HEAD /api/health` | **PASS (200)** | Same security headers present. |
+| `GET /` | **FAIL (500)** | `Error: landing_unavailable` (digest `4210816786`). No stack/DB leak in HTML body. |
+| `GET /accessibility` (`/privacy`, `/terms`) | **PASS (200)** | All 3 public legal pages returned 200. |
+| `GET /coach` (unauth) | **FAIL (500)** | `Error: SESSION_SECRET is not set` (digest `2220058124`, `src/lib/session.ts`). |
+| `GET /api/v1/health` (`live-smoke.mjs`) | **FAIL** | Returned 200, but `releaseSha` is `""` (expected 40-char hex SHA). |
+| `GET /api/internal/jobs` (no auth / bad bearer) | **PASS (401)** | Both rejected with 401. |
+| `GET /api/v1/owner/customers`, cross-site `POST /auth/signout`, login rate-limit | **NOT RUN** | Stopped for immediate rollback after `/` and `/coach` 500s; curl redirect command also hit local deny rule. |
+
 ## 3. Open Items for Owner & Pre-Launch Action
 
 1. **PITR disabled on `or-review-pg` (`db-f1-micro`):** Automated daily backups are enabled (02:00 UTC, 7 retained), but Point-in-Time Recovery (`pointInTimeRecoveryEnabled`) is **DISABLED**. Enable PITR and approve instance sizing (`> db-f1-micro`) before production launch.
