@@ -141,7 +141,7 @@ test("HTTP authorization regression suite", { skip: !app && "OR_TEST_APP_URL not
     const fakeJobId = randomUUID();
     const fakeReqId = randomUUID();
     const reqA = randomUUID();
-    sql(`insert into public.privacy_requests(id, requester_id, kind, details, state) values('${reqA}','${a.id}','access','synthetic','received')`);
+    sql(`insert into public.privacy_requests(id, requester_id, kind, details, state) values('${reqA}','${a.id}','access','synthetic','submitted')`);
     const badOrigin = "https://evil.example";
 
     // GET /api/v1/exports/[jobId]

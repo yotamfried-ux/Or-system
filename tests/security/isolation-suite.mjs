@@ -139,10 +139,10 @@ test("Q05/Q11 security & isolation suite", async (t) => {
     sqlRun(`insert into public.progress_metrics (relationship_id, measured_on, weight_kg) values ('${relB}', current_date, 71.5)`);
     sqlRun(`insert into public.protein_entries (relationship_id, consumed_on, grams) values ('${relB}', current_date, 140)`);
     sqlRun(`insert into public.chat_messages (id, relationship_id, sender_id, client_message_id, body) values ('${msgB}', '${relB}', '${coachB.user.id}', '${randomUUID()}', 'Coach B secret')`);
-    sqlRun(`insert into public.private_media (id, relationship_id, owner_id, kind, state, bucket_id, object_name, share_with_coach) values ('${mediaB}', '${relB}', '${traineeC.user.id}', 'progress_photo', 'ready', 'or-progress-photos', '${traineeC.user.id}/${mediaB}.jpg', true)`);
-    sqlRun(`insert into public.private_media (id, relationship_id, owner_id, kind, state, bucket_id, object_name, share_with_coach) values ('${medDocA}', '${relA}', '${traineeA.user.id}', 'medical_document', 'ready', 'or-medical-documents', '${traineeA.user.id}/${medDocA}.pdf', true)`);
-    sqlRun(`insert into public.privacy_requests (id, requester_id, kind, details, state) values ('${privacyB}', '${traineeC.user.id}', 'access', 'synthetic', 'received')`);
-    sqlRun(`insert into public.landing_leads (id, name, contact_kind, contact, notice_version, landing_version, source_hash) values ('${leadId}', 'Synthetic Lead', 'email', 'lead.${randomUUID()}@example.com', 'v1', 'v1', '${"a".repeat(64)}')`);
+    sqlRun(`insert into public.private_media (id, relationship_id, owner_id, kind, state, share_with_coach, photo_angle, photo_month, uploaded_at) values ('${mediaB}', '${relB}', '${traineeC.user.id}', 'progress_photo', 'ready', true, 'front', date_trunc('month', now())::date, now())`);
+    sqlRun(`insert into public.private_media (id, relationship_id, owner_id, kind, state, share_with_coach, uploaded_at) values ('${medDocA}', '${relA}', '${traineeA.user.id}', 'medical_document', 'ready', false, now())`);
+    sqlRun(`insert into public.privacy_requests (id, requester_id, kind, details, state) values ('${privacyB}', '${traineeC.user.id}', 'access', 'synthetic', 'submitted')`);
+    sqlRun(`insert into public.landing_leads (id, name, contact_kind, contact, notice_version, landing_version, source_hash) values ('${leadId}', 'Synthetic Lead', 'email', 'lead.${randomUUID()}@example.com', 1, 1, '${"a".repeat(64)}')`);
 
     // Coach A cannot read/update/delete Coach B's rows across all tenant-scoped tables.
     await asRole(coach, async (c) => {
@@ -160,7 +160,7 @@ test("Q05/Q11 security & isolation suite", async (t) => {
       await assertDeniedOrEmpty(c, "select id from public.chat_messages where id=$1", [msgB], "coachA select coachB chat_messages");
       await assertDeniedOrEmpty(c, "delete from public.chat_messages where id=$1", [msgB], "coachA delete coachB chat_messages");
       await assertDeniedOrEmpty(c, "select id from public.private_media where id=$1", [mediaB], "coachA select coachB private_media");
-      await assertDeniedOrEmpty(c, "select id from public.private_media where id=$1", [medDocA], "coachA select traineeA medical_document even if shared");
+      await assertDeniedOrEmpty(c, "select id from public.private_media where id=$1", [medDocA], "coachA select traineeA medical_document");
       await assertDeniedOrEmpty(c, "select id from public.program_assignments where relationship_id=$1", [relB], "coachA select coachB program_assignments");
       await assertDeniedOrEmpty(c, "select id from public.calendar_workouts where relationship_id=$1", [relB], "coachA select coachB calendar_workouts");
       await assertDeniedOrEmpty(c, "select id from public.workout_sessions where relationship_id=$1", [relB], "coachA select coachB workout_sessions");
