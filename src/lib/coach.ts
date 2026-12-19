@@ -7,6 +7,21 @@ import { getSession } from "./session";
 const toIso = (v: Date | string): string => (v instanceof Date ? v.toISOString() : v);
 const toDateStr = (v: Date | string): string => (v instanceof Date ? localDate(v) : v);
 
+export const DEFAULT_PAGE_LIMIT = 50;
+export const MAX_PAGE_LIMIT = 200;
+
+/** Clamp pagination limits to a safe positive integer range [1, max]. */
+export function clampLimit(value: number | undefined, fallback = DEFAULT_PAGE_LIMIT, max = MAX_PAGE_LIMIT): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return Math.max(1, Math.min(max, Math.floor(fallback)));
+  return Math.max(1, Math.min(max, Math.floor(value)));
+}
+
+/** Clamp pagination offsets to a non-negative integer. */
+export function clampOffset(value: number | undefined): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return 0;
+  return Math.max(0, Math.floor(value));
+}
+
 export type Client = { relationshipId: string; traineeId: string; name: string; active: boolean };
 
 const withDb = <T>(shared: PoolClient | undefined, fn: (client: PoolClient) => Promise<T>): Promise<T> =>
@@ -68,8 +83,8 @@ export async function coachClientPage(
       params.push(q);
     }
     const where = conds.length ? `where ${conds.join(" and ")}` : "";
-    const limit = Math.max(1, Math.min(100, opts.limit ?? 25));
-    const offset = Math.max(0, opts.offset ?? 0);
+    const limit = clampLimit(opts.limit, 25, MAX_PAGE_LIMIT);
+    const offset = clampOffset(opts.offset);
     params.push(limit, offset);
     const { rows } = await client.query<{ id: string; trainee_id: string; active: boolean; display_name: string | null }>(
       `select ct.id, ct.trainee_id, ct.active, p.display_name
@@ -103,12 +118,18 @@ async function resolveRelNames(client: PoolClient, relIds: string[], preloaded?:
   return new Map(rows.map((r) => [r.id, { relationshipId: r.id, traineeId: r.trainee_id, name: r.display_name ?? "מתאמנת", active: r.active }]));
 }
 
-export async function coachClients(sharedClient?: PoolClient): Promise<Client[]> {
+export async function coachClients(
+  sharedClient?: PoolClient,
+  opts?: { limit?: number; offset?: number },
+): Promise<Client[]> {
   const session = await getSession();
   if (!session) return [];
+  const limit = clampLimit(opts?.limit, DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT);
+  const offset = clampOffset(opts?.offset);
   return withDb(sharedClient, async (client) => {
     const { rows: rels } = await client.query<{ id: string; trainee_id: string; active: boolean }>(
-      "select id, trainee_id, active from coach_trainees order by created_at",
+      "select id, trainee_id, active from coach_trainees order by created_at limit $1 offset $2",
+      [limit, offset],
     );
     const ids = rels.map((r) => r.trainee_id);
     const profiles = ids.length
@@ -165,8 +186,8 @@ export async function attentionQueue(clients?: Client[], sharedClient?: PoolClie
     }
     const soon = new Date(); soon.setDate(soon.getDate() + 14);
     const { rows: ending } = await client.query<{ relationship_id: string; ends_on: Date | string; remaining_sessions: number | null; tier: string }>(
-      "select relationship_id, ends_on, remaining_sessions, tier from memberships where status = $1 and ends_on <= $2",
-      ["active", localDate(soon)],
+      "select relationship_id, ends_on, remaining_sessions, tier from memberships where status = $1 and ends_on <= $2 order by ends_on asc limit $3",
+      ["active", localDate(soon), MAX_PAGE_LIMIT],
     );
     for (const m of ending) {
       const c = byRel.get(m.relationship_id); if (!c) continue;
@@ -188,14 +209,14 @@ export async function todayAgenda(clients?: Client[], sharedClient?: PoolClient)
     const w = weekRange();
     const r = localRangeToUtc(w.today, w.today);
     const { rows: cal } = await client.query<{ id: string; relationship_id: string; scheduled_at: Date | string; state: string; workout_key: string | null }>(
-      "select id, relationship_id, scheduled_at, state, workout_key from calendar_workouts where scheduled_at >= $1 and scheduled_at < $2 and state <> $3 order by scheduled_at",
-      [r.from, r.to, "cancelled"],
+      "select id, relationship_id, scheduled_at, state, workout_key from calendar_workouts where scheduled_at >= $1 and scheduled_at < $2 and state <> $3 order by scheduled_at limit $4",
+      [r.from, r.to, "cancelled", MAX_PAGE_LIMIT],
     );
     const byRelMap = await resolveRelNames(client, cal.map((c) => c.relationship_id), clients);
     const byRel = new Map([...byRelMap.entries()].map(([k, v]) => [k, v.name]));
     const { rows: groups } = await client.query<{ id: string; label: string; scheduled_at: Date | string; state: string }>(
-      "select id, label, scheduled_at, state from group_sessions where scheduled_at >= $1 and scheduled_at < $2 and state = $3 order by scheduled_at",
-      [r.from, r.to, "planned"],
+      "select id, label, scheduled_at, state from group_sessions where scheduled_at >= $1 and scheduled_at < $2 and state = $3 order by scheduled_at limit $4",
+      [r.from, r.to, "planned", MAX_PAGE_LIMIT],
     );
     const ev = [
       ...cal.filter((c) => localDate(c.scheduled_at) === w.today).map((c) => ({ id: c.id, at: toIso(c.scheduled_at), title: byRel.get(c.relationship_id) ?? "מתאמנת", kind: "individual" as const, state: c.state, href: `/coach/clients/${c.relationship_id}?tab=training` })),
