@@ -78,12 +78,13 @@ async function seedScaleDataset(client) {
 
     // 5,000 coach_trainees relationships (25 per coach)
     await client.query(`
-      insert into public.coach_trainees (id, coach_id, trainee_id, active, created_at)
+      insert into public.coach_trainees (id, coach_id, trainee_id, active, closed_at, created_at)
       select
         md5('scale-rel-' || g)::uuid,
         md5('scale-coach-' || (((g - 1) % ${COACH_COUNT}) + 1))::uuid,
         md5('scale-trainee-' || g)::uuid,
         (g % 10 <> 0),
+        case when g % 10 = 0 then now() - ((g % 30) || ' days')::interval else null end,
         now() - ((g % 365) || ' days')::interval
       from generate_series(1, ${TRAINEE_COUNT}) g
       on conflict (id) do nothing
