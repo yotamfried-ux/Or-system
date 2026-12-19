@@ -67,3 +67,33 @@ Command: `gcloud sql instances describe or-review-pg --project or-review-client 
 - Seed synthetic dataset with **>=5,000 users / >=200,000 rows** and run `EXPLAIN (ANALYZE, BUFFERS)` on top queries to confirm no seq-scans on hot paths.
 - Run `tests/load/production-suite.mjs` & `tests/load/owner-reads.mjs` (<=180s/scenario) against local/staging target verifying **p95 < 800ms, p99 < 1500ms, err < 1%**.
 - Note: `coachClients()` cap (default 50, max 200) requires cross-track follow-up for `src/lib/client-profile.ts` and `coach/messages/[id]/page.tsx` to query a single relationship directly.
+
+---
+
+# Scale & Data Qualification — Part B (`A3b`)
+
+- **Date:** 2026-12-19
+- **Branch:** `agy/orsys-scale` (commit `3549d3b`)
+- **Cloud Build (`_TIER=database`, async):** `e0599354-5ce0-4f6f-a7ec-325753fb1fdf` (submitted; awaiting completion)
+
+## 1. Cross-Track Client Profile & Helper Fixes
+- `src/lib/coach.ts`: added `coachClientById(coachId, clientId, sharedClient?)` single-row lookup (`where ct.coach_id = $1 and ct.id = $2 limit 1`, fail-closed when `session.userId !== coachId`). Ready for `src/app/(coach)/coach/messages/[id]/page.tsx` in `scale-c`.
+- `src/lib/client-profile.ts`: replaced `coachClients().find(...)` with `coachClientById`, capped `notifications` (`limit 200`) and `program_assignments` (`limit 50`), and batched `program_versions` N+1 into a single `.in("program_id", ...).in("version", ...)` query.
+- Unit tests: `tests/scale-client-profile.test.ts`.
+
+## 2. Synthetic Scale Baseline & Ephemeral EXPLAIN Pipeline
+- `tests/load/synthetic-generator.mjs`: added `coaches` and `S2_EXPLAIN` tier (`200` coaches, `5,000` trainees = `5,200` users, `>200k` meaningful records).
+- `scripts/load/explain-hot-queries.mjs`: enforces `OR_EPHEMERAL=1` + loopback-only guard; seeds `200` coaches / `5,000` trainees (`5,200` users) and `~270,400` rows across `calendar_workouts` (100k), `chat_messages` (60k), `progress_metrics` (50k), `notifications` (25k), `group_sessions` (15k), `memberships` (5k), `coach_trainees` (5k), `profiles` (5.2k), `programs`/`program_versions`/`program_assignments`.
+- Runs `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` on 11 hot queries; fails on any `Seq Scan` over a table `>10k` rows or `Execution Time >200ms`.
+- Wired via `scripts/verify/explain.sh` and 1 added call in `scripts/verify/cluster.sh` under `schema)`.
+
+## 3. Load Suite & Production Target Guard
+- `tests/load/load-guard.mjs`: validates `LOAD_BASE_URL` (fallback `OR_TEST_APP_URL`); refuses any hostname containing `or-system-` (case-insensitive) with exit code `2`. Exports SLO targets (`p95 < 800ms`, `p99 < 1500ms`, `errorRate < 1%`, `scenarioTimeoutMs = 180_000`).
+- `tests/load/production-suite.mjs`: added stepped ramp-up, hard 180s per-scenario cap, JSON summary with `p50Ms`/`p95Ms`/`p99Ms`/`errorRate`/`rps`/`durationMs`/`passed`, and scenarios covering `dashboard`, `client_list`, `reports_exports`, `workout_log_write`, and `login`.
+- Unit tests: `tests/scale-load-guard.test.ts` (including CLI exit-code-2 check).
+- Local load smoke: deferred to `scale-c` (staging) because `production-suite.mjs` requires an ephemeral Postgres fixture and no local DB is running.
+
+## 4. Verification Evidence
+- `npx tsc --noEmit`: exit 0 (`29.6s`)
+- `npx vitest run --testTimeout=60000 --exclude tests/xlsx.test.ts`: exit 0 (`26/26` files, `183/183` tests passed, `67.3s` wall / `53.31s` vitest)
+- `cloudbuild.p1-verify.yaml` (`_TIER=database`): submitted async as `e0599354-5ce0-4f6f-a7ec-325753fb1fdf` (status pending in Cloud Build; no pass claimed until it finishes).
