@@ -47,8 +47,8 @@ export default async function Settings({searchParams}:{searchParams:Promise<{def
       <Training status={(await searchParams).defaults}/>
       {s.caps.owner && <>
         <details className="panel"><summary>נכסים לאתר ולמאגר המקצועי</summary>
-          <h3>תמונת אתר</h3><Upload kind="landing-media"/>
-          <h3>סרטון הדגמה</h3><Upload kind="professional"/>
+          <h2>תמונת אתר</h2><Upload kind="landing-media"/>
+          <h2>סרטון הדגמה</h2><Upload kind="professional"/>
         </details>
         <section className="panel stack" aria-labelledby="lp-t"><div className="panel-title"><h2 id="lp-t">דף הנחיתה</h2><Link className="meta" href="/">לצפייה בדף</Link></div>
           {snapshot?<LandingEditor snapshot={snapshot} status={(await searchParams).website}/>:<p role="alert">טעינת הטיוטה נכשלה.</p>}</section>

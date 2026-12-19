@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function OnlinePage() {
   const p = await load();
-  if (!p.published) return <main id="main" className="lp-unpub"><h1 className="display">הדף עוד לא פורסם</h1><Link className="btn btn--primary" href="/login">כניסה</Link></main>;
+  if (!p.published) return <div className="lp"><main id="main" className="lp-unpub"><h1 className="display">הדף עוד לא פורסם</h1><Link className="btn btn--primary" href="/login">כניסה</Link></main><SiteFooter /></div>;
   const O = L.online;
   return (
     <div className="lp">

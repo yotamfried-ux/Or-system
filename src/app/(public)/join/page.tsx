@@ -3,6 +3,8 @@ import {redirect} from "next/navigation";
 import { Wordmark } from "@/components/ui/brand";
 import { getSession } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
+import { SiteFooter } from "../site";
+import "../landing.css";
 
 export const metadata = {title:"הצטרפות בהזמנה",robots:{index:false}};
 export default async function Join({searchParams}:{searchParams:Promise<{token?:string;state?:string}>}) {
@@ -20,7 +22,7 @@ export default async function Join({searchParams}:{searchParams:Promise<{token?:
     await db.auth.activate(String(form.get("email")??""),token);
     redirect("/join?state=pending");
   }
-  return <main id="main" className="panel stack" style={{maxWidth:480,width:"calc(100% - 32px)",margin:"10vh auto",padding:24}}>
+  return <div style={{ "--lp-w": "min(480px, calc(100% - 32px))" } as React.CSSProperties}><main id="main" className="panel stack" style={{maxWidth:480,width:"calc(100% - 32px)",margin:"10vh auto 0",padding:24}}>
     <Wordmark size={36}/><h1>הצטרפות בהזמנה</h1>
     {state==="pending"?<p role="status">אם הכתובת תואמת להזמנה חדשה, בקשת האימות תישלח אליה בדוא״ל.</p>:
       valid?<form className="stack" action={accept}>
@@ -29,5 +31,5 @@ export default async function Join({searchParams}:{searchParams:Promise<{token?:
         <button className="btn btn--primary">{session?"אישור הזמנה":"בקשת קישור לאימות הכתובת"}</button>
       </form>:<p role="alert">אין הזמנה זמינה לחשבון הזה. יש לבדוק את הקישור ואת הכתובת שהוזמנה.</p>}
     {!session&&<Link className="btn" href={valid?"/login?next="+encodeURIComponent("/join?token="+token):"/login"}>כניסה לחשבון קיים</Link>}
-  </main>;
+  </main><SiteFooter /></div>;
 }

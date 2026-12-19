@@ -96,6 +96,7 @@ export function Builder({ prefs, suggestions, programId, initialName, initialWor
 
           {w && (
             <div className="panel stack" role="tabpanel">
+              <h2 className="sr-only">{w.name}</h2>
               <div className="pb-wmeta">
                 <div className="field"><label htmlFor="wname">שם האימון</label><input id="wname" className="input" value={w.name} onChange={(e) => patchWorkout((x) => ({ ...x, name: e.target.value }))} maxLength={160} /></div>
                 <div className="field"><label htmlFor="wclass">סיווג</label><select id="wclass" className="select" value={w.classification} onChange={(e) => patchWorkout((x) => ({ ...x, classification: e.target.value }))}>{classifications.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>

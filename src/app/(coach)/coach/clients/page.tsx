@@ -166,7 +166,7 @@ export default async function ClientsPage({
       <section className="panel panel--flush" aria-label="רשימת מתאמנים ומתאמנות">
         {ownerMode ? (
           (ownerData?.rows ?? []).length === 0 ? (
-            <div className="empty"><Icon name="users" size={28} /><h3>אין תוצאות תואמות לסינון</h3></div>
+            <div className="empty"><Icon name="users" size={28} /><h2>אין תוצאות תואמות לסינון</h2></div>
           ) : (
             <table className="dtable cl-table">
               <thead><tr><th>שם</th><th>מסלול</th><th>סטטוס</th><th>התחלה</th><th>סיום</th><th>אימונים שנותרו</th><th>פעילות אחרונה</th><th>הגבלה</th></tr></thead>
@@ -187,7 +187,7 @@ export default async function ClientsPage({
             </table>
           )
         ) : pagedVisible.length === 0 ? (
-          <div className="empty"><Icon name="users" size={28} /><h3>{q ? `אין תוצאות עבור “${q}”` : "אין מתאמנים/ות בסינון הזה"}</h3>{counts.all + counts.inactive === 0 && <p>אפשר להזמין מתאמנת ראשונה בכפתור ההזמנה.</p>}</div>
+          <div className="empty"><Icon name="users" size={28} /><h2>{q ? `אין תוצאות עבור “${q}”` : "אין מתאמנים/ות בסינון הזה"}</h2>{counts.all + counts.inactive === 0 && <p>אפשר להזמין מתאמנת ראשונה בכפתור ההזמנה.</p>}</div>
         ) : (
           <table className="dtable cl-table">
             <caption className="sr-only">מתאמנים/ות, מסלול, התקדמות השבוע, מועד המעקב הבא וסיום מסגרת</caption>

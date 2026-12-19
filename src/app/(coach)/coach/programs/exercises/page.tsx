@@ -92,11 +92,11 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
                     <span className="ex-chev" aria-hidden="true"><Icon name="down" size={18} /></span>
                   </summary>
                   <div className="ex-body">
-                    <section><h3>איך מבצעים</h3>{how ? <p>{how}</p> : <p className="muted">עוד לא נכתב.</p>}</section>
-                    <section><h3>דגשים חשובים</h3>{keys.length ? <ul className="ex-points">{keys.map((k) => <li key={k}>{k}</li>)}</ul> : <p className="muted">עוד לא נכתבו.</p>}</section>
-                    <section><h3>טעויות נפוצות</h3>{mistakes.length ? <ul className="ex-points ex-points--warn">{mistakes.map((k) => <li key={k}>{k}</li>)}</ul> : <p className="muted">עוד לא נכתבו.</p>}</section>
-                    <section><h3>סרטון הדגמה</h3>{video ? <a className="btn btn--sm btn--quiet" href={video} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />צפייה בסרטון</a> : <p className="muted">עוד אין סרטון. מוסיפים קישור בכפתור “עריכה”.</p>}</section>
-                    {x.notes && <section className="ex-notes"><h3>הערות פנימיות</h3><p>{x.notes}</p></section>}
+                    <section><h2>איך מבצעים</h2>{how ? <p>{how}</p> : <p className="muted">עוד לא נכתב.</p>}</section>
+                    <section><h2>דגשים חשובים</h2>{keys.length ? <ul className="ex-points">{keys.map((k) => <li key={k}>{k}</li>)}</ul> : <p className="muted">עוד לא נכתבו.</p>}</section>
+                    <section><h2>טעויות נפוצות</h2>{mistakes.length ? <ul className="ex-points ex-points--warn">{mistakes.map((k) => <li key={k}>{k}</li>)}</ul> : <p className="muted">עוד לא נכתבו.</p>}</section>
+                    <section><h2>סרטון הדגמה</h2>{video ? <a className="btn btn--sm btn--quiet" href={video} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />צפייה בסרטון</a> : <p className="muted">עוד אין סרטון. מוסיפים קישור בכפתור “עריכה”.</p>}</section>
+                    {x.notes && <section className="ex-notes"><h2>הערות פנימיות</h2><p>{x.notes}</p></section>}
                     <div className="ex-actions"><ExerciseEditor ex={{ id: x.id, name: x.name, nameEn: x.name_en, muscles:x.muscles, category: x.category, equipment: x.equipment ?? [], instructions: x.instructions, keyPoints: x.key_points, commonMistakes: x.common_mistakes, notes: x.notes, video: video ?? "", archived: !!x.archived_at }} /></div>
                   </div>
                 </details>

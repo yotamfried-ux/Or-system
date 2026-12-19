@@ -248,11 +248,11 @@ export function LedgerEntryActions({
     return (
       <form onSubmit={doRefund} className="stack" style={{ gap: 6, minWidth: 200 }}>
         <div className="row" style={{ gap: 6 }}>
-          <input type="number" step="0.01" min="0.01" className="input" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="סכום ₪" required style={{ width: 90 }} />
-          <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required />
+          <input type="number" step="0.01" min="0.01" className="input" aria-label="סכום ההחזר בשקלים" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="סכום ₪" required style={{ width: 90 }} />
+          <input type="date" className="input" aria-label="תאריך ההחזר" value={date} onChange={(e) => setDate(e.target.value)} required />
         </div>
-        <input type="text" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="סיבת החזר" required />
-        {err && <small style={{ color: "var(--urgent)" }}>{err}</small>}
+        <input type="text" className="input" aria-label="סיבת ההחזר" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="סיבת החזר" required />
+        {err && <small role="alert" aria-live="assertive" style={{ color: "var(--urgent)" }}>{err}</small>}
         <div className="row" style={{ gap: 6 }}>
           <button type="submit" className="btn btn--sm btn--primary" disabled={pending}>אישור החזר</button>
           <button type="button" className="btn btn--sm btn--ghost" onClick={() => setMode("idle")}>ביטול</button>
@@ -263,8 +263,8 @@ export function LedgerEntryActions({
 
   return (
     <form onSubmit={doReverse} className="stack" style={{ gap: 6, minWidth: 200 }}>
-      <input type="text" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="סיבת ביטול (נשמר בביקורת)" required />
-      {err && <small style={{ color: "var(--urgent)" }}>{err}</small>}
+      <input type="text" className="input" aria-label="סיבת ביטול הרישום" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="סיבת ביטול (נשמר בביקורת)" required />
+      {err && <small role="alert" aria-live="assertive" style={{ color: "var(--urgent)" }}>{err}</small>}
       <div className="row" style={{ gap: 6 }}>
         <button type="submit" className="btn btn--sm btn--primary" disabled={pending}>אישור ביטול</button>
         <button type="button" className="btn btn--sm btn--ghost" onClick={() => setMode("idle")}>חזרה</button>
