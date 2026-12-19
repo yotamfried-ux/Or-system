@@ -22,6 +22,14 @@ export function clampOffset(value: number | undefined): number {
   return Math.max(0, Math.floor(value));
 }
 
+/** Parse a `?page=` query param into a valid 1-based page integer, clamped to [1, totalPages]. */
+export function parsePageParam(raw: string | number | undefined, totalPages = Number.MAX_SAFE_INTEGER): number {
+  const maxPage = Number.isFinite(totalPages) && totalPages >= 1 ? Math.floor(totalPages) : 1;
+  const parsed = typeof raw === "string" ? (raw.trim() === "" ? NaN : Number(raw)) : raw;
+  if (typeof parsed !== "number" || !Number.isFinite(parsed) || parsed < 1) return 1;
+  return Math.min(Math.floor(parsed), maxPage);
+}
+
 export type Client = { relationshipId: string; traineeId: string; name: string; active: boolean };
 
 const withDb = <T>(shared: PoolClient | undefined, fn: (client: PoolClient) => Promise<T>): Promise<T> =>
@@ -140,6 +148,30 @@ export async function coachClients(
       : [];
     const name = new Map(profiles.map((p) => [p.id, p.display_name ?? "מתאמנת"]));
     return rels.map((r) => ({ relationshipId: r.id, traineeId: r.trainee_id, name: name.get(r.trainee_id) ?? "מתאמנת", active: r.active }));
+  });
+}
+
+/** Single-row coach client lookup by coach user id and relationship id (under runtime RLS). */
+export async function coachClientById(
+  coachId: string,
+  clientId: string,
+  sharedClient?: PoolClient,
+): Promise<Client | null> {
+  const session = await getSession();
+  if (!session || !coachId || !clientId) return null;
+  if (session.userId !== coachId) return null;
+  return withDb(sharedClient, async (client) => {
+    const { rows } = await client.query<{ id: string; trainee_id: string; active: boolean; display_name: string | null }>(
+      `select ct.id, ct.trainee_id, ct.active, p.display_name
+       from coach_trainees ct
+       left join profiles p on p.id = ct.trainee_id
+       where ct.coach_id = $1 and ct.id = $2
+       limit 1`,
+      [coachId, clientId],
+    );
+    const row = rows[0];
+    if (!row) return null;
+    return { relationshipId: row.id, traineeId: row.trainee_id, name: row.display_name ?? "מתאמנת", active: row.active };
   });
 }
 

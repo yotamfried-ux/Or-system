@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { clientFilterCounts, clientPageRows, followUpCadence, tierLabel, type ClientRow } from "@/lib/clients";
+import { parsePageParam } from "@/lib/coach";
 import { asUser } from "@/server/trainee";
 import { dayShort, formatShortDate } from "@/lib/dates";
 import { Icon, type IconName } from "@/components/ui/icons";
@@ -50,18 +51,17 @@ export default async function ClientsPage({
   const sort = sp.sort && VALID_SORTS.has(sp.sort) ? sp.sort : "name";
   const ownerMode = s.caps.owner && Boolean(tier || status || exp || sp.sort);
   const statusLabel: Record<string, string> = { active: "פעיל", frozen: "מוקפא", onboarding: "בהצטרפות", ended: "הסתיים" };
-  const rawPage = Number(sp.page ?? 1);
   const { counts, pagedVisible, page: coachPage, totalFiltered: coachTotalFiltered } = await asUser(async (db) => {
     const counts = await clientFilterCounts(q, db);
     const totalFiltered = counts[f];
     const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
-    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
+    const page = parsePageParam(sp.page, totalPages);
     const pagedVisible = ownerMode ? [] : await clientPageRows({ filter: f, search: q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, db);
     return { counts, pagedVisible, page, totalPages, totalFiltered };
   });
   type OwnerRow = { relationship_id: string; name: string | null; plan_title: string | null; tier: string | null; status: string | null; starts_on: string | null; ends_on: string | null; remaining_sessions: number | null; last_activity_at: string | null; restricted: boolean };
   let ownerData: null | { total: number; rows: OwnerRow[] } = null;
-  let ownerPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  let ownerPage = parsePageParam(sp.page);
   if (ownerMode) {
     const reqDb = await requestDb();
     const oFilters: Record<string, string | number> = {};
@@ -213,11 +213,11 @@ export default async function ClientsPage({
         )}
       </section>
       {totalPages > 1 && (
-        <nav className="row" aria-label="דפדוף ברשימת הלקוחות" style={{ justifyContent: "space-between" }}>
-          <span className="meta">עמוד <bdi className="num">{page}</bdi> מתוך <bdi className="num">{totalPages}</bdi> · <bdi className="num">{totalFiltered}</bdi> תוצאות</span>
+        <nav className="row" aria-label="דפדוף בין עמודים" style={{ justifyContent: "space-between" }}>
+          <span className="meta" role="status" aria-live="polite">עמוד <bdi className="num">{page}</bdi> מתוך <bdi className="num">{totalPages}</bdi> · <bdi className="num">{totalFiltered}</bdi> תוצאות</span>
           <div className="row">
-            {page > 1 && <Link className="btn btn--sm btn--quiet" href={buildHref({ page: page - 1 })}>הקודם</Link>}
-            {page < totalPages && <Link className="btn btn--sm btn--quiet" href={buildHref({ page: page + 1 })}>הבא</Link>}
+            {page > 1 && <Link className="btn btn--sm btn--quiet" rel="prev" aria-label="עמוד קודם" href={buildHref({ page: page - 1 })}>הקודם</Link>}
+            {page < totalPages && <Link className="btn btn--sm btn--quiet" rel="next" aria-label="עמוד הבא" href={buildHref({ page: page + 1 })}>הבא</Link>}
           </div>
         </nav>
       )}

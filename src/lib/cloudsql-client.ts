@@ -27,6 +27,10 @@ function parseBoundedInt(raw: string | undefined, fallback: number, min: number,
   return Math.max(min, Math.min(max, Math.floor(parsed)));
 }
 
+export function hasDatabaseConfig(env: Record<string, string | undefined> = process.env): boolean {
+  return Boolean(env.CLOUD_SQL_DATABASE_URL?.trim() || env.DATABASE_URL?.trim());
+}
+
 export function resolvePoolConfig(env: Record<string, string | undefined> = process.env): PoolConfig {
   return {
     connectionString: env.CLOUD_SQL_DATABASE_URL || env.DATABASE_URL,
@@ -37,7 +41,26 @@ export function resolvePoolConfig(env: Record<string, string | undefined> = proc
   };
 }
 
-export const pool = new Pool(resolvePoolConfig());
+let cachedPool: Pool | null = null;
+
+export function getPool(): Pool {
+  if (!hasDatabaseConfig()) {
+    throw new Error("database_not_configured");
+  }
+  if (!cachedPool) {
+    cachedPool = new Pool(resolvePoolConfig());
+  }
+  return cachedPool;
+}
+
+export const pool: Pool = new Proxy({} as Pool, {
+  get(_target, prop) {
+    if (prop === "then") return undefined;
+    const active = getPool();
+    const value = Reflect.get(active, prop, active);
+    return typeof value === "function" ? value.bind(active) : value;
+  },
+});
 
 /**
  * Acquires a pooled Postgres client, opens a transaction, binds per-transaction
@@ -48,7 +71,7 @@ export async function withRequestContext<T>(
   ctx: RequestContext,
   fn: (client: PoolClient) => Promise<T>,
 ): Promise<T> {
-  const client = await pool.connect();
+  const client = await getPool().connect();
   let discard = false;
 
   try {
