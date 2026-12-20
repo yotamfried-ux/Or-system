@@ -19,6 +19,7 @@ test.describe("Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA)", () =>
         await new Promise((r) => setTimeout(r, 450));
         window.scrollTo(0, 0);
         await document.fonts.ready;
+        await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
       });
 
       const htmlAttrs = await page.evaluate(() => ({
@@ -59,6 +60,7 @@ test.describe("Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA)", () =>
         await new Promise((r) => setTimeout(r, 450));
         window.scrollTo(0, 0);
         await document.fonts.ready;
+        await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
       });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow, `Horizontal overflow at ${width}px on ${route}`).toBeLessThanOrEqual(1);
