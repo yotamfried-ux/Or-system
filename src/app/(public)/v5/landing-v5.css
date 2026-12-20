@@ -19,7 +19,8 @@
   background: var(--canvas); color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.55;
   text-rendering: optimizeLegibility; overflow-x: clip;
 }
-html:has(.v5-root) { scroll-behavior: smooth; }
+html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
+.v5-root { color-scheme: only light; }
 :where(.v5-root) *, :where(.v5-root) :before, :where(.v5-root) :after { box-sizing: border-box; }
 :where(.v5-root) h1, :where(.v5-root) h2, :where(.v5-root) h3, :where(.v5-root) h4 { margin: 0; line-height: 1.15; text-wrap: balance; }
 :where(.v5-root) p { margin: 0; }
