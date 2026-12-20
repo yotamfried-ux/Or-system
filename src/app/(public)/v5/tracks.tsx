@@ -62,7 +62,7 @@ export function Tracks() {
         
         <article className={`v5-svc-card v5-svc-flip${flip.private ? " v5-is-flipped" : ""}`} data-card="private">
           <div className="v5-svc-flip__inner">
-            <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.private}>
+            <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.private} inert={flip.private}>
               <div className="v5-svc-media-box v5-photo-reveal">
                 <img src="/or/lp/v5/private.webp" alt="אור זנדבנק — אימונים אישיים פרונטליים" />
               </div>
@@ -86,7 +86,7 @@ export function Tracks() {
                 </div>
               </div>
             </div>
-            <div className="v5-svc-face v5-svc-face--back" aria-hidden={!flip.private}>
+            <div className="v5-svc-face v5-svc-face--back" aria-hidden={!flip.private} inert={!flip.private}>
               <div>
                 <div className="v5-svc-top-row">
                   <span className="v5-svc-pill v5-svc-pill--dark">PRIVATE</span>
@@ -110,7 +110,7 @@ export function Tracks() {
         
         <article className={`v5-svc-card v5-svc-flip${flip.shared ? " v5-is-flipped" : ""}`} data-card="shared">
           <div className="v5-svc-flip__inner">
-            <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.shared}>
+            <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.shared} inert={flip.shared}>
               <div className="v5-svc-media-box v5-photo-reveal">
                 <img src="/or/lp/v5/shared.webp" alt="שלוש עמדות אימון כוח מסודרות בסטודיו לאימון בקבוצה קטנה" style={{objectPosition: 'center 62%'}} />
               </div>
@@ -134,7 +134,7 @@ export function Tracks() {
                 </div>
               </div>
             </div>
-            <div className="v5-svc-face v5-svc-face--back" aria-hidden={!flip.shared}>
+            <div className="v5-svc-face v5-svc-face--back" aria-hidden={!flip.shared} inert={!flip.shared}>
               <div>
                 <div className="v5-svc-top-row">
                   <span className="v5-svc-pill" style={{background: 'var(--primary)', color: 'var(--hi)'}}>SHARED</span>
