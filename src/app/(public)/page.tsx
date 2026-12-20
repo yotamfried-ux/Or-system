@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { hiddenRobots } from "@/lib/robots-policy";
 import Link from "next/link";
 import { Wordmark } from "@/components/ui/brand";
@@ -12,6 +12,9 @@ import { AppPeek } from "./v5/app-peek";
 import { QuizSection } from "./v5/quiz";
 import { FaqSection } from "./v5/faq";
 import "./v5/landing-v5.css";
+
+// V5 is a light-only design: tell browsers not to force-darken it (Samsung Internet / Chrome "dark mode for web contents").
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "only light" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = await load().catch(() => ({ published: false }) as Page);
