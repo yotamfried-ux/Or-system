@@ -617,7 +617,8 @@ jobs:
             local path="$1" text="$2"
             if curl -fsS "$CAND_URL$path" | grep -qF "$text"; then echo "SMOKE $path contains expected text"; else echo "SMOKE $path is missing expected text"; return 1; fi
           }
-          check_text "/" "$(jq -r '.hero.title' src/content/landing-cms-2026-12-12.json)" || smoke_ok=0
+          check_text "/" "זה לא בגללך. מתחילים מהבסיס ובונים" || smoke_ok=0
+          check_text "/" "כוח שנשאר." || smoke_ok=0
           check_text "/login" "כניסה לחשבון" || smoke_ok=0
 
           if [ "$smoke_ok" != "1" ]; then
