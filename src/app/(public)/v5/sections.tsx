@@ -1,0 +1,273 @@
+import Link from "next/link";
+import { WA } from "./wa-links";
+import { Counter } from "./chrome";
+
+/** Client-supplied drafts. Not published until Or approves real quotes (repo rule: no invented testimonials). */
+export const TESTIMONIALS_APPROVED = false;
+/** "+100 מתאמנות מרוצות" has no source in the client material; hidden until Or confirms the number. */
+export const CLIENT_COUNT_VERIFIED = false;
+
+export function Hero() {
+  return (
+      <section id="sec-hero" data-section-key="hero" className="v5-lp-hero">
+        <div className="v5-lp-hero__stage v5-photo-reveal" aria-label="אור זנדבנק באימון כוח">
+          <img src="/or/lp/v5/hero.webp" alt="אור זנדבנק עם משקולת יד" />
+          <div className="v5-lp-hero__stage-fade" aria-hidden="true"></div>
+          <span className="v5-lp-hero__stage-pill"><span className="v5-lp-eyebrow-dot"></span>אימוני כוח · ליווי פרונטלי ואונליין</span>
+        </div>
+
+        <div className="v5-lp-hero__copy">
+          <h1 id="txt-hero-title" className="v5-lp-hero__title">זה לא בגללך. מתחילים מהבסיס ובונים <span className="v5-accent">כוח שנשאר.</span></h1>
+          <p id="txt-hero-subtitle" className="v5-lp-hero__sub">רוב התוכניות בנויות לחיטוב מהיר, לא לגוף שלך. אצלי מתחילים מהבסיס, לומדים לזוז נכון, ומעלים משקל רק כשאת מוכנה. כוח זה לא גודל — זה הביטחון להרים, לסחוב, לעלות מדרגות ולהרגיש טוב בגוף שלך.</p>
+          <div className="v5-lp-hero__ctas">
+            <a className="v5-btn v5-btn--accent v5-lp-cta" target="_blank" rel="noopener noreferrer" href={WA.general}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="v5-wa-icon"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.93 9.93 0 1 0 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.13-.17.24-.64.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.77 4.77 0 0 0 1 2.53 10.9 10.9 0 0 0 4.18 3.69c1.55.67 2.16.73 2.94.61.47-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.11-.22-.17-.47-.29Z"/></svg>
+              <span id="txt-hero-cta">בואי נדבר בוואטסאפ</span>
+            </a>
+            <a className="v5-btn v5-btn--ghost-light v5-lp-cta" href="#sec-tracks" data-jump="sec-tracks">
+              <span>למסלולי האימון</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+  );
+}
+
+export function Myths() {
+  return (
+      <section id="sec-myths" data-section-key="myths" className="v5-lp-myths-dark" data-v5-reveal="">
+        <header className="v5-lp-head" style={{textAlign: 'right', justifyItems: 'start', marginBottom: '20px'}}>
+          <p className="v5-lp-kicker">טעויות נפוצות</p>
+          <h2 id="txt-myths-title" className="v5-lp-h2">שלושה משפטים ששמעתי על אימוני כוח</h2>
+        </header>
+        <ol className="v5-lp-myths__list">
+          <li>
+            <span className="v5-lp-myths__n">01</span>
+            <p className="v5-lp-myths__q">״אם ארים משקולות, אהיה שרירית מדי.״</p>
+            <p className="v5-lp-myths__a">מסת שריר נבנית לאט מאוד. מה שתקבלי בפועל מאימוני כוח זה גוף אסוף ומחוטב יותר, יציבה טובה יותר והרבה יותר אנרגיה — בלי ״להתנפח״.</p>
+          </li>
+          <li>
+            <span className="v5-lp-myths__n">02</span>
+            <p className="v5-lp-myths__q">״אני מבוגרת מדי בשביל להתחיל.״</p>
+            <p className="v5-lp-myths__a">אין גיל מאוחר מדי להתחזק. הגוף מגיב לגירוי נכון בכל שלב — גם אם לא התאמנת שנים או שהלו״ז שלך עמוס עכשיו, מתחילים בדיוק מהנקודה שבה את נמצאת.</p>
+          </li>
+          <li>
+            <span className="v5-lp-myths__n">03</span>
+            <p className="v5-lp-myths__q">״צריך להכיר את המכון לפני שמתחילים.״</p>
+            <p className="v5-lp-myths__a">בשביל זה בדיוק יש ליווי. אנחנו בונות את הטכניקה ואת הביטחון מהצעד הראשון — בבית או במכון, עם סרטוני הדגמה ובדיקת ביצוע, כדי שלא תרגישי אבודה לרגע.</p>
+          </li>
+        </ol>
+      </section>
+  );
+}
+
+export function About() {
+  return (
+      <section id="sec-about" data-section-key="about" className="v5-lp-section v5-lp-about-wrap" data-v5-reveal="">
+        <div className="v5-lp-about-card">
+          <div className="v5-lp-about-hero-media v5-photo-reveal">
+            <img src="/or/lp/v5/about.webp" alt="אור יושבת בחדר הכושר ומחייכת" />
+            <p className="v5-lp-about2__badge">
+              <strong><bdi dir="ltr">10+</bdi></strong>
+              <span>שנים של למידה והתנסות באימונים</span>
+            </p>
+          </div>
+          <div className="v5-lp-about-body-pad">
+            <div className="v5-lp-about-text">
+              <p className="v5-lp-kicker">היכרות</p>
+              <h2 id="txt-about-title" className="v5-lp-h2"><span className="v5-accent-mark">נעים להכיר, אני אור.</span></h2>
+              <p id="txt-about-body" className="v5-lp-lead">אחרי מעל 10 שנים של למידה והתנסות אישית בעולם האימונים, זיקקתי עבורכם את הנוסחה המדויקת והיעילה ביותר. הבסיס פשוט: אני מאמינה שתוכנית אימונים טובה צריכה להתאים לסדר היום שלכם — ולא להפך.</p>
+              <p style={{color: 'var(--ink-2)', fontSize: '14.5px'}}>יחד נבחר ימים שמתאימים לך, נלמד את התרגילים מהבסיס ונעקוב אחרי ההתקדמות שלך מאימון לאימון.</p>
+            </div>
+            <p style={{fontWeight: '900', fontSize: '15px', color: 'var(--ink)', margin: '2px 0 -4px'}}>איך נראה הליווי שלי?</p>
+            <ul className="v5-lp-tracks-mini">
+              <li>
+                <span className="v5-track-num v5-track-num--lime">1</span>
+                <span><strong>המסלול הפרונטלי</strong>אימונים פנים אל פנים בליווי אישי, נוכחות מלאה ומסגרת קבועה.</span>
+              </li>
+              <li>
+                <span className="v5-track-num v5-track-num--sky">2</span>
+                <span><strong>מסלול האונליין</strong>תוכנית באפליקציה, משוב וידאו על הטכניקה ומעקב שבועי.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        
+        <div className="v5-stat-cubes" style={CLIENT_COUNT_VERIFIED ? undefined : { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+          <div className="v5-stat-cube">
+            <b dir="ltr"><Counter target={10} prefix="+" /></b>
+            <span>שנות ניסיון</span>
+          </div>
+        {CLIENT_COUNT_VERIFIED && (<div className="v5-stat-cube">
+            <b dir="ltr"><Counter target={100} prefix="+" /></b>
+            <span>מתאמנות מרוצות</span>
+          </div>
+        )}
+          <div className="v5-stat-cube">
+            <b dir="ltr">1:1</b>
+            <span>ליווי אישי</span>
+          </div>
+        </div>
+      </section>
+  );
+}
+
+export function Motivation() {
+  return (
+      <section className="v5-lp-motiv" aria-label="גישת האימון של אור" data-v5-reveal="">
+        <figure className="v5-lp-motiv__photo v5-photo-reveal">
+          <img src="/or/lp/v5/motivation.webp" alt="אור בשחור-לבן ליד מוט עם משקולות בחדר הכושר" />
+        </figure>
+        <div className="v5-lp-motiv__text">
+          <p className="v5-lp-kicker" style={{color: 'var(--sky)', margin: '0'}}>הגישה שלי</p>
+          <h2>אפשר להתחיל <span>מהבסיס.</span></h2>
+          <div className="v5-lp-motiv__lead">לומדים לזוז נכון, מתרגלים יחד ומעלים משקל בקצב שמתאים לך.</div>
+          <p>כוח זה לא גודל. זה הביטחון להרים, לסחוב, לעלות מדרגות ולהרגיש טוב בגוף שלך — גם בעוד עשרים שנה.</p>
+        </div>
+      </section>
+  );
+}
+
+export function Timeline() {
+  return (
+      <section id="sec-timeline" data-section-key="timeline" className="v5-lp-section" data-v5-reveal="">
+        <header className="v5-lp-head">
+          <p className="v5-lp-kicker">איך מתחילים</p>
+          <h2 id="txt-timeline-title" className="v5-lp-h2">מה קורה מרגע ששלחת הודעה?</h2>
+        </header>
+        <div className="v5-tl-grid">
+          <div className="v5-tl-step">
+            <div className="v5-tl-num" style={{background: 'var(--hi)', color: 'var(--ink)'}}>01</div>
+            <div>
+              <h3>שיחת התאמה קצרה בוואטסאפ</h3>
+              <p>בלי טפסים ובלי לחץ. שולחים מילה אחת, ואני חוזרת אליך עם שאלה או שתיים כדי להבין את הלו״ז והמטרות שלך.</p>
+            </div>
+          </div>
+          <div className="v5-tl-step">
+            <div className="v5-tl-num" style={{background: 'var(--sky)', color: 'var(--ink)'}}>02</div>
+            <div>
+              <h3>בניית תוכנית והיכרות עם הבסיס</h3>
+              <p>בוחרים יחד את המסלול הנכון (אונליין או פרונטלי) ומתחילים בתוכנית מותאמת לימים ולציוד שיש לך.</p>
+            </div>
+          </div>
+          <div className="v5-tl-step">
+            <div className="v5-tl-num" style={{background: 'var(--primary)', color: 'var(--hi)'}}>03</div>
+            <div>
+              <h3>מעקב צמוד והתקדמות משבוע לשבוע</h3>
+              <p>תיקון טכניקה, התאמת עומסים וליווי שוטף — עד שהאימונים והכוח הופכים לחלק טבעי מהחיים שלך.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+  );
+}
+
+export function Fit() {
+  return (
+      <section id="sec-fitcheck" data-section-key="fitcheck" className="v5-lp-fit v5-lp-section" data-v5-reveal="">
+        <div className="v5-lp-fit__head">
+          <p className="v5-lp-kicker">למי זה מתאים</p>
+          <h2 id="txt-fitcheck-title" className="v5-lp-h2">מתאימים לליווי אם:</h2>
+          <p className="v5-lp-sub">לא צריך להיות ״בכושר״ כדי להתחיל. צריך רק להחליט שמתחילים.</p>
+          <a className="v5-btn v5-btn--primary v5-lp-cta" target="_blank" rel="noopener noreferrer" href={WA.general}>זה מתאים לי, בואי נדבר</a>
+        </div>
+        <div className="v5-lp-fit__lists">
+          <ul className="v5-lp-fit__yes">
+            <li><span className="v5-lp-mark v5-lp-mark--yes">✓</span><span>רוצים להתחזק, ולא רק ״לרדת במשקל״</span></li>
+            <li><span className="v5-lp-mark v5-lp-mark--yes">✓</span><span>המכון מלחיץ, או שאין מושג מאיפה להתחיל</span></li>
+            <li><span className="v5-lp-mark v5-lp-mark--yes">✓</span><span>מתאמנים לבד ולא בטוחים שהטכניקה נכונה</span></li>
+            <li><span className="v5-lp-mark v5-lp-mark--yes">✓</span><span>הלו״ז משתנה או עמוס, וצריכים מסגרת שאפשר להתמיד בה בפועל</span></li>
+            <li><span className="v5-lp-mark v5-lp-mark--yes">✓</span><span>צריכים גמישות בזמנים ובמקום</span></li>
+            <li><span className="v5-lp-mark v5-lp-mark--yes">✓</span><span>רוצים ליווי צמוד, ולא רק קובץ אימונים שנשלח</span></li>
+          </ul>
+          <div className="v5-lp-fit__no-wrap">
+            <h3>פחות מתאימים אם:</h3>
+            <ul className="v5-lp-fit__no">
+              <li><span className="v5-lp-mark v5-lp-mark--no">✕</span><span>מחפשים ירידה מהירה במשקל או דיאטת בזק</span></li>
+              <li><span className="v5-lp-mark v5-lp-mark--no">✕</span><span>רוצים רק קובץ תוכנית, בלי ליווי ובלי משוב</span></li>
+              <li><span className="v5-lp-mark v5-lp-mark--no">✕</span><span>מצפים לתוצאות בלי להתמיד כמה חודשים</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+  );
+}
+
+export function Closing() {
+  return (
+      <section id="sec-closing" data-section-key="closing" className="v5-lp-final v5-lp-final--showcase" data-v5-reveal="">
+        <figure className="v5-lp-final__portrait v5-photo-reveal">
+          <img src="/or/lp/v5/final.webp" alt="אור מול המראה בחדר הכושר" />
+        </figure>
+        <div className="v5-lp-final__content-col">
+          <div className="v5-lp-final__copy">
+            <h2 id="txt-closing-title" className="v5-lp-h2">הצעד הראשון הוא <span style={{color: 'var(--hi)'}}>מילה אחת.</span></h2>
+            <p id="txt-closing-subtitle" className="v5-lp-final__body">בלי טפסים ובלי התחייבות. שולחים לי "כוח" בוואטסאפ, ואני חוזרת אליכם עם כל הפרטים ושאלה או שתיים כדי להבין מה מתאים לכם.</p>
+          </div>
+          <div className="v5-lp-chat" role="img" aria-label="דוגמה לשיחה בוואטסאפ עם אור">
+            <div className="v5-lp-chat__header">
+              <img className="v5-or-avatar v5-or-avatar--sm" src="/or/lp/v5/about.webp" alt="אור זנדבנק" />
+              <div>
+                <div className="v5-lp-chat__header-name">אור זנדבנק</div>
+                <div className="v5-lp-chat__header-sub">זמינה בוואטסאפ לשיחת התאמה</div>
+              </div>
+            </div>
+            <p className="v5-lp-chat__out">כוח</p>
+            <p className="v5-lp-chat__in">היי! כיף שכתבתם 🙂 ספרו לי קצת: מאיפה אתם מתחילים, ומה הכי חשוב לכם עכשיו?</p>
+          </div>
+          <a className="v5-btn v5-btn--accent v5-lp-cta" target="_blank" rel="noopener noreferrer" href={WA.word}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="v5-wa-icon"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.93 9.93 0 1 0 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.13-.17.24-.64.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.77 4.77 0 0 0 1 2.53 10.9 10.9 0 0 0 4.18 3.69c1.55.67 2.16.73 2.94.61.47-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.11-.22-.17-.47-.29Z"/></svg>
+            <span id="txt-closing-cta">שלחו לי 'כוח' בוואטסאפ</span>
+          </a>
+        </div>
+      </section>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="v5-lp-foot">
+      <img className="v5-brand-logo-img--foot" src="/or/lp/v5/logo.webp" alt="Or Zandbank" />
+      <nav aria-label="מידע משפטי">
+        <Link href="/privacy">פרטיות</Link>
+        <Link href="/terms">תנאי שימוש</Link>
+        <Link href="/accessibility">נגישות</Link>
+        <Link href="/login">כניסה לחשבון</Link>
+      </nav>
+      <p>וואטסאפ: <a target="_blank" rel="noopener noreferrer" href={WA.general} style={{fontWeight: '800'}}><bdi dir="ltr">050-3501535</bdi></a> · © אור זנדבנק</p>
+    </footer>
+  );
+}
+
+
+export function Testimonials() {
+  if (!TESTIMONIALS_APPROVED) return null;
+  return (
+      <section id="sec-testimonials" data-section-key="testimonials" className="v5-lp-section" data-v5-reveal="">
+        <header className="v5-lp-head">
+          <p className="v5-lp-kicker">סיפורי מתאמנות</p>
+          <h2 id="txt-testimonials-title" className="v5-lp-h2">מה המתאמנות אומרות</h2>
+
+        </header>
+        <div className="v5-quotes-grid">
+          <blockquote className="v5-quote-card" style={{margin: '0'}}>
+            <span className="v5-quote-stars" style={{background: 'var(--hi)'}}>★★★★★</span>
+            <p className="v5-quote-body">״תמיד חששתי מאזור המשקולות החופשיות. עם אור למדתי הכל מהבסיס בלי לחץ, והיום אני נכנסת למכון בביטחון ומרימה משקלים שלא חלמתי עליהם.״</p>
+            <footer className="v5-quote-foot"><strong>מתאמנת · ליווי אונליין</strong><span style={{color: 'var(--ink-3)'}}>8 חודשים</span></footer>
+          </blockquote>
+          <blockquote className="v5-quote-card" style={{margin: '0'}}>
+            <span className="v5-quote-stars" style={{background: 'var(--sky)'}}>★★★★★</span>
+            <p className="v5-quote-body">״פעם ראשונה שתוכנית אימונים באמת מתאימה לסדר היום שלי. שני אימונים מדויקים בשבוע, היציבה השתפרה ואני מרגישה הרבה יותר חזקה ביומיום.״</p>
+            <footer className="v5-quote-foot"><strong>מתאמנת · אימונים אישיים</strong><span style={{color: 'var(--ink-3)'}}>שנה</span></footer>
+          </blockquote>
+          <blockquote className="v5-quote-card" style={{margin: '0'}}>
+            <span className="v5-quote-stars" style={{background: 'var(--hi)'}}>★★★★★</span>
+            <p className="v5-quote-body">״הקבוצה הקטנה היא בדיוק מה שהייתי צריכה כדי להתמיד. אור רואה כל תנועה, מתקנת בסבלנות והאנרגיה פשוט גורמת לחכות לאימון.״</p>
+            <footer className="v5-quote-foot"><strong>מתאמנת · קבוצה קטנה</strong><span style={{color: 'var(--ink-3)'}}>6 חודשים</span></footer>
+          </blockquote>
+        </div>
+      </section>
+  );
+}

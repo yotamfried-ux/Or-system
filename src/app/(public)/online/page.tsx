@@ -26,7 +26,7 @@ export default async function OnlinePage() {
       <Reveal />
       <SiteHeader cta="וואטסאפ לאור" />
       <main id="main">
-        <nav aria-label="מיקום בדף" className="lp-crumbs"><a href="/#services"><Icon name="back" size={16} />חזרה לכל המסלולים</a></nav>
+        <nav aria-label="מיקום בדף" className="lp-crumbs"><a href="/#sec-tracks"><Icon name="back" size={16} />חזרה לכל המסלולים</a></nav>
         <section className="lp-online-hero" aria-labelledby="on-t">
           <div className="lp-online-hero__copy">
             <p className="lp-eyebrow">ONLINE</p>
@@ -70,7 +70,7 @@ export default async function OnlinePage() {
             <p className="lp-final__body">{L.services.lead}</p>
             <div className="row">
               <WaLink topic="online" className="btn btn--primary"><WaIcon />לשיחת התאמה בוואטסאפ</WaLink>
-              <a className="btn btn--quiet" href="/#quiz">לשאלון ההתאמה</a>
+              <a className="btn btn--quiet" href="/#sec-questionnaire">לשאלון ההתאמה</a>
             </div>
           </div>
         </section>

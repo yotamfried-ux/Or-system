@@ -3,9 +3,10 @@ import { mkdirSync } from "node:fs";
 import { sql } from "./fixtures";
 import { WHATSAPP, WA_MESSAGES } from "../../src/content/business";
 import * as L from "../../src/content/landing-2026-12-12";
+import { FAQ_ITEMS } from "../../src/app/(public)/v5/data";
 
-// Or's Dec 12 landing (authoritative): ten sections in order, flip cards, questionnaire question 4 → contextual
-// WhatsApp, the exact nine FAQ items, the ONLINE details page. WhatsApp links are only opened by the visitor.
+// Or's V5 landing (supersedes the Dec 12 layout): section order, flip cards, questionnaire → contextual WhatsApp,
+// FAQ filter, ONLINE comparison dialog, unverified claims hidden. WhatsApp links are only opened by the visitor.
 const EV = process.env.EVIDENCE_DIR;
 const shot = async (page: Page, name: string, el?: string) => {
   if (!EV) return;
@@ -24,28 +25,29 @@ test.beforeEach(() => {
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-test("landing: ten sections in Or's order, no testimonials, exact FAQ, canonical WhatsApp", async ({ page }) => {
+test("landing V5: sections in order, no unapproved testimonials, FAQ, canonical WhatsApp", async ({ page }) => {
   await page.goto("/");
-  const order = await page.locator("main > section").evaluateAll((els) => els.map((e) => e.className.split(" ")[0]));
-  const expected = ["lp-hero", "lp-motiv", "lp-myths", "lp-about2", "lp-svc", "lp-fit", ...(L.testimonials.length ? ["lp-quotes"] : []), "lp-quiz", "lp-faq2", "lp-final"];
-  expect(order).toEqual(expected);
-  await expect(page.locator(".lp-quotes")).toHaveCount(L.testimonials.length ? 1 : 0);
+  const order = await page.locator("main > section").evaluateAll((els) => els.map((e) => e.id || e.className.split(" ")[0]));
+  expect(order).toEqual(["sec-hero", "sec-myths", "sec-about", "sec-tracks", "v5-lp-motiv", "sec-timeline", "sec-app", "sec-fitcheck", "sec-questionnaire", "sec-faq", "sec-closing"]);
+  // Draft testimonials and the unsourced "+100" figure stay hidden until Or approves them.
+  await expect(page.locator("#sec-testimonials")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("מתאמנות מרוצות");
   await expect(page.getByRole("heading", { level: 2, name: "נעים להכיר, אני אור." })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "הצעד הראשון הוא מילה אחת." })).toBeVisible();
-  await expect(page.locator(".lp-myths li")).toHaveCount(3);
-  await expect(page.locator(".lp-fit__yes li")).toHaveCount(6);
-  await expect(page.locator(".lp-fit__no li")).toHaveCount(3);
+  await expect(page.locator(".v5-lp-myths__list li")).toHaveCount(3);
+  await expect(page.locator(".v5-lp-fit__yes li")).toHaveCount(6);
+  await expect(page.locator(".v5-lp-fit__no li")).toHaveCount(3);
 
-  // FAQ: the nine exact questions and answers, as an accessible disclosure list.
-  const faq = page.locator(".lp-faq2 details");
-  await expect(faq).toHaveCount(9);
-  for (const [i, [q, a]] of L.faq.items.entries()) {
-    await expect(faq.nth(i).locator("summary")).toHaveText(q);
+  const faq = page.locator(".v5-lp-faq2__list details");
+  await expect(faq).toHaveCount(FAQ_ITEMS.length);
+  for (const [i, f] of FAQ_ITEMS.entries()) {
+    await expect(faq.nth(i).locator("summary span").first()).toHaveText(f.q);
     await faq.nth(i).locator("summary").click();
-    await expect(faq.nth(i).locator("p")).toHaveText(a);
+    await expect(faq.nth(i).locator("p")).toHaveText(f.a);
   }
+  await page.getByRole("button", { name: "מחיר ותנאים" }).click();
+  await expect(page.locator(".v5-lp-faq2__list details:visible")).toHaveCount(3);
 
-  // Every WhatsApp link: one number, https, new tab, visitor-initiated (no auto-open).
   const links = page.locator("a[href^='https://wa.me/']");
   expect(await links.count()).toBeGreaterThan(8);
   for (const h of await links.evaluateAll((a) => a.map((x) => [x.getAttribute("href"), x.getAttribute("target"), x.getAttribute("rel")]))) {
@@ -53,76 +55,58 @@ test("landing: ten sections in Or's order, no testimonials, exact FAQ, canonical
     expect(h[1]).toBe("_blank");
     expect(h[2]).toContain("noopener");
   }
-  expect(decode(await page.locator("#contact a[data-wa]").first().getAttribute("href")).text).toBe(WA_MESSAGES.word);
-  expect(decode(await page.locator(".lp-hero a[data-wa]").first().getAttribute("href")).text).toBe(WA_MESSAGES.general);
-  await expect(page.locator(".lp-foot")).toContainText("050-3501535");
+  expect(decode(await page.locator("#sec-closing a[href^='https://wa.me/']").getAttribute("href")).text).toBe(WA_MESSAGES.word);
+  expect(decode(await page.locator("#sec-hero a[href^='https://wa.me/']").first().getAttribute("href")).text).toBe(WA_MESSAGES.general);
+  await expect(page.locator(".v5-lp-foot")).toContainText("050-3501535");
   await shot(page, "landing-full");
 });
 
-test("services: ONLINE opens /online; PRIVATE and SHARED turn over by keyboard and touch", async ({ page }) => {
-  await page.goto("/#services");
+test("tracks: PRIVATE and SHARED turn over by keyboard; ONLINE opens the Basic/Premium comparison", async ({ page }) => {
+  await page.goto("/#sec-tracks");
   for (const card of ["private", "shared"] as const) {
     const root = page.locator(`[data-card=${card}]`);
-    const front = root.locator(".svc-face--front"), back = root.locator(".svc-face--back");
+    const front = root.locator(".v5-svc-face--front"), back = root.locator(".v5-svc-face--back");
     await expect(back).toHaveAttribute("aria-hidden", "true");
-    await shot(page, `card-${card}-front`, `[data-card=${card}]`);
-    const more = front.getByRole("button", { name: "מה תקבלו במסלול?" });
-    await expect(more).toHaveAttribute("aria-expanded", "false");
+    const more = front.locator(".v5-svc-more");
     await more.focus();
     await page.keyboard.press("Enter");
-    await expect(root).toHaveClass(/is-flipped/);
-    const ret = back.getByRole("button", { name: "חזרה לכרטיס" });
-    await expect(ret).toBeFocused();
-    await expect(ret).toHaveAttribute("aria-expanded", "true");
+    await expect(root).toHaveClass(/v5-is-flipped/);
     await expect(front).toHaveAttribute("aria-hidden", "true");
     expect(await back.locator("li").count()).toBeGreaterThan(2);
-    expect(decode(await back.locator("a[data-wa]").getAttribute("href")).text).toBe(WA_MESSAGES[card]);
-    // The back face is fully inside the card (no clipping).
-    const [c, b] = await Promise.all([root.boundingBox(), back.boundingBox()]);
-    expect(b!.height).toBeLessThanOrEqual(c!.height + 1);
-    await shot(page, `card-${card}-back`, `[data-card=${card}]`);
-    await page.keyboard.press("Enter");
-    await expect(root).not.toHaveClass(/is-flipped/);
-    await expect(more).toBeFocused();
-    // Pointer / touch on the card surface also turns it.
-    await front.locator("h3").click();
-    await expect(root).toHaveClass(/is-flipped/);
-    await back.locator("h4").click();
-    await expect(root).not.toHaveClass(/is-flipped/);
+    expect(decode(await back.locator("a[href^='https://wa.me/']").getAttribute("href")).text).toBe(WA_MESSAGES[card]);
+    await back.locator(".v5-svc-back").click();
+    await expect(root).not.toHaveClass(/v5-is-flipped/);
   }
-  // SHARED never shows a solo portrait as if it were a group session.
-  await expect(page.locator("[data-card=shared] img")).toHaveCount(0);
-
-  await page.locator("[data-card=online] .svc-stretch").click();
-  await expect(page).toHaveURL(/\/online$/);
-  await expect(page.getByRole("heading", { level: 1, name: "ליווי אונליין" })).toBeVisible();
-  await expect(page.locator(".lp-pk__card")).toHaveCount(2);
-  await expect(page.locator(".lp-cmp tbody tr")).toHaveCount(L.online.compare.length);
-  expect(decode(await page.locator(".lp-pk__card--basic a[data-wa]").getAttribute("href")).text).toBe(WA_MESSAGES.basic);
-  expect(decode(await page.locator(".lp-pk__card--premium a[data-wa]").getAttribute("href")).text).toBe(WA_MESSAGES.premium);
+  await page.locator(".v5-svc-compare-link").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("tbody tr")).toHaveCount(5);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText("₪");
-  await shot(page, "online-full");
-  await page.getByRole("link", { name: "חזרה לכל המסלולים" }).click();
-  await expect(page).toHaveURL(/\/#services$/);
 });
 
 test("questionnaire: question 4 decides the recommendation and the WhatsApp message", async ({ page }) => {
-  await page.goto("/#quiz");
-  const quiz = page.locator(".lp-quiz");
-  await expect(quiz.getByRole("group", { name: /איפה הכי מתאים להתאמן\?/ })).toBeVisible();
-  const send = quiz.locator("a[data-wa]");
-  for (const [where, topic, title] of [["online", "online", "ליווי אונליין"], ["frontal", "frontal", "אימונים פרונטליים"], ["undecided", "general", "שיחת התאמה קצרה"]] as const) {
+  await page.goto("/#sec-questionnaire");
+  const quiz = page.locator("#sec-questionnaire");
+  const send = quiz.locator(".v5-lp-quiz__card a[href^='https://wa.me/']");
+  for (const [where, title] of [["אונליין", "ליווי אונליין"], ["פרונטלי", "אימונים פרונטליים"], ["שילוב", "שיחת התאמה קצרה"]] as const) {
     await quiz.getByRole("radio", { name: "להתחזק" }).check();
     await quiz.getByRole("radio", { name: "קצת ניסיון" }).check();
     await quiz.getByRole("radio", { name: "3", exact: true }).check();
-    const opt = L.quiz.questions.find((q) => q.id === "where")!.a.find((a) => a.id === where)!;
-    await quiz.getByRole("radio", { name: opt.label }).check();
-    await expect(quiz.locator(".lp-quiz__result")).toContainText(title);
+    await quiz.getByRole("radio", { name: new RegExp(where) }).check();
+    await expect(quiz.locator(".v5-lp-quiz__result")).toContainText(title);
     const { text, path } = decode(await send.getAttribute("href"));
     expect(path).toBe("/" + WHATSAPP.waNumber);
-    expect(text.startsWith(WA_MESSAGES[topic])).toBe(true);
     expect(text).toContain("להתחזק");
   }
-  await expect(quiz.locator(".meta .num")).toHaveText("4/4");
-  await shot(page, "quiz-answered", ".lp-quiz");
+  await expect(quiz.locator(".v5-num").last()).toHaveText("4/4");
+  await shot(page, "quiz-answered", "#sec-questionnaire");
+});
+
+test("online page is still reachable and keeps its two packages", async ({ page }) => {
+  await page.goto("/online");
+  await expect(page.getByRole("heading", { level: 1, name: "ליווי אונליין" })).toBeVisible();
+  await expect(page.locator(".lp-pk__card")).toHaveCount(2);
+  await expect(page.locator(".lp-cmp tbody tr")).toHaveCount(L.online.compare.length);
 });

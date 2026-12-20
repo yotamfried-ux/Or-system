@@ -32,11 +32,11 @@ export function Photo({ img, sizes, priority, className = "" }: { img: L.Img; si
 export function SiteHeader({ cta, home = false }: { cta: string; home?: boolean }) {
   const p = home ? "" : "/";
   const links = <>
-    <a href={`${p}#about`}>היכרות</a>
-    <a href={`${p}#services`}>מסלולים</a>
-    <a href={`${p}#fit`}>למי מתאים</a>
-    <a href={`${p}#quiz`}>שאלון התאמה</a>
-    <a href={`${p}#faq`}>שאלות</a>
+    <a href={`${p}#sec-about`}>היכרות</a>
+    <a href={`${p}#sec-tracks`}>מסלולים</a>
+    <a href={`${p}#sec-fitcheck`}>למי מתאים</a>
+    <a href={`${p}#sec-questionnaire`}>שאלון התאמה</a>
+    <a href={`${p}#sec-faq`}>שאלות</a>
   </>;
   return (
     <header className="lp-pill">

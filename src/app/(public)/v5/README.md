@@ -1,0 +1,11 @@
+# Landing V5
+
+Ported 1:1 from the client-supplied `V5 Preview` HTML (2026-12-20): same markup structure, class names (prefixed `v5-`),
+tokens, motion and container queries. Preview-only tooling (iPhone frame, preview bar, JSON editor, toast) was not ported.
+
+- Styles are isolated under `.v5-root` / `v5-*` so `/online`, legal pages and the apps keep their own CSS.
+- Images: `public/or/lp/v5/*.webp`, extracted unchanged from the preview's embedded data URIs.
+- WhatsApp links use the canonical config in `src/content/business.ts` (`wa-links.ts`).
+- **Hidden until Or approves** (flags in `sections.tsx`): draft testimonials (`TESTIMONIALS_APPROVED`) and the unsourced
+  "+100 מתאמנות מרוצות" figure (`CLIENT_COUNT_VERIFIED`). Flip a flag to publish exactly what V5 shows.
+- Page text now lives in these components (not in the DB landing JSON); the DB still controls the published gate, SEO tags and lead-form plans.
