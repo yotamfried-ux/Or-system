@@ -24,7 +24,7 @@ const routes = {
 const states = [
   ["visitor", "/", "mobile menu open", async (p) => { if ((p.viewportSize()?.width ?? 0) < 768) await p.locator(".lp-menu summary").click(); }],
   ["visitor", "/", "faq item open", async (p) => { await p.locator(".lp-faq2 details").first().locator("summary").click(); }],
-  ["visitor", "/", "PRIVATE + SHARED cards turned over", async (p) => { for (const c of ["private", "shared"]) await p.locator(`[data-card=${c}] .svc-face--front button`).click(); await p.waitForTimeout(700); }],
+  ["visitor", "/", "PRIVATE + SHARED cards turned over", async (p) => { for (const c of ["private", "shared"]) await p.locator(`[data-card=${c}] .v5-svc-more`).click(); await p.waitForTimeout(700); }],
   ["visitor", "/", "questionnaire answered", async (p) => { const q = p.locator(".lp-quiz"); for (const n of ["להתחזק", "קצת ניסיון", "3"]) await q.getByRole("radio", { name: n, exact: true }).check(); await q.getByRole("radio").last().check(); }],
   ["visitor", "/", "lead form validation error", async (p) => { await p.getByRole("button", { name: "שליחת פנייה" }).click(); await p.waitForTimeout(400); }],
   ["visitor", "/login", "login error", async (p) => { await p.locator("#email").fill("nobody@example.test"); await p.locator("#password").fill("wrong-password-1"); await p.getByRole("button", { name: "כניסה", exact: true }).click(); await p.getByRole("alert").first().waitFor(); }],
