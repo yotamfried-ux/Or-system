@@ -90,7 +90,7 @@ test("questionnaire: question 4 decides the recommendation and the WhatsApp mess
   await page.goto("/#sec-questionnaire");
   const quiz = page.locator("#sec-questionnaire");
   const send = quiz.locator(".v5-lp-quiz__card a[href^='https://wa.me/']");
-  for (const [where, title] of [["בבית או במכון", "ליווי אונליין"], ["פרונטלי", "אימונים פרונטליים"], ["שילוב", "שיחת התאמה קצרה"]] as const) {
+  for (const [where, title] of [["בבית או במכון", "ליווי אונליין"], ["פרונטלי", "אימונים פרונטליים"], ["שילוב", "כדאי לבדוק ליווי משולב בשיחה עם אור"]] as const) {
     await quiz.getByRole("radio", { name: "להתחזק" }).check();
     await quiz.getByRole("radio", { name: "קצת ניסיון" }).check();
     await quiz.getByRole("radio", { name: "3", exact: true }).check();
