@@ -709,12 +709,9 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
 .v5-svc-check--dark { background: rgba(216, 233, 94, 0.2); color: var(--hi); }
 .v5-svc-flip { perspective: 1600px; background: transparent; }
 .v5-svc-flip__inner {
-      transform-style: preserve-3d;
       flex: 1;
       display: grid;
-      transition: transform .62s cubic-bezier(.65, 0, .35, 1);
     }
-.v5-svc-flip.v5-is-flipped .v5-svc-flip__inner { transform: rotateY(180deg); }
 .v5-svc-face {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
@@ -728,14 +725,22 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
       box-shadow: var(--bubble-shadow);
     }
 .v5-svc-face--front { background: var(--surface); }
-/* Each face is hidden exactly at the half-turn (.31s of .62s), so no browser can paint the mirrored side
-   even when backface-visibility is ignored for composited children (iOS Safari, Or's video 2026-12-21). */
-.v5-svc-face { transition: visibility 0s linear .31s; }
-.v5-svc-face--back,
-.v5-svc-flip.v5-is-flipped .v5-svc-face--front { visibility: hidden; }
-.v5-svc-flip.v5-is-flipped .v5-svc-face--back { visibility: visible; }
+/* Rotate each face only as far as edge-on. At rest the visible controls
+   stay in a flat grid cell with no transformed parent intercepting taps.
+   The outgoing half ends before the opposite half begins. */
+.v5-svc-face {
+      transform: none;
+      visibility: visible;
+      transition: transform .31s ease-out .31s, visibility 0s linear .31s;
+    }
+.v5-svc-face[aria-hidden="true"] {
+      visibility: hidden;
+      pointer-events: none;
+      transform: rotateY(90deg);
+      transition: transform .31s ease-in, visibility 0s linear .31s;
+    }
+.v5-svc-face--back[aria-hidden="true"] { transform: rotateY(-90deg); }
 .v5-svc-face--back {
-      transform: rotateY(180deg);
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
@@ -1304,7 +1309,7 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .v5-root *, .v5-root :before, .v5-root :after { animation: none !important; transition-duration: .01ms !important; }
   .v5-armed [data-v5-reveal] { opacity: 1; transform: none; }
-  .v5-svc-face { transition-delay: 0s !important; }
+  .v5-root .v5-svc-face { transition: none !important; transform: none !important; }
 }
 .v5-brand-logo-img { height: 34px; width: auto; display: block; object-fit: contain; }
 .v5-brand-logo-img--foot { height: 40px; width: auto; display: block; object-fit: contain; }

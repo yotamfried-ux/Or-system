@@ -29,7 +29,10 @@ async function sample(page:Page,targets:(string|null)[]) {
     if(!(el instanceof HTMLElement)) return null;
     // A modal backdrop composites both foreground and background. Never
     // compare an undimmed text colour to a dimmed, inactive page.
-    if(el.closest('.shell[aria-hidden="true"]') &&
+    // Radix marks the background tree aria-hidden. Workout views do
+    // not always use the dashboard shell. Still require both live dialog
+    // and backdrop and always measure text inside the active dialog.
+    if(el.closest('[aria-hidden="true"]') &&
        document.querySelector('.dialog-overlay[data-state="open"]') &&
        document.querySelector('[role="dialog"][data-state="open"]') &&
        !el.closest('[role="dialog"]')) return {behindModal:true} as const;

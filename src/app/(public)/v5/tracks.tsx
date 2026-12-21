@@ -28,16 +28,20 @@ export function Tracks({cards}:{cards:Card[]}) {
     // destination is painted is ignored by WebKit. Wait for the real transition,
     // and leave focus alone if the visitor has already moved elsewhere.
     const source = document.activeElement;
-    requestAnimationFrame(async () => {
-      const face = target.closest<HTMLElement>(".v5-svc-face");
-      if (!face || !target.isConnected) return;
-      const animations = face.getAnimations().filter(a => "transitionProperty" in a && a.transitionProperty === "visibility");
-      await Promise.allSettled(animations.map(a => a.finished));
-      if (!target.isConnected || face.inert || getComputedStyle(target).visibility !== "visible") return;
-      if (document.activeElement === source || document.activeElement === document.body) {
-        target.focus({preventScroll:true});
+    const container = root;
+    const next = target;
+    const until = performance.now() + 1500;
+    function focusShownSide() {
+      if (!next.isConnected || performance.now() > until) return;
+      const active = document.activeElement;
+      if (active && active !== document.body && active !== source && !container.querySelector("[inert]")?.contains(active)) return;
+      if (!next.closest("[inert]") && getComputedStyle(next).visibility === "visible") {
+        next.focus({preventScroll:true});
+        if (document.activeElement === next && next.matches(":focus")) return;
       }
-    });
+      requestAnimationFrame(focusShownSide);
+    }
+    requestAnimationFrame(focusShownSide);
   }
   const scroller = useRef<HTMLDivElement>(null);
   const goTo = (i: number) => scroller.current?.querySelectorAll(".v5-svc-card")[i]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth", inline: "center", block: "nearest" });
@@ -108,7 +112,7 @@ export function Tracks({cards}:{cards:Card[]}) {
                   </ul>
                 </div>
                 <div className="v5-svc-actions">
-                  <button type="button" className="v5-btn v5-btn--quiet v5-svc-more" aria-expanded={flip.private} onClick={() => turn("private", true)}>מה כולל המסלול? ↺</button>
+                  <button type="button" className="v5-btn v5-btn--quiet v5-svc-more" tabIndex={0} aria-expanded={flip.private} onClick={() => turn("private", true)}>מה כולל המסלול? ↺</button>
                   <a className="v5-btn v5-btn--primary" target="_blank" rel="noopener noreferrer" href={WA.private}>לפרטים ולבדיקת התאמה</a>
                 </div>
               </div>
@@ -129,7 +133,7 @@ export function Tracks({cards}:{cards:Card[]}) {
               </div>
               <div className="v5-svc-actions">
                 <a className="v5-btn v5-btn--accent" target="_blank" rel="noopener noreferrer" href={WA.private}>לפרטים בוואטסאפ</a>
-                <button type="button" className="v5-btn v5-btn--quiet v5-svc-back" aria-expanded={flip.private} onClick={() => turn("private", false)} style={{background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,0.35)'}}>חזרה לכרטיס →</button>
+                <button type="button" className="v5-btn v5-btn--quiet v5-svc-back" tabIndex={0} aria-expanded={flip.private} onClick={() => turn("private", false)} style={{background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,0.35)'}}>חזרה לכרטיס →</button>
               </div>
             </div>
           </div>
@@ -157,7 +161,7 @@ export function Tracks({cards}:{cards:Card[]}) {
                   </ul>
                 </div>
                 <div className="v5-svc-actions">
-                  <button type="button" className="v5-btn v5-btn--quiet v5-svc-more" aria-expanded={flip.shared} onClick={() => turn("shared", true)}>מה כולל המסלול? ↺</button>
+                  <button type="button" className="v5-btn v5-btn--quiet v5-svc-more" tabIndex={0} aria-expanded={flip.shared} onClick={() => turn("shared", true)}>מה כולל המסלול? ↺</button>
                   <a className="v5-btn v5-btn--primary" target="_blank" rel="noopener noreferrer" href={WA.shared}>לפרטים ולבדיקת התאמה</a>
                 </div>
               </div>
@@ -178,7 +182,7 @@ export function Tracks({cards}:{cards:Card[]}) {
               </div>
               <div className="v5-svc-actions">
                 <a className="v5-btn v5-btn--primary" target="_blank" rel="noopener noreferrer" href={WA.shared}>לפרטים בוואטסאפ</a>
-                <button type="button" className="v5-btn v5-btn--quiet v5-svc-back" aria-expanded={flip.shared} onClick={() => turn("shared", false)} style={{background: 'transparent'}}>חזרה לכרטיס →</button>
+                <button type="button" className="v5-btn v5-btn--quiet v5-svc-back" tabIndex={0} aria-expanded={flip.shared} onClick={() => turn("shared", false)} style={{background: 'transparent'}}>חזרה לכרטיס →</button>
               </div>
             </div>
           </div>

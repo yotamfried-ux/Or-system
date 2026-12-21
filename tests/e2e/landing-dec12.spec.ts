@@ -95,7 +95,17 @@ test("tracks: PRIVATE and SHARED turn over by keyboard; ONLINE opens the Basic/P
     // The front face is hidden at the half-turn, so a browser that ignores backface-visibility cannot show it mirrored.
     await expect(front).toHaveCSS("visibility", "hidden");
     await expect(back).toHaveCSS("visibility", "visible");
-    await expect(back.locator(".v5-svc-back")).toBeFocused();
+    const returnControl = back.locator(".v5-svc-back");
+    await expect(returnControl).toBeFocused().catch(async error => {
+      const state = await returnControl.evaluate(el => {
+        const active = document.activeElement;
+        const control = active?.classList.contains("v5-svc-more") ? "more" :
+          active?.classList.contains("v5-svc-back") ? "back" : active?.tagName ?? "none";
+        return [control, document.hasFocus(), active === el, el.matches(":focus"),
+          !!el.closest("[inert]"), getComputedStyle(el).visibility, el.tabIndex].join("-");
+      });
+      throw new Error("focusstate-" + card + "-" + state, { cause: error });
+    });
     expect(await back.locator("li").count()).toBeGreaterThan(2);
     expect(decode(await back.locator("a[href^='https://wa.me/']").getAttribute("href")).text).toBe(WA_MESSAGES[card]);
     await back.locator(".v5-svc-back").click();

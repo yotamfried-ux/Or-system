@@ -101,12 +101,17 @@ jobs:
           const uniqueStates=new Set(states.map(s=>JSON.stringify([s.role,s.label,s.width]))).size;
           const pendingRules={};
           for (const row of states) for (const id of row.incomplete??[]) pendingRules[id]=(pendingRules[id]??0)+1;
-          const problems=states.filter(s=>s.error || !s.passes || s.violations.length)
+          const pixels={measured:0,behindModal:0,unresolved:0,failures:0};
+          for(const s of states) if(s.pixels) {
+            for (const k of ["measured","behindModal","unresolved"]) pixels[k]+=s.pixels[k];
+            pixels.failures+=s.pixels.failures.length;
+          }
+          const problems=states.filter(s=>s.error || !s.passes || s.violations.length || s.pixels?.failures.length)
             .map(s=>({role:s.role,label:s.label,width:s.width,stateError:Boolean(s.error),
               category:/timeout/i.test(s.error)?"timeout":s.error?"assertion":null,
-              rules:(s.violations??[]).map(v=>v.id)}));
+              contrast:s.pixels?.failures.slice(0,3),rules:(s.violations??[]).map(v=>v.id)}));
           console.log(JSON.stringify({total:states.length,uniqueStates,passed:states.length-problems.length,
-            errors:states.filter(s=>s.error).length,pendingRules,problems}));
-          if (uniqueStates!==states.length || states.length<81 || problems.length) process.exitCode=1;
+            errors:states.filter(s=>s.error).length,pendingRules,pixels,problems}));
+          if ((pendingRules["color-contrast"] && !pixels.measured) || uniqueStates!==states.length || states.length<81 || problems.length) process.exitCode=1;
           JS
           test "$status" = 0
