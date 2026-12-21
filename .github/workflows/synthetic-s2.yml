@@ -1,0 +1,144 @@
+name: S2 four-hour PostgreSQL qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/legacy-upgrade-72-146efd8]
+    paths: ['.github/workflows/synthetic-s2.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synthetic-s2-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  s2:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    container: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Install locked dependencies and PostgreSQL 15
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap jq openssl
+          npm ci --prefer-offline --no-audit
+      - name: Persist 10000 trainees and verify at least ten million rows before load
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH=/usr/lib/postgresql/15/bin:$PATH
+          export PGHOST=127.0.0.1 PGPORT=5439 PGUSER=postgres OR_EPHEMERAL=1 PGOPTIONS='-c jit=off'
+          export PGPASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$PGPASSWORD"
+          export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:5439/or_verify"
+          git config --global --add safe.directory "$PWD"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          out=$(mktemp -d)
+          cluster=$(mktemp -d)
+          pw=$(mktemp)
+          printf '%s\n' "$PGPASSWORD" > "$pw"
+          chown postgres:postgres "$cluster" "$pw"
+          (cd /tmp && runuser -u postgres -- initdb -D "$cluster" --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile="$pw" >/dev/null)
+          (cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -l "$cluster/log" -o "-h 127.0.0.1 -p $PGPORT -k $cluster" -w start)
+          trap 'cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop' EXIT
+          createdb or_verify
+          test "$(psql -XAt -d or_verify -c 'show data_directory')" = "$cluster"
+          runtime_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$runtime_password"
+          export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:$runtime_password@127.0.0.1:5439/or_verify"
+          node scripts/verify/db-reset.mjs > "$out/reset.log" 2>&1
+          printf "alter role or_runtime password '%s';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
+          export PGDATA="$cluster"
+          space() { df -Pk "$cluster" | awk 'NR==2 {print $4}'; }
+          echo "Free KiB before seed: $(space)"
+          test "$(space)" -gt 7340032
+          SCALE_TIER=S2_10M node --conditions=react-server tests/load/synthetic-generator.mjs > "$out/seed.json"
+          jq -ec --arg sha "$GITHUB_SHA" 'select(.sha==$sha and .dirty==false and .actual.private_media>=100000 and .tier=="S2_10M") | {sha,version,rows,bytes,actual}' "$out/seed.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(psql -XAt -d or_verify -c 'select count(*) from scale_test.run where trainees=10000 and completed=10000 and days=1095')" = 1
+          # Keep the original deterministic profile intact. Add a year of monthly
+          # coach follow-ups per relationship, then recount the same 28 tables.
+          psql -XqAt -v ON_ERROR_STOP=1 -d or_verify <<'SQL'
+          begin;
+          insert into public.chat_messages(id,relationship_id,sender_id,client_message_id,body,created_at)
+            select md5('s2-followup:'||r.id||':'||n)::uuid,r.id,r.coach_id,
+              md5('s2-followup-client:'||r.id||':'||n)::uuid,
+              'סיכום אימונים חודשי לדוגמה '||n, s.anchor - make_interval(months=>n)
+            from scale_test.run s join public.coach_trainees r on r.coach_id=s.coach
+            cross join generate_series(1,12) n
+            where current_database()='or_verify' and host(inet_server_addr())='127.0.0.1';
+          commit;
+          SQL
+          psql -XqAt -v ON_ERROR_STOP=1 -d or_verify -f tests/load/population.sql > "$out/baseline.json"
+          jq -ec --slurpfile seed "$out/seed.json" '
+            select(.total>=10000000 and .private_media>=100000 and .coach_trainees==10000 and
+              .chat_messages==($seed[0].actual.chat_messages+120000) and
+              .total==($seed[0].rows+120000))' "$out/baseline.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(space)" -gt 2097152
+          # Keep the two staged credentials in a mode-600 runner temp file only.
+          state="$RUNNER_TEMP/s2.env"
+          declare -p cluster out PGHOST PGPORT PGUSER OR_EPHEMERAL PGOPTIONS PGPASSWORD OR_REVIEW_DB_URL CLOUD_SQL_DATABASE_URL PGDATA > "$state"
+          trap - EXIT
+      - name: Run a continuous 250-user workload for 14400 seconds, restart and read receipts twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH=/usr/lib/postgresql/15/bin:$PATH
+          source "$RUNNER_TEMP/s2.env"
+          trap 'cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop' EXIT
+          test "$OR_EPHEMERAL" = 1
+          test "$PGHOST" = 127.0.0.1
+          test "$PGPORT" = 5439
+          test "$(psql -XAt -d or_verify -c 'show data_directory')" = "$cluster"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          space() { df -Pk "$cluster" | awk 'NR==2 {print $4}'; }
+          export SCALE_RECEIPTS="$out/journal.ndjson" SCALE_PROGRESS=1 SCALE_USERS=250 SCALE_SECONDS=14400 SCALE_MODE=mixed
+          echo "Starting continuous 250-user load at $(date -u +%FT%TZ)"
+          node --conditions=react-server tests/load/mixed-runtime.mjs > "$out/mixed.json" &
+          pid=$!
+          reserve=0
+          while kill -0 "$pid" 2>/dev/null; do
+            if [ "$(space)" -lt 1048576 ]; then
+              echo "::error::Reached the 1 GiB disk reserve. Run incomplete."
+              reserve=1
+              kill -TERM "$pid" || true
+              break
+            fi
+            sleep 15
+          done
+          load_status=0
+          wait "$pid" || load_status=$?
+          verify() {
+            node tests/load/recheck-receipts.mjs "$SCALE_RECEIPTS" > "$out/$1.json" || return 1
+            jq -e --arg sha "$GITHUB_SHA" '.sha==$sha and .dirty==false and .complete and .reconciled and .users==250 and .requestedSeconds==14400 and .acknowledged>0 and .measurementDays>=249 and .unacknowledged==0' "$out/$1.json" >/dev/null
+          }
+          before=0
+          verify before || before=$?
+          if [ -s "$out/before.json" ]; then jq -c . "$out/before.json" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+          test "$reserve" = 0
+          (cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -l "$cluster/log" -m fast -w restart)
+          after=0
+          verify after || after=$?
+          if [ -s "$out/after.json" ]; then jq -c . "$out/after.json" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+          psql -XqAt -v ON_ERROR_STOP=1 -d or_verify -f tests/load/population.sql | jq -c . | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -s "$out/mixed.json" ]; then jq -c . "$out/mixed.json" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+          test "$load_status" = 0 && test "$before" = 0 && test "$after" = 0 || exit 1
+          cmp "$out/before.json" "$out/after.json"
+          jq -e --arg sha "$GITHUB_SHA" --slurpfile receipt "$out/after.json" '
+            .sha==$sha and .dirty==false and .users==250 and .seconds>=14400 and .mode=="mixed"
+            and .tier=="S2_10M" and .valid and (.errors|length)==0 and .checkFailed==false
+            and .checked==$receipt[0].matches and .acknowledgedMessages==$receipt[0].acknowledged
+            and .latestMeasurements==$receipt[0].measurementDays
+            and .resources.oomKills==0 and (.stats|length)==9
+            and (.stats|to_entries|all(.value.n>0 and .value.p99<=5000 and
+              .value.p95 <= (if .key=="message" or .key=="metrics" then 1000 else 750 end)))' "$out/mixed.json"
