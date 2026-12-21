@@ -100,6 +100,28 @@ jobs:
             sleep 1
           done
           curl -fsS "$REVIEW_BASE_URL/api/v1/health" >/dev/null
+          # Run keyboard checks on a fresh app before other tests can affect its state.
+          # Keep the subsequent full suite intact. Only expose route categories.
+          focus_status=0
+          npx playwright test tests/e2e/signed-accessibility.spec.ts --project="$VIEWPORT" --workers=1 --retries=0 \
+            --output="$out/focus" > "$out/focus.log" 2>&1 || focus_status=$?
+          if [ "$focus_status" != 0 ]; then
+            node --input-type=module <<'JS'
+          import {readFileSync} from "node:fs";
+          const report=JSON.parse(readFileSync("docs/frontend/evidence/raw/e2e-results.json","utf8"));
+          function visit(item) {
+            for (const t of item.tests??[]) for (const result of t.results) for (const e of result.errors) {
+              const msg=(e.message??"").replace(/\x1b\[[0-9;]*m/g,"");
+              const route=msg.match(/\/(?:app|coach)(?:\/[A-Za-z0-9_-]+)*/)?.[0]?.replace(/[0-9a-f-]{32,}/gi,"[id]");
+              const received=msg.match(/Received:\s*"(\/[a-z-]+|#[a-z-]+)"/)?.[1]??(msg.includes("Received: null")?"no href":"other");
+              console.log(JSON.stringify({line:e.location?.line,route,received,skip:msg.includes("keyboard skip")}));
+            }
+            for (const child of [...(item.suites??[]),...(item.specs??[])]) visit(child);
+          }
+          visit(report);
+          JS
+            exit "$focus_status"
+          fi
           # The storage double checks the HTTP contract. Actual GCS remains a separate gate.
           status=0
           npx playwright test --project="$VIEWPORT" --workers=1 --retries=0 --output="$out/results" > "$out/playwright.log" 2>&1 || status=$?
