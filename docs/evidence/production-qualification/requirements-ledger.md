@@ -336,7 +336,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T15-0555 | Required — Temporary artifact cleanup. | PARTIAL_IMPLEMENTATION |
 | T15-0556 | Required — No silent omission. | PARTIAL_IMPLEMENTATION |
 | T15-0557 | Required — Clear large-export behavior. | PARTIAL_IMPLEMENTATION |
-| T15-0559 | Test actual exports at increasing sizes. | NOT_TESTED |
+| T15-0559 | Test actual exports at increasing sizes. | PARTIAL_IMPLEMENTATION |
 | T15-0561 | Include failure before generation, after generation, during download and after token consumption. | PARTIAL_IMPLEMENTATION |
 | T15-0565 | Verify exact row counts, totals, field allowlists, Hebrew, RTL where applicable, formula injection, leading zeros and XML escaping. | PARTIAL_IMPLEMENTATION |
 | T16-0581 | Required — Bounded month and media retrieval. | PARTIAL_IMPLEMENTATION |
@@ -402,32 +402,32 @@ The 227 inherited records retain candidate code and test references for investig
 | T19-0678 | Implement or verify — Deload workflows. | NOT_TESTED |
 | T19-0682 | Prove approval requirements through actual browser and API tests. | PARTIAL_IMPLEMENTATION |
 | T19-0684 | Do not invent professionally approved content. | PARTIAL_IMPLEMENTATION |
-| T20-0704 | Implement a real deterministic database seeding and workload system. | NOT_TESTED |
-| T20-0710 | Include — Accounts. | NOT_TESTED |
-| T20-0711 | Include — Profiles. | NOT_TESTED |
-| T20-0712 | Include — Memberships and versions. | NOT_TESTED |
-| T20-0713 | Include — Program versions. | NOT_TESTED |
-| T20-0714 | Include — Assignments. | NOT_TESTED |
-| T20-0715 | Include — Calendar workouts. | NOT_TESTED |
-| T20-0716 | Include — Workout sessions. | NOT_TESTED |
-| T20-0717 | Include — Workout items and sets. | NOT_TESTED |
-| T20-0718 | Include — Measurements. | NOT_TESTED |
-| T20-0719 | Include — Habits and nutrition tracking. | NOT_TESTED |
-| T20-0720 | Include — Check-ins. | NOT_TESTED |
-| T20-0721 | Include — Messages. | NOT_TESTED |
-| T20-0722 | Include — Notifications. | NOT_TESTED |
-| T20-0723 | Include — Media metadata. | NOT_TESTED |
+| T20-0704 | Implement a real deterministic database seeding and workload system. | PARTIAL_IMPLEMENTATION |
+| T20-0710 | Include — Accounts. | PARTIAL_IMPLEMENTATION |
+| T20-0711 | Include — Profiles. | PARTIAL_IMPLEMENTATION |
+| T20-0712 | Include — Memberships and versions. | PARTIAL_IMPLEMENTATION |
+| T20-0713 | Include — Program versions. | PARTIAL_IMPLEMENTATION |
+| T20-0714 | Include — Assignments. | PARTIAL_IMPLEMENTATION |
+| T20-0715 | Include — Calendar workouts. | PARTIAL_IMPLEMENTATION |
+| T20-0716 | Include — Workout sessions. | PARTIAL_IMPLEMENTATION |
+| T20-0717 | Include — Workout items and sets. | PARTIAL_IMPLEMENTATION |
+| T20-0718 | Include — Measurements. | PARTIAL_IMPLEMENTATION |
+| T20-0719 | Include — Habits and nutrition tracking. | PARTIAL_IMPLEMENTATION |
+| T20-0720 | Include — Check-ins. | PARTIAL_IMPLEMENTATION |
+| T20-0721 | Include — Messages. | PARTIAL_IMPLEMENTATION |
+| T20-0722 | Include — Notifications. | PARTIAL_IMPLEMENTATION |
+| T20-0723 | Include — Media metadata. | PARTIAL_IMPLEMENTATION |
 | T20-0724 | Include — Representative media objects. | NOT_TESTED |
-| T20-0725 | Include — Payments and refunds. | NOT_TESTED |
-| T20-0726 | Include — Audit events. | NOT_TESTED |
-| T20-0727 | Include — Consent and privacy records. | NOT_TESTED |
-| T20-0728 | Include — Scheduled jobs. | NOT_TESTED |
-| T20-0729 | Include — Email outbox. | NOT_TESTED |
-| T20-0730 | Include — Export records. | NOT_TESTED |
-| T20-0732 | Use realistic relationships, distributions and accumulated histories. | NOT_TESTED |
-| T20-0736 | Verify actual persisted records with SQL. | NOT_TESTED |
-| T20-0738 | Use deterministic seeds, reproducible manifests, bounded bulk insertion and resumable generation. | NOT_TESTED |
-| T20-0740 | Never use production customer data. | NOT_TESTED |
+| T20-0725 | Include — Payments and refunds. | PARTIAL_IMPLEMENTATION |
+| T20-0726 | Include — Audit events. | PARTIAL_IMPLEMENTATION |
+| T20-0727 | Include — Consent and privacy records. | PARTIAL_IMPLEMENTATION |
+| T20-0728 | Include — Scheduled jobs. | PARTIAL_IMPLEMENTATION |
+| T20-0729 | Include — Email outbox. | PARTIAL_IMPLEMENTATION |
+| T20-0730 | Include — Export records. | PARTIAL_IMPLEMENTATION |
+| T20-0732 | Use realistic relationships, distributions and accumulated histories. | PARTIAL_IMPLEMENTATION |
+| T20-0736 | Verify actual persisted records with SQL. | PARTIAL_IMPLEMENTATION |
+| T20-0738 | Use deterministic seeds, reproducible manifests, bounded bulk insertion and resumable generation. | PARTIAL_IMPLEMENTATION |
+| T20-0740 | Never use production customer data. | PARTIAL_IMPLEMENTATION |
 | T21-0746 | S0 mandatory baseline — 500 synthetic trainee accounts. | VERIFIED_COMPLETE |
 | T21-0747 | S0 mandatory baseline — At least 100,000 actual meaningful persisted database records. | VERIFIED_COMPLETE |
 | T21-0748 | S0 mandatory baseline — Up to 25 concurrent active users. | PARTIAL_IMPLEMENTATION |
@@ -618,7 +618,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T31-1092 | Cover — Temporary database unavailability. | PARTIAL_IMPLEMENTATION |
 | T31-1093 | Cover — Timeout before commit. | PARTIAL_IMPLEMENTATION |
 | T31-1094 | Cover — Lost response after commit. | PARTIAL_IMPLEMENTATION |
-| T31-1095 | Cover — Worker termination. | NOT_TESTED |
+| T31-1095 | Cover — Worker termination. | PARTIAL_IMPLEMENTATION |
 | T31-1096 | Cover — Duplicate delivery. | PARTIAL_IMPLEMENTATION |
 | T31-1097 | Cover — Deadlock and rollback. | PARTIAL_IMPLEMENTATION |
 | T31-1098 | Cover — Storage interruption. | PARTIAL_IMPLEMENTATION |
@@ -826,8 +826,8 @@ The 227 inherited records retain candidate code and test references for investig
 | T42-1457 | Verify — Hebrew RTL and bidi. | PARTIAL_IMPLEMENTATION |
 | T42-1458 | Verify — Touch targets. | PARTIAL_IMPLEMENTATION |
 | T42-1459 | Verify — Reduced motion. | PARTIAL_IMPLEMENTATION |
-| T42-1460 | Verify — Animation controls. | NOT_TESTED |
-| T42-1461 | Verify — Carousels and flip cards. | NOT_TESTED |
+| T42-1460 | Verify — Animation controls. | PARTIAL_IMPLEMENTATION |
+| T42-1461 | Verify — Carousels and flip cards. | PARTIAL_IMPLEMENTATION |
 | T42-1462 | Verify — Authentication. | PARTIAL_IMPLEMENTATION |
 | T42-1463 | Verify — Calendars. | PARTIAL_IMPLEMENTATION |
 | T42-1464 | Verify — Booking interfaces. | NOT_TESTED |
