@@ -71,7 +71,22 @@ async function audit(page, role, label, width) {
   const r = await new AxeBuilder({ page }).withTags(tags).analyze();
   const pending = r.incomplete.find(rule => rule.id === "color-contrast")?.nodes ?? [];
   const targets = pending.map(n => n.target.length === 1 && typeof n.target[0] === "string" ? n.target[0] : null);
-  const pixels = targets.length ? await measureContrast(page, targets) : null;
+  // An opaque menu can overlap page text. Hiding both layers in the
+  // same screenshot attributes menu pixels to the title below it.
+  // Keep the other layer unchanged during each comparison.
+  let pixels = null;
+  if (targets.length) {
+    const menu = await page.evaluate(list => list.map(selector => Boolean(selector &&
+      document.querySelector(selector)?.closest(".v5-lp-menu[open]"))), targets);
+    const layers = [...new Set(menu)];
+    pixels = { measured: 0, behindModal: 0, unresolved: 0, failures: [] };
+    for (const layer of layers) {
+      const indices = menu.flatMap((inside, i) => inside === layer ? [i] : []);
+      const sample = await measureContrast(page, indices.map(i => targets[i]));
+      for (const key of ["measured", "behindModal", "unresolved"]) pixels[key] += sample[key];
+      pixels.failures.push(...sample.failures.map(f => ({...f, index: indices[f.index]})));
+    }
+  }
   return { role, label, pixels, url: page.url().replace(base, ""), width, passes: r.passes.length, incomplete: r.incomplete.map((v) => v.id),
     violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")) })) };
 }
