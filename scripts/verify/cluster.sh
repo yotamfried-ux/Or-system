@@ -29,7 +29,11 @@ case "$1" in
    [[ "$(psql -XAt -d or_verify -c 'show data_directory')" == "$cluster" ]]
    export OR_TEST_DB_URL="$OR_REVIEW_DB_URL"
    node --conditions=react-server --test --test-concurrency=1 tests/integration/{runtime-pool,pool-failures}.mjs
-   npx vitest run -c vitest.database.config.ts tests/integration/mail-worker.db.ts
+   node --conditions=react-server --test --test-concurrency=1 tests/integration/{ledger-concurrency,export-purge}.mjs
+   mail_result=$(mktemp)
+   npx vitest run -c vitest.database.config.ts tests/integration/mail-worker.db.ts --reporter=json --outputFile="$mail_result"
+   jq -e '.success and .numPassedTests == 1 and .numPendingTests == 0' "$mail_result" >/dev/null
+   echo "Mail worker tests passed 1/1"
    npm run -s review:seed >/dev/null
    node --test tests/integration/landing-concurrency.mjs
    node scripts/verify/with-app.mjs bash scripts/verify/temporary-outage.sh "$cluster"
