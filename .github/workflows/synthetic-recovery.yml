@@ -8,6 +8,7 @@ on:
       - '.github/workflows/synthetic-recovery.yml'
       - 'tests/integration/ledger-concurrency.mjs'
       - 'tests/integration/ledger-model.mjs'
+      - 'tests/integration/worker-exit.mjs'
       - 'scripts/verify/temporary-outage.sh'
       - 'scripts/verify/cluster.sh'
   pull_request:
@@ -61,11 +62,11 @@ jobs:
           bash scripts/verify/cluster.sh recovery > "$log" 2>&1 || code=$?
           grep -E '^(✔ |✖ |ℹ (tests|pass|fail|skipped|duration_ms)|Readiness |Mail worker tests |.*Tests +[[:digit:]]+ passed|.*Duration +[[:digit:]]+)' "$log" | cut -c1-175 || true
           if [ "$code" != 0 ]; then
-            grep -E 'ledger-(concurrency|model).mjs:[0-9]+|^  (code: |operator: |error: |AssertionError)' "$log" | cut -c1-150 | head -15 || true
+            grep -E '(ledger-concurrency|ledger-model|worker-exit).mjs:[0-9]+|^  (code: |operator: |error: |AssertionError)' "$log" | cut -c1-150 | head -15 || true
           fi
           test "$code" = 0
           grep -q '^Readiness 200/503/200' "$log"
-          test "$(grep -c '^ℹ skipped 0' "$log")" -eq 4
+          test "$(grep -c '^ℹ skipped 0' "$log")" -eq 5
       - name: Independent storage failures, authorization, export and worker integration
         if: ${{ !cancelled() }}
         shell: bash

@@ -35,6 +35,7 @@ case "$1" in
    npx vitest run -c vitest.database.config.ts tests/integration/mail-worker.db.ts --reporter=json --outputFile="$mail_result"
    jq -e '.success and .numPassedTests == 1 and .numPendingTests == 0' "$mail_result" >/dev/null
    echo "Mail worker tests passed 1/1"
+   node --conditions=react-server --test tests/integration/worker-exit.mjs
    npm run -s review:seed >/dev/null
    node --test tests/integration/landing-concurrency.mjs
    node scripts/verify/with-app.mjs bash scripts/verify/temporary-outage.sh "$cluster"
