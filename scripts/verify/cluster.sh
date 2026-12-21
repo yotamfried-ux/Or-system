@@ -23,6 +23,17 @@ export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:$runtime_password@127.0.0
 npm run db:reset
 printf "alter role or_runtime password '%s';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
 case "$1" in
+ recovery)
+   # This cluster was created by this process. Keep every fault on loopback.
+   [[ "${GITHUB_ACTIONS:-}" == true && "$OR_EPHEMERAL" == 1 ]]
+   [[ "$(psql -XAt -d or_verify -c 'show data_directory')" == "$cluster" ]]
+   export OR_TEST_DB_URL="$OR_REVIEW_DB_URL"
+   node --conditions=react-server --test --test-concurrency=1 tests/integration/{runtime-pool,pool-failures}.mjs
+   npx vitest run -c vitest.database.config.ts tests/integration/mail-worker.db.ts
+   npm run -s review:seed >/dev/null
+   node --test tests/integration/landing-concurrency.mjs
+   node scripts/verify/with-app.mjs bash scripts/verify/temporary-outage.sh "$cluster"
+   ;;
  schema)
    npm run types:db
    node --test --test-concurrency=1 tests/integration/{migration-runner,operational-signals}.mjs
