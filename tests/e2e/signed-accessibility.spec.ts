@@ -64,7 +64,7 @@ for(const role of ["coach","trainee"] as const) test("signed accessibility "+rol
       const href=await page.locator('a[href^="'+preview+'?digest="]').getAttribute("href");
       expect(href).toBeTruthy();
       await audit(page,href!);
-      await expect(page.locator(".lp")).toHaveCount(1);
+      await expect(page.locator(".v5-lp")).toHaveCount(1);
       await page.locator("main>div.panel summary").click();
       await auditState(page,"preview text");
       await reflow(page,"preview text");
