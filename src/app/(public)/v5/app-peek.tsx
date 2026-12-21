@@ -95,7 +95,7 @@ export function AppPeek() {
                 </div>
               </div>
               <div style={{background: 'var(--hi)', borderRadius: '16px', borderStartStartRadius: '4px', padding: '13px 15px', fontSize: '14px', fontWeight: '600', color: 'var(--ink)', lineHeight: '1.55'}}>
-                ״שליטה מעולה בירידה! בסט הבא שמרי את המרפקים טיפה יותר צמודים ותעצרי לשנייה בתחתית — בשבוע הבא נעלה ל־14 ק״ג 💪״
+                ״שליטה מעולה בירידה! בסט הבא לשמור על המרפקים טיפה יותר צמודים ולעצור לשנייה בתחתית — בשבוע הבא נעלה ל־14 ק״ג 💪״
               </div>
             </div>
           </div>

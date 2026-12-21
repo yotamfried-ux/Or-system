@@ -28,8 +28,8 @@ export function QuizSection() {
     <section id="sec-questionnaire" data-section-key="questionnaire" className="v5-lp-quiz" data-v5-reveal="">
       <div className="v5-lp-quiz__head">
         <p className="v5-lp-kicker">שאלון התאמה</p>
-        <h2 className="v5-lp-h2">לא בטוחה מה מתאים לך?</h2>
-        <p className="v5-lp-sub">4 שאלות קצרות. בסוף תקבלי כיוון מדויק, ואפשר לשלוח לאור הודעה בוואטסאפ עם התשובות.</p>
+        <h2 className="v5-lp-h2">לא בטוחים מה מתאים לכם?</h2>
+        <p className="v5-lp-sub">4 שאלות קצרות. בסוף מקבלים כיוון מדויק, ואפשר לשלוח לאור הודעה בוואטסאפ עם התשובות.</p>
       </div>
       <form className="v5-lp-quiz__card" onSubmit={(e) => e.preventDefault()}>
         <progress max={4} value={picked.length} aria-label="התקדמות בשאלון"></progress>

@@ -27,26 +27,3 @@ export function Chrome() {
   }, []);
   return <div className="v5-lime-progress-track" aria-hidden="true"><div className="v5-lime-progress-fill" ref={bar}></div></div>;
 }
-
-/** Number that counts up once when the "about" section scrolls into view. */
-export function Counter({ target, prefix = "" }: { target: number; prefix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      const start = performance.now();
-      const tick = (now: number) => {
-        const p = Math.min(1, (now - start) / 850);
-        el.textContent = prefix + Math.max(1, Math.round((1 - Math.pow(1 - p, 3)) * target));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.08 });
-    io.observe(el.closest("#sec-about") ?? el);
-    return () => io.disconnect();
-  }, [target, prefix]);
-  return <span ref={ref}>{prefix}{target}</span>;
-}

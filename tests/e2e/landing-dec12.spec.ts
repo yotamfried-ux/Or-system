@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { sql } from "./fixtures";
 import { WHATSAPP, WA_MESSAGES } from "../../src/content/business";
 import * as L from "../../src/content/landing-2026-12-12";
-import { FAQ_ITEMS } from "../../src/app/(public)/v5/data";
+import { FAQ_ITEMS, FAQ_VISIBLE } from "../../src/app/(public)/v5/data";
 
 // Or's V5 landing (supersedes the Dec 12 layout): section order, flip cards, questionnaire → contextual WhatsApp,
 // FAQ filter, ONLINE comparison dialog, unverified claims hidden. WhatsApp links are only opened by the visitor.
@@ -35,11 +35,24 @@ test("landing V5: sections in order, no unapproved testimonials, FAQ, canonical 
   await expect(page.getByRole("heading", { level: 2, name: "נעים להכיר, אני אור." })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "הצעד הראשון הוא מילה אחת." })).toBeVisible();
   await expect(page.locator(".v5-lp-myths__list li")).toHaveCount(3);
+  // Or 2026-12-21: the first screen is headline + actions only; myths open on tap; one voice for women and men.
+  await expect(page.locator("#txt-hero-subtitle")).toHaveCount(0);
+  await expect(page.locator("#sec-hero a[href^='https://wa.me/']").first()).toContainText("לבדיקת התאמה");
+  const myth = page.locator(".v5-lp-myths__item").nth(1);
+  await expect(myth.locator(".v5-lp-myths__a")).toBeHidden();
+  await myth.locator("summary").click();
+  await expect(myth.locator(".v5-lp-myths__a")).toBeVisible();
+  for (const feminineOnly of ["בואי", "מבוגרת", "תקבלי", "לא בטוחה", "מתחילה מאפס"]) await expect(page.locator("main")).not.toContainText(feminineOnly);
+  expect(await page.locator(".v5-lp-pill").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(255, 255, 255)");
   await expect(page.locator(".v5-lp-fit__yes li")).toHaveCount(6);
   await expect(page.locator(".v5-lp-fit__no li")).toHaveCount(3);
 
   const faq = page.locator(".v5-lp-faq2__list details");
   await expect(faq).toHaveCount(FAQ_ITEMS.length);
+  await expect(page.locator(".v5-lp-faq-ask__pill")).toHaveCount(0);
+  await expect(page.locator(".v5-lp-faq2__list details:visible")).toHaveCount(FAQ_VISIBLE);
+  await page.locator(".v5-lp-faq-more").click();
+  await expect(page.locator(".v5-lp-faq2__list details:visible")).toHaveCount(FAQ_ITEMS.length);
   for (const [i, f] of FAQ_ITEMS.entries()) {
     await expect(faq.nth(i).locator("summary span").first()).toHaveText(f.q);
     await faq.nth(i).locator("summary").click();
@@ -72,6 +85,9 @@ test("tracks: PRIVATE and SHARED turn over by keyboard; ONLINE opens the Basic/P
     await page.keyboard.press("Enter");
     await expect(root).toHaveClass(/v5-is-flipped/);
     await expect(front).toHaveAttribute("aria-hidden", "true");
+    // The front face is hidden at the half-turn, so a browser that ignores backface-visibility cannot show it mirrored.
+    await expect(front).toHaveCSS("visibility", "hidden");
+    await expect(back).toHaveCSS("visibility", "visible");
     expect(await back.locator("li").count()).toBeGreaterThan(2);
     expect(decode(await back.locator("a[href^='https://wa.me/']").getAttribute("href")).text).toBe(WA_MESSAGES[card]);
     await back.locator(".v5-svc-back").click();
