@@ -1,10 +1,13 @@
 /* Personal account (coach): one column of clearly separated sections; heading + explanation beside the controls on wide screens. */
 .acct { display: grid; gap: 20px; max-width: 980px; margin-inline: auto; width: 100%; }
 .acct-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: var(--ink-2); margin-bottom: 4px; }
-.acct-toc { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 8px; z-index: 5; }
+/* A sticky top bar (coach < 1024 px, trainee at every width) is always above the page, so the section nav stays in the flow
+   there; stuck at top:8px it sat underneath that bar and covered the controls beneath it. */
+.acct-toc { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (min-width: 1024px) { .shell--coach .acct-toc { position: sticky; top: 8px; z-index: 5; } }
 .acct-toc a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 700; text-decoration: none; transition: background-color var(--t-state) var(--ease); }
 .acct-toc a:hover { background: var(--sky); }
-.acct-sec { display: grid; gap: 18px; scroll-margin-top: 72px; }
+.acct-sec { display: grid; gap: 18px; scroll-margin-top: 96px; }
 .acct-sec__head h2 { font-size: 22px; font-weight: 800; }
 .acct-sec__head p { color: var(--ink-2); margin-top: 4px; max-width: 46ch; }
 @media (min-width: 900px) { .acct-sec { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 40px; padding: 28px; } }

@@ -11,6 +11,9 @@
 .topbar__title { font-weight: 700; font-size: 17px; }
 .rail { display: none; }
 .morepanel { display: grid; gap: 8px; }
+/* Keyboard focus and in-page jumps must land below the sticky top bar (WCAG 2.4.11 Focus Not Obscured). */
+html:has(.shell) { scroll-padding-top: 96px; }
+@media (min-width: 1024px) { html:has(.shell--coach) { scroll-padding-top: 24px; } }
 .morepanel a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border-radius: var(--r-row); background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--ink); font-weight: 600; }
 @media (min-width: 1024px) {
   .shell--coach { display: grid; grid-template-columns: 248px minmax(0, 1fr);
