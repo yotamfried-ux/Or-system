@@ -108,8 +108,8 @@ The 227 inherited records retain candidate code and test references for investig
 | OR-REG-11 | `/join`, `coach_trainees.origin` default `invitation` | APPROVAL_REQUIRED |
 | OR-REG-12 | V1 §31 | APPROVAL_REQUIRED |
 | B01 | Owner settings entry in main navigation, settings hub per category, responsive both roles where relevant. Owner/business profile/contact/locale/timezone, roles, access, notifications/quiet hours, legal docs, privacy and Product Intelligence controls. Coach action scope distinct from owner settings; no trainee access. | PARTIAL_IMPLEMENTATION |
-| B02 | Dynamic training booking policies: lead time, allowed cancellation/reschedule window by plan and personal/group/online mode where applicable, availability/horizon, approval/no-show policy, capacity, intervals, exception dates and notification timing; validated numeric units/timezone and legal constraints. Separate workout cancellation from membership cancellation. Existing original 24h etc are source examples pending O03 approval. | NOT_TESTED |
-| B03 | Policy editor with draft/review/publish versions, effective dates, preview affected sessions and memberships, clear change reason and audit, rollback by new version not history mutation. Policy snapshots attached to relevant contract/reservation and retained. | NOT_TESTED |
+| B02 | Dynamic training booking policies: lead time, allowed cancellation/reschedule window by plan and personal/group/online mode where applicable, availability/horizon, approval/no-show policy, capacity, intervals, exception dates and notification timing; validated numeric units/timezone and legal constraints. Separate workout cancellation from membership cancellation. Existing original 24h etc are source examples pending O03 approval. | PARTIAL_IMPLEMENTATION |
+| B03 | Policy editor with draft/review/publish versions, effective dates, preview affected sessions and memberships, clear change reason and audit, rollback by new version not history mutation. Policy snapshots attached to relevant contract/reservation and retained. | PARTIAL_IMPLEMENTATION |
 | B04 | Owner may restrict and restore a specific customer's NEW bookings, with scope (business/relationship + action), reason, start/end or until lifted, actor/audit, visible list/search and clear notice. Support manual restriction and approved no-show rules; no automatic sanction based on health/weight or unapproved policy. Not a global auth ban, no deletion, no denial of existing rights/medical access/support/cancellation/refund; existing bookings individually reviewed. | PARTIAL_IMPLEMENTATION |
 | B05 | Catalog/manage Basic/Premium/personal/group, price in integer minor units+currency, effective dates, contract length, session count, renewal, freeze, response cadence, entitlements and availability. Preserve signed price/term snapshot; approved publication only, no changing history. | PARTIAL_IMPLEMENTATION |
 | B06 | Membership dashboard: active/expiring/expired/frozen/cancelled, start/end, next renewal, remaining days/sessions, upcoming sessions, 7/30-day expiry filters (configurable approved thresholds), low-balance alerts, link to profile and action. Source of truth existing membership result, not browser date arithmetic; distinguish period vs session packages, time-zone and freeze effects. | NOT_TESTED |
@@ -367,25 +367,25 @@ The 227 inherited records retain candidate code and test references for investig
 | T17-0618 | Verify default weekly weight and monthly circumference cadence against approved requirements. | PARTIAL_IMPLEMENTATION |
 | T17-0620 | Support the complete original measurement guide. | PARTIAL_IMPLEMENTATION |
 | T18-0628 | Inspect whether equivalent workflows exist elsewhere. | NOT_TESTED |
-| T18-0632 | Implement all missing B01–B15 functionality, including — Business settings. | NOT_TESTED |
-| T18-0633 | Implement all missing B01–B15 functionality, including — Owner access and role management. | NOT_TESTED |
-| T18-0634 | Implement all missing B01–B15 functionality, including — Notification preferences. | NOT_TESTED |
+| T18-0632 | Implement all missing B01–B15 functionality, including — Business settings. | PARTIAL_IMPLEMENTATION |
+| T18-0633 | Implement all missing B01–B15 functionality, including — Owner access and role management. | PARTIAL_IMPLEMENTATION |
+| T18-0634 | Implement all missing B01–B15 functionality, including — Notification preferences. | PARTIAL_IMPLEMENTATION |
 | T18-0635 | Implement all missing B01–B15 functionality, including — Plan creation and editing. | PARTIAL_IMPLEMENTATION |
 | T18-0636 | Implement all missing B01–B15 functionality, including — Price and entitlement versions. | PARTIAL_IMPLEMENTATION |
 | T18-0637 | Implement all missing B01–B15 functionality, including — Draft/review/publication. | PARTIAL_IMPLEMENTATION |
 | T18-0638 | Implement all missing B01–B15 functionality, including — Effective dates. | PARTIAL_IMPLEMENTATION |
 | T18-0639 | Implement all missing B01–B15 functionality, including — Immutable contract snapshots. | NOT_TESTED |
-| T18-0640 | Implement all missing B01–B15 functionality, including — Policy preview. | NOT_TESTED |
+| T18-0640 | Implement all missing B01–B15 functionality, including — Policy preview. | PARTIAL_IMPLEMENTATION |
 | T18-0641 | Implement all missing B01–B15 functionality, including — Change reasons. | PARTIAL_IMPLEMENTATION |
-| T18-0642 | Implement all missing B01–B15 functionality, including — Audit history. | NOT_TESTED |
-| T18-0643 | Implement all missing B01–B15 functionality, including — Versioned rollback. | NOT_TESTED |
-| T18-0644 | Implement all missing B01–B15 functionality, including — Renew, freeze, cancel and replace membership. | NOT_TESTED |
+| T18-0642 | Implement all missing B01–B15 functionality, including — Audit history. | PARTIAL_IMPLEMENTATION |
+| T18-0643 | Implement all missing B01–B15 functionality, including — Versioned rollback. | PARTIAL_IMPLEMENTATION |
+| T18-0644 | Implement all missing B01–B15 functionality, including — Renew, freeze, cancel and replace membership. | PARTIAL_IMPLEMENTATION |
 | T18-0645 | Implement all missing B01–B15 functionality, including — Upgrade requests. | NOT_TESTED |
-| T18-0646 | Implement all missing B01–B15 functionality, including — Booking restrictions and restoration. | NOT_TESTED |
+| T18-0646 | Implement all missing B01–B15 functionality, including — Booking restrictions and restoration. | PARTIAL_IMPLEMENTATION |
 | T18-0647 | Implement all missing B01–B15 functionality, including — Privacy request processing. | NOT_TESTED |
 | T18-0648 | Implement all missing B01–B15 functionality, including — Consent withdrawal. | NOT_TESTED |
 | T18-0649 | Implement all missing B01–B15 functionality, including — Legal document lifecycle. | NOT_TESTED |
-| T18-0651 | Use synthetic approved policies for technical acceptance. | NOT_TESTED |
+| T18-0651 | Use synthetic approved policies for technical acceptance. | PARTIAL_IMPLEMENTATION |
 | T18-0653 | Never activate unapproved terms or commercial policies. | NOT_TESTED |
 | T19-0663 | Verify that proposed templates remain clearly unapproved drafts. | NOT_TESTED |
 | T19-0667 | Implement or verify — All ten required categories. | PARTIAL_IMPLEMENTATION |
@@ -668,9 +668,9 @@ The 227 inherited records retain candidate code and test references for investig
 | T34-1185 | Verify — PITR availability. | NOT_TESTED |
 | T34-1186 | Verify — GCS versioning/recovery. | NOT_TESTED |
 | T34-1187 | Verify — Secret and configuration recovery. | NOT_TESTED |
-| T34-1191 | Perform actual isolated restore drills where authorized. | NOT_TESTED |
+| T34-1191 | Perform actual isolated restore drills where authorized. | PARTIAL_IMPLEMENTATION |
 | T34-1193 | Measure RPO and RTO. | NOT_TESTED |
-| T34-1195 | Verify restored training, workout, membership, financial and media state. | NOT_TESTED |
+| T34-1195 | Verify restored training, workout, membership, financial and media state. | PARTIAL_IMPLEMENTATION |
 | T34-1201 | Proposed managed recovery objective where supported — RPO <= 5 minutes. | NOT_TESTED |
 | T34-1202 | Proposed managed recovery objective where supported — RTO <= 60 minutes for representative current workload. | NOT_TESTED |
 | T34-1204 | Distinguish ordinary committed-write durability from infrastructure disaster recovery. | NOT_TESTED |
@@ -953,7 +953,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T49-1688 | Verify — Parallelism. | NOT_TESTED |
 | T49-1689 | Verify — Playwright sharding. | NOT_TESTED |
 | T49-1690 | Verify — Serialized production mutations. | PARTIAL_IMPLEMENTATION |
-| T49-1691 | Verify — Safe migrations. | NOT_TESTED |
+| T49-1691 | Verify — Safe migrations. | PARTIAL_IMPLEMENTATION |
 | T49-1692 | Verify — Stale-release prevention. | PARTIAL_IMPLEMENTATION |
 | T49-1693 | Verify — Candidate no-traffic validation. | PARTIAL_IMPLEMENTATION |
 | T49-1694 | Verify — Post-promotion checks. | PARTIAL_IMPLEMENTATION |
