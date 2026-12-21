@@ -23,9 +23,14 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
   const router = useRouter(); const [pending, start] = useTransition();
   const [draft, setDraft] = useState(""); const [err, setErr] = useState<string | null>(null);
   const [msgId, setMsgId] = useState(() => crypto.randomUUID());
-  const end = useRef<HTMLLIElement>(null);
+  const list = useRef<HTMLOListElement>(null);
   const newest=messages.at(-1)?.id;
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [newest]);
+  useEffect(() => {
+    // scrollIntoView on a trailing item also moves the page and the starting
+    // point for Tab. Only scroll the message list, leaving the skip link first.
+    const thread = list.current;
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  }, [newest]);
   const send = () => {
     if (pending || !draft.trim()) return;
     setErr(null);
@@ -44,7 +49,7 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
   };
   return (
     <div className="chat">
-      <ol className="chat__list" aria-label={`שיחה עם ${otherName}`} aria-live="polite">
+      <ol ref={list} className="chat__list" aria-label={`שיחה עם ${otherName}`} aria-live="polite">
         {earlier && <li className="chat__day"><Link className="btn btn--quiet" href={path+"?before="+earlier} scroll={false}>הודעות קודמות</Link></li>}
         {messages.length === 0 && !browsing && <li className="chat__empty">עוד אין הודעות. אפשר לפתוח בשאלה או בעדכון.</li>}
         {messages.map((m, i) => {
@@ -64,7 +69,6 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
           {later && <Link className="btn btn--quiet" href={path+"?after="+later} scroll={false}>הודעות חדשות יותר</Link>}
           <Link className="btn btn--quiet" href={path} scroll={false}>לסוף השיחה</Link>
         </li>}
-        <li ref={end} aria-hidden="true" />
       </ol>
       <Notice notice={notice}><form className="chat__form" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <label htmlFor="chat-body" className="sr-only">הודעה ל{otherName}</label>

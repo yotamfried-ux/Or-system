@@ -108,8 +108,8 @@ The 227 inherited records retain candidate code and test references for investig
 | OR-REG-11 | `/join`, `coach_trainees.origin` default `invitation` | APPROVAL_REQUIRED |
 | OR-REG-12 | V1 §31 | APPROVAL_REQUIRED |
 | B01 | Owner settings entry in main navigation, settings hub per category, responsive both roles where relevant. Owner/business profile/contact/locale/timezone, roles, access, notifications/quiet hours, legal docs, privacy and Product Intelligence controls. Coach action scope distinct from owner settings; no trainee access. | PARTIAL_IMPLEMENTATION |
-| B02 | Dynamic training booking policies: lead time, allowed cancellation/reschedule window by plan and personal/group/online mode where applicable, availability/horizon, approval/no-show policy, capacity, intervals, exception dates and notification timing; validated numeric units/timezone and legal constraints. Separate workout cancellation from membership cancellation. Existing original 24h etc are source examples pending O03 approval. | NOT_TESTED |
-| B03 | Policy editor with draft/review/publish versions, effective dates, preview affected sessions and memberships, clear change reason and audit, rollback by new version not history mutation. Policy snapshots attached to relevant contract/reservation and retained. | NOT_TESTED |
+| B02 | Dynamic training booking policies: lead time, allowed cancellation/reschedule window by plan and personal/group/online mode where applicable, availability/horizon, approval/no-show policy, capacity, intervals, exception dates and notification timing; validated numeric units/timezone and legal constraints. Separate workout cancellation from membership cancellation. Existing original 24h etc are source examples pending O03 approval. | PARTIAL_IMPLEMENTATION |
+| B03 | Policy editor with draft/review/publish versions, effective dates, preview affected sessions and memberships, clear change reason and audit, rollback by new version not history mutation. Policy snapshots attached to relevant contract/reservation and retained. | PARTIAL_IMPLEMENTATION |
 | B04 | Owner may restrict and restore a specific customer's NEW bookings, with scope (business/relationship + action), reason, start/end or until lifted, actor/audit, visible list/search and clear notice. Support manual restriction and approved no-show rules; no automatic sanction based on health/weight or unapproved policy. Not a global auth ban, no deletion, no denial of existing rights/medical access/support/cancellation/refund; existing bookings individually reviewed. | PARTIAL_IMPLEMENTATION |
 | B05 | Catalog/manage Basic/Premium/personal/group, price in integer minor units+currency, effective dates, contract length, session count, renewal, freeze, response cadence, entitlements and availability. Preserve signed price/term snapshot; approved publication only, no changing history. | PARTIAL_IMPLEMENTATION |
 | B06 | Membership dashboard: active/expiring/expired/frozen/cancelled, start/end, next renewal, remaining days/sessions, upcoming sessions, 7/30-day expiry filters (configurable approved thresholds), low-balance alerts, link to profile and action. Source of truth existing membership result, not browser date arithmetic; distinguish period vs session packages, time-zone and freeze effects. | NOT_TESTED |
@@ -290,35 +290,35 @@ The 227 inherited records retain candidate code and test references for investig
 | T13-0463 | Required — No silent reassignment of a pending payment. | PARTIAL_IMPLEMENTATION |
 | T13-0464 | Required — Clear selected customer and membership identity. | PARTIAL_IMPLEMENTATION |
 | T13-0465 | Required — Cancel or ignore stale search requests. | NOT_TESTED |
-| T13-0466 | Required — Correct empty/error/loading states. | NOT_TESTED |
+| T13-0466 | Required — Correct empty/error/loading states. | PARTIAL_IMPLEMENTATION |
 | T13-0467 | Required — Disable unsafe submissions. | PARTIAL_IMPLEMENTATION |
 | T13-0468 | Required — Stable idempotency for payments and refunds. | PARTIAL_IMPLEMENTATION |
 | T13-0469 | Required — Reconciliation after ambiguous network failures. | PARTIAL_IMPLEMENTATION |
-| T13-0470 | Required — Reject reusing an operation identifier with a materially different payload. | NOT_TESTED |
-| T13-0471 | Required — Safe concurrent submission behavior. | NOT_TESTED |
+| T13-0470 | Required — Reject reusing an operation identifier with a materially different payload. | PARTIAL_IMPLEMENTATION |
+| T13-0471 | Required — Safe concurrent submission behavior. | PARTIAL_IMPLEMENTATION |
 | T13-0472 | Required — Clear recovery after confirmed failure. | NOT_TESTED |
 | T13-0474 | Test lost responses after commit, retries, browser refresh, changed customer selection, duplicate submission and simultaneous operations. | PARTIAL_IMPLEMENTATION |
 | T13-0476 | Verify actual database records and amounts. | PARTIAL_IMPLEMENTATION |
 | T14-0492 | Required — Bounded detailed report queries. | PARTIAL_IMPLEMENTATION |
 | T14-0493 | Required — Stable pagination. | PARTIAL_IMPLEMENTATION |
 | T14-0494 | Required — Appropriate indexed date and membership filtering. | NOT_TESTED |
-| T14-0495 | Required — Accurate aggregate summaries. | NOT_TESTED |
-| T14-0496 | Required — Bounded historical comparison. | NOT_TESTED |
+| T14-0495 | Required — Accurate aggregate summaries. | PARTIAL_IMPLEMENTATION |
+| T14-0496 | Required — Bounded historical comparison. | PARTIAL_IMPLEMENTATION |
 | T14-0497 | Required — No unbounded JSON aggregation. | NOT_TESTED |
 | T14-0498 | Required — No loading of entire financial histories into the client. | PARTIAL_IMPLEMENTATION |
 | T14-0499 | Required — Shared authoritative accounting definitions. | NOT_TESTED |
 | T14-0503 | Verify — Gross received. | PARTIAL_IMPLEMENTATION |
 | T14-0504 | Verify — Confirmed refunds. | PARTIAL_IMPLEMENTATION |
-| T14-0505 | Verify — Net received before costs. | NOT_TESTED |
+| T14-0505 | Verify — Net received before costs. | PARTIAL_IMPLEMENTATION |
 | T14-0506 | Verify — Contracted value. | NOT_TESTED |
 | T14-0507 | Verify — Expected future revenue. | NOT_TESTED |
-| T14-0508 | Verify — Outstanding active and ended balances. | NOT_TESTED |
+| T14-0508 | Verify — Outstanding active and ended balances. | PARTIAL_IMPLEMENTATION |
 | T14-0509 | Verify — Credit. | NOT_TESTED |
-| T14-0510 | Verify — Unknown/unrecorded amounts. | NOT_TESTED |
+| T14-0510 | Verify — Unknown/unrecorded amounts. | PARTIAL_IMPLEMENTATION |
 | T14-0511 | Verify — Multi-currency correctness. | NOT_TESTED |
 | T14-0512 | Verify — Partial and split payments. | NOT_TESTED |
 | T14-0513 | Verify — Refund and reversal integrity. | PARTIAL_IMPLEMENTATION |
-| T14-0514 | Verify — Date/timezone boundaries. | NOT_TESTED |
+| T14-0514 | Verify — Date/timezone boundaries. | PARTIAL_IMPLEMENTATION |
 | T14-0515 | Verify — Membership allocation. | NOT_TESTED |
 | T14-0516 | Verify — Customer-detail/report/XLSX reconciliation. | NOT_TESTED |
 | T14-0518 | Do not introduce expenses, net profit, automated billing or tax invoice issuance. | NOT_TESTED |
@@ -367,26 +367,26 @@ The 227 inherited records retain candidate code and test references for investig
 | T17-0618 | Verify default weekly weight and monthly circumference cadence against approved requirements. | PARTIAL_IMPLEMENTATION |
 | T17-0620 | Support the complete original measurement guide. | PARTIAL_IMPLEMENTATION |
 | T18-0628 | Inspect whether equivalent workflows exist elsewhere. | NOT_TESTED |
-| T18-0632 | Implement all missing B01–B15 functionality, including — Business settings. | NOT_TESTED |
-| T18-0633 | Implement all missing B01–B15 functionality, including — Owner access and role management. | NOT_TESTED |
-| T18-0634 | Implement all missing B01–B15 functionality, including — Notification preferences. | NOT_TESTED |
+| T18-0632 | Implement all missing B01–B15 functionality, including — Business settings. | PARTIAL_IMPLEMENTATION |
+| T18-0633 | Implement all missing B01–B15 functionality, including — Owner access and role management. | PARTIAL_IMPLEMENTATION |
+| T18-0634 | Implement all missing B01–B15 functionality, including — Notification preferences. | PARTIAL_IMPLEMENTATION |
 | T18-0635 | Implement all missing B01–B15 functionality, including — Plan creation and editing. | PARTIAL_IMPLEMENTATION |
 | T18-0636 | Implement all missing B01–B15 functionality, including — Price and entitlement versions. | PARTIAL_IMPLEMENTATION |
 | T18-0637 | Implement all missing B01–B15 functionality, including — Draft/review/publication. | PARTIAL_IMPLEMENTATION |
 | T18-0638 | Implement all missing B01–B15 functionality, including — Effective dates. | PARTIAL_IMPLEMENTATION |
-| T18-0639 | Implement all missing B01–B15 functionality, including — Immutable contract snapshots. | NOT_TESTED |
-| T18-0640 | Implement all missing B01–B15 functionality, including — Policy preview. | NOT_TESTED |
+| T18-0639 | Implement all missing B01–B15 functionality, including — Immutable contract snapshots. | PARTIAL_IMPLEMENTATION |
+| T18-0640 | Implement all missing B01–B15 functionality, including — Policy preview. | PARTIAL_IMPLEMENTATION |
 | T18-0641 | Implement all missing B01–B15 functionality, including — Change reasons. | PARTIAL_IMPLEMENTATION |
-| T18-0642 | Implement all missing B01–B15 functionality, including — Audit history. | NOT_TESTED |
-| T18-0643 | Implement all missing B01–B15 functionality, including — Versioned rollback. | NOT_TESTED |
-| T18-0644 | Implement all missing B01–B15 functionality, including — Renew, freeze, cancel and replace membership. | NOT_TESTED |
+| T18-0642 | Implement all missing B01–B15 functionality, including — Audit history. | PARTIAL_IMPLEMENTATION |
+| T18-0643 | Implement all missing B01–B15 functionality, including — Versioned rollback. | PARTIAL_IMPLEMENTATION |
+| T18-0644 | Implement all missing B01–B15 functionality, including — Renew, freeze, cancel and replace membership. | PARTIAL_IMPLEMENTATION |
 | T18-0645 | Implement all missing B01–B15 functionality, including — Upgrade requests. | NOT_TESTED |
-| T18-0646 | Implement all missing B01–B15 functionality, including — Booking restrictions and restoration. | NOT_TESTED |
-| T18-0647 | Implement all missing B01–B15 functionality, including — Privacy request processing. | NOT_TESTED |
-| T18-0648 | Implement all missing B01–B15 functionality, including — Consent withdrawal. | NOT_TESTED |
-| T18-0649 | Implement all missing B01–B15 functionality, including — Legal document lifecycle. | NOT_TESTED |
-| T18-0651 | Use synthetic approved policies for technical acceptance. | NOT_TESTED |
-| T18-0653 | Never activate unapproved terms or commercial policies. | NOT_TESTED |
+| T18-0646 | Implement all missing B01–B15 functionality, including — Booking restrictions and restoration. | PARTIAL_IMPLEMENTATION |
+| T18-0647 | Implement all missing B01–B15 functionality, including — Privacy request processing. | PARTIAL_IMPLEMENTATION |
+| T18-0648 | Implement all missing B01–B15 functionality, including — Consent withdrawal. | PARTIAL_IMPLEMENTATION |
+| T18-0649 | Implement all missing B01–B15 functionality, including — Legal document lifecycle. | PARTIAL_IMPLEMENTATION |
+| T18-0651 | Use synthetic approved policies for technical acceptance. | PARTIAL_IMPLEMENTATION |
+| T18-0653 | Never activate unapproved terms or commercial policies. | PARTIAL_IMPLEMENTATION |
 | T19-0663 | Verify that proposed templates remain clearly unapproved drafts. | NOT_TESTED |
 | T19-0667 | Implement or verify — All ten required categories. | PARTIAL_IMPLEMENTATION |
 | T19-0668 | Implement or verify — Appropriate editable exercise selection. | NOT_TESTED |
@@ -592,59 +592,59 @@ The 227 inherited records retain candidate code and test references for investig
 | T29-1049 | Verify program and exercise deletion cannot silently damage historical records. | PARTIAL_IMPLEMENTATION |
 | T29-1051 | Test through actual browser workflows and independent SQL assertions. | PARTIAL_IMPLEMENTATION |
 | T30-1055 | Inspect all critical write paths. | NOT_TESTED |
-| T30-1057 | Require appropriate atomicity, revision checks, locking and stable operation identities. | NOT_TESTED |
+| T30-1057 | Require appropriate atomicity, revision checks, locking and stable operation identities. | PARTIAL_IMPLEMENTATION |
 | T30-1061 | Cover — Program publication. | NOT_TESTED |
 | T30-1062 | Cover — Assignment. | NOT_TESTED |
-| T30-1063 | Cover — Workout completion. | NOT_TESTED |
-| T30-1064 | Cover — Set recording. | NOT_TESTED |
-| T30-1065 | Cover — Payments. | NOT_TESTED |
-| T30-1066 | Cover — Refunds. | NOT_TESTED |
-| T30-1067 | Cover — Ledger reversals. | NOT_TESTED |
+| T30-1063 | Cover — Workout completion. | PARTIAL_IMPLEMENTATION |
+| T30-1064 | Cover — Set recording. | PARTIAL_IMPLEMENTATION |
+| T30-1065 | Cover — Payments. | PARTIAL_IMPLEMENTATION |
+| T30-1066 | Cover — Refunds. | PARTIAL_IMPLEMENTATION |
+| T30-1067 | Cover — Ledger reversals. | PARTIAL_IMPLEMENTATION |
 | T30-1068 | Cover — Booking. | NOT_TESTED |
 | T30-1069 | Cover — Capacity. | NOT_TESTED |
 | T30-1070 | Cover — Membership renewal. | NOT_TESTED |
 | T30-1071 | Cover — Session credit consumption. | NOT_TESTED |
-| T30-1072 | Cover — Media reservations. | NOT_TESTED |
+| T30-1072 | Cover — Media reservations. | PARTIAL_IMPLEMENTATION |
 | T30-1073 | Cover — Check-ins. | NOT_TESTED |
 | T30-1074 | Cover — Consent changes. | NOT_TESTED |
 | T30-1075 | Cover — Email token issuance. | NOT_TESTED |
-| T30-1076 | Cover — Export generation. | NOT_TESTED |
-| T30-1078 | Test multiple independent database connections and actual authenticated users. | NOT_TESTED |
-| T30-1080 | Include stale writes, duplicate requests, conflicting requests, out-of-order operations and retries after ambiguous responses. | NOT_TESTED |
+| T30-1076 | Cover — Export generation. | PARTIAL_IMPLEMENTATION |
+| T30-1078 | Test multiple independent database connections and actual authenticated users. | PARTIAL_IMPLEMENTATION |
+| T30-1080 | Include stale writes, duplicate requests, conflicting requests, out-of-order operations and retries after ambiguous responses. | PARTIAL_IMPLEMENTATION |
 | T30-1082 | Do not label sequential stale-revision checks a comprehensive concurrency workload test. | NOT_TESTED |
-| T31-1086 | Implement isolated deterministic failure simulations. | NOT_TESTED |
+| T31-1086 | Implement isolated deterministic failure simulations. | PARTIAL_IMPLEMENTATION |
 | T31-1090 | Cover — Application process termination. | PARTIAL_IMPLEMENTATION |
 | T31-1091 | Cover — Database connection interruption. | PARTIAL_IMPLEMENTATION |
-| T31-1092 | Cover — Temporary database unavailability. | NOT_TESTED |
+| T31-1092 | Cover — Temporary database unavailability. | PARTIAL_IMPLEMENTATION |
 | T31-1093 | Cover — Timeout before commit. | PARTIAL_IMPLEMENTATION |
-| T31-1094 | Cover — Lost response after commit. | NOT_TESTED |
+| T31-1094 | Cover — Lost response after commit. | PARTIAL_IMPLEMENTATION |
 | T31-1095 | Cover — Worker termination. | NOT_TESTED |
-| T31-1096 | Cover — Duplicate delivery. | NOT_TESTED |
+| T31-1096 | Cover — Duplicate delivery. | PARTIAL_IMPLEMENTATION |
 | T31-1097 | Cover — Deadlock and rollback. | PARTIAL_IMPLEMENTATION |
 | T31-1098 | Cover — Storage interruption. | PARTIAL_IMPLEMENTATION |
 | T31-1099 | Cover — Partial upload. | PARTIAL_IMPLEMENTATION |
-| T31-1100 | Cover — Export failure. | NOT_TESTED |
-| T31-1101 | Cover — Queue backlog. | NOT_TESTED |
-| T31-1102 | Cover — Expired leases. | NOT_TESTED |
-| T31-1103 | Cover — Rate limiting. | NOT_TESTED |
+| T31-1100 | Cover — Export failure. | PARTIAL_IMPLEMENTATION |
+| T31-1101 | Cover — Queue backlog. | PARTIAL_IMPLEMENTATION |
+| T31-1102 | Cover — Expired leases. | PARTIAL_IMPLEMENTATION |
+| T31-1103 | Cover — Rate limiting. | PARTIAL_IMPLEMENTATION |
 | T31-1104 | Cover — Memory pressure. | NOT_TESTED |
-| T31-1105 | Cover — Failed migration. | NOT_TESTED |
+| T31-1105 | Cover — Failed migration. | PARTIAL_IMPLEMENTATION |
 | T31-1106 | Cover — Failed deployment. | NOT_TESTED |
-| T31-1107 | Cover — Rollback. | NOT_TESTED |
+| T31-1107 | Cover — Rollback. | PARTIAL_IMPLEMENTATION |
 | T31-1108 | Cover — Mixed application versions. | NOT_TESTED |
 | T31-1110 | Verify correct user-visible errors, recovery, authorization, data integrity and resource cleanup. | NOT_TESTED |
-| T31-1112 | Do not run these tests on production. | NOT_TESTED |
-| T32-1124 | Include — Counts by entity. | NOT_TESTED |
+| T31-1112 | Do not run these tests on production. | PARTIAL_IMPLEMENTATION |
+| T32-1124 | Include — Counts by entity. | PARTIAL_IMPLEMENTATION |
 | T32-1125 | Include — Stable identifiers. | NOT_TESTED |
-| T32-1126 | Include — Historical versions. | NOT_TESTED |
-| T32-1127 | Include — Workout and set values. | NOT_TESTED |
+| T32-1126 | Include — Historical versions. | PARTIAL_IMPLEMENTATION |
+| T32-1127 | Include — Workout and set values. | PARTIAL_IMPLEMENTATION |
 | T32-1128 | Include — Membership balances. | NOT_TESTED |
 | T32-1129 | Include — Booking capacity. | NOT_TESTED |
-| T32-1130 | Include — Financial ledger totals. | NOT_TESTED |
+| T32-1130 | Include — Financial ledger totals. | PARTIAL_IMPLEMENTATION |
 | T32-1131 | Include — Media object and metadata consistency. | NOT_TESTED |
 | T32-1132 | Include — Consent and audit state. | NOT_TESTED |
 | T32-1133 | Include — Referential integrity. | NOT_TESTED |
-| T32-1134 | Include — Deterministic checksums where appropriate. | NOT_TESTED |
+| T32-1134 | Include — Deterministic checksums where appropriate. | PARTIAL_IMPLEMENTATION |
 | T32-1138 | Use property-based and randomized reproducible operation sequences for critical state machines. | NOT_TESTED |
 | T32-1142 | Do not rely on HTTP 200 or success banners. | NOT_TESTED |
 | T33-1152 | Test — Empty database. | PARTIAL_IMPLEMENTATION |
@@ -668,9 +668,9 @@ The 227 inherited records retain candidate code and test references for investig
 | T34-1185 | Verify — PITR availability. | NOT_TESTED |
 | T34-1186 | Verify — GCS versioning/recovery. | NOT_TESTED |
 | T34-1187 | Verify — Secret and configuration recovery. | NOT_TESTED |
-| T34-1191 | Perform actual isolated restore drills where authorized. | NOT_TESTED |
+| T34-1191 | Perform actual isolated restore drills where authorized. | PARTIAL_IMPLEMENTATION |
 | T34-1193 | Measure RPO and RTO. | NOT_TESTED |
-| T34-1195 | Verify restored training, workout, membership, financial and media state. | NOT_TESTED |
+| T34-1195 | Verify restored training, workout, membership, financial and media state. | PARTIAL_IMPLEMENTATION |
 | T34-1201 | Proposed managed recovery objective where supported — RPO <= 5 minutes. | NOT_TESTED |
 | T34-1202 | Proposed managed recovery objective where supported — RTO <= 60 minutes for representative current workload. | NOT_TESTED |
 | T34-1204 | Distinguish ordinary committed-write durability from infrastructure disaster recovery. | NOT_TESTED |
@@ -700,14 +700,14 @@ The 227 inherited records retain candidate code and test references for investig
 | T35-1244 | Do not invent testimonials or photographs. | PARTIAL_IMPLEMENTATION |
 | T35-1246 | Compare actual rendered screenshots with authoritative visual references. | PARTIAL_IMPLEMENTATION |
 | T36-1252 | Complete and verify — Unified login. | PARTIAL_IMPLEMENTATION |
-| T36-1253 | Complete and verify — Trainee-only self-registration. | NOT_TESTED |
+| T36-1253 | Complete and verify — Trainee-only self-registration. | PARTIAL_IMPLEMENTATION |
 | T36-1254 | Complete and verify — Invitations. | PARTIAL_IMPLEMENTATION |
 | T36-1255 | Complete and verify — Email ownership verification. | PARTIAL_IMPLEMENTATION |
 | T36-1256 | Complete and verify — Account activation. | PARTIAL_IMPLEMENTATION |
-| T36-1257 | Complete and verify — Temporary password replacement. | NOT_TESTED |
+| T36-1257 | Complete and verify — Temporary password replacement. | PARTIAL_IMPLEMENTATION |
 | T36-1258 | Complete and verify — Password recovery. | PARTIAL_IMPLEMENTATION |
 | T36-1259 | Complete and verify — MFA. | PARTIAL_IMPLEMENTATION |
-| T36-1260 | Complete and verify — Email change. | NOT_TESTED |
+| T36-1260 | Complete and verify — Email change. | PARTIAL_IMPLEMENTATION |
 | T36-1261 | Complete and verify — Profile editing. | NOT_TESTED |
 | T36-1262 | Complete and verify — Session and device revocation. | PARTIAL_IMPLEMENTATION |
 | T36-1263 | Complete and verify — Role isolation. | PARTIAL_IMPLEMENTATION |
@@ -953,7 +953,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T49-1688 | Verify — Parallelism. | NOT_TESTED |
 | T49-1689 | Verify — Playwright sharding. | NOT_TESTED |
 | T49-1690 | Verify — Serialized production mutations. | PARTIAL_IMPLEMENTATION |
-| T49-1691 | Verify — Safe migrations. | NOT_TESTED |
+| T49-1691 | Verify — Safe migrations. | PARTIAL_IMPLEMENTATION |
 | T49-1692 | Verify — Stale-release prevention. | PARTIAL_IMPLEMENTATION |
 | T49-1693 | Verify — Candidate no-traffic validation. | PARTIAL_IMPLEMENTATION |
 | T49-1694 | Verify — Post-promotion checks. | PARTIAL_IMPLEMENTATION |

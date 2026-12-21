@@ -25,6 +25,16 @@ test("a busy thread cannot hide quiet conversations or lose timestamp ties", asy
   await expect(list).toContainText("earlier preview");
   await page.goto("/coach/messages/"+relationshipId);
   const bubbles=page.locator(".chat__msg p");
+  async function checkInitialPosition() {
+    const list=page.locator(".chat__list");
+    await expect.poll(()=>list.evaluate(el=>el.scrollHeight>el.clientHeight &&
+      Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop)<2)).toBe(true);
+    await page.keyboard.press("Tab");
+    await expect(page.locator('a.skip[href="#main"]')).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#main")).toBeFocused();
+  }
+  await checkInitialPosition();
   for (let end=501;end>0;end-=80) {
     await expect(bubbles).toHaveText(ordered.slice(Math.max(0,end-80),end));
     if(end>80) await page.getByText("הודעות קודמות",{exact:true}).click();
@@ -38,6 +48,7 @@ test("a busy thread cannot hide quiet conversations or lose timestamp ties", asy
   await context.clearCookies();
   await login(page,trainee);
   await page.goto("/app/messages");
+  await checkInitialPosition();
   await expect(bubbles.last()).toHaveText("reply from history");
   await page.getByText("הודעות קודמות",{exact:true}).click();
   await expect(bubbles).toHaveText(ordered.slice(342,422));
