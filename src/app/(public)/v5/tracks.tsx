@@ -28,16 +28,17 @@ export function Tracks({cards}:{cards:Card[]}) {
     // destination is painted is ignored by WebKit. Wait for the real transition,
     // and leave focus alone if the visitor has already moved elsewhere.
     const source = document.activeElement;
-    requestAnimationFrame(async () => {
-      const face = target.closest<HTMLElement>(".v5-svc-face");
-      if (!face || !target.isConnected) return;
-      const animations = face.getAnimations().filter(a => "transitionProperty" in a && a.transitionProperty === "visibility");
-      await Promise.allSettled(animations.map(a => a.finished));
-      if (!target.isConnected || face.inert || getComputedStyle(target).visibility !== "visible") return;
-      if (document.activeElement === source || document.activeElement === document.body) {
+    const until = performance.now() + 1500;
+    function focusShownSide() {
+      if (!target?.isConnected || performance.now() > until) return;
+      if (document.activeElement !== source && document.activeElement !== document.body) return;
+      if (!target.closest("[inert]") && getComputedStyle(target).visibility === "visible") {
         target.focus({preventScroll:true});
+        if (document.activeElement === target) return;
       }
-    });
+      requestAnimationFrame(focusShownSide);
+    }
+    requestAnimationFrame(focusShownSide);
   }
   const scroller = useRef<HTMLDivElement>(null);
   const goTo = (i: number) => scroller.current?.querySelectorAll(".v5-svc-card")[i]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth", inline: "center", block: "nearest" });
