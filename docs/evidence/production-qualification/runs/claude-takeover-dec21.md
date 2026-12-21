@@ -15,9 +15,8 @@ Private engineering record for branch `claude/vigilant-ramanujan-tlwe0g`. No raw
 
 Node 24.24.0 (official tarball, checksum verified). PostgreSQL **16.15** from Ubuntu, because PostgreSQL 15 could not be installed here (PGDG and the PostgreSQL source mirror are not reachable, and installing a prebuilt npm package that needs its install script was declined). Consequences, stated plainly:
 
-- `tests/integration/migration-runner.mjs` asserts the server is major version 15 and fails on 16 (`16 !== 15`). Not modified.
-- `tests/load/persist.mjs` asserts PostgreSQL 15 and refuses to run. **S0, S1, S2, S3 and the mixed-workload soak were not run in this session.** Earlier results in this folder are historical and are not claimed here.
-- Everything else ran on 16 with the project's own scripts (`scripts/verify/cluster.sh`, copied with the binary path changed), `OR_EPHEMERAL=1`, database `or_verify` on 127.0.0.1:5439.
+- Everything in the first results table ran on **16** with the project's own scripts (`scripts/verify/cluster.sh`, copied with the binary path changed), `OR_EPHEMERAL=1`, database `or_verify` on 127.0.0.1:5439. `migration-runner.mjs` (asserts major 15) failed there with `16 !== 15`, was not modified, and passes on 15 (see the PostgreSQL 15 section).
+- `tests/load/persist.mjs` asserts PostgreSQL 15 and refused to run on 16. S0 was run after PostgreSQL 15.20 was installed (below). **S1, S2 and S3 were not run.** Earlier results in this folder are historical and are not claimed here.
 
 ## Results
 
@@ -51,11 +50,24 @@ Node 24.24.0 (official tarball, checksum verified). PostgreSQL **16.15** from Ub
 
 `review.spec.ts` "E/F … use real GCS" needs a real bucket. CI excludes it with `--grep-invert "use real GCS"`; it belongs to `scripts/verify/cloud.sh`. Not run here.
 
+## PostgreSQL 15 added later in the session
+
+The environment owner approved `apt.postgresql.org`; PostgreSQL **15.20** (PGDG, signing key fingerprint checked) and pgTAP were installed. With the project's own unmodified `scripts/verify/cluster.sh`:
+
+| Check | Result |
+|---|---|
+| `cluster.sh schema` | passed in full, **including `migration-runner.mjs` (PG15 assertion)**: 1,090 pgTAP tests, runner and operational-signal tests, export purge |
+| S0 persist (`SCALE_TIER=S0`, seed 20261214) at clean `e5a8eec` | 500 trainees, **809,593 persisted rows**, 204 MB database, 41,014 workouts, 492,168 sets, 30,834 messages, 6,122 media rows, 3,004 payments |
+| S0 mixed soak (`SCALE_USERS=25 SCALE_SECONDS=1800 SCALE_MODE=mixed`) | 1,800.02 s, **43,133 operations, 23.96/s, 0 errors**, peak pool 15 (peak 9 waiting), peak connections 16, 0 lock samples. Per-action p50/p95/p99 ms: message 4.49/7.55/11.00; metrics 3.80/6.55/10.04; inbox 2.91/5.54/8.32; progress 2.76/5.27/7.82; media 2.91/5.06/7.77; calendar 2.88/5.14/7.71; history 2.85/5.08/7.50; access 2.70/5.03/7.30; owner customer page 4.93/9.84/14.16 |
+| Independent receipt re-read | `complete: true`, `reconciled: true`; 5,178 acknowledged messages, 5,178 found, 5,178 distinct, 0 unacknowledged, 24 of 24 latest measurements, 0 unexplained |
+
+Counts only are committed ([persist](s0-persist-dec21-pg15.json), [soak](s0-mixed-dec21-pg15.json), [re-read](s0-recheck-dec21-pg15.json)); the receipt journal stays private. Single loopback host (4 vCPU, 15 GB), shared with nothing else during the run. **This is S0 only.** It is not S1, S2 or S3, not the Cloud Run plus Cloud SQL topology, and not an Israel-origin round trip. The tool's resource sampler reported no cgroup memory or OOM data in this container (`null`).
+
 ## Not executed (and why)
 
 | Area | Status |
 |---|---|
-| S0 to S3 sizing, soak, p50/p95/p99, RPO/RTO, fault injection at scale, backup/restore | NOT RUN: PostgreSQL 15 unavailable here |
+| S1 to S3 sizing and soak, RPO/RTO, fault injection at scale, backup/restore | NOT RUN |
 | Managed PITR and Cloud SQL recovery | NOT RUN: needs the real GCP project and approval |
 | Deployment, Cloud Scheduler, Resend, live email | Not authorised, not attempted |
 | Real GCS, real Cloud Run revision identity | Not run |
@@ -64,4 +76,4 @@ Node 24.24.0 (official tarball, checksum verified). PostgreSQL **16.15** from Ub
 
 ## Resume point
 
-Branch `claude/vigilant-ramanujan-tlwe0g`, PR draft `yotamfried-ux/Or-system#72`. First step in a PostgreSQL 15 environment: `bash scripts/verify/cluster.sh schema`, then the S0 persist and mixed runs in `tests/load`.
+Branch `claude/vigilant-ramanujan-tlwe0g`, PR draft `yotamfried-ux/Or-system#72`. PostgreSQL 15.20 is installed in this container (not persisted across sessions unless the setup script installs it). Next: S1 persist and mixed runs, fault injection, migration on populated data and backup/restore timing.
