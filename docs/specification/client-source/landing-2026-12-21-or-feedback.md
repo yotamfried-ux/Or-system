@@ -85,3 +85,16 @@ Yotam generated two images from the prompts. They are in the same dark-loft stil
 
 Also fixed: the "הכי נבחר" pill stretched across the online image. One rule set `left` and a later one set the inline-start side, so the pill now hugs its text.
 Checks: axe 0 at 390/1440, colour-audit logic 0, typecheck/test/build pass.
+
+### Round 3c — deploy gate fix (scroll-linked motion)
+The first deploy of round 3 (runs 50876503972 / 50877639906) did not reach production. The browser jobs hit their 15-minute limit:
+- `a11y.spec.ts` and `scripts/verify/*` wait for `document.getAnimations()` with finite iterations to finish.
+- A CSS scroll-timeline animation (`animation-timeline: view()`) never finishes, so the wait never returned.
+- Production stayed on the previous revision.
+
+Fix: the hero zoom/lift and the photo parallax are now driven by `chrome.tsx`.
+- On a rAF-throttled scroll it writes `--v5-exit` / `--v5-cover`, which the CSS uses for the same visual effect.
+- No scroll-timeline animations remain.
+- The effect is skipped entirely under reduced motion.
+
+Reproduced the tests' exact wait locally without reduced motion. It settles in about 2.3 s at 320/390/1024/1440, with 0 scroll-timeline animations, 0 overflow and axe 0.
