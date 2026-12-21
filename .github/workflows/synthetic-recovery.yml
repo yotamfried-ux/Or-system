@@ -1,0 +1,79 @@
+name: Synthetic fault recovery
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/legacy-upgrade-72-146efd8]
+    paths:
+      - '.github/workflows/synthetic-recovery.yml'
+      - 'tests/integration/ledger-concurrency.mjs'
+      - 'scripts/verify/temporary-outage.sh'
+      - 'scripts/verify/cluster.sh'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/synthetic-recovery.yml'
+      - 'scripts/verify/temporary-outage.sh'
+      - 'scripts/verify/cluster.sh'
+      - 'tests/integration/**'
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3100
+      REVIEW_DEPLOYMENT: 'on'
+      RELEASE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Build the candidate with synthetic settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap jq curl openssl python3-openpyxl
+          npm ci --prefer-offline --no-audit
+          for name in SESSION_SECRET CRON_SECRET LEAD_HASH_SECRET REVIEW_DEMO_PASSWORD; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            export "$name=$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+          npm run lint
+          npm run typecheck
+          npm run build
+      - name: Runtime isolation, interrupted writes, mail leases, lead replay and outage
+        shell: bash
+        run: |
+          set -euo pipefail
+          log=$(mktemp)
+          code=0
+          bash scripts/verify/cluster.sh recovery > "$log" 2>&1 || code=$?
+          grep -E '^(✔ |✖ |ℹ (tests|pass|fail|skipped|duration_ms)|Readiness |Mail worker tests |.*Tests +[[:digit:]]+ passed|.*Duration +[[:digit:]]+)' "$log" | cut -c1-175 || true
+          if [ "$code" != 0 ]; then
+            grep -E 'ledger-concurrency.mjs:[0-9]+|^  (code: |operator: |error: |AssertionError)' "$log" | cut -c1-150 | head -15 || true
+          fi
+          test "$code" = 0
+          grep -q '^Readiness 200/503/200' "$log"
+          test "$(grep -c '^ℹ skipped 0' "$log")" -eq 3
+      - name: Independent storage failures, authorization, export and worker integration
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f .next/BUILD_ID
+          log=$(mktemp)
+          code=0
+          bash scripts/verify/cluster.sh integration > "$log" 2>&1 || code=$?
+          grep -E '^(✔ |✖ |ℹ (tests|pass|fail|skipped|duration_ms))' "$log" | cut -c1-175 || true
+          test "$code" = 0
+          test "$(awk '/^ℹ pass / {print $3}' "$log")" -ge 35
+          grep -q '^ℹ skipped 0' "$log"

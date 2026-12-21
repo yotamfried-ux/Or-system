@@ -370,17 +370,17 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/ms-playwright
-          key: pw-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: pw-chromium-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci --prefer-offline --no-audit
-      - name: Ensure Playwright Chromium and psql
+      - name: Ensure Playwright Chromium, WebKit (iPhone Safari profile) and psql
         run: |
           if ! command -v psql >/dev/null 2>&1; then
             sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
           fi
-          if ls ~/.cache/ms-playwright/chromium* >/dev/null 2>&1; then
-            npx playwright install-deps chromium
+          if ls ~/.cache/ms-playwright/chromium* >/dev/null 2>&1 && ls ~/.cache/ms-playwright/webkit* >/dev/null 2>&1; then
+            npx playwright install-deps chromium webkit
           else
-            npx playwright install --with-deps chromium
+            npx playwright install --with-deps chromium webkit
           fi
       - name: Run Playwright shard ${{ matrix.shard }}/2 against production container
         run: |

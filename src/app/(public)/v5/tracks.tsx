@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { online as offer } from "@/content/landing-2026-12-12";
 import { WA } from "./wa-links";
+import { Words } from "./motion";
 
 type Card = {kind:string;title?:string;body?:string};
 export function Tracks({cards}:{cards:Card[]}) {
@@ -36,18 +37,18 @@ export function Tracks({cards}:{cards:Card[]}) {
   return (
     <>
     <section id="sec-tracks" data-section-key="tracks" className="v5-svc-wrap" data-v5-reveal="">
-      <header className="v5-lp-head" style={{textAlign: 'right', justifyItems: 'start', marginBottom: '14px'}}>
+      <header className="v5-lp-head v5-svc-head" style={{textAlign: 'right', justifyItems: 'start'}}>
         <p className="v5-lp-kicker">מסלולים</p>
-        <h2 id="txt-tracks-title" className="v5-lp-h2">בוחרים מסלול</h2>
+        <h2 id="txt-tracks-title" className="v5-lp-h2"><Words>בוחרים מסלול</Words></h2>
         <p className="v5-lp-sub">כל המסלולים מתחילים בשיחת התאמה קצרה בוואטסאפ, כדי לוודא שזה מתאים לך.</p>
       </header>
 
-      <div className="v5-svc-grid" ref={scroller} onScroll={onScroll}>
+      <div className="v5-svc-grid v5-stagger" ref={scroller} onScroll={onScroll}>
 
         {online&&<article className="v5-svc-card v5-svc-card--online" data-card="online">
           <span className="v5-svc-popular">הכי נבחר ★</span>
           <div className="v5-svc-media-box v5-photo-reveal">
-            <img src="/or/lp/v5/online.webp" alt="אור עם משקולות יד מול המראה — ליווי אונליין" />
+            <img src="/or/lp/v5/online.webp" alt="פינת אימון ביתית: מזרן, משקולות יד, קטלבל וטאבלט עם תוכנית האימון" />
           </div>
           <div className="v5-svc-card-inner-pad">
             <div>
@@ -56,7 +57,7 @@ export function Tracks({cards}:{cards:Card[]}) {
                 <span className="v5-svc-subtag">גמישות מכל מקום</span>
               </div>
               <h3>{online?.title??"ליווי אונליין"}</h3>
-              <p className="v5-svc-desc">{online?.body??<>תוכנית אימונים אישית באפליקציה, בדיקת וידאו וליווי שוטף למי שרוצה סדר, התקדמות וגמישות מכל מקום.</>}</p>
+              {online?.body && <p className="v5-svc-desc">{online.body}</p>}
               <ul className="v5-svc-bullets">
                 <li><span className="v5-svc-check v5-svc-check--lime">✓</span><span>תוכנית מותאמת אישית באפליקציה</span></li>
                 <li><span className="v5-svc-check v5-svc-check--lime">✓</span><span>סרטוני הדגמה + בדיקת טכניקה בווידאו</span></li>
@@ -65,7 +66,7 @@ export function Tracks({cards}:{cards:Card[]}) {
             </div>
             <div className="v5-svc-actions">
               <a className="v5-svc-compare-link" href="/online">מידע על הליווי אונליין</a>
-              <button type="button" className="v5-svc-compare-link" ref={trigger} aria-haspopup="dialog" onClick={openComparison}>להשוואת Basic ו־Premium</button>
+              <button type="button" className="v5-btn v5-btn--quiet v5-svc-compare-link" ref={trigger} aria-haspopup="dialog" onClick={openComparison}>להשוואת Basic ו־Premium</button>
               <a className="v5-btn v5-btn--accent" target="_blank" rel="noopener noreferrer" href={WA.online}>לפרטים ולבדיקת התאמה</a>
             </div>
           </div>
@@ -76,7 +77,7 @@ export function Tracks({cards}:{cards:Card[]}) {
           <div className="v5-svc-flip__inner">
             <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.private} inert={flip.private}>
               <div className="v5-svc-media-box v5-photo-reveal">
-                <img src="/or/lp/v5/private.webp" alt="אור זנדבנק — אימונים אישיים פרונטליים" />
+                <img src="/or/lp/v5/private.webp" alt="עמדת אימון אישי: מתקן סקוואט עם מוט, ספסל, משקולות יד ומחברת מאמנת" />
               </div>
               <div className="v5-svc-card-inner-pad">
                 <div>
@@ -85,7 +86,7 @@ export function Tracks({cards}:{cards:Card[]}) {
                     <span className="v5-svc-subtag">פרונטלי</span>
                   </div>
                   <h3>{personal?.title??"אימונים אישיים"}</h3>
-                  <p className="v5-svc-desc">{personal?.body??<>עבודה צמודה אחד-על-אחד עם תשומת לב לטכניקה ולהתקדמות.</>}</p>
+                  {personal?.body && <p className="v5-svc-desc">{personal.body}</p>}
                   <ul className="v5-svc-bullets">
                     <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>נוכחות מלאה ותיקון טכניקה בזמן אמת</span></li>
                     <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>בניית ביטחון במכון ובמשקולות חופשיות</span></li>
@@ -110,6 +111,7 @@ export function Tracks({cards}:{cards:Card[]}) {
                   <li><span className="v5-svc-check v5-svc-check--dark">✓</span><span><strong>דיוק והכוונה:</strong> לימוד טכניקה מתקדמת</span></li>
                   <li><span className="v5-svc-check v5-svc-check--dark">✓</span><span><strong>מעטפת מלאה:</strong> מעקב מדדים חודשי וזמינות שוטפת</span></li>
                 </ul>
+                <p className="v5-svc-back-note">מתחילים בשיחת התאמה קצרה בוואטסאפ, כדי לוודא שהמסלול מתאים לך.</p>
               </div>
               <div className="v5-svc-actions">
                 <a className="v5-btn v5-btn--accent" target="_blank" rel="noopener noreferrer" href={WA.private}>לפרטים בוואטסאפ</a>
@@ -133,11 +135,11 @@ export function Tracks({cards}:{cards:Card[]}) {
                     <span className="v5-svc-subtag">פרונטלי</span>
                   </div>
                   <h3>{group?.title??"אימונים אישיים בקבוצה קטנה"}</h3>
-                  <p className="v5-svc-desc">{group?.body??<>קבוצות קטנות וממוקדות לכוח ולכושר, עם ליווי צמוד ובזמנים קבועים.</>}</p>
+                  {group?.body && <p className="v5-svc-desc">{group.body}</p>}
                   <ul className="v5-svc-bullets">
                     <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>יחס אישי בקבוצה אינטימית ומדויקת</span></li>
                     <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>אנרגיה קבוצתית שגורמת להתמיד</span></li>
-                    <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>תוכנית כוח מותאמת לרמה של כל משתתפת</span></li>
+                    <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>תוכנית כוח מותאמת לרמה האישית</span></li>
                   </ul>
                 </div>
                 <div className="v5-svc-actions">
@@ -158,6 +160,7 @@ export function Tracks({cards}:{cards:Card[]}) {
                   <li><span className="v5-svc-check" style={{background: 'rgba(20,24,25,0.12)'}}>✓</span><span><strong>יחס אישי:</strong> דיוק טכניקה והתאמת עומסים</span></li>
                   <li><span className="v5-svc-check" style={{background: 'rgba(20,24,25,0.12)'}}>✓</span><span><strong>מחויבות ותוצאות:</strong> קצב עבודה שמקדם אתכם</span></li>
                 </ul>
+                <p className="v5-svc-back-note">מתחילים בשיחת התאמה קצרה בוואטסאפ, כדי לוודא שהמסלול מתאים לך.</p>
               </div>
               <div className="v5-svc-actions">
                 <a className="v5-btn v5-btn--primary" target="_blank" rel="noopener noreferrer" href={WA.shared}>לפרטים בוואטסאפ</a>

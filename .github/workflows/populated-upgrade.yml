@@ -1,0 +1,107 @@
+name: Populated upgrade and restore
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/legacy-upgrade-72-146efd8]
+    paths:
+      - '.github/workflows/populated-upgrade.yml'
+      - 'scripts/verify/rehearse-upgrade.mjs'
+      - 'scripts/db/migration-plan.sh'
+      - 'supabase/migrations/**'
+      - 'tests/load/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/populated-upgrade.yml'
+      - 'scripts/verify/rehearse-upgrade.mjs'
+      - 'scripts/db/migration-plan.sh'
+      - 'supabase/migrations/**'
+      - 'tests/load/**'
+
+permissions:
+  contents: read
+
+jobs:
+  populated-upgrade:
+    timeout-minutes: 12
+    runs-on: ubuntu-24.04
+    container: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      BASELINE: dbda277dde2c2e9999a056370441aecc4b9582f6
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.BASELINE }}
+          persist-credentials: false
+          path: baseline
+      - name: Install PostgreSQL 15 and locked dependencies
+        working-directory: candidate
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap jq openssl
+          npm ci --prefer-offline --no-audit
+      - name: Verify legacy receipts, populated migration, replay and independent restore
+        shell: bash
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH=/usr/lib/postgresql/15/bin:$PATH
+          export PGHOST=127.0.0.1 PGPORT=5439 PGUSER=postgres OR_EPHEMERAL=1 PGOPTIONS='-c jit=off'
+          export PGPASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$PGPASSWORD"
+          export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:5439/or_verify"
+          git config --global --add safe.directory "$PWD"
+          git config --global --add safe.directory "$(realpath ../baseline)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../baseline rev-parse HEAD)" = "$BASELINE"
+          test -z "$(git status --porcelain)"
+          out=$(mktemp -d)
+          cluster=$(mktemp -d)
+          pw=$(mktemp)
+          printf '%s\n' "$PGPASSWORD" > "$pw"
+          chown postgres:postgres "$cluster" "$pw"
+          (cd /tmp && runuser -u postgres -- initdb -D "$cluster" --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile="$pw" >/dev/null)
+          (cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -l "$cluster/log" -o "-h 127.0.0.1 -p $PGPORT -k $cluster" -w start)
+          trap 'cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop' EXIT
+          createdb or_verify
+          test "$(psql -XAt -d or_verify -c 'show data_directory')" = "$cluster"
+          (cd ../baseline && node scripts/verify/db-reset.mjs) > "$out/reset.log"
+          awk '/^Applying [0-9]+_.*sql$/ {print $2}' "$out/reset.log" > "$out/receipts"
+          test "$(wc -l < "$out/receipts")" = 40
+          diff -u "$out/receipts" <(cd ../baseline && LC_ALL=C ls -1 supabase/migrations/*.sql | cut -d/ -f3)
+          while read -r file; do cmp "../baseline/supabase/migrations/$file" "supabase/migrations/$file"; done < "$out/receipts"
+          psql -XqAt -v ON_ERROR_STOP=1 -d or_verify <<SQL
+          create table or_private.schema_migrations(filename text primary key, applied_at timestamptz not null default now());
+          \copy or_private.schema_migrations(filename) from '$out/receipts'
+          SQL
+          SCALE_TIER=S0 node --conditions=react-server tests/load/synthetic-generator.mjs > "$out/seed.json"
+          jq -e --arg sha "$GITHUB_SHA" '.sha == $sha and .dirty == false and .rows >= 100000 and .tier == "S0"' "$out/seed.json"
+          node scripts/verify/rehearse-upgrade.mjs > "$out/result.json"
+          jq -e --arg sha "$GITHUB_SHA" '.sha == $sha and .dirty == false and .invalidIndexes == 0 and .replayApplied == 0 and (.applied | length) > 0' "$out/result.json"
+          npm run types:db
+          node --test tests/integration/migration-runner.mjs
+          manifest() { psql -XqAt -v ON_ERROR_STOP=1 -d "$1" -f tests/load/integrity-manifest.sql; }
+          manifest or_verify > "$out/source"
+          test -s "$out/source"
+          test "$(wc -l < "$out/source")" = "$(jq '.after | length' "$out/result.json")"
+          pg_dump -Fc -d or_verify -f "$out/backup.dump"
+          start=$(date +%s%3N)
+          createdb or_restore
+          pg_restore --exit-on-error -d or_restore "$out/backup.dump"
+          restore_ms=$(( $(date +%s%3N) - start ))
+          manifest or_restore > "$out/restored"
+          cmp "$out/source" "$out/restored"
+          test "$(psql -XAt -d or_restore -c 'select count(*) from pg_index where not indisvalid or not indisready')" = 0
+          {
+            echo "### Synthetic legacy upgrade and restore"
+            echo "Candidate $GITHUB_SHA from $BASELINE"
+            jq -c '{rows, tier, version}' "$out/seed.json"
+            jq -c '{applied:(.applied|length), durationMs, replayApplied, invalidIndexes, tables:(.after|length)}' "$out/result.json"
+            echo "All restored table signatures matched. Create and restore took $restore_ms ms on the runner."
+          } | tee -a "$GITHUB_STEP_SUMMARY"

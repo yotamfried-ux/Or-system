@@ -14,5 +14,7 @@ export default defineConfig({
   projects: [
     { name: "mobile", use: { ...devices["Pixel 7"], browserName: "chromium" } },
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
+    // iPhone Safari engine (WebKit) for the public landing only: 3D flips, entrance motion and layout on iOS.
+    { name: "iphone-safari", use: { ...devices["iPhone 15"] }, testMatch: /landing-(dec12|motion)\.spec\.ts$/ },
   ],
 });
