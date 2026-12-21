@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { WORKOUT_ROWS } from "./data";
+import { Words } from "./motion";
 
 export function AppPeek() {
   const [tab, setTab] = useState<"workout" | "progress" | "feedback">("workout");
@@ -10,7 +11,7 @@ export function AppPeek() {
       <section id="sec-app" data-section-key="app" className="v5-lp-section" data-v5-reveal="">
         <header className="v5-lp-head">
           <p className="v5-lp-kicker">אפליקציית הליווי</p>
-          <h2 id="txt-app-title" className="v5-lp-h2">הצצה לאפליקציה</h2>
+          <h2 id="txt-app-title" className="v5-lp-h2"><Words>הצצה לאפליקציה</Words></h2>
           <p className="v5-lp-sub">האימון של היום, סרטוני הדגמה, מעקב משקלים והיקפים והודעות ישירות לאור — במקום אחד.</p>
         </header>
 

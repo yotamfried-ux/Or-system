@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { WA } from "./wa-links";
+import { Words } from "./motion";
 
 export function Tracks() {
   const [flip, setFlip] = useState({ private: false, shared: false });
@@ -25,13 +26,13 @@ export function Tracks() {
   return (
     <>
     <section id="sec-tracks" data-section-key="tracks" className="v5-svc-wrap" data-v5-reveal="">
-      <header className="v5-lp-head" style={{textAlign: 'right', justifyItems: 'start', marginBottom: '14px'}}>
+      <header className="v5-lp-head v5-svc-head" style={{textAlign: 'right', justifyItems: 'start'}}>
         <p className="v5-lp-kicker">מסלולים</p>
-        <h2 id="txt-tracks-title" className="v5-lp-h2">בוחרים מסלול</h2>
+        <h2 id="txt-tracks-title" className="v5-lp-h2"><Words>בוחרים מסלול</Words></h2>
         <p className="v5-lp-sub">כל המסלולים מתחילים בשיחת התאמה קצרה בוואטסאפ, כדי לוודא שזה מתאים לך.</p>
       </header>
 
-      <div className="v5-svc-grid" ref={scroller} onScroll={onScroll}>
+      <div className="v5-svc-grid v5-stagger" ref={scroller} onScroll={onScroll}>
         
         <article className="v5-svc-card v5-svc-card--online" data-card="online">
           <span className="v5-svc-popular">הכי נבחר ★</span>
