@@ -23,3 +23,9 @@ jobs:
     uses: ./.github/workflows/synthetic-compatibility.yml
   populated-upgrade:
     uses: ./.github/workflows/populated-upgrade.yml
+  accessibility:
+    uses: ./.github/workflows/synthetic-axe.yml
+  maintenance:
+    uses: ./.github/workflows/synthetic-maintenance.yml
+  workbooks:
+    uses: ./.github/workflows/synthetic-workbook.yml

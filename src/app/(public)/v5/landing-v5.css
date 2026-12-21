@@ -709,12 +709,9 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
 .v5-svc-check--dark { background: rgba(216, 233, 94, 0.2); color: var(--hi); }
 .v5-svc-flip { perspective: 1600px; background: transparent; }
 .v5-svc-flip__inner {
-      transform-style: preserve-3d;
       flex: 1;
       display: grid;
-      transition: transform .62s cubic-bezier(.65, 0, .35, 1);
     }
-.v5-svc-flip.v5-is-flipped .v5-svc-flip__inner { transform: rotateY(180deg); }
 .v5-svc-face {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
@@ -728,14 +725,22 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
       box-shadow: var(--bubble-shadow);
     }
 .v5-svc-face--front { background: var(--surface); }
-/* Each face is hidden exactly at the half-turn (.31s of .62s), so no browser can paint the mirrored side
-   even when backface-visibility is ignored for composited children (iOS Safari, Or's video 2026-12-21). */
-.v5-svc-face { transition: visibility 0s linear .31s; }
-.v5-svc-face--back,
-.v5-svc-flip.v5-is-flipped .v5-svc-face--front { visibility: hidden; }
-.v5-svc-flip.v5-is-flipped .v5-svc-face--back { visibility: visible; }
+/* Rotate each face only as far as edge-on. At rest the visible controls
+   stay in a flat grid cell with no transformed parent intercepting taps.
+   The outgoing half ends before the opposite half begins. */
+.v5-svc-face {
+      transform: none;
+      visibility: visible;
+      transition: transform .31s ease-out .31s, visibility 0s linear .31s;
+    }
+.v5-svc-face[aria-hidden="true"] {
+      visibility: hidden;
+      pointer-events: none;
+      transform: rotateY(90deg);
+      transition: transform .31s ease-in, visibility 0s linear .31s;
+    }
+.v5-svc-face--back[aria-hidden="true"] { transform: rotateY(-90deg); }
 .v5-svc-face--back {
-      transform: rotateY(180deg);
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
@@ -1304,7 +1309,7 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .v5-root *, .v5-root :before, .v5-root :after { animation: none !important; transition-duration: .01ms !important; }
   .v5-armed [data-v5-reveal] { opacity: 1; transform: none; }
-  .v5-svc-face { transition-delay: 0s !important; }
+  .v5-root .v5-svc-face { transition: none !important; transform: none !important; }
 }
 .v5-brand-logo-img { height: 34px; width: auto; display: block; object-fit: contain; }
 .v5-brand-logo-img--foot { height: 40px; width: auto; display: block; object-fit: contain; }
@@ -1974,3 +1979,100 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
 /* "Most chosen" pill: an older rule pinned `left` while a later one pinned the inline-start side (right in RTL),
    so the pill stretched into a dark bar across the image. It hugs its text, in the start corner. */
 .v5-svc-popular { left: auto !important; right: auto !important; inset-inline-end: auto !important; width: max-content; }
+
+/* ───────────────────────── Motion layer v2 (Yotam 2026-12-21: "a very, very high level") ─────────────────────────
+   Studied on the reference (momentus): sections and cards settle into place as they enter, cards pop with a soft
+   spring, supporting copy follows the heading, numbers count, and every step of the story "lands".
+   Same rules as v1: transform/opacity/filter only, no layout shift, scoped to `.v5-armed`, off for reduced motion. */
+.v5-lp {
+  /* A real damped spring (ζ≈.62, ~8% overshoot) sampled into linear(); older engines fall back to the ease-out. */
+  --v5-spring: var(--lp-ease);
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  .v5-lp { --v5-spring: linear(0, .037, .129, .253, .392, .531, .661, .775, .871, .947, 1.003, 1.043, 1.068, 1.08, 1.084, 1.08, 1.072, 1.062, 1.05, 1.038, 1.028, 1.018, 1.01, 1.004, .999, .996, .994, .993, .993, .993, .994, .995, .996, .997, .998, .999, .999, 1, 1, 1, 1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Sections settle into place: a slight lift and scale, scrubbed by scroll while the section enters
+        (chrome.tsx sets --v5-in 0→1 and removes .v5-scrub once it has fully arrived). */
+  .v5-armed main [data-v5-reveal].v5-scrub {
+        transform-origin: 50% 0;
+        scale: calc(.955 + var(--v5-in, 1) * .045);
+        translate: 0 calc((1 - var(--v5-in, 1)) * 34px);
+      }
+
+  /* 2. Cards and list items pop in on a spring (motion) while their fade stays a calm ease (opacity never
+        overshoots). Track cards skip the blur: a filter would flatten their 3D flip on iOS Safari. */
+  .v5-armed [data-v5-reveal].v5-is-in .v5-stagger > * {
+        animation: v5-pop .95s var(--v5-spring) backwards, v5-fade .6s var(--lp-ease) backwards;
+        animation-delay: calc(200ms + var(--si, 0) * 90ms);
+      }
+  .v5-armed [data-v5-reveal].v5-is-in .v5-svc-grid.v5-stagger > * {
+        animation: v5-pop .95s var(--v5-spring) backwards, v5-fade-plain .6s var(--lp-ease) backwards;
+        animation-delay: calc(200ms + var(--si, 0) * 90ms);
+      }
+
+  /* 3. The kicker's lime dash draws in from the reading edge, then the supporting copy follows the heading. */
+  .v5-armed [data-v5-reveal] .v5-lp-kicker:before {
+        transform: scaleX(0);
+        transform-origin: right center;
+        transition: transform .8s var(--lp-ease) .1s;
+      }
+  .v5-armed [data-v5-reveal].v5-is-in .v5-lp-kicker:before { transform: none; }
+  .v5-armed [data-v5-reveal]:not(.v5-is-in) :is(.v5-lp-sub, .v5-lp-lead, .v5-lp-motiv__lead) { opacity: 0; }
+  .v5-armed [data-v5-reveal].v5-is-in :is(.v5-lp-sub, .v5-lp-lead, .v5-lp-motiv__lead) {
+        animation: v5-rise .85s var(--lp-ease) .42s backwards;
+      }
+
+  /* 4. The "10+" badge pops onto the photo after it opens (the number itself counts up from chrome.tsx). */
+  .v5-armed [data-v5-reveal]:not(.v5-is-in) .v5-lp-about2__badge { opacity: 0; }
+  .v5-armed [data-v5-reveal].v5-is-in .v5-lp-about2__badge {
+        transform-origin: 85% 100%;
+        animation: v5-badge-pop .9s var(--v5-spring) .65s backwards, v5-fade-plain .4s var(--lp-ease) .65s backwards;
+      }
+
+  /* 5. Timeline: each step lands as it reaches the reading line: its number springs up with a lime ring,
+        and a lime rule fills along the card's base. */
+  .v5-armed .v5-tl-step { position: relative; overflow: hidden; }
+  .v5-armed .v5-tl-step::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: 3px;
+        background: var(--hi);
+        transform: scaleX(0);
+        transform-origin: right center;
+        transition: transform 1s var(--lp-ease) .2s;
+        pointer-events: none;
+      }
+  .v5-armed .v5-tl-step.v5-is-lit::after { transform: none; }
+  .v5-armed .v5-tl-num { transition: transform .8s var(--v5-spring); }
+  .v5-armed .v5-tl-step:not(.v5-is-lit) .v5-tl-num { transform: scale(.72) rotate(-10deg); }
+  .v5-armed .v5-tl-step.v5-is-lit .v5-tl-num { animation: v5-ring 1.2s var(--lp-ease) .12s 1; }
+
+  /* 6. Pointer devices: a light sheen crosses the main buttons on hover. */
+  @media (hover: hover) and (pointer: fine) {
+    .v5-btn--accent, .v5-btn--primary { position: relative; overflow: hidden; isolation: isolate; }
+    .v5-btn--accent::after, .v5-btn--primary::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .42) 50%, transparent 68%);
+          transform: translateX(110%);
+          transition: transform .9s var(--lp-ease);
+          pointer-events: none;
+        }
+    .v5-btn--accent:hover::after, .v5-btn--primary:hover::after { transform: translateX(-110%); }
+  }
+}
+.v5-lp-about2__badge bdi { font-variant-numeric: tabular-nums; }
+@keyframes v5-pop { from { transform: translateY(28px) scale(.93); } }
+@keyframes v5-fade { from { opacity: 0; filter: blur(5px); } }
+@keyframes v5-fade-plain { from { opacity: 0; } }
+@keyframes v5-badge-pop { from { transform: translateY(14px) scale(.6) rotate(-6deg); } }
+@keyframes v5-ring {
+      from { box-shadow: 0 0 0 0 rgba(216, 233, 94, .7); }
+      to { box-shadow: 0 0 0 16px rgba(216, 233, 94, 0); }
+    }

@@ -29,6 +29,7 @@ case "$1" in
    [[ "$(psql -XAt -d or_verify -c 'show data_directory')" == "$cluster" ]]
    export OR_TEST_DB_URL="$OR_REVIEW_DB_URL"
    node --conditions=react-server --test --test-concurrency=1 tests/integration/{runtime-pool,pool-failures}.mjs
+   node --conditions=react-server --test tests/integration/ledger-model.mjs
    node --conditions=react-server --test --test-concurrency=1 tests/integration/{ledger-concurrency,export-purge}.mjs
    mail_result=$(mktemp)
    npx vitest run -c vitest.database.config.ts tests/integration/mail-worker.db.ts --reporter=json --outputFile="$mail_result"
