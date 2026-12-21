@@ -1,3 +1,5 @@
+import "./reports.css";
+import { asUser } from "@/server/trainee";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
@@ -27,7 +29,10 @@ type CurrencyBucket = {
   customer_credit_minor: number;
 };
 
+const sections = ["payments","refunds","outstanding","by_plan"] as const;
+type Section = typeof sections[number];
 type FinancialReport = {
+  counts: Record<Section,number>;
   generated_at: string;
   period: { from: string; to: string; time_zone: string };
   basis: string;
@@ -39,9 +44,9 @@ type FinancialReport = {
     balances_unknown_tier_change: number;
   };
   by_plan: { plan_code: string; currency: string; received_gross_minor: number; refunded_minor: number; net_received_minor: number }[];
-  payments: { id: string; relationship_id: string; membership_id: string | null; received_on: string; amount_minor: number; currency: string; method: string; external_reference: string }[];
+  payments: { customer_name: string; id: string; relationship_id: string; membership_id: string | null; received_on: string; amount_minor: number; currency: string; method: string; external_reference: string }[];
   refunds: { id: string; payment_id: string; refunded_on: string; amount_minor: number; currency: string }[];
-  outstanding: { relationship_id: string; name: string | null; membership_id: string; tier: string; membership_status: string; currency: string; price_minor: number; paid_minor: number; refunded_minor: number; outstanding_minor: number; credit_minor: number; balance_status: string }[];
+  outstanding: { relationship_id: string; customer_name: string | null; membership_id: string; tier: string; membership_status: string; currency: string; contracted_minor: number; paid_minor: number; refunded_minor: number; outstanding_minor: number; credit_minor: number; balance_status: string }[];
 };
 
 const VALID_TIERS = new Set(["basic", "premium", "personal", "group"]);
@@ -53,7 +58,7 @@ const METHOD_LABELS: Record<string, string> = {
 const fmtMoney = (minor: number | undefined | null, currency = "ILS") =>
   minor === undefined || minor === null
     ? "לא ידוע"
-    : new Intl.NumberFormat("he-IL", { style: "currency", currency, maximumFractionDigits: 0 }).format(minor / 100);
+    : new Intl.NumberFormat("he-IL", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minor / 100);
 
 function deltaLabel(cur: number | undefined, prev: number | undefined, money = false, currency = "ILS"): string | undefined {
   if (cur === undefined || prev === undefined) return undefined;
@@ -73,7 +78,7 @@ function prevRange(from: string, to: string) {
 export default async function Reports({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; to?: string; tier?: string; compare?: string; custQuery?: string; custTier?: string; custStatus?: string; custExpiring?: string }>;
+  searchParams: Promise<Partial<Record<Section,string>> & { from?: string; to?: string; tier?: string; compare?: string; custQuick?:string; custSort?:string; custQuery?: string; custTier?: string; custStatus?: string; custExpiring?: string }>;
 }) {
   const s = await requireCoach();
   const sp = await searchParams;
@@ -83,6 +88,7 @@ export default async function Reports({
   const tier = sp.tier && VALID_TIERS.has(sp.tier) ? sp.tier : "";
   const compare = sp.compare !== "0";
   const initialCustomerFilters = {
+    quick:sp.custQuick,sort:sp.custSort,
     query: (sp.custQuery ?? "").trim() || undefined,
     tier: sp.custTier && VALID_TIERS.has(sp.custTier) ? sp.custTier : undefined,
     status: (sp.custStatus ?? "").trim() || undefined,
@@ -90,13 +96,24 @@ export default async function Reports({
   };
 
   const db = await requestDb();
+  const validDate = (v:string) => Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0,10)===v;
+  if (!validDate(from)||!validDate(to)||to<from||Date.parse(to)-Date.parse(from)>366*86400000)
+    return <p role="alert">טווח התאריכים אינו תקין. <Link href="/coach/reports">איפוס</Link></p>;
   const prev = prevRange(from, to);
+  const pages = Object.fromEntries(sections.map(k=>[k,Math.max(1,Math.min(1000000,Math.trunc(Number(sp[k]))||1))]));
+  async function financial(start:string,end:string,summary=false) {
+    try {
+      const {rows}=await asUser(client=>client.query<{data:FinancialReport}>(
+        "select or_private.financial_page($1,$2,$3,$4,$5) data",[start,end,tier||null,pages,summary]));
+      return {data:rows[0].data,error:false};
+    } catch { return {data:null,error:true}; }
+  }
 
   const [bizRes, finRes, prevFinRes, custRes] = s.caps.owner
     ? await Promise.all([
         db.rpc("business_report_v1", { p_from: from, p_to: to, p_tier: tier || undefined, p_compare: compare }),
-        db.rpc("financial_report_v1", { p_from: from, p_to: to, p_tier: tier || undefined }),
-        compare ? db.rpc("financial_report_v1", { p_from: prev.from, p_to: prev.to, p_tier: tier || undefined }) : Promise.resolve({ data: null, error: null }),
+        financial(from,to),
+        compare ? financial(prev.from,prev.to,true) : Promise.resolve({ data: null, error: null }),
         db.rpc("owner_customers_v1", { p_filters: {}, p_sort: "name", p_offset: 0, p_limit: 25 }),
       ])
     : [null, null, null, null];
@@ -114,12 +131,22 @@ export default async function Reports({
     membership_id: row.membership_id,
     plan_title: row.plan_title,
   }));
-  const clientNameByRel = new Map(clientOptions.map((o) => [o.relationship_id, o.name]));
-
-  const currencies = fin ? Object.keys(fin.by_currency) : [];
-  const primaryCurrency = currencies.includes("ILS") ? "ILS" : currencies[0] ?? "ILS";
-  const finCur = fin?.by_currency[primaryCurrency];
-  const finPrev = prevFin?.by_currency[primaryCurrency];
+  const currencies = Array.from(new Set([...Object.keys(fin?.by_currency??{}),...Object.keys(prevFin?.by_currency??{})]));
+  if(!currencies.length) currencies.push("ILS");
+  const pager = (key:Section,title:string,anchor:string) => {
+    const page=pages[key], last=Math.max(1,Math.ceil((fin?.counts[key]??0)/25));
+    if(last===1 && page===1) return null;
+    const href=(target:number)=>{
+      const params=new URLSearchParams({from,to,tier,compare:compare?"1":"0"});
+      for(const k of sections) params.set(k,String(k===key?target:pages[k]));
+      return "/coach/reports?"+params.toString()+"#"+anchor;
+    };
+    return <nav className="row" aria-label={title}>
+      {page>1 && <Link href={href(Math.min(page-1,last))}>הקודם</Link>}
+      {page<=last ? <span>עמוד {page} מתוך {last}</span> : <span role="alert">עמוד מחוץ לטווח</span>}
+      {page<last && <Link href={href(page+1)}>הבא</Link>}
+    </nav>;
+  };
 
   const unknownTotal = fin
     ? fin.unknown.memberships_without_price +
@@ -139,7 +166,7 @@ export default async function Reports({
   );
 
   return (
-    <div className="stack" style={{ gap: 20 }}>
+    <div className="stack report-page" style={{ gap: 20 }}>
       <header className="page-head">
         <div>
           <h1>דוחות העסק וניהול כספי</h1>
@@ -182,15 +209,17 @@ export default async function Reports({
             <Link className="btn btn--ghost" href={`/coach/reports?from=${addDaysIso(today, -89)}&to=${today}&tier=${tier}&compare=${compare ? "1" : "0"}`}>90 יום</Link></div>
           </form>
 
-          {(bizRes?.error || finRes?.error) && (
+          {(bizRes?.error || finRes?.error || prevFinRes?.error || custRes?.error) && (
             <p className="banner banner--urgent" role="alert">חלק מנתוני הדוח לא נטענו. בדקי את טווח התאריכים ונסי שוב.</p>
           )}
 
           {fin && (
             <>
-              <section aria-labelledby="fin-t" className="stack" style={{ gap: 12 }}>
+              {currencies.map(primaryCurrency=>{
+                const finCur=fin.by_currency[primaryCurrency], finPrev=prevFin?.by_currency[primaryCurrency];
+                return <section key={primaryCurrency} aria-labelledby={"fin-"+primaryCurrency} className="stack" style={{ gap: 12 }}>
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap" }}>
-                  <h2 id="fin-t" className="rp-h">סיכום כספי ({primaryCurrency})</h2>
+                  <h2 id={"fin-"+primaryCurrency} className="rp-h">סיכום כספי ({primaryCurrency})</h2>
                   {compare && <span className="meta">תקופת השוואה: {prev.from} עד {prev.to}</span>}
                 </div>
                 <div className="tiles">
@@ -202,7 +231,7 @@ export default async function Reports({
                   {tile("יתרה לגבייה (הסתיימו)", fmtMoney(finCur?.outstanding_ended_minor ?? 0, primaryCurrency))}
                   {tile("זכות מתאמנות", fmtMoney(finCur?.customer_credit_minor ?? 0, primaryCurrency))}
                 </div>
-              </section>
+              </section>;})}
 
               {unknownTotal > 0 && (
                 <section className="banner banner--info stack" style={{ gap: 6 }} aria-label="נתונים חלקיים או לא ידועים">
@@ -218,7 +247,7 @@ export default async function Reports({
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="plan-chart-t">
                 <div className="panel-title"><h2 id="plan-chart-t">פירוט והשוואה לפי תוכנית</h2></div>
-                {fin.by_plan.length === 0 ? (
+                {fin.counts.by_plan === 0 ? (
                   <p className="meta">אין תנועות כספיות משויכות לתוכניות בתקופה זו.</p>
                 ) : (
                   <div className="stack" style={{ gap: 10 }}>
@@ -241,34 +270,35 @@ export default async function Reports({
                     })}
                   </div>
                 )}
+                {pager("by_plan","תוכניות","plan-chart-t")}
               </section>
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="pay-add-t">
                 <div className="panel-title"><h2 id="pay-add-t">רישום תשלום חיצוני ידני</h2></div>
-                <RecordPaymentForm clients={clientOptions} defaultDate={today} />
+                <RecordPaymentForm owner={s.userId} clients={clientOptions} defaultDate={today} />
               </section>
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="out-t">
-                <div className="panel-title"><h2 id="out-t">יתרות פתוחות לפי מתאמנת ({fin.outstanding.length})</h2></div>
-                {fin.outstanding.length === 0 ? (
+                <div className="panel-title"><h2 id="out-t">יתרות פתוחות לפי מתאמנת ({fin.counts.outstanding})</h2></div>
+                {fin.counts.outstanding === 0 ? (
                   <p className="meta">אין יתרות פתוחות לתשלום.</p>
                 ) : (
-                  <div style={{ overflowX: "auto" }}>
+                  <div tabIndex={0} role="region" aria-labelledby="out-t">
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
                       <thead>
                         <tr style={{ textAlign: "right", borderBottom: "1px solid var(--line, #ddd)" }}>
-                          <th>מתאמנת</th><th>מסלול</th><th>סטטוס מנוי</th><th>מחיר חוזה</th><th>שולם</th><th>יתרה פתוחה</th><th>מצב חישוב</th>
+                          <th scope="col">מתאמנת</th><th scope="col">מסלול</th><th scope="col">סטטוס מנוי</th><th scope="col">מחיר חוזה</th><th scope="col">שולם</th><th scope="col">יתרה פתוחה</th><th scope="col">מצב חישוב</th>
                         </tr>
                       </thead>
                       <tbody>
                         {fin.outstanding.map((b) => (
                           <tr key={b.membership_id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
                             <td>
-                              <Link href={`/coach/clients/${b.relationship_id}`}>{b.name || clientNameByRel.get(b.relationship_id) || "מתאמנת"}</Link>
+                              <Link href={`/coach/clients/${b.relationship_id}`}>{b.customer_name || "מתאמנת"}</Link>
                             </td>
                             <td>{tierLabel[b.tier] ?? b.tier}</td>
                             <td>{b.membership_status}</td>
-                            <td className="num">{fmtMoney(b.price_minor, b.currency)}</td>
+                            <td className="num">{fmtMoney(b.contracted_minor, b.currency)}</td>
                             <td className="num">{fmtMoney(b.paid_minor - b.refunded_minor, b.currency)}</td>
                             <td className="num"><strong>{b.balance_status === "known" ? fmtMoney(b.outstanding_minor, b.currency) : "לא ידוע"}</strong></td>
                             <td>{b.balance_status === "known" ? "מאומת" : b.balance_status}</td>
@@ -278,18 +308,19 @@ export default async function Reports({
                     </table>
                   </div>
                 )}
+                {pager("outstanding","יתרות","out-t")}
               </section>
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="pays-t">
-                <div className="panel-title"><h2 id="pays-t">תשלומים שהתקבלו בתקופה ({fin.payments.length})</h2></div>
-                {fin.payments.length === 0 ? (
+                <div className="panel-title"><h2 id="pays-t">תשלומים שהתקבלו בתקופה ({fin.counts.payments})</h2></div>
+                {fin.counts.payments === 0 ? (
                   <p className="meta">לא נרשמו תשלומים בתקופה זו.</p>
                 ) : (
-                  <div style={{ overflowX: "auto" }}>
+                  <div tabIndex={0} role="region" aria-labelledby="pays-t">
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
                       <thead>
                         <tr style={{ textAlign: "right", borderBottom: "1px solid var(--line, #ddd)" }}>
-                          <th>תאריך</th><th>מתאמנת</th><th>סכום</th><th>אמצעי</th><th>אסמכתא</th><th>פעולות ביקורת</th>
+                          <th scope="col">תאריך</th><th scope="col">מתאמנת</th><th scope="col">סכום</th><th scope="col">אמצעי</th><th scope="col">אסמכתא</th><th scope="col">פעולות ביקורת</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -297,13 +328,13 @@ export default async function Reports({
                           <tr key={pay.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
                             <td className="num">{pay.received_on}</td>
                             <td>
-                              <Link href={`/coach/clients/${pay.relationship_id}`}>{clientNameByRel.get(pay.relationship_id) || "פרופיל מתאמנת"}</Link>
+                              <Link href={`/coach/clients/${pay.relationship_id}`}>{pay.customer_name || "פרופיל מתאמנת"}</Link>
                             </td>
                             <td className="num">{fmtMoney(pay.amount_minor, pay.currency)}</td>
                             <td>{METHOD_LABELS[pay.method] ?? pay.method}</td>
                             <td className="num">{pay.external_reference}</td>
                             <td>
-                              <LedgerEntryActions
+                              <LedgerEntryActions owner={s.userId}
                                 kind="payment"
                                 id={pay.id}
                                 relationshipId={pay.relationship_id}
@@ -317,18 +348,19 @@ export default async function Reports({
                     </table>
                   </div>
                 )}
+                {pager("payments","תשלומים","pays-t")}
               </section>
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="refs-t">
-                <div className="panel-title"><h2 id="refs-t">החזרים בתקופה ({fin.refunds.length})</h2></div>
-                {fin.refunds.length === 0 ? (
+                <div className="panel-title"><h2 id="refs-t">החזרים בתקופה ({fin.counts.refunds})</h2></div>
+                {fin.counts.refunds === 0 ? (
                   <p className="meta">לא נרשמו החזרים בתקופה זו.</p>
                 ) : (
-                  <div style={{ overflowX: "auto" }}>
+                  <div tabIndex={0} role="region" aria-labelledby="refs-t">
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
                       <thead>
                         <tr style={{ textAlign: "right", borderBottom: "1px solid var(--line, #ddd)" }}>
-                          <th>תאריך</th><th>סכום</th><th>מזהה תשלום</th><th>פעולות ביקורת</th>
+                          <th scope="col">תאריך</th><th scope="col">סכום</th><th scope="col">מזהה תשלום</th><th scope="col">פעולות ביקורת</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -337,13 +369,14 @@ export default async function Reports({
                             <td className="num">{rf.refunded_on}</td>
                             <td className="num">{fmtMoney(rf.amount_minor, rf.currency)}</td>
                             <td className="num">{rf.payment_id.slice(0, 8)}…</td>
-                            <td><LedgerEntryActions kind="refund" id={rf.id} defaultDate={today} /></td>
+                            <td><LedgerEntryActions owner={s.userId} kind="refund" id={rf.id} defaultDate={today} /></td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
                 )}
+                {pager("refunds","החזרים","refs-t")}
               </section>
             </>
           )}
@@ -389,7 +422,7 @@ export default async function Reports({
 
           <section className="panel" id="export" aria-labelledby="ex-t">
             <div className="panel-title"><h2 id="ex-t">ייצוא Excel מאובטח (מתאמנות וכספים)</h2></div>
-            <ExportPanel from={from} to={to} tier={tier} customerFilters={initialCustomerFilters} customerMatchCount={custPayload?.total} />
+            <ExportPanel from={from} to={to} tier={tier} customerFilters={initialCustomerFilters} key={JSON.stringify([from,to,tier,initialCustomerFilters])} />
           </section>
         </>
       )}

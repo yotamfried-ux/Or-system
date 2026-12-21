@@ -31,3 +31,13 @@ describe("nextOccurrence (coach follow-up date)", () => {
     expect(d >= "2026-12-05").toBe(true);
   });
 });
+
+it("retains each source instruction and table column in the measurement guide",async()=>{
+  const {readFileSync}=await import("node:fs");
+  const {default:source}=await import("../src/content/measurements.json");
+  const rows=readFileSync("docs/specification/client-source/measurement-guide.md","utf8")
+    .trim().split(/\r?\n/).slice(1).map(x=>x.replace(/^## /,""));
+  const table=rows.findIndex(x=>x.startsWith("|"));
+  expect([...source.guide,...source.profile]).toEqual(rows.slice(0,table));
+  expect(source.headers).toEqual(rows[table].split("|").slice(1,-1).map(x=>x.trim()));
+});

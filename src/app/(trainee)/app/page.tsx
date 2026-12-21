@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekDial } from "@/components/ui/week-dial";
 import { StartWorkoutButton } from "./start-button";
-import { measurementsDue } from "@/lib/measurements";
+import {measurementSchedule} from "@/server/measurement-schedule";
 
 export const metadata = { title: "היום" };
 
@@ -23,22 +23,32 @@ export default async function TraineeHome() {
   const storeDb = await requestDb();
   const ob = must(await storeDb.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
   if (!ob?.completed_at) redirect("/onboarding");
-  const access = await serviceAccess();
-  if (!access?.entitled) return <ServicePending name={firstName(s.displayName)} />;
+  const [access, health] = await Promise.all([
+    serviceAccess(),
+    storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
+  ]);
+  if (health.error) throw new DataError(health.error.code ?? "unknown");
+  const healthState = (health.data as { state?: string } | null)?.state;
+  const clearanceWarning = (healthState==="clearance_required"||healthState==="clearance_expired"||healthState==="clearance_under_review") && (
+    <p className="banner banner--urgent" role="status"><Icon name="alert" />
+      {healthState==="clearance_under_review"?"האישור הרפואי ממתין לבדיקה.":healthState==="clearance_expired"?"תוקף האישור הרפואי פג.":"נדרש אישור רפואי."}
+      {" יש להמתין לאישור לפני תחילת האימונים. "}<Link href="/app/account#h-t">למצב האישור בחשבון</Link>
+    </p>
+  );
+  if (!access?.entitled) return <>{clearanceWarning}<ServicePending name={firstName(s.displayName)} /></>;
 
   const prefs=await preferences(s.relationshipId);
   const week = weekRange();
   const range = localRangeToUtc(week.start, week.end);
-  const [calR, upcomingR, checkinsR, lastCoachR, health, metricsR] = await Promise.all([
+  const [calR, upcomingR, checkinsR, lastCoachR, metricsR] = await Promise.all([
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
     storeDb.from("checkins").select("id, status, scheduled_date, period_start, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(12),
     storeDb.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
-    storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
-    storeDb.from("progress_metrics").select("measured_on, weight_kg, circumferences_cm").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(40),
+    measurementSchedule(s.relationshipId),
   ]);
-  for (const r of [calR, upcomingR, checkinsR, lastCoachR, health, metricsR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
-  const dueMeasures = measurementsDue(metricsR.data ?? [], localDate(new Date())).filter((d) => d.due);
+  for (const r of [calR, upcomingR, checkinsR, lastCoachR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  const dueMeasures = metricsR.filter((d) => d.due && !d.quiet);
   const cal = calR.data, upcoming = upcomingR.data, checkins = checkinsR.data, lastCoach = lastCoachR.data;
   const thisWeek = ((cal ?? []) as Cal[]).filter((c) => week.days.includes(localDate(c.scheduled_at)));
   const planned = thisWeek.filter((c) => c.state !== "cancelled").length;
@@ -49,9 +59,6 @@ export default async function TraineeHome() {
   const names = await Promise.all([next, ...later].map((c) => (c ? workoutName(c) : Promise.resolve(null))));
   const nextName = names[0];
   const isToday = !!next && localDate(next.scheduled_at) === week.today;
-  // health_status_v1 returns { state, declaration_id, expires_on } (or_private.health_status)
-  const healthState = (health.data as { state?: string } | null)?.state;
-
   const dayStates = week.days.map((d) => ({ date: d, ...dayState(thisWeek.filter((c) => localDate(c.scheduled_at) === d && c.state !== "cancelled"), d, week.today) }));
 
   return (
@@ -61,6 +68,7 @@ export default async function TraineeHome() {
         <div><p className="meta">{formatDate(new Date())}</p><h1>היי {firstName(s.displayName)}</h1></div>
       </header>
 
+      {clearanceWarning}
       {(healthState === "declaration_expired" || healthState === "declaration_required") && (
         <p className="banner banner--urgent" role="status"><Icon name="alert" />{healthState === "declaration_required" ? "עוד לא נחתמה הצהרת בריאות." : "הצהרת הבריאות שלך אינה בתוקף."} <Link href="/app/account/health">לחתימה על ההצהרה</Link></p>
       )}

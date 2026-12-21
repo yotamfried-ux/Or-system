@@ -16,3 +16,11 @@ If post-promotion regression occurs:
    `gcloud run services update-traffic or-system --project=or-review-client --region=us-central1 --to-revisions=<PREV_REVISION>=100`
 3. Verify `/api/v1/health` returns the expected `releaseSha`.
 4. Note: Database migrations are expand/contract forward-only; never run destructive down-migrations against production.
+
+## Migration ledger and interruption recovery
+
+The live runner upgrades only a tracked `or_system_db` database via the existing proxy. Never initialize or fill a missing ledger from the presence of a table. Stop an untracked, empty, gapped or divergent release for independent reconciliation with previously deployed source and a restored copy. The runner holds one session advisory lock, waits at most two seconds for a relation lock and sets a 60-second statement limit. It runs each file and records that file in one transaction. New entries have SHA-256 digests. Historical entries without digests retain that uncertainty. Never edit a previously applied migration to clear an error.
+
+Before approval, render the plan with `bash scripts/db/migration-plan.sh` and inspect it with the immutable checkout. Review every pending file for transaction control, DDL duration and backward compatibility. The script's line check is a guard, not a SQL parser. Rehearse the exact changes with representative writes against a restored copy. Ordinary index builds can block writes for their full duration even when acquisition is fast. Where a safe maintenance window is unavailable, stage an independently reviewed concurrent index build outside the transactional runner, verify definition and validity, then use a separately reviewed forward migration. Never ignore a failed index build or mark it applied by hand.
+
+On lost connection, wait for the previous session to exit and verify the ledger against the release. An uncommitted file and its receipt roll back together. Earlier committed files remain applied. Re-run the identical approved checkout only after checking the cause. Keep traffic on the old compatible revision while resolving any conflict. Stop for review if the old revision cannot serve the intermediate schema. The isolated interruption test uses 10,000 rows, an incompatible reader lock, a disconnected migration session, a failed receipt and a second invocation.

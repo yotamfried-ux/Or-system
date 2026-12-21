@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 grant usage on schema extensions to authenticated;
 grant execute on all functions in schema extensions to authenticated;
-select plan(63);
+select plan(137);
 create temp table base as select
   (select count(*) from public.coach_trainees) as rel,
   (select count(*) from public.coach_trainees r where not exists (select 1 from public.memberships m where m.relationship_id = r.id) and r.active) as onboarding,
@@ -70,6 +70,63 @@ do $$ begin perform pg_temp.actor('91000000-0000-4000-8000-000000000003','920000
 select throws_ok($$select business_report_v1(pg_temp.d(-30),pg_temp.d(0))$$,'42501','owner_required','trainee cannot read reports');
 select throws_ok($$select owner_customer_detail_v1('93000000-0000-4000-8000-000000000003')$$,'42501','owner_required','trainee cannot read customer detail');
 
+-- Roster composition, inherited cadence, rescheduling and reminder delivery.
+select throws_ok($$select or_private.cadence_version('94000000-0000-4000-8000-000000000001',null,0,7,30)$$,
+  '42501','owner_required','trainee cannot configure plan cadence');
+select throws_ok($$select or_private.cadence_version(null,'93000000-0000-4000-8000-000000000003',0,7,30)$$,
+  '42501','coach_required','trainee cannot configure a coach override');
+do $$ begin perform pg_temp.actor('91000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000011','aal1'); end $$;
+-- Empty search takes the general path and must agree with the name index
+-- for flags, out-of-range pages, stable ordering and contact projection.
+select is(or_private.roster_page(jsonb_build_object('quick',q),'name',n,2,true),
+          or_private.roster_page(jsonb_build_object('quick',q,'query',''),'name',n,2,true),
+          'roster parity '||q||' offset '||n)
+  from unnest(array['all','inactive','attention','ending']) q cross join unnest(array[0,1000]) n;
+select is(public.owner_customers_v1(jsonb_build_object('quick',q),'name',n,2),
+          public.owner_customers_v1(jsonb_build_object('quick',q,'query',''),'name',n,2),
+          'owner contact projection parity '||q||' offset '||n)
+  from unnest(array['all','inactive','attention','ending']) q cross join unnest(array[0,1000]) n;
+select ok(not has_function_privilege('authenticated','or_private.roster_by_name(uuid,text,int,int,boolean)','execute'),
+          'raw key window cannot be called by authenticated clients');
+select is((or_private.roster_page('{"quick":"ending","tier":"personal","status":"active","expiring_within_days":7}','expiry',1000,25,true)->>'offset')::int,0,'clamp filtered page');
+select is((or_private.roster_page('{"quick":"ending","tier":"personal","status":"active","expiring_within_days":7}','expiry',1000,25,true)->>'total')::int,1,'intersection of roster filters');
+select is((or_private.roster_page('{"quick":"inactive","status":"active"}','name',0,25,true)->>'total')::int,0,'contradictory filters have no rows');
+select is((or_private.my_measurements('93000000-0000-4000-8000-000000000003')->0->>'days')::int,7,'weekly default');
+select is((or_private.my_measurements('93000000-0000-4000-8000-000000000003')->1->>'days')::int,30,'monthly default');
+select is(or_private.my_measurements('93000000-0000-4000-8000-000000000004'),'[]'::jsonb,'freeze suppresses both slots');
+select lives_ok($$select or_private.cadence_version('94000000-0000-4000-8000-000000000001',null,0,14,45)$$,'plan version');
+select lives_ok($$select or_private.cadence_version(null,'93000000-0000-4000-8000-000000000003',0,5,null)$$,'personal override');
+select throws_ok($$select or_private.cadence_version(null,'93000000-0000-4000-8000-000000000003',0,9,7)$$,
+  '40001','stale_revision','stale override rejected');
+select throws_ok($$select or_private.cadence_version(null,'93000000-0000-4000-8000-000000000003',1,0,7)$$,
+  '23514',null,'zero cadence rejected');
+reset role;
+-- If another synthetic acceptance test already published non-default hours,
+-- install the test window as a new version only within this rollback.
+insert into public.business_setting_versions(id,category,version,state,settings,effective_from,change_reason,published_at)
+  select gen_random_uuid(),'notifications',max(version)+1,'published',
+    '{"quiet_hours":{"start":"22:00","end":"08:00"}}',now(),'test clock',now()
+    from public.business_setting_versions where category='notifications' having count(*)>0;
+create function pg_temp.schedule_at(p_t time) returns timestamptz language sql as $$
+ select (or_private.today()+1+p_t) at time zone 'Asia/Jerusalem'
+$$;
+select is((select days from or_private.measurement_schedule(pg_temp.schedule_at('10:00'),'93000000-0000-4000-8000-000000000003') where kind='weight'),5,'personal wins');
+select is((select days from or_private.measurement_schedule(pg_temp.schedule_at('10:00'),'93000000-0000-4000-8000-000000000003') where kind='circumferences'),45,'plan inherited');
+select is(or_private.measurement_quiet('2027-03-25 05:59Z'),true,'winter offset before start');
+select is(or_private.measurement_quiet('2027-03-25 06:00Z'),false,'winter opening');
+select is(or_private.measurement_quiet('2027-03-26 05:00Z'),false,'spring forward preserves Israel opening');
+select is(or_private.measurement_quiet('2027-10-30 19:00Z'),true,'summer closing');
+select is(or_private.measurement_quiet('2027-10-31 05:59Z'),true,'fall back preserves quiet hours');
+select is(or_private.measurement_quiet('2027-10-31 06:00Z'),false,'fall back opening');
+select ok(not has_table_privilege('authenticated','or_private.measurement_cursor','select'),'worker position stays private');
+select is(or_private.deliver_measurements(pg_temp.schedule_at('07:59')),0,'quiet hours local morning');
+select is(or_private.deliver_measurements(pg_temp.schedule_at('08:00')),2,'two due notices delivered');
+select is(or_private.deliver_measurements(pg_temp.schedule_at('08:01')),0,'repeated job creates no duplicate');
+insert into public.progress_metrics(relationship_id,measured_on,weight_kg) values('93000000-0000-4000-8000-000000000003',or_private.today(),70);
+select is((select due_on from or_private.measurement_schedule(pg_temp.schedule_at('10:00'),'93000000-0000-4000-8000-000000000003') where kind='weight'),or_private.today()+5,'entry reschedules weight');
+select is((select count(*) from or_private.measurement_schedule(now()+interval '120 days',null)),0::bigint,'expired memberships do not notify');
+set local role authenticated;
+
 -- ------------------------------------------------------------ B11/B12
 do $$ begin perform pg_temp.actor('91000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000011','aal1'); end $$;
 select is((owner_customers_v1()->>'total')::int,(select rel::int+4 from base),'owner sees every customer including closed relationships');
@@ -83,8 +140,12 @@ select is((owner_customers_v1('{"query":"%"}')->>'total')::int,0,'LIKE wildcards
 select is((owner_customers_v1('{"expiring_within_days":7}')->>'total')::int,1,'expiry window filter');
 select throws_ok($$select owner_customers_v1('{"status":"vip"}')$$,'22023','invalid_filter','unknown status rejected');
 select throws_ok($$select owner_customers_v1('{}','name',0,500)$$,'22023','invalid_page','page size bounded');
+select is(jsonb_array_length(owner_customers_v1('{}','name',100001,25)->'rows'),0,
+  'an offset beyond 100000 returns the true empty page instead of blocking late accounts');
+select is(owner_customers_v1('{}','name',0,1),owner_customers_v1('{"query":""}','name',0,1),
+  'single contact has identical fields and totals without loading all flags');
 select is(jsonb_array_length(owner_customers_v1('{}','name',2,2)->'rows'),2,'second page');
-select is(jsonb_array_length(owner_customers_v1('{}','name',10,2)->'rows'),0,'page beyond end is empty');
+select is(jsonb_array_length(owner_customers_v1('{}','name',(select rel::int+4 from base),2)->'rows'),0,'page beyond end is empty');
 select is((owner_customers_v1('{}','name',0,4)->'rows'->0->>'name'),'=HYPERLINK("x")','stable ordering by name');
 select ok(not (owner_customers_v1()->'rows'->0 ? 'motivation'),'no onboarding free text in list');
 insert into t select 'detail', owner_customer_detail_v1('93000000-0000-4000-8000-000000000003');
@@ -134,7 +195,7 @@ select is((claim_export_v1('98000000-0000-4000-8000-000000000001',(select v->>'d
 select ok((claim_export_v1('98000000-0000-4000-8000-000000000001',(select v->>'download_token' from t where k='ready'))->'file_base64') is null,'second claim returns no file');
 reset role;
 select is((select count(*) from or_private.export_jobs where file is not null),0::bigint,'temporary file deleted after download');
-select is((select count(*) from or_private.audit_events where action in ('export_requested','export_ready','export_downloaded')),3::bigint,'export lifecycle audited without content');
+select is((select count(*) from or_private.audit_events where subject_id='98000000-0000-4000-8000-000000000001' and action in ('export_requested','export_ready','export_downloaded')),3::bigint,'export lifecycle audited without content');
 
 -- ------------------------------------------------ review round 3 follow-ups
 -- Reproducibility: a reversal after the period end does not rewrite that period.
@@ -185,7 +246,55 @@ select is((select count(*) from or_private.audit_events where action='export_fai
 select is((or_private.financial_report_internal(or_private.today()-30, or_private.today()-1, null)->'by_plan'->0->>'plan_code'),'personal-3m','financial report broken down by plan');
 set local role authenticated;
 select pg_temp.actor('91000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000011','aal1');
+select ok(not has_function_privilege('authenticated',fn,'execute')
+          and not has_function_privilege('service_role',fn,'execute'),'no direct roster projection via '||fn)
+from unnest(array['or_private.roster_candidates(jsonb,uuid,uuid[],date)',
+                  'or_private.roster_window(jsonb,text,uuid,int,int,boolean)']) fn;
+select is(public.owner_customers_count_v1(f),(public.owner_customers_v1(f,'expiry',1,1)->>'total')::bigint,
+          'count shares contact scope '||f::text)
+from unnest(array['{"quick":"inactive","plan_code":"personal-3m"}','{"quick":"ending","tier":"personal"}',
+  '{"quick":"attention","status":"frozen"}','{"query":"050-123","expiring_within_days":7}',
+  '{"status":"onboarding"}','{"query":"%"}']::jsonb[]) f;
+select is(public.owner_customers_count_v1('{"quick":"inactive","plan_code":"personal-3m"}'),1::bigint,
+          'closed membership keeps its own plan');
+select throws_ok($$select public.owner_customers_count_v1('{"status":"unknown"}')$$,
+          '22023','invalid_filter','count validates filter even when no records match');
+select throws_ok($$select public.request_export_v1(gen_random_uuid(),'customers','{"expiring_within_days":367}',array['name'])$$,
+          '22023','invalid_filter','request rejects bad filters without reading all customers');
+select throws_ok($$select public.owner_customers_v1('{"tier":"vip"}','last_activity',0,5)$$,
+          '22023','invalid_filter','unsupported tier on ordered contact pages');
+select is((select jsonb_agg(x->>'relationship_id' order by pos)
+             from jsonb_array_elements(or_private.roster_page('{"quick":"all","plan_code":"personal-3m"}',ordering,0,2,true)->'rows')
+             with ordinality as r(x,pos)),
+          (select jsonb_agg(x->>'relationship_id' order by pos)
+             from jsonb_array_elements(public.owner_customers_v1('{"plan_code":"personal-3m"}',ordering,0,2)->'rows')
+             with ordinality as r(x,pos)),
+          'owner roster with plan filter and order '||ordering)
+from unnest(array['name','expiry','remaining_sessions','last_activity']) ordering;
 select is((owner_customers_v1('{"plan_code":"personal-3m"}')->>'total')::int,2,'customer list filters by plan (active and ended customers on that plan)');
+select pg_temp.actor('91000000-0000-4000-8000-000000000003','92000000-0000-4000-8000-000000000003','aal1');
+select throws_ok($$select or_private.edit_contact('93000000-0000-4000-8000-000000000003',0,'Blocked',null,null,null)$$,
+ '42501','owner_required','trainee cannot use the owner contact path');
+select throws_ok($$select or_private.customer_business_page('93000000-0000-4000-8000-000000000003',0,0)$$,
+ '42501','owner_required','trainee cannot see owner payment details');
+select pg_temp.actor('91000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','aal2');
+select throws_ok($$select or_private.edit_contact('93000000-0000-4000-8000-000000000005',0,'Closed',null,null,null)$$,
+ '42501','relationship_unavailable','closed relationship contact rejected');
+select is(or_private.edit_contact('93000000-0000-4000-8000-000000000003',0,'Contact','contact@example.invalid','0500000000','City'),1,'owner contact revision advances');
+select throws_ok($$select or_private.edit_contact('93000000-0000-4000-8000-000000000003',0,'Stale',null,null,null)$$,
+ '40001','stale_revision','stale contact never overwrites current');
+select is(jsonb_array_length(or_private.customer_business_page('93000000-0000-4000-8000-000000000003',0,0)->'payments'),2,'only target payments');
+select is((select sum((j->>'refunded_minor')::int) from jsonb_array_elements(or_private.customer_business_page('93000000-0000-4000-8000-000000000003',0,0)->'payments') j),10000::bigint,'confirmed refunds projected');
 reset role;
+select is((select email from auth.users where id='91000000-0000-4000-8000-000000000003'),'t1@example.test','contact cannot change sign-in identity');
+select is((select motivation from onboarding where relationship_id='93000000-0000-4000-8000-000000000003'),'private motivation text','other answers preserved');
+select is((select count(*) from or_private.audit_events where action='customer_contact_changed' and subject_id='93000000-0000-4000-8000-000000000003' and details='{"revision":1}'),1::bigint,'single content-free audit');
+update memberships set ends_on=or_private.today(),cancellation_requested_on=or_private.today()-5
+  where id='95000000-0000-4000-8000-000000000003';
+set local role authenticated;
+select lives_ok($$select or_private.finish_membership('93000000-0000-4000-8000-000000000003','95000000-0000-4000-8000-000000000003','95000000-0000-4000-8000-000000000777',0,'approved end')$$,'owner records end at requested boundary');
+select lives_ok($$select or_private.finish_membership('93000000-0000-4000-8000-000000000003','95000000-0000-4000-8000-000000000003','95000000-0000-4000-8000-000000000777',0,'approved end')$$,'same cancellation receipt can replay');
+reset role;
+select is((select count(*) from or_private.membership_end_notes n join membership_events e on e.id=n.event_id where e.request_id='95000000-0000-4000-8000-000000000777'),1::bigint,'reason saved once');
 select * from finish();
 rollback;

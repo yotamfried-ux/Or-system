@@ -11,6 +11,7 @@ type Query<T> = PromiseLike<Result<T[]>> & {
 } & {
   not(column:string,operator:"is",value:null):Query<T>;
   limit(n:number):Query<T>;
+  offset(n:number):Query<T>;
   order(column:string,options?:{ascending?:boolean}):Query<T>;
   maybeSingle():PromiseLike<Result<T>>;
   single():PromiseLike<Result<T>>;

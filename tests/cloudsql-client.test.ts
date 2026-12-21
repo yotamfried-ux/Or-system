@@ -5,6 +5,8 @@ const { mockQuery, mockRelease, mockConnect } = vi.hoisted(() => {
   const mockQuery = vi.fn();
   const mockRelease = vi.fn();
   const mockConnect = vi.fn(async () => ({
+    on: vi.fn(),
+    removeListener: vi.fn(),
     query: mockQuery,
     release: mockRelease,
   }));
@@ -14,6 +16,7 @@ const { mockQuery, mockRelease, mockConnect } = vi.hoisted(() => {
 vi.mock("server-only", () => ({}));
 vi.mock("pg", () => {
   class MockPool {
+    on = vi.fn();
     connect = mockConnect;
   }
   return {

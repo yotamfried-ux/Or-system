@@ -4,7 +4,7 @@ import * as axePkg from "@axe-core/playwright";
 import { launchBrowser, loginAsOwner, readOwnerCredentials, settlePage, VIEWPORT_HEIGHT } from "./shared.mjs";
 
 const AxeBuilder = axePkg.AxeBuilder ?? axePkg.default?.AxeBuilder ?? axePkg.default ?? axePkg;
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
 const AUDIT_WIDTHS = [390, 1440];
 
 /** Audit a single page at the given viewport width and return structured axe findings. */
@@ -92,8 +92,8 @@ async function main() {
   writeFileSync(outFile, JSON.stringify(report, null, 2) + "\n");
   console.log(`Axe audit wrote ${outFile} (pages=${results.length}, violations=${totalViolations}, criticalOrSerious=${criticalOrSerious.length}).`);
 
-  if (criticalOrSerious.length > 0) {
-    console.error(`Critical/serious axe violations detected: ${criticalOrSerious.join(", ")}`);
+  if (totalViolations > 0) {
+    console.error(`WCAG violations detected: ${totalViolations}. See axe-results.json for all impacts.`);
     process.exitCode = 1;
   }
 }

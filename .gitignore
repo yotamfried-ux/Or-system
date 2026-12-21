@@ -19,3 +19,8 @@ docs/frontend/evidence/raw/
 
 verify-evidence/
 .verification-passed
+
+# Keep local review data and short-lived workload identity files out.
+gha-creds-*.json
+*.p12
+*.pfx

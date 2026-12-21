@@ -13,6 +13,9 @@ export async function reportPain(calendarWorkoutId: string, notes: string, opera
   return { ok: true, data: null };
 }
 
+import { asUser } from "@/server/trainee";
+import { z } from "zod";
+import { loadWorkout, workoutChoices } from "@/lib/workout/load";
 import type { QueuedOp } from "@/lib/workout/queue";
 import { requireService } from "@/lib/session";
 
@@ -25,10 +28,16 @@ export async function sync(op:QueuedOp) {
   return {data,error:error ? {code:error.code,message:error.message}:null};
 }
 
-export async function canonical(id:string) {
+export async function canonical(calendarWorkoutId:string) {
   await requireService();
-  const db=await requestDb();
-  const {data:session}=await db.from("workout_sessions").select("revision, state").eq("id",id).single();
-  const {data:sets}=await db.from("workout_sets").select("item_id, ordinal, weight_kg, reps, completed").eq("session_id",id);
-  return {session,sets};
+  const workout = await loadWorkout(calendarWorkoutId);
+  return "sessionId" in workout ? workout : null;
+}
+
+export async function choices(sessionId:string,itemId:string|null,page:number) {
+  await requireService();
+  z.uuid().parse(sessionId);
+  z.uuid().nullable().parse(itemId);
+  z.int().min(1).max(2147483647).parse(page);
+  return asUser(client=>workoutChoices(client,sessionId,itemId,page));
 }

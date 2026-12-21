@@ -1,28 +1,32 @@
-# Runbook: Mail & Transactional Auth Emails (`Q04`)
+# Transactional mail operations
 
-## Architecture
-- **Transport (`src/server/email.ts`):** Provider-neutral `EmailTransport`:
-  - `resend`: active when `RESEND_API_KEY`, `EMAIL_FROM`, and `NEXT_PUBLIC_APP_URL` are set.
-  - `smtp`: active when `EMAIL_SMTP_HOST`, `EMAIL_SMTP_PORT` (587 STARTTLS or 465 TLS), `EMAIL_SMTP_USER`, `EMAIL_SMTP_PASS`, `EMAIL_FROM`, and `NEXT_PUBLIC_APP_URL` are set.
-  - Fails closed (`emailConfigured() === false`) if no provider is configured.
-- **Outbox (`auth.email_outbox`):** PostgreSQL 15 transactional outbox claimed via `auth.claim_email_outbox(p_limit)` (`FOR UPDATE SKIP LOCKED`, 5-minute lease).
+Keep `PUBLIC_REGISTRATION=off` and `EMAIL_PROVIDER=disabled` until the separate release decisions. A disabled transport is an intentional no-op. An incomplete explicit Resend configuration fails the scheduled delivery heartbeat. A green heartbeat alone never demonstrates inbox delivery.
 
-## Diagnostics (No PII/Tokens in Logs)
-Check queue status without exposing recipient addresses or tokens:
+## Release sequence
+
+1. Review the migration on a populated copy. Drain older workers and disable scheduling during the cutover. An older binary lacks conditional acknowledgement and cannot safely share active leases. Deploy the additive lease column and functions before switching the workers. For rollback, stop all new attempts first and reconcile uncertain receipts before switching back. Preserve the outbox and migrations.
+2. When the external activation is authorized, use a dedicated verified sending domain and sending-only key. Store the sending and webhook credentials in separate versioned Secret Manager secrets. Bind specific versions to the service identity. Verify the runtime origin is the approved HTTPS origin, then configure `EMAIL_PROVIDER=resend`, `EMAIL_FROM`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `APP_ORIGIN`. Leave both test flags and the endpoint override unset. Never use another project's sender. The explicit legacy transports are outside the production activation procedure.
+3. Subscribe the signed HTTPS endpoint at `/api/v1/webhooks/resend` to sent, delivered, delivery_delayed, failed, bounced and complained email events. Use the isolated database and loopback cases first. Only after authorization use a designated controlled mailbox and a provider test address for adverse events. Verify a single use of the link, redacted logs, receipt reconciliation, retry and rotation. Keep registration closed throughout.
+4. Isolate incidents by disabling the transport and stopping the scheduled trigger. Revoke a compromised credential, deploy a replacement version and verify old access has ended. Rotate the webhook secret in coordination with the endpoint. Replay verified provider events missed during the cutover. Record time bounds, aggregate outcomes and the release SHA.
+
+## Delivery and recovery
+
+Registration, verification resend, password reset, activation and email-change challenges stage their messages in the identity transaction when delivery is enabled. Registration requires a configured provider. Direct sends target their own key after commit. Standalone security notices remain best effort. The scheduled worker also backfills otherwise unqueued valid recovery tokens. An accepted message may later bounce. No local transaction can guarantee exactly one side effect outside PostgreSQL.
+
+Each claim gets a new UUID with a five-minute lease. The worker checks status, lease and expiration again on completion. The last expired attempt becomes a dead letter. A transient error is retried with exponential backoff, jitter and a bounded numeric Retry-After. A permanent rejection ends attempts. Provider retries reuse the original idempotency key. Never infer non-delivery solely from an expired lease.
+
+Use a restricted database role in the approved operational environment. Keep email bodies, addresses, challenge IDs, webhook signatures and keys out of incident reports.
+
 ```sql
-select kind, status, last_error_class, last_error_code, count(*)
+select status, delivery_status, last_error_class, count(*),
+       min(next_attempt_at) filter (where status in ('queued','failed')) as oldest_due,
+       count(*) filter (where status='sending' and locked_until<now()) as expired
 from auth.email_outbox
-where created_at > now() - interval '24 hours'
-group by 1, 2, 3, 4
-order by 5 desc;
+group by 1,2,3 order by 1,2,3;
 ```
 
-## Dead-Letter Recovery
-1. Verify Secret Manager credentials (`RESEND_API_KEY` or `EMAIL_SMTP_*`) and sender domain SPF/DKIM/DMARC.
-2. Requeue transient/config dead-letters after fixing the underlying cause:
-```sql
-update auth.email_outbox
-set status = 'queued', attempts = 0, dead_lettered_at = null, next_attempt_at = now()
-where status = 'dead_letter' and last_error_class in ('transient', 'config');
-```
-3. Trigger `/api/internal/jobs` (`job=email_delivery`) with `Authorization: Bearer $CRON_SECRET`.
+For expired final attempts, compare the provider receipt and event history before deciding on any reissue. Suppress further sends to complained or invalid addresses. Correct configuration before attempting a fresh challenge. Never requeue entire classes of messages, reuse expired links or force a sent status. Use the user-initiated resend or recovery flow for a new challenge. Inspect the aggregate `email_queue` log and heartbeat for delayed, dead, expired and adverse counts.
+
+## Local verification
+
+On a new disposable loopback database run `npx vitest run -c vitest.database.config.ts` with the runtime role. For browser verification start the built application with `OR_EPHEMERAL=1`, `EMAIL_PROVIDER=test_loopback`, `EMAIL_API_URL_LOOPBACK=http://127.0.0.1:3199/emails`, synthetic sender, local origin and synthetic webhook secret. Enable the registration gate only in that isolated process. Run `node --test --test-concurrency=1 tests/integration/{self-registration,first-password,resend-webhook}.mjs`. Never configure a real provider for this test.

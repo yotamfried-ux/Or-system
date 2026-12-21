@@ -27,6 +27,11 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 test("landing V5: sections in order, no unapproved testimonials, FAQ, canonical WhatsApp", async ({ page }) => {
   await page.goto("/");
+  const lead=page.locator(".v5-lead-slot");
+  if(await lead.count()) {
+    await expect(lead).toHaveAttribute("id","contact");
+    await expect(lead.locator(".lp-hp")).toHaveCSS("clip-path","inset(50%)");
+  }
   const order = await page.locator("main > section").evaluateAll((els) => els.map((e) => e.id || e.className.split(" ")[0]));
   expect(order).toEqual(["sec-hero", "sec-myths", "sec-about", "sec-tracks", "v5-lp-motiv", "sec-timeline", "sec-app", "sec-fitcheck", "sec-questionnaire", "sec-faq", "sec-closing"]);
   // Draft testimonials and the unsourced "+100" figure stay hidden until Or approves them.
@@ -72,17 +77,29 @@ test("tracks: PRIVATE and SHARED turn over by keyboard; ONLINE opens the Basic/P
     await page.keyboard.press("Enter");
     await expect(root).toHaveClass(/v5-is-flipped/);
     await expect(front).toHaveAttribute("aria-hidden", "true");
+    await expect(back.locator(".v5-svc-back")).toBeFocused();
     expect(await back.locator("li").count()).toBeGreaterThan(2);
     expect(decode(await back.locator("a[href^='https://wa.me/']").getAttribute("href")).text).toBe(WA_MESSAGES[card]);
     await back.locator(".v5-svc-back").click();
     await expect(root).not.toHaveClass(/v5-is-flipped/);
+    await expect(more).toBeFocused();
   }
-  await page.locator(".v5-svc-compare-link").click();
+  await expect(page.locator("#sec-tracks a[href='/online']")).toBeVisible();
+  const trigger=page.locator("button.v5-svc-compare-link");
+  await trigger.focus();
+  await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator("tbody tr")).toHaveCount(5);
+  await expect(dialog.locator("tbody tr")).toHaveCount(L.online.compare.length);
+  await expect(dialog.getByRole("button",{name:"סגירה"})).toBeFocused();
+  const video=dialog.getByRole("row",{name:/בדיקת טכניקה/});
+  await expect(video.locator("td").first()).toContainText("לא כלול");
+  await expect(video.locator("td").last()).toHaveText("עד 3 סרטונים בשבוע");
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("link")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
   await expect(page.locator("body")).not.toContainText("₪");
 });
 
@@ -109,4 +126,26 @@ test("online page is still reachable and keeps its two packages", async ({ page 
   await expect(page.getByRole("heading", { level: 1, name: "ליווי אונליין" })).toBeVisible();
   await expect(page.locator(".lp-pk__card")).toHaveCount(2);
   await expect(page.locator(".lp-cmp tbody tr")).toHaveCount(L.online.compare.length);
+});
+
+test("both online plans and each comparison cell fit without horizontal scrolling on narrow screens", async ({ page }) => {
+  await page.goto("/online");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 390, 430, 480, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    const table = page.locator(".lp-cmp__wrap");
+    await expect(table.getByRole("columnheader", { name: "PREMIUM" })).toBeVisible();
+    const clearance = await table.evaluate(el => {
+      el.focus();
+      el.scrollIntoView({ block: "start", behavior: "instant" });
+      return el.getBoundingClientRect().top - document.querySelector(".lp-pill")!.getBoundingClientRect().bottom;
+    });
+    expect(clearance, `focused comparison under sticky navigation at ${width}px`).toBeGreaterThanOrEqual(0);
+    const dimensions = await table.evaluate(el => ({
+      hiddenWidth: el.scrollWidth - el.clientWidth,
+      clippedCells: [...el.querySelectorAll("td,th")].filter(cell => cell.scrollWidth > cell.clientWidth + 1).length,
+      wrappedPlanNames: [...el.querySelectorAll("thead bdi")].filter(name => name.getClientRects().length !== 1).length,
+    }));
+    expect(dimensions, `plan comparison at ${width}px`).toEqual({ hiddenWidth: 0, clippedCells: 0, wrappedPlanNames: 0 });
+  }
 });

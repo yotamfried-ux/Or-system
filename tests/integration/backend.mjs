@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
+import { Client } from "pg";
 import {admin,anonymous,synthetic,db} from "../../scripts/verify/fixture.mjs";
 const {OR_TEST_APP_URL:app,CRON_SECRET:cron}=process.env;
 function result(response, action) {
@@ -152,9 +153,36 @@ test("Auth, relationship isolation, GCS and versioned Cloud Run routes", async (
       headers: { Authorization: `Bearer ${credential}` },
     });
     assert.equal((await jobs("wrong")).status, 401);
+    const trigger = (query, token = cron) => fetch(`${app}/api/internal/jobs${query}`, {
+      method:"POST", headers:{Authorization:`Bearer ${token}`},
+    });
+    assert.equal((await trigger("?job=engagement","wrong")).status,401);
+    for(const query of ["","?job=unknown","?job=engagement&job=email_delivery"]) {
+      assert.equal((await trigger(query)).status,400);
+    }
+    for (const job of ["email_delivery","engagement","membership","export_purge","retention","media_deletion","eos_export"]) {
+      const selected = await trigger("?job="+job);
+      assert.equal(selected.status,200,job);
+      assert.deepEqual((await selected.json()).jobs,[{job,ok:true}]);
+    }
+    // A duplicate must not claim a successful heartbeat for a pending worker.
+    const holder=new Client({connectionString:db});
+    const heartbeat=()=>sql("select attempted_at::text from or_private.job_runs where job='engagement'");
+    const previous=heartbeat();
+    await holder.connect();
+    try {
+      await holder.query("begin");
+      await holder.query("select pg_advisory_xact_lock(389124741)");
+      const busy=await trigger("?job=engagement");
+      assert.equal(busy.status,202);
+      assert.deepEqual((await busy.json()).jobs,[{job:"engagement",ok:true,skipped:"busy"}]);
+      assert.equal(heartbeat(),previous);
+    } finally {await holder.end();}
+    assert.equal((await trigger("?job=engagement")).status,200);
+    assert.notEqual(heartbeat(),previous);
     const response = await jobs(cron);
     assert.equal(response.status, 200);
-    assert.equal(sql("select count(*) from or_private.job_runs where outcome='succeeded'"), "6");
+    assert.equal(sql("select count(*) from or_private.job_runs where outcome='succeeded'"), "7");
     if (approvedDeletion) {
       const { mediaId, bucket, objectName } = approvedDeletion;
       assert.equal(sql(`select state from public.private_media where id='${mediaId}'`), "deleted");

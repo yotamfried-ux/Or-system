@@ -1,9 +1,11 @@
+import {appOrigin} from "@/server/app-origin";
 import type { MetadataRoute } from "next";
 
 // LP07: indexing only when explicitly enabled for the published public site; review stacks stay noindex.
+export const dynamic="force-dynamic";
 export default function robots(): MetadataRoute.Robots {
   const on = process.env.LANDING_INDEXING === "on";
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
+  const base = appOrigin() ?? "http://127.0.0.1:3000";
   // Review deployment (synthetic data): fetching is allowed so testing/AI tools can read pages; indexing stays off via
   // the X-Robots-Tag header and the robots meta tag (a Disallow would hide that noindex from crawlers).
   // Google-Extended (Gemini) and URL-context fetchers are named explicitly so no default or cached rule opts them out.

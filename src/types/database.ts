@@ -325,14 +325,14 @@ isOneToOne: false
                   ]
                 },"exercises": {
                   Row: {
-                    "archived_at": string | null,"category": string,"coach_id": string,"common_mistakes": string,"muscles":string,"equipment": (string)[],"id": string,"instructions": string,"key_points": string,"name": string,"name_en": string,"notes": string,"updated_at": string
+                    "alternatives_na": boolean,"revision": number,"archived_at": string | null,"category": string,"coach_id": string,"common_mistakes": string,"muscles":string,"equipment": (string)[],"id": string,"instructions": string,"key_points": string,"name": string,"name_en": string,"notes": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"category": string,"coach_id": string,"common_mistakes"?: string,"equipment"?: (string)[],"id": string,"instructions"?: string,"key_points"?: string,"name": string,"name_en"?: string,"notes"?: string,"updated_at"?: string
+                    "alternatives_na"?: boolean,"revision"?: number,"muscles"?:string,"archived_at"?: string | null,"category": string,"coach_id": string,"common_mistakes"?: string,"equipment"?: (string)[],"id": string,"instructions"?: string,"key_points"?: string,"name": string,"name_en"?: string,"notes"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"category"?: string,"coach_id"?: string,"common_mistakes"?: string,"equipment"?: (string)[],"id"?: string,"instructions"?: string,"key_points"?: string,"name"?: string,"name_en"?: string,"notes"?: string,"updated_at"?: string
+                    "alternatives_na"?: boolean,"revision"?: number,"muscles"?:string,"archived_at"?: string | null,"category"?: string,"coach_id"?: string,"common_mistakes"?: string,"equipment"?: (string)[],"id"?: string,"instructions"?: string,"key_points"?: string,"name"?: string,"name_en"?: string,"notes"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1611,6 +1611,10 @@ isOneToOne: false
 "pi_controls_v1":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"pi_confirm_claim_v1":
+{ Args: { "p_claim": string,"p_id": string }; Returns: boolean },
+"pi_record_delivery_v2":
+{ Args: { "p_claim": string,"p_code": string,"p_id": string,"p_status": number }; Returns: boolean },
 "pi_next_report_v1":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -2063,6 +2067,8 @@ isOneToOne: false
 "set_purpose_consent_v1":
 { Args: { "p_granted": boolean,"p_notice_version_id"?: string,"p_purpose": string,"p_request_id": string }; Returns: Json
                            },
+"set_trainee_bonus_v2":
+{ Args: { "p_exercise_id": string,"p_prescription": Json,"p_relationship_id": string,"p_expected_activation": string | null }; Returns: undefined },
 "set_trainee_bonus_v1":
 { Args: { "p_exercise_id": string,"p_prescription": Json,"p_relationship_id": string }; Returns: undefined
                            },

@@ -7,3 +7,27 @@ test-results
 playwright-report
 .env*
 !.env.example
+
+# Keep local review data and short-lived workload identity files out.
+gha-creds-*.json
+*.p12
+*.pfx
+.npmrc
+**/.npmrc
+**/.env*
+**/gha-creds-*.json
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+.review-credentials*
+**/.review-credentials*
+*.key
+*.pem
+docs/frontend/evidence/raw
+coverage
+*.tsbuildinfo
+.verification-passed
+.next*
+docs/evidence
+docs/frontend/evidence

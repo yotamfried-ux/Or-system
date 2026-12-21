@@ -6,7 +6,6 @@
 // semi-transparent layers or images); prototype links are NOT readable in this
 // runtime (interactivity API unavailable), so navigation is not measured here.
 const EXCLUDE = ['00 ·', '15 ·'];
-const hex = (c) => c;
 function lum(c) { const f = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); }
 function ratio(a, b) { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
 function solid(node) { if (!('fills' in node) || node.fills === figma.mixed) return null; const f = (node.fills || []).filter((p) => p.visible !== false && p.type === 'SOLID' && (p.opacity === undefined || p.opacity > 0.95)); return f.length ? f[f.length - 1].color : null; }

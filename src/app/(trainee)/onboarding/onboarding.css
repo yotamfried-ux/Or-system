@@ -8,3 +8,5 @@
 .ob-steps li[aria-current="step"] { border-color: var(--ink); color: var(--ink); } .ob-steps li[aria-current="step"] .num { background: var(--ink); color: #fff; }
 .ob-steps li.is-done .num { background: var(--ok); color: #fff; }
 .ob-terms { white-space: pre-wrap; background: var(--surface-2); border-radius: var(--r-row); padding: 14px; max-height: 280px; overflow-y: auto; }
+
+.ob-fields { min-inline-size: 0; border: 0; padding: 0; margin: 0; }

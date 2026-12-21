@@ -1,3 +1,4 @@
+import {WHATSAPP,waLink} from "@/content/business";
 import Link from "next/link";
 import { requestDb } from "@/lib/db/server";
 import { Wordmark } from "@/components/ui/brand";
@@ -23,26 +24,31 @@ export async function LegalDoc({ kind, title }: { kind: "privacy_notice" | "acce
           </>
         ) : kind === "accessibility" ? (
           <>
-            <p style={{ lineHeight: 1.8 }}>אנו פועלים להנגשת האתר והאפליקציה לאנשים עם מוגבלויות. ההנגשה מבוצעת בהתאם לתקן הישראלי ת״י 5568 ברמת AA, ובהתייחסות להנחיות WCAG 2.2 ברמה AA כיעד הנדסי.</p>
-            <section className="stack-sm"><h2 style={{ fontSize: 22 }}>מה בוצע</h2>
+            <p>אנחנו עובדים על הנגשת האתר והאפליקציה. מטרתנו היא לאפשר שימוש גם במקלדת, בהגדלת תצוגה ובטכנולוגיות מסייעות.</p>
+            <section className="stack-sm">
+              <h2 style={{ fontSize: 22 }}>התאמות שביצענו</h2>
               <ul style={{ lineHeight: 1.8 }}>
-                <li>מבנה סמנטי, כותרות וקישור דילוג לתוכן.</li>
-                <li>תמיכה מלאה בעברית ובכיווניות מימין לשמאל, כולל רצפים משולבים של עברית ואנגלית.</li>
-                <li>ניווט במקלדת וסימון מיקוד גלוי.</li>
-                <li>תוויות לשדות טופס והודעות שגיאה מוצמדות לשדה.</li>
-                <li>כיבוד העדפת הפחתת תנועה של מערכת ההפעלה.</li>
-                <li>תמונות תוכן כוללות טקסט חלופי; תמונות קישוט מוסתרות מקוראי מסך.</li>
-              </ul></section>
-            <section className="stack-sm"><h2 style={{ fontSize: 22 }}>מגבלות ידועות</h2>
-              <p style={{ lineHeight: 1.8 }}>ייתכן שחלקים מהאתר עדיין אינם נגישים במלואם. בדיקות ידניות עם קורא מסך (NVDA, VoiceOver) טרם הושלמו ולכן אין הצהרה על עמידה מלאה בתקן. אם נתקלתם בקושי, פנו אלינו ונעשה כל מאמץ לספק חלופה נגישה.</p></section>
-            <section className="stack-sm"><h2 style={{ fontSize: 22 }}>פניות בנושא נגישות</h2>
-              <p style={{ lineHeight: 1.8 }}>פרטי רכז/ת הנגישות ודרכי הפנייה יפורסמו כאן לאחר אישורם על ידי אור.</p></section>
+                <li>קישור דילוג לתוכן הראשי בתחילת הדף.</li>
+                <li>כותרות ותוויות בעברית ותצוגה מימין לשמאל.</li>
+                <li>התאמת התצוגה למסכים צרים, כולל בדוחות הכספיים ובעורך התרגילים.</li>
+              </ul>
+            </section>
+            <section className="stack-sm">
+              <h2 style={{ fontSize: 22 }}>מה עדיין בבדיקה</h2>
+              <p>בדיקות הניגודיות, השימוש בקוראי מסך ונגישות המסמכים להורדה טרם הסתיימו. אנחנו בודקים את האתר לפי ת״י 5568, ובנוסף לפי הנחיות <bdi lang="en">WCAG 2.2 AA</bdi>. עדיין אין אישור לעמידה מלאה בדרישות.</p>
+            </section>
           </>
         ) : (
           <div className="banner banner--info" role="status">
             <p>הנוסח המלא של העמוד הזה בהכנה ויפורסם לאחר אישור משפטי ואישור של אור.</p>
           </div>
         )}
+        {kind==="accessibility" && <section className="stack-sm" aria-labelledby="access-contact">
+          <h2 id="access-contact" style={{fontSize:22}}>דיווח על בעיית נגישות ובקשת חלופה</h2>
+          <p>אפשר לפנות לבית העסק בטלפון או בהודעה. כדאי לציין באיזה עמוד נתקלתם בקושי ומה רציתם לעשות. אין צורך למסור סיסמה או מידע רפואי.</p>
+          <p><a href={"tel:"+WHATSAPP.international}>התקשרו למספר <bdi dir="ltr">{WHATSAPP.local}</bdi></a></p>
+          <p><a href={waLink({text:"היי אור, אני רוצה לפנות בנושא נגישות."})} rel="noreferrer">פתיחת שיחה בנושא נגישות בוואטסאפ</a></p>
+        </section>}
         <p><Link href="/">חזרה לדף הבית</Link></p>
       </main>
     </div>

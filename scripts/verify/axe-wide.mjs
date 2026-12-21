@@ -22,10 +22,11 @@ const routes = {
 
 // Interactive states: [role, path, label, action]
 const states = [
-  ["visitor", "/", "mobile menu open", async (p) => { if ((p.viewportSize()?.width ?? 0) < 768) await p.locator(".lp-menu summary").click(); }],
-  ["visitor", "/", "faq item open", async (p) => { await p.locator(".lp-faq2 details").first().locator("summary").click(); }],
+  ["visitor", "/", "mobile menu open", async (p) => { if ((p.viewportSize()?.width ?? 0) < 768) await p.locator(".v5-lp-menu summary").click(); }],
+  ["visitor", "/", "plan comparison dialog", async (p) => { await p.locator("button.v5-svc-compare-link").click(); await p.getByRole("dialog").waitFor(); }],
+  ["visitor", "/", "faq item open", async (p) => { await p.locator(".v5-lp-faq2 details").first().locator("summary").click(); }],
   ["visitor", "/", "PRIVATE + SHARED cards turned over", async (p) => { for (const c of ["private", "shared"]) await p.locator(`[data-card=${c}] .v5-svc-more`).click(); await p.waitForTimeout(700); }],
-  ["visitor", "/", "questionnaire answered", async (p) => { const q = p.locator(".lp-quiz"); for (const n of ["להתחזק", "קצת ניסיון", "3"]) await q.getByRole("radio", { name: n, exact: true }).check(); await q.getByRole("radio").last().check(); }],
+  ["visitor", "/", "questionnaire answered", async (p) => { const q = p.locator("#sec-questionnaire"); for (const n of ["להתחזק", "קצת ניסיון", "3"]) await q.getByRole("radio", { name: n, exact: true }).check(); await q.getByRole("radio").last().check(); }],
   ["visitor", "/", "lead form validation error", async (p) => { await p.getByRole("button", { name: "שליחת פנייה" }).click(); await p.waitForTimeout(400); }],
   ["visitor", "/login", "login error", async (p) => { await p.locator("#email").fill("nobody@example.test"); await p.locator("#password").fill("wrong-password-1"); await p.getByRole("button", { name: "כניסה", exact: true }).click(); await p.getByRole("alert").first().waitFor(); }],
   ["coach", "/coach/account", "password change errors", async (p) => { const f = p.locator("#password form"); await f.getByLabel("סיסמה נוכחית", { exact: true }).fill("wrong-password-1"); await p.locator("#ac-new-password").fill("short"); await p.locator("#ac-new-confirm").fill("other"); await f.getByRole("button", { name: "עדכון הסיסמה" }).click(); await p.waitForTimeout(800); }],
@@ -47,7 +48,8 @@ async function audit(page, role, label, width) {
     violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")) })) };
 }
 
-const browser = await chromium.launch();
+if(!/^http:\/\/127\.0\.0\.1:[0-9]+$/.test(base)) throw Error("Verification requires loopback");
+const browser = await chromium.launch(process.env.TEST_CHROMIUM?{executablePath:process.env.TEST_CHROMIUM}:{});
 const results = [];
 try {
   for (const width of [390, 1440]) {
@@ -56,7 +58,8 @@ try {
       const page = await ctx.newPage();
       await authorizeScreen(page, base, role);
       for (const path of paths) { await page.goto(base + path, { waitUntil: "networkidle" }); results.push(await audit(page, role, path, width)); }
-      for (const [r, path, label, act] of states.filter((s) => s[0] === role)) {
+      for (const [, path, label, act] of states.filter((s) => s[0] === role)) {
+        if(label==="mobile menu open" && width>=768) continue;
         await page.goto(base + path, { waitUntil: "networkidle" });
         try { await act(page); results.push(await audit(page, role, `${path} · ${label}`, width)); }
         catch (e) { results.push({ role, label: `${path} · ${label}`, width, error: String(e.message || e).split("\n")[0] }); }
@@ -72,4 +75,4 @@ const bad = results.filter((r) => r.violations?.length);
 const errors = results.filter((r) => r.error);
 console.log(`axe-wide: ${results.length} audits, ${bad.length} with violations, ${errors.length} state errors.`);
 for (const r of [...bad, ...errors]) console.log(r.width, r.role, r.label, r.error ?? JSON.stringify(r.violations));
-if (bad.length) process.exitCode = 1;
+if (bad.length || errors.length) process.exitCode = 1;

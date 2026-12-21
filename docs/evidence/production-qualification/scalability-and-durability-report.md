@@ -1,5 +1,7 @@
 # Scalability, Data Architecture, Growth & Durability Report
 
+> Historical record only. Refer to the [independent execution record](independent-results.md) and [current gates](gate-matrix.md) for this candidate. Earlier completion labels and configuration snapshots are unverified.
+
 - **Date:** 2026-12-14
 - **Branch:** `feat/production-qualification-completion`
 - **Authoritative Infrastructure Baseline:**
@@ -24,18 +26,6 @@
 - **Technique Video Concurrency Cap (3/week):** `or_private.reserve_private_media` locks `coach_trainees FOR UPDATE` and atomically enforces max 3 active/ready `technique_video` rows per Israel week (Sunday 00:00 `Asia/Jerusalem`), mapping `PT409` to HTTP `409` in `/api/v1/media`. Failed/expired reservations do not consume allowance.
 - **Optimistic Concurrency & Idempotency:** Added `exercises.revision` + `save_exercise_v3` (`PT409` on stale revision); added client idempotency keys to `recordPaymentAction` and `recordRefundAction`.
 
-## 3. Scale Tiers & Capacity / Growth Model (1, 3, 5 Years)
+## 3. Superseded capacity statements
 
-| Tier | Target Envelope | Empirical Test Status | Limiting Resource |
-|---|---|---|---|
-| **S0** | 500 trainees, >=100k records, 25 concurrent | **VERIFIED (isolated 161-client pagination + durability oracle in CI)**; 500-trainee coach dashboard p95 = 2,186 ms (Cloud Build) | `db-f1-micro` 0.6 GB RAM & max ~25-100 connections |
-| **S1** | 2,000 trainees, ~1M records, 100 concurrent | **NOT_TESTED** (synthetic manifest deterministic; live/CI blocked by `db-f1-micro`) | Cloud SQL `db-f1-micro` connection & buffer pool saturation |
-| **S2** | 10,000 trainees, ~10M records, 250 concurrent | **NOT_TESTED** | Requires `db-custom-2-8192` + PgBouncer/pooler + Cloud Run `maxScale >= 10` |
-| **S3** | 100,000 trainees, ~100M records, 1,000 concurrent | **NOT_TESTED** | Requires read replicas, monthly table partitioning (`chat_messages`, `progress_metrics`), GCS lifecycle |
-
-### Connection Pool & Cloud Run Math
-- Current production: `maxScale = 5`, `pg` pool max per instance should remain `<= 5` (`5 * 5 = 25` max connections) to avoid exhausting `or-review-pg` (`db-f1-micro`).
-- **Storage Growth Estimate (S0 -> S1 over 1–5 years):**
-  - Year 1 (500 active trainees, ~150k rows): ~85 MB DB + ~25 GB GCS media (~$10–$15/mo on `db-f1-micro` + GCS).
-  - Year 3 (1,500 trainees, ~1.2M rows): ~700 MB DB + ~120 GB GCS media; upgrade to `db-g1-small` or `db-custom-1-3840` + PITR (~$35–$65/mo).
-  - Year 5 (3,000+ trainees, ~3M+ rows): ~2.2 GB DB + ~300 GB GCS media; `db-custom-2-8192` + PITR (~$120–$180/mo).
+The earlier assertion that a 161-client scenario demonstrated S0 was incorrect. That case exercised pagination only. The suggested database tiers, replicas and partitions were unverified hypotheses. See [actual fixtures and loads](independent-results.md#scale-and-data-integrity), [storage estimates](storage-growth.md) and [current review inventory](data-paths.md). Full production capacity remains unverified.

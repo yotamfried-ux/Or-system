@@ -1,11 +1,12 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { membershipRequest, privacyRequest } from "./actions";
 
 export function CancellationButton({ id, revision, pending: isPending, deadline }: { id: string; revision: number; pending: boolean; deadline: string | null }) {
   const router = useRouter(); const [busy, start] = useTransition(); const [err, setErr] = useState<string | null>(null); const [open, setOpen] = useState(false);
+  const request = useRef<string|null>(null);
   const action = isPending ? "withdraw_cancellation" : "request_cancellation";
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -13,10 +14,11 @@ export function CancellationButton({ id, revision, pending: isPending, deadline 
       <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl">
           <Dialog.Title>{isPending ? "לבטל את בקשת הסיום?" : "לשלוח בקשה לסיום המסגרת?"}</Dialog.Title>
-          <Dialog.Description className="muted">{isPending ? "המסגרת תמשיך כרגיל." : "הבקשה נשמרת עם תאריך היום. מועד ההודעה המוקדמת והתנאים נקבעים לפי התקנון שנחתם; אור תיצור קשר לגבי ההמשך."}{deadline && isPending ? ` מועד אחרון לפי התקנון: ${deadline.split("-").reverse().join(".")}.` : ""}</Dialog.Description>
+          <Dialog.Description className="muted">{isPending ? "המסגרת תמשיך כרגיל." : "הבקשה נשמרת עם תאריך היום. מועד ההודעה המוקדמת והתנאים נקבעים לפי התקנון שנחתם. אור תיצור קשר לגבי ההמשך."}{deadline ? ` מועד אחרון לפי התקנון: ${deadline.split("-").reverse().join(".")}.` : ""}</Dialog.Description>
           {err && <p className="banner banner--urgent" role="alert" style={{ marginTop: 12 }}>{err}</p>}
           <div className="dialog-actions">
-            <button className="btn btn--primary" disabled={busy} onClick={() => start(async () => { setErr(null); const r = await membershipRequest(id, revision, action); if (r.ok) { setOpen(false); router.refresh(); } else setErr(r.message); })}>{busy ? "שולח…" : isPending ? "כן, להמשיך במסגרת" : "שליחת הבקשה"}</button>
+            <button className="btn btn--primary" disabled={busy} onClick={() => start(async () => { setErr(null); const r = await membershipRequest(id, revision, action, request.current ??= crypto.randomUUID())
+                .catch(()=>({ok:false as const,message:"לא התקבל אישור. אפשר לנסות לשלוח שוב."})); if (r.ok) { setOpen(false); router.refresh(); } else setErr(r.message); })}>{busy ? "שולח…" : isPending ? "כן, להמשיך במסגרת" : "שליחת הבקשה"}</button>
             <Dialog.Close asChild><button className="btn btn--ghost">חזרה</button></Dialog.Close>
           </div>
         </Dialog.Content>

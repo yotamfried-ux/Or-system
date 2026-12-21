@@ -1,10 +1,11 @@
+import {appOrigin} from "@/server/app-origin";
 import { requestDb } from "@/lib/db/server";
 import { privateUrl } from "@/server/gcs";
 
 // exercise_videos RLS requires visibility of the exercise and its approval.
 export async function GET(_:Request,{params}:{params:Promise<{name:string}>}) {
   const {name}=await params;
-  const origin=process.env.NEXT_PUBLIC_APP_URL;
+  const origin=appOrigin();
   if(!origin||!/^[a-f0-9-]{36}\.(mp4|webm)$/.test(name)) return new Response(null,{status:404});
   const db=await requestDb();
   if(!(await db.auth.getUser()).data.user) return new Response(null,{status:401});

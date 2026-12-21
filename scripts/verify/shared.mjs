@@ -13,6 +13,7 @@ export async function launchBrowser() {
   if (!chromium) throw new Error("Playwright chromium export not found.");
   return chromium.launch({
     headless: true,
+    executablePath: process.env.TEST_CHROMIUM || undefined,
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 }

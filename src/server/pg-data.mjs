@@ -37,7 +37,7 @@ export function pgData(transaction) {
   }
   function from(table) {
     const filters=[], order=[], params=[];
-    let columns,limit="",mode="many",head=false;
+    let columns,limit="",offset="",mode="many",head=false;
     const bind = v=>"$"+params.push(v);
     const where = (k,op,v)=>{filters.push(ident(k)+op+bind(v)); return query;};
     const query = {
@@ -53,12 +53,14 @@ export function pgData(transaction) {
       in(k,values) { filters.push(ident(k)+"=any("+bind(values)+")"); return query; },
       order(k,opts={}) { order.push(ident(k)+(opts.ascending===false?" desc":" asc")); return query; },
       limit(n) { if (!Number.isSafeInteger(n) || n<0) throw Error("bad limit"); limit=" limit "+n; return query; },
+      offset(n) { if (!Number.isSafeInteger(n) || n<0) throw Error("bad offset"); offset=" offset "+n; return query; },
       maybeSingle(){ mode="maybe"; return query; },
       single(){ mode="one"; return query; },
+      // oxlint-disable-next-line unicorn/no-thenable -- Intentional PromiseLike adapter for awaited parameterized queries.
       then(resolve,reject) {
         return transaction(async db=>{
           const sql="select "+columns+" from public."+ident(table)+(filters.length?" where "+filters.join(" and "):"")+
-            (order.length?" order by "+order.join(","):"")+limit;
+            (order.length?" order by "+order.join(","):"")+limit+offset;
           const r=await db.query("select "+(head?"count(*)::integer":"coalesce(json_agg(x),'[]')")+" as result from ("+sql+") x",params);
           const rows=r.rows[0].result;
           if(head) return {data:null,error:null,count:rows};

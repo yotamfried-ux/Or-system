@@ -22,7 +22,9 @@ export function CoachShell({ name, owner, children }: { name: string | null; own
       <header className="topbar"><Link href="/coach" aria-label="אור · היום שלי" style={{ textDecoration: "none" }}><Wordmark size={24} /></Link>
         <span className="row" style={{ gap: 4 }}><Link className="iconbtn" href="/coach/account" aria-label="החשבון שלי"><Icon name="user" /></Link>
         <Link className="iconbtn" href="/coach/settings" aria-label="הגדרות"><Icon name="settings" /></Link></span></header>
-      <main id="main" className="shell__main" tabIndex={-1}>{children}</main>
+      <main id="main" className="shell__main" tabIndex={-1}>{children}
+        <footer className="shell__access"><Link href="/accessibility">הצהרת נגישות ודיווח על קושי</Link></footer>
+      </main>
       <nav className="rail" aria-label="ניווט ראשי">
         <Link className="rail__brand" href="/coach" aria-label="אור · היום שלי"><Wordmark size={28} /></Link>
         <NavLinks items={coachNav} className="navlink" />

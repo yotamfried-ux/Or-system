@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { formatShortDate } from "@/lib/dates";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   cancelMembership,
@@ -15,12 +16,14 @@ export function MembershipLifecycleControls({
   membershipId,
   revision,
   status,
+  cancellation,
   today,
 }: {
   relationshipId: string;
   membershipId: string;
   revision: number;
   status: string;
+  cancellation: "requested" | "due" | null;
   today: string;
 }) {
   const router = useRouter();
@@ -30,10 +33,16 @@ export function MembershipLifecycleControls({
   const [cancelReason, setCancelReason] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
+  const attempt=useRef<{fingerprint:string;id:string}|null>(null);
+  function ticket(action:string,...fields:string[]) {
+    const fingerprint=JSON.stringify([membershipId,revision,action,...fields]);
+    if(attempt.current?.fingerprint!==fingerprint) attempt.current={fingerprint,id:crypto.randomUUID()};
+    return attempt.current.id;
+  }
   function run(fn: () => Promise<{ ok: boolean; message?: string }>, okText: string) {
     setMsg(null);
     startTransition(async () => {
-      const res = await fn();
+      const res = await fn().catch(()=>({ok:false,message:"לא התקבל אישור. אפשר לנסות שוב עם אותם פרטים."}));
       setMsg(res.ok ? okText : (res.message ?? "הפעולה נכשלה."));
       if (res.ok) router.refresh();
     });
@@ -41,53 +50,53 @@ export function MembershipLifecycleControls({
 
   return (
     <div className="stack" style={{ gap: 12, marginTop: 12 }}>
+      {cancellation ? <p className="meta">התקבלה בקשת סיום. אפשר לסיים את המסגרת מתום התקופה.</p> :
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <button
           type="button"
           className="btn btn--quiet"
           disabled={pending}
-          onClick={() => run(() => renewMembership(relationshipId, membershipId, revision), "המסגרת חודשה.")}
+          onClick={() => run(() => renewMembership(relationshipId, membershipId, revision, ticket("renew")), "המסגרת חודשה.")}
         >
           חידוש מסגרת
         </button>
-      </div>
+      </div>}
 
-      {status === "active" && (
+      {status === "active" && !cancellation && (
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }}>
           <div className="field">
             <label htmlFor="fr-s">הקפאה מ-</label>
             <input id="fr-s" type="date" className="input" value={freezeStart} onChange={(e) => setFreezeStart(e.target.value)} />
           </div>
           <div className="field">
-            <label htmlFor="fr-e">עד</label>
+            <label htmlFor="fr-e">יום החזרה לאימונים</label>
             <input id="fr-e" type="date" className="input" value={freezeEnd} onChange={(e) => setFreezeEnd(e.target.value)} />
           </div>
           <button
             type="button"
             className="btn btn--ghost"
             disabled={pending}
-            onClick={() => run(() => freezeMembership(relationshipId, membershipId, revision, freezeStart, freezeEnd), "ההקפאה נשמרה.")}
+            onClick={() => run(() => freezeMembership(relationshipId, membershipId, revision, ticket("freeze",freezeStart,freezeEnd), freezeStart, freezeEnd), "ההקפאה נשמרה.")}
           >
             הקפאת מסגרת
           </button>
         </div>
       )}
 
-      <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }}>
+      {cancellation==="due" && <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }}>
         <div className="field" style={{ minWidth: 220 }}>
           <label htmlFor="can-r">סיבת סיום מסגרת</label>
-          <input id="can-r" type="text" className="input" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder="למשל: סיום ביוזמת לקוחה" />
+          <input id="can-r" maxLength={500} type="text" className="input" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder="למשל: סיום ביוזמת לקוחה" />
         </div>
         <button
           type="button"
           className="btn btn--ghost"
           disabled={pending || !cancelReason.trim()}
-          onClick={() => run(() => cancelMembership(relationshipId, membershipId, revision, cancelReason), "המסגרת בוטלה.")}
+          onClick={() => run(() => cancelMembership(relationshipId, membershipId, revision, ticket("cancel",cancelReason), cancelReason), "המסגרת בוטלה.")}
         >
           סיום / ביטול מסגרת
         </button>
-      </div>
-
+      </div>}
       {msg && <p className="meta" role="status">{msg}</p>}
     </div>
   );
@@ -104,7 +113,9 @@ export function BookingRestrictionControls({
   const [pending, startTransition] = useTransition();
   const [reason, setReason] = useState("");
   const [endsOn, setEndsOn] = useState("");
-  const [actions, setActions] = useState<string[]>(["book"]);
+  const [actions, setActions] = useState<string[]>(["schedule"]);
+  const attempt = useRef<{fingerprint:string;id:string}|null>(null);
+  const labels:Record<string,string> = {schedule:"קביעת אימון",move:"שינוי מועד",group_enroll:"הרשמה לקבוצה"};
   const [liftReason, setLiftReason] = useState("הוסדר מול המתאמנת");
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -115,9 +126,12 @@ export function BookingRestrictionControls({
     e.preventDefault();
     setMsg(null);
     startTransition(async () => {
-      const res = await restrictBookings(relationshipId, actions, reason, endsOn || undefined);
+      const fingerprint = JSON.stringify([relationshipId, actions, reason, endsOn]);
+      if (attempt.current?.fingerprint !== fingerprint) attempt.current={fingerprint,id:crypto.randomUUID()};
+      const res = await restrictBookings(relationshipId, actions, reason, attempt.current.id, endsOn || undefined)
+        .catch(()=>({ok:false as const,message:"לא התקבל אישור. אפשר לנסות שוב עם אותם פרטים."}));
       setMsg(res.ok ? "הגבלת ההזמנות נשמרה." : res.message);
-      if (res.ok) { setReason(""); setEndsOn(""); router.refresh(); }
+      if (res.ok) { attempt.current=null; setReason(""); setEndsOn(""); router.refresh(); }
     });
   }
 
@@ -137,8 +151,8 @@ export function BookingRestrictionControls({
           {restrictions.map((r) => (
             <li key={r.id} className="banner banner--urgent row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
               <div>
-                <strong>הגבלה פעילה ({r.actions.join(", ")})</strong>: {r.reason}
-                {r.ends_at && <span className="meta"> · עד {r.ends_at.slice(0, 10)}</span>}
+                <strong>הגבלה פעילה ({r.actions.map(a=>labels[a] ?? a).join(", ")})</strong>: {r.reason}
+                {r.ends_at && <span className="meta"> · עד {formatShortDate(new Date(Date.parse(r.ends_at)-1))}</span>}
               </div>
               <div className="row" style={{ gap: 6, alignItems: "center" }}>
                 <input
@@ -163,14 +177,13 @@ export function BookingRestrictionControls({
       <form onSubmit={add} className="row" style={{ flexWrap: "wrap", gap: 10, alignItems: "end" }}>
         <div className="field" style={{ minWidth: 200 }}>
           <label htmlFor="rst-r">סיבת הגבלת הזמנות</label>
-          <input id="rst-r" type="text" className="input" value={reason} onChange={(e) => setReason(e.target.value)} required placeholder="למשל: אי-הגעה חוזרת" />
+          <input id="rst-r" minLength={3} maxLength={500} type="text" className="input" value={reason} onChange={(e) => setReason(e.target.value)} required placeholder="למשל: אי-הגעה חוזרת" />
         </div>
         <div className="field">
           <label htmlFor="rst-e">תוקף עד (אופציונלי)</label>
           <input id="rst-e" type="date" className="input" value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
         </div>
-        <label className="ex-col"><input type="checkbox" checked={actions.includes("book")} onChange={() => toggleAction("book")} /><span>קביעת אימון</span></label>
-        <label className="ex-col"><input type="checkbox" checked={actions.includes("reschedule")} onChange={() => toggleAction("reschedule")} /><span>שינוי מועד</span></label>
+        {Object.entries(labels).map(([action,label])=><label key={action} className="ex-col"><input type="checkbox" checked={actions.includes(action)} onChange={()=>toggleAction(action)} /><span>{label}</span></label>)}
         <button type="submit" className="btn btn--quiet" disabled={pending}>הגבלת הזמנה</button>
       </form>
       {msg && <p className="meta" role="status">{msg}</p>}
@@ -190,22 +203,23 @@ export function CustomerContactEditor({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [form, setForm] = useState(initial);
+  const [shownRevision, setShownRevision] = useState(revision);
   const [msg, setMsg] = useState<string | null>(null);
 
   function save(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
     startTransition(async () => {
-      const res = await updateCustomerContact(relationshipId, revision, form);
+      const res = await updateCustomerContact(relationshipId, shownRevision, form);
       setMsg(res.ok ? "פרטי הקשר עודכנו." : res.message);
-      if (res.ok) router.refresh();
+      if (res.ok) {setShownRevision(shownRevision+1); router.refresh();}
     });
   }
 
   return (
     <form onSubmit={save} className="row" style={{ flexWrap: "wrap", gap: 10, alignItems: "end" }}>
       <div className="field"><label htmlFor="cc-n">שם מלא</label><input id="cc-n" className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
-      <div className="field"><label htmlFor="cc-e">אימייל</label><input id="cc-e" type="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+      <div className="field"><label htmlFor="cc-e">אימייל ליצירת קשר בלבד</label><input id="cc-e" type="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
       <div className="field"><label htmlFor="cc-p">טלפון</label><input id="cc-p" className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
       <div className="field"><label htmlFor="cc-c">עיר</label><input id="cc-c" className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
       <button type="submit" className="btn btn--quiet" disabled={pending}>שמירת פרטי קשר</button>

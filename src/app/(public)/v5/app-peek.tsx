@@ -21,7 +21,7 @@ export function AppPeek() {
             ))}
           </div>
 
-          
+
           <div className={`v5-app-pane${tab === "workout" ? " v5-is-active" : ""}`} id="pane-workout">
             <div>
               <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px'}}>
@@ -59,7 +59,7 @@ export function AppPeek() {
             </div>
           </div>
 
-          
+
           <div className={`v5-app-pane${tab === "progress" ? " v5-is-active" : ""}`} id="pane-progress">
             <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px'}}>
               <div>
@@ -84,7 +84,7 @@ export function AppPeek() {
             </svg>
           </div>
 
-          
+
           <div className={`v5-app-pane${tab === "feedback" ? " v5-is-active" : ""}`} id="pane-feedback">
             <div style={{background: '#f8fbff', border: '1px solid var(--sky)', borderRadius: '20px', padding: '16px', display: 'grid', gap: '12px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '12px'}}>

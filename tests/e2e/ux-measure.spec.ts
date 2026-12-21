@@ -77,8 +77,8 @@ test("T32 visitor sends an inquiry from the landing page", async ({ page }) => {
   sql(`delete from landing_leads where name ~ '^פונה [0-9a-f]{4}$'`);
   await page.goto("/");
   const end = await begin(page);
-  // Dec 12 landing: the form (when LEADS_ENABLED=on) sits inside the closing section #contact.
-  await page.goto("/#contact");
+  // V5 places the optional lead form immediately after the closing CTA.
+  await page.goto("/#sec-closing");
   const name = `פונה ${randomUUID().slice(0, 4)}`;
   await page.getByLabel("שם").pressSequentially(name);
   await page.getByLabel("מספר טלפון").pressSequentially("050-1234567");

@@ -5,7 +5,6 @@ import { begin, instrument } from "./ux";
 
 // Core journeys end to end: real UI, real server, every outcome asserted in the database
 // (end conditions from docs/frontend/evaluation/task-corpus.json).
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 const localIso = (offsetDays: number) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(Date.now() + offsetDays * 86400000));
 
 test("U16 coach opens a new pain report from Today, reads it, opens the chat and replies", async ({ page }) => {
@@ -162,7 +161,9 @@ test("U15 invited trainee completes onboarding: details, health declaration (no)
   await expect(page.getByRole("status").filter({ hasText: "יש הצהרת בריאות בתוקף" })).toBeVisible();
   await page.getByRole("button", { name: "המשך לתקנון" }).click();
   const agreement=page.locator('input[type="checkbox"][required]');
-  if(await agreement.count()) await agreement.check();
+  await expect(agreement).toBeVisible();
+  await agreement.check();
+  await expect(agreement).toBeChecked();
   await page.getByRole("button", { name: "קראתי ומאשר/ת את התקנון" }).click();
   await expect(page.getByRole("status").filter({ hasText: "התקנון אושר" })).toBeVisible();
   await page.getByRole("button", { name: "סיום והתחלה" }).click();

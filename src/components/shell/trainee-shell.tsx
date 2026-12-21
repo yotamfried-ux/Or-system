@@ -20,7 +20,9 @@ export function TraineeShell({ children, limited = false }: { children: React.Re
     <div className="shell shell--trainee">
       <header className="tnav"><Link href="/app" aria-label="אור · היום" style={{ textDecoration: "none" }}><Wordmark size={26} /></Link>
         <nav aria-label="ניווט ראשי"><NavLinks items={items} className="" /></nav></header>
-      <main id="main" className="shell__main" tabIndex={-1}>{children}</main>
+      <main id="main" className="shell__main" tabIndex={-1}>{children}
+        <footer className="shell__access"><Link href="/accessibility">הצהרת נגישות ודיווח על קושי</Link></footer>
+      </main>
       <BottomNav items={items} label="ניווט ראשי" />
     </div>
   );

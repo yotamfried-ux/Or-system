@@ -36,7 +36,8 @@ test("H. Deload draft requires explicit coach approval and keeps the prior versi
   expect(sql(`select count(*) from program_versions where program_id='${programId}' and version=${before}`)).toEqual("1");
 });
 
-test("E/F. PREMIUM weekly questionnaire and private photos use real GCS",async({page})=>{
+const mediaTarget=process.env.TEST_STORE?"isolated storage double":"real GCS";
+test("E/F. PREMIUM weekly questionnaire and private photos use "+mediaTarget,async({page})=>{
   const {coach,trainee,relationshipId:id}=await coachAndTrainee({tier:"premium"});
   sql(`insert into public.memberships(relationship_id,tier,starts_on,ends_on,initial_months)
     values('${id}','premium',current_date-2,current_date+90,3);

@@ -108,7 +108,9 @@ async function fillOnboarding(page: Page) {
   await expect(page.getByRole("status").filter({ hasText: "יש הצהרת בריאות בתוקף" })).toBeVisible();
   await page.getByRole("button", { name: "המשך לתקנון" }).click();
   const agreement = page.locator('input[type="checkbox"][required]');
-  if (await agreement.count()) await agreement.check();
+  await expect(agreement).toBeVisible();
+  await agreement.check();
+  await expect(agreement).toBeChecked();
   await page.getByRole("button", { name: "קראתי ומאשר/ת את התקנון" }).click();
   await expect(page.getByRole("status").filter({ hasText: "התקנון אושר" })).toBeVisible();
   await page.getByRole("button", { name: "סיום והתחלה" }).click();

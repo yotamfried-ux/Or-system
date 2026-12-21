@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync as read} from "node:fs";
+import {readFileSync as read,readdirSync} from "node:fs";
 import {createHash, randomUUID} from "node:crypto";
 import {responseWindow,terminationDeadline,freezeAllowed,timelyCancellation,responseSlaHours} from "../src/lib/policy.ts";
 import {baseline,recommend,prescribed,reducedVolume} from "../src/lib/programs/training.ts";
@@ -137,21 +137,32 @@ test("client copy retains each source line and table row across the content modu
   // DOCX extraction and Markdown differ in list, checkbox, whitespace and table markup.
   const normalize=s=>s.normalize("NFC").replace(/[^א-תa-zA-Z0-9]/gu,"");
   const flatten=node=>typeof node==="object"?Object.values(node).map(flatten).join(""):normalize(String(node));
-  function check(source,target,ranges) {
+  function check(source,target,ranges,adaptations={}) {
     const lines=read("docs/specification/client-source/"+source+".md","utf8").split(/\r?\n/);
     const content=flatten(JSON.parse(read("src/content/"+target+".json","utf8")));
     for(const [first,last] of ranges) for(let i=first;i<=last;i++){
       assert.ok(lines[i-1],source+" missing line "+i);
       const line=lines[i-1].replace(/^כן \/ \[ \] לא — /,"");
-      assert.ok(content.includes(normalize(line)),source+" line "+i);
+      const adaptation=adaptations[i];
+      if(adaptation) {
+        assert.match(line,adaptation.original);
+        assert.ok(!content.includes(normalize(line)),source+" outdated line "+i);
+      }
+      assert.ok(content.includes(normalize(adaptation?.current??line)),source+" line "+i);
     }
   }
   check("plans-and-packages-v2","plans",[[4,10],[12,12],[14,17],[19,24],[26,26],[28,31],[33,36],[38,42]]);
   check("welcome-messages-v2","welcome",[[9,13],[15,19]]);
   check("updated-terms","terms-v2",[[2,16]]);
   check("measurement-guide","measurements",[[2,28]]);
-  // Part E and the obsolete response hours are superseded by the separate updated terms.
-  check("onboarding-questionnaire","intake",[[3,58],[78,102],[104,107]]);
+  // Part E uses the updated terms above. Check each source substitution
+  // explicitly, in agreement with the full paragraph test in intake-source.test.ts.
+  const {hours}=JSON.parse(read("src/content/welcome.json","utf8"));
+  check("onboarding-questionnaire","intake",[[3,58],[78,107]],{
+    93:{original:/^## 5\. הורדת האפליקציה והתחברות$/,current:"5. כניסה לאפליקציה"},
+    94:{original:/יישלח אליך קישור להורדת האפליקציה/,current:"אפשר להיכנס לאפליקציה מהדפדפן עם פרטי החשבון שלך. כדאי לשמור את עמוד הכניסה במועדפים כדי לחזור ולעדכן את הנתונים."},
+    103:{original:/שעות מענה בוואטסאפ.*09:00/,current:hours+" אין מענה בשבתות ובחגים. הודעות שנשלחות מחוץ לשעות אלה ייענו ביום הפעילות הבא."}
+  });
 });
 
 test("owner factor uses RFC 6238 counters and refuses stale or invalid codes",async()=>{
@@ -162,4 +173,45 @@ test("owner factor uses RFC 6238 counters and refuses stale or invalid codes",as
   assert.equal(matchedCounter(seed,"287082",91000),null);
   assert.equal(matchedCounter(undefined,"287082",59000),null);
   assert.equal(matchedCounter(seed,"287082x",59000),null);
+});
+
+import {summarizeCodeql} from "../scripts/verify/codeql-results.mjs";
+
+test("SARIF security severity blocks high findings even at warning level",()=>{
+  const rules=[{id:"high",properties:{"security-severity":"7.0"}},
+    {id:"low",properties:{"security-severity":"6.9"}},
+    {id:"problem",defaultConfiguration:{level:"error"}}];
+  const run={tool:{driver:{name:"CodeQL",rules}},results:[
+    {ruleId:"high",level:"warning"},{ruleIndex:1},{ruleId:"problem"},{ruleId:"low",properties:{"security-severity":"9.0"}}
+  ]};
+  assert.deepEqual(summarizeCodeql({runs:[run]}),{findings:4,errors:1,highOrCritical:2,blocking:3});
+  assert.equal(summarizeCodeql({runs:[{...run,results:[]}]}).blocking,0);
+  assert.throws(()=>summarizeCodeql({runs:[]}));
+  assert.throws(()=>summarizeCodeql({runs:[{...run,results:[{ruleId:"unknown"}]}]}));
+  assert.throws(()=>summarizeCodeql({runs:[{...run,invocations:[{executionSuccessful:false}]}]}));
+});
+
+test("Docker and Actions references are immutable and scans receive no deploy authority",()=>{
+  for(const file of ["Dockerfile","docker/verify.Dockerfile"]) for(const line of read(file,"utf8").split("\n").filter(s=>/^FROM /i.test(s))) {
+    assert.match(line,/@sha256:[a-f0-9]{64}(?:\s|$)/);
+  }
+  for(const file of readdirSync(".github/workflows").filter(name=>/\.ya?ml$/.test(name))) {
+    const workflow=read(".github/workflows/"+file,"utf8");
+    for(const [,action] of workflow.matchAll(/^\s*(?:-\s*)?uses:\s*(\S+)/gm)) {
+      assert.match(action,/^(?:\.\/|[^@]+@[a-f0-9]{40}$)/,file);
+    }
+  }
+  const deploy=read(".github/workflows/deploy.yml","utf8");
+  const scan=deploy.split("  verify-container-security:\n")[1].split("  migrate-and-promote:\n")[0];
+  assert.match(scan,/permissions: \{\}/);
+  assert.doesNotMatch(scan,/id-token:|google-github-actions|checkout@|docker\.sock|secrets\./);
+  assert.match(scan,/sha256sum --check --strict/);
+  assert.match(scan,/aquasec\/trivy@sha256:[a-f0-9]{64}/);
+  assert.match(scan,/--exit-code 1 --severity HIGH,CRITICAL/);
+  assert.match(deploy,/  migrate-and-promote:\n(?:    .*\n)*?    needs: \[.*verify-container-security/);
+  for(const path of [".dockerignore",".gcloudignore",".gitignore"]) {
+    const lines=read(path,"utf8").split("\n");
+    assert.ok(lines.includes("gha-creds-*.json"));
+    assert.ok(lines.some(line=>line.startsWith(".review-credentials")));
+  }
 });

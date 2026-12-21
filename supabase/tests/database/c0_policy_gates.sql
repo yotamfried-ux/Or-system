@@ -46,7 +46,9 @@ select lives_ok($$select public.record_guardian_consent_v1('c3000000-0000-4000-8
 reset role;
 select lives_ok($$update public.onboarding set completed_at=now() where relationship_id='c3000000-0000-4000-8000-000000000002'$$,'completion allowed with guardian record');
 
--- E08: separate dates; renewal only under an approved policy; 3-month rule untouched.
+-- Historical records imported by the fixture owner, with no end user identity.
+-- They retain the original 3-month constraint after the forward migration.
+set local request.jwt.claims='{}';
 insert into public.content_versions(id,kind,version,content,approved_at) values
  ('c4000000-0000-4000-8000-000000000002','health',1,'{"questions":[{"id":"q1","text":"synthetic"}]}',now());
 insert into public.health_declarations(id,relationship_id,content_version_id,signed_name,expires_on,answers,clearance_required) values

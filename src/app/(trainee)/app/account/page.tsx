@@ -1,3 +1,6 @@
+import {clearanceContext} from "@/server/clearance";
+import {ClearanceUpload} from "@/components/health/clearance";
+import {Collection} from "@/components/collection/field";
 import { PolicyPreview } from "@/components/policy";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
@@ -26,24 +29,26 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     storeDb.rpc("landing_page_v1"),
     s.relationshipId ? storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
     account.factorState(), account.otherSessions(), serviceAccess(),
-    s.relationshipId ? storeDb.from("onboarding").select("phone, city").eq("relationship_id", s.relationshipId).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    s.relationshipId ? storeDb.from("onboarding").select("phone, city, tier, completed_at").eq("relationship_id", s.relationshipId).maybeSingle() : Promise.resolve({ data: null, error: null }),
   ]);
-  const c = (contact.data ?? null) as { phone: string | null; city: string | null } | null;
-  const m = (mem.error ? null : mem.data) as null | { id: string; tier: string; status: string; starts_on: string; ends_on: string; revision: number; remaining_days: number; remaining_sessions: number | null; cancellation_requested_on?: string | null; cancellation_deadline: string | null };
+  const c = (contact.data ?? null) as { phone: string | null; city: string | null; tier:string|null; completed_at:string|null } | null;
+  const m = (mem.error ? null : mem.data) as null | { id: string; tier: string; status: string; starts_on: string; ends_on: string; revision: number; remaining_days: number; remaining_sessions: number | null; cancellation_requested_on?: string | null; cancellation_deadline: string | null; notice_deadline: string | null; service_policy?: string; freeze_max_days: number | null; freeze_notice_days: number | null };
   const pendingCancel = !!(m && (m as { cancellation_requested_on?: string | null }).cancellation_requested_on);
   const lp = (landing.error ? null : landing.data) as null | { published?: boolean; plans?: { code: string; tier: string; title: string; contract_months: number; session_count?: number; response_cadence?: string }[] };
   const options: UpgradeOption[] = (lp?.published ? lp.plans ?? [] : []).filter((p) => p.tier !== m?.tier).map((p) => ({ code: p.code, title: p.title,
     detail: [`${p.contract_months} חודשים`, p.session_count ? `${p.session_count} מפגשים` : null, p.response_cadence && !p.response_cadence.includes("[") ? p.response_cadence : null].filter(Boolean).join(" · ") }));
   const hs = (health.data as { state?: string; expires_on?: string } | null);
+  const needsClearance=hs?.state==="clearance_required"||hs?.state==="clearance_expired";
+  const upload=needsClearance&&s.relationshipId?await clearanceContext(s.relationshipId):null;
   return (
     <div className="acct" style={{ maxWidth: 960, marginInline: "auto" }}>
-      <AccountHeader name={s.displayName}>הפרטים האישיים, הסיסמה, אבטחת הכניסה והמסגרת שלך אצל אור. מידע בריאותי ותמונות התקדמות נשמרים בנפרד ולא מוצגים כאן.</AccountHeader>
+      <AccountHeader name={s.displayName}>הפרטים האישיים, הסיסמה, אבטחת הכניסה והמסגרת שלך אצל אור. כאן אפשר גם לבדוק את מצב הצהרת הבריאות. התשובות ותמונות ההתקדמות נשמרות בנפרד.</AccountHeader>
       <nav className="acct-toc" aria-label="בעמוד הזה">
         <a href="#profile">פרטים</a><a href="#password">סיסמה</a><a href="#factor">אימות דו-שלבי</a><a href="#devices">מכשירים</a><a href="#service">המסגרת שלי</a><a href="#privacy">פרטיות</a>
       </nav>
 
       <ProfileSection name={s.displayName} email={s.email} role="מתאמנ/ת" emailDelivery={emailConfigured()} note="השם מופיע לאור בהודעות ובכרטיס שלך. טלפון ועיר משמשים אותה ליצירת קשר.">
-        {c ? <ContactForm phone={c.phone ?? ""} city={c.city ?? ""} /> : <p className="meta">טלפון ועיר נשמרים בשאלון ההיכרות, ויופיעו כאן אחרי שממלאים אותו.</p>}
+        {c ? <Collection point="onboarding"><ContactForm phone={c.phone ?? ""} city={c.city ?? ""} /></Collection> : <p className="meta">טלפון ועיר נשמרים בשאלון ההיכרות, ויופיעו כאן אחרי שממלאים אותו.</p>}
       </ProfileSection>
       <PasswordSection changed={sp.password === "changed"} />
 
@@ -64,10 +69,20 @@ export default async function Account({ searchParams }: { searchParams: Promise<
 
       <PolicyPreview/>
 
-      <Guide start="help" tier={m?.tier??null} name={s.displayName?.split(" ")[0]??""}/>
+      <Guide start="help" tier={m?.tier??(c?.completed_at?c.tier:null)} name={s.displayName?.split(" ")[0]??""}/>
       <section id="service" className="panel stack" aria-labelledby="m-t"><div className="panel-title"><h2 id="m-t">המסגרת שלי</h2></div>
         {m ? <>
           <p><b>{tierLabel[m.tier] ?? m.tier}</b> · <bdi className="num">{m.starts_on.split("-").reverse().join(".")}–{m.ends_on.split("-").reverse().join(".")}</bdi> · נותרו <bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</p>
+          {m.service_policy==="v2" && m.status==="active" && <>
+            {m.freeze_max_days!==null && m.freeze_notice_days!==null &&
+              <p>לפי ההסכם החתום אפשר לבקש מאור הקפאה של עד {m.freeze_max_days} ימים במצטבר לחבילה.</p>}
+            <p>בקשת סיום יש להגיש 14 ימי עסקים לפני החידוש.
+              {!pendingCancel && m.notice_deadline && <> המועד האחרון הוא <bdi>{m.notice_deadline.split("-").reverse().join(".")}</bdi>.</>}
+              {!m.notice_deadline && " חסרים נתונים בלוח ימי העסקים. אפשר לשלוח את הבקשה לבדיקה של אור."}
+              {pendingCancel && m.cancellation_deadline && m.cancellation_requested_on && m.cancellation_requested_on>m.cancellation_deadline &&
+                " הבקשה נשלחה לאחר המועד וממתינה לבדיקה של אור."}
+            </p>
+          </>}
           {pendingCancel && <p className="banner banner--info" role="status">נשלחה בקשה לסיום המסגרת{m.cancellation_deadline ? ` · מועד ההודעה לפי התקנון: ${m.cancellation_deadline.split("-").reverse().join(".")}` : ""}.</p>}
           <p className="meta">הקפאה וחידוש נעשים מול אור.</p>
         </> : access && !access.entitled
@@ -81,13 +96,15 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       </section>}
 
       <section className="panel stack" aria-labelledby="h-t"><div className="panel-title"><h2 id="h-t">הצהרת בריאות</h2></div>
-        <p>מצב: <b>{healthText[hs?.state ?? ""] ?? "לא ידוע"}</b>{hs?.expires_on ? <> · בתוקף עד <bdi className="num">{hs.expires_on.split("-").reverse().join(".")}</bdi></> : null}</p>
+        <p>מצב: <b>{healthText[hs?.state ?? ""] ?? "לא ידוע"}</b>{hs?.expires_on ? <> · תוקף ההצהרה עד <bdi className="num">{hs.expires_on.split("-").reverse().join(".")}</bdi></> : null}</p>
+        {needsClearance&&(upload?<Collection point="health"><ClearanceUpload context={upload}/></Collection>:
+          <p>נדרש אישור רפואי לפני תחילת האימונים. העלאה דרך החשבון אינה זמינה כרגע. אפשר לתאם עם אור דרך מאובטחת להגשה בלי לשלוח את המסמך בצ׳אט.</p>)}
         {(hs?.state === "declaration_expired" || hs?.state === "declaration_required") && <Link className="btn btn--primary" style={{ justifySelf: "start" }} href="/app/account/health">לחתימה על הצהרה</Link>}
       </section>
 
       <nav id="privacy" className="panel acc-links" aria-label="פרטיות ועוד בחשבון">
         <Link href="/app/account/privacy"><span><b>פרטיות והסכמות</b><span className="meta">הסכמות, בקשות עיון ומחיקה, מדיניות ותקנון</span></span><Icon name="back" size={18} /></Link>
-        {m && <div className="acc-cancel"><span className="meta">רוצים לסיים את המסגרת?</span><CancellationButton id={m.id} revision={m.revision} pending={pendingCancel} deadline={m.cancellation_deadline} /></div>}
+        {m?.status==="active" && <div className="acc-cancel"><span className="meta">רוצים לסיים את המסגרת?</span><CancellationButton key={m.id+":"+m.revision} id={m.id} revision={m.revision} pending={pendingCancel} deadline={m.notice_deadline} /></div>}
       </nav>
     </div>
   );

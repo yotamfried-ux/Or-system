@@ -1,0 +1,218 @@
+{
+  "sha": "24e9202457d072ed43741da66cf6d923c1c271ed",
+  "users": 250,
+  "dirty": false,
+  "mode": "mixed",
+  "secondsThroughLastWindow": 7740.340645068,
+  "windows": 129,
+  "windowSeconds": 60,
+  "calls": 1815559,
+  "callsPerSecond": 234.558,
+  "lowestWindowRate": 206.593,
+  "peakPool": 15,
+  "peakWait": 234,
+  "reportedErrors": {},
+  "lastWindowAcknowledged": 226055,
+  "lastWindowChecked": 224275,
+  "checkFailed": false,
+  "postRecovery": {
+    "sha": "24e9202457d072ed43741da66cf6d923c1c271ed",
+    "dirty": false,
+    "users": 250,
+    "requestedSeconds": 14400,
+    "complete": false,
+    "reconciled": false,
+    "acknowledged": 227666,
+    "matches": 227666,
+    "persisted": 227666,
+    "distinct": 227666,
+    "measurementDays": 498,
+    "measurementMatches": 498,
+    "unacknowledged": 1,
+    "inFlightMatches": 0,
+    "latestSupersededInFlight": 0,
+    "unexplainedMeasurements": 0
+  },
+  "latencyMs": {
+    "access": {
+      "calls": 226059,
+      "p50": {
+        "medianAcrossWindows": 4,
+        "worstWindow": 26,
+        "highestAcrossWindows": 60.89
+      },
+      "p95": {
+        "medianAcrossWindows": 24.37,
+        "worstWindow": 27,
+        "highestAcrossWindows": 619.55
+      },
+      "p99": {
+        "medianAcrossWindows": 76.79,
+        "worstWindow": 22,
+        "highestAcrossWindows": 1384.52
+      },
+      "windowsAboveTargetP95": 0,
+      "windowsAboveFiveSecondsP99": 0
+    },
+    "calendar": {
+      "calls": 226070,
+      "p50": {
+        "medianAcrossWindows": 5.54,
+        "worstWindow": 26,
+        "highestAcrossWindows": 76.52
+      },
+      "p95": {
+        "medianAcrossWindows": 26.74,
+        "worstWindow": 27,
+        "highestAcrossWindows": 656.04
+      },
+      "p99": {
+        "medianAcrossWindows": 80.31,
+        "worstWindow": 22,
+        "highestAcrossWindows": 1305.42
+      },
+      "windowsAboveTargetP95": 0,
+      "windowsAboveFiveSecondsP99": 0
+    },
+    "customers": {
+      "calls": 7067,
+      "p50": {
+        "medianAcrossWindows": 22.47,
+        "worstWindow": 26,
+        "highestAcrossWindows": 181.79
+      },
+      "p95": {
+        "medianAcrossWindows": 67.97,
+        "worstWindow": 27,
+        "highestAcrossWindows": 816.83
+      },
+      "p99": {
+        "medianAcrossWindows": 142.06,
+        "worstWindow": 27,
+        "highestAcrossWindows": 1097.9
+      },
+      "windowsAboveTargetP95": 2,
+      "windowsAboveFiveSecondsP99": 0
+    },
+    "history": {
+      "calls": 226060,
+      "p50": {
+        "medianAcrossWindows": 5.36,
+        "worstWindow": 26,
+        "highestAcrossWindows": 70.28
+      },
+      "p95": {
+        "medianAcrossWindows": 26.41,
+        "worstWindow": 27,
+        "highestAcrossWindows": 664.97
+      },
+      "p99": {
+        "medianAcrossWindows": 78.16,
+        "worstWindow": 22,
+        "highestAcrossWindows": 1185.12
+      },
+      "windowsAboveTargetP95": 0,
+      "windowsAboveFiveSecondsP99": 0
+    },
+    "inbox": {
+      "calls": 226062,
+      "p50": {
+        "medianAcrossWindows": 5.53,
+        "worstWindow": 26,
+        "highestAcrossWindows": 77.23
+      },
+      "p95": {
+        "medianAcrossWindows": 27.12,
+        "worstWindow": 27,
+        "highestAcrossWindows": 619.88
+      },
+      "p99": {
+        "medianAcrossWindows": 79.39,
+        "worstWindow": 22,
+        "highestAcrossWindows": 1467.31
+      },
+      "windowsAboveTargetP95": 0,
+      "windowsAboveFiveSecondsP99": 0
+    },
+    "media": {
+      "calls": 226064,
+      "p50": {
+        "medianAcrossWindows": 5.51,
+        "worstWindow": 26,
+        "highestAcrossWindows": 73.71
+      },
+      "p95": {
+        "medianAcrossWindows": 28.57,
+        "worstWindow": 27,
+        "highestAcrossWindows": 603.35
+      },
+      "p99": {
+        "medianAcrossWindows": 81.34,
+        "worstWindow": 22,
+        "highestAcrossWindows": 1403.01
+      },
+      "windowsAboveTargetP95": 0,
+      "windowsAboveFiveSecondsP99": 0
+    },
+    "message": {
+      "calls": 226055,
+      "p50": {
+        "medianAcrossWindows": 9.14,
+        "worstWindow": 26,
+        "highestAcrossWindows": 97.27
+      },
+      "p95": {
+        "medianAcrossWindows": 37.87,
+        "worstWindow": 27,
+        "highestAcrossWindows": 667.8
+      },
+      "p99": {
+        "medianAcrossWindows": 100.14,
+        "worstWindow": 22,
+        "highestAcrossWindows": 1412.05
+      },
+      "windowsAboveTargetP95": 0,
+      "windowsAboveFiveSecondsP99": 0
+    },
+    "metrics": {
+      "calls": 226062,
+      "p50": {
+        "medianAcrossWindows": 7.62,
+        "worstWindow": 26,
+        "highestAcrossWindows": 83.51
+      },
+      "p95": {
+        "medianAcrossWindows": 33.04,
+        "worstWindow": 27,
+        "highestAcrossWindows": 646.93
+      },
+      "p99": {
+        "medianAcrossWindows": 86.54,
+        "worstWindow": 22,
+        "highestAcrossWindows": 1261.93
+      },
+      "windowsAboveTargetP95": 0,
+      "windowsAboveFiveSecondsP99": 0
+    },
+    "progress": {
+      "calls": 226060,
+      "p50": {
+        "medianAcrossWindows": 5.49,
+        "worstWindow": 26,
+        "highestAcrossWindows": 79.13
+      },
+      "p95": {
+        "medianAcrossWindows": 28.37,
+        "worstWindow": 27,
+        "highestAcrossWindows": 628.92
+      },
+      "p99": {
+        "medianAcrossWindows": 82.66,
+        "worstWindow": 22,
+        "highestAcrossWindows": 1357.53
+      },
+      "windowsAboveTargetP95": 0,
+      "windowsAboveFiveSecondsP99": 0
+    }
+  }
+}

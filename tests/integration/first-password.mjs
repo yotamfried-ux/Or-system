@@ -35,7 +35,7 @@ test("temporary first password: /coach, forced change, then full access", async 
        select auth.set_initial_password(:'a0', :'a2');`, id, email, await passwordHash(temporary));
   assert.equal(sql("select password_change_required from auth.users where id=:'a0'", id), "t");
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.OR_TEST_CHROMIUM});
   try {
     const page = await (await browser.newContext()).newPage();
     assert.equal(await signIn(page, email, temporary, "/coach/account"), "/coach/account", "login → /coach → first-password form");

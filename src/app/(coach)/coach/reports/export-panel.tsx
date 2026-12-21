@@ -31,7 +31,9 @@ const errText: Record<string, string> = {
   rate_limited: "נשלחו יותר מדי בקשות ייצוא. נסי שוב מאוחר יותר.",
   export_in_progress: "ייצוא אחר עדיין בהכנה.",
   invalid_export_scope: "טווח הייצוא או הסינון אינו תקין.",
-  export_too_large: "הייצוא חורג ממגבלת 20,000 הרשומות. צמצמי את הסינון ונסי שוב.",
+  export_too_large:"הקובץ גדול מדי. צמצמי את הסינון.",
+  invalid_part:"חלק זה אינו קיים. בדקי את מספר החלקים בתצוגת חלק 1.",
+  stale_preview:"הנתונים השתנו. יש לבדוק מחדש את היקף הייצוא ולאשרו.",
   export_failed: "הכנת הקובץ נכשלה בשרת. נסי שוב.",
   export_unavailable: "הקובץ אינו זמין להורדה. נסי להפיק מחדש.",
   step_up_required: "נדרש אימות דו-שלבי (MFA) מחדש לביצוע ייצוא.",
@@ -45,13 +47,12 @@ export function ExportPanel({
   to,
   tier,
   customerFilters = {},
-  customerMatchCount,
 }: {
   from: string;
   to: string;
   tier: string;
-  customerFilters?: { query?: string; status?: string; tier?: string; expiring_within_days?: number };
-  customerMatchCount?: number;
+  customerFilters?: { quick?:string;sort?:string;query?: string; status?: string; tier?: string; expiring_within_days?: number };
+
 }) {
   const [kind, setKind] = useState<"customers" | "financial">("customers");
   const [cols, setCols] = useState(CUSTOMER_COLUMNS.map(([k]) => k));
@@ -62,13 +63,16 @@ export function ExportPanel({
   const [custExpiring, setCustExpiring] = useState(customerFilters.expiring_within_days ? String(customerFilters.expiring_within_days) : "");
   const [st, setSt] = useState<State>({ k: "idle" });
 
+  const [part,setPart]=useState("1");
+  const [quick,setQuick]=useState(customerFilters.quick??"all");
+  const [sort,setSort]=useState(customerFilters.sort??"name");
   function buildPayload() {
     if (kind === "financial") {
-      const filters: Record<string, string | number> = { from, to };
+      const filters: Record<string, string | number> = { from, to,part:Number(part) };
       if (tier) filters.tier = tier;
       return { kind: "financial" as const, filters, columns: finSheets };
     }
-    const filters: Record<string, string | number> = {};
+    const filters: Record<string, string | number> = {part:Number(part),quick,sort};
     if (custQuery.trim()) filters.query = custQuery.trim();
     if (custStatus) filters.status = custStatus;
     if (custTier) filters.tier = custTier;
@@ -76,54 +80,49 @@ export function ExportPanel({
     return { kind: "customers" as const, filters, columns: cols };
   }
 
-  const lastJobId = useRef<string | null>(null);
-
+  const confirmed=useRef<(ReturnType<typeof buildPayload>&{id:string;preview:string})|null>(null);
   async function requestConfirm() {
-    lastJobId.current = null;
-    if (kind === "financial") {
-      const scopeLabel = `דוח כספי לתקופה ${from} עד ${to}${tier ? ` (מסלול ${tier})` : ""} — ${finSheets.length} גיליונות`;
-      setSt({ k: "confirm", kind, label: scopeLabel });
-      return;
-    }
-    let matchCount = !custStatus && !custTier && !custQuery && !custExpiring ? customerMatchCount : undefined;
+    confirmed.current=null;
+    const payload={id:crypto.randomUUID(),...buildPayload()};
+    setSt({k:"working",text:"בודקת את הנתונים…"});
     try {
-      const qs = new URLSearchParams({ mode: "count" });
-      if (custQuery) qs.set("query", custQuery);
-      if (custStatus) qs.set("status", custStatus);
-      if (custTier) qs.set("tier", custTier);
-      if (custExpiring) qs.set("expiring_within_days", custExpiring);
-      const res = await fetch(`/api/v1/owner/customers?${qs.toString()}`);
-      if (res.ok) {
-        const j = await res.json();
-        if (typeof j.total === "number") matchCount = j.total;
+      const r=await fetch("/api/v1/exports",{method:"POST",headers:{"content-type":"application/json"},
+        body:JSON.stringify({...payload,preview:true})});
+      const body=await r.json();
+      if(!r.ok||!Number.isInteger(body.rowCount)||!Number.isInteger(body.parts)||!body.preview){
+        setSt({k:"error",text:errText[body.error?.code]??"לא ניתן לאמת את היקף הייצוא. נסי שוב."});
+        return;
       }
-    } catch {
-      // Fall back to generic label if count preview is unreachable
-    }
-    const colNames = CUSTOMER_COLUMNS.filter(([k]) => cols.includes(k)).map(([, l]) => l).join(", ");
-    const scopeLabel = `רשימת מתאמנות (${cols.length} עמודות: ${colNames}${matchCount !== undefined ? ` · ${matchCount} רשומות תואמות` : " · לפי המסננים שנבחרו"})`;
-    setSt({ k: "confirm", kind, label: scopeLabel });
+      confirmed.current={...payload,preview:body.preview};
+      const names=(kind==="customers"?CUSTOMER_COLUMNS:FINANCIAL_SHEETS)
+        .filter(([k])=>payload.columns.includes(k)).map(([,v])=>v).join(", ");
+      setSt({k:"confirm",kind,label:
+        `חלק ${part} מתוך ${body.parts} · ${body.rowCount} שורות בקובץ · ${body.total} רשומות פירוט בכל החלקים · ${names}`});
+    } catch { setSt({k:"error",text:"בדיקת היקף הייצוא נכשלה. נסי שוב."}); }
   }
 
-  async function runExport(reuseJob = false) {
-    const payload = buildPayload();
-    setSt({ k: "working", text: "מכינה את קובץ ה-Excel בשרת…" });
-    const id = reuseJob && lastJobId.current ? lastJobId.current : crypto.randomUUID();
-    lastJobId.current = id;
+  async function runExport() {
+    const payload=confirmed.current;
+    if(!payload) return;
+    const {id}=payload;
+    setSt({k:"working",text:"מכינה את קובץ ה-Excel בשרת…"});
     try {
       const r = await fetch("/api/v1/exports", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id, ...payload }),
+        body: JSON.stringify(payload),
       });
       const body = await r.json().catch(() => ({}));
       if (!r.ok) {
         const c = body?.error?.code ?? body?.code ?? "unknown";
+        if(c!=="export_in_progress" && r.status<500) confirmed.current=null;
         setSt({ k: "error", text: errText[c] ?? "הייצוא לא הושלם. נסי שוב." });
         return;
       }
       if (!body.downloadToken) {
-        setSt({ k: "error", text: "הקובץ פג או לא מוכן להורדה. לחצי על ניסיון חוזר." });
+        confirmed.current=null;
+        setSt({k:"error",text:body.state==="downloaded"?"הקובץ כבר נמסר. בדקי את ההורדות לפני הפקה חדשה.":
+          body.state==="expired"?"תוקף הקובץ פג. נדרשת הפקה חדשה.":"ההפקה נכשלה. יש לאשר מחדש."});
         return;
       }
       setSt({ k: "working", text: "מורידה קובץ…" });
@@ -137,7 +136,7 @@ export function ExportPanel({
         return;
       }
       const blob = await d.blob();
-      lastJobId.current = null;
+      confirmed.current=null;
       const name = /filename="([^"]+)"/.exec(d.headers.get("content-disposition") ?? "")?.[1] ?? `${payload.kind}.xlsx`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -155,15 +154,17 @@ export function ExportPanel({
     setList(list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
 
   const busy = st.k === "working";
-  const canSubmit = kind === "financial" ? finSheets.length > 0 : cols.length > 0;
+  const retry=st.k==="error" && Boolean(confirmed.current);
+  const canSubmit = /^[1-9][0-9]{0,5}$/.test(part) && (kind === "financial" ? finSheets.length > 0 : cols.length > 0);
 
   return (
     <div className="stack" style={{ gap: 14 }}>
-      <div className="row" role="tablist" aria-label="סוג ייצוא" style={{ gap: 8 }}>
+      <fieldset disabled={busy||st.k==="confirm"||retry} className="stack" style={{border:0,minWidth:0,padding:0}}>
+      <legend className="sr-only">הגדרות ייצוא</legend>
+      <div className="row" role="group" aria-label="סוג ייצוא" style={{ gap: 8 }}>
         <button
           type="button"
-          role="tab"
-          aria-selected={kind === "customers"}
+          aria-pressed={kind === "customers"}
           className={`btn btn--sm ${kind === "customers" ? "btn--primary" : "btn--ghost"}`}
           onClick={() => { setKind("customers"); setSt({ k: "idle" }); }}
         >
@@ -171,8 +172,7 @@ export function ExportPanel({
         </button>
         <button
           type="button"
-          role="tab"
-          aria-selected={kind === "financial"}
+          aria-pressed={kind === "financial"}
           className={`btn btn--sm ${kind === "financial" ? "btn--primary" : "btn--ghost"}`}
           onClick={() => { setKind("financial"); setSt({ k: "idle" }); }}
         >
@@ -184,6 +184,16 @@ export function ExportPanel({
         <div className="stack" style={{ gap: 12 }}>
           <div className="row" style={{ flexWrap: "wrap", gap: 10 }}>
             <div className="field">
+              <label htmlFor="ex-quick">סינון מהיר</label>
+              <select id="ex-quick" value={quick} onChange={e=>setQuick(e.target.value)} className="input">
+                <option value="all">הכול</option><option value="attention">דורשות טיפול</option>
+                <option value="ending">מסגרת מסתיימת</option><option value="inactive">לא פעילות</option>
+              </select>
+              <label htmlFor="ex-sort">מיון הייצוא</label>
+              <select id="ex-sort" value={sort} onChange={e=>setSort(e.target.value)} className="input">
+                <option value="name">שם</option><option value="last_activity">פעילות אחרונה</option>
+                <option value="remaining_sessions">אימונים שנותרו</option><option value="expiry">סיום מסגרת</option>
+              </select>
               <label htmlFor="ex-q">חיפוש</label>
               <input id="ex-q" className="input" value={custQuery} onChange={(e) => setCustQuery(e.target.value)} placeholder="שם / מייל / טלפון" />
             </div>
@@ -240,29 +250,34 @@ export function ExportPanel({
         </div>
       )}
 
+      <label htmlFor="ex-part">מספר חלק להורדה</label>
+      <input id="ex-part" type="number" min={1} max={999999} className="input" value={part} onChange={e=>setPart(e.target.value)} />
+      <p className="meta">עד 500 רשומות בכל גיליון פירוט. התחילי בחלק 1 כדי לראות כמה חלקים זמינים. כל חלק נבדק בנפרד, ונתונים עשויים להשתנות בין הורדות. סיכום כספי מתייחס לתקופה כולה ואין לחבר סיכומים מחלקים שונים.</p>
+      </fieldset>
       {st.k === "confirm" ? (
         <div className="banner banner--info row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <span>אישור ייצוא: {st.label}</span>
           <div className="row" style={{ gap: 8 }}>
-            <button type="button" className="btn btn--primary" onClick={() => runExport(false)}>אישור והורדה</button>
+            <button type="button" className="btn btn--primary" onClick={() => runExport()}>אישור והורדה</button>
             <button type="button" className="btn btn--ghost" onClick={() => setSt({ k: "idle" })}>ביטול</button>
           </div>
         </div>
       ) : (
         <div className="row" style={{ alignItems: "center", gap: 10 }}>
-          <button type="button" className="btn btn--primary" disabled={!canSubmit || busy} onClick={requestConfirm}>
+          <button type="button" className="btn btn--primary" disabled={!canSubmit || busy || retry} onClick={requestConfirm}>
             <Icon name="download" />
             <span>{busy ? st.text : kind === "financial" ? "הכנת דוח כספי (XLSX)" : "הכנת רשימת מתאמנות (XLSX)"}</span>
           </button>
-          {st.k === "error" && (
-            <button type="button" className="btn btn--quiet" onClick={() => runExport(true)}>ניסיון חוזר</button>
+          {retry && (<>
+            <button type="button" className="btn btn--quiet" onClick={runExport}>ניסיון חוזר</button>
+            <button type="button" className="btn btn--quiet" onClick={()=>{confirmed.current=null;setSt({k:"idle"});}}>ביטול ניסיון חוזר</button></>
           )}
         </div>
       )}
 
       {st.k === "done" && (
         <p className="meta" role="status">
-          הקובץ הורד בהצלחה ({st.kind === "financial" ? `${st.rows} שורות תנועה` : `${st.rows} מתאמנות`}).
+          הקובץ נשלח להורדה ({st.kind === "financial" ? `${st.rows} שורות` : `${st.rows} מתאמנות`}).
         </p>
       )}
       {st.k === "error" && <p className="banner banner--urgent" role="alert">{st.text}</p>}

@@ -253,6 +253,21 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 - `public.trainee_preferences` stores walkthrough state and measurement sides for the relationship. Trainee write, related read. Onboarding priority, goals, success and exercise preferences and check-in answers follow existing relationship access. GCS receipts contain MIME, size, checksum and generation. Private media deletion retains the approval gate. No real collection before L24.
 
 ### Coach program preferences
+- `or_private.training_drafts` holds coach-authored workout snapshots, revisions, classification and the approval timestamp and actor. Access is restricted to the originating coach via scoped functions. No trainee relationship is stored. Review retention with program history.
+- `or_private.measurement_cadence` holds versioned reminder intervals with plan or relationship identifiers. Coach access is limited to owned schedules. The engagement worker uses these preferences when evaluating due reminders. Include relationship overrides in privacy review.
 - `public.training_defaults` stores coach-only prescription defaults and the optional Deload interval.
 - `public.template_tags` classifies the coach's own reusable programs. These tags describe templates and do not classify trainees.
 - `public.deload_approvals` records the approving coach, time and immutable program version. Approval and publication commit together. Retain with the associated program subject to the existing retention review.
+
+P05/P06 catalog corrections (Q08). `edit_exercise_v1`, `set_exercise_archived_v2`,
+`approve_exercise_video_v2` and `set_exercise_alternative_v2` require the owning coach's live session.
+The catalog revision and alternative applicability flag follow the exercise retention policy.
+Legacy v1/v2 saves are create-only. Unversioned archive, review, muscle and alternative changes are revoked.
+
+### Measurement worker position
+
+`or_private.measurement_cursor` contains one internal scan position, a relationship UUID or null. It moves with the committed batch and resets at the end of a sweep. It contains no measurement values. It is unavailable to application roles and is excluded from user-facing analytics and exports.
+
+### Customer administration
+
+`or_private.membership_end_notes` links a cancellation receipt to the responsible owner and a limited business reason. Only the owner coaching the relationship may record the note through the cancellation transaction. No direct runtime table access, log output or analytics. Include these notes in restricted rights reviews, holds and the retention decision for contracts. No automated destruction is enabled. Contact corrections change the four existing onboarding contact fields under the owner's active relationship. They do not modify authentication, signatures, consent or health answers.

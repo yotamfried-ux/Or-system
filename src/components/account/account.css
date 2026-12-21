@@ -13,7 +13,7 @@
 .acct-facts { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--line); }
 .acct-facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .acct-facts dt { color: var(--ink-2); }
-.acct-facts dd { margin: 0; font-weight: 700; }
+.acct-facts dd { margin: 0; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
 .acct-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--ink); }
 .acct-more[open] summary { margin-bottom: 8px; }
 .acct-state { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }

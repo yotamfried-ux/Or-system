@@ -1,4 +1,7 @@
 "use client";
+import {Notice} from "@/components/collection/notice";
+import type {CollectionNotice} from "@/server/collection";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { sendMessage } from "./actions";
@@ -16,18 +19,34 @@ function dayLabel(key: string) {
 }
 
 /** Messenger-style thread (Or: "יותר כמו וואטסאפ"): day separators, bubbles with the time inside, grouped runs, a pinned composer. */
-export function ChatThread({ relationshipId, messages, otherName, path }: { relationshipId: string; messages: Msg[]; otherName: string; path: string }) {
+export function ChatThread({ notice=null,relationshipId, messages, otherName, path, earlier, later, browsing }: {notice?:CollectionNotice|null; earlier?:string;later?:string;browsing?:boolean; relationshipId: string; messages: Msg[]; otherName: string; path: string }) {
   const router = useRouter(); const [pending, start] = useTransition();
   const [draft, setDraft] = useState(""); const [err, setErr] = useState<string | null>(null);
   const [msgId, setMsgId] = useState(() => crypto.randomUUID());
   const end = useRef<HTMLLIElement>(null);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.length]);
-  const send = () => { if (!draft.trim()) return; setErr(null);
-    start(async () => { const r = await sendMessage(relationshipId, msgId, draft, path); if (r.ok) { setDraft(""); setMsgId(crypto.randomUUID()); router.refresh(); } else setErr(r.message); }); };
+  const newest=messages.at(-1)?.id;
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [newest]);
+  const send = () => {
+    if (pending || !draft.trim()) return;
+    setErr(null);
+    start(async () => {
+      try {
+        const result = await sendMessage(relationshipId, msgId, draft);
+        if (!result.ok) return setErr(result.message);
+        setDraft("");
+        setMsgId(crypto.randomUUID());
+        if (browsing) router.replace(path);
+        else router.refresh();
+      } catch {
+        setErr("לא התקבל אישור מהשרת.");
+      }
+    });
+  };
   return (
     <div className="chat">
       <ol className="chat__list" aria-label={`שיחה עם ${otherName}`} aria-live="polite">
-        {messages.length === 0 && <li className="chat__empty">עוד אין הודעות. אפשר לפתוח בשאלה או בעדכון.</li>}
+        {earlier && <li className="chat__day"><Link className="btn btn--quiet" href={path+"?before="+earlier} scroll={false}>הודעות קודמות</Link></li>}
+        {messages.length === 0 && !browsing && <li className="chat__empty">עוד אין הודעות. אפשר לפתוח בשאלה או בעדכון.</li>}
         {messages.map((m, i) => {
           const prev = messages[i - 1]; const newDay = !prev || dayKey(prev.createdAt) !== dayKey(m.createdAt);
           const run = !newDay && prev && prev.mine === m.mine;
@@ -41,16 +60,20 @@ export function ChatThread({ relationshipId, messages, otherName, path }: { rela
             </Fragment>
           );
         })}
+        {browsing && <li className="row">
+          {later && <Link className="btn btn--quiet" href={path+"?after="+later} scroll={false}>הודעות חדשות יותר</Link>}
+          <Link className="btn btn--quiet" href={path} scroll={false}>לסוף השיחה</Link>
+        </li>}
         <li ref={end} aria-hidden="true" />
       </ol>
-      <form className="chat__form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <Notice notice={notice}><form className="chat__form" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <label htmlFor="chat-body" className="sr-only">הודעה ל{otherName}</label>
-        <textarea id="chat-body" className="chat__input" rows={1} maxLength={4000} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="כתיבת הודעה"
+        <textarea id="chat-body" className="chat__input" rows={1} readOnly={pending} maxLength={4000} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="כתיבת הודעה"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
         <button className="chat__send" disabled={pending || !draft.trim()} aria-label={pending ? "שולחים…" : "שליחה"}><Icon name="send" /></button>
-        {err && <p role="alert" className="chat__err">{err} הטיוטה נשמרה כאן; אפשר לנסות שוב.</p>}
+        {err && <p role="alert" className="chat__err">{err} הטיוטה נשמרה כאן. אפשר לנסות שוב.</p>}
       </form>
-      <p className="chat__hint meta">Enter לשליחה · Shift+Enter לשורה חדשה</p>
+      <p className="chat__hint meta">Enter לשליחה · Shift+Enter לשורה חדשה</p></Notice>
     </div>
   );
 }

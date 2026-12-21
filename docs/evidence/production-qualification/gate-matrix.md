@@ -1,49 +1,60 @@
-# Engineering Qualification Gate Matrix (Q01–Q23 + Supplementary Scale/Durability/A11y Gates)
+# Independent review of release gates
 
-- **Date:** 2026-12-14
-- **Branch:** `feat/production-qualification-completion` (pre-merge qualification; post-merge final SHA verified in `Deploy Production`)
-- **Live Production Baseline:** `https://or-system-127461815212.us-central1.run.app/api/v1/health` (`6693c560a4223006076ff65660ae70d8c5065dd7`)
-- **Authoritative Master:** [`docs/specification/production-qualification-master.md`](../../specification/production-qualification-master.md)
+2026-12-21 • branch `codex/cms-qualification` • in progress
 
-## 1. Core Qualification Gates (Q01–Q23)
+[Canonical acceptance criteria](../../specification/production-qualification-master.md) govern each row in full. Historical gate labels at 57771e3 are withdrawn for this candidate. [Execution log](independent-results.md) records the actual scope. The 2026-12-14 takeover brief defers Resend activation and ownership transfer.
 
-| Gate | Master Definition | Status | Observed Evidence & Remediation | Remaining Blocker / Dependency |
-|---|---|---|---|---|
-| **Q01** | Source completeness | **PARTIAL** | [`source-manifest.md`](source-manifest.md) + `docs/specification/client-source/` (Dec 12 DOCX + 7 original photos verified local; `measurement-guide.md`, `updated-terms.md`, `onboarding-questionnaire.md`, `plans-and-packages-v2.md`, `welcome-messages-v2.md` reconciled). | Dec 11 professional DOCX binary package & authenticated Google Docs re-export require owner Drive access if needed beyond existing transcriptions. |
-| **Q02** | Build, schema & CI/CD | **PASS** | `ci.yml` + `deploy.yml`: `secret-scan` (gitleaks + Semgrep CE), `vitest`, `pgTAP` PG15, `next build`, digest-pinned base images (`MOM-SEC-007`), credential-isolated Trivy scan (`MOM-SEC-012`), candidate tag cleanup. | External branch protection (`MOM-SEC-004`) / GHAS decision (`MOM-SEC-006`) for owner. |
-| **Q03** | Account lifecycle | **PASS (synthetic)** | `account-lifecycle.spec.ts`, `activation.spec.ts`, `access-control.spec.ts`, `first-password.mjs`, `self-registration.mjs`; Or's existing account & TOTP preserved. | Live email verification awaits Resend account (`Q04`). |
-| **Q04** | Transactional email (Resend) | **PARTIAL (EXTERNAL_ACTIVATION_REQUIRED)** | `EMAIL_INTEGRATION_READY=PASS`, `EMAIL_TEST_TRANSPORT_VERIFIED=PASS`, `/api/v1/webhooks/resend` Svix HMAC + replay window + `auth.email_outbox` `FOR UPDATE SKIP LOCKED` verified. | Or opens Resend account, verifies DNS (SPF/DKIM), stores `RESEND_API_KEY` + `RESEND_WEBHOOK_SECRET` in Secret Manager (`RESEND_ACCOUNT_CONNECTED`, `LIVE_EMAIL_DELIVERY_VERIFIED`). |
-| **Q05** | Data isolation & RLS | **PASS** | PG15 `pgTAP`, `tests/integration/backend.mjs`, `tests/security/isolation-suite.mjs`, `tests/security/http-authz.mjs`. | Integrate PR #47 (`privateCachePolicy` / revocation) if not superseded. |
-| **Q06** | Core coaching & trainee product | **PASS (engineering)** | Fixed `coach/clients` pagination & filter preservation, `reports` >100 customer selector (`/api/v1/owner/customers`), `export-panel` filtered count & retry, `exercises` `isMissingContent` + bodyweight + pagination, `training.ts` non-empty `outline()`, `gallery.tsx` legacy photo classification, `settings` PI UI/action. | Professional exercise/template content approval (`MISSING_CONTENT` / `APPROVAL_REQUIRED`). |
-| **Q07** | Financial & XLSX exports | **PASS** | `owner_customers_v1` + `owner_customers_count_v1`, `export-panel.tsx` live filtered preview + error handling + idempotent job retry, `tests/xlsx.test.ts` (`openpyxl` readback), `tests/integration/owner-exports.mjs`. | None (automated billing/invoices explicitly unauthorized). |
-| **Q08** | Progress, photos & video limits | **PASS** | `reserve_private_media` enforces atomic weekly limit of 3 `technique_video` reservations (`PT409` -> HTTP `409`), failed/expired slots do not consume allowance; `durability-oracle.mjs` verifies 4-way race. | Persistent per-plan/per-trainee measurement cadence UI/DB (`CadenceOverride` currently code-level default 7d/30d). |
-| **Q09** | Private media & revocation | **PASS (isolated)** | Signed URLs + RLS + `private_media` state machine; PR #47 adds explicit `Cache-Control` receipt validation. | Reconcile PR #47 into `main`. |
-| **Q10** | Scheduled jobs & workers | **PARTIAL (COST_APPROVAL_REQUIRED)** | `/api/internal/jobs` + `auth.claim_email_outbox` + `run_engagement_jobs` + `run_membership_jobs` + `run_retention_v1` verified in integration tests; `scripts/gcp/setup-scheduler.sh` ready. | `cloudscheduler.googleapis.com` is disabled in `or-review-client` pending owner cost approval for live Cloud Scheduler provisioning. |
-| **Q11** | Security & SAST/Container | **PASS (engineering)** | `gitleaks`, Semgrep CE, `http-authz.mjs`, `isolation-suite.mjs`, Trivy CycloneDX SBOM + CRITICAL scan, `MOM-SEC-007` base digests pinned, `MOM-SEC-012` Trivy credentials stripped. | Owner decisions on `MOM-SEC-004` (branch protection) & `MOM-SEC-006` (CodeQL/GHAS). |
-| **Q12** | Performance & capacity | **PARTIAL** | [`scalability-and-durability-report.md`](scalability-and-durability-report.md): SQL pagination/indexes fixed; historical isolated 500-trainee Cloud Build p95 = 2,186 ms (`performance-load-report.md`). | Live Cloud Run/SQL `S1–S3` load & soak tests require dedicated authorized load-test environment (never run against production `db-f1-micro`). |
-| **Q13** | UX & visual regression | **PASS (automated)** | `width-sweep.mjs` + `color-audit.mjs` + `landing-dec12.spec.ts` + `a11y.spec.ts` across `320..1920px`. | Fresh post-merge screenshots & Instagram WebView device check. |
-| **Q14** | Accessibility (SI 5568 / WCAG 2.2 AA) | **PARTIAL (EXPERT_REVIEW_REQUIRED)** | `tests/e2e/a11y.spec.ts` (`@axe-core/playwright` WCAG 2.2 AA), single `<main id="main">` fixed on `/onboarding`, full 6-series circumference table added on `/coach/clients/[id]`, `/accessibility` route live. | Manual screen-reader (NVDA/VoiceOver/TalkBack) verification & Or's accessibility coordinator contact details. |
-| **Q15** | Disaster recovery | **PARTIAL (COST_APPROVAL_REQUIRED)** | Daily Cloud SQL backups enabled (7 retained, 02:00 UTC); isolated PG15 reconstruction verified (`disaster-recovery-report.md`). | Managed Cloud SQL PITR is disabled (`db-f1-micro` / cost approval); actual managed Cloud SQL restore drill pending authorized target instance. |
-| **Q16** | Observability & alerting | **PARTIAL** | 2 live GCP monitoring policies (`Momentus Uptime Check Failed`, `Momentus Cloud Run 5xx Errors`), redacted structured logs. | Expand alert policies for Cloud SQL connections, lock waits, and outbox/job freshness. |
-| **Q17** | Release safety & rollback | **PASS** | `deploy.yml` builds immutable digest, verifies no-traffic candidate (`cand-<sha>`), runs live smoke, promotes 100%, removes candidate tag, auto-rolls back on smoke failure. | None. |
-| **Q18** | Privacy engineering & PI | **PASS (isolated)** | PI default OFF, `k >= 20` suppression, kill switch, `service_role`-only `pi_build_report_v1` wired in `settings/actions.ts`, `owner-hub.tsx` field mapping fixed, external EOS export disabled. | Owner/legal approval before enabling `local_measurement` or `research_export`. |
-| **Q19** | Infrastructure governance | **PASS (read-only audited)** | Cloud Run (`maxScale=5`, `concurrency=80`, `1000m/512Mi`), Cloud SQL (`db-f1-micro`, 10GB), 5 private GCS buckets + staging bucket verified. | Upgrade from `db-f1-micro` required before `S1+` production traffic. |
-| **Q20** | Operational acceptance | **PARTIAL** | Runbooks in `docs/handoff/` & `docs/evidence/security-qualification/incident-response-runbook.md`. | Owner handover walkthrough after Resend & legal approvals. |
-| **Q21** | Legal drafts (`READY_FOR_COUNSEL`) | **READY_FOR_COUNSEL** | [`legal-review-package.md`](legal-review-package.md) covers Privacy, Terms, 4 membership terms, Health, Photos, Accessibility, O01–O17. | Counsel review & owner decisions O01–O17. |
-| **Q22** | Integrated acceptance | **PENDING_POST_MERGE** | CI + `durability-oracle.mjs` + `a11y.spec.ts` run on PR; post-merge integrated run executes on final `main` SHA. | Final post-merge `Deploy Production` green run. |
-| **Q23** | Client transferability | **PASS (engineering)** | [`client-infrastructure-transfer.md`](../../handoff/client-infrastructure-transfer.md) updated for Resend (`RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, stale `GMAIL_OAUTH_*` removed). | Live ownership/billing transfer explicitly deferred. |
-
-## 2. Supplementary Engineering Gates
-
-| Gate | Status | Evidence & Qualified Envelope |
+| Master gate | Current assessment | Scope and open work |
 |---|---|---|
-| `SCALE_ARCHITECTURE_VERIFIED` | **PASS** | System-wide scalability audit, 10 composite/partial indexes (`20261214030000`), O(1)-slice `owner_customers_v1`, pre-count `generate_export_payload`, searchable paginated payment selector. |
-| `LARGE_DATASET_CORRECTNESS_VERIFIED` | **PASS (S0 160-client in CI)** | `tests/integration/durability-oracle.mjs` + `tests/load/synthetic-generator.mjs` verify 161 customers paginated & counted with zero >100 truncation. `S1–S3` multi-million-row execution marked `NOT_TESTED` in live/CI due to runner/Cloud SQL `db-f1-micro` limits. |
-| `CONCURRENT_WORKLOAD_VERIFIED` | **PASS (isolated)** | Concurrent technique-video limit of 3 (`PT409`), concurrent payment replay idempotency, concurrent `save_exercise_v3` optimistic locking verified in `durability-oracle.mjs`. |
-| `DATA_DURABILITY_VERIFIED` | **PASS** | `ON DELETE RESTRICT` on `checkin_schedules`, `checkins`, `pain_reports`, `chat_messages`; `23503` verified in `durability-oracle.mjs`. |
-| `HISTORICAL_DATA_INTEGRITY_VERIFIED` | **PASS** | `program_versions` immutable snapshots preserved across v1->v2 edits & completed workouts verified in `durability-oracle.mjs`. |
-| `MIGRATION_DATA_SAFETY_VERIFIED` | **PASS** | Idempotent expand-and-contract migrations tested on fresh PG15 in CI `postgres-and-integration` & `verify-db`. |
-| `FAILURE_RECOVERY_VERIFIED` | **PASS (isolated)** | Transaction rollback, expired media reservation slot recovery, and `auth.email_outbox` lease expiry verified. |
-| `MANAGED_DISASTER_RECOVERY_VERIFIED` | **NOT_TESTED (BLOCKED_COST_APPROVAL)** | PITR disabled on `or-review-pg` (`db-f1-micro`); managed Cloud SQL restore drill pending authorized target instance. |
-| `ISRAELI_ACCESSIBILITY_TECHNICAL_REQUIREMENTS_VERIFIED` | **PARTIAL (EXPERT_REVIEW_REQUIRED)** | SI 5568 / Reg 35 technical baseline + `/accessibility` statement + RTL/bidi + 320–1920px reflow verified; manual NVDA/VoiceOver & coordinator contact pending. |
-| `WCAG_2_2_AA_ENGINEERING_VERIFIED` | **PASS (automated)** | `tests/e2e/a11y.spec.ts` (`@axe-core/playwright` `wcag2a/aa/21a/21aa/22aa`) + single `<main id="main">` + chart data tables. |
+| Q01 Source completeness | PARTIAL | Source texts recovered. December 11 package and visual matching outstanding. |
+| Q02 Build/schema | PARTIAL | Fresh PG15 and production-mode build ran locally. Exact release checks pending. |
+| Q03 Account lifecycle | PARTIAL | Authenticated test fixtures work. Full lifecycle replay pending. |
+| Q04 Mail | PARTIAL | Five account and webhook cases passed in loopback. Sender, DNS, bounces and inbox delivery remain unverified. |
+| Q05 Data isolation | PARTIAL | RLS exercised in isolated flows. Full cross-role inventory pending. |
+| Q06 Coach workflows | PARTIAL | Roster, builder, ledger, export and catalog samples passed. Full administration coverage pending. |
+| Q07 Trainee workflows | PARTIAL | Workout history, offline replay, swaps, bonuses and timer checked in Chromium. Complete multi-tier journeys outstanding. |
+| Q08 Integrity/concurrency | PARTIAL | Conflict and post-commit response-loss cases executed. Fault matrix incomplete. |
+| Q09 Private media | PARTIAL | Synthetic storage revocation and cleanup passed. Live bucket and IAM unverified. |
+| Q10 Scheduled work | PARTIAL | Cadence and deduplication tested in PG. No scheduler execution in GCP. |
+| Q11 Security | PARTIAL | Role regressions and workflow pin checks exercised. Six offline rules passed at 1417170. Final container and dependency verdict outstanding. |
+| Q12 Performance/capacity | PARTIAL | S2 half-hour PG15 run and separate authenticated HTTP and write suites. Roster burst and landing spike exceeded the 750 ms target. Both four-hour attempts interrupted. No production topology test. |
+| Q13 UX regression | PARTIAL | Selected responsive flows exercised. Full visual comparison outstanding. |
+| Q14 Accessibility | PARTIAL | 34 browser checks passed. One target-size violation in 79 wide audit states. Manual criteria and assistive technology review outstanding. |
+| Q15 DR | PARTIAL | Two logical restores matched. No managed restoration or PITR exercise. |
+| Q16 Observability | PARTIAL | Local signal delivery and recovery passed. Cloud routing, backup and quota collection unverified. |
+| Q17 Release | PARTIAL | [Upstream deployment](https://github.com/yotamfried-ux/Or-system/actions/runs/50674365056) succeeded at 1e5087a. This branch has no verified release. |
+| Q18 Privacy engineering | PARTIAL | Access exports exercised. Full consent and retention lifecycle pending. |
+| Q19 Infrastructure governance | NOT_TESTED | No current IAM, billing or live inventory attestation. |
+| Q20 Operational acceptance | NOT_TESTED | No real account, reset, email or transfer actions authorized in this run. |
+| Q21 Legal drafts and decisions | PARTIAL | Terms text recovered. Full crosswalk and approval decisions outstanding. |
+| Q22 Integrated acceptance | NOT_TESTED | No final integrated release run. |
+| Q23 Future client ownership and transferability | PARTIAL | Historical transfer documentation remains unverified. No transfer requested. |
+
+## Separate outcomes from §57
+
+| Criterion | Status |
+|---|---|
+| `OWNER_HANDOVER_READY` | NOT_TESTED |
+| `PRODUCT_COMPLETE` | PARTIAL |
+| `SCALE_ARCHITECTURE_VERIFIED` | PARTIAL |
+| `LARGE_DATASET_CORRECTNESS_VERIFIED` | PARTIAL |
+| `CONCURRENT_WORKLOAD_VERIFIED` | PARTIAL |
+| `DATA_DURABILITY_VERIFIED` | PARTIAL |
+| `HISTORICAL_DATA_INTEGRITY_VERIFIED` | PARTIAL |
+| `MIGRATION_DATA_SAFETY_VERIFIED` | PARTIAL |
+| `FAILURE_RECOVERY_VERIFIED` | PARTIAL |
+| `MANAGED_DISASTER_RECOVERY_VERIFIED` | NOT_TESTED |
+| `ACCESSIBILITY_ENGINEERING_COMPLETE` | PARTIAL |
+| `ISRAELI_ACCESSIBILITY_TECHNICAL_REQUIREMENTS_VERIFIED` | NOT_TESTED |
+| `WCAG_2_2_AA_ENGINEERING_VERIFIED` | NOT_TESTED |
+| `SECURITY_COMPLETE` | PARTIAL |
+| `EMAIL_INTEGRATION_READY` | PARTIAL |
+| `EMAIL_TEST_TRANSPORT_VERIFIED` | PARTIAL |
+| `RESEND_ACCOUNT_CONNECTED` | BLOCKED |
+| `LIVE_EMAIL_DELIVERY_VERIFIED` | NOT_TESTED |
+| `ENGINEERING_PRODUCTION_READY` | BLOCKED |
+| `READY_FOR_COUNSEL` | PARTIAL |
+| `COMMERCIAL_RELEASE_AUTHORIZED` | BLOCKED |
+| `HANDOVER_INFRASTRUCTURE_READY` | PARTIAL |
+| `CLIENT_OWNERSHIP_TRANSFERRED` | NOT_TESTED |
+| `ALL_INDEPENDENT_ENGINEERING_WORK_COMPLETE` | PARTIAL |

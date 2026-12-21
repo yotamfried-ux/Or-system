@@ -40,11 +40,13 @@ export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professi
   </form>;
 }
 
+const imageLabel = (angle:string) => angles[angle] ?? "תמונת התקדמות ישנה";
+
 export function MediaItem({id,angle,owner,date}:{id:string;angle:string|null;owner:boolean;date:string}) {
   const [url,setUrl]=useState("");
   const [error,setError]=useState(false);
   return <div className="stack-sm">
-    <div className="row"><b>{angle?angles[angle]:"סרטון טכניקה"} · {date}</b>
+    <div className="row"><b>{angle?imageLabel(angle):"סרטון טכניקה"} · {date}</b>
       <button className="btn btn--sm" onClick={async()=>{
         if(url) {setUrl("");return;}
         setError(false);
@@ -56,7 +58,7 @@ export function MediaItem({id,angle,owner,date}:{id:string;angle:string|null;own
       }}>{url?"סגירה":"צפייה"}</button>
       {owner&&<form action={requestDeletion}><input type="hidden" name="id" value={id}/><button className="btn btn--sm">בקשת מחיקה</button></form>}
     </div>
-    {url&&(angle?<img alt={angles[angle]} src={url} referrerPolicy="no-referrer" onError={()=>setError(true)}/>:<video controls src={url} onError={()=>setError(true)}/>)}
+    {url&&(angle?<img alt={imageLabel(angle)} src={url} referrerPolicy="no-referrer" onError={()=>setError(true)}/>:<video controls src={url} onError={()=>setError(true)}/>)}
     {error&&<p role="alert">הקובץ אינו זמין כרגע.</p>}
   </div>;
 }

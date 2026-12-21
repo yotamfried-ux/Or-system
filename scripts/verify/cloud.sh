@@ -19,6 +19,7 @@ if [[ "${SKIP_STATIC_CHECKS:-0}" != "1" ]]; then
   npm audit --audit-level=high
   npm run test:review
   npm run check:inventory
+  npm run lint
   npm run typecheck
   npm test
 fi

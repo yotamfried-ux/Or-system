@@ -12,7 +12,7 @@ module.exports = function measure() {
     const y0 = Math.max(0, Math.floor((r.top + sy) / CELL)), y1 = Math.min(GH, Math.ceil((r.bottom + sy) / CELL));
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) mask[y * GW + x] = 1;
   };
-  const cover = (mask, yMaxPx) => { // share of cells covered (all, and first viewport)
+  const cover = (mask) => { // share of cells covered (all, and first viewport)
     let all = 0, fv = 0; const fvRows = Math.min(GH, Math.ceil(VH / CELL));
     for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (mask[y * GW + x]) { all++; if (y < fvRows) fv++; }
     return { full: all / (GW * GH), firstViewport: fv / (GW * fvRows) };
@@ -34,8 +34,6 @@ module.exports = function measure() {
   const surfaces = new Map(); const surfaceEls = [];
   let svgIllus = 0, svgIcons = 0, imgs = 0, bgImgs = 0, videos = 0, canvases = 0;
   const leafCandidates = [];
-  const fvRect = { top: 0, bottom: VH };
-  const inFV = (r) => r.bottom + sy > 0 && r.top + sy < VH;
 
   for (const el of all) {
     const st = getComputedStyle(el);
@@ -122,7 +120,7 @@ module.exports = function measure() {
   let bestMedia = null;
   for (const c of leafCandidates) { if (!/^(img|video|canvas|iframe|bg-image|svg)$/.test(c.kind)) continue; const r = c.r; const top = Math.max(0, r.top + sy), bottom = Math.min(VH, r.bottom + sy), left = Math.max(0, r.left), right = Math.min(VW, r.right); if (bottom <= top || right <= left) continue; const a = (bottom - top) * (right - left); if (!bestMedia || a > bestMedia.a) bestMedia = { a, kind: c.kind }; }
   let bestText = null;
-  for (const c of leafCandidates) { if (!/^text:/.test(c.kind)) continue; const r = c.r; const top = Math.max(0, r.top + sy), bottom = Math.min(VH, r.bottom + sy), left = Math.max(0, r.left), right = Math.min(VW, r.right); if (bottom <= top || right <= left) continue; const a = (bottom - top) * (right - left); if (!bestText || a > bestText.a) bestText = { a, text: c.text, fs: c.fs }; }
+  for (const c of leafCandidates) { if (!c.kind.startsWith("text:")) continue; const r = c.r; const top = Math.max(0, r.top + sy), bottom = Math.min(VH, r.bottom + sy), left = Math.max(0, r.left), right = Math.min(VW, r.right); if (bottom <= top || right <= left) continue; const a = (bottom - top) * (right - left); if (!bestText || a > bestText.a) bestText = { a, text: c.text, fs: c.fs }; }
 
   // body size = font size with most characters
   let body = 16, bodyChars = -1; for (const [s, n] of sizeChars) if (n > bodyChars) { body = s; bodyChars = n; }

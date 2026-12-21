@@ -95,3 +95,6 @@
 .acct-link:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 .acct-link svg { transform: scaleX(-1); }
 @media (prefers-reduced-motion: reduce) { .acct-link:hover { transform: none; } }
+
+.shell__access { margin-block-start: 1.5rem; text-align: center; }
+.shell__access a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; }

@@ -1,0 +1,196 @@
+snapshot	project	result	duration	test
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.7s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	3.5s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /online
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.6s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /join
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.9s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /accessibility
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.9s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.8s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /privacy
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.7s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /terms
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.9s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /reset
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.8s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /register
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	3.0s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /register/check
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.8s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /login/code
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.7s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /reset/update
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.4s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 320px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.3s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 375px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.3s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 390px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.7s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 430px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.1s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 768px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.1s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 1024px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.2s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 1440px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.0s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 1920px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	988ms	tests/e2e/a11y.spec.ts:70:1 › accessibility help uses the confirmed public contact without sending anything
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.2s	tests/e2e/a11y.spec.ts:85:1 › closing conversation keeps full opacity through entry and reduced motion
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.1s	tests/e2e/access-control.spec.ts:5:1 › signed-out visitors cannot open coach or trainee areas
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	7.4s	tests/e2e/access-control.spec.ts:12:1 › a trainee cannot reach coach pages and a coach cannot reach trainee pages
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.7s	tests/e2e/access-control.spec.ts:29:1 › logout revokes the server session, so the old cookie no longer works
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	3.9s	tests/e2e/access-control.spec.ts:48:1 › wrong password and unknown e-mail give the same generic error
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.4s	tests/e2e/access-control.spec.ts:64:1 › an expired server session is rejected even though the cookie is still present
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.9s	tests/e2e/account-lifecycle.spec.ts:42:1 › first-time activation: Hebrew password setup, validation feedback, activation, sign-in and the coach dashboard; the link is single-use
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	3.1s	tests/e2e/account-lifecycle.spec.ts:85:1 › activation links: invalid, expired and superseded links are refused; a fresh link invalidates every earlier one
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	13.3s	tests/e2e/account-lifecycle.spec.ts:114:1 › account settings: navigation, wrong current password, password change signs out other devices, old password rejected
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	9.5s	tests/e2e/account-lifecycle.spec.ts:166:1 › forgotten password: neutral response, single-use expiring link, new password works, previous password rejected
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.8s	tests/e2e/account-lifecycle.spec.ts:199:1 › authenticator: private enrolment for the owner, then step-up verification; wrong codes refused
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.3s	tests/e2e/account-lifecycle.spec.ts:234:1 › role isolation and session expiry: visitors and trainees cannot reach coach account settings; expired sessions are signed out
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	9.1s	tests/e2e/activation.spec.ts:6:1 › invitation requires mailbox control, activation is single-use and reset revokes login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.6s	tests/e2e/calendar-pages.spec.ts:4:1 › calendar pages the schedule and active assignments independently and retains historical names
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	10.1s	tests/e2e/chat-history.spec.ts:4:1 › a busy thread cannot hide quiet conversations or lose timestamp ties
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	7.1s	tests/e2e/customer-business.spec.ts:5:1 › customer contact corrections preserve login and a stale editor cannot overwrite them
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.8s	tests/e2e/customer-business.spec.ts:26:1 › Israel summer booking restriction, lifting and payment pagination
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	3.5s	tests/e2e/customer-roster.spec.ts:6:1 › owner filters compose and survive paging, export and reset
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	8.4s	tests/e2e/dashboard-pages.spec.ts:5:1 › old urgent reports outrank 260 newer notifications, independent expiring memberships and paged agenda
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	7.4s	tests/e2e/exercise-revision.spec.ts:5:1 › two independent editors cannot overwrite the same exercise
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.2s	tests/e2e/exercise-revision.spec.ts:38:1 › catalog and assignment search reach late records without losing the draft
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	8.4s	tests/e2e/journeys-bd.spec.ts:8:1 › B: invited trainee activates, onboards, gets the welcome and walkthrough once, and reaches the first workout
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	7.9s	tests/e2e/journeys-bd.spec.ts:69:1 › D: trainee completes a workout and the coach dashboard updates
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.5s	tests/e2e/journeys.spec.ts:11:1 › U16 coach opens a new pain report from Today, reads it, opens the chat and replies
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.8s	tests/e2e/journeys.spec.ts:37:1 › T29 coach schedules a workout for a trainee from the calendar
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.5s	tests/e2e/journeys.spec.ts:56:1 › U10 trainee moves her planned workout to another day
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.8s	tests/e2e/journeys.spec.ts:75:1 › U07 trainee submits a due check-in; a low score raises the coach alert
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.8s	tests/e2e/journeys.spec.ts:96:1 › U08 trainee records a body measurement
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.3s	tests/e2e/journeys.spec.ts:111:1 › U12 trainee requests and withdraws membership cancellation
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.4s	tests/e2e/journeys.spec.ts:131:1 › U21 trainee submits a privacy request
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.2s	tests/e2e/journeys.spec.ts:146:1 › U15 invited trainee completes onboarding: details, health declaration (no), terms
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.0s	tests/e2e/landing-dec12.spec.ts:27:1 › landing: ten sections in Or's order, no testimonials, exact FAQ, canonical WhatsApp
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.2s	tests/e2e/landing-dec12.spec.ts:62:1 › services: ONLINE opens /online; PRIVATE and SHARED turn over by keyboard and touch
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	1.6s	tests/e2e/landing-dec12.spec.ts:109:1 › questionnaire: question 4 decides the recommendation and the WhatsApp message
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	FAIL	1.5m	tests/e2e/lead-management.spec.ts:7:1 › a lead from the landing page reaches the owner, who marks it contacted and closes it
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	16.0s	tests/e2e/lead-management.spec.ts:36:1 › owner sees counts over the entire lead list and a stale editor cannot close a changed lead
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	10.8s	tests/e2e/ledger-recovery.spec.ts:15:1 › a confirmed choice survives search and lost payment and refund responses reconcile after reload
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	15.1s	tests/e2e/oracle-weekly.spec.ts:13:1 › weekly adherence numbers agree across DB, trainee home, coach list, after reload
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	10.4s	tests/e2e/package-change.spec.ts:6:1 › trainee asks for a package change and the owner approves it
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	9.4s	tests/e2e/profile-history.spec.ts:4:1 › coach and trainee can reach old measures and reports without losing unread alerts
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	9.5s	tests/e2e/program-publish.spec.ts:5:1 › coach publishes a program, assigns it, then publishes an approved Deload version
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.5s	tests/e2e/review.spec.ts:6:1 › B. BASIC welcome opens once and walkthrough reopens from the account
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.5s	tests/e2e/review.spec.ts:21:1 › H. Deload draft requires explicit coach approval and keeps the prior version
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	15.2s	tests/e2e/review.spec.ts:40:1 › E/F. PREMIUM weekly questionnaire and private photos use isolated storage double
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	12.6s	tests/e2e/review.spec.ts:95:1 › A/G. published offer, consultation, package request and coach approval
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	1.0m	tests/e2e/signed-accessibility.spec.ts:55:49 › signed accessibility coach
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	23.1s	tests/e2e/signed-accessibility.spec.ts:55:49 › signed accessibility trainee
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	7.1s	tests/e2e/signed-accessibility.spec.ts:76:1 › onboarding initial form and welcome state
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	4.4s	tests/e2e/suggestion-library.spec.ts:4:1 › chat hints use the linked active category and ignore archived alternatives
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	13.1s	tests/e2e/template-review.spec.ts:7:1 › ten proposals remain unpublished, require a saved review and publish the exact reviewed version
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	1.7s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	1.6s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /online
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	1.2s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	1.3s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /accessibility
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	983ms	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /register
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	1.2s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /join
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	1.3s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /reset
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	13.0s	tests/e2e/trainee-calendar.spec.ts:4:1 › trainee calendar reaches tied rows years outside the former five-week window
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	7.2s	tests/e2e/trainee-workout.spec.ts:5:1 › trainee starts a workout, marks sets and finishes partially; DB agrees after reload
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	6.7s	tests/e2e/trainee-workout.spec.ts:34:1 › offline: a set is saved on the device and synced exactly once after reconnect (U22)
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.4s	tests/e2e/ux-measure.spec.ts:9:1 › U01 start today's workout
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.1s	tests/e2e/ux-measure.spec.ts:21:1 › U05 finish a workout with all sets done
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.0s	tests/e2e/ux-measure.spec.ts:38:1 › U17 invite a new trainee
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	5.6s	tests/e2e/ux-measure.spec.ts:54:1 › U18 build, publish and assign a one-exercise program
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	2.3s	tests/e2e/ux-measure.spec.ts:72:1 › T32 visitor sends an inquiry from the landing page
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	6.4s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.5s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /online
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	2.6s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /join
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	2.9s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /accessibility
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	2.8s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.1s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /privacy
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.0s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /terms
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.7s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /reset
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.2s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /register
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.8s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /register/check
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.1s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /login/code
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.1s	tests/e2e/a11y.spec.ts:9:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › axe WCAG 2.2 AA, landmarks, skip link, and RTL on /reset/update
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.4s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 320px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.2s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 375px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.3s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 390px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.4s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 430px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.2s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 768px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.2s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 1024px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.2s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 1440px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.2s	tests/e2e/a11y.spec.ts:47:5 › Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA) › zero horizontal overflow at 1920px on / and /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	1.7s	tests/e2e/a11y.spec.ts:70:1 › accessibility help uses the confirmed public contact without sending anything
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.0s	tests/e2e/a11y.spec.ts:85:1 › closing conversation keeps full opacity through entry and reduced motion
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.6s	tests/e2e/access-control.spec.ts:5:1 › signed-out visitors cannot open coach or trainee areas
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	8.1s	tests/e2e/access-control.spec.ts:12:1 › a trainee cannot reach coach pages and a coach cannot reach trainee pages
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	5.0s	tests/e2e/access-control.spec.ts:29:1 › logout revokes the server session, so the old cookie no longer works
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.8s	tests/e2e/access-control.spec.ts:48:1 › wrong password and unknown e-mail give the same generic error
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.7s	tests/e2e/access-control.spec.ts:64:1 › an expired server session is rejected even though the cookie is still present
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	5.0s	tests/e2e/account-lifecycle.spec.ts:42:1 › first-time activation: Hebrew password setup, validation feedback, activation, sign-in and the coach dashboard; the link is single-use
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	2.7s	tests/e2e/account-lifecycle.spec.ts:85:1 › activation links: invalid, expired and superseded links are refused; a fresh link invalidates every earlier one
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	12.5s	tests/e2e/account-lifecycle.spec.ts:114:1 › account settings: navigation, wrong current password, password change signs out other devices, old password rejected
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	10.2s	tests/e2e/account-lifecycle.spec.ts:166:1 › forgotten password: neutral response, single-use expiring link, new password works, previous password rejected
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	6.7s	tests/e2e/account-lifecycle.spec.ts:199:1 › authenticator: private enrolment for the owner, then step-up verification; wrong codes refused
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	6.1s	tests/e2e/account-lifecycle.spec.ts:234:1 › role isolation and session expiry: visitors and trainees cannot reach coach account settings; expired sessions are signed out
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	13.0s	tests/e2e/activation.spec.ts:6:1 › invitation requires mailbox control, activation is single-use and reset revokes login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	7.0s	tests/e2e/calendar-pages.spec.ts:4:1 › calendar pages the schedule and active assignments independently and retains historical names
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	9.8s	tests/e2e/chat-history.spec.ts:4:1 › a busy thread cannot hide quiet conversations or lose timestamp ties
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	10.9s	tests/e2e/customer-business.spec.ts:5:1 › customer contact corrections preserve login and a stale editor cannot overwrite them
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	5.5s	tests/e2e/customer-business.spec.ts:26:1 › Israel summer booking restriction, lifting and payment pagination
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.5s	tests/e2e/customer-roster.spec.ts:6:1 › owner filters compose and survive paging, export and reset
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	7.2s	tests/e2e/dashboard-pages.spec.ts:5:1 › old urgent reports outrank 260 newer notifications, independent expiring memberships and paged agenda
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	7.5s	tests/e2e/exercise-revision.spec.ts:5:1 › two independent editors cannot overwrite the same exercise
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	5.0s	tests/e2e/exercise-revision.spec.ts:38:1 › catalog and assignment search reach late records without losing the draft
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	7.0s	tests/e2e/journeys-bd.spec.ts:8:1 › B: invited trainee activates, onboards, gets the welcome and walkthrough once, and reaches the first workout
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	7.9s	tests/e2e/journeys-bd.spec.ts:69:1 › D: trainee completes a workout and the coach dashboard updates
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	5.5s	tests/e2e/journeys.spec.ts:11:1 › U16 coach opens a new pain report from Today, reads it, opens the chat and replies
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.7s	tests/e2e/journeys.spec.ts:37:1 › T29 coach schedules a workout for a trainee from the calendar
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.1s	tests/e2e/journeys.spec.ts:56:1 › U10 trainee moves her planned workout to another day
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.9s	tests/e2e/journeys.spec.ts:75:1 › U07 trainee submits a due check-in; a low score raises the coach alert
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.1s	tests/e2e/journeys.spec.ts:96:1 › U08 trainee records a body measurement
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.3s	tests/e2e/journeys.spec.ts:111:1 › U12 trainee requests and withdraws membership cancellation
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.0s	tests/e2e/journeys.spec.ts:131:1 › U21 trainee submits a privacy request
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	5.0s	tests/e2e/journeys.spec.ts:146:1 › U15 invited trainee completes onboarding: details, health declaration (no), terms
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	1.8s	tests/e2e/landing-dec12.spec.ts:27:1 › landing: ten sections in Or's order, no testimonials, exact FAQ, canonical WhatsApp
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	2.2s	tests/e2e/landing-dec12.spec.ts:62:1 › services: ONLINE opens /online; PRIVATE and SHARED turn over by keyboard and touch
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	1.6s	tests/e2e/landing-dec12.spec.ts:109:1 › questionnaire: question 4 decides the recommendation and the WhatsApp message
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	FAIL	1.5m	tests/e2e/lead-management.spec.ts:7:1 › a lead from the landing page reaches the owner, who marks it contacted and closes it
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	9.3s	tests/e2e/lead-management.spec.ts:36:1 › owner sees counts over the entire lead list and a stale editor cannot close a changed lead
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	FAIL	18.6s	tests/e2e/ledger-recovery.spec.ts:15:1 › a confirmed choice survives search and lost payment and refund responses reconcile after reload
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	13.4s	tests/e2e/oracle-weekly.spec.ts:13:1 › weekly adherence numbers agree across DB, trainee home, coach list, after reload
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	13.6s	tests/e2e/package-change.spec.ts:6:1 › trainee asks for a package change and the owner approves it
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	12.0s	tests/e2e/profile-history.spec.ts:4:1 › coach and trainee can reach old measures and reports without losing unread alerts
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	14.4s	tests/e2e/program-publish.spec.ts:5:1 › coach publishes a program, assigns it, then publishes an approved Deload version
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.7s	tests/e2e/review.spec.ts:6:1 › B. BASIC welcome opens once and walkthrough reopens from the account
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	6.4s	tests/e2e/review.spec.ts:21:1 › H. Deload draft requires explicit coach approval and keeps the prior version
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	10.6s	tests/e2e/review.spec.ts:40:1 › E/F. PREMIUM weekly questionnaire and private photos use isolated storage double
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	16.5s	tests/e2e/review.spec.ts:95:1 › A/G. published offer, consultation, package request and coach approval
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	1.4m	tests/e2e/signed-accessibility.spec.ts:55:49 › signed accessibility coach
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	18.5s	tests/e2e/signed-accessibility.spec.ts:55:49 › signed accessibility trainee
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	8.2s	tests/e2e/signed-accessibility.spec.ts:76:1 › onboarding initial form and welcome state
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	5.1s	tests/e2e/suggestion-library.spec.ts:4:1 › chat hints use the linked active category and ignore archived alternatives
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	20.0s	tests/e2e/template-review.spec.ts:7:1 › ten proposals remain unpublished, require a saved review and publish the exact reviewed version
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	2.3s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	2.9s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /online
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	1.9s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /login
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	1.8s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /accessibility
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	3.7s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /register
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	1.9s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /join
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	1.4s	tests/e2e/text-sizing.spec.ts:6:3 › reflow and doubled text on /reset
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	6.8s	tests/e2e/trainee-calendar.spec.ts:4:1 › trainee calendar reaches tied rows years outside the former five-week window
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	5.4s	tests/e2e/trainee-workout.spec.ts:5:1 › trainee starts a workout, marks sets and finishes partially; DB agrees after reload
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	6.2s	tests/e2e/trainee-workout.spec.ts:34:1 › offline: a set is saved on the device and synced exactly once after reconnect (U22)
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.2s	tests/e2e/ux-measure.spec.ts:9:1 › U01 start today's workout
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	5.3s	tests/e2e/ux-measure.spec.ts:21:1 › U05 finish a workout with all sets done
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.4s	tests/e2e/ux-measure.spec.ts:38:1 › U17 invite a new trainee
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	4.7s	tests/e2e/ux-measure.spec.ts:54:1 › U18 build, publish and assign a one-exercise program
+3dadb70208be2383c6f406be4855deb0fb718cc3	mobile	PASS	2.1s	tests/e2e/ux-measure.spec.ts:72:1 › T32 visitor sends an inquiry from the landing page
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	12.4s	tests/isolated/history.spec.ts:7:1 › completed and partial history survives reassignment, library and membership changes
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	10.0s	tests/isolated/owner-console.spec.ts:6:1 › isolated owner reviews a plan, sets reminders, publishes and retires the version
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	11.8s	tests/isolated/owner-console.spec.ts:51:1 › owner profile and quiet hours persist, competing editors cannot replace the new version
+3dadb70208be2383c6f406be4855deb0fb718cc3	desktop	PASS	8.6s	tests/isolated/owner-console.spec.ts:82:1 › booking review preserves windows, rejects stale publication and restores an immutable version as draft
+3c12574948112bb55369f15b702f54d1719ded06	mobile	PASS	4.5s	tests/e2e/landing-dec12.spec.ts:27:1 › landing: ten sections in Or's order, no testimonials, exact FAQ, canonical WhatsApp
+3c12574948112bb55369f15b702f54d1719ded06	mobile	PASS	3.9s	tests/e2e/landing-dec12.spec.ts:62:1 › services: ONLINE opens /online; PRIVATE and SHARED turn over by keyboard and touch
+3c12574948112bb55369f15b702f54d1719ded06	mobile	PASS	2.9s	tests/e2e/landing-dec12.spec.ts:109:1 › questionnaire: question 4 decides the recommendation and the WhatsApp message
+3c12574948112bb55369f15b702f54d1719ded06	mobile	PASS	2.4s	tests/e2e/landing-dec12.spec.ts:130:1 › both online plans and each comparison cell fit without horizontal scrolling on narrow screens
+3c12574948112bb55369f15b702f54d1719ded06	mobile	PASS	9.8s	tests/e2e/lead-management.spec.ts:7:1 › a lead from the landing page reaches the owner, who marks it contacted and closes it
+3c12574948112bb55369f15b702f54d1719ded06	mobile	PASS	8.7s	tests/e2e/lead-management.spec.ts:50:1 › owner sees counts over the entire lead list and a stale editor cannot close a changed lead
+3c12574948112bb55369f15b702f54d1719ded06	desktop	PASS	3.3s	tests/e2e/landing-dec12.spec.ts:27:1 › landing: ten sections in Or's order, no testimonials, exact FAQ, canonical WhatsApp
+3c12574948112bb55369f15b702f54d1719ded06	desktop	PASS	4.2s	tests/e2e/landing-dec12.spec.ts:62:1 › services: ONLINE opens /online; PRIVATE and SHARED turn over by keyboard and touch
+3c12574948112bb55369f15b702f54d1719ded06	desktop	PASS	2.7s	tests/e2e/landing-dec12.spec.ts:109:1 › questionnaire: question 4 decides the recommendation and the WhatsApp message
+3c12574948112bb55369f15b702f54d1719ded06	desktop	PASS	2.6s	tests/e2e/landing-dec12.spec.ts:130:1 › both online plans and each comparison cell fit without horizontal scrolling on narrow screens
+3c12574948112bb55369f15b702f54d1719ded06	desktop	PASS	7.9s	tests/e2e/lead-management.spec.ts:7:1 › a lead from the landing page reaches the owner, who marks it contacted and closes it
+3c12574948112bb55369f15b702f54d1719ded06	desktop	PASS	8.7s	tests/e2e/lead-management.spec.ts:50:1 › owner sees counts over the entire lead list and a stale editor cannot close a changed lead
+3c12574948112bb55369f15b702f54d1719ded06	mobile	PASS	13.2s	tests/isolated/history.spec.ts:7:1 › completed and partial history survives reassignment, library and membership changes
+31ebeb72fe6a540c2b849c5b754121da8960fa48	desktop	PASS	40.8s	tests/isolated/landing-publication.spec.ts:15:1 › owner-only preview, photo visibility, stale confirmation, rollback preserving draft and withdrawal
+31ebeb72fe6a540c2b849c5b754121da8960fa48	mobile	PASS	33.3s	tests/isolated/landing-publication.spec.ts:15:1 › owner-only preview, photo visibility, stale confirmation, rollback preserving draft and withdrawal
+fd75b9a1ae16b2ad9b8c70e6576feeea35ec1b52	mobile	PASS	13.7s	tests/e2e/ledger-recovery.spec.ts:15:1 › a confirmed choice survives search and lost payment and refund responses reconcile after reload
+fd75b9a1ae16b2ad9b8c70e6576feeea35ec1b52	desktop	PASS	15.8s	tests/e2e/ledger-recovery.spec.ts:15:1 › a confirmed choice survives search and lost payment and refund responses reconcile after reload
+1272343c1aaa349329b8a254f6a47a673ff8e5d3	mobile	PASS	3.6s	tests/e2e/lead-management.spec.ts:87:1 › a lost inquiry receipt retries identical details once without a second lead
+1272343c1aaa349329b8a254f6a47a673ff8e5d3	desktop	PASS	3.6s	tests/e2e/lead-management.spec.ts:87:1 › a lost inquiry receipt retries identical details once without a second lead

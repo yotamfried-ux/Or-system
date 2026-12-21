@@ -118,6 +118,12 @@ test("data durability oracle: historical workout preservation, video race of 3, 
     p_command: { type: "set", item_id: itemRow.data.id, ordinal: 1, reps: 8, completed: true, weight_kg: 60 },
   });
 
+  const finish = {p_session_id:session.id, p_operation_id:uid(), p_base_revision:1,
+    p_command:{type:"finish",outcome:"completed"}};
+  const receipt = await rpc(trainee.client,"sync_workout_v1",finish);
+  assert.equal(receipt.state,"completed");
+  assert.deepEqual(await rpc(trainee.client,"sync_workout_v1",finish),receipt);
+
   // Publish v2 with different reps (15 instead of 8)
   await rpc(coach.client, "publish_program_v1", {
     p_id: progId,
@@ -131,8 +137,23 @@ test("data durability oracle: historical workout preservation, video race of 3, 
     }],
   });
 
+  const edits = await Promise.all(["A","B"].map(suffix=>coach.client.rpc("save_exercise_v3",{
+    p_id:exId, p_name:"סקוואט "+suffix, p_category:"רגליים", p_equipment:["מוט"],
+    p_instructions:"new", p_common_mistakes:"", p_name_en:"Squat", p_key_points:"", p_notes:"", p_expected_revision:2
+  })));
+  assert.equal(edits.filter(e=>e.data?.revision===3).length,1);
+  assert.equal(edits.filter(e=>e.error?.code==="PT409").length,1);
+  await rpc(coach.client,"assign_program_v1",{
+    p_id:uid(),p_relationship_id:relId,p_program_id:progId,p_program_version:2
+  });
+  await rpc(coach.client,"set_exercise_archived_v2",{p_id:exId,p_archived:true,p_expected_revision:3});
+
   // Verify the original assignment & completed workout still point to v1 (reps: 8)
   await withClient(async (c) => {
+    const sets = await c.query(`select s.state, ws.prescribed_reps, ws.reps,ws.weight_kg::int as kg,ws.completed,
+        wi.prescribed_display_name as name from workout_sessions s join workout_items wi on wi.session_id=s.id
+        join workout_sets ws on ws.session_id=s.id and ws.item_id=wi.id where s.id=$1`,[session.id]);
+    assert.deepEqual(sets.rows,[{state:"completed",prescribed_reps:8,reps:8,kg:60,completed:true,name:"סקוואט עמוק"}]);
     const hist = await c.query(
       `select pa.program_version, pv.workouts
        from public.calendar_workouts cw

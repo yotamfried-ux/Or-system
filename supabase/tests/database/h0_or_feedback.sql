@@ -32,11 +32,29 @@ select lives_ok($$select public.save_exercise_v2('9a000000-0000-4000-d000-000000
   'coach saves an exercise with Hebrew + English names, key points and mistakes');
 select results_eq($$select name, name_en, category, key_points, common_mistakes from public.exercises where id = '9a000000-0000-4000-d000-000000000001'$$,
   $$values ('סקוואט'::text, 'Back squat'::text, 'רגליים'::text, 'חזה פתוח · ברכיים החוצה'::text, 'עקבים מתרוממים'::text)$$, 'all detail fields are stored');
-select lives_ok($$select public.save_exercise_v1('9a000000-0000-4000-d000-000000000001', 'סקוואט עם מוט', 'רגליים', array['מוט'], 'ירידה עד מקביל', '')$$,
-  'the v1 RPC still works for older callers');
+select throws_ok($$select public.save_exercise_v1('9a000000-0000-4000-d000-000000000001', 'סקוואט עם מוט', 'רגליים', array['מוט'], 'ירידה עד מקביל', '')$$,
+  'PT409','exercise_revision_conflict','legacy saves cannot overwrite existing rows');
 select is((select name_en from public.exercises where id = '9a000000-0000-4000-d000-000000000001'), 'Back squat', 'a v1 save keeps the v2-only fields');
 select throws_ok($$select public.save_exercise_v2('9a000000-0000-4000-d000-000000000002', 'x', repeat('a', 161), 'y', '{}', '', '', '', '')$$,
   '23514', null, 'English name is limited to 160 characters');
+
+-- P06/Q08. Neither omitted revisions nor older clients may replace a saved row.
+select throws_ok($$select save_exercise_v3('9a000000-0000-4000-d000-000000000001','overwrite','legs','{}','','')$$,
+  'PT409','exercise_revision_conflict','omitted revision is insert-only');
+select throws_ok($$select save_exercise_v2('9a000000-0000-4000-d000-000000000001','overwrite','','legs','{}','','','','')$$,
+  'PT409','exercise_revision_conflict','v2 cannot overwrite');
+select throws_ok($$select set_exercise_archived_v2('9a000000-0000-4000-d000-000000000001',true,null)$$,
+  'PT409','exercise_revision_conflict','archive requires revision');
+select throws_ok($$select edit_exercise_v1('9a000000-0000-4000-d000-000000000001',1,'change','legs','{}','','','','','','new','invalid',false)$$,
+  '23514',null,'invalid video rolls back the whole edit');
+select results_eq($$select revision,name,muscles from exercises where id='9a000000-0000-4000-d000-000000000001'$$,
+  $$values (1,'סקוואט'::text,''::text)$$,'no partial edit persisted');
+select ok(not has_function_privilege('authenticated','or_private.exercise_muscles(uuid,text)','execute'), 'no standalone muscle edit');
+select ok(not has_function_privilege('authenticated','public.set_exercise_archived_v1(uuid,boolean)','execute'), 'no legacy archive');
+select ok(not has_function_privilege('anon','public.save_exercise_v3(uuid,text,text,text[],text,text,text,text,text,integer)','execute'), 'no anonymous write');
+select lives_ok($$select set_exercise_archived_v2('9a000000-0000-4000-d000-000000000001',true,1)$$,'owner archives');
+select throws_ok($$select edit_exercise_v1('9a000000-0000-4000-d000-000000000001',1,'change','legs','{}','','','','','','new',null,false)$$,
+  'PT409','exercise_revision_conflict','archiving invalidates open edits');
 
 -- another coach cannot overwrite it
 set local request.jwt.claims = '{"sub":"9a000000-0000-4000-a000-000000000003","session_id":"9a000000-0000-4000-b000-000000000003","role":"authenticated"}';
