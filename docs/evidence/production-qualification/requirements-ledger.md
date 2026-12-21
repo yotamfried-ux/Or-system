@@ -374,7 +374,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T18-0636 | Implement all missing B01–B15 functionality, including — Price and entitlement versions. | PARTIAL_IMPLEMENTATION |
 | T18-0637 | Implement all missing B01–B15 functionality, including — Draft/review/publication. | PARTIAL_IMPLEMENTATION |
 | T18-0638 | Implement all missing B01–B15 functionality, including — Effective dates. | PARTIAL_IMPLEMENTATION |
-| T18-0639 | Implement all missing B01–B15 functionality, including — Immutable contract snapshots. | NOT_TESTED |
+| T18-0639 | Implement all missing B01–B15 functionality, including — Immutable contract snapshots. | PARTIAL_IMPLEMENTATION |
 | T18-0640 | Implement all missing B01–B15 functionality, including — Policy preview. | PARTIAL_IMPLEMENTATION |
 | T18-0641 | Implement all missing B01–B15 functionality, including — Change reasons. | PARTIAL_IMPLEMENTATION |
 | T18-0642 | Implement all missing B01–B15 functionality, including — Audit history. | PARTIAL_IMPLEMENTATION |
@@ -382,11 +382,11 @@ The 227 inherited records retain candidate code and test references for investig
 | T18-0644 | Implement all missing B01–B15 functionality, including — Renew, freeze, cancel and replace membership. | PARTIAL_IMPLEMENTATION |
 | T18-0645 | Implement all missing B01–B15 functionality, including — Upgrade requests. | NOT_TESTED |
 | T18-0646 | Implement all missing B01–B15 functionality, including — Booking restrictions and restoration. | PARTIAL_IMPLEMENTATION |
-| T18-0647 | Implement all missing B01–B15 functionality, including — Privacy request processing. | NOT_TESTED |
-| T18-0648 | Implement all missing B01–B15 functionality, including — Consent withdrawal. | NOT_TESTED |
-| T18-0649 | Implement all missing B01–B15 functionality, including — Legal document lifecycle. | NOT_TESTED |
+| T18-0647 | Implement all missing B01–B15 functionality, including — Privacy request processing. | PARTIAL_IMPLEMENTATION |
+| T18-0648 | Implement all missing B01–B15 functionality, including — Consent withdrawal. | PARTIAL_IMPLEMENTATION |
+| T18-0649 | Implement all missing B01–B15 functionality, including — Legal document lifecycle. | PARTIAL_IMPLEMENTATION |
 | T18-0651 | Use synthetic approved policies for technical acceptance. | PARTIAL_IMPLEMENTATION |
-| T18-0653 | Never activate unapproved terms or commercial policies. | NOT_TESTED |
+| T18-0653 | Never activate unapproved terms or commercial policies. | PARTIAL_IMPLEMENTATION |
 | T19-0663 | Verify that proposed templates remain clearly unapproved drafts. | NOT_TESTED |
 | T19-0667 | Implement or verify — All ten required categories. | PARTIAL_IMPLEMENTATION |
 | T19-0668 | Implement or verify — Appropriate editable exercise selection. | NOT_TESTED |
@@ -700,14 +700,14 @@ The 227 inherited records retain candidate code and test references for investig
 | T35-1244 | Do not invent testimonials or photographs. | PARTIAL_IMPLEMENTATION |
 | T35-1246 | Compare actual rendered screenshots with authoritative visual references. | PARTIAL_IMPLEMENTATION |
 | T36-1252 | Complete and verify — Unified login. | PARTIAL_IMPLEMENTATION |
-| T36-1253 | Complete and verify — Trainee-only self-registration. | NOT_TESTED |
+| T36-1253 | Complete and verify — Trainee-only self-registration. | PARTIAL_IMPLEMENTATION |
 | T36-1254 | Complete and verify — Invitations. | PARTIAL_IMPLEMENTATION |
 | T36-1255 | Complete and verify — Email ownership verification. | PARTIAL_IMPLEMENTATION |
 | T36-1256 | Complete and verify — Account activation. | PARTIAL_IMPLEMENTATION |
-| T36-1257 | Complete and verify — Temporary password replacement. | NOT_TESTED |
+| T36-1257 | Complete and verify — Temporary password replacement. | PARTIAL_IMPLEMENTATION |
 | T36-1258 | Complete and verify — Password recovery. | PARTIAL_IMPLEMENTATION |
 | T36-1259 | Complete and verify — MFA. | PARTIAL_IMPLEMENTATION |
-| T36-1260 | Complete and verify — Email change. | NOT_TESTED |
+| T36-1260 | Complete and verify — Email change. | PARTIAL_IMPLEMENTATION |
 | T36-1261 | Complete and verify — Profile editing. | NOT_TESTED |
 | T36-1262 | Complete and verify — Session and device revocation. | PARTIAL_IMPLEMENTATION |
 | T36-1263 | Complete and verify — Role isolation. | PARTIAL_IMPLEMENTATION |
