@@ -20,6 +20,24 @@ recording of the PRIVATE/SHARED flip. Goal: apply the fixes while keeping the ex
 | 13 | Remove FAQ quick-question chips; show 3 questions + "עוד שאלות" | Chips removed (empty text box with placeholder + send). First 3 questions shown; `עוד שאלות (6)` toggles the rest (`aria-expanded`/`aria-controls`). A category filter shows its whole group. | `faq.tsx`, `data.ts` |
 | 14 | Sticky header is semi-transparent | Opaque white, no backdrop blur. | `landing-v5.css` |
 
+## Follow-up visual pass (same day, after the first release)
+
+Reported on desktop: in "למי זה מתאים" and the questionnaire, the side heading drifted down while scrolling. A full audit
+of the landing for the same class of issue (layout symmetry, motion and transitions) followed.
+
+| Finding | Cause | Fix |
+|---------|-------|-----|
+| Side heading of fit / quiz / FAQ moves down while scrolling (≥ 1024px) | `position: sticky; top: 130px` on the three heads | Removed; heads sit at the top of their row like every other section head. E2E asserts they are not sticky. |
+| "הגישה שלי" section ~1008px tall at 1440 (taller than the screen), text floating in an empty column | The photo's intrinsic height set the row height | Photo is absolutely positioned inside its column; section height `clamp(480px, 66vh, 600px)` → 594px. |
+| Closing section 864px tall at 1440 | Same | Same; `clamp(540px, 70vh, 640px)` → 630px. |
+| ONLINE card ends with a floating underlined link while PRIVATE/SHARED end with two stacked buttons | Different action markup | The comparison is a secondary button, so all three cards end with the same two-button stack. |
+
+Audit evidence (local preview, Chromium, real motion): sticky section heads at 1024/1440/1920: 3 → 0. Left/right gutters
+equal for every section at 390/768/1024/1440/1920. No clipped text except screen-reader-only labels. Every header-nav
+anchor lands with its H2 below the sticky header. CLS while scrolling the whole page: 0.001–0.009. States captured:
+myth open, FAQ "more", mobile menu, comparison modal (390 and 1440), PRIVATE flip at 150/250/700ms (front until the
+half-turn, back after, nothing mirrored).
+
 ## Not done — needs Or's input (nothing invented)
 
 - **Testimonials**: repo rule forbids invented quotes; the drafted section stays off (`TESTIMONIALS_APPROVED = false`) until Or supplies 2–3 real quotes with name (or initials), result and permission.

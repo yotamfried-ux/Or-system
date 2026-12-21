@@ -52,7 +52,7 @@ export function Tracks() {
               </ul>
             </div>
             <div className="v5-svc-actions">
-              <button type="button" className="v5-svc-compare-link" onClick={() => setCompare(true)}>להשוואת Basic ו־Premium</button>
+              <button type="button" className="v5-btn v5-btn--quiet v5-svc-compare-link" onClick={() => setCompare(true)}>להשוואת Basic ו־Premium</button>
               <a className="v5-btn v5-btn--accent" target="_blank" rel="noopener noreferrer" href={WA.online}>לפרטים ולבדיקת התאמה</a>
             </div>
           </div>

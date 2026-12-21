@@ -44,6 +44,8 @@ test("landing V5: sections in order, no unapproved testimonials, FAQ, canonical 
   await expect(myth.locator(".v5-lp-myths__a")).toBeVisible();
   for (const feminineOnly of ["בואי", "מבוגרת", "תקבלי", "לא בטוחה", "מתחילה מאפס"]) await expect(page.locator("main")).not.toContainText(feminineOnly);
   expect(await page.locator(".v5-lp-pill").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(255, 255, 255)");
+  // Section heads beside a list (fit / quiz / FAQ) stay put while scrolling — a sticky head read as text being pushed down.
+  for (const head of [".v5-lp-fit__head", ".v5-lp-quiz__head", ".v5-lp-faq2__head"]) await expect(page.locator(head)).not.toHaveCSS("position", "sticky");
   await expect(page.locator(".v5-lp-fit__yes li")).toHaveCount(6);
   await expect(page.locator(".v5-lp-fit__no li")).toHaveCount(3);
 
