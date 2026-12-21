@@ -1,3 +1,4 @@
+import {appOrigin} from "./app-origin";
 import "server-only";
 import { matchedCounter } from "./otp.mjs";
 import { cookies, headers } from "next/headers";
@@ -7,7 +8,7 @@ import { signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/
 import { verifyPassword as legacyPassword } from "@/lib/auth/password";
 import { isValidPassword } from "@/lib/auth/password-policy";
 import { boundedCredentialWork, mac, needsRehash, passwordHash, verifyPassword, verified, signed } from "./credentials.mjs";
-import { deliverAuthEmailById, deliverEmailChange, deliverRegistration, deliverExistingAccountNotice, deliverSecurityNotice } from "./email";
+import { stageAuthEmail, stageEmailChange, stageRegistration, deliverAuthEmailById, deliverEmailChange, deliverRegistration, deliverExistingAccountNotice, deliverSecurityNotice } from "./email";
 import { newSeed, openSeed, otpauthUri, sealSeed } from "./factor.mjs";
 import { clientAddress } from "./http";
 
@@ -15,7 +16,7 @@ const identity = { uid:null, role:"or_identity" } as const;
 const lifetime = 8*3600;
 const options = (maxAge:number) => ({
   path:"/", httpOnly:true, sameSite:"lax" as const, maxAge,
-  secure:process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? true,
+  secure:appOrigin()?.startsWith("https://") ?? true,
 });
 const validUser = "u.email_confirmed_at is not null and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now())";
 // An operator-issued temporary password that expired unused signs nothing in and keeps no session alive.
@@ -26,8 +27,8 @@ const unavailable = { error:{message:"unavailable"} };
 const ok = { error:null };
 
 export function sameOrigin(request:Request) {
-  const expected = process.env.APP_ORIGIN ?? process.env.NEXT_PUBLIC_APP_URL;
-  return !!expected && request.headers.get("origin") === new URL(expected).origin;
+  const expected = appOrigin();
+  return !!expected && request.headers.get("origin") === expected;
 }
 
 export async function requestIdentity() {
@@ -158,8 +159,12 @@ export async function requestIdentity() {
     const hash=await passwordHash(input.password).catch(()=>null);
     if(!hash) return "unavailable";
     const id=randomUUID();
-    const outcome=await withRequestContext(identity,async db=>(await db.query<{r:string}>(
-      "select auth.begin_registration($1,$2,$3,$4,$5,$6) as r",[id,email,name,hash,sha256(signed("registration",id)),input.notice])).rows[0]?.r);
+    const outcome=await withRequestContext(identity,async db=>{
+      const result=(await db.query<{r:string}>(
+      "select auth.begin_registration($1,$2,$3,$4,$5,$6) as r",[id,email,name,hash,sha256(signed("registration",id)),input.notice])).rows[0]?.r;
+      if(result==="queued") await stageRegistration(db,id);
+      return result;
+    });
     if(outcome==="unavailable") return "unavailable";
     if(outcome==="queued") return (await deliverRegistration(id).catch(()=>false)) ? "sent" : "delivery_failed";
     if(outcome==="exists") return (await deliverExistingAccountNotice(email).catch(()=>false)) ? "sent" : "delivery_failed";
@@ -169,10 +174,14 @@ export async function requestIdentity() {
     const email=emailInput.trim().toLowerCase();
     if(email.length>254 || !await allowed(email,"register-resend",4,30)) return "sent";
     const id=randomUUID();
-    const queued=await withRequestContext(identity,async db=>(await db.query<{r:boolean}>(
-      "select auth.resend_registration($1,$2,$3) as r",[id,email,sha256(signed("registration",id))])).rows[0]?.r);
+    const queued=await withRequestContext(identity,async db=>{
+      const result=(await db.query<{r:boolean}>(
+      "select auth.resend_registration($1,$2,$3) as r",[id,email,sha256(signed("registration",id))])).rows[0]?.r;
+      if(result) await stageRegistration(db,id,true);
+      return result;
+    });
     if(!queued) return "sent";
-    return (await deliverRegistration(id, true).catch(()=>false)) ? "sent" : "delivery_failed";
+    return (await deliverRegistration(id).catch(()=>false)) ? "sent" : "delivery_failed";
   }
   /** Verify the emailed link, create the account and sign it in. */
   async function completeRegistration(code:string) {
@@ -194,10 +203,14 @@ export async function requestIdentity() {
     const id=randomUUID();
     const digest=createHash("sha256").update(signed("recovery",id)).digest("hex");
     if(email.length<=254 && await allowed(email,"recovery")) {
-      const inserted = await withRequestContext(identity,db=>db.query(
+      const inserted = await withRequestContext(identity,async db=>{
+        const receipt=await db.query(
         `insert into auth.password_reset_tokens(id,user_id,expires_at,token_hash)
          select $1,u.id,now()+interval '20 minutes',$3 from auth.users u
-         where lower(u.email)=$2 and ${validUser} returning id`,[id,email,digest]));
+         where lower(u.email)=$2 and ${validUser} returning id`,[id,email,digest]);
+        if(receipt.rowCount) await stageAuthEmail(db,id);
+        return receipt;
+      });
       if (inserted.rows[0]?.id) await deliverAuthEmailById(id).catch(() => false);
     }
     return ok;
@@ -207,7 +220,10 @@ export async function requestIdentity() {
     if(!email||email.length>254||!/^[a-f0-9]{64}$/.test(token)||!await allowed(email,"activate")) return;
     const id=randomUUID();
     const digest=createHash("sha256").update(signed("recovery",id)).digest("hex");
-    await withRequestContext(identity,db=>db.query("select auth.queue_activation($1,$2,$3,$4)",[email,token,id,digest]));
+    await withRequestContext(identity,async db=>{
+      await db.query("select auth.queue_activation($1,$2,$3,$4)",[email,token,id,digest]);
+      await stageAuthEmail(db,id);
+    });
     await deliverAuthEmailById(id).catch(() => false);
   }
   /** What the pending one-use link is for, without consuming it: first-time activation (no password yet) or reset. */
@@ -360,6 +376,7 @@ export async function requestIdentity() {
       // An address already in use gets no challenge, but the answer stays the same (no enumeration).
       await db.query(`insert into auth.email_changes(id,user_id,new_email,token_hash,expires_at)
         select $1,$2,$3,$4,now()+interval '30 minutes' where not exists(select 1 from auth.users where lower(email)=$3)`,[id,u.id,email,digest]);
+      await stageEmailChange(db,id);
     });
     return (await deliverEmailChange(id).catch(()=>false)) ? "sent" as const : "sent_unverified" as const;
   }

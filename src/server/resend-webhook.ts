@@ -1,4 +1,5 @@
 import "server-only";
+import type { PoolClient } from "pg";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { withRequestContext } from "../lib/cloudsql-client";
 
@@ -16,7 +17,37 @@ const EVENT_STATUS_MAP: Record<string, ResendDeliveryStatus> = {
   "email.complained": "complained",
 };
 
-const TERMINAL_STATUSES = new Set<string>(["delivered", "bounced", "failed", "complained"]);
+// Serialize the webhook and the worker receipt even when no outbox row has
+// the provider identifier yet. Both paths use separate READ COMMITTED statements.
+export async function lockReceipt(db: PoolClient, id: string) {
+  await db.query("select pg_advisory_xact_lock(hashtextextended('email_receipt:' || $1::text, 0))", [id]);
+}
+
+export async function reconcileReceipt(db: PoolClient, id: string) {
+  // Prefer a terminal event over a delayed 'sent'. For equal timestamps,
+  // retain complaints and bounces even when delivery events arrive later.
+  const event = (await db.query<{event_type: string; occurred_at: string}>(
+    `select event_type, occurred_at::text from auth.email_webhook_events
+     where provider_message_id=$1 and event_type=any($2::text[])
+     order by (event_type in ('email.sent','email.delivery_delayed')), occurred_at desc,
+       case event_type when 'email.complained' then 1 when 'email.bounced' then 2
+         when 'email.failed' then 3 else 4 end, svix_id
+     limit 1`, [id, Object.keys(EVENT_STATUS_MAP)])).rows[0];
+  if (!event) return;
+  await db.query(
+    `update auth.email_outbox set delivery_status=$2, delivery_updated_at=$3
+     where provider='resend' and provider_message_id=$1 and status='sent'
+       and (delivery_status='accepted' or delivery_updated_at is null
+            or ($2 <> 'accepted' and delivery_updated_at <= $3))`,
+    [id, EVENT_STATUS_MAP[event.event_type], event.occurred_at]);
+}
+
+export function validWebhookSecret(value: string | undefined): boolean {
+  const key = value?.trim().replace(/^whsec_/, "");
+  if (!key || !/^[A-Za-z0-9+/]+={0,2}$/.test(key)) return false;
+  const bytes = Buffer.from(key, "base64");
+  return bytes.length >= 16 && bytes.toString("base64").replace(/=+$/, "") === key.replace(/=+$/, "");
+}
 
 /**
  * Verify Svix webhook signature used by Resend (`svix-id`, `svix-timestamp`, `svix-signature`).
@@ -30,6 +61,7 @@ export function verifySvixSignature(
 ): { ok: true } | { ok: false; reason: string } {
   const trimmedSecret = secret?.trim();
   if (!trimmedSecret) return { ok: false, reason: "webhook_not_configured" };
+  if (!validWebhookSecret(trimmedSecret)) return { ok: false, reason: "invalid_secret_format" };
   const { id, timestamp, signature } = headers;
   if (!id || !timestamp || !signature) return { ok: false, reason: "missing_signature_headers" };
 
@@ -90,6 +122,7 @@ export async function processResendWebhookEvent(
     : new Date().toISOString();
 
   return withRequestContext(identity, async (db) => {
+    if (messageId) await lockReceipt(db, messageId);
     const ins = await db.query<{ svix_id: string }>(
       `insert into auth.email_webhook_events (svix_id, event_type, provider_message_id, occurred_at)
        values ($1, $2, $3, $4)
@@ -99,21 +132,9 @@ export async function processResendWebhookEvent(
     );
     if (ins.rowCount === 0) return { status: "duplicate" };
 
+    if (!Object.hasOwn(EVENT_STATUS_MAP, eventType) || !messageId) return { status: "ignored" };
     const mapped = EVENT_STATUS_MAP[eventType];
-    if (!mapped || !messageId) return { status: "ignored" };
-
-    // Out-of-order protection: ignore older events or non-terminal downgrades after a terminal status.
-    const isTerminal = TERMINAL_STATUSES.has(mapped);
-    await db.query(
-      `update auth.email_outbox
-       set delivery_status = $2,
-           delivery_updated_at = $3
-       where provider_message_id = $1
-         and (delivery_updated_at is null or delivery_updated_at <= $3)
-         and ($4::boolean or delivery_status not in ('delivered', 'bounced', 'failed', 'complained'))`,
-      [messageId, mapped, occurredAt, isTerminal],
-    );
-
+    await reconcileReceipt(db, messageId);
     return { status: "processed", deliveryStatus: mapped };
   });
 }

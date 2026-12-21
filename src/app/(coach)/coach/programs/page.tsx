@@ -1,11 +1,8 @@
 import { categories } from "@/lib/programs/training";
-import { templates } from "@/server/training";
 import { asUser } from "@/server/trainee";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
-import { requestDb } from "@/lib/db/server";
-import { must } from "@/lib/db/must";
 import { formatShortDate } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { CloneButton } from "./clone-button";
@@ -26,20 +23,40 @@ function Filters({audience,category,filter=false}:{audience?:string;category?:st
     <select className="select" aria-label="סוג אימון" name="category" defaultValue={category} required={!filter}>
     {filter&&<option value="">כל הסוגים</option>}{categories.map(c=><option key={c}>{c}</option>)}</select></>;
 }
-export default async function ProgramsPage({searchParams}:{searchParams:Promise<{audience?:string;category?:string}>}) {
+type FiltersQuery={audience?:string;category?:string;page?:string;draftPage?:string};
+type ProgramRow={id:string;name:string;latest_version:number;updated_at:string;keys:string[];active:number;audience?:string;category?:string};
+type DraftRow={id:string;name:string;revision:number};
+function pageNumber(value?:string) {
+  return value&&/^[1-9]\d{0,7}$/.test(value)?Number(value):1;
+}
+export default async function ProgramsPage({searchParams}:{searchParams:Promise<FiltersQuery>}) {
   await requireCoach();
-  const storeDb = await requestDb();
-  const [programs, versions, assignments] = await Promise.all([
-    storeDb.from("programs").select("id, name, latest_version, updated_at").order("updated_at", { ascending: false }),
-    storeDb.from("program_versions").select("program_id, version, workouts, published_at"),
-    storeDb.from("program_assignments").select("program_id, relationship_id, ended_at"),
-  ]);
-  const p = must(programs, true) ?? [], v = must(versions, true) ?? [], a = must(assignments, true) ?? [];
-  const tags=await templates(), {audience,category}=await searchParams;
-  const filtered=p.filter(row=>{
-    const t=tags.find(x=>x.program_id===row.id);
-    return (!audience||audience===t?.audience)&&(!category||category===t?.category);
+  const query=await searchParams;
+  const {audience,category}=query;
+  const page=pageNumber(query.page),draftPage=pageNumber(query.draftPage);
+  const {programs,drafts}=await asUser(async db=>{
+    const programs=await db.query<ProgramRow>(`
+      with listed as (
+        select p.id,p.name,p.latest_version,p.updated_at,t.audience,t.category
+        from public.programs p left join public.template_tags t on t.program_id=p.id
+        where ($1::text is null or t.audience=$1) and ($2::text is null or t.category=$2)
+        order by p.updated_at desc,p.id limit 21 offset $3
+      )
+      select p.*,jsonb_path_query_array(v.workouts,'$[*].key') as keys,
+        (select count(*)::int from public.program_assignments a where a.program_id=p.id and a.ended_at is null) active
+      from listed p join public.program_versions v on v.program_id=p.id and v.version=p.latest_version
+      order by p.updated_at desc,p.id`,[audience||null,category||null,(page-1)*20]);
+    const drafts=await db.query<{items:DraftRow[]}>("select or_private.training_draft_page(null,$1) items",[(draftPage-1)*20]);
+    return {programs:programs.rows,drafts:drafts.rows[0].items};
   });
+  function pager(field:"page"|"draftPage",current:number,more:boolean,label:string) {
+    const href=(n:number)=>({pathname:"/coach/programs",query:{...query,[field]:n}});
+    return (current>1||more)&&<nav className="row" aria-label={label}>
+      {current>1&&<Link className="btn" href={href(current-1)}>הקודם</Link>}
+      <span>עמוד {current}</span>
+      {more&&<Link className="btn" href={href(current+1)}>הבא</Link>}
+    </nav>;
+  }
   return (
     <div className="stack" style={{ gap: 20 }}>
       <header className="page-head">
@@ -49,7 +66,7 @@ export default async function ProgramsPage({searchParams}:{searchParams:Promise<
       <nav className="tabs" aria-label="תוכניות ומאגר"><a aria-current="page" href="/coach/programs">תוכניות ותבניות</a><a href="/coach/programs/exercises">מאגר תרגילים</a></nav>
       <form className="panel stack"><h2>ספריית תבניות</h2>
         <Filters filter audience={audience} category={category}/><button className="btn">סינון תבניות</button>
-        {!!p.length&&!filtered.length&&<p role="status">אין תבניות בסינון הזה.</p>}</form>
+        {(audience||category)&&!programs.length&&<p role="status">אין תבניות בסינון הזה.</p>}</form>
       <details className="panel"><summary>התחלת תוכנית ממבנה מוכן</summary>
         <p>בחרי מבנה, הוסיפי תרגילים והתאימי את העומסים לפני הפרסום.</p>
         {["אישה","גבר"].map(who=><section key={who} className="stack"><h3>{who}</h3>
@@ -57,20 +74,23 @@ export default async function ProgramsPage({searchParams}:{searchParams:Promise<
             <Link className="btn btn--sm btn--quiet" key={kind} href={{pathname:"/coach/programs/new",query:{kind,who}}}>{kind}</Link>)}</div>
         </section>)}
       </details>
-      {p.length === 0 ? (
+      {(drafts.length>0||draftPage>1)&&<section className="panel stack" aria-label="טיוטות לבדיקה">
+        <h2>טיוטות לבדיקה</h2>
+        {drafts.slice(0,20).map(d=><Link key={d.id} href={{pathname:"/coach/programs/new",query:{draft:d.id}}}>{d.name} · גרסה {d.revision}</Link>)}
+        {pager("draftPage",draftPage,drafts.length>20,"עמודי טיוטות")}
+      </section>}
+      {programs.length===0 ? (page>1||audience||category ? null :
         <div className="panel empty"><Icon name="list" size={28} /><h3>עדיין אין תוכניות</h3><p>תוכנית ראשונה מתחילה מבחירת תרגילים מהמאגר.</p><Link className="btn btn--primary" href="/coach/programs/new">בניית תוכנית</Link></div>
       ) : (
         <ul className="list panel panel--flush" style={{ padding: "0 20px" }}>
-          {filtered.map((x) => {
-            const t=tags.find(y=>y.program_id===x.id);
-            const latest = v.find((y) => y.program_id === x.id && y.version === x.latest_version);
-            const ws = (latest?.workouts ?? []) as { key: string; name: string }[];
-            const active = a.filter((y) => y.program_id === x.id && !y.ended_at).length;
+          {programs.slice(0,20).map((x) => {
+            const t=x.audience?x:null;
+            const {active}=x;
             return (
               <li key={x.id} className="spread" style={{ padding: "16px 0" }}>
                 <div className="stack-sm">
                   <Link href={`/coach/programs/${x.id}`} style={{ color: "var(--ink)", fontWeight: 700, fontSize: 18, textDecoration: "none" }}>{x.name}</Link>
-                  <span className="meta">גרסה <bdi className="num">{x.latest_version}</bdi> · {ws.length} אימונים ({ws.map((w) => w.key).join(", ")}) · עודכנה <bdi className="num">{formatShortDate(x.updated_at)}</bdi></span>
+                  <span className="meta">גרסה <bdi className="num">{x.latest_version}</bdi> · {x.keys.length} אימונים ({x.keys.join(", ")}) · עודכנה <bdi className="num">{formatShortDate(x.updated_at)}</bdi></span>
                   <details><summary>{t?t.audience+" · "+t.category:"סיווג כתבנית"}</summary>
                     <form className="stack" action={tag.bind(null,x.id)}><Filters audience={t?.audience} category={t?.category}/>
                       <button className="btn btn--sm">שמירת סיווג</button>
@@ -87,6 +107,7 @@ export default async function ProgramsPage({searchParams}:{searchParams:Promise<
           })}
         </ul>
       )}
+      {pager("page",page,programs.length>20,"עמודי תוכניות")}
     </div>
   );
 }

@@ -1,0 +1,159 @@
+{
+  "sha": "911e9d095ab7f5cffea6e36ad74a79c0abfc7403",
+  "dirty": false,
+  "stages": [
+    {
+      "name": "membership",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 331.01,
+      "rps": 75.53,
+      "errors": {},
+      "p50": 256.92,
+      "p95": 324.39,
+      "p99": 328.16
+    },
+    {
+      "name": "publish",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 501.47,
+      "rps": 49.85,
+      "errors": {},
+      "p50": 403.1,
+      "p95": 491.04,
+      "p99": 499.5
+    },
+    {
+      "name": "assign",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 198.57,
+      "rps": 125.9,
+      "errors": {},
+      "p50": 128.81,
+      "p95": 196.67,
+      "p99": 196.95
+    },
+    {
+      "name": "schedule",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 432.09,
+      "rps": 57.86,
+      "errors": {},
+      "p50": 414.53,
+      "p95": 427,
+      "p99": 429.52
+    },
+    {
+      "name": "open",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 495.36,
+      "rps": 50.47,
+      "errors": {},
+      "p50": 470.97,
+      "p95": 490.12,
+      "p99": 493.9
+    },
+    {
+      "name": "record_set",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 304.6,
+      "rps": 82.08,
+      "errors": {},
+      "p50": 289.79,
+      "p95": 302.21,
+      "p99": 302.57
+    },
+    {
+      "name": "complete",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 566.7,
+      "rps": 44.11,
+      "errors": {},
+      "p50": 511.37,
+      "p95": 559.53,
+      "p99": 564.99
+    },
+    {
+      "name": "replay_after_finish",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 204.53,
+      "rps": 122.23,
+      "errors": {},
+      "p50": 179.25,
+      "p95": 202.98,
+      "p99": 203.48
+    },
+    {
+      "name": "metrics",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 247.77,
+      "rps": 100.9,
+      "errors": {},
+      "p50": 216.74,
+      "p95": 244.74,
+      "p99": 245.5
+    },
+    {
+      "name": "checkin",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 444.24,
+      "rps": 56.28,
+      "errors": {},
+      "p50": 371.5,
+      "p95": 441.81,
+      "p99": 442.97
+    },
+    {
+      "name": "payment_pairs",
+      "concurrency": 25,
+      "count": 50,
+      "elapsedMs": 492.99,
+      "rps": 101.42,
+      "errors": {},
+      "p50": 196.53,
+      "p95": 388,
+      "p99": 411.3
+    },
+    {
+      "name": "financial_report",
+      "concurrency": 25,
+      "count": 25,
+      "elapsedMs": 455.55,
+      "rps": 54.88,
+      "errors": {},
+      "p50": 424.56,
+      "p95": 453.07,
+      "p99": 454.15
+    }
+  ],
+  "readback": {
+    "matched": 25,
+    "relationships": 25,
+    "payments": 25,
+    "gross": 1125300,
+    "receipts": 50
+  },
+  "resources": {
+    "beginBytes": 19987815,
+    "endBytes": 20184423,
+    "samples": 10,
+    "peaks": {
+      "connections": 26,
+      "active": 23,
+      "locks": 11,
+      "memoryBytes": 2715295744
+    },
+    "sharedCgroupMeanCores": 1.962,
+    "oomKills": 0
+  },
+  "elapsedMs": 16845
+}

@@ -54,9 +54,9 @@ async function main() {
   const healthId = randomUUID(), termsBasic = randomUUID(), termsPremium = randomUUID(), termsPersonal = randomUUID(), termsGroup = randomUUID();
   const {default: intake} = await import("../src/content/intake.json", {with:{type:"json"}});
   const {default: policy} = await import("../src/content/terms-v2.json", {with:{type:"json"}});
-  const {default: catalog} = await import("../src/content/plans.json", {with:{type:"json"}});
   const healthContent = JSON.stringify({
     title: "הצהרת בריאות — להדגמה בלבד",
+    instructions: intake.health[1],
     questions: intake.questions.map((text,i)=>({id:["heart","chest_pain","recent_pain","dizziness","limitations"][i],text})),
   });
   const terms = (tier) => JSON.stringify({ title: policy.title+" · "+tier+" · להדגמה בלבד", text: policy.sections.map((s,i)=>(i+1)+". "+s).join("\n\n"), disclaimer: "הדגמה בלבד. אין תוקף חוזי או חיוב כספי." });
@@ -80,13 +80,12 @@ async function main() {
     await call(or.client, "create_plan_v1", { p_plan_id: planId, p_code: code, p_tier: tier, p_title: title });
     const draft = { price_minor: price, currency: "ILS", contract_months: months, renewal: ["group","personal"].includes(tier) ? "none" : "monthly",
       freeze_allowed: freeze, effective_from: iso(addDays(-120)), ...(sessions ? { session_count: sessions } : {}), ...(cadence ? { response_cadence: cadence } : {}) };
-    const saved = await call(or.client, "save_plan_draft_v1", { p_version_id: versionId, p_plan_id: planId, p_expected_revision: null, p_draft: draft });
-    sql(`update public.plan_versions set effective_from = ${q(iso(addDays(-120)))} where id=${q(versionId)}`);
-    await call(or.client, "publish_plan_version_v1", { p_version_id: versionId, p_expected_revision: saved.revision ?? 0, p_reason: "מחיר בדיקה סינתטי — לא מחיר אמיתי" }).catch(async (e) => {
-      // publication may be future-dated relative to draft; fall back to operator publication for the synthetic catalog
-      sql(`update public.plan_versions set state='published', published_at=now(), published_by=${q(or.id)}, change_reason='מחיר בדיקה סינתטי' where id=${q(versionId)}`);
-      console.warn(`plan ${code}: RPC publish fell back to operator SQL (${e.message})`);
-    });
+    // Review accounts have historical contracts. Seed their historical catalog
+    // explicitly rather than attempting a forbidden retroactive RPC publication.
+    // Real publication is tested separately via playwright.catalog.ts.
+    await call(or.client, "save_plan_draft_v1", { p_version_id: versionId, p_plan_id: planId, p_expected_revision: null, p_draft: draft });
+    sql(`update public.plan_versions set state='published', published_at=now()-interval '120 days',
+      published_by=${q(or.id)}, change_reason='מחיר בדיקה סינתטי' where id=${q(versionId)} and state='draft'`);
     planVersion[code] = versionId;
   }
 
@@ -99,7 +98,7 @@ async function main() {
   await call(or.client, "create_invitation_v1", { p_email: "yael.invited@review.or.test" }); // pending invite
 
   // onboarding + health + terms for established trainees (newbie stays un-onboarded for the onboarding flow)
-  const tierOf = { noa: "premium", dana: "basic", shachar: "personal", maya: "premium", liat: "basic" };
+  const tierOf = { noa: "premium", dana: "basic", shachar: "personal", maya: "premium", liat: "group" };
   const termsOf = { basic: termsBasic, premium: termsPremium, personal: termsPersonal, group: termsGroup };
   for (const k of Object.keys(tierOf)) {
     const t = trainees[k];
@@ -114,7 +113,7 @@ async function main() {
     await call(t.client, "save_onboarding_v1", { p_relationship_id: rel[k], p_expected_revision: 1, p_complete: true, p_patch: {} });
   }
   // memberships from the catalog with price snapshot
-  const startPlan = { noa: "premium-6m", dana: "basic-3m", shachar: "personal-10", maya: "premium-6m", liat: "basic-3m" };
+  const startPlan = { noa: "premium-6m", dana: "basic-3m", shachar: "personal-10", maya: "premium-6m", liat: "shared-review" };
   const startOffset = { noa: -40, dana: -80, shachar: -85, maya: -20, liat: -10 };
   const membership = {};
   for (const k of Object.keys(startPlan)) {
@@ -146,11 +145,11 @@ async function main() {
     ex[k] = randomUUID();
     await call(or.client, "save_exercise_v2", { p_id: ex[k], p_name: name, p_name_en: nameEn, p_category: cat, p_equipment: eq, ...c, p_notes: "" });
   }
-  await call(or.client, "set_exercise_alternative_v1", { p_exercise_id: ex.squat, p_alternative_id: ex.goblet, p_enabled: true });
-  await call(or.client, "set_exercise_alternative_v1", { p_exercise_id: ex.row, p_alternative_id: ex.pulldown, p_enabled: true });
+  await call(or.client, "set_exercise_alternative_v2", { p_expected_revision: 1, p_exercise_id: ex.squat, p_alternative_id: ex.goblet, p_enabled: true });
+  await call(or.client, "set_exercise_alternative_v2", { p_expected_revision: 1, p_exercise_id: ex.row, p_alternative_id: ex.pulldown, p_enabled: true });
   const vid = randomUUID();
   await call(or.client, "add_exercise_video_v1", { p_id: vid, p_exercise_id: ex.squat, p_url: "https://www.youtube-nocookie.com/embed/review-placeholder", p_origin: "coach", p_persona: "or" }).catch((e) => console.warn("video:", e.message));
-  await call(or.client, "approve_exercise_video_v1", { p_id: vid, p_approved: true }).catch((e) => console.warn("video approve:", e.message));
+  await call(or.client, "approve_exercise_video_v2", { p_expected_revision: 2, p_id: vid, p_approved: true }).catch((e) => console.warn("video approve:", e.message));
 
   // ---------------------------------------------------------------- program (versioned) + assignments
   const programId = randomUUID();
@@ -222,7 +221,7 @@ async function main() {
   }
   const group = randomUUID();
   await call(or.client, "create_group_session_v1", { p_id: group, p_label: "קבוצת בוקר · כוח", p_scheduled_at: at(1, 9), p_time_zone: TZ });
-  await call(or.client, "enroll_group_session_v1", { p_group_session_id: group, p_assignment_id: assign.liat, p_workout_key: "A", p_request_id: randomUUID() }).catch((e) => console.warn("group enroll:", e.message));
+  await call(or.client, "enroll_group_session_v1", { p_group_session_id: group, p_assignment_id: assign.liat, p_workout_key: "A", p_request_id: randomUUID() });
 
   // ---------------------------------------------------------------- engagement: pain report, check-ins, chat, metrics
   await call(trainees.noa.client, "report_pain_v1", { p_relationship_id: rel.noa, p_calendar_workout_id: noaPast, p_notes: "כאב חד בברך שמאל בירידה בסקוואט", p_operation_id: randomUUID() });
@@ -249,7 +248,7 @@ async function main() {
   const lp = await call(or.client, "save_landing_draft_v1", { p_expected_revision: 0, p_content: landing });
   await call(or.client, "publish_landing_v1", { p_request_id: randomUUID(), p_expected_revision: lp.revision });
   const service = admin;
-  await call(service, "submit_lead_v1", { p_lead_id: randomUUID(), p_name: "מיכל (פנייה לדוגמה)", p_contact_kind: "phone", p_contact: "050-0000000", p_plan_code: "premium-6m", p_message: "מתעניינת בליווי אונליין", p_notice_version: 1, p_source_hash: "0".repeat(64) });
+  await call(service, "submit_lead_v1", { p_lead_id: randomUUID(), p_name: "מיכל (פנייה לדוגמה)", p_contact_kind: "phone", p_contact: "050-0000000", p_plan_code: null, p_message: "מתעניינת בליווי אונליין", p_notice_version: 1, p_source_hash: "0".repeat(64) });
 
   credentials.relationships = rel;
   credentials.outsider = outsider.email;

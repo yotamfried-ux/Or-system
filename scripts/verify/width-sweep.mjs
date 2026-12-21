@@ -11,7 +11,6 @@ import {
   WIDTHS,
 } from "./shared.mjs";
 
-const REF_HTML_PATH = "design/references/or-momentus-2026-12-11.html";
 
 /** Capture full-page screenshots across all required widths and record horizontal overflow metrics. */
 async function sweepTarget(page, { name, url, screenshotDir, prepare }) {

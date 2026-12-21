@@ -1,0 +1,57 @@
+{
+  "sha": "6590f7162852f40d3d32ee511b02c0eb7f532f65",
+  "dirty": false,
+  "tier": "S1",
+  "users": 100,
+  "seconds": 45.1381015,
+  "mode": "write",
+  "resources": {
+    "beginBytes": 1637694823,
+    "endBytes": 1638759783,
+    "samples": 89,
+    "peaks": {
+      "connections": 15,
+      "active": 8,
+      "locks": 0,
+      "memoryBytes": 4822859776
+    },
+    "sharedCgroupMeanCores": 1.853,
+    "oomKills": 0
+  },
+  "stats": {
+    "metrics": {
+      "n": 2048,
+      "p50": 15.38,
+      "p95": 103.23,
+      "p99": 1065.68
+    },
+    "inbox": {
+      "n": 1020,
+      "p50": 58.33,
+      "p95": 244.31,
+      "p99": 873.06
+    },
+    "message": {
+      "n": 1024,
+      "p50": 20.41,
+      "p95": 111.27,
+      "p99": 1070.21
+    },
+    "customers": {
+      "n": 33,
+      "p50": 266.13,
+      "p95": 738.44,
+      "p99": 888.05
+    }
+  },
+  "count": 4125,
+  "rps": 91.38620949753503,
+  "errors": {},
+  "peakPool": 15,
+  "peakWait": 84,
+  "initial": 254569,
+  "final": 255593,
+  "acknowledgedMessages": 1024,
+  "latestMeasurements": 99,
+  "valid": true
+}

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(30);
+select plan(39);
 
 insert into auth.users(id,email,email_confirmed_at) values
  ('d1000000-0000-4000-8000-000000000001','owner@example.test',now()),
@@ -22,6 +22,8 @@ set local role authenticated;
 select pg_temp.actor('d1000000-0000-4000-8000-000000000002','d2000000-0000-4000-8000-000000000002');
 select is((public.record_ux_event_v1(gen_random_uuid(),'task_started','{"task_code":"log_set"}')->>'recorded')::boolean,false,'no local measurement by default');
 select throws_ok($$select public.pi_controls_v1()$$,'42501','owner_required','trainee cannot see controls');
+select throws_ok($$select or_private.pi_compose((date_trunc('month',now())-interval '1 month')::date)$$,
+ '42501',null,'trainee cannot bypass owner preview via compose');
 select pg_temp.actor('d1000000-0000-4000-8000-000000000001','d2000000-0000-4000-8000-000000000001');
 select is((public.pi_controls_v1()->>'research_export_enabled')::boolean,false,'export off by default');
 select throws_ok($$select public.set_pi_controls_v1(null,true)$$,'22023','export_not_approved','owner cannot enable export before O17 approval');
@@ -31,7 +33,10 @@ select throws_ok($$select public.set_pi_controls_v1(true,null)$$,'22023','measur
 reset role;
 update or_private.pi_settings set measurement_approved_at=now(), export_approved_at=now(), installation_code='or-fixture',
   approved_metrics=array['paid_conversion','task_success'];
-update or_private.processing_purposes set active=true where code='local_measurement';
+update or_private.processing_purposes set active=true where code in ('local_measurement','product_research');
+insert into public.content_versions(id,kind,tier,version,content,approved_at) values
+ ('d4000000-0000-4000-8000-000000000002','purpose_notice','product_research',1,
+  '{"text":"synthetic","controller":"test","purpose":"export"}',now()-interval '3 months');
 insert into public.content_versions(id,kind,tier,version,content,approved_at) values
  ('d4000000-0000-4000-8000-000000000001','purpose_notice','local_measurement',1,'{"text":"synthetic","controller":"synthetic","purpose":"measurement"}',now()-interval '1 minute');
 set local role authenticated;
@@ -75,20 +80,42 @@ insert into auth.users(id,email) select ('d8000000-0000-4000-8000-'||lpad(g::tex
 insert into public.coach_trainees(coach_id,trainee_id,created_at)
   select 'd1000000-0000-4000-8000-000000000001', ('d8000000-0000-4000-8000-'||lpad(g::text,12,'0'))::uuid,
     (date_trunc('month', now()) - interval '1 month' + interval '2 days') from generate_series(1,30) g;
+update public.profiles set created_at=date_trunc('month',now())-interval '1 month'+interval '1 day'
+ where id::text like 'd8000000-%' or id::text like 'd9000000-%';
+select is(jsonb_array_length(or_private.pi_compose((date_trunc('month',now())-interval '1 month')::date)->'body'->'rows'),
+ 0,'zero export rows without research opt-in even at 25/60');
+insert into public.purpose_consents(id,profile_id,purpose,decision,notice_version_id,recorded_at)
+ select gen_random_uuid(),id,'product_research','granted','d4000000-0000-4000-8000-000000000002',created_at+interval '1 hour'
+ from public.profiles where id::text like 'd8000000-%' or id::text like 'd9000000-%';
+select is(or_private.pi_compose((date_trunc('month',now())-interval '1 month')::date)->'body'->'rows',
+ '[{"metric_id":"paid_conversion","eligible_distinct":60,"numerator":25,"denominator":60}]'::jsonb,'approved cohort exact');
 set local role service_role;
 select is((public.pi_build_due_v1()->'report'->>'state'),'queued','scheduled build queues a report above k (25 of 60)');
 select is((public.pi_build_due_v1()->>'reason'),'already_built','a window is built once');
 select isnt(public.pi_next_report_v1(),null,'queued report is claimable');
 select is(public.pi_next_report_v1(),null,'a claimed report is not handed to a concurrent run');
 reset role;
-update or_private.pi_reports set claimed_until=null, attempts=9;
-create temp table rid as select id from or_private.pi_reports limit 1;
+savepoint withdrawal;
+insert into public.purpose_consents(id,profile_id,purpose,decision)
+ values(gen_random_uuid(),'d9000000-0000-4000-8000-000000000001','product_research','withdrawn');
+select is((select state from or_private.pi_reports),'cancelled','withdrawal cancels queued work even after claim');
+rollback to withdrawal;
+update or_private.pi_reports set attempts=9;
+create temp table rid as select id,claim_id from or_private.pi_reports limit 1;
 grant select on rid to service_role;
 set local role service_role;
-select lives_ok($$select public.pi_record_delivery_v1((select id from rid),503,'http_503')$$,'tenth failed attempt recorded');
+select is(public.pi_confirm_claim_v1((select id from rid),(select claim_id from rid)),true,'live lease confirmed');
+select is(public.pi_confirm_claim_v1((select id from rid),gen_random_uuid()),false,'another worker cannot use the lease');
+select is(public.pi_record_delivery_v2((select id from rid),gen_random_uuid(),201,'accepted'),false,'stale worker cannot mark sent');
+select lives_ok($$select public.pi_record_delivery_v2((select id from rid),(select claim_id from rid),503,'http_503')$$,'tenth failed attempt recorded');
 reset role;
 select is((select state from or_private.pi_reports limit 1),'failed','attempt cap marks the report failed');
-update or_private.pi_reports set state='queued', attempts=0;
+set local role authenticated;
+select pg_temp.actor('d1000000-0000-4000-8000-000000000002','d2000000-0000-4000-8000-000000000002');
+select throws_ok($$select or_private.pi_owner_build((date_trunc('month',now())-interval '1 month')::date)$$,'42501','owner_required','only owner can retry');
+select pg_temp.actor('d1000000-0000-4000-8000-000000000001','d2000000-0000-4000-8000-000000000001');
+select is(or_private.pi_owner_build((date_trunc('month',now())-interval '1 month')::date)->>'state','queued','owner may retry unchanged failed report');
+reset role;
 set local role authenticated;
 select pg_temp.actor('d1000000-0000-4000-8000-000000000001','d2000000-0000-4000-8000-000000000001');
 select lives_ok($$select public.set_pi_controls_v1(null,false)$$,'owner revokes export');

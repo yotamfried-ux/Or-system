@@ -18,7 +18,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 env:
   GCP_PROJECT: ${{ vars.GCP_PROJECT || 'or-review-client' }}
@@ -30,6 +29,9 @@ env:
 
 jobs:
   preflight:
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     concurrency:
@@ -38,6 +40,7 @@ jobs:
     outputs:
       should_deploy: ${{ steps.check.outputs.should_deploy }}
       verify_image: ${{ steps.check.outputs.verify_image }}
+      live_sha: ${{ steps.check.outputs.live_sha }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -71,7 +74,7 @@ jobs:
             echo "should_deploy=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          PREV_REV="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(status.traffic[0].revisionName)')"
+          PREV_REV="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format=json | jq -er '[.status.traffic[] | select(.percent>0)] | select(length==1 and .[0].percent==100) | .[0].revisionName | select(length>0)')"
           LIVE_SHA=""
           if [ -n "$PREV_REV" ]; then
             LIVE_SHA="$(gcloud run revisions describe "$PREV_REV" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(metadata.labels.commit-sha)' 2>/dev/null || true)"
@@ -81,6 +84,8 @@ jobs:
             echo "should_deploy=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          [[ "$LIVE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          echo "live_sha=$LIVE_SHA" >> "$GITHUB_OUTPUT"
           VERIFY_HASH="$(sha256sum docker/verify.Dockerfile | cut -c1-12)"
           VERIFY_IMG="${AR_REPO}/or-verify-base:${VERIFY_HASH}"
           if ! gcloud artifacts docker images describe "$VERIFY_IMG" --project="$GCP_PROJECT" >/dev/null 2>&1; then
@@ -94,10 +99,15 @@ jobs:
               --cache-to "type=registry,ref=${AR_REPO}/or-verify-base:buildcache,mode=max" \
               --push .
           fi
-          echo "verify_image=$VERIFY_IMG" >> "$GITHUB_OUTPUT"
+          verify_digest="$(gcloud artifacts docker images describe "$VERIFY_IMG" --project="$GCP_PROJECT" --format='value(image_summary.digest)')"
+          [[ "$verify_digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "verify_image=$AR_REPO/or-verify-base@$verify_digest" >> "$GITHUB_OUTPUT"
           echo "should_deploy=true" >> "$GITHUB_OUTPUT"
 
   build-candidate:
+    permissions:
+      contents: read
+      id-token: write
     needs: [preflight]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
@@ -108,6 +118,8 @@ jobs:
     outputs:
       deploy_image: ${{ steps.resolve.outputs.deploy_image }}
       digest: ${{ steps.resolve.outputs.digest }}
+      scan_archive_sha: ${{ steps.archive.outputs.sha }}
+      scan_artifact_id: ${{ steps.transfer.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -135,9 +147,7 @@ jobs:
         run: |
           set -euo pipefail
           DIGEST="${{ steps.build.outputs.digest }}"
-          if [ -z "$DIGEST" ]; then
-            DIGEST="$(gcloud artifacts docker images describe "${AR_REPO}/or-system:${{ github.sha }}" --project="$GCP_PROJECT" --format='value(image_summary.digest)')"
-          fi
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
           DEPLOY_IMAGE="${AR_REPO}/or-system@${DIGEST}"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
           echo "deploy_image=$DEPLOY_IMAGE" >> "$GITHUB_OUTPUT"
@@ -147,7 +157,32 @@ jobs:
             echo "- Image: \`${DEPLOY_IMAGE}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Export the immutable candidate for the isolated scanner
+        id: archive
+        env:
+          IMAGE: ${{ steps.resolve.outputs.deploy_image }}
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+        run: |
+          set -euo pipefail
+          [[ "$PRIVATE_REPO" == true && "$IMAGE" =~ @sha256:[0-9a-f]{64}$ ]]
+          umask 077
+          docker pull "$IMAGE" >/dev/null
+          docker save "$IMAGE" -o "$RUNNER_TEMP/candidate.tar"
+          checksum=$(sha256sum "$RUNNER_TEMP/candidate.tar")
+          echo "sha=${checksum%% *}" >> "$GITHUB_OUTPUT"
+      - name: Transfer only the candidate image to this run
+        id: transfer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate.tar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
   verify-static:
+    permissions:
+      contents: read
     needs: [preflight]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
@@ -162,6 +197,21 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Cache Semgrep
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/semgrep-venv
+          key: semgrep-1.189.0-${{ runner.os }}
+      - name: Static analysis (project security rules)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x ~/.cache/semgrep-venv/bin/semgrep ]; then
+            python3 -m venv ~/.cache/semgrep-venv
+            ~/.cache/semgrep-venv/bin/pip install --disable-pip-version-check --quiet semgrep==1.189.0
+          fi
+          ~/.cache/semgrep-venv/bin/semgrep scan --metrics=off --disable-version-check --error \
+            --config tests/security/semgrep/or-rules.yml src scripts
       - name: Cache gitleaks binary
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
@@ -199,6 +249,7 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run test:review
       - run: npm run check:inventory
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - name: Verify production fails closed on review tooling
@@ -211,6 +262,8 @@ jobs:
           '
 
   verify-db:
+    permissions:
+      contents: read
     needs: [preflight]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
@@ -239,6 +292,9 @@ jobs:
         run: bash scripts/verify/cluster.sh schema
 
   verify-integration-gcs:
+    permissions:
+      contents: read
+      id-token: write
     needs: [preflight]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
@@ -282,6 +338,9 @@ jobs:
           exit "$RC"
 
   verify-browser-e2e:
+    permissions:
+      contents: read
+      id-token: write
     needs: [preflight, build-candidate]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
@@ -383,6 +442,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   verify-visual-and-a11y:
+    permissions:
+      contents: read
+      id-token: write
     needs: [preflight, build-candidate]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
@@ -475,6 +537,7 @@ jobs:
           exit "$failed"
 
   verify-container-security:
+    permissions: {}
     needs: [preflight, build-candidate]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
@@ -483,41 +546,57 @@ jobs:
       group: deploy-verify-main-container-sec
       cancel-in-progress: true
     steps:
-      - id: auth
-        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+      - name: Require a single artifact from the build
+        env:
+          ARTIFACT_ID: ${{ needs.build-candidate.outputs.scan_artifact_id }}
+        run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+      - name: Fetch only this build's immutable scan input
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
-          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
-      - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
-      - name: Pull production candidate image and strip cloud credentials
-        run: |
-          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-          docker pull "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
-          # MOM-SEC-012: revoke/remove all GCP & Docker registry credentials before mounting docker.sock into Trivy.
-          rm -f ~/.docker/config.json
-          rm -rf "${RUNNER_TEMP:-/tmp}"/gha-creds-*.json
-          gcloud auth revoke --all --quiet 2>/dev/null || true
-      - name: Generate CycloneDX SBOM and scan container (Trivy CRITICAL)
+          artifact-ids: ${{ needs.build-candidate.outputs.scan_artifact_id }}
+          path: ${{ runner.temp }}/scan
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Generate CycloneDX SBOM and reject HIGH or CRITICAL findings
+        env:
+          IMAGE: ${{ needs.build-candidate.outputs.deploy_image }}
+          ARCHIVE_SHA: ${{ needs.build-candidate.outputs.scan_archive_sha }}
         run: |
           set -euo pipefail
-          unset GOOGLE_APPLICATION_CREDENTIALS CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-          IMAGE="${{ needs.build-candidate.outputs.deploy_image }}"
-          # Pinned by digest (aquasec/trivy:latest as of 2026-12-14): this job holds deployer credentials (MOM-SEC-012).
+          [[ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" && -z "${GOOGLE_APPLICATION_CREDENTIALS:-}" ]]
+          [[ "$IMAGE" =~ @sha256:[0-9a-f]{64}$ && "$ARCHIVE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          archive="$RUNNER_TEMP/scan/candidate.tar"
+          test -f "$archive" && test ! -L "$archive" || exit 1
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$archive" | sha256sum --check --strict
+          # Only the immutable archive enters the scanner. No host socket, worktree or cloud configuration.
           TRIVY="aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/work" "$TRIVY" image --format cyclonedx --output /work/sbom-cyclonedx.json "$IMAGE"
-          CNT="$(jq '.components | length' sbom-cyclonedx.json)"
+          trap 'rm -f "$archive"' EXIT
+          scan_candidate() {
+            docker run --rm --cap-drop=ALL --security-opt=no-new-privileges --read-only \
+              --tmpfs /tmp:rw,nosuid,nodev --mount "type=bind,src=$archive,dst=/candidate.tar,readonly" \
+              "$TRIVY" image --cache-dir /tmp/trivy --input /candidate.tar "$@"
+          }
+          scan_candidate --format cyclonedx > "$RUNNER_TEMP/sbom-cyclonedx.json"
+          CNT="$(jq -er '.components | length | select(. > 0)' "$RUNNER_TEMP/sbom-cyclonedx.json")"
           {
             echo "### Container Security & SBOM"
             echo "- Image: \`${IMAGE}\`"
             echo "- CycloneDX SBOM Components: \`${CNT}\`"
           } >> "$GITHUB_STEP_SUMMARY"
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image --exit-code 1 --ignore-unfixed --severity CRITICAL "$IMAGE"
+          scan_candidate --exit-code 1 --severity HIGH,CRITICAL
 
   migrate-and-promote:
+    permissions:
+      contents: read
+      id-token: write
     needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, verify-container-security]
     if: needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      LIVE_SHA: ${{ needs.preflight.outputs.live_sha }}
+      DIGEST: ${{ needs.build-candidate.outputs.digest }}
+      DEPLOY_IMAGE: ${{ needs.build-candidate.outputs.deploy_image }}
     concurrency:
       group: deploy-production-mutate
       cancel-in-progress: false
@@ -525,6 +604,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Recheck commit freshness before production mutation
         id: fresh
         env:
@@ -532,6 +612,8 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main && "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$DEPLOY_IMAGE" == "$AR_REPO/or-system@$DIGEST" ]]
           latest_main="$(gh api "repos/$REPO/commits/main" --jq '.sha')"
           if [ "${{ github.sha }}" != "$latest_main" ]; then
             echo "Commit ${{ github.sha }} superseded by $latest_main before production migration; skipping." >> "$GITHUB_STEP_SUMMARY"
@@ -539,6 +621,11 @@ jobs:
             exit 0
           fi
           echo "proceed=true" >> "$GITHUB_OUTPUT"
+      - name: Verify sensitive change approval and deep evidence against the live baseline
+        if: steps.fresh.outputs.proceed == 'true'
+        env:
+          RELEASE_QUALIFICATION: ${{ vars.RELEASE_QUALIFICATION }}
+        run: node scripts/verify/release-scope.mjs
       - id: auth
         if: steps.fresh.outputs.proceed == 'true'
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
@@ -547,10 +634,18 @@ jobs:
           service_account: ${{ secrets.GCP_DEPLOYER_SA }}
       - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
         if: steps.fresh.outputs.proceed == 'true'
-      - name: Run non-destructive Cloud SQL migrations and idempotent CMS release
+      - name: Verify qualification artifact contents before opening the database proxy
+        if: steps.fresh.outputs.proceed == 'true'
+        env:
+          RELEASE_QUALIFICATION: ${{ vars.RELEASE_QUALIFICATION }}
+          QUALIFICATION_BUCKET: ${{ vars.QUALIFICATION_BUCKET }}
+        run: node scripts/verify/release-scope.mjs --verify-artifacts
+      - name: Run Cloud SQL migrations and read the public landing snapshot
         if: steps.fresh.outputs.proceed == 'true'
         run: |
           set -euo pipefail
+          curl --connect-timeout 5 --max-time 12 -fsS "$PUBLIC_URL/api/v1/health?ready=1" |
+            jq -e --arg sha "$LIVE_SHA" '.releaseSha==$sha and .database=="ok"' >/dev/null
           if ! command -v psql >/dev/null 2>&1; then
             sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
           fi
@@ -562,96 +657,22 @@ jobs:
           for i in $(seq 1 30); do pg_isready -h 127.0.0.1 -p 5432 && break; sleep 1; done
           export OR_SYSTEM_ADMIN_URL="$(gcloud secrets versions access latest --secret=OR_SYSTEM_ADMIN_URL --project="$GCP_PROJECT")"
           bash scripts/db/migrate-live.sh
-          DB_URL="$(printf '%s' "$OR_SYSTEM_ADMIN_URL" | sed -E 's|\?host=.*||')?host=127.0.0.1&port=5432" \
-            bash scripts/ops/release-landing.sh src/content/landing-cms-2026-12-12.json
+          # Bind the smoke check to the published version without persisting CMS text.
+          DB_URL="$(printf '%s' "$OR_SYSTEM_ADMIN_URL" | sed -E 's|\?host=.*||')?host=127.0.0.1&port=5432"
+          expected="$(psql -XqAt -v ON_ERROR_STOP=1 "$DB_URL" -f scripts/ops/landing-expectation.sql |
+            python3 scripts/ops/landing-smoke.py --expected)"
+          [[ "$expected" =~ ^(withdrawn|[1-9][0-9]*)-[a-f0-9]{64}$ ]]
+          echo "EXPECTED_LANDING=$expected" >> "$GITHUB_ENV"
       - name: Deploy verified candidate (--no-traffic), smoke test, and promote
         if: steps.fresh.outputs.proceed == 'true'
-        run: |
-          set -euo pipefail
-          PREV_REV="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format='value(status.traffic[0].revisionName)')"
-          CAND_TAG="cand-${GITHUB_SHA::7}"
-          DEPLOY_IMAGE="${{ needs.build-candidate.outputs.deploy_image }}"
-
-          gcloud run deploy "$CLOUD_RUN_SERVICE" \
-            --project="$GCP_PROJECT" \
-            --region="$GCP_REGION" \
-            --image="$DEPLOY_IMAGE" \
-            --no-traffic \
-            --tag="$CAND_TAG" \
-            --update-env-vars="RELEASE_SHA=${GITHUB_SHA}" \
-            --remove-secrets="OWNER_TOTP_SECRET,OWNER_TOTP_USER_ID" \
-            --labels="commit-sha=${GITHUB_SHA}" \
-            --quiet
-
-          NEW_REV="$(gcloud run revisions list --service="$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --sort-by="~metadata.creationTimestamp" --limit=1 --format='value(metadata.name)')"
-          CAND_URL="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format=json | jq -r --arg tag "$CAND_TAG" '.status.traffic[] | select(.tag == $tag) | .url' | head -n 1)"
-          if [ -z "$CAND_URL" ]; then
-            echo "Failed to resolve candidate URL for tag $CAND_TAG"
-            exit 1
-          fi
-          echo "Candidate revision: $NEW_REV ($CAND_URL)"
-
-          smoke_ok=1
-          check_code() {
-            local path="$1" expected="$2"
-            local got
-            got="$(curl -s -o /dev/null -w "%{http_code}" "$CAND_URL$path")"
-            echo "SMOKE $path -> HTTP $got (expected $expected)"
-            [ "$got" = "$expected" ]
-          }
-
-          check_code "/api/v1/health" "200" || smoke_ok=0
-          check_code "/api/v1/health?ready=1" "200" || smoke_ok=0
-          check_code "/" "200" || smoke_ok=0
-          check_code "/login" "200" || smoke_ok=0
-          check_code "/coach" "307" || smoke_ok=0
-          check_code "/review" "404" || smoke_ok=0
-          check_code "/api/internal/jobs" "401" || smoke_ok=0
-
-          if [ "$(curl -fsS "$CAND_URL/api/v1/health" | jq -r '.releaseSha // ""')" != "$GITHUB_SHA" ]; then
-            echo "SMOKE releaseSha mismatch on $CAND_URL"
-            smoke_ok=0
-          fi
-
-          check_text() {
-            local path="$1" text="$2"
-            if curl -fsS "$CAND_URL$path" | grep -qF "$text"; then echo "SMOKE $path contains expected text"; else echo "SMOKE $path is missing expected text"; return 1; fi
-          }
-          check_text "/" "זה לא בגללך. מתחילים מהבסיס ובונים" || smoke_ok=0
-          check_text "/" "כוח שנשאר." || smoke_ok=0
-          check_text "/login" "כניסה לחשבון" || smoke_ok=0
-
-          if [ "$smoke_ok" != "1" ]; then
-            echo "Smoke tests FAILED on $NEW_REV. Keeping 100% traffic on $PREV_REV."
-            if [ -n "$PREV_REV" ]; then
-              gcloud run services update-traffic "$CLOUD_RUN_SERVICE" \
-                --project="$GCP_PROJECT" \
-                --region="$GCP_REGION" \
-                --to-revisions="$PREV_REV=100" \
-                --quiet || true
-            fi
-            exit 1
-          fi
-
-          echo "Smoke tests passed. Promoting 100% traffic to $NEW_REV..."
-          CAND_TAG="cand-${GITHUB_SHA::7}"
-          gcloud run services update-traffic "$CLOUD_RUN_SERVICE" \
-            --project="$GCP_PROJECT" \
-            --region="$GCP_REGION" \
-            --to-revisions="$NEW_REV=100" \
-            --remove-tags="$CAND_TAG" \
-            --quiet
-
-          {
-            echo "### Production Deployment Verified"
-            echo "- Source SHA: \`${GITHUB_SHA}\`"
-            echo "- Image: \`${DEPLOY_IMAGE}\`"
-            echo "- Revision: \`${NEW_REV}\`"
-            echo "- Cloud Build Integration ID: \`${{ needs.verify-integration-gcs.outputs.build_id }}\`"
-            echo "- URL: ${PUBLIC_URL}"
-          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INTEGRATION_ID: ${{ needs.verify-integration-gcs.outputs.build_id }}
+        run: bash scripts/ops/promote-candidate.sh
 
   deploy-summary:
+    permissions:
+      contents: read
     needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, verify-container-security, migrate-and-promote]
     if: always() && needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
@@ -671,5 +692,6 @@ jobs:
             echo "| verify-integration-gcs | \`${{ needs.verify-integration-gcs.result }}\` |"
             echo "| verify-browser-e2e | \`${{ needs.verify-browser-e2e.result }}\` |"
             echo "| verify-visual-and-a11y | \`${{ needs.verify-visual-and-a11y.result }}\` |"
+            echo "| verify-container-security | \`${{ needs.verify-container-security.result }}\` |"
             echo "| migrate-and-promote | \`${{ needs.migrate-and-promote.result }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"

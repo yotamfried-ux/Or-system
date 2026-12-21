@@ -40,6 +40,7 @@ function escapeXml(val: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;")
     // Strip invalid XML control chars except tab, CR, LF, and unpaired surrogates
+    // oxlint-disable-next-line eslint/no-control-regex -- Reject invalid XML characters explicitly during workbook serialization.
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, "")
     .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
 }
@@ -79,7 +80,38 @@ function sanitizeSheetName(name: string, index: number, used: Set<string>): stri
   return candidate;
 }
 
-function buildWorksheetXml(sheet: XlsxSheet): string {
+// SI 5568-2, 1.3.1. A frozen visual row alone cannot associate a cell
+// with its header. Use the same canonical strings in the cells and table.
+function tableHeaders(headers: string[]) {
+  const seen=new Set<string>();
+  return headers.map(value=>{
+    const base=sanitizeCellText(value.trim());
+    // A repair by Excel could silently change column identity.
+    // oxlint-disable-next-line eslint/no-control-regex -- Reject invalid XML characters explicitly during workbook serialization.
+    if (!base || base.length>255 || /[\u0000-\u001f\ufffe\uffff]/.test(base) || !base.isWellFormed())
+      throw Error("invalid_export_header");
+    let name=base;
+    for(let n=2;seen.has(name.toLowerCase());n++) {
+      const suffix=" ("+n+")";
+      if(base.length+suffix.length>255) throw Error("invalid_export_header");
+      name=base+suffix;
+    }
+    seen.add(name.toLowerCase());
+    return name;
+  });
+}
+
+function tableXml(sheet:XlsxSheet,id:number) {
+  const ref="A1:"+colLetter(sheet.headers.length-1)+(sheet.rows.length+1);
+  const columns=sheet.headers.map((name,i)=>`<tableColumn id="${i+1}" name="${escapeXml(name)}"/>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+ id="${id}" name="Report_${id}" displayName="Report_${id}" ref="${ref}" headerRowCount="1" totalsRowShown="0">
+  <tableColumns count="${sheet.headers.length}">${columns}</tableColumns>
+</table>`;
+}
+
+function buildWorksheetXml(sheet: XlsxSheet,selected:boolean): string {
   const colWidths = sheet.headers.map((h, colIdx) => {
     let maxLen = h.length;
     for (let r = 0; r < Math.min(sheet.rows.length, 500); r++) {
@@ -103,10 +135,10 @@ function buildWorksheetXml(sheet: XlsxSheet): string {
   const headerCells = sheet.headers
     .map((h, cIdx) => {
       const ref = `${colLetter(cIdx)}1`;
-      return `<c r="${ref}" s="1" t="inlineStr"><is><t>${escapeXml(sanitizeCellText(h))}</t></is></c>`;
+      return `<c r="${ref}" s="1" t="inlineStr"><is><t>${escapeXml(h)}</t></is></c>`;
     })
     .join("");
-  rowsXml.push(`<row r="1" ht="24" customHeight="1">${headerCells}</row>`);
+  rowsXml.push(`<row r="1">${headerCells}</row>`);
 
   // Data rows (style s="2" for text, s="3" for numbers)
   for (let rIdx = 0; rIdx < sheet.rows.length; rIdx++) {
@@ -127,23 +159,25 @@ function buildWorksheetXml(sheet: XlsxSheet): string {
         cells.push(`<c r="${ref}" s="2" t="inlineStr"><is><t xml:space="preserve">${text}</t></is></c>`);
       }
     }
-    rowsXml.push(`<row r="${rowNum}" ht="20" customHeight="1">${cells.join("")}</row>`);
+    rowsXml.push(`<row r="${rowNum}">${cells.join("")}</row>`);
   }
 
   const lastCol = colLetter(Math.max(0, sheet.headers.length - 1));
   const lastRow = Math.max(1, sheet.rows.length + 1);
 
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <dimension ref="A1:${lastCol}${lastRow}"/>
   <sheetViews>
-    <sheetView rightToLeft="1" tabSelected="1" workbookViewId="0">
+    <sheetView rightToLeft="1" tabSelected="${selected?1:0}" workbookViewId="0">
       <pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
     </sheetView>
   </sheetViews>
   <sheetFormatPr defaultRowHeight="20"/>
   ${colsXml}
   <sheetData>${rowsXml.join("")}</sheetData>
+  ${sheet.rows.length?'<tableParts count="1"><tablePart r:id="rId1"/></tableParts>':""}
 </worksheet>`;
 }
 
@@ -237,14 +271,18 @@ export function buildXlsx(sheets: XlsxSheet[]): Uint8Array {
   const used = new Set<string>();
   const safeSheets = (sheets.length > 0 ? sheets : [{ name: "נתונים", headers: ["נתונים"], rows: [] }]).map((s, i) => {
     if (s.rows.length > MAX_ROWS || s.headers.length > 50) throw new Error("export_too_large");
-    return { ...s, name: sanitizeSheetName(s.name, i, used) };
+    if(!s.headers.length || s.rows.some(row=>row.length>s.headers.length)) throw Error("invalid_export_columns");
+    return { ...s, headers:tableHeaders(s.headers), name: sanitizeSheetName(s.name, i, used) };
   });
 
+  const tables=safeSheets.flatMap((sheet,i)=>sheet.rows.length?[{sheet,id:i+1}]:[]);
   const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+  ${tables.map(({id})=>`<Override PartName="/xl/tables/table${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>`).join("")}
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
   ${safeSheets
     .map(
@@ -256,6 +294,7 @@ export function buildXlsx(sheets: XlsxSheet[]): Uint8Array {
 
   const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
 </Relationships>`;
 
@@ -309,26 +348,40 @@ export function buildXlsx(sheets: XlsxSheet[]): Uint8Array {
   <cellXfs count="4">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
     <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
-      <alignment horizontal="right" vertical="center" readingOrder="2"/>
+      <alignment horizontal="right" vertical="center" readingOrder="2" wrapText="1"/>
     </xf>
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">
-      <alignment horizontal="right" vertical="center" readingOrder="2"/>
+      <alignment horizontal="right" vertical="center" readingOrder="2" wrapText="1"/>
     </xf>
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">
       <alignment horizontal="right" vertical="center"/>
     </xf>
   </cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
 
   const entries: { name: string; data: Uint8Array }[] = [
     { name: "[Content_Types].xml", data: enc.encode(contentTypesXml) },
     { name: "_rels/.rels", data: enc.encode(rootRelsXml) },
+    { name:"docProps/core.xml",data:enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
+ xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>${escapeXml(safeSheets.map(s=>s.name).join(" · "))}</dc:title>
+  <dc:language>he-IL</dc:language>
+</cp:coreProperties>`) },
     { name: "xl/workbook.xml", data: enc.encode(workbookXml) },
     { name: "xl/_rels/workbook.xml.rels", data: enc.encode(workbookRelsXml) },
     { name: "xl/styles.xml", data: enc.encode(stylesXml) },
+    ...tables.flatMap(({sheet,id})=>[
+      {name:`xl/tables/table${id}.xml`,data:enc.encode(tableXml(sheet,id))},
+      {name:`xl/worksheets/_rels/sheet${id}.xml.rels`,data:enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table${id}.xml"/>
+</Relationships>`)},
+    ]),
     ...safeSheets.map((s, i) => ({
       name: `xl/worksheets/sheet${i + 1}.xml`,
-      data: enc.encode(buildWorksheetXml(s)),
+      data: enc.encode(buildWorksheetXml(s,i===0)),
     })),
   ];
 

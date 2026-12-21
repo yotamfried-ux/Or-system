@@ -5,7 +5,6 @@ import { begin, instrument } from "./ux";
 
 // Core journeys end to end: real UI, real server, every outcome asserted in the database
 // (end conditions from docs/frontend/evaluation/task-corpus.json).
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 const localIso = (offsetDays: number) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(Date.now() + offsetDays * 86400000));
 
 test("U16 coach opens a new pain report from Today, reads it, opens the chat and replies", async ({ page }) => {
@@ -75,6 +74,8 @@ test("U10 trainee moves her planned workout to another day", async ({ page }) =>
 test("U07 trainee submits a due check-in; a low score raises the coach alert", async ({ page }) => {
   await instrument(page);
   const { coach, trainee, relationshipId } = await coachAndTrainee();
+  // The worker only creates a form for an active membership covering today (engagement_entitlement migration).
+  sql(`insert into public.memberships(relationship_id, tier, starts_on, ends_on, initial_months, status) values ('${relationshipId}', 'basic', current_date - 5, current_date + 85, 3, 'active')`);
   await rpc(coach.client, "configure_checkin_v1", { p_relationship_id: relationshipId, p_tier: null, p_cadence: "monthly", p_anchor_date: localIso(-1), p_local_time: "08:00", p_timezone: TZ, p_enabled: true, p_overdue_after_hours: 48 });
   sql(`update public.checkin_schedules set effective_at = now() - interval '8 days' where relationship_id='${relationshipId}'; select or_private.run_engagement_jobs(now());`);
   const id = sql(`select id from checkins where relationship_id='${relationshipId}' and status <> 'submitted' order by scheduled_at desc limit 1`);
@@ -162,7 +163,9 @@ test("U15 invited trainee completes onboarding: details, health declaration (no)
   await expect(page.getByRole("status").filter({ hasText: "יש הצהרת בריאות בתוקף" })).toBeVisible();
   await page.getByRole("button", { name: "המשך לתקנון" }).click();
   const agreement=page.locator('input[type="checkbox"][required]');
-  if(await agreement.count()) await agreement.check();
+  await expect(agreement).toBeVisible();
+  await agreement.check();
+  await expect(agreement).toBeChecked();
   await page.getByRole("button", { name: "קראתי ומאשר/ת את התקנון" }).click();
   await expect(page.getByRole("status").filter({ hasText: "התקנון אושר" })).toBeVisible();
   await page.getByRole("button", { name: "סיום והתחלה" }).click();

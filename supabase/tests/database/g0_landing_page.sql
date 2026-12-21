@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(46);
+select plan(63);
 
 insert into auth.users(id,email,email_confirmed_at) values
  ('81000000-0000-4000-8000-000000000001','owner-lp@example.test',now()),
@@ -38,9 +38,13 @@ select throws_ok($$select public.submit_lead_v1('86000000-0000-4000-8000-0000000
   '42501', null, 'anonymous cannot call lead intake directly (server route only)');
 select throws_ok($$select * from public.landing_drafts$$, '42501', null, 'anonymous cannot read drafts table');
 
+select throws_ok($$select or_private.landing_review(null,0)$$, '42501', null, 'anonymous visitors cannot review publication history');
+
 -- ---------------------------------------------------------------- non-owner coach and trainee
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"81000000-0000-4000-8000-000000000002","session_id":"82000000-0000-4000-8000-000000000002","aal":"aal1"}',true);
+select throws_ok($$select or_private.landing_review(1,0)$$,'42501','owner_required','non-owner cannot inspect a historical version');
+select throws_ok($$select or_private.landing_transition('unpublish',gen_random_uuid(),null,0,0,'')$$,'42501','owner_required','non-owner cannot change publication');
 select throws_ok($$select public.landing_admin_v1()$$, '42501', 'owner_required', 'LP03 non-owner coach cannot open the editor');
 select throws_ok($$select public.save_landing_draft_v1(0,'{"hero":{"title":"x"}}')$$, '42501', 'owner_required', 'non-owner coach cannot save');
 select throws_ok($$select public.landing_leads_v1()$$, '42501', 'owner_required', 'LP05 non-owner cannot read leads');
@@ -87,6 +91,10 @@ select is(public.landing_page_v1()->>'version', '1', 'LP01 public reads the live
 select is(public.landing_page_v1()->'content'->'hero'->>'title', 'אימונים בקצב שלך', 'public content equals snapshot');
 select ok(not (public.landing_page_v1()::text like '%85000000-0000-4000-8000-000000000002%'), 'no internal plan ids or drafts leak');
 
+select is(jsonb_array_length(public.landing_page_v1()->'content'->'services'),1,'hidden service does not leave the server');
+select ok(not (public.landing_page_v1()::text like '%basic-3m%'), 'unapproved plan selector stays private');
+select ok(not (public.landing_page_v1()->'content' ? 'plans'), 'only the approved plan projection is returned');
+
 -- later draft edit does not change the published snapshot
 set local role authenticated;
 select lives_ok($$select public.save_landing_draft_v1(1, (select v from t where k='c1') || '{"about":{"body":"טיוטה חדשה"}}')$$, 'owner edits draft after publication');
@@ -97,6 +105,8 @@ select throws_ok($$update public.landing_versions set content='{}' where version
 
 -- ---------------------------------------------------------------- leads (service role)
 set local role service_role;
+select throws_ok($$select public.submit_lead_v1(gen_random_uuid(),'פנייה','email','case@example.invalid','basic-3m',null,1,repeat('b',64))$$,
+ '22023','invalid_lead_plan','a draft-only plan cannot be chosen on a public inquiry');
 insert into t values ('l1', public.submit_lead_v1('86000000-0000-4000-8000-000000000001','דנה כהן','phone','050-7654321','premium-6m','מתעניינת',1,repeat('b',64)));
 select is((select (v->>'replayed')::boolean from t where k='l1'), false, 'LP05 lead stored once');
 select is((public.submit_lead_v1('86000000-0000-4000-8000-000000000001','דנה כהן','phone','050-7654321','premium-6m','מתעניינת',1,repeat('b',64))->>'replayed')::boolean, true, 'same lead id replays');
@@ -123,5 +133,27 @@ select is((select (v->>'restored_from')::int from t where k='r1'), 1, 'LP04 rest
 set local role anon;
 select is(public.landing_page_v1()->'content'->'about'->>'body', 'טקסט אודות לדוגמה', 'restored content is live');
 
+set local role authenticated;
+select is(public.landing_admin_v1()->'draft'->'content'->'about'->>'body', 'טיוטה חדשה', 'restoring public content preserves an unpublished edit');
+insert into t values ('review',or_private.landing_review(null,0));
+select is(jsonb_array_length(or_private.landing_review(1,1)->'items'),1,'publication history can reach the oldest version');
+select throws_ok($$select or_private.landing_transition('publish',gen_random_uuid(),null,2,3,'wrong')$$,
+ '40001','stale_revision','publishing with the wrong projection digest fails');
+select lives_ok($$select or_private.landing_transition('publish',gen_random_uuid(),null,2,3,(select v->>'digest' from t where k='review'))$$,
+ 'owner can publish the exact reviewed draft after a restore');
+select throws_ok($$select or_private.landing_transition('unpublish',gen_random_uuid(),null,2,3,(select v->>'digest' from t where k='review'))$$,
+ '40001','stale_revision','an outdated review cannot take the new publication offline');
+select lives_ok($$select or_private.landing_transition('restore',gen_random_uuid(),1,2,4,or_private.landing_review(1,0)->>'digest')$$,
+ 'restore when the editor matches live content');
+select is(public.landing_admin_v1()->'state'->>'draft_matches_live','true','unchanged editor follows the restored content');
+select public.save_landing_draft_v1((public.landing_admin_v1()->'draft'->>'revision')::int,
+ (select v from t where k='c1') || '{"sections":["services"],"photos":[{"object":"landing/86000000-0000-4000-8000-000000000001.jpg","alt":"private","slot":"about"}]}');
+select public.publish_landing_v1(gen_random_uuid(),(public.landing_admin_v1()->'draft'->>'revision')::int);
+set local role anon;
+select ok(not (public.landing_page_v1()->'content' ?| array['about','contact']), 'hidden site sections are not public');
+select ok(not (public.landing_page_v1()::text like '%86000000-0000-4000-8000-000000000001.jpg%'),'media of hidden sections is not authorized');
+set local role service_role;
+select throws_ok($$select public.submit_lead_v1(gen_random_uuid(),'פנייה','email','case@example.invalid',null,null,1,repeat('a',64))$$,
+ '42501','landing_unpublished','inquiries close when the contact section is hidden');
 select * from finish();
 rollback;

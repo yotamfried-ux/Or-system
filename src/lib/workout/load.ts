@@ -5,19 +5,48 @@ import { getSession } from "../session";
 
 const toIso = (v: Date | string): string => (v instanceof Date ? v.toISOString() : v);
 
-export type WorkoutSet = { ordinal: number; prescribedReps: number; restSeconds: number; rpe: number | null; rir: number | null; notes: string | null; weightKg: number | null; reps: number | null; completed: boolean };
+export type WorkoutSet = { weightEntered: boolean; ordinal: number; prescribedReps: number; restSeconds: number; rpe: number | null; rir: number | null; notes: string | null; weightKg: number | null; reps: number | null; completed: boolean };
 type Coaching = {id:string; name_en:string;category:string;muscles:string;key_points:string;common_mistakes:string};
 export type WorkoutItem = {
   coaching?:Coaching;
   id: string; groupOrder: number; exerciseOrder: number; groupType: "regular" | "superset" | "drop_set" | "giant_set"; kind: "prescribed" | "bonus";
   exerciseId: string; prescribedExerciseId: string; name: string; instructions: string; sets: WorkoutSet[];
   previous: { at: string; sets: { ordinal: number; weightKg: number | null; reps: number | null }[] } | null;
-  alternatives: { id: string; name: string }[]; video: { url: string } | null;
+  hasAlternatives: boolean; video: { url: string } | null;
 };
 export type LoadedWorkout = {
   sessionId: string; calendarWorkoutId: string; state: "active" | "partial" | "completed"; revision: number;
-  title: string; scheduledAt: string; items: WorkoutItem[]; bonuses: { exerciseId: string; name: string }[];
+  title: string; scheduledAt: string; items: WorkoutItem[]; bonuses: WorkoutChoices;
 };
+
+export type WorkoutChoices = { items:{id:string;name:string}[]; more:boolean };
+export async function workoutChoices(client:PoolClient,sessionId:string,itemId:string|null,page:number):Promise<WorkoutChoices> {
+  const size=10;
+  const scope = `select s.id,s.relationship_id from public.workout_sessions s
+    join public.coach_trainees r on r.id=s.relationship_id and r.trainee_id=auth.uid()
+    where s.id=$1 and s.state='active' and r.active`;
+  // No caller-provided exercise or relationship decides the eligible choices.
+  const statement = itemId===null ? `
+    select e.id,e.name from (${scope}) w
+    join public.trainee_bonuses b on b.relationship_id=w.relationship_id
+    join public.exercises e on e.id=b.exercise_id and e.archived_at is null
+    order by e.name collate "C",e.id limit $2 offset $3` : `
+    with chosen as (
+      select i.* from (${scope}) w join public.workout_items i on i.session_id=w.id and i.id=$4
+    ), options as (
+      select e.id,e.name from chosen i
+      join public.exercise_alternatives a on a.exercise_id=i.prescribed_exercise_id
+      join public.exercises e on e.id=a.alternative_id and e.archived_at is null
+      where e.id<>i.exercise_id
+      union all
+      select i.prescribed_exercise_id,i.prescribed_display_name from chosen i
+      where i.prescribed_exercise_id<>i.exercise_id
+    )
+    select id,name from options order by name collate "C",id limit $2 offset $3`;
+  const {rows}=await client.query<{id:string;name:string}>(statement,
+    [sessionId,size+1,(page-1)*size,...(itemId===null?[]:[itemId])]);
+  return {items:rows.slice(0,size),more:rows.length>size};
+}
 
 /**
  * Reads the canonical session for a calendar workout under RLS. Read-only: it
@@ -58,114 +87,81 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       };
     }
 
-    const [calR, itemsR, setsR] = await Promise.all([
-      client.query<{ id: string; scheduled_at: Date | string; workout_key: string; assignment_id: string }>(
-        "select id, scheduled_at, workout_key, assignment_id from calendar_workouts where id = $1 limit 1",
-        [calendarWorkoutId],
-      ),
-      client.query<{
-        id: string;
-        group_order: number;
-        exercise_order: number;
-        group_type: string;
-        kind: string;
-        exercise_id: string;
-        prescribed_exercise_id: string;
-        display_name: string;
-        instructions: string;
-      }>(
-        "select id, group_order, exercise_order, group_type, kind, exercise_id, prescribed_exercise_id, display_name, instructions from workout_items where session_id = $1 order by group_order asc, exercise_order asc",
-        [s.id],
-      ),
-      client.query<{
-        item_id: string;
-        ordinal: number;
-        prescribed_reps: number;
-        rest_seconds: number;
-        rpe: number | string | null;
-        rir: number | null;
-        notes: string | null;
-        weight_kg: number | string | null;
-        reps: number | null;
-        completed: boolean;
-      }>(
-        "select item_id, ordinal, prescribed_reps, rest_seconds, rpe, rir, notes, weight_kg, reps, completed from workout_sets where session_id = $1 order by ordinal asc",
-        [s.id],
-      ),
-    ]);
+    const calR = await client.query<{ id: string; scheduled_at: Date | string; workout_key: string; assignment_id: string }>(
+      "select id, scheduled_at, workout_key, assignment_id from calendar_workouts where id = $1 limit 1",
+      [calendarWorkoutId],
+    );
+    const itemsR = await client.query<{
+      id: string;
+      group_order: number;
+      exercise_order: number;
+      group_type: string;
+      kind: string;
+      exercise_id: string;
+      prescribed_exercise_id: string;
+      display_name: string;
+      instructions: string;
+    }>(
+      "select id, group_order, exercise_order, group_type, kind, exercise_id, prescribed_exercise_id, display_name, instructions from workout_items where session_id = $1 order by group_order asc, exercise_order asc",
+      [s.id],
+    );
+    const setsR = await client.query<{
+      item_id: string;
+      ordinal: number;
+      prescribed_reps: number;
+      rest_seconds: number;
+      rpe: number | string | null;
+      rir: number | null;
+      notes: string | null;
+      weight_kg: number | string | null;
+      weight_entered: boolean;
+      reps: number | null;
+      completed: boolean;
+    }>(
+      "select item_id, ordinal, prescribed_reps, rest_seconds, rpe, rir, notes, weight_kg, weight_entered, reps, completed from workout_sets where session_id = $1 order by ordinal asc",
+      [s.id],
+    );
 
     const cal = calR.rows[0];
     const items = itemsR.rows;
     const sets = setsR.rows;
     const title = cal ? await nameForWithClient(client, cal.assignment_id, cal.workout_key) : "האימון שלך";
 
-    const exerciseIds = [...new Set(items.map((i) => i.prescribed_exercise_id))];
-    const [altsR, videosR, bonusesR] = await Promise.all([
-      exerciseIds.length
-        ? client.query<{ exercise_id: string; alternative_id: string }>(
-            "select exercise_id, alternative_id from exercise_alternatives where exercise_id = any($1::uuid[])",
-            [exerciseIds],
-          )
-        : Promise.resolve({ rows: [] as { exercise_id: string; alternative_id: string }[] }),
-      exerciseIds.length
-        ? client.query<{
-            exercise_id: string;
-            url: string;
-            reviewed_at: Date | string | null;
-            withdrawn_at: Date | string | null;
-          }>(
-            "select exercise_id, url, reviewed_at, withdrawn_at from exercise_videos where exercise_id = any($1::uuid[])",
-            [exerciseIds],
-          )
-        : Promise.resolve({
-            rows: [] as {
-              exercise_id: string;
-              url: string;
-              reviewed_at: Date | string | null;
-              withdrawn_at: Date | string | null;
-            }[],
-          }),
-      client.query<{ exercise_id: string }>(
-        "select exercise_id from trainee_bonuses where relationship_id = $1",
-        [s.relationship_id],
-      ),
-    ]);
-    const cues=await client.query<Coaching>(
+    // Finished views show the session snapshot only. Never mix subsequent library
+    // edits, bonus assignments, videos or more recent results into a saved workout.
+    const active = s.state === "active";
+    const swappable = new Set(active ? (await client.query<{id:string}>(`
+      select i.id from public.workout_items i where i.session_id=$1 and
+        (i.exercise_id<>i.prescribed_exercise_id or exists(
+          select from public.exercise_alternatives a
+          join public.exercises e on e.id=a.alternative_id and e.archived_at is null
+          where a.exercise_id=i.prescribed_exercise_id and e.id<>i.exercise_id
+        ))`,[s.id])).rows.map(row=>row.id) : []);
+    const videos = active ? (await client.query<{ exercise_id: string; url: string }>(
+      `select distinct on (exercise_id) exercise_id, url from exercise_videos where exercise_id = any($1::uuid[])
+       and reviewed_at is not null and withdrawn_at is null order by exercise_id, reviewed_at desc, id`,
+      [items.map(it => it.exercise_id)],
+    )).rows : [];
+    const bonuses = active ? await workoutChoices(client,s.id,null,1) : {items:[],more:false};
+    const cues = active ? (await client.query<Coaching>(
       "select id,name_en,category,muscles,key_points,common_mistakes from public.exercises where id=any($1::uuid[])",
-      [items.map(it=>it.exercise_id)]);
-    const alts = altsR.rows;
-    const videos = videosR.rows;
-    const bonuses = bonusesR.rows;
+      [items.map(it => it.exercise_id)],
+    )).rows : [];
 
-    const altIds = [...new Set([...alts.map((a) => a.alternative_id), ...bonuses.map((b) => b.exercise_id)])];
-    const namesR = altIds.length
-      ? await client.query<{ id: string; name: string }>(
-          "select id, name from exercises where id = any($1::uuid[])",
-          [altIds],
-        )
-      : { rows: [] as { id: string; name: string }[] };
-    const nameOf = new Map(namesR.rows.map((n) => [n.id, n.name]));
-
-    const prior = await Promise.all(
-      items.map(async (it) => {
-        const { rows } = await client.query<{
-          past_at: Date | string;
-          set_ordinal: number;
-          weight_kg: number | string | null;
-          reps: number | null;
-        }>("select * from prior_exercise_performance_v1($1, $2)", [s.id, it.id]);
-        return rows.length
-          ? {
-              at: toIso(rows[0].past_at),
-              sets: rows.map((r) => ({
-                ordinal: r.set_ordinal,
-                weightKg: r.weight_kg === null ? null : Number(r.weight_kg),
-                reps: r.reps,
-              })),
-            }
-          : null;
-      }),
-    );
+    const prior = new Map<string, NonNullable<WorkoutItem["previous"]>>();
+    if (active) {
+      const { rows } = await client.query<{
+        id: string; past_at: Date | string; set_ordinal: number;
+        weight_kg: number | string | null; reps: number | null;
+      }>(`select i.id, p.past_at, p.set_ordinal, p.weight_kg, p.reps
+          from workout_items i cross join lateral prior_exercise_performance_v1(i.session_id, i.id) p
+          where i.session_id = $1 order by i.id, p.item_order, p.exercise_order, p.set_ordinal`, [s.id]);
+      for (const row of rows) {
+        const result = prior.get(row.id) ?? { at: toIso(row.past_at), sets: [] };
+        result.sets.push({ ordinal: row.set_ordinal, weightKg: row.weight_kg === null ? null : Number(row.weight_kg), reps: row.reps });
+        prior.set(row.id, result);
+      }
+    }
 
     return {
       sessionId: s.id,
@@ -174,7 +170,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       revision: Number(s.revision),
       title,
       scheduledAt: cal ? toIso(cal.scheduled_at) : "",
-      items: items.map((it, i) => ({
+      items: items.map((it) => ({
         id: it.id,
         groupOrder: it.group_order,
         exerciseOrder: it.exercise_order,
@@ -183,7 +179,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
         exerciseId: it.exercise_id,
         prescribedExerciseId: it.prescribed_exercise_id,
         name: it.display_name,
-        instructions: it.instructions, coaching:cues.rows.find(c=>c.id===it.exercise_id),
+        instructions: it.instructions, coaching:cues.find(c=>c.id===it.exercise_id),
         sets: sets
           .filter((x) => x.item_id === it.id)
           .map((x) => ({
@@ -193,25 +189,21 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
             rpe: x.rpe === null ? null : Number(x.rpe),
             rir: x.rir,
             notes: x.notes,
+            weightEntered: x.weight_entered,
             weightKg: x.weight_kg === null ? null : Number(x.weight_kg),
             reps: x.reps,
             completed: x.completed,
           })),
-        previous: prior[i],
-        alternatives: alts
-          .filter((a) => a.exercise_id === it.prescribed_exercise_id)
-          .map((a) => ({ id: a.alternative_id, name: nameOf.get(a.alternative_id) ?? "תרגיל חלופי" })),
+        previous: prior.get(it.id) ?? null,
+        hasAlternatives: swappable.has(it.id),
         video: (() => {
           const v = videos.find(
-            (x) => x.exercise_id === it.prescribed_exercise_id && x.reviewed_at && !x.withdrawn_at,
+            (x) => x.exercise_id === it.exercise_id,
           );
           return v ? { url: v.url } : null;
         })(),
       })),
-      bonuses: bonuses.map((b) => ({
-        exerciseId: b.exercise_id,
-        name: nameOf.get(b.exercise_id) ?? "תרגיל בונוס",
-      })),
+      bonuses,
     };
   });
 }

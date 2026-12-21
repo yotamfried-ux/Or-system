@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 grant usage on schema extensions to authenticated;
 grant execute on all functions in schema extensions to authenticated;
-select plan(60);
+select plan(65);
 
 insert into auth.users(id,email,email_confirmed_at) values
  ('81000000-0000-4000-8000-000000000001','owner@example.test',now()),
@@ -40,6 +40,11 @@ create function pg_temp.local_day(p_offset integer) returns text language sql as
   select (timezone('Asia/Jerusalem',now())::date + p_offset)::text $$;
 grant execute on function pg_temp.local_day(integer) to authenticated;
 
+-- The owner's preview is global. Measure the fixture's increment on populated databases.
+create temp table prior_business as select
+ (select count(*)::int from public.calendar_workouts where state='planned' and scheduled_at>=now()) as future,
+ (select count(*) from or_private.audit_events where action in ('business_setting_published','booking_restricted','booking_restriction_lifted')) as audited;
+grant select on prior_business to authenticated;
 set local role authenticated;
 do $$ begin
   perform pg_temp.actor('81000000-0000-4000-8000-000000000001');
@@ -53,6 +58,7 @@ end $$;
 
 -- ---------------------------------------------------------------- B01/B03
 do $$ begin perform pg_temp.actor('81000000-0000-4000-8000-000000000002'); end $$;
+select throws_ok($$select or_private.setting_page('booking',0)$$,'42501','owner_required','non-owner cannot read policy history');
 select throws_ok($$select save_business_setting_draft_v1(gen_random_uuid(),'profile',null,'{"business_name":"x"}')$$,'42501','owner_required','non-owner coach cannot edit settings');
 do $$ begin perform pg_temp.actor('81000000-0000-4000-8000-000000000001'); end $$;
 select throws_ok($$select save_business_setting_draft_v1(gen_random_uuid(),'profile',null,'{"business_name":"אור","contact_email":"bad"}')$$,'22023','invalid_settings','invalid contact email rejected');
@@ -81,7 +87,11 @@ select is((select booking_policy_version_id from calendar_workouts where id='870
 
 select lives_ok(format($f$select save_business_setting_draft_v1('86000000-0000-4000-8000-000000000002','booking',null,
   '{"modes":{"personal":{"min_lead_minutes":60,"reschedule_notice_minutes":2880,"cancel_notice_minutes":1440,"horizon_days":30},"group":{"capacity":1}},"exception_dates":["%s"]}')$f$, pg_temp.local_day(5)),'booking policy draft');
-select is((preview_business_setting_v1('86000000-0000-4000-8000-000000000002')->>'future_reservations_created_before')::int,1,'preview shows affected future reservations');
+select is((preview_business_setting_v1('86000000-0000-4000-8000-000000000002')->>'future_reservations_created_before')::int,(select future+1 from prior_business),'preview shows affected future reservations');
+select throws_ok($$select or_private.setting_page('booking',-1)$$,'22023','invalid_settings','negative page rejected');
+select is(or_private.setting_page('booking',10000000)#>>'{versions,0,id}','86000000-0000-4000-8000-000000000002','draft reachable outside history page');
+select is(jsonb_array_length(or_private.setting_page('booking',10000000)->'history'),0,'out of range page empty');
+select ok(not (or_private.setting_page('booking',0)#>'{history,0}' ? 'published_by'),'history omits publisher identity');
 select lives_ok($$select publish_business_setting_v1('86000000-0000-4000-8000-000000000002',0,now(),'booking rules v1')$$,'owner publishes booking policy');
 
 insert into ids select 'w_new', (schedule_workout_v1('87000000-0000-4000-8000-000000000002','85000000-0000-4000-8000-000000000003','A',now()+interval '36 hours','Asia/Jerusalem')).id, 0;
@@ -147,6 +157,6 @@ do $$ begin perform pg_temp.actor('81000000-0000-4000-8000-000000000001'); end $
 select lives_ok($$select restrict_bookings_v1('88000000-0000-4000-8000-000000000003','83000000-0000-4000-8000-000000000004',array['schedule'],'expired one',now()-interval '2 days',now()-interval '1 minute')$$,'expired restriction recorded');
 select lives_ok($$select schedule_workout_v1(gen_random_uuid(),'85000000-0000-4000-8000-000000000004','A',now()+interval '9 days','Asia/Jerusalem')$$,'expired restriction permits bookings');
 reset role;
-select is((select count(*) from or_private.audit_events where action in ('business_setting_published','booking_restricted','booking_restriction_lifted')),6::bigint,'publications and restrictions are audited');
+select is((select count(*) from or_private.audit_events where action in ('business_setting_published','booking_restricted','booking_restriction_lifted')),(select audited+6 from prior_business),'publications and restrictions are audited');
 select * from finish();
 rollback;

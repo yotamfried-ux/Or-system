@@ -1,0 +1,152 @@
+name: Synthetic browser regression
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [codex/browser-qualification-72-146efd8]
+    paths:
+      - '.github/workflows/synthetic-browser.yml'
+      - 'tests/e2e/**'
+      - 'tests/integration/storage-double.mjs'
+      - 'src/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/synthetic-browser.yml'
+      - 'tests/e2e/**'
+      - 'tests/integration/storage-double.mjs'
+      - 'src/**'
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [desktop, mobile, iphone-safari]
+    container: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      NEXT_TELEMETRY_DISABLED: '1'
+      LEADS_ENABLED: 'on'
+      REVIEW_DEPLOYMENT: 'on'
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3100
+      REVIEW_BASE_URL: http://127.0.0.1:3100
+      VIEWPORT: ${{ matrix.viewport }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Install locked dependencies, local PostgreSQL and Chromium
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap jq openssl python3-openpyxl
+          npm ci --prefer-offline --no-audit
+          if [ "$VIEWPORT" = iphone-safari ]; then
+            npx playwright install --with-deps webkit
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Build, seed a disposable database and run all browser cases once
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          for name in SESSION_SECRET CRON_SECRET LEAD_HASH_SECRET REVIEW_DEMO_PASSWORD; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            export "$name=$value"
+          done
+          npm run build
+          export PATH=/usr/lib/postgresql/15/bin:$PATH
+          export PGHOST=127.0.0.1 PGPORT=5439 PGUSER=postgres OR_EPHEMERAL=1 PGOPTIONS='-c jit=off'
+          export PGPASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$PGPASSWORD"
+          export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:5439/or_verify"
+          git config --global --add safe.directory "$PWD"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          out=$(mktemp -d)
+          cluster=$(mktemp -d)
+          pw=$(mktemp)
+          printf '%s\n' "$PGPASSWORD" > "$pw"
+          chown postgres:postgres "$cluster" "$pw"
+          (cd /tmp && runuser -u postgres -- initdb -D "$cluster" --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile="$pw" >/dev/null)
+          (cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -l "$cluster/log" -o "-h 127.0.0.1 -p $PGPORT -k $cluster" -w start)
+          trap 'cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop' EXIT
+          createdb or_verify
+          test "$(psql -XAt -d or_verify -c 'show data_directory')" = "$cluster"
+          runtime_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$runtime_password"
+          export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:$runtime_password@127.0.0.1:5439/or_verify"
+          node scripts/verify/db-reset.mjs > "$out/reset.log" 2>&1
+          printf "alter role or_runtime password '%s';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
+          npm run -s review:seed > "$out/seed.log" 2>&1
+          export TEST_STORE="$(mktemp -d /tmp/or-store-XXXXXXXX)"
+          openssl rand 32 > "$TEST_STORE/key"
+          export GCS_PROGRESS_BUCKET=synthetic-progress GCS_TECHNIQUE_BUCKET=synthetic-technique
+          export GCS_MEDICAL_BUCKET=synthetic-medical GCS_SITE_BUCKET=synthetic-site
+          env -u OR_REVIEW_DB_URL -u PGPASSWORD -u OR_TEST_DB_URL \
+            node --import ./tests/integration/storage-double.mjs node_modules/next/dist/bin/next start \
+            --hostname 127.0.0.1 --port 3100 > "$out/app.log" 2>&1 &
+          server=$!
+          cleanup() {
+            kill -TERM "$server" 2>/dev/null || true
+            cd /tmp
+            runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop
+          }
+          trap cleanup EXIT
+          for n in {1..60}; do
+            kill -0 "$server"
+            if curl -fs "$REVIEW_BASE_URL/api/v1/health" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$REVIEW_BASE_URL/api/v1/health" >/dev/null
+          # Run keyboard checks on a fresh app before other tests can affect its state.
+          # Keep the subsequent full suite intact. Only expose route categories.
+          if [ "$VIEWPORT" != iphone-safari ]; then
+          focus_status=0
+          npx playwright test tests/e2e/signed-accessibility.spec.ts --project="$VIEWPORT" --workers=1 --retries=0 \
+            --output="$out/focus" > "$out/focus.log" 2>&1 || focus_status=$?
+          if [ "$focus_status" != 0 ]; then
+            node --input-type=module <<'JS'
+          import {readFileSync} from "node:fs";
+          const report=JSON.parse(readFileSync("docs/frontend/evidence/raw/e2e-results.json","utf8"));
+          function visit(item) {
+            for (const t of item.tests??[]) for (const result of t.results) for (const e of result.errors) {
+              const msg=(e.message??"").replace(/\x1b\[[0-9;]*m/g,"");
+              const route=msg.match(/\/(?:app|coach)(?:\/[A-Za-z0-9_-]+)*/)?.[0]?.replace(/[0-9a-f-]{32,}/gi,"[id]");
+              const received=msg.match(/Received:\s*"(\/[a-z-]+|#[a-z-]+)"/)?.[1]??(msg.includes("Received: null")?"no href":"other");
+              console.log(JSON.stringify({line:e.location?.line,route,received,skip:msg.includes("keyboard skip")}));
+            }
+            for (const child of [...(item.suites??[]),...(item.specs??[])]) visit(child);
+          }
+          visit(report);
+          JS
+            exit "$focus_status"
+          fi
+          fi
+          # The storage double checks the HTTP contract. Actual GCS remains a separate gate.
+          status=0
+          npx playwright test --project="$VIEWPORT" --workers=1 --retries=0 --output="$out/results" > "$out/playwright.log" 2>&1 || status=$?
+          report=docs/frontend/evidence/raw/e2e-results.json
+          if [ ! -s "$report" ]; then
+            echo "::error::Playwright did not create a report"
+            exit 1
+          fi
+          {
+            echo "### $VIEWPORT · $GITHUB_SHA · synthetic storage"
+            jq -c '.stats, {runnerErrors:(.errors|length)}' "$report"
+            # No screenshots, request bodies, snapshots, identities or stack traces in public output.
+            jq -c '.. | objects | select(has("tests") and has("file") and has("line")) |
+              . as $spec | .tests[] | select(.status!="expected") |
+              {file:$spec.file,line:$spec.line,status,results:[.results[] |
+                 {status,duration,errors:[.errors[] | {line:.location.line, column:.location.column}]}]}' "$report"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$status" = 0
+          minimum=105
+          if [ "$VIEWPORT" = iphone-safari ]; then minimum=6; fi
+          jq -e --argjson minimum "$minimum" '(.errors|length)==0 and .stats.expected>=$minimum and .stats.unexpected==0 and .stats.skipped==0 and .stats.flaky==0' "$report"

@@ -1,0 +1,107 @@
+{
+  "interruptedS2": {
+    "sha": "cc9a6e8b01b6848bb584b8ac9b950cf519c893da",
+    "dirty": false,
+    "users": 250,
+    "requestedSeconds": 14400,
+    "complete": false,
+    "reconciled": false,
+    "acknowledged": 54494,
+    "matches": 54494,
+    "persisted": 54494,
+    "distinct": 54494,
+    "measurementDays": 249,
+    "measurementMatches": 248
+  },
+  "controlledS0": {
+    "sha": "40925e79c47ba457ef1f0ef6f36867545e578cde",
+    "dirty": false,
+    "tier": "S0",
+    "users": 10,
+    "seconds": 15.000103382999999,
+    "mode": "write",
+    "resources": {
+      "beginBytes": 215162215,
+      "endBytes": 215194983,
+      "samples": 30,
+      "peaks": {
+        "connections": 11,
+        "active": 1,
+        "locks": 0,
+        "memoryBytes": 3186921472
+      },
+      "sharedCgroupMeanCores": 2,
+      "oomKills": 0
+    },
+    "stats": {
+      "inbox": {
+        "n": 31,
+        "p50": 14.25,
+        "p95": 121.97,
+        "p99": 269.98
+      },
+      "metrics": {
+        "n": 64,
+        "p50": 24.71,
+        "p95": 214.11,
+        "p99": 294.56
+      },
+      "customers": {
+        "n": 13,
+        "p50": 65.07,
+        "p95": 319.19,
+        "p99": 319.19
+      },
+      "message": {
+        "n": 31,
+        "p50": 26.19,
+        "p95": 316.13,
+        "p99": 322.41
+      }
+    },
+    "count": 139,
+    "rps": 9.266602799386852,
+    "errors": {},
+    "peakPool": 10,
+    "peakWait": 0,
+    "initial": 30834,
+    "final": 30865,
+    "checked": 31,
+    "checkFailed": false,
+    "acknowledgedMessages": 31,
+    "latestMeasurements": 9,
+    "valid": true
+  },
+  "confirmed": {
+    "sha": "40925e79c47ba457ef1f0ef6f36867545e578cde",
+    "dirty": false,
+    "users": 10,
+    "requestedSeconds": 15,
+    "complete": true,
+    "reconciled": true,
+    "acknowledged": 31,
+    "matches": 31,
+    "persisted": 31,
+    "distinct": 31,
+    "measurementDays": 9,
+    "measurementMatches": 9,
+    "unacknowledged": 0,
+    "inFlightMatches": 0
+  },
+  "withheldConfirmation": {
+    "sha": "40925e79c47ba457ef1f0ef6f36867545e578cde",
+    "dirty": false,
+    "users": 10,
+    "requestedSeconds": 15,
+    "complete": false,
+    "reconciled": false,
+    "acknowledged": 31,
+    "matches": 31,
+    "persisted": 31,
+    "distinct": 31,
+    "measurementDays": 9,
+    "measurementMatches": 8,
+    "unacknowledged": 1,
+    "inFlightMatches": 1
+  }
+}

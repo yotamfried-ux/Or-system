@@ -1,0 +1,95 @@
+{
+  "sha": "e27598c996c901ca921261a3a93153eda9ddba43",
+  "status": "INTERRUPTED",
+  "users": 250,
+  "seconds": 5641.472107367001,
+  "calls": 497588,
+  "errors": 2460,
+  "rate": 0.00494384912819441,
+  "rps": 88.20180097145517,
+  "peakWait": 234,
+  "peakPool": 15,
+  "acknowledgedAtLastWindow": 61701,
+  "readback": "pending",
+  "lastWindow": {
+    "sha": "e27598c996c901ca921261a3a93153eda9ddba43",
+    "dirty": false,
+    "users": 250,
+    "mode": "mixed",
+    "seconds": 5641.472107367001,
+    "windowSeconds": 59.99962669300009,
+    "calls": 14090,
+    "rps": 234.83479442454305,
+    "stats": {
+      "media": {
+        "n": 1759,
+        "p50": 13.72,
+        "p95": 71.12,
+        "p99": 104.03
+      },
+      "access": {
+        "n": 1753,
+        "p50": 9.82,
+        "p95": 64.52,
+        "p99": 100.37
+      },
+      "inbox": {
+        "n": 1753,
+        "p50": 14.35,
+        "p95": 76.48,
+        "p99": 120.36
+      },
+      "progress": {
+        "n": 1754,
+        "p50": 13.95,
+        "p95": 81.34,
+        "p99": 116.14
+      },
+      "history": {
+        "n": 1755,
+        "p50": 12.92,
+        "p95": 75.67,
+        "p99": 109.31
+      },
+      "calendar": {
+        "n": 1754,
+        "p50": 12.91,
+        "p95": 76.97,
+        "p99": 109.84
+      },
+      "metrics": {
+        "n": 1752,
+        "p50": 15,
+        "p95": 77.58,
+        "p99": 118.6
+      },
+      "message": {
+        "n": 1760,
+        "p50": 17.88,
+        "p95": 87.47,
+        "p99": 126.47
+      },
+      "customers": {
+        "n": 50,
+        "p50": 140.27,
+        "p95": 375.49,
+        "p99": 461.8
+      }
+    },
+    "cumulativeErrors": {
+      "access/unknown": 323,
+      "progress/unknown": 303,
+      "message/unknown": 316,
+      "metrics/unknown": 296,
+      "inbox/unknown": 282,
+      "media/unknown": 308,
+      "history/unknown": 313,
+      "calendar/unknown": 313,
+      "customers/unknown": 6
+    },
+    "peakPool": 15,
+    "peakWait": 234,
+    "acknowledgedMessages": 61701,
+    "readback": "pending"
+  }
+}

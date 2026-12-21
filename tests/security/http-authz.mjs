@@ -12,7 +12,7 @@ const app = process.env.OR_TEST_APP_URL;
 const origin = app && new URL(app).origin;
 const sql = (statement) => execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", db, "-c", statement], { encoding: "utf8" }).trim();
 const get = (path, token, init = {}) => fetch(`${app}${path}`, { redirect: "manual", ...init,
-  headers: { ...(token ? { cookie: `or_session=${token}` } : {}), ...(init.headers ?? {}) } });
+  headers: { ...(token ? { cookie: `or_session=${token}` } : {}), ...init.headers } });
 const leaks = (text) => /(stack|at \w+ \(|postgres|relation "|syntax error|or_private\.|ECONN|SELECT |TypeError)/i.test(text);
 
 test("HTTP authorization regression suite", { skip: !app && "OR_TEST_APP_URL not set" }, async (t) => {
@@ -32,7 +32,7 @@ test("HTTP authorization regression suite", { skip: !app && "OR_TEST_APP_URL not
   await t.test("cross-site state-changing requests are refused before any work", async () => {
     const evil = { origin: "https://evil.example", "content-type": "text/plain" };
     const targets = [
-      ["/api/v1/media", "x"], ["/api/v1/exports", "{}"], [`/api/v1/exports/${randomUUID()}/download`, "{}"],
+      ["/api/v1/media", "x"], ["/api/v1/health/clearance", "x"], ["/api/v1/exports", "{}"], [`/api/v1/exports/${randomUUID()}/download`, "{}"],
       [`/api/v1/privacy-requests/${randomUUID()}/export`, "{}"], ["/auth/signout", ""], ["/auth/exchange", "x"],
       ["/auth/email/confirm", "x"], ["/auth/verify/confirm", "x"],
     ];
@@ -47,11 +47,14 @@ test("HTTP authorization regression suite", { skip: !app && "OR_TEST_APP_URL not
 
   await t.test("private media links are issued only to the owner and the sharing coach", async () => {
     const link = async (id, token) => (await get(`/api/v1/media/${id}/download`, token)).status;
-    // 503 = authorized but no storage signer in this isolated environment; 404 = authorization refused.
+    // Only the explicitly preloaded local signing double can return 200.
+    // Without a signer, approved requests stop at 503. Denials stay 404.
+    const signed = process.execArgv.some(arg=>arg.endsWith("/storage-double.mjs")) &&
+      process.env.GCS_PROGRESS_BUCKET==="synthetic-progress" ? 200 : 503;
     assert.equal(await link(unshared, null), 401, "anonymous");
-    assert.equal(await link(unshared, a.token), 503, "owner reaches signing");
-    assert.equal(await link(shared, a.token), 503, "owner reaches signing (shared)");
-    assert.equal(await link(shared, coach.token), 503, "assigned coach reaches signing when shared");
+    assert.equal(await link(unshared, a.token), signed, "owner reaches signing");
+    assert.equal(await link(shared, a.token), signed, "owner reaches signing (shared)");
+    assert.equal(await link(shared, coach.token), signed, "assigned coach reaches signing when shared");
     assert.equal(await link(unshared, coach.token), 404, "coach without sharing");
     assert.equal(await link(shared, b.token), 404, "peer trainee of the same coach");
     assert.equal(await link(shared, otherCoach.token), 404, "unrelated coach");

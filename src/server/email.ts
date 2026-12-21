@@ -1,3 +1,6 @@
+import { lockReceipt, reconcileReceipt, validWebhookSecret } from "./resend-webhook";
+import type { PoolClient } from "pg";
+import {appOrigin} from "./app-origin";
 import "server-only";
 import net from "node:net";
 import tls from "node:tls";
@@ -11,7 +14,8 @@ const RESEND_ENDPOINT = "https://api.resend.com/emails";
  *  so this can never redirect real mail elsewhere. */
 function endpoint(): string {
   const override = process.env.EMAIL_API_URL_LOOPBACK;
-  if (!override) return RESEND_ENDPOINT;
+  if (!override || process.env.EMAIL_PROVIDER?.trim().toLowerCase() !== "test_loopback" ||
+      process.env.OR_EPHEMERAL !== "1") return RESEND_ENDPOINT;
   try { const u = new URL(override); return u.protocol === "http:" && u.hostname === "127.0.0.1" ? u.href : RESEND_ENDPOINT; } catch { return RESEND_ENDPOINT; }
 }
 
@@ -37,6 +41,7 @@ export type EmailTransport = {
 };
 
 type OutboxRow = {
+  lease_id: string;
   id: string;
   idempotency_key: string;
   kind: TransactionalEmailKind;
@@ -57,8 +62,7 @@ type PendingTokenRow = {
 };
 
 function appBaseUrl(): string | null {
-  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  return raw ? raw.replace(/\/+$/, "") : null;
+  return appOrigin();
 }
 
 export function classifyHttpFailure(status: number): ErrorClass {
@@ -107,12 +111,14 @@ export function renderMomentusEmailHtml(subject: string, bodyText: string): stri
 }
 
 async function sendResend(
+  target: string,
   apiKey: string,
   from: string,
   msg: { to: string; subject: string; text: string; idempotencyKey: string },
 ): Promise<SendResult> {
   try {
-    const res = await fetch(endpoint(), {
+    const res = await fetch(target, {
+      redirect: "error",
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -131,7 +137,8 @@ async function sendResend(
     });
     if (res.ok) {
       const body = (await res.json().catch(() => null)) as { id?: string } | null;
-      return { ok: true, provider: "resend", messageId: body?.id ?? null };
+      if(typeof body?.id!=="string"||!body.id.trim()) return {ok:false,provider:"resend",errorCode:"INVALID_RECEIPT",errorClass:"transient"};
+      return { ok: true, provider: "resend", messageId: body.id };
     }
     const retryRaw = res.headers.get("retry-after");
     const retryParsed = retryRaw ? Number(retryRaw) : NaN;
@@ -339,15 +346,17 @@ export function resolveEmailTransport(): EmailTransport | null {
   if (explicit === "test_loopback") {
     const loopback = endpoint();
     if (loopback === RESEND_ENDPOINT) return null;
-    const testKey = process.env.RESEND_API_KEY?.trim() || "test-loopback";
-    return { provider: "resend", send: (msg) => sendResend(testKey, from, msg) };
+    const testKey = "test-loopback";
+    return { provider: "resend", send: (msg) => sendResend(loopback, testKey, from, msg) };
   }
 
   // Preferred and default production provider: Resend (fail closed if key missing; never silently falls back).
+  if (process.env.EMAIL_API_URL_LOOPBACK) return null;
   if (!explicit || explicit === "resend") {
     const resendKey = process.env.RESEND_API_KEY?.trim();
-    if (!resendKey) return null;
-    return { provider: "resend", send: (msg) => sendResend(resendKey, from, msg) };
+    if (!resendKey || !/^re_\S+$/.test(resendKey) || !validWebhookSecret(process.env.RESEND_WEBHOOK_SECRET)) return null;
+    if (!appUrl.startsWith("https://") || /[\r\n]/.test(from) || !/^[^@\s<>]+@[^@\s<>]+$/.test(from.match(/<([^<>]+)>$/)?.[1] ?? from)) return null;
+    return { provider: "resend", send: (msg) => sendResend(RESEND_ENDPOINT, resendKey, from, msg) };
   }
 
   if (explicit === "gmail_api") {
@@ -408,7 +417,11 @@ export async function enqueueTransactionalEmail(input: {
   subject: string;
   bodyText: string;
 }): Promise<boolean> {
-  const inserted = await withRequestContext(identity, async (db) => {
+  return withRequestContext(identity,db=>enqueueInTransaction(db,input));
+}
+
+export async function enqueueInTransaction(db:PoolClient,input:Parameters<typeof enqueueTransactionalEmail>[0]):Promise<boolean>{
+    if(!input.idempotencyKey||input.idempotencyKey.length>256) throw Error("invalid_idempotency_key");
     const res = await db.query<{ id: string }>(
       `insert into auth.email_outbox
          (idempotency_key, kind, recipient_email, user_id, token_id, subject, body_text)
@@ -426,8 +439,6 @@ export async function enqueueTransactionalEmail(input: {
       ],
     );
     return res.rowCount === 1;
-  });
-  return inserted;
 }
 
 async function isStaleToken(row: OutboxRow): Promise<boolean> {
@@ -439,7 +450,7 @@ async function isStaleToken(row: OutboxRow): Promise<boolean> {
          from auth.password_reset_tokens where id = $1`,
         [row.token_id],
       );
-      return res.rows[0]?.stale ?? false;
+      return res.rows[0]?.stale ?? true;
     });
   }
   if (row.kind === "verification" || row.kind === "verification_resend") {
@@ -452,14 +463,14 @@ async function isStaleToken(row: OutboxRow): Promise<boolean> {
       return res.rows[0]?.stale ?? true;
     });
   }
-  if (row.kind === "email_change_new" || row.kind === "email_change_notice") {
+  if (row.kind === "email_change_new") {
     return withRequestContext(identity, async (db) => {
       const res = await db.query<{ stale: boolean }>(
         `select (used_at is not null or expires_at <= now()) as stale
          from auth.email_changes where id = $1`,
         [row.token_id],
       );
-      return res.rows[0]?.stale ?? false;
+      return res.rows[0]?.stale ?? true;
     });
   }
   return false;
@@ -468,49 +479,59 @@ async function isStaleToken(row: OutboxRow): Promise<boolean> {
 export async function processEmailOutbox(
   limit = 20,
   transportOverride?: EmailTransport | null,
+  onlyKey: string | null = null,
 ): Promise<boolean> {
+  return (await deliverBatch(limit, transportOverride, onlyKey)).ok;
+}
+
+async function deliverBatch(limit: number, transportOverride?: EmailTransport | null, onlyKey: string | null = null) {
   const transport = transportOverride === undefined ? resolveEmailTransport() : transportOverride;
-  if (!transport) return true;
+  if (!transport) return {ok: true, count: 0};
 
   const claimed = await withRequestContext(identity, async (db) => {
-    const res = await db.query<OutboxRow>("select * from auth.claim_email_outbox($1)", [limit]);
+    const res = await db.query<OutboxRow>("select * from auth.claim_email_batch($1,$2)", [limit,onlyKey]);
     return res.rows;
   });
 
   let allOk = true;
   for (const row of claimed) {
     if (await isStaleToken(row)) {
-      await withRequestContext(identity, (db) =>
+      const cancelled = await withRequestContext(identity, (db) =>
         db.query(
           `update auth.email_outbox
            set status = 'cancelled', delivery_status = 'cancelled', delivery_updated_at = now(),
-               cancelled_at = now(), locked_until = null
-           where id = $1 and locked_until is not null`,
-          [row.id],
+               cancelled_at = now(), locked_until = null, lease_id = null
+           where id = $1 and status='sending' and lease_id=$2 and locked_until>clock_timestamp()`,
+          [row.id,row.lease_id],
         ),
       );
+      if(cancelled.rowCount!==1) allOk=false;
       continue;
     }
 
-    const res = await transport.send({
+    const res:SendResult = await transport.send({
       to: row.recipient_email,
       subject: row.subject,
       text: row.body_text,
       idempotencyKey: row.idempotency_key,
-    });
+    }).catch(():SendResult=>({ok:false,provider:transport.provider,errorClass:"transient",errorCode:"TRANSPORT_ERROR"}));
 
     if (res.ok) {
-      await withRequestContext(identity, async (db) => {
-        await db.query(
+      const accepted=await withRequestContext(identity, async (db) => {
+        const receipt = res.provider === "resend" && res.messageId;
+        if (receipt) await lockReceipt(db, receipt);
+        const ack=await db.query(
           `update auth.email_outbox
            set status = 'sent',
                delivery_status = 'accepted',
                delivery_updated_at = now(),
-               sent_at = now(), locked_until = null,
+               sent_at = now(), locked_until = null, lease_id = null,
                provider = $2, provider_message_id = $3, last_error_code = null, last_error_class = null
-           where id = $1 and locked_until is not null`,
-          [row.id, res.provider, res.messageId],
+           where id = $1 and status='sending' and lease_id=$4 and locked_until>clock_timestamp()`,
+          [row.id, res.provider, res.messageId, row.lease_id],
         );
+        if (ack.rowCount !== 1) return false;
+        if (receipt) await reconcileReceipt(db, receipt);
         if (row.token_id && (row.kind === "password_reset" || row.kind === "activation" || row.kind === "invite")) {
           await db.query(
             "update auth.password_reset_tokens set delivered_at = coalesce(delivered_at, now()) where id = $1",
@@ -527,7 +548,9 @@ export async function processEmailOutbox(
             [row.token_id],
           );
         }
+        return true;
       });
+      if(!accepted) allOk=false;
     } else {
       allOk = false;
       const exhausted = res.errorClass === "permanent" || row.attempts >= row.max_attempts;
@@ -538,48 +561,45 @@ export async function processEmailOutbox(
            set status = $2,
                delivery_status = case when $2 = 'dead_letter' then 'failed' else delivery_status end,
                delivery_updated_at = case when $2 = 'dead_letter' then now() else delivery_updated_at end,
-               locked_until = null,
+               locked_until = null, lease_id=null,
                provider = $3,
                last_error_code = $4,
                last_error_class = $5,
                dead_lettered_at = case when $2 = 'dead_letter' then now() else null end,
                next_attempt_at = case when $2 = 'failed' then now() + ($6 || ' seconds')::interval else next_attempt_at end
-           where id = $1`,
-          [row.id, exhausted ? "dead_letter" : "failed", res.provider, res.errorCode, res.errorClass, String(delay)],
+           where id = $1 and status='sending' and lease_id=$7 and locked_until>clock_timestamp()`,
+          [row.id, exhausted ? "dead_letter" : "failed", res.provider, res.errorCode, res.errorClass, String(delay),row.lease_id],
         ),
       );
     }
   }
 
-  return allOk;
+  return {ok: allOk, count: claimed.length};
 }
 
-/** Delivers a single pending auth challenge email if configured and not yet sent. */
-export async function deliverAuthEmailById(tokenId: string): Promise<boolean> {
-  const transport = resolveEmailTransport();
-  const appUrl = appBaseUrl();
-  if (!transport || !appUrl) return false;
+// Stage inside the same identity transaction that generated the challenge.
+// The provider call is deliberately deferred until commit has succeeded.
+export async function stageAuthEmail(db:PoolClient,tokenId:string) {
+  const appUrl=appBaseUrl();
+  if (!appUrl||!emailConfigured()) return;
+  const res = await db.query<PendingTokenRow>(
+    `select t.id, t.user_id, u.email, (t.invitation_id is not null) as is_activation
+     from auth.password_reset_tokens t
+     join auth.users u on u.id = t.user_id
+     where t.id = $1
+       and t.delivered_at is null
+       and t.used_at is null
+       and t.expires_at > now()
+       and u.deleted_at is null
+       and u.banned_until is null`,
+    [tokenId],
+  );
+  const row=res.rows[0];
 
-  const row = await withRequestContext(identity, async (db) => {
-    const res = await db.query<PendingTokenRow>(
-      `select t.id, t.user_id, u.email, (t.invitation_id is not null) as is_activation
-       from auth.password_reset_tokens t
-       join auth.users u on u.id = t.user_id
-       where t.id = $1
-         and t.delivered_at is null
-         and t.used_at is null
-         and t.expires_at > now()
-         and u.deleted_at is null
-         and u.banned_until is null`,
-      [tokenId],
-    );
-    return res.rows[0] ?? null;
-  });
-
-  if (!row) return false;
+  if (!row) return;
   const msg = buildAuthEmail(appUrl, row.id, row.is_activation);
   const idempotencyKey = `auth_token:${row.id}`;
-  await enqueueTransactionalEmail({
+  await enqueueInTransaction(db,{
     idempotencyKey,
     kind: row.is_activation ? "activation" : "password_reset",
     recipientEmail: row.email,
@@ -588,15 +608,23 @@ export async function deliverAuthEmailById(tokenId: string): Promise<boolean> {
     subject: msg.subject,
     bodyText: msg.text,
   });
+}
 
-  return processEmailOutbox(1, transport);
+export async function deliverAuthEmailById(id:string):Promise<boolean> {
+  const transport=resolveEmailTransport();
+  return transport?deliverQueued(transport,`auth_token:${id}`):false;
 }
 
 /** Drains pending auth emails (outbox + any un-enqueued tokens) up to `limit`. */
 export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
+  const deadline = Date.now() + 35_000;
   const transport = resolveEmailTransport();
   const appUrl = appBaseUrl();
-  if (!transport || !appUrl) return true;
+  if (!transport || !appUrl) {
+    const provider = process.env.EMAIL_PROVIDER?.trim().toLowerCase();
+    return provider === "disabled" || provider === "none" ||
+      (!provider && !process.env.RESEND_API_KEY && !process.env.EMAIL_FROM && !process.env.EMAIL_API_URL_LOOPBACK);
+  }
 
   const rows = await withRequestContext(identity, async (db) => {
     const res = await db.query<PendingTokenRow>(
@@ -608,6 +636,7 @@ export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
          and t.expires_at > now()
          and u.deleted_at is null
          and u.banned_until is null
+         and not exists(select from auth.email_outbox o where o.idempotency_key='auth_token:'||t.id)
        order by t.created_at asc
        limit $1`,
       [limit],
@@ -628,28 +657,31 @@ export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
     });
   }
 
-  return processEmailOutbox(limit, transport);
+  // Claim one at a time so the scheduler never abandons a batch when
+  // its request budget runs out. Leave time for the last send and heartbeat.
+  for (let i = 0; i < limit; i++) {
+    if (Date.now() >= deadline) return false;
+    const batch = await deliverBatch(1, transport);
+    if (!batch.ok) return false;
+    if (!batch.count) break;
+  }
+  return true;
 }
 
-/** Sends the address-change confirmation to the NEW mailbox, and a notice to the current one. */
-export async function deliverEmailChange(requestId: string): Promise<boolean> {
-  const transport = resolveEmailTransport();
-  const appUrl = appBaseUrl();
-  if (!transport || !appUrl) return false;
-
-  const row = await withRequestContext(identity, async (db) =>
-    (
+export async function stageEmailChange(db:PoolClient,requestId:string) {
+  const appUrl=appBaseUrl();
+  if(!appUrl||!emailConfigured()) return;
+  const row=(
       await db.query<{ id: string; user_id: string; new_email: string; email: string }>(
         `select c.id, c.user_id, c.new_email, u.email from auth.email_changes c join auth.users u on u.id = c.user_id
          where c.id = $1 and c.used_at is null and c.delivered_at is null and c.expires_at > now()`,
         [requestId],
       )
-    ).rows[0] ?? null,
-  );
-  if (!row) return false;
+    ).rows[0];
+  if (!row) return;
 
   const link = `${appUrl}/auth/email#code=${encodeURIComponent(signed("email-change", row.id))}`;
-  await enqueueTransactionalEmail({
+  await enqueueInTransaction(db,{
     idempotencyKey: `email_change_new:${row.id}`,
     kind: "email_change_new",
     recipientEmail: row.new_email,
@@ -658,7 +690,7 @@ export async function deliverEmailChange(requestId: string): Promise<boolean> {
     subject: "אור · אישור שינוי כתובת אימייל",
     bodyText: `ביקשת לעדכן את כתובת האימייל בחשבון לכתובת זו.\nלאישור השינוי, יש להיכנס לקישור (תקף ל-20 דקות):\n${link}\n`,
   });
-  await enqueueTransactionalEmail({
+  await enqueueInTransaction(db,{
     idempotencyKey: `email_change_notice:${row.id}`,
     kind: "email_change_notice",
     recipientEmail: row.email,
@@ -667,8 +699,14 @@ export async function deliverEmailChange(requestId: string): Promise<boolean> {
     subject: "אור · בקשה לשינוי כתובת אימייל",
     bodyText: `התקבלה בקשה לשנות את כתובת האימייל בחשבונך ל-${row.new_email}.\nאם לא ביקשת זאת, מומלץ להחליף סיסמה מיד.\n`,
   });
+}
 
-  return processEmailOutbox(2, transport);
+export async function deliverEmailChange(id:string):Promise<boolean> {
+  const transport=resolveEmailTransport();
+  if(!transport) return false;
+  const confirmation=await deliverQueued(transport,`email_change_new:${id}`);
+  await deliverQueued(transport,`email_change_notice:${id}`);
+  return confirmation;
 }
 
 // ---- self-service registration and account-security notices ------------------------------------------------
@@ -678,28 +716,29 @@ export async function deliverEmailChange(requestId: string): Promise<boolean> {
 
 async function sendThroughOutbox(transport: EmailTransport, input: Parameters<typeof enqueueTransactionalEmail>[0]): Promise<boolean> {
   await enqueueTransactionalEmail(input);
-  await processEmailOutbox(5, transport);
+  return deliverQueued(transport,input.idempotencyKey);
+}
+
+async function deliverQueued(transport:EmailTransport,key:string):Promise<boolean>{
+  await processEmailOutbox(1, transport, key);
   const status = await withRequestContext(identity, async (db) =>
-    (await db.query<{ status: string }>("select status from auth.email_outbox where idempotency_key = $1", [input.idempotencyKey])).rows[0]?.status);
+    (await db.query<{ status: string }>("select status from auth.email_outbox where idempotency_key = $1", [key])).rows[0]?.status);
   return status === "sent";
 }
 
-/** Sends the verification link of a pending registration (24 h, single use). False if not configured or not sent. */
-export async function deliverRegistration(registrationId: string, resend = false): Promise<boolean> {
-  const transport = resolveEmailTransport();
-  const appUrl = appBaseUrl();
-  if (!transport || !appUrl) return false;
-  const row = await withRequestContext(identity, async (db) =>
+export async function stageRegistration(db:PoolClient,registrationId:string,resend=false) {
+  const appUrl=appBaseUrl();
+  if(!appUrl||!emailConfigured()) throw Error("email_unconfigured");
+  const row=
     (await db.query<{ id: string; email: string; display_name: string }>(
       `select id, email, display_name from auth.registrations
        where id = $1 and used_at is null and delivered_at is null and expires_at > now()`,
       [registrationId],
-    )).rows[0] ?? null,
-  );
-  if (!row) return false;
+    )).rows[0];
+  if (!row) throw Error("registration_unavailable");
   const link = `${appUrl}/auth/verify#code=${encodeURIComponent(signed("registration", row.id))}`;
   const first = row.display_name.split(" ")[0];
-  return sendThroughOutbox(transport, {
+  await enqueueInTransaction(db, {
     idempotencyKey: `registration:${row.id}`,
     kind: resend ? "verification_resend" : "verification",
     recipientEmail: row.email,
@@ -708,7 +747,12 @@ export async function deliverRegistration(registrationId: string, resend = false
     bodyText:
       `היי ${first},\n\nכדי להשלים את פתיחת החשבון, יש לאשר את כתובת האימייל בקישור הזה (תקף ל-24 שעות, לשימוש אחד):\n${link}\n\n` +
       `אחרי האישור נכנסים ישר לחשבון וממשיכים לשאלון ההיכרות.\nאם לא ביקשת לפתוח חשבון, אפשר להתעלם מההודעה. שום חשבון לא ייפתח בלי האישור.\n`,
-  }).catch(() => false);
+  });
+}
+
+export async function deliverRegistration(id:string):Promise<boolean> {
+  const transport=resolveEmailTransport();
+  return transport?deliverQueued(transport,`registration:${id}`):false;
 }
 
 /** Someone tried to register an address that already has an account: tell the owner of the mailbox, not the visitor. */
@@ -745,4 +789,19 @@ export async function deliverSecurityNotice(email: string, kind: keyof typeof se
     subject,
     bodyText: `${body}\n\nאם זה היית את/ה, אין צורך לעשות דבר.\nאם לא, כדאי לבחור סיסמה חדשה מיד: ${appUrl}/reset\nולכתוב לאור.\n`,
   }).catch(() => false);
+}
+
+// Counts only. A provider acknowledgement is distinct from inbox delivery.
+export async function emailQueueHealth() {
+  return withRequestContext(identity, async db => (await db.query<{
+    due: number; expired: number; dead: number; adverse: number;
+  }>(`select
+      count(*) filter(where status in ('failed','queued') and next_attempt_at<=now())::int due,
+      count(*) filter(where status='sending' and locked_until<=now())::int expired,
+      count(*) filter(where dead_lettered_at>=now()-interval '1 hour')::int dead,
+      count(*) filter(where delivery_status in ('complained','bounced','failed')
+        and delivery_updated_at>=now()-interval '1 hour')::int adverse
+    from auth.email_outbox
+    where status in ('failed','queued','sending') or dead_lettered_at>=now()-interval '1 hour'
+      or (delivery_status in ('complained','bounced','failed') and delivery_updated_at>=now()-interval '1 hour')`)).rows[0]);
 }

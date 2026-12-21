@@ -1,3 +1,6 @@
+import type {Content} from "../site";
+import {ContactDetails} from "../site";
+import type {ReactNode} from "react";
 import Link from "next/link";
 import { WA } from "./wa-links";
 import { Words } from "./motion";
@@ -6,28 +9,29 @@ import { Words } from "./motion";
 export const TESTIMONIALS_APPROVED = false;
 
 
-export function Hero() {
+export function Hero({hero,image,tracks}:{hero:Content["hero"];image?:ReactNode;tracks:boolean}) {
   return (
       <section id="sec-hero" data-section-key="hero" className="v5-lp-hero">
-        <div className="v5-lp-hero__stage v5-photo-reveal" aria-label="אור זנדבנק באימון כוח">
-          <img src="/or/lp/v5/hero-1080.jpg" srcSet="/or/lp/v5/hero-720.jpg 720w, /or/lp/v5/hero-1080.jpg 1080w, /or/lp/v5/hero-1365.jpg 1365w" sizes="(min-width: 760px) 52vw, 100vw" fetchPriority="high" alt="אור זנדבנק עם משקולת יד" />
+        <div className="v5-lp-hero__stage v5-photo-reveal">
+          {image??<img src="/or/lp/v5/hero-1080.jpg" srcSet="/or/lp/v5/hero-720.jpg 720w, /or/lp/v5/hero-1080.jpg 1080w, /or/lp/v5/hero-1365.jpg 1365w" sizes="(min-width: 760px) 52vw, 100vw" fetchPriority="high" alt="אור זנדבנק עם משקולת יד" />}
           <div className="v5-lp-hero__stage-fade" aria-hidden="true"></div>
-          <span className="v5-lp-hero__stage-pill"><span className="v5-lp-eyebrow-dot"></span>אימוני כוח · ליווי פרונטלי ואונליין</span>
+          <span className="v5-lp-hero__stage-pill"><span className="v5-lp-eyebrow-dot"></span>{hero?.eyebrow??"אימוני כוח · ליווי פרונטלי ואונליין"}</span>
         </div>
 
         <div className="v5-lp-hero__copy">
           {/* Or 2026-12-21: first screen = headline + actions only, no paragraph. */}
           {/* The headline stays one continuous text node run (deploy smoke checks and search read it verbatim); it animates as a block. */}
-          <h1 id="txt-hero-title" className="v5-lp-hero__title">זה לא בגללך. מתחילים מהבסיס ובונים <span className="v5-accent">כוח שנשאר.</span></h1>
+          <h1 id="txt-hero-title" className="v5-lp-hero__title">{hero?.title??<>זה לא בגללך. מתחילים מהבסיס ובונים <span className="v5-accent">כוח שנשאר.</span></>}</h1>
+          {hero?.subtitle && <p id="txt-hero-subtitle" className="v5-lp-hero__sub">{hero.subtitle}</p>}
           <div className="v5-lp-hero__ctas">
             <a className="v5-btn v5-btn--accent v5-lp-cta" target="_blank" rel="noopener noreferrer" href={WA.general}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="v5-wa-icon"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.93 9.93 0 1 0 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.13-.17.24-.64.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.77 4.77 0 0 0 1 2.53 10.9 10.9 0 0 0 4.18 3.69c1.55.67 2.16.73 2.94.61.47-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.11-.22-.17-.47-.29Z"/></svg>
-              <span id="txt-hero-cta">לבדיקת התאמה בוואטסאפ</span>
+              <span id="txt-hero-cta">{hero?.cta_label??<>לבדיקת התאמה בוואטסאפ</>}</span>
             </a>
-            <a className="v5-btn v5-btn--ghost-light v5-lp-cta" href="#sec-tracks" data-jump="sec-tracks">
+            {tracks&&<a className="v5-btn v5-btn--ghost-light v5-lp-cta" href="#sec-tracks" data-jump="sec-tracks">
               <span>למסלולי האימון</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
-            </a>
+            </a>}
           </div>
         </div>
       </section>
@@ -66,12 +70,12 @@ export function Myths() {
   );
 }
 
-export function About() {
+export function About({about,image}:{about:Content["about"];image?:ReactNode}) {
   return (
       <section id="sec-about" data-section-key="about" className="v5-lp-section v5-lp-about-wrap" data-v5-reveal="">
         <div className="v5-lp-about-card">
           <div className="v5-lp-about-hero-media v5-photo-reveal">
-            <img src="/or/lp/v5/about-1200.jpg" srcSet="/or/lp/v5/about-800.jpg 800w, /or/lp/v5/about-1200.jpg 1200w, /or/lp/v5/about-1800.jpg 1800w" sizes="(min-width: 860px) 50vw, 100vw" loading="lazy" alt="אור יושבת בחדר הכושר ומחייכת" />
+            {image??<img src="/or/lp/v5/about-1200.jpg" srcSet="/or/lp/v5/about-800.jpg 800w, /or/lp/v5/about-1200.jpg 1200w, /or/lp/v5/about-1800.jpg 1800w" sizes="(min-width: 860px) 50vw, 100vw" loading="lazy" alt="אור יושבת בחדר הכושר ומחייכת" />}
             <p className="v5-lp-about2__badge">
               <strong><bdi dir="ltr">10+</bdi></strong>
               <span>שנים של למידה<br />והתנסות באימונים</span>
@@ -80,9 +84,9 @@ export function About() {
           <div className="v5-lp-about-body-pad">
             <div className="v5-lp-about-text">
               <p className="v5-lp-kicker">היכרות</p>
-              <h2 id="txt-about-title" className="v5-lp-h2"><Words><span className="v5-accent-mark">נעים להכיר, אני אור.</span></Words></h2>
-              <p id="txt-about-body" className="v5-lp-lead">אחרי מעל 10 שנים של למידה והתנסות אישית בעולם האימונים, זיקקתי עבורכם את הנוסחה המדויקת והיעילה ביותר. הבסיס פשוט: אני מאמינה שתוכנית אימונים טובה צריכה להתאים לסדר היום שלכם — ולא להפך.</p>
-              <p style={{color: 'var(--ink-2)', fontSize: '14.5px'}}>יחד נבחר ימים שמתאימים לך, נלמד את התרגילים מהבסיס ונעקוב אחרי ההתקדמות שלך מאימון לאימון.</p>
+              <h2 id="txt-about-title" className="v5-lp-h2"><Words>{about?.title??<span className="v5-accent-mark">נעים להכיר, אני אור.</span>}</Words></h2>
+              <p id="txt-about-body" className="v5-lp-lead">{about?.body??<>אחרי מעל 10 שנים של למידה והתנסות אישית בעולם האימונים, זיקקתי עבורכם את הנוסחה המדויקת והיעילה ביותר. הבסיס פשוט: אני מאמינה שתוכנית אימונים טובה צריכה להתאים לסדר היום שלכם — ולא להפך.</>}</p>
+              <p style={{color: 'var(--ink-2)', fontSize: '14.5px'}}>{about?.approach??"יחד נבחר ימים שמתאימים לך, נלמד את התרגילים מהבסיס ונעקוב אחרי ההתקדמות שלך מאימון לאימון."}</p>
             </div>
             <p style={{fontWeight: '900', fontSize: '15px', color: 'var(--ink)', margin: '2px 0 -4px'}}>איך נראה הליווי שלי?</p>
             <ul className="v5-lp-tracks-mini">
@@ -98,7 +102,7 @@ export function About() {
           </div>
         </div>
 
-        
+
         {/* Or 2026-12-21: the two number boxes (+10 / 1:1) are replaced; "10+" stays on the photo badge. */}
         <ul className="v5-principles v5-stagger" aria-label="העקרונות שלי">
           <li><span className="v5-principles__i" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h16M7 20v-5m5 5V9m5 11V4"/></svg></span><span><strong>מתחילים מהבסיס</strong>בלי ניסיון קודם ובלי לחץ</span></li>
@@ -221,7 +225,7 @@ export function Closing() {
   );
 }
 
-export function Footer() {
+export function Footer({contact}:{contact:Content["contact"]}) {
   return (
     <footer className="v5-lp-foot">
       <img className="v5-brand-logo-img--foot" src="/or/lp/v5/logo.webp" alt="Or Zandbank" />
@@ -231,6 +235,7 @@ export function Footer() {
         <Link href="/accessibility">נגישות</Link>
         <Link href="/login">כניסה לחשבון</Link>
       </nav>
+      <ContactDetails contact={contact}/>
       <p>וואטסאפ: <a target="_blank" rel="noopener noreferrer" href={WA.general} style={{fontWeight: '800'}}><bdi dir="ltr">050-3501535</bdi></a> · © אור זנדבנק</p>
     </footer>
   );

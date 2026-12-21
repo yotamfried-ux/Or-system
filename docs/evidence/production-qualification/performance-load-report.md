@@ -1,5 +1,7 @@
 # Performance & Capacity Load Report (`Q12`)
 
+> Historical record only. Refer to the [independent execution record](independent-results.md) and [current gates](gate-matrix.md) for this candidate. Earlier completion labels and configuration snapshots are unverified.
+
 - **Date:** 2026-12-14
 - **Cloud Build Run:** `8829390d-6dcd-4077-ad23-7d130fdc2691` (`E2_HIGHCPU_8`, `or-verify-base`, ephemeral PostgreSQL 15, Next.js 16.4.6 production build, `tests/load/production-suite.mjs`)
 - **Dataset:** Progressive **25 → 100 → 500 synthetic trainees** with active memberships, onboarding records, and published landing page

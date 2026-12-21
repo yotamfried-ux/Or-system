@@ -4,9 +4,6 @@ import "server-only";
 import { localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
 
-const toIso = (v: Date | string): string => (v instanceof Date ? v.toISOString() : v);
-const toDateStr = (v: Date | string): string => (v instanceof Date ? localDate(v) : v);
-
 export type Client = { relationshipId: string; traineeId: string; name: string; active: boolean };
 
 const withDb = <T>(shared: PoolClient | undefined, fn: (client: PoolClient) => Promise<T>): Promise<T> =>
@@ -103,106 +100,111 @@ async function resolveRelNames(client: PoolClient, relIds: string[], preloaded?:
   return new Map(rows.map((r) => [r.id, { relationshipId: r.id, traineeId: r.trainee_id, name: r.display_name ?? "מתאמנת", active: r.active }]));
 }
 
-export async function coachClients(sharedClient?: PoolClient): Promise<Client[]> {
-  const session = await getSession();
-  if (!session) return [];
-  return withDb(sharedClient, async (client) => {
-    const { rows: rels } = await client.query<{ id: string; trainee_id: string; active: boolean }>(
-      "select id, trainee_id, active from coach_trainees order by created_at",
-    );
-    const ids = rels.map((r) => r.trainee_id);
-    const profiles = ids.length
-      ? (await client.query<{ id: string; display_name: string | null }>(
-          "select id, display_name from profiles where id = any($1::uuid[])",
-          [ids],
-        )).rows
-      : [];
-    const name = new Map(profiles.map((p) => [p.id, p.display_name ?? "מתאמנת"]));
-    return rels.map((r) => ({ relationshipId: r.id, traineeId: r.trainee_id, name: name.get(r.trainee_id) ?? "מתאמנת", active: r.active }));
-  });
+export function coachClientById(id:string) {
+  return asUser(async db => (await resolveRelNames(db,[id])).get(id));
 }
 
-export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "new_signup"; urgent: boolean;
+
+export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "inactivity" | "new_signup"; urgent: boolean;
   relationshipId: string; who: string; what: string; when?: string; href: string; action: string; notificationIds: string[] };
 
-/** SUX05: prioritized, de-duplicated attention queue; urgent pain reports first, never hidden. */
-export async function attentionQueue(clients?: Client[], sharedClient?: PoolClient): Promise<QueueItem[]> {
-  const session = await getSession();
-  if (!session) return [];
-  return withDb(sharedClient, async (client) => {
-    const { rows: notes } = await client.query<{ id: string; relationship_id: string; kind: string; urgency: string; dedupe_key: string; created_at: Date | string }>(
-      "select id, relationship_id, kind, urgency, dedupe_key, created_at from notifications where read_at is null and kind = any($1::text[]) order by created_at desc limit 200",
-      [["pain_reported", "checkin_pain", "checkin_low_score", "checkin_overdue", "self_signup_ready"]],
-    );
-    const byRel = await resolveRelNames(client, notes.map((n) => n.relationship_id), clients);
-    const items: QueueItem[] = [];
-    const painIds = notes.filter((n) => n.kind === "pain_reported").map((n) => n.dedupe_key.split(":")[1]).filter(Boolean);
-    const pains = painIds.length
-      ? (await client.query<{ id: string; notes: string | null; created_at: Date | string; relationship_id: string }>(
-          "select id, notes, created_at, relationship_id from pain_reports where id = any($1::uuid[])",
-          [painIds],
-        )).rows
-      : [];
-    const seen = new Set<string>();
-    for (const n of notes) {
-      const c = byRel.get(n.relationship_id); if (!c) continue;
-      const dedupe = `${n.kind}:${n.relationship_id}`;
-      if (n.kind !== "pain_reported" && seen.has(dedupe)) { items.find((i) => i.key === dedupe)?.notificationIds.push(n.id); continue; }
-      seen.add(dedupe);
-      const when = toIso(n.created_at);
-      if (n.kind === "pain_reported") {
-        const p = pains.find((x) => x.id === n.dedupe_key.split(":")[1]);
-        items.push({ key: `pain:${n.id}`, kind: "pain", urgent: true, relationshipId: c.relationshipId, who: c.name, what: `דיווח כאב: ${p?.notes ?? "פרטים בדיווח"}`, when, href: `/coach/clients/${c.relationshipId}?pain=${p?.id ?? ""}#pain-${p?.id ?? ""}`, action: "לצפייה בדיווח", notificationIds: [n.id] });
-      } else if (n.kind === "checkin_pain") {
-        items.push({key:dedupe,kind:"pain",urgent:true,relationshipId:c.relationshipId,who:c.name,what:"דיווח כאב או פציעה בשאלון",when,href:`/coach/clients/${c.relationshipId}?tab=tracking`,action:"לשאלון",notificationIds:[n.id]});
-      } else if (n.kind === "checkin_low_score") {
-        items.push({ key: dedupe, kind: "checkin_low", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "ציון 1–2 בשאלון המעקב", when, href: `/coach/clients/${c.relationshipId}?tab=tracking`, action: "לשאלון", notificationIds: [n.id] });
-      } else if (n.kind === "self_signup_ready") {
-        items.push({ key: dedupe, kind: "new_signup", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "נרשמה בעצמה והשלימה את שאלון ההיכרות · ממתינה לבחירת מסלול", when, href: `/coach/clients/${c.relationshipId}?tab=membership`, action: "לבחירת מסלול", notificationIds: [n.id] });
-      } else {
-        items.push({ key: dedupe, kind: "checkin_overdue", urgent: false, relationshipId: c.relationshipId, who: c.name, what: "שאלון המעקב לא מולא במועד", when, href: `/coach/messages/${c.relationshipId}`, action: "לשליחת הודעה", notificationIds: [n.id] });
-      }
+const dashboardSize = 25;
+
+/** Rank all eligible items before paging. Keep each pain alert separate.
+ * Group only ordinary reminders, at most 50 IDs per atomic acknowledgement. */
+export async function attentionQueue(client: PoolClient, page: number, urgentOnly=false) {
+  type Row = {
+    kind:string; relationship_id:string; who:string; ids:string[]; dedupe:string|null;
+    created_at:Date|null; notes:string|null; ends:string|null; remaining:number|null;
+    total:number; urgent:number;
+  };
+  const {rows}=await client.query<Row>(`
+    with ranked as (
+      select n.kind,n.id,n.relationship_id,n.created_at,n.dedupe_key,
+             (row_number() over (partition by n.kind,n.relationship_id order by n.created_at desc,n.id)-1)
+               / case when n.kind in ('pain_reported','checkin_pain') then 1 else 50 end as batch
+      from notifications n join coach_trainees t on t.id=n.relationship_id
+      where n.read_at is null and n.recipient_id=t.coach_id and t.active
+        and n.kind in ('pain_reported','checkin_pain','checkin_low_score','checkin_overdue','self_signup_ready','inactivity')
+        and (not $4::boolean or n.kind in ('pain_reported','checkin_pain'))
+    ), candidates as materialized (
+      select kind, relationship_id, max(created_at) as created_at,
+             array_agg(id order by created_at desc,id) as ids,
+             (array_agg(dedupe_key order by created_at desc,id))[1] as dedupe,
+             null::date as ends,null::integer as remaining,
+             case kind when 'pain_reported' then 0 when 'checkin_pain' then 0
+                       when 'checkin_low_score' then 1 when 'self_signup_ready' then 3 else 4 end as priority
+      from ranked group by kind,relationship_id,batch
+      union all
+      select 'ending',m.relationship_id,null,
+             case when n.id is null then '{}'::uuid[] else array[n.id] end,
+             null,m.ends_on,m.remaining_sessions,2
+      from memberships m join coach_trainees t on t.id=m.relationship_id
+      left join notifications n on n.recipient_id=t.coach_id and n.relationship_id=m.relationship_id
+        and n.kind='membership_renewal_due' and n.read_at is null
+        and n.dedupe_key='membership-due:'||m.id||':'||m.ends_on
+      where not $4::boolean and m.status='active' and t.active
+        and (n.id is not null or m.ends_on <= $1::date+14 or m.remaining_sessions<=2)
+    ), visible as (
+      select *,count(*) over()::int as total,(count(*) filter(where priority=0) over())::int as urgent
+      from candidates order by priority,created_at desc nulls last,ends,relationship_id,ids
+      limit $2::bigint offset least($3::bigint, (select greatest(0,(count(*)-1)/$2)*$2 from candidates))
+    )
+    select v.kind,v.relationship_id,v.ids,v.dedupe,v.created_at,v.total,v.urgent,v.ends::text,v.remaining,
+           coalesce(p.display_name,'מתאמנת') as who,r.notes
+    from visible v join coach_trainees t on t.id=v.relationship_id
+    left join profiles p on p.id=t.trainee_id
+    left join pain_reports r on v.kind='pain_reported' and r.relationship_id=v.relationship_id
+       and r.id::text=split_part(v.dedupe,':',2)
+    order by v.priority,v.created_at desc nulls last,v.ends,v.relationship_id,v.ids`,
+    [localDate(new Date()),dashboardSize,(page-1)*dashboardSize,urgentOnly]);
+  const items=rows.map((n):QueueItem=>{
+    const rel=n.relationship_id, profile="/coach/clients/"+rel;
+    const base={key:[n.kind,rel,n.ids[0]].join(":"),relationshipId:rel,who:n.who,notificationIds:n.ids,
+      urgent:false,when:n.created_at?.toISOString()};
+    const subject=n.dedupe?.split(":")[1]??"";
+    switch(n.kind) {
+      case "pain_reported": return {...base,kind:"pain",urgent:true,what:"דיווח כאב: "+(n.notes??"פרטים בדיווח"),
+        href:profile+"?pain="+encodeURIComponent(subject)+"#pain-"+encodeURIComponent(subject),action:"לצפייה בדיווח"};
+      case "checkin_pain": return {...base,kind:"pain",urgent:true,what:"דיווח כאב או פציעה בשאלון",
+        href:profile+"?tab=tracking&checkin="+encodeURIComponent(subject)+"#cks-t",action:"לשאלון"};
+      case "checkin_low_score": return {...base,kind:"checkin_low",what:"ציון 1–2 בשאלון המעקב",
+        href:profile+"?tab=tracking&checkin="+encodeURIComponent(subject)+"#cks-t",action:"לשאלון"};
+      case "self_signup_ready": return {...base,kind:"new_signup",what:"נרשמה בעצמה והשלימה את שאלון ההיכרות · ממתינה לבחירת מסלול",
+        href:profile+"?tab=membership",action:"לבחירת מסלול"};
+      case "inactivity": return {...base,kind:"inactivity",what:"ללא פעילות בתקופת המעקב",
+        href:profile+"?tab=training",action:"להיסטוריית האימונים"};
+      case "ending": return {...base,kind:"membership_ending",what:[
+        n.ids.length ? "תזכורת לחידוש המסגרת" : "",
+        n.ends ? "המסגרת מסתיימת ב-"+n.ends.split("-").reverse().join(".") : "",
+        n.remaining!==null ? "נותרו "+n.remaining+" אימונים" : "",
+      ].filter(Boolean).join(" · "),href:profile+"?tab=membership",action:"למסגרת"};
+      default: return {...base,kind:"checkin_overdue",what:"שאלון המעקב לא מולא במועד",href:"/coach/messages/"+rel,action:"לשליחת הודעה"};
     }
-    const soon = new Date(); soon.setDate(soon.getDate() + 14);
-    const { rows: ending } = await client.query<{ relationship_id: string; ends_on: Date | string; remaining_sessions: number | null; tier: string }>(
-      "select relationship_id, ends_on, remaining_sessions, tier from memberships where status = $1 and ends_on <= $2",
-      ["active", localDate(soon)],
-    );
-    for (const m of ending) {
-      const c = byRel.get(m.relationship_id); if (!c) continue;
-      items.push({ key: `membership:${m.relationship_id}`, kind: "membership_ending", urgent: false, relationshipId: c.relationshipId, who: c.name,
-        what: `המסגרת מסתיימת ב-${toDateStr(m.ends_on).split("-").reverse().join(".")}${m.remaining_sessions !== null ? ` · נותרו ${m.remaining_sessions} אימונים` : ""}`, href: `/coach/clients/${c.relationshipId}?tab=membership`, action: "למסגרת", notificationIds: [] });
-    }
-    // Health declarations and clearances are trainee-only by backend policy (RLS + health_status_v1 checks
-    // is_relationship_trainee; clearance review is service_role only). The coach queue therefore shows no
-    // health items; the earlier call here always failed with relationship_unavailable and was silently ignored.
-    const rank = { pain: 0, health_clearance: 1, checkin_low: 2, health_expired: 3, membership_ending: 4, new_signup: 5, checkin_overdue: 6 };
-    return items.sort((a, b) => rank[a.kind] - rank[b.kind]);
   });
+  return {items,total:rows[0]?.total??0,urgent:rows[0]?.urgent??0};
 }
 
-export async function todayAgenda(clients?: Client[], sharedClient?: PoolClient) {
-  const session = await getSession();
-  if (!session) return [] as { id: string; at: string; title: string; kind: "individual" | "group"; state: string; href: string }[];
-  return withDb(sharedClient, async (client) => {
-    const w = weekRange();
-    const r = localRangeToUtc(w.today, w.today);
-    const { rows: cal } = await client.query<{ id: string; relationship_id: string; scheduled_at: Date | string; state: string; workout_key: string | null }>(
-      "select id, relationship_id, scheduled_at, state, workout_key from calendar_workouts where scheduled_at >= $1 and scheduled_at < $2 and state <> $3 order by scheduled_at",
-      [r.from, r.to, "cancelled"],
-    );
-    const byRelMap = await resolveRelNames(client, cal.map((c) => c.relationship_id), clients);
-    const byRel = new Map([...byRelMap.entries()].map(([k, v]) => [k, v.name]));
-    const { rows: groups } = await client.query<{ id: string; label: string; scheduled_at: Date | string; state: string }>(
-      "select id, label, scheduled_at, state from group_sessions where scheduled_at >= $1 and scheduled_at < $2 and state = $3 order by scheduled_at",
-      [r.from, r.to, "planned"],
-    );
-    const ev = [
-      ...cal.filter((c) => localDate(c.scheduled_at) === w.today).map((c) => ({ id: c.id, at: toIso(c.scheduled_at), title: byRel.get(c.relationship_id) ?? "מתאמנת", kind: "individual" as const, state: c.state, href: `/coach/clients/${c.relationship_id}?tab=training` })),
-      ...groups.filter((g) => localDate(g.scheduled_at) === w.today).map((g) => ({ id: g.id, at: toIso(g.scheduled_at), title: g.label, kind: "group" as const, state: g.state, href: `/coach/calendar?group=${g.id}` })),
-    ];
-    return ev.sort((a, b) => a.at.localeCompare(b.at));
-  });
+export async function todayAgenda(client:PoolClient,page:number) {
+  const today=localDate(new Date());
+  const r=localRangeToUtc(today,today);
+  type Event={id:string;at:Date;title:string;kind:"individual"|"group";state:string;rel:string|null;total:number};
+  const {rows}=await client.query<Event>(`
+    with events as materialized (
+      select id,scheduled_at,relationship_id as rel,state,'individual' as kind,null::text as label
+      from calendar_workouts where scheduled_at >= $1 and scheduled_at < $2 and state<>'cancelled'
+      union all
+      select id,scheduled_at,null,state,'group',label
+      from group_sessions where scheduled_at >= $1 and scheduled_at < $2 and state='planned'
+    ), visible as (
+      select *,count(*) over()::int as total from events order by scheduled_at,kind,id
+      limit $3::bigint offset least($4::bigint,(select greatest(0,(count(*)-1)/$3)*$3 from events))
+    )
+    select v.id,v.scheduled_at as at,v.rel,v.state,v.kind,v.total,coalesce(v.label,p.display_name,'מתאמנת') as title
+    from visible v left join coach_trainees t on t.id=v.rel left join profiles p on p.id=t.trainee_id
+    order by v.scheduled_at,v.kind,v.id`,[r.from,r.to,dashboardSize,(page-1)*dashboardSize]);
+  return {total:rows[0]?.total??0,items:rows.map(e=>({...e,at:e.at.toISOString(),href:e.rel?
+    "/coach/clients/"+e.rel+"?tab=training":"/coach/calendar?group="+e.id}))};
 }
 
 export async function weekSnapshot(clients?: Client[], sharedClient?: PoolClient, activeCount?: number) {

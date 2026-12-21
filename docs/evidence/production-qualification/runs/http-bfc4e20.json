@@ -1,0 +1,250 @@
+{
+  "sha": "bfc4e2022bb3ea41b0cb4e37ce5fd493b236450e",
+  "dirty": false,
+  "stages": [
+    {
+      "name": "coach_login",
+      "concurrency": 2,
+      "count": 4,
+      "elapsedMs": 31092.9,
+      "rps": 0.13,
+      "errors": {},
+      "p50": 12748.32,
+      "p95": 19792.15,
+      "p99": 19792.15
+    },
+    {
+      "name": "unauthenticated_session",
+      "concurrency": 1,
+      "count": 1,
+      "elapsedMs": 58.96,
+      "rps": 16.96,
+      "errors": {},
+      "p50": 58.92,
+      "p95": 58.92,
+      "p99": 58.92
+    },
+    {
+      "name": "owner_dashboard_25",
+      "concurrency": 1,
+      "count": 20,
+      "elapsedMs": 3148.63,
+      "rps": 6.35,
+      "errors": {},
+      "p50": 132.36,
+      "p95": 299.09,
+      "p99": 396.04
+    },
+    {
+      "name": "owner_clients_25",
+      "concurrency": 1,
+      "count": 20,
+      "elapsedMs": 2338.43,
+      "rps": 8.55,
+      "errors": {},
+      "p50": 93.93,
+      "p95": 226.78,
+      "p99": 360.93
+    },
+    {
+      "name": "filtered_api_25",
+      "concurrency": 3,
+      "count": 12,
+      "elapsedMs": 288.82,
+      "rps": 41.55,
+      "errors": {},
+      "p50": 63.52,
+      "p95": 151.79,
+      "p99": 151.79
+    },
+    {
+      "name": "owner_dashboard_100",
+      "concurrency": 1,
+      "count": 20,
+      "elapsedMs": 3013.33,
+      "rps": 6.64,
+      "errors": {},
+      "p50": 138.56,
+      "p95": 191.27,
+      "p99": 264.6
+    },
+    {
+      "name": "owner_clients_100",
+      "concurrency": 1,
+      "count": 20,
+      "elapsedMs": 1797.99,
+      "rps": 11.12,
+      "errors": {},
+      "p50": 86.33,
+      "p95": 136.98,
+      "p99": 166.16
+    },
+    {
+      "name": "filtered_api_100",
+      "concurrency": 3,
+      "count": 12,
+      "elapsedMs": 463.05,
+      "rps": 25.91,
+      "errors": {},
+      "p50": 111.71,
+      "p95": 186.24,
+      "p99": 186.24
+    },
+    {
+      "name": "owner_dashboard_500",
+      "concurrency": 1,
+      "count": 20,
+      "elapsedMs": 9016.79,
+      "rps": 2.22,
+      "errors": {},
+      "p50": 411.69,
+      "p95": 616.61,
+      "p99": 651.56
+    },
+    {
+      "name": "owner_clients_500",
+      "concurrency": 1,
+      "count": 20,
+      "elapsedMs": 3792.34,
+      "rps": 5.27,
+      "errors": {},
+      "p50": 170.88,
+      "p95": 225.14,
+      "p99": 374.53
+    },
+    {
+      "name": "filtered_api_500",
+      "concurrency": 3,
+      "count": 12,
+      "elapsedMs": 377.25,
+      "rps": 31.81,
+      "errors": {},
+      "p50": 72.35,
+      "p95": 149.98,
+      "p99": 149.98
+    },
+    {
+      "name": "owner_search_500",
+      "concurrency": 1,
+      "count": 20,
+      "elapsedMs": 1218.66,
+      "rps": 16.41,
+      "errors": {},
+      "p50": 54.92,
+      "p95": 95.09,
+      "p99": 101.6
+    },
+    {
+      "name": "owner_dashboard_burst",
+      "concurrency": 15,
+      "count": 75,
+      "elapsedMs": 33220.05,
+      "rps": 2.26,
+      "errors": {},
+      "p50": 6202.08,
+      "p95": 10102.31,
+      "p99": 10544.71
+    },
+    {
+      "name": "owner_clients_burst",
+      "concurrency": 15,
+      "count": 75,
+      "elapsedMs": 6959.31,
+      "rps": 10.78,
+      "errors": {},
+      "p50": 1392.13,
+      "p95": 1780.38,
+      "p99": 2127.76
+    },
+    {
+      "name": "owner_dashboard_recovery",
+      "concurrency": 1,
+      "count": 10,
+      "elapsedMs": 3415.6,
+      "rps": 2.93,
+      "errors": {},
+      "p50": 331.63,
+      "p95": 467.84,
+      "p99": 467.84
+    },
+    {
+      "name": "liveness",
+      "concurrency": 5,
+      "count": 100,
+      "elapsedMs": 329.18,
+      "rps": 303.78,
+      "errors": {},
+      "p50": 14.23,
+      "p95": 32.21,
+      "p99": 37.02
+    },
+    {
+      "name": "readiness",
+      "concurrency": 10,
+      "count": 100,
+      "elapsedMs": 528.55,
+      "rps": 189.2,
+      "errors": {},
+      "p50": 38.95,
+      "p95": 91.1,
+      "p99": 92.68
+    },
+    {
+      "name": "landing_burst",
+      "concurrency": 25,
+      "count": 150,
+      "elapsedMs": 5477.1,
+      "rps": 27.39,
+      "errors": {},
+      "p50": 793.59,
+      "p95": 1614.29,
+      "p99": 1868.48
+    },
+    {
+      "name": "lead_intake",
+      "concurrency": 10,
+      "count": 50,
+      "elapsedMs": 793.07,
+      "rps": 63.05,
+      "errors": {},
+      "p50": 114.84,
+      "p95": 354.93,
+      "p99": 356.38
+    },
+    {
+      "name": "lead_retry",
+      "concurrency": 5,
+      "count": 50,
+      "elapsedMs": 300.71,
+      "rps": 166.27,
+      "errors": {},
+      "p50": 23.1,
+      "p95": 61.33,
+      "p99": 62.7
+    },
+    {
+      "name": "landing_spike",
+      "concurrency": 50,
+      "count": 200,
+      "elapsedMs": 5994.23,
+      "rps": 33.37,
+      "errors": {},
+      "p50": 1427.1,
+      "p95": 2037.04,
+      "p99": 2216.18
+    },
+    {
+      "name": "recovery_readiness",
+      "concurrency": 5,
+      "count": 50,
+      "elapsedMs": 131.73,
+      "rps": 379.58,
+      "errors": {},
+      "p50": 12.78,
+      "p95": 18.02,
+      "p99": 19.21
+    }
+  ],
+  "distinctLeads": 50,
+  "elapsedMs": 116972.86
+}

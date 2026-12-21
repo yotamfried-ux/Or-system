@@ -1,7 +1,9 @@
+import { z } from "zod";
+
 // Offline-first workout command queue (R15, N05, api-contracts "Versioned writes
 // and offline training"). A command is persisted locally BEFORE the UI reports a
 // local save; it is transmitted in order with a stable operation id and the base
-// revision fixed at first send, so retries replay idempotently. A stale command
+// revision fixed before transmission, so retries replay idempotently. A stale command
 // (PT409) is surfaced as a conflict and never silently overwritten.
 
 export type SetCommand = { type: "set"; item_id: string; ordinal: number; completed?: boolean; weight_kg?: number | null; reps?: number | null };
@@ -21,24 +23,50 @@ export type SendResult =
 
 export interface QueueStorage { load(sessionId: string): QueuedOp[]; save(sessionId: string, ops: QueuedOp[]): void }
 
-export const localQueueStorage: QueueStorage = {
-  load(sessionId) {
-    try { return JSON.parse(localStorage.getItem(`or.workout.queue.${sessionId}`) ?? "[]") as QueuedOp[]; } catch { return []; }
-  },
-  save(sessionId, ops) {
-    // Throws if storage is unavailable/full: callers must not claim a local save then.
-    localStorage.setItem(`or.workout.queue.${sessionId}`, JSON.stringify(ops));
-  },
-};
+const commandSchema = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("set"), item_id: z.uuid(), ordinal: z.int().positive(),
+    completed: z.boolean().optional(), weight_kg: z.number().nullish(), reps: z.int().nullish(),
+  }).refine(c => c.completed !== undefined || c.weight_kg !== undefined || c.reps !== undefined),
+  ...(["swap", "bonus"] as const).map(type => z.strictObject({type:z.literal(type),item_id:z.uuid(),exercise_id:z.uuid()})),
+  z.strictObject({ type:z.literal("finish"), outcome:z.enum(["partial","completed"]) }),
+]);
+
+// A tab must not replace edits it did not load. Keep the exact bytes observed
+// by this instance, including previous versions' property order.
+function localQueueStorage(): QueueStorage {
+  let previous: string | null;
+  return {
+    load(sessionId) {
+      previous = localStorage.getItem(`or.workout.queue.${sessionId}`);
+      if (previous === null) return [];
+      const ops = z.array(z.strictObject({
+        opId:z.uuid(), sessionId:z.literal(sessionId), command:commandSchema,
+        baseRevision:z.int().nonnegative().nullable(), createdAt:z.int().nonnegative(), attempts:z.int().nonnegative(),
+      })).parse(JSON.parse(previous));
+      if (new Set(ops.map(op => op.opId)).size !== ops.length) throw new Error("duplicate_operation");
+      return ops;
+    },
+    save(sessionId, ops) {
+      const key = `or.workout.queue.${sessionId}`;
+      if (previous !== localStorage.getItem(key)) throw new Error("queue_changed");
+      const next = JSON.stringify(ops);
+      localStorage.setItem(key, next);
+      previous = next;
+    },
+  };
+}
+
+type FlushResult = { accepted: Receipt[]; stoppedBy?: SendResult; failedOp?: QueuedOp };
 
 export class WorkoutQueue {
   private ops: QueuedOp[];
-  private flushing = false;
+  private flushing?: Promise<FlushResult>;
   constructor(
     private sessionId: string,
     private revision: number,
     private send: (op: QueuedOp) => Promise<SendResult>,
-    private storage: QueueStorage = localQueueStorage,
+    private storage: QueueStorage = localQueueStorage(),
     private uuid: () => string = () => crypto.randomUUID(),
   ) {
     this.ops = storage.load(sessionId);
@@ -48,57 +76,60 @@ export class WorkoutQueue {
   get currentRevision() { return this.revision; }
   snapshot() { return [...this.ops]; }
 
-  /** Persist locally. Returns the op only if it was durably stored. */
+  private persist(ops: QueuedOp[]) {
+    this.storage.save(this.sessionId, ops);
+    this.ops = ops;
+  }
+
   enqueue(command: WorkoutCommand): QueuedOp {
-    const op: QueuedOp = { opId: this.uuid(), sessionId: this.sessionId, command, baseRevision: null, createdAt: Date.now(), attempts: 0 };
-    const next = [...this.ops, op];
-    this.storage.save(this.sessionId, next);
-    this.ops = next;
+    const op: QueuedOp = {
+      opId: this.uuid(), sessionId: this.sessionId, command,
+      baseRevision: this.pending ? null : this.revision, createdAt: Date.now(), attempts: 0,
+    };
+    this.persist([...this.ops, op]);
     return op;
   }
 
-  /** Transmit in order. Stops at the first offline/conflict/rejection. */
-  async flush(): Promise<{ accepted: Receipt[]; stoppedBy?: SendResult; failedOp?: QueuedOp }> {
-    if (this.flushing) return { accepted: [] };
-    this.flushing = true;
-    const accepted: Receipt[] = [];
-    try {
-      while (this.ops.length) {
-        const op = this.ops[0];
-        if (op.baseRevision === null) {
-          op.baseRevision = this.revision;
-          this.storage.save(this.sessionId, this.ops);
-        }
-        op.attempts += 1;
-        const result = await this.send(op);
-        if (result.kind !== "accepted") {
-          this.storage.save(this.sessionId, this.ops);
-          return { accepted, stoppedBy: result, failedOp: op };
-        }
-        this.revision = Math.max(this.revision, result.receipt.revision);
-        this.ops = this.ops.slice(1);
-        this.storage.save(this.sessionId, this.ops);
-        accepted.push(result.receipt);
-      }
-      return { accepted };
-    } finally {
-      this.flushing = false;
-    }
+  flush(): Promise<FlushResult> {
+    return this.flushing ??= this.drain().finally(() => { this.flushing = undefined; });
   }
 
-  /**
-   * After a conflict the caller re-reads the canonical session. Ops whose intent
-   * is already satisfied are dropped; the rest get a FRESH operation id and a new
-   * base revision (their intent is unchanged and was confirmed by the user).
-   */
+  private async drain(): Promise<FlushResult> {
+    const accepted: Receipt[] = [];
+    while (this.ops.length) {
+      const first = this.ops[0];
+      const op = { ...first, baseRevision: first.baseRevision ?? this.revision, attempts: first.attempts + 1 };
+      this.persist([op, ...this.ops.slice(1)]);
+      const result = await this.send(op);
+      if (result.kind !== "accepted") return { accepted, stoppedBy: result, failedOp: op };
+      const { receipt } = result;
+      if (receipt?.operation_id !== op.opId || receipt.session_id !== this.sessionId ||
+          receipt.revision !== op.baseRevision + 1 ||
+          receipt.state !== (op.command.type === "finish" ? op.command.outcome : "active")) {
+        return { accepted, stoppedBy: {kind:"rejected",code:"unexpected_receipt"}, failedOp: op };
+      }
+      // Include edits enqueued during the send. Chain to the acknowledged
+      // revision even if a reload saw a newer revision from another device.
+      const rest = this.ops.slice(1);
+      if (rest.length) rest[0] = { ...rest[0], baseRevision: receipt.revision };
+      this.persist(rest);
+      this.revision = receipt.revision;
+      accepted.push(receipt);
+    }
+    return { accepted };
+  }
+
+  /** Only after an explicit decision against a specific canonical revision. */
   rebase(canonicalRevision: number, keep: (op: QueuedOp) => boolean) {
+    if (this.flushing) throw new Error("sync_in_progress");
+    this.persist(this.ops.filter(keep).map((op, index) => ({
+      ...op, opId: this.uuid(), baseRevision: index ? null : canonicalRevision, attempts: 0,
+    })));
     this.revision = canonicalRevision;
-    this.ops = this.ops.filter(keep).map((op) => ({ ...op, opId: this.uuid(), baseRevision: null, attempts: 0 }));
-    this.storage.save(this.sessionId, this.ops);
   }
 
   discard(opId: string) {
-    this.ops = this.ops.filter((o) => o.opId !== opId);
-    this.storage.save(this.sessionId, this.ops);
+    if (this.flushing) throw new Error("sync_in_progress");
+    this.persist(this.ops.filter((o) => o.opId !== opId));
   }
 }

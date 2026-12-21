@@ -1,0 +1,9 @@
+/* --------------------------------------------------------------- lead form (only when LEADS_ENABLED=on) */
+.lp-form { display: grid; gap: 12px; align-content: start; }
+.lp-form__reach { display: grid; gap: 12px; }
+.lp-form :is(input, textarea, select) { border-radius: 16px; }
+@media (min-width: 640px) {
+  .lp-form:not(.lp-form--done) { grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: end; }
+  .lp-form > :is(.field:has(textarea), .lp-form__wide, p, button) { grid-column: 1 / -1; }
+}
+.lp-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

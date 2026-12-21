@@ -13,7 +13,7 @@
 .lp main :is(div, article, section, form, fieldset) { min-width: 0; }
 .lp p { line-height: 1.65; }
 .lp figure { margin: 0; }
-.lp main section[id] { scroll-margin-top: 96px; }
+.lp main :is(section[id], [tabindex], a, button, input, select, textarea, summary) { scroll-margin-top: 96px; }
 .wa-icon { flex: none; }
 
 /* --------------------------------------------------------------- type ramp */
@@ -285,21 +285,11 @@
 .lp-chat__in { background: #fff; color: var(--ink); justify-self: end; border-start-end-radius: 6px; font-size: 15px; }
 .reveal-on .lp-final .is-in .lp-chat__out { animation: lp-bubble .5s .35s var(--lp-ease) both; }
 .reveal-on .lp-final .is-in .lp-chat__in { animation: lp-bubble .5s 1.05s var(--lp-ease) both; }
-@keyframes lp-bubble { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes lp-bubble { from { transform: translateY(10px) scale(.96); } to { transform: none; } }
 .lp-final__cta { font-size: 17px; }
 .lp-final__form { width: 100%; border-top: 1px solid rgb(255 255 255 / 18%); padding-top: 18px; display: grid; gap: 12px; }
 .lp-final__form .lp-form { background: var(--surface); color: var(--ink); border-radius: 24px; padding: 22px; }
 @media (min-width: 768px) { .lp-final { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; padding: 28px; } .lp-final__copy { padding: 24px 0; } }
-
-/* --------------------------------------------------------------- lead form (only when LEADS_ENABLED=on) */
-.lp-form { display: grid; gap: 12px; align-content: start; }
-.lp-form__reach { display: grid; gap: 12px; }
-.lp-form :is(input, textarea, select) { border-radius: 16px; }
-@media (min-width: 640px) {
-  .lp-form:not(.lp-form--done) { grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: end; }
-  .lp-form > :is(.field:has(textarea), .lp-form__wide, p, button) { grid-column: 1 / -1; }
-}
-.lp-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* --------------------------------------------------------------- ONLINE page */
 .lp-crumbs { padding-top: 20px; }
@@ -338,6 +328,14 @@
 .lp-cmp tbody tr:hover { background: rgb(220 232 248 / 35%); }
 .lp-cmp tbody th { font-weight: 700; }
 .lp-cmp tr:last-child :is(th, td) { border-bottom: 0; }
+@media (max-width: 520px) {
+  .lp-cmp table { min-width: 0; table-layout: fixed; }
+  .lp-cmp :is(th, td) { padding: 12px 6px; overflow-wrap: anywhere; }
+  .lp-cmp thead th { font-size: .875rem; }
+  .lp-cmp thead th:first-child { width: 38%; }
+  .lp-cmp thead th:nth-child(2) { width: 26%; }
+  .lp-cmp :is(td, thead th:not(:first-child)) { text-align: center; }
+}
 .lp-final--compact { background: var(--sky); color: var(--ink); grid-template-columns: 1fr !important; padding: clamp(28px, 5vw, 56px) !important; }
 .lp-final--compact :is(h2, .lp-h2) { color: var(--ink); }
 .lp-final--compact p { color: var(--ink-2); }
@@ -360,6 +358,8 @@
 /* Opacity finishes before the movement, so text is readable while it settles (Or's earlier review). */
 .reveal-on [data-reveal] { opacity: 0; transform: translateY(20px); transition: opacity 1.1s var(--lp-ease), transform 1.5s var(--lp-ease); will-change: opacity, transform; }
 .reveal-on [data-reveal].is-in { opacity: 1; transform: none; will-change: auto; }
+/* Keep both sides of the closing conversation legible throughout the motion. */
+.reveal-on .lp-final__copy[data-reveal] { opacity: 1; transition-property: transform; transition-duration: 1.5s; will-change: auto; }
 .reveal-on [data-reveal-delay="1"] { transition-delay: .12s; }
 .reveal-on [data-reveal-delay="2"] { transition-delay: .24s; }
 .reveal-on [data-reveal-delay="3"] { transition-delay: .36s; }
@@ -376,3 +376,6 @@
   .svc-face, .svc-face * { transition: none !important; }
   .lp-faq2 details::details-content { transition: none !important; }
 }
+
+.lp-listing { display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); margin-top:24px; overflow-wrap:anywhere; }
+.lp-listing .lp-photo { aspect-ratio:4/3; }

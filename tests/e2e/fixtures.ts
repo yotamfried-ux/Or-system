@@ -126,3 +126,17 @@ export async function login(page: Page, a: Account) {
   await page.getByRole("button", { name: "כניסה" }).click();
   await page.waitForURL(/\/(app|coach)(\/|$)/);
 }
+
+/** Bulk synthetic roster for paging tests, isolated by coach. */
+export function extraRoster(coach: Account, count: number) {
+  const people = Array.from({length: count}, (_, i) => ({
+    id: randomUUID(), rel: randomUUID(), name: "Roster-" + String(i).padStart(3, "0"),
+  }));
+  sql(`insert into auth.users(id,email) values ${people.map(p => `('${p.id}','${p.id}@e2e.or.test')`).join(",")};
+    update profiles p set display_name=v.name from (values
+      ${people.map(p => `('${p.id}'::uuid,'${p.name}')`).join(",")}
+    ) v(id,name) where p.id=v.id;
+    insert into coach_trainees(id,coach_id,trainee_id) values
+      ${people.map(p => `('${p.rel}','${coach.id}','${p.id}')`).join(",")};`);
+  return people;
+}

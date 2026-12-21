@@ -1,0 +1,35 @@
+-- Disposable synthetic clusters only. Stable JSONB field order and two
+-- independent, order-insensitive 64-bit checksums. Counts detect duplicates.
+-- Include objects and audit history. Normalize only the expected defaults of
+-- additive columns when comparing pre-upgrade rows across releases.
+\set ON_ERROR_STOP on
+begin isolation level repeatable read read only;
+set local timezone='UTC';
+do $$ begin
+  if current_database() not in ('or_verify','or_restore') or to_regclass('scale_test.run') is null
+    or not exists(select from scale_test.run where completed=trainees)
+    then raise exception 'synthetic dataset required'; end if;
+end $$;
+select format(
+  'select %L, count(*),coalesce(bit_xor(hashtextextended(j,7)),0),coalesce(sum(hashtextextended(j,137)),0)
+   from (select %s as j from %I.%I as t) s',
+  schemaname||'.'||tablename,
+  case when tablename='export_jobs' then
+    $x$(case when to_jsonb(t)->>'preview_digest' is null then to_jsonb(t)-'preview_digest' else to_jsonb(t) end)::text$x$
+    when tablename='email_outbox' then
+    $x$(case when to_jsonb(t)->>'lease_id' is null then to_jsonb(t)-'lease_id' else to_jsonb(t) end)::text$x$
+    when tablename='exercises' then
+    $x$(case when to_jsonb(t)->'alternatives_na'='false'::jsonb then to_jsonb(t)-'alternatives_na' else to_jsonb(t) end)::text$x$
+    when tablename='medical_clearances' then
+    $x$(case when to_jsonb(t)->>'submitted_policy_version' is null and to_jsonb(t)->>'separate_renewal'='false'
+      then to_jsonb(t)-'submitted_policy_version'-'separate_renewal' else to_jsonb(t) end)::text$x$
+    when tablename='medical_policies' then
+    $x$(case when to_jsonb(t)->>'validity_basis' is null and to_jsonb(t)->>'enforce_workout_start'='false'
+      then to_jsonb(t)-'validity_basis'-'enforce_workout_start' else to_jsonb(t) end)::text$x$
+    when tablename='pi_reports' then
+    $x$(case when to_jsonb(t)->>'claim_id' is null then to_jsonb(t)-'claim_id' else to_jsonb(t) end)::text$x$
+    else 'to_jsonb(t)::text' end,schemaname,tablename)
+from pg_tables where schemaname in ('auth','public','storage','scale_test','or_private')
+order by schemaname collate "C",tablename collate "C"
+\gexec
+commit;

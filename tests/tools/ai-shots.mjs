@@ -3,7 +3,7 @@ import { authorizeScreen } from "../../scripts/verify/screen.mjs";
 // Writes review-assets/shots/<role>-<screen>-<width>.jpg and review-assets/shots/manifest.json.
 // Usage: BASE=http://127.0.0.1:3100 node tests/tools/ai-shots.mjs   (synthetic review data only)
 import { chromium } from "playwright"; import { mkdirSync, writeFileSync, rmSync } from "node:fs"; import { execSync } from "node:child_process";
-import { reviewScreens, reviewLink } from "../../src/lib/review-screens.ts";
+import { reviewScreens } from "../../src/lib/review-screens.ts";
 const base = process.env.BASE ?? "http://127.0.0.1:3100"; const out = "review-assets/shots";
 rmSync(out, { recursive: true, force: true });
 const b = await chromium.launch(); const shots = [];

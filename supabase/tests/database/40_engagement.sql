@@ -1,4 +1,6 @@
 begin;
+-- Fixture slots and weekly summaries below are specified in UTC.
+set local time zone 'UTC';
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 grant usage on schema extensions to authenticated;

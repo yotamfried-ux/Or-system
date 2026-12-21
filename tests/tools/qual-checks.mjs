@@ -35,7 +35,7 @@ for (const [acc, route] of routes) {
     await p.keyboard.press("Tab");
     const s = await p.evaluate(() => {
       const e = document.activeElement; if (!e || e === document.body) return null;
-      const st = getComputedStyle(e); const r = e.getBoundingClientRect();
+      const r = e.getBoundingClientRect();
       const ring = (x) => { const c = getComputedStyle(x); return (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 2) || c.boxShadow !== "none"; };
       // the indicator may be drawn by the element or by its wrapper via :focus-within (e.g. a search pill)
       const visible = ring(e) || (e.parentElement ? ring(e.parentElement) : false);

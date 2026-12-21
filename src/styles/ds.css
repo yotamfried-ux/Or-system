@@ -301,7 +301,8 @@ input[type="password"]::-ms-clear {
    .form-grid: filter/entry forms as an even grid (never ragged, never a stray control on its own row). */
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; align-items: end; }
 .form-grid > .span-all { grid-column: 1 / -1; }
-.form-grid .field { min-width: 0; }
+.form-grid .field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.form-grid .field :is(input, select) { min-width: 0; }
 /* native checkboxes match the site's ink colour at a touch-friendly size (zero specificity: components can override) */
 :where(input[type="checkbox"]) { accent-color: var(--ink); width: 22px; height: 22px; flex: none; }
 

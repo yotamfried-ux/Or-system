@@ -37,4 +37,4 @@ export const reviewScreens: ReviewGroup[] = [
   ] },
 ];
 
-export const reviewLink = (path: string, as: string) => path;
+export const reviewLink = (path: string, _as: string) => path;

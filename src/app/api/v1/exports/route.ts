@@ -1,6 +1,6 @@
 import { asUser } from "@/server/trainee";
 import { sameOrigin } from "@/server/auth";
-// B13–B15: owner-only private export. Authorization, scope validation, step-up,
+// B13–B15: owner-only private export. Authorization, scope validation,
 // rate/concurrency limits and audit are enforced in the database; generation is
 // server-side and the file is stored only until its one-time download.
 import { z } from "zod";
@@ -14,6 +14,7 @@ export const maxDuration = 60;
 
 const body = z.object({
   id: z.uuid(),
+  preview:z.union([z.literal(true),z.string().regex(/^[a-f0-9]{64}$/)]).optional(),
   kind: z.enum(["customers", "financial"]),
   filters: z.record(z.string().max(40), z.union([z.string().max(100), z.number().int()])).default({}),
   columns: z.array(z.string().regex(/^[a-z_]{1,40}$/)).min(1).max(20),
@@ -26,28 +27,25 @@ export async function POST(request: Request) {
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return errorResponse("invalid_export_scope", 400);
 
-  let requested: { state?: string } | null = null;
+  if (!session.caps.owner) return errorResponse("owner_required",403);
+  const {id,kind,filters,columns,preview}=parsed.data;
+  if (!preview) return errorResponse("preview_required",409);
   try {
-    const { rows } = await asUser((client) =>
-        client.query<{ request_export_v1: { state?: string } | null }>(
-          "select public.request_export_v1($1,$2,$3,$4) as request_export_v1",
-          [parsed.data.id, parsed.data.kind, JSON.stringify(parsed.data.filters), parsed.data.columns],
-        ),
-    );
-    requested = rows[0]?.request_export_v1 ?? null;
-  } catch (err) {
-    return rpcError(err as { code?: string; message?: string });
-  }
-  if (requested?.state !== "generating") return jsonResponse({ id: parsed.data.id, state: requested?.state });
-
-  // nosemgrep -- reviewed: runs only after the user-context request_*export_v1 call created or re-confirmed this job for the caller (MOM-SEC-S2).
-  const generated = await withRequestContext(
-    { uid: null, role: "service_role" },
-    (client) => generateExport(pgServiceRpc(client), parsed.data.id),
-  );
-  if (!generated.ok) return errorResponse(generated.code, generated.status);
-  return jsonResponse({
-    id: parsed.data.id, state: "ready", rowCount: generated.rowCount,
-    downloadToken: generated.downloadToken, expiresAt: generated.expiresAt,
-  }, 201);
+    const {rows}=await asUser(client=>client.query<{job:{state?:string}}>(
+      "select or_private.prepare_workbook($1,$2,$3,$4,$5) job",
+      [id,kind,filters,columns,preview===true?null:preview]));
+    const job=rows[0].job;
+    if(preview===true || job.state!=="generating") return jsonResponse({id,...job});
+    // nosemgrep -- owner + immutable scope were validated by prepare_workbook above.
+    const generated=await withRequestContext({uid:null,role:"service_role"},async client=>{
+      const lock=await client.query<{locked:boolean}>(
+        "select pg_try_advisory_xact_lock(hashtextextended('workbook:'||$1::text,0)) locked",[id]);
+      if(!lock.rows[0].locked) return null;
+      return generateExport(pgServiceRpc(client),id);
+    });
+    if(!generated) return errorResponse("export_in_progress",409);
+    if(!generated.ok) return errorResponse(generated.code,generated.status);
+    return jsonResponse({id,state:"ready",rowCount:generated.rowCount,
+      downloadToken:generated.downloadToken,expiresAt:generated.expiresAt},201);
+  } catch(err) { return rpcError(err as {code?:string;message?:string}); }
 }
