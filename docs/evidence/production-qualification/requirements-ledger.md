@@ -315,7 +315,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T14-0508 | Verify — Outstanding active and ended balances. | PARTIAL_IMPLEMENTATION |
 | T14-0509 | Verify — Credit. | NOT_TESTED |
 | T14-0510 | Verify — Unknown/unrecorded amounts. | PARTIAL_IMPLEMENTATION |
-| T14-0511 | Verify — Multi-currency correctness. | NOT_TESTED |
+| T14-0511 | Verify — Multi-currency correctness. | PARTIAL_IMPLEMENTATION |
 | T14-0512 | Verify — Partial and split payments. | NOT_TESTED |
 | T14-0513 | Verify — Refund and reversal integrity. | PARTIAL_IMPLEMENTATION |
 | T14-0514 | Verify — Date/timezone boundaries. | PARTIAL_IMPLEMENTATION |
@@ -326,7 +326,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T15-0545 | Required — Stable snapshot or explicit stale-preview reconciliation. | PARTIAL_IMPLEMENTATION |
 | T15-0546 | Required — Bind confirmation to the exact intended filters and columns. | PARTIAL_IMPLEMENTATION |
 | T15-0547 | Required — Proper idempotent job state machine. | PARTIAL_IMPLEMENTATION |
-| T15-0548 | Required — Explicit retry, cancellation, expiry and recovery. | NOT_TESTED |
+| T15-0548 | Required — Explicit retry, cancellation, expiry and recovery. | PARTIAL_IMPLEMENTATION |
 | T15-0549 | Required — Secure recovery/reissuance where authorized. | PARTIAL_IMPLEMENTATION |
 | T15-0550 | Required — One-time download semantics. | PARTIAL_IMPLEMENTATION |
 | T15-0551 | Required — Permission recheck. | PARTIAL_IMPLEMENTATION |
@@ -337,8 +337,8 @@ The 227 inherited records retain candidate code and test references for investig
 | T15-0556 | Required — No silent omission. | PARTIAL_IMPLEMENTATION |
 | T15-0557 | Required — Clear large-export behavior. | PARTIAL_IMPLEMENTATION |
 | T15-0559 | Test actual exports at increasing sizes. | NOT_TESTED |
-| T15-0561 | Include failure before generation, after generation, during download and after token consumption. | NOT_TESTED |
-| T15-0565 | Verify exact row counts, totals, field allowlists, Hebrew, RTL where applicable, formula injection, leading zeros and XML escaping. | NOT_TESTED |
+| T15-0561 | Include failure before generation, after generation, during download and after token consumption. | PARTIAL_IMPLEMENTATION |
+| T15-0565 | Verify exact row counts, totals, field allowlists, Hebrew, RTL where applicable, formula injection, leading zeros and XML escaping. | PARTIAL_IMPLEMENTATION |
 | T16-0581 | Required — Bounded month and media retrieval. | PARTIAL_IMPLEMENTATION |
 | T16-0582 | Required — Efficient available-month listing. | PARTIAL_IMPLEMENTATION |
 | T16-0583 | Required — Exact monthly set completeness. | PARTIAL_IMPLEMENTATION |
@@ -387,21 +387,21 @@ The 227 inherited records retain candidate code and test references for investig
 | T18-0649 | Implement all missing B01–B15 functionality, including — Legal document lifecycle. | PARTIAL_IMPLEMENTATION |
 | T18-0651 | Use synthetic approved policies for technical acceptance. | PARTIAL_IMPLEMENTATION |
 | T18-0653 | Never activate unapproved terms or commercial policies. | PARTIAL_IMPLEMENTATION |
-| T19-0663 | Verify that proposed templates remain clearly unapproved drafts. | NOT_TESTED |
+| T19-0663 | Verify that proposed templates remain clearly unapproved drafts. | PARTIAL_IMPLEMENTATION |
 | T19-0667 | Implement or verify — All ten required categories. | PARTIAL_IMPLEMENTATION |
 | T19-0668 | Implement or verify — Appropriate editable exercise selection. | NOT_TESTED |
 | T19-0669 | Implement or verify — Draft persistence. | PARTIAL_IMPLEMENTATION |
-| T19-0670 | Implement or verify — Professional review. | NOT_TESTED |
+| T19-0670 | Implement or verify — Professional review. | PARTIAL_IMPLEMENTATION |
 | T19-0671 | Implement or verify — Explicit approval. | PARTIAL_IMPLEMENTATION |
 | T19-0672 | Implement or verify — Publication. | PARTIAL_IMPLEMENTATION |
-| T19-0673 | Implement or verify — Version history. | NOT_TESTED |
+| T19-0673 | Implement or verify — Version history. | PARTIAL_IMPLEMENTATION |
 | T19-0674 | Implement or verify — Assignment. | PARTIAL_IMPLEMENTATION |
 | T19-0675 | Implement or verify — Appropriate defaults. | NOT_TESTED |
 | T19-0676 | Implement or verify — Exercise substitutions. | PARTIAL_IMPLEMENTATION |
 | T19-0677 | Implement or verify — Supersets, drop sets and giant sets. | NOT_TESTED |
 | T19-0678 | Implement or verify — Deload workflows. | NOT_TESTED |
-| T19-0682 | Prove approval requirements through actual browser and API tests. | NOT_TESTED |
-| T19-0684 | Do not invent professionally approved content. | NOT_TESTED |
+| T19-0682 | Prove approval requirements through actual browser and API tests. | PARTIAL_IMPLEMENTATION |
+| T19-0684 | Do not invent professionally approved content. | PARTIAL_IMPLEMENTATION |
 | T20-0704 | Implement a real deterministic database seeding and workload system. | NOT_TESTED |
 | T20-0710 | Include — Accounts. | NOT_TESTED |
 | T20-0711 | Include — Profiles. | NOT_TESTED |
@@ -487,20 +487,20 @@ The 227 inherited records retain candidate code and test references for investig
 | T22-0838 | Correct all independently achievable bottlenecks. | PARTIAL_IMPLEMENTATION |
 | T23-0850 | Use isolated environments and actual runtime roles. | PARTIAL_IMPLEMENTATION |
 | T23-0854 | Inspect — Rows scanned and returned. | PARTIAL_IMPLEMENTATION |
-| T23-0855 | Inspect — Sorts and temporary disk usage. | NOT_TESTED |
+| T23-0855 | Inspect — Sorts and temporary disk usage. | PARTIAL_IMPLEMENTATION |
 | T23-0856 | Inspect — Index selectivity. | PARTIAL_IMPLEMENTATION |
 | T23-0857 | Inspect — Locking. | PARTIAL_IMPLEMENTATION |
-| T23-0858 | Inspect — Hot tables. | NOT_TESTED |
-| T23-0859 | Inspect — Write amplification. | NOT_TESTED |
-| T23-0860 | Inspect — Table and index bloat. | NOT_TESTED |
-| T23-0861 | Inspect — Autovacuum. | NOT_TESTED |
+| T23-0858 | Inspect — Hot tables. | PARTIAL_IMPLEMENTATION |
+| T23-0859 | Inspect — Write amplification. | PARTIAL_IMPLEMENTATION |
+| T23-0860 | Inspect — Table and index bloat. | PARTIAL_IMPLEMENTATION |
+| T23-0861 | Inspect — Autovacuum. | PARTIAL_IMPLEMENTATION |
 | T23-0862 | Inspect — Connection limits. | PARTIAL_IMPLEMENTATION |
 | T23-0863 | Inspect — Large table migration behavior. | PARTIAL_IMPLEMENTATION |
 | T23-0864 | Inspect — Partitioning needs. | NOT_TESTED |
-| T23-0865 | Inspect — Historical storage growth. | NOT_TESTED |
+| T23-0865 | Inspect — Historical storage growth. | PARTIAL_IMPLEMENTATION |
 | T23-0866 | Inspect — Retention. | NOT_TESTED |
 | T23-0868 | Produce measured one-, three- and five-year storage models. | NOT_TESTED |
-| T23-0870 | Include database storage, indexes, backups, media, temporary exports, audit data and queues. | NOT_TESTED |
+| T23-0870 | Include database storage, indexes, backups, media, temporary exports, audit data and queues. | PARTIAL_IMPLEMENTATION |
 | T23-0872 | Do not introduce premature partitioning, microservices or distributed systems without measured justification. | NOT_TESTED |
 | T23-0874 | Maintain one authoritative data source. | NOT_TESTED |
 | T24-0878 | Test real authenticated workflows rather than only health endpoints. | PARTIAL_IMPLEMENTATION |
@@ -514,9 +514,9 @@ The 227 inherited records retain candidate code and test references for investig
 | T24-0889 | Include — Calendar and booking. | PARTIAL_IMPLEMENTATION |
 | T24-0890 | Include — Membership operations. | PARTIAL_IMPLEMENTATION |
 | T24-0891 | Include — Financial reporting and ledger writes. | PARTIAL_IMPLEMENTATION |
-| T24-0892 | Include — XLSX exports. | NOT_TESTED |
+| T24-0892 | Include — XLSX exports. | PARTIAL_IMPLEMENTATION |
 | T24-0893 | Include — Media operations. | PARTIAL_IMPLEMENTATION |
-| T24-0894 | Include — Workers and reminders. | NOT_TESTED |
+| T24-0894 | Include — Workers and reminders. | PARTIAL_IMPLEMENTATION |
 | T24-0895 | Include — Product Intelligence generation. | NOT_TESTED |
 | T24-0897 | Run read-heavy, write-heavy and mixed workloads. | PARTIAL_IMPLEMENTATION |
 | T24-0901 | Include — Bursts. | PARTIAL_IMPLEMENTATION |
@@ -524,7 +524,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T24-0903 | Include — Sustained traffic. | PARTIAL_IMPLEMENTATION |
 | T24-0904 | Include — Cold starts. | NOT_TESTED |
 | T24-0905 | Include — Large-history customers. | PARTIAL_IMPLEMENTATION |
-| T24-0906 | Include — Worker backlog. | NOT_TESTED |
+| T24-0906 | Include — Worker backlog. | PARTIAL_IMPLEMENTATION |
 | T24-0907 | Include — Saturation. | PARTIAL_IMPLEMENTATION |
 | T24-0908 | Include — Recovery. | PARTIAL_IMPLEMENTATION |
 | T24-0910 | Measure p50/p95/p99, throughput, errors, CPU, memory, connections, lock waits, queue age, storage, network and cost. | PARTIAL_IMPLEMENTATION |
@@ -541,7 +541,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T25-0930 | Initial proposed targets within the qualified workload envelope — Zero duplicate idempotent business effects. | PARTIAL_IMPLEMENTATION |
 | T25-0931 | Initial proposed targets within the qualified workload envelope — Zero uncontrolled connection exhaustion. | PARTIAL_IMPLEMENTATION |
 | T25-0932 | Initial proposed targets within the qualified workload envelope — Zero OOM crashes within the qualified envelope. | PARTIAL_IMPLEMENTATION |
-| T25-0934 | Measure large media and export workloads separately. | NOT_TESTED |
+| T25-0934 | Measure large media and export workloads separately. | PARTIAL_IMPLEMENTATION |
 | T25-0936 | Separate intentional validation and rate-limit responses from unexpected failures. | PARTIAL_IMPLEMENTATION |
 | T25-0938 | Never weaken correctness to meet performance targets. | NOT_TESTED |
 | T25-0940 | Investigate every failed target. | PARTIAL_IMPLEMENTATION |
@@ -557,7 +557,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T27-0966 | The system must not unintentionally lose training programs, completed workouts, measurements, messages, financial records, memberships or private media. | NOT_TESTED |
 | T27-0968 | No acknowledged committed write may silently disappear during ordinary recoverable application failures. | NOT_TESTED |
 | T27-0970 | No silent overwrite of concurrent modifications. | NOT_TESTED |
-| T27-0972 | No unexplained missing, duplicate or corrupted business records. | NOT_TESTED |
+| T27-0972 | No unexplained missing, duplicate or corrupted business records. | PARTIAL_IMPLEMENTATION |
 | T27-0974 | Preserve historical program and workout meaning. | NOT_TESTED |
 | T27-0976 | Distinguish authorized deletion and approved retention from accidental loss. | NOT_TESTED |
 | T27-0978 | Do not adopt permanent retention everywhere merely to avoid deletion risk. | NOT_TESTED |
@@ -593,8 +593,8 @@ The 227 inherited records retain candidate code and test references for investig
 | T29-1051 | Test through actual browser workflows and independent SQL assertions. | PARTIAL_IMPLEMENTATION |
 | T30-1055 | Inspect all critical write paths. | NOT_TESTED |
 | T30-1057 | Require appropriate atomicity, revision checks, locking and stable operation identities. | PARTIAL_IMPLEMENTATION |
-| T30-1061 | Cover — Program publication. | NOT_TESTED |
-| T30-1062 | Cover — Assignment. | NOT_TESTED |
+| T30-1061 | Cover — Program publication. | PARTIAL_IMPLEMENTATION |
+| T30-1062 | Cover — Assignment. | PARTIAL_IMPLEMENTATION |
 | T30-1063 | Cover — Workout completion. | PARTIAL_IMPLEMENTATION |
 | T30-1064 | Cover — Set recording. | PARTIAL_IMPLEMENTATION |
 | T30-1065 | Cover — Payments. | PARTIAL_IMPLEMENTATION |
@@ -629,13 +629,13 @@ The 227 inherited records retain candidate code and test references for investig
 | T31-1103 | Cover — Rate limiting. | PARTIAL_IMPLEMENTATION |
 | T31-1104 | Cover — Memory pressure. | NOT_TESTED |
 | T31-1105 | Cover — Failed migration. | PARTIAL_IMPLEMENTATION |
-| T31-1106 | Cover — Failed deployment. | NOT_TESTED |
+| T31-1106 | Cover — Failed deployment. | PARTIAL_IMPLEMENTATION |
 | T31-1107 | Cover — Rollback. | PARTIAL_IMPLEMENTATION |
-| T31-1108 | Cover — Mixed application versions. | NOT_TESTED |
+| T31-1108 | Cover — Mixed application versions. | PARTIAL_IMPLEMENTATION |
 | T31-1110 | Verify correct user-visible errors, recovery, authorization, data integrity and resource cleanup. | NOT_TESTED |
 | T31-1112 | Do not run these tests on production. | PARTIAL_IMPLEMENTATION |
 | T32-1124 | Include — Counts by entity. | PARTIAL_IMPLEMENTATION |
-| T32-1125 | Include — Stable identifiers. | NOT_TESTED |
+| T32-1125 | Include — Stable identifiers. | PARTIAL_IMPLEMENTATION |
 | T32-1126 | Include — Historical versions. | PARTIAL_IMPLEMENTATION |
 | T32-1127 | Include — Workout and set values. | PARTIAL_IMPLEMENTATION |
 | T32-1128 | Include — Membership balances. | NOT_TESTED |
@@ -645,8 +645,8 @@ The 227 inherited records retain candidate code and test references for investig
 | T32-1132 | Include — Consent and audit state. | NOT_TESTED |
 | T32-1133 | Include — Referential integrity. | NOT_TESTED |
 | T32-1134 | Include — Deterministic checksums where appropriate. | PARTIAL_IMPLEMENTATION |
-| T32-1138 | Use property-based and randomized reproducible operation sequences for critical state machines. | NOT_TESTED |
-| T32-1142 | Do not rely on HTTP 200 or success banners. | NOT_TESTED |
+| T32-1138 | Use property-based and randomized reproducible operation sequences for critical state machines. | PARTIAL_IMPLEMENTATION |
+| T32-1142 | Do not rely on HTTP 200 or success banners. | PARTIAL_IMPLEMENTATION |
 | T33-1152 | Test — Empty database. | PARTIAL_IMPLEMENTATION |
 | T33-1153 | Test — Previous supported schema. | PARTIAL_IMPLEMENTATION |
 | T33-1154 | Test — Populated synthetic database. | PARTIAL_IMPLEMENTATION |
@@ -654,8 +654,8 @@ The 227 inherited records retain candidate code and test references for investig
 | T33-1156 | Test — Interrupted migrations. | PARTIAL_IMPLEMENTATION |
 | T33-1157 | Test — Repeated execution where applicable. | PARTIAL_IMPLEMENTATION |
 | T33-1158 | Test — Concurrent activity. | PARTIAL_IMPLEMENTATION |
-| T33-1159 | Test — Application version compatibility. | NOT_TESTED |
-| T33-1160 | Test — Rollback compatibility. | NOT_TESTED |
+| T33-1159 | Test — Application version compatibility. | PARTIAL_IMPLEMENTATION |
+| T33-1160 | Test — Rollback compatibility. | PARTIAL_IMPLEMENTATION |
 | T33-1166 | Do not modify historical applied migrations unsafely. | PARTIAL_IMPLEMENTATION |
 | T33-1168 | Use new corrective migrations. | PARTIAL_IMPLEMENTATION |
 | T33-1170 | Verify exact historical data preservation, grants, constraints and schema integrity. | PARTIAL_IMPLEMENTATION |
@@ -761,7 +761,7 @@ The 227 inherited records retain candidate code and test references for investig
 | T37-1326 | Trainee — Booking. | NOT_TESTED |
 | T37-1327 | Trainee — Membership upgrade request. | PARTIAL_IMPLEMENTATION |
 | T37-1328 | Trainee — Account settings. | PARTIAL_IMPLEMENTATION |
-| T37-1330 | Verify all four membership types and entitlement boundaries. | NOT_TESTED |
+| T37-1330 | Verify all four membership types and entitlement boundaries. | PARTIAL_IMPLEMENTATION |
 | T37-1332 | Run integrated coach-to-trainee-to-coach workflows with actual persisted data. | PARTIAL_IMPLEMENTATION |
 | T38-1338 | Verify the authoritative updated terms, subject to approved legal/business activation — More than 48 hours' notice for relevant personal-session cancellation. | PARTIAL_IMPLEMENTATION |
 | T38-1339 | Verify the authoritative updated terms, subject to approved legal/business activation — Correct treatment at and below 48 hours. | PARTIAL_IMPLEMENTATION |
