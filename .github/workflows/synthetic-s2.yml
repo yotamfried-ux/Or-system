@@ -29,7 +29,7 @@ jobs:
           apt-get update -qq
           apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap jq openssl
           npm ci --prefer-offline --no-audit
-      - name: Seed, run mixed traffic for 14400 seconds and check receipts twice
+      - name: Persist 10000 trainees and verify at least ten million rows before load
         shell: bash
         run: |
           set -euo pipefail
@@ -62,9 +62,46 @@ jobs:
           echo "Free KiB before seed: $(space)"
           test "$(space)" -gt 7340032
           SCALE_TIER=S2_10M node --conditions=react-server tests/load/synthetic-generator.mjs > "$out/seed.json"
-          jq -ec --arg sha "$GITHUB_SHA" 'select(.sha==$sha and .dirty==false and .rows>=10000000 and .actual.private_media>=100000 and .tier=="S2_10M") | {sha,version,rows,bytes,actual}' "$out/seed.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -ec --arg sha "$GITHUB_SHA" 'select(.sha==$sha and .dirty==false and .actual.private_media>=100000 and .tier=="S2_10M") | {sha,version,rows,bytes,actual}' "$out/seed.json" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$(psql -XAt -d or_verify -c 'select count(*) from scale_test.run where trainees=10000 and completed=10000 and days=1095')" = 1
+          # Keep the original deterministic profile intact. Add a year of monthly
+          # coach follow-ups per relationship, then recount the same 28 tables.
+          psql -XqAt -v ON_ERROR_STOP=1 -d or_verify <<'SQL'
+          begin;
+          insert into public.chat_messages(id,relationship_id,sender_id,client_message_id,body,created_at)
+            select md5('s2-followup:'||r.id||':'||n)::uuid,r.id,r.coach_id,
+              md5('s2-followup-client:'||r.id||':'||n)::uuid,
+              'סיכום אימונים חודשי לדוגמה '||n, s.anchor - make_interval(months=>n)
+            from scale_test.run s join public.coach_trainees r on r.coach_id=s.coach
+            cross join generate_series(1,12) n
+            where current_database()='or_verify' and host(inet_server_addr())='127.0.0.1';
+          commit;
+          SQL
+          psql -XqAt -v ON_ERROR_STOP=1 -d or_verify -f tests/load/population.sql > "$out/baseline.json"
+          jq -ec --slurpfile seed "$out/seed.json" '
+            select(.total>=10000000 and .private_media>=100000 and .coach_trainees==10000 and
+              .chat_messages==($seed[0].actual.chat_messages+120000) and
+              .total==($seed[0].rows+120000))' "$out/baseline.json" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$(space)" -gt 2097152
+          # Keep the two staged credentials in a mode-600 runner temp file only.
+          state="$RUNNER_TEMP/s2.env"
+          declare -p cluster out PGHOST PGPORT PGUSER OR_EPHEMERAL PGOPTIONS PGPASSWORD OR_REVIEW_DB_URL CLOUD_SQL_DATABASE_URL PGDATA > "$state"
+          trap - EXIT
+      - name: Run a continuous 250-user workload for 14400 seconds, restart and read receipts twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH=/usr/lib/postgresql/15/bin:$PATH
+          source "$RUNNER_TEMP/s2.env"
+          trap 'cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop' EXIT
+          test "$OR_EPHEMERAL" = 1
+          test "$PGHOST" = 127.0.0.1
+          test "$PGPORT" = 5439
+          test "$(psql -XAt -d or_verify -c 'show data_directory')" = "$cluster"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          space() { df -Pk "$cluster" | awk 'NR==2 {print $4}'; }
           export SCALE_RECEIPTS="$out/journal.ndjson" SCALE_PROGRESS=1 SCALE_USERS=250 SCALE_SECONDS=14400 SCALE_MODE=mixed
           echo "Starting continuous 250-user load at $(date -u +%FT%TZ)"
           node --conditions=react-server tests/load/mixed-runtime.mjs > "$out/mixed.json" &
