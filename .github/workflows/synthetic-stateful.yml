@@ -1,5 +1,6 @@
 name: Isolated owner, history, terms and publication checks
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [codex/browser-qualification-72-146efd8]

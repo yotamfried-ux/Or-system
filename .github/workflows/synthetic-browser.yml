@@ -1,5 +1,6 @@
 name: Synthetic browser regression
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [codex/browser-qualification-72-146efd8]
@@ -26,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        viewport: [desktop, mobile]
+        viewport: [desktop, mobile, iphone-safari]
     container: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
     env:
       DEBIAN_FRONTEND: noninteractive
@@ -45,7 +46,11 @@ jobs:
           apt-get update -qq
           apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap jq openssl python3-openpyxl
           npm ci --prefer-offline --no-audit
-          npx playwright install --with-deps chromium
+          if [ "$VIEWPORT" = iphone-safari ]; then
+            npx playwright install --with-deps webkit
+          else
+            npx playwright install --with-deps chromium
+          fi
       - name: Build, seed a disposable database and run all browser cases once
         shell: bash
         run: |
@@ -102,6 +107,7 @@ jobs:
           curl -fsS "$REVIEW_BASE_URL/api/v1/health" >/dev/null
           # Run keyboard checks on a fresh app before other tests can affect its state.
           # Keep the subsequent full suite intact. Only expose route categories.
+          if [ "$VIEWPORT" != iphone-safari ]; then
           focus_status=0
           npx playwright test tests/e2e/signed-accessibility.spec.ts --project="$VIEWPORT" --workers=1 --retries=0 \
             --output="$out/focus" > "$out/focus.log" 2>&1 || focus_status=$?
@@ -122,6 +128,7 @@ jobs:
           JS
             exit "$focus_status"
           fi
+          fi
           # The storage double checks the HTTP contract. Actual GCS remains a separate gate.
           status=0
           npx playwright test --project="$VIEWPORT" --workers=1 --retries=0 --output="$out/results" > "$out/playwright.log" 2>&1 || status=$?
@@ -140,4 +147,6 @@ jobs:
                  {status,duration,errors:[.errors[] | {line:.location.line, column:.location.column}]}]}' "$report"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           test "$status" = 0
-          jq -e '(.errors|length)==0 and .stats.expected>=104 and .stats.unexpected==0 and .stats.skipped==0 and .stats.flaky==0' "$report"
+          minimum=105
+          if [ "$VIEWPORT" = iphone-safari ]; then minimum=6; fi
+          jq -e --argjson minimum "$minimum" '(.errors|length)==0 and .stats.expected>=$minimum and .stats.unexpected==0 and .stats.skipped==0 and .stats.flaky==0' "$report"

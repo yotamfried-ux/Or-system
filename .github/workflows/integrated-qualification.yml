@@ -1,0 +1,25 @@
+name: Integrated synthetic qualification
+on:
+  push:
+    branches: [codex/integration-72-74-or-review]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  synthetic-browser:
+    uses: ./.github/workflows/synthetic-browser.yml
+  synthetic-stateful:
+    uses: ./.github/workflows/synthetic-stateful.yml
+  synthetic-recovery:
+    uses: ./.github/workflows/synthetic-recovery.yml
+  synthetic-compatibility:
+    uses: ./.github/workflows/synthetic-compatibility.yml
+  populated-upgrade:
+    uses: ./.github/workflows/populated-upgrade.yml

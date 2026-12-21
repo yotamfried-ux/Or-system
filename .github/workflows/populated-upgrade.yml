@@ -1,5 +1,6 @@
 name: Populated upgrade and restore
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [codex/legacy-upgrade-72-146efd8]
