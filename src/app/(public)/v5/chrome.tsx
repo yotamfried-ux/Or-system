@@ -6,12 +6,11 @@ export function Chrome() {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = document.querySelector(".v5-root");
-    // Scroll-linked depth (hero zoom/lift, photo parallax) is driven from here as CSS variables rather than
+    // Scroll-linked motion (hero copy lift, sections settling in) is driven from here as CSS variables rather than
     // CSS scroll timelines: a scroll-timeline animation never "finishes", which stalls tools (and tests) that wait
     // for page animations to settle. Off entirely when the visitor prefers reduced motion.
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const hero = document.querySelector<HTMLElement>(".v5-lp-hero");
-    const depth = [...document.querySelectorAll<HTMLElement>(".v5-lp-motiv__photo, .v5-lp-final__portrait, .v5-lp-about-hero-media")];
     // Sections settle into place as they enter (scale/lift scrubbed by scroll, reference: momentus). The class is
     // only present while a section is still entering, so a settled section carries no transform at all.
     const panels = [...document.querySelectorAll<HTMLElement>("main [data-v5-reveal]")];
@@ -40,11 +39,6 @@ export function Chrome() {
         if (entering) el.style.setProperty("--v5-in", p.toFixed(3));
       }
       for (const el of steps) if (el.getBoundingClientRect().top < vh * 0.78) el.classList.add("v5-is-lit");
-      for (const el of depth) {
-        const r = el.getBoundingClientRect();
-        if (r.bottom < -40 || r.top > vh + 40) continue;
-        el.style.setProperty("--v5-cover", Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))).toFixed(3));
-      }
     };
     const update = () => { if (!frame) frame = requestAnimationFrame(paint); };
     paint();

@@ -134,3 +134,16 @@ The deploy of #83 was blocked by the new `iphone-safari` project (production sta
 1. Motion-on spec: an element never became "stable" on WebKit. Cause: the section scrub read the transformed rect it was about to change, and WebKit scroll anchoring followed the moving box. Each anchoring adjustment scrolled the page, and the new scroll position moved the box again: a loop. Fix: the scrub measures the layout position (offsetTop chain), and `overflow-anchor: none` is set on the landing and on scrubbing sections.
 2. Questionnaire (reduced motion): a tap landing just as the next question auto-opened toggled it closed again. Fix: a tap within 600 ms of an auto-open keeps the question open. This guards real visitors as well as the test.
 Local (Chromium): both specs pass on three profiles; settle ~2.4–2.7s; axe 0; CLS 0.0000/0.0001.
+
+## Round 5 — Or's photos as shot; hero hover hairline (Yotam 2026-12-21)
+
+Yotam: Or's photos looked "played with", AI-like and slightly blurry; use the originals. Also: hovering the first photo showed a strange line.
+- Cause, photos: the V5 images (extracted from the design preview's data URIs) were small (≤960 px) and heavily smoothed, so skin texture and freckles were gone. On top of that the page enlarged them: the depth effect held a permanent 1.1× upscale, the hero intro added blur and darkening, entry and hover zooms added more, and the motivation photo had an extra contrast filter.
+- Fix, photos:
+  - Hero, about, motivation, closing and the avatars are re-exported from `landing-2026-12-12/originals` (1365×2048 / 2048×1365). They are JPEG q88 with 4:4:4 chroma and responsive `srcset` sizes (720/1080/1365; about 800/1200/1800; avatar 320).
+  - JPEG was chosen because WebP at comparable sizes still smoothed the skin.
+  - There is no zoom, blur, brightness or contrast effect on Or's photos. They open with the clip-path reveal only.
+  - Framing is unchanged (same full frames and object-position). Faces were checked at 360–1920.
+- Cause, hairline: the hero stage is a `.v5-photo-reveal`, and its 1.03 hover zoom exposed the photo's edge against the dark card.
+- Fix, hairline: there is no hover zoom, and the fade overlay overlaps the stage edge by 1 px. Measured: hover changes 9 of ~600k pixels in the hero and the image has no transform.
+- Checks: motion spec passes on 3 profiles; settle ~2.6s; axe 0; CLS 0.0000; no element instability.
