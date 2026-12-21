@@ -127,3 +127,10 @@ Evidence (local preview, Chromium):
 - CLS was 0.0000 at 1440 and 0.0001 at 390.
 - The motion-on spec passes on Pixel 7, desktop and iPhone-sized profiles.
 - Filmstrips were reviewed for about, timeline and tracks.
+
+## Round 4b — WebKit gate caught two issues in motion v2 (2026-12-21)
+
+The deploy of #83 was blocked by the new `iphone-safari` project (production stayed on the previous revision):
+1. Motion-on spec: an element never became "stable" on WebKit. Cause: the section scrub read the transformed rect it was about to change, and WebKit scroll anchoring followed the moving box. Each anchoring adjustment scrolled the page, and the new scroll position moved the box again: a loop. Fix: the scrub measures the layout position (offsetTop chain), and `overflow-anchor: none` is set on the landing and on scrubbing sections.
+2. Questionnaire (reduced motion): a tap landing just as the next question auto-opened toggled it closed again. Fix: a tap within 600 ms of an auto-open keeps the question open. This guards real visitors as well as the test.
+Local (Chromium): both specs pass on three profiles; settle ~2.4–2.7s; axe 0; CLS 0.0000/0.0001.

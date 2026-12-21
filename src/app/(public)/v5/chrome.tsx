@@ -17,6 +17,7 @@ export function Chrome() {
     const panels = [...document.querySelectorAll<HTMLElement>("main [data-v5-reveal]")];
     // Timeline steps light up one by one as the visitor reads down the page.
     const steps = [...document.querySelectorAll<HTMLElement>(".v5-tl-step")];
+    const layoutTop = (el: HTMLElement) => { let y = 0; for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop; return y; };
     let frame = 0;
     const paint = () => {
       frame = 0;
@@ -30,9 +31,11 @@ export function Chrome() {
         hero.style.setProperty("--v5-exit", Math.min(1, Math.max(0, -r.top / Math.max(1, r.height))).toFixed(3));
       }
       for (const el of panels) {
-        const r = el.getBoundingClientRect();
-        const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.42)));
-        const entering = p < 0.999 && r.top < vh + 40;
+        // Measured from layout (offsetTop), never from the transformed box: reading the rect we are about to
+        // transform would feed the effect back into itself (seen on WebKit as an element that never settles).
+        const top = layoutTop(el) - window.scrollY;
+        const p = Math.min(1, Math.max(0, (vh - top) / (vh * 0.42)));
+        const entering = p < 0.999 && top < vh + 40;
         el.classList.toggle("v5-scrub", entering);
         if (entering) el.style.setProperty("--v5-in", p.toFixed(3));
       }

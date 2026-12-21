@@ -20,6 +20,8 @@ export function QuizSection() {
   // Picking an answer moves on to the next unanswered question; any question can be reopened to change it.
   const [open, setOpen] = useState(0);
   const advance = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // A tap that lands just as the next question opens by itself is a tap to open it, not to close it again.
+  const autoOpened = useRef({ i: -1, at: 0 });
   const uid = useId();
   const choose = (i: number, name: string, v: string) => {
     const next = { ...a, [name]: v };
@@ -28,7 +30,7 @@ export function QuizSection() {
     const after = QUIZ_QUESTIONS.findIndex((x, k) => k > i && !next[x.name]);
     const before = QUIZ_QUESTIONS.findIndex((x) => !next[x.name]);
     const to = after >= 0 ? after : before;
-    if (to >= 0 && to !== i) advance.current = setTimeout(() => setOpen(to), 320);
+    if (to >= 0 && to !== i) advance.current = setTimeout(() => { autoOpened.current = { i: to, at: Date.now() }; setOpen(to); }, 320);
   };
   const picked = QUIZ_QUESTIONS.filter((x) => a[x.name]);
   const where = a.where as keyof typeof RECS | undefined;
@@ -56,7 +58,7 @@ export function QuizSection() {
             return (
               <div key={x.name} className={`v5-lp-quiz__q${isOpen ? " v5-is-open" : ""}${chosen ? " v5-is-done" : ""}`}>
                 <h3 className="v5-lp-quiz__qh">
-                  <button type="button" className="v5-lp-quiz__toggle" aria-expanded={isOpen} aria-controls={panel} onClick={() => { clearTimeout(advance.current); setOpen(isOpen ? -1 : i); }}>
+                  <button type="button" className="v5-lp-quiz__toggle" aria-expanded={isOpen} aria-controls={panel} onClick={() => { clearTimeout(advance.current); if (isOpen && autoOpened.current.i === i && Date.now() - autoOpened.current.at < 600) return; setOpen(isOpen ? -1 : i); }}>
                     <span className="v5-num" aria-hidden="true">{chosen ? "✓" : `${i + 1}.`}</span>
                     <span className="v5-lp-quiz__qt">{x.q}</span>
                     {chosen && !isOpen && <span className="v5-lp-quiz__picked">{chosen}</span>}

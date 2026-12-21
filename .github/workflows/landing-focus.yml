@@ -111,6 +111,6 @@ jobs:
           }
           check(report);
           const s=report.stats;
-          if(report.errors.length || s.expected<6 || s.unexpected || s.skipped || s.flaky) process.exitCode=1;
+          if(report.errors.length || s.expected<7 || s.unexpected || s.skipped || s.flaky) process.exitCode=1;
           JS
           test "$status" = 0
