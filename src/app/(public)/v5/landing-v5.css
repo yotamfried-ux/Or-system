@@ -1689,9 +1689,6 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
 
 .v5-root--portal { background: transparent; overflow: visible; }
 
-.v5-svc-media-box--art { background: var(--sky-soft); }
-.v5-svc-art { width: 100%; height: 100%; display: block; transition: transform .7s var(--ease); }
-.v5-svc-card:hover .v5-svc-art { transform: scale(1.03); }
 /* Card back (Or 2026-12-21): content is grouped in the middle instead of leaving a large empty band. */
 .v5-svc-face--back { justify-content: center !important; gap: 22px; }
 .v5-svc-face--back .v5-svc-actions { margin-top: 0; }
@@ -1965,5 +1962,9 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
   .v5-lp-chat__in { font-size: 14px; }
 }
 
-/* Private-training card: Or's portrait in a wide panel — framed on her face (hair to chin) at every width. */
-.v5-svc-card[data-card="private"] .v5-svc-media-box img { object-position: center 36%; }
+/* Track images (2026-12-21): same dark-loft still-life series, no people. Framed on the equipment in the wide panels. */
+.v5-svc-card[data-card="online"] .v5-svc-media-box img,
+.v5-svc-card[data-card="private"] .v5-svc-media-box img { object-position: center 50%; }
+/* "Most chosen" pill: an older rule pinned `left` while a later one pinned the inline-start side (right in RTL),
+   so the pill stretched into a dark bar across the image. It hugs its text, in the start corner. */
+.v5-svc-popular { left: auto !important; right: auto !important; inset-inline-end: auto !important; width: max-content; }
