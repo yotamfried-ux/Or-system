@@ -6,12 +6,32 @@ export function Chrome() {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = document.querySelector(".v5-root");
-    const update = () => {
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    // Scroll-linked depth (hero zoom/lift, photo parallax) is driven from here as CSS variables rather than
+    // CSS scroll timelines: a scroll-timeline animation never "finishes", which stalls tools (and tests) that wait
+    // for page animations to settle. Off entirely when the visitor prefers reduced motion.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hero = document.querySelector<HTMLElement>(".v5-lp-hero");
+    const depth = [...document.querySelectorAll<HTMLElement>(".v5-lp-motiv__photo, .v5-lp-final__portrait, .v5-lp-about-hero-media")];
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const vh = window.innerHeight;
+      const max = Math.max(1, document.documentElement.scrollHeight - vh);
       const pct = Math.min(100, Math.max(7, 7 + (window.scrollY / max) * 93));
       if (bar.current) bar.current.style.width = `${pct.toFixed(1)}%`;
+      if (still.matches) return;
+      if (hero) {
+        const r = hero.getBoundingClientRect();
+        hero.style.setProperty("--v5-exit", Math.min(1, Math.max(0, -r.top / Math.max(1, r.height))).toFixed(3));
+      }
+      for (const el of depth) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -40 || r.top > vh + 40) continue;
+        el.style.setProperty("--v5-cover", Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))).toFixed(3));
+      }
     };
-    update();
+    const update = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    paint();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     const els = [...document.querySelectorAll<HTMLElement>("[data-v5-reveal]")];
@@ -23,7 +43,7 @@ export function Chrome() {
       els.forEach((el) => io!.observe(el));
       root?.classList.add("v5-armed");
     }
-    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); io?.disconnect(); root?.classList.remove("v5-armed"); };
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", update); window.removeEventListener("resize", update); io?.disconnect(); root?.classList.remove("v5-armed"); };
   }, []);
   return <div className="v5-lime-progress-track" aria-hidden="true"><div className="v5-lime-progress-fill" ref={bar}></div></div>;
 }

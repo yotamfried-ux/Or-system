@@ -1783,31 +1783,22 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
     }
 .v5-armed [data-v5-reveal].v5-is-in .v5-photo-reveal { clip-path: inset(0 0 0 0 round 0); }
 
-/* 5. Scroll-linked depth, where the browser supports scroll timelines (Chrome, Edge, Safari 26).
-   Others simply get the static layout. */
-@supports (animation-timeline: view()) {
+/* 5. Scroll-linked depth. Chrome (chrome.tsx) writes --v5-exit (hero leaving the screen, 0→1) and --v5-cover
+   (a photo's pass through the viewport, 0→1) on scroll; only visitors without reduced-motion get the effect. */
+@media (prefers-reduced-motion: no-preference) {
   .v5-armed .v5-lp-hero__stage img {
-        animation: v5-hero-photo-in 1.05s var(--lp-ease) backwards, v5-drift-zoom linear both;
-        animation-timeline: auto, view();
-        animation-range: normal, exit 0% exit 100%;
+        translate: 0 calc(var(--v5-exit, 0) * 6%);
+        scale: calc(1 + var(--v5-exit, 0) * .07);
       }
   .v5-armed .v5-lp-hero__copy {
-        animation: v5-copy-lift linear both;
-        animation-timeline: view();
-        animation-range: exit 15% exit 100%;
+        translate: 0 calc(var(--v5-exit, 0) * -36px);
+        opacity: calc(1 - var(--v5-exit, 0) * .65);
       }
   .v5-armed .v5-lp-motiv__photo img,
   .v5-armed .v5-lp-final__portrait img,
   .v5-armed .v5-lp-about-hero-media img {
-        animation: v5-parallax linear both;
-        animation-timeline: view();
-        animation-range: cover 0% cover 100%;
-      }
-  @keyframes v5-drift-zoom { to { translate: 0 6%; scale: 1.07; } }
-  @keyframes v5-copy-lift { to { translate: 0 -36px; opacity: .35; } }
-  @keyframes v5-parallax {
-        from { translate: 0 -4%; scale: 1.1; }
-        to { translate: 0 4%; scale: 1.1; }
+        translate: 0 calc((var(--v5-cover, .5) - .5) * 8%);
+        scale: 1.1;
       }
 }
 
