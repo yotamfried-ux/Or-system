@@ -19,7 +19,10 @@
   background: var(--canvas); color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.55;
   text-rendering: optimizeLegibility; overflow-x: clip;
 }
-html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
+html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow-anchor: none; }
+/* overflow-anchor: none — the landing scrubs transforms from scroll position; scroll anchoring that follows a moving
+   box (WebKit) would adjust the scroll, which moves the box again: an endless loop. Media boxes have fixed ratios and
+   accordions open only under the visitor's tap, so anchoring has nothing to protect here. */
 .v5-root { color-scheme: only light; }
 :where(.v5-root) *, :where(.v5-root) :before, :where(.v5-root) :after { box-sizing: border-box; }
 :where(.v5-root) h1, :where(.v5-root) h2, :where(.v5-root) h3, :where(.v5-root) h4 { margin: 0; line-height: 1.15; text-wrap: balance; }
@@ -1976,6 +1979,7 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
   /* 1. Sections settle into place: a slight lift and scale, scrubbed by scroll while the section enters
         (chrome.tsx sets --v5-in 0→1 and removes .v5-scrub once it has fully arrived). */
   .v5-armed main [data-v5-reveal].v5-scrub {
+        overflow-anchor: none; /* a moving box must never be chosen as the scroll anchor */
         transform-origin: 50% 0;
         scale: calc(.955 + var(--v5-in, 1) * .045);
         translate: 0 calc((1 - var(--v5-in, 1)) * 34px);
