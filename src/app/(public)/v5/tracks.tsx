@@ -217,7 +217,7 @@ function OnlineArt() {
         <rect x="20" y="64" width="58" height="7" rx="3.5" fill="#141819" />
         {[86, 126, 166].map((y, i) => (
           <g key={y} transform={`translate(18 ${y})`}>
-            <rect width="92" height="32" rx="10" fill={i === 2 ? "#eef4fc" : "#f4f8d8"} />
+            <rect width="92" height="32" rx="10" fill={i === 2 ? "#dfecfc" : "#eef4fc"} />
             <circle cx="78" cy="16" r="8" fill={i === 2 ? "#c6d0de" : "#d8e95e"} />
             {i < 2 && <path d="m74.5 16 2.4 2.4 4.6-4.8" fill="none" stroke="#141819" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
             <rect x="10" y="10" width="50" height="5" rx="2.5" fill="#141819" />
