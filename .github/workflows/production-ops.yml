@@ -1,0 +1,101 @@
+name: Production Operations (operator)
+
+# Approved, manual infrastructure actions on production. Runs only from main
+# (WIF is IAM-restricted to refs/heads/main). Prints configuration and aggregate
+# results only, never secrets or customer data.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "status | backup | enable-pitr | restore-drill | scheduler"
+        type: choice
+        options: [status, backup, enable-pitr, restore-drill, scheduler]
+        default: status
+      confirm:
+        description: "type PRODUCTION to run anything other than status"
+        default: ""
+
+concurrency:
+  # Shared with the deployment, so neither changes production under the other.
+  group: deploy-production-mutate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  operate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GCP_PROJECT: or-review-client
+      GCP_REGION: us-central1
+      CLOUD_RUN_SERVICE: or-system
+      CLOUDSQL_INSTANCE: or-review-client:us-central1:or-review-pg
+      SQL_NAME: or-review-pg
+      PUBLIC_URL: https://or-system-127461815212.us-central1.run.app
+      ACTION: ${{ inputs.action }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: Require confirmation for changes
+        run: |
+          [[ "$ACTION" == status || "$CONFIRM" == PRODUCTION ]] || { echo "Type PRODUCTION in 'confirm' to run $ACTION."; exit 1; }
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
+
+      - name: On-demand backup
+        if: inputs.action == 'backup' || inputs.action == 'enable-pitr'
+        run: |
+          set -euo pipefail
+          gcloud sql backups create --instance="$SQL_NAME" --project="$GCP_PROJECT" \
+            --description="production-ops $GITHUB_RUN_ID" --quiet
+      - name: Enable point-in-time recovery
+        if: inputs.action == 'enable-pitr'
+        run: |
+          set -euo pipefail
+          current() { gcloud sql instances describe "$SQL_NAME" --project="$GCP_PROJECT" --format='value(settings.backupConfiguration.pointInTimeRecoveryEnabled)'; }
+          if [[ "$(current)" == True ]]; then echo "Already enabled."; else
+            gcloud sql instances patch "$SQL_NAME" --project="$GCP_PROJECT" \
+              --enable-point-in-time-recovery --retained-transaction-log-days=7 --quiet
+          fi
+          [[ "$(current)" == True ]]
+          for attempt in $(seq 1 30); do
+            curl --max-time 12 -fsS "$PUBLIC_URL/api/v1/health?ready=1" | jq -e '.database=="ok"' >/dev/null && exit 0
+            sleep 10
+          done
+          echo "::error::The site is not ready after the change."; exit 1
+      - name: Restore drill on a disposable instance
+        if: inputs.action == 'restore-drill'
+        run: |
+          set -euo pipefail
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null; }
+          export PROXY="$RUNNER_TEMP/cloud-sql-proxy"
+          curl -fsSL https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.3/cloud-sql-proxy.linux.amd64 -o "$PROXY"
+          chmod +x "$PROXY"
+          bash scripts/ops/restore-drill.sh
+      - name: Create or update scheduled jobs
+        if: inputs.action == 'scheduler'
+        run: |
+          set -euo pipefail
+          enabled="$(gcloud services list --enabled --project="$GCP_PROJECT" --filter='config.name=cloudscheduler.googleapis.com' --format='value(config.name)' || true)"
+          [[ -n "$enabled" ]] || gcloud services enable cloudscheduler.googleapis.com --project="$GCP_PROJECT" --quiet
+          bash scripts/ops/setup-cloud-scheduler.sh --apply
+      - name: Report current state
+        if: ${{ !cancelled() }}
+        run: |
+          set -uo pipefail
+          report() { echo "### $1"; shift; "$@" 2>&1 || echo "Unavailable to the deployment identity."; }
+          {
+            report "Database" gcloud sql instances describe "$SQL_NAME" --project="$GCP_PROJECT" \
+              --format='yaml(state,settings.tier,settings.availabilityType,settings.deletionProtectionEnabled,settings.backupConfiguration.enabled,settings.backupConfiguration.pointInTimeRecoveryEnabled,settings.backupConfiguration.transactionLogRetentionDays)'
+            report "Latest backups" gcloud sql backups list --instance="$SQL_NAME" --project="$GCP_PROJECT" --limit=3 --format='value(endTime,type,status)'
+            report "Scheduled jobs" gcloud scheduler jobs list --project="$GCP_PROJECT" --location="$GCP_REGION" --format='value(name.basename(),schedule,state,lastAttemptTime,status.code)'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
