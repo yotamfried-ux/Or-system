@@ -19,7 +19,7 @@ export default async function PrivacyAndConsents() {
   const rs = (reqs.data ?? []) as { id: string; kind: string; state: string; submitted_at?: string; created_at?: string }[];
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 860, marginInline: "auto", width: "100%" }}>
-      <header className="page-head"><div><Link className="meta" href="/app/account">← חזרה לחשבון</Link><h1>פרטיות והסכמות</h1><p>מה נשמר עליך, אילו שימושים אישרת, ובקשות לעיון, עותק או מחיקה.</p></div></header>
+      <header className="page-head"><div><Link className="meta" href="/app/account">חזרה לחשבון</Link><h1>פרטיות והסכמות</h1><p>מה נשמר עליך, אילו שימושים אישרת, ובקשות לעיון, עותק או מחיקה.</p></div></header>
       <section className="panel stack" aria-labelledby="c-t"><div className="panel-title"><h2 id="c-t">הסכמות</h2></div>
         <p className="meta">כל בחירה היא נפרדת. אפשר לבטל הסכמה לשימוש רשות בכל עת בלי לפגוע בשירות האימון.</p>
         {consents.error?<p role="alert">לא ניתן לקרוא את ההסכמות כרגע. נסו לרענן את העמוד.</p>:

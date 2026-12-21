@@ -44,13 +44,13 @@ test("scanner checks input before invoking the container and propagates a blocki
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   mkdirSync(join(dir,"scan"));
   const archive=join(dir,"scan","candidate.tar");
-  const job=workflow.split("\n  verify-container-security:")[1].split("\n  migrate-and-promote:")[0];
+  const job=workflow.split("\n  verify-container-security:")[1].split("\n  release-scope:")[0];
   const script=job.split("        run: |\n").at(-1).replace(/^          /gm,"");
   assert.match(script,/sha256sum --check/);
   const command=`docker() {
     echo 'CALLED' >&2
     [[ "$*" == *"--input /candidate.tar"* && "$*" == *"dst=/candidate.tar,readonly"* ]] || return 3
-    if [[ "$*" == *"--format cyclonedx"* ]]; then echo '{"components":[{}]}'; else return "$SCAN_EXIT"; fi
+    if [[ "$*" == *"--format cyclonedx"* ]]; then echo '{"components":[{}]}'; elif [[ "$*" == *"--exit-code 1"* ]]; then return "$SCAN_EXIT"; fi
   }
 `+script;
   for(const mode of ["ok","tamper","credential","finding"]) {
@@ -61,52 +61,44 @@ test("scanner checks input before invoking the container and propagates a blocki
       SCAN_EXIT:mode==="finding"?"1":"0",GOOGLE_APPLICATION_CREDENTIALS:mode==="credential"?"unexpected":"",
     });
     assert.equal(status,mode==="ok"?0:1,stderr);
-    assert.equal((stderr.match(/CALLED/g)??[]).length,["ok","finding"].includes(mode)?2:0);
+    assert.equal((stderr.match(/CALLED/g)??[]).length,["ok","finding"].includes(mode)?3:0);
   }
 });
 
-import {releaseScope,validateRelease,verifyEvidence} from "../../scripts/verify/release-scope.mjs";
+import {alwaysRequired,gateJobs,releaseScope,validateRelease} from "../../scripts/verify/release-scope.mjs";
 
-test("routine changes remain autonomous and deep qualification fails closed before cloud mutation",()=>{
+const jobBlock=name=>workflow.split("\n  "+name+":\n")[1].split(/\n  [a-z][a-z0-9-]+:\n/)[0];
+
+test("routine changes skip deep qualification, risky ones fail closed on this run's own results",()=>{
   const base="a".repeat(40),head="b".repeat(40);
-  assert.deepEqual(validateRelease({base,head,files:["src/styles/ds.css","docs/status.md"]}),[]);
-  assert.deepEqual(releaseScope(["infra/roles.tf",".github/workflows/ci.yml"]),["review"]);
+  const passed=Object.fromEntries(alwaysRequired.map(job=>[job,{result:"success"}]));
+  const routine=["src/styles/ds.css","docs/status.md"];
+  assert.deepEqual(validateRelease({base,head,files:routine,needs:passed}),[]);
+  assert.deepEqual(releaseScope(["src/server/auth.ts"]),["mixedLoad","recovery"]);
+  assert.deepEqual(releaseScope(["src/app/(coach)/coach/page.tsx"]),["mixedLoad","recovery"]);
   const files=["supabase/migrations/20260101000000_upgrade.sql"];
-  const expected=["largeData","mixedS0","populatedMigration","recovery","review"];
-  assert.deepEqual(releaseScope(files),expected);
-  const item={status:"PASS",artifact:"gs://synthetic.invalid/run.json",sha256:"a".repeat(64),passed:1,failed:0,skipped:0};
-  const record={base,head,review:{...item,approved:true},populatedMigration:item,
-    recovery:{...item,acknowledgedWritesMatched:true},largeData:{...item,persisted:100000,reconciled:true},
-    mixedS0:{...item,seconds:1800,users:25,trainees:500,persisted:100000,historyDays:365}};
-  const validate=record=>validateRelease({base,head,files,record});
-  assert.deepEqual(validate(record),expected);
-  assert.throws(()=>validate(undefined));
-  for(const key of expected) assert.throws(()=>validate({...record,[key]:undefined}));
-  for(const update of [{base:head},{head:base},{review:item},{mixedS0:{...record.mixedS0,seconds:1799}},
-    {largeData:{...record.largeData,reconciled:false}},{recovery:item},{populatedMigration:{...item,skipped:1}}]) {
-    assert.throws(()=>validate({...record,...update}));
-  }
-  const job=workflow.split("\n  migrate-and-promote:")[1];
-  const gate=job.indexOf("node scripts/verify/release-scope.mjs");
-  assert.ok(gate>0 && gate<job.indexOf("google-github-actions/auth@") && gate<job.indexOf("bash scripts/db/migrate-live.sh"));
+  const gates=["mixedLoad","mixedRelease","populatedMigration","recovery"];
+  assert.deepEqual(releaseScope(files),gates);
+  const deep={...passed,...Object.fromEntries(gates.map(gate=>[gateJobs[gate],{result:"success"}]))};
+  assert.deepEqual(validateRelease({base,head,files,needs:deep}),gates);
+  for(const job of Object.keys(deep)) for(const result of ["failure","cancelled","skipped",undefined])
+    assert.throws(()=>validateRelease({base,head,files,needs:{...deep,[job]:{result}}}),new RegExp(job));
+  assert.throws(()=>validateRelease({base,head,files,needs:null}));
+  assert.throws(()=>validateRelease({base:"",head,files,needs:deep}),/identity/);
 });
 
-test("qualification objects are bucket-bound, content-addressed and tied to the evaluated source",()=>{
-  const base="a".repeat(40),head="b".repeat(40);
-  const result={status:"PASS",approved:true};
-  const bytes=Buffer.from(JSON.stringify({base,head,gate:"review",result}));
-  const artifact="gs://example.invalid/qualification/approval.json";
-  const record={base,head,review:{...result,artifact,sha256:createHash("sha256").update(bytes).digest("hex")}};
-  const check=(r,read)=>verifyEvidence(["review"],r,"example.invalid",read);
-  check(record,()=>bytes);
-  assert.throws(()=>check(record,()=>Buffer.from("changed")),/altered/);
-  assert.throws(()=>check({...record,head:base},()=>bytes),/does not match/);
-  assert.throws(()=>check({...record,review:{...record.review,approved:false}},()=>bytes),/does not match/);
-  assert.throws(()=>check({...record,review:{...record.review,artifact:artifact.replace("example","other")}},()=>bytes),/location/);
-  assert.throws(()=>check(record,()=>{throw Error("private content");}),/^Error: Missing or altered evidence for review$/);
-  const job=workflow.split("\n  migrate-and-promote:")[1];
-  const gate=job.indexOf("node scripts/verify/release-scope.mjs --verify-artifacts");
-  assert.ok(gate>job.indexOf("google-github-actions/auth@") && gate<job.indexOf("/tmp/cloud-sql-proxy"));
+test("deployment wires each gate to a job of the same run and checks before cloud access",()=>{
+  const job=jobBlock("migrate-and-promote");
+  const needs=job.match(/needs: \[(.+)\]/)[1].split(", ");
+  assert.deepEqual([...needs].sort(),[...alwaysRequired,...Object.values(gateJobs)].sort());
+  for(const [gate,name] of Object.entries(gateJobs)) {
+    assert.ok(jobBlock(name).includes("outputs.gates), '"+gate+"')"));
+    assert.match(jobBlock(name),/uses: \.\/\.github\/workflows\/[a-z-]+\.yml/);
+  }
+  assert.match(job,/NEEDS: \$\{\{ toJSON\(needs\) \}\}/);
+  const order=["node scripts/verify/release-scope.mjs","google-github-actions/auth@","gcloud sql backups create","bash scripts/db/migrate-live.sh","promote-candidate.sh"].map(x=>job.indexOf(x));
+  assert.ok(order[0]>0);
+  assert.deepEqual(order,[...order].sort((x,y)=>x-y));
 });
 
 test("scheduler plans are offline, apply distinguishes missing jobs from failed inventory and hides credentials",t=>{

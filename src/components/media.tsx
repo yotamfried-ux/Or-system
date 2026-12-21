@@ -13,6 +13,12 @@ export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professi
   return <form className="stack" onSubmit={async e=>{
     e.preventDefault();
     const form=e.currentTarget;
+    const chosen=new FormData(form).get("file");
+    const limit=video?24:10;
+    if(chosen instanceof File&&chosen.size>limit*1024*1024) {
+      setMessage(`הקובץ גדול מדי (${Math.ceil(chosen.size/1024/1024)} מ״ב). אפשר להעלות עד ${limit} מ״ב.${video?" כדאי לקצר את הסרטון לסט אחד ולנסות שוב.":""}`);
+      return;
+    }
     setBusy(true);setMessage("");
     try {
       const response=await fetch("/api/v1/media",{method:"POST",body:new FormData(form)});
@@ -26,9 +32,9 @@ export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professi
   }}>
     <input type="hidden" name="kind" value={kind}/>
     <div className="field">
-      <span id={`${kind}-file-l`}>{video?"סרטון · MP4 או WebM עד 24 מ״ב":"תמונה · JPEG, PNG או WebP עד 10 מ״ב"}</span>
+      <span id={`${kind}-file-l`}>{video?"סרטון · MP4, MOV או WebM עד 24 מ״ב":"תמונה · JPEG, PNG או WebP עד 10 מ״ב"}</span>
       <div className="file-pick">
-        <input id={`${kind}-file`} className="file-pick__input" type="file" name="file" required aria-labelledby={`${kind}-file-l`} onChange={e=>setFileName(e.target.files?.[0]?.name??"")} accept={video?"video/mp4,video/webm":"image/jpeg,image/png,image/webp"}/>
+        <input id={`${kind}-file`} className="file-pick__input" type="file" name="file" required aria-labelledby={`${kind}-file-l`} onChange={e=>setFileName(e.target.files?.[0]?.name??"")} accept={video?"video/mp4,video/quicktime,video/webm":"image/jpeg,image/png,image/webp"}/>
         <label htmlFor={`${kind}-file`} className="btn btn--sm btn--quiet">בחירת קובץ</label>
         <span className="file-pick__name" dir="auto">{fileName||"לא נבחר קובץ"}</span>
       </div>

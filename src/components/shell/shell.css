@@ -96,7 +96,6 @@ html:has(.shell) { scroll-padding-top: 96px; }
 .acct-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: var(--ink); transition: transform var(--t-state) var(--ease), box-shadow var(--t-state) var(--ease); }
 .acct-link > span { display: grid; gap: 2px; }
 .acct-link:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.acct-link svg { transform: scaleX(-1); }
 @media (prefers-reduced-motion: reduce) { .acct-link:hover { transform: none; } }
 
 .shell__access { margin-block-start: 1.5rem; text-align: center; }

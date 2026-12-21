@@ -39,7 +39,7 @@ export async function Gallery({id,owner=false,query={}}:{id:string;owner?:boolea
     {pager("months","חודשי צילום",data.more,!photos.length)}
     <form action={base+"#gallery"} className="row" key={against}>
       {Array.from(params,([name,value])=><input type="hidden" key={name} name={name} value={value}/>)}
-      <label>חודש נוסף להשוואה <input type="month" name="against" defaultValue={against}/></label>
+      <label>חודש נוסף להשוואה <input className="input" type="month" name="against" defaultValue={against}/></label>
       <button className="btn btn--sm">עדכון השוואה</button>
     </form>
     {against&&!photos.some(m=>m.month.startsWith(against))&&<p role="status">אין תמונות מסווגות לחודש הנבחר.</p>}

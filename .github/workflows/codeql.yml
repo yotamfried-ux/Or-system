@@ -24,9 +24,9 @@ permissions:
 
 jobs:
   analyze:
-    # Only enable after the repository owner verifies private CodeQL usage rights.
+    # Free for public repositories. While private, enable only after the owner verifies usage rights.
     # Both CI and production verification run the offline Semgrep rules regardless.
-    if: vars.CODEQL_LICENSE_CONFIRMED == 'true'
+    if: vars.CODEQL_LICENSE_CONFIRMED == 'true' || github.event.repository.visibility == 'public'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

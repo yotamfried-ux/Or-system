@@ -161,10 +161,10 @@ jobs:
         id: archive
         env:
           IMAGE: ${{ steps.resolve.outputs.deploy_image }}
-          PRIVATE_REPO: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail
-          [[ "$PRIVATE_REPO" == true && "$IMAGE" =~ @sha256:[0-9a-f]{64}$ ]]
+          # The image holds the built application only. Secrets are injected at runtime.
+          [[ "$IMAGE" =~ @sha256:[0-9a-f]{64}$ ]]
           umask 077
           docker pull "$IMAGE" >/dev/null
           docker save "$IMAGE" -o "$RUNNER_TEMP/candidate.tar"
@@ -557,7 +557,7 @@ jobs:
           path: ${{ runner.temp }}/scan
           merge-multiple: true
           digest-mismatch: error
-      - name: Generate CycloneDX SBOM and reject HIGH or CRITICAL findings
+      - name: Generate CycloneDX SBOM and reject fixable HIGH or CRITICAL findings
         env:
           IMAGE: ${{ needs.build-candidate.outputs.deploy_image }}
           ARCHIVE_SHA: ${{ needs.build-candidate.outputs.scan_archive_sha }}
@@ -583,16 +583,69 @@ jobs:
             echo "- Image: \`${IMAGE}\`"
             echo "- CycloneDX SBOM Components: \`${CNT}\`"
           } >> "$GITHUB_STEP_SUMMARY"
-          scan_candidate --exit-code 1 --severity HIGH,CRITICAL
+          # Unfixed advisories have no available action, so they are reported without blocking.
+          scan_candidate --severity HIGH,CRITICAL >> "$GITHUB_STEP_SUMMARY"
+          scan_candidate --exit-code 1 --ignore-unfixed --severity HIGH,CRITICAL
+
+  release-scope:
+    permissions:
+      contents: read
+    needs: [preflight]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      gates: ${{ steps.plan.outputs.gates }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: plan
+        env:
+          LIVE_SHA: ${{ needs.preflight.outputs.live_sha }}
+        run: |
+          set -euo pipefail
+          node scripts/verify/release-scope.mjs --plan | tee -a "$GITHUB_STEP_SUMMARY"
+
+  qualify-upgrade:
+    permissions:
+      contents: read
+    needs: [release-scope]
+    if: contains(fromJSON(needs.release-scope.outputs.gates), 'populatedMigration')
+    uses: ./.github/workflows/populated-upgrade.yml
+
+  qualify-compatibility:
+    permissions:
+      contents: read
+    needs: [release-scope]
+    if: contains(fromJSON(needs.release-scope.outputs.gates), 'mixedRelease')
+    uses: ./.github/workflows/synthetic-compatibility.yml
+
+  qualify-load:
+    permissions:
+      contents: read
+    needs: [release-scope]
+    if: contains(fromJSON(needs.release-scope.outputs.gates), 'mixedLoad')
+    uses: ./.github/workflows/synthetic-load.yml
+
+  qualify-recovery:
+    permissions:
+      contents: read
+    needs: [release-scope]
+    if: contains(fromJSON(needs.release-scope.outputs.gates), 'recovery')
+    uses: ./.github/workflows/synthetic-recovery.yml
 
   migrate-and-promote:
     permissions:
       contents: read
       id-token: write
-    needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, verify-container-security]
-    if: needs.preflight.outputs.should_deploy == 'true'
+    needs: [preflight, release-scope, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, verify-container-security, qualify-upgrade, qualify-compatibility, qualify-load, qualify-recovery]
+    # Qualification jobs are skipped for routine changes. The gate below decides
+    # which of them this release needs, and blocks on anything that did not pass.
+    if: ${{ !cancelled() && !failure() && needs.preflight.outputs.should_deploy == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       LIVE_SHA: ${{ needs.preflight.outputs.live_sha }}
       DIGEST: ${{ needs.build-candidate.outputs.digest }}
@@ -621,11 +674,13 @@ jobs:
             exit 0
           fi
           echo "proceed=true" >> "$GITHUB_OUTPUT"
-      - name: Verify sensitive change approval and deep evidence against the live baseline
+      - name: Require every check this change needs, passed on this exact commit
         if: steps.fresh.outputs.proceed == 'true'
         env:
-          RELEASE_QUALIFICATION: ${{ vars.RELEASE_QUALIFICATION }}
-        run: node scripts/verify/release-scope.mjs
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          node scripts/verify/release-scope.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - id: auth
         if: steps.fresh.outputs.proceed == 'true'
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
@@ -634,12 +689,12 @@ jobs:
           service_account: ${{ secrets.GCP_DEPLOYER_SA }}
       - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
         if: steps.fresh.outputs.proceed == 'true'
-      - name: Verify qualification artifact contents before opening the database proxy
-        if: steps.fresh.outputs.proceed == 'true'
-        env:
-          RELEASE_QUALIFICATION: ${{ vars.RELEASE_QUALIFICATION }}
-          QUALIFICATION_BUCKET: ${{ vars.QUALIFICATION_BUCKET }}
-        run: node scripts/verify/release-scope.mjs --verify-artifacts
+      - name: Back up production before changing its schema
+        if: steps.fresh.outputs.proceed == 'true' && contains(fromJSON(needs.release-scope.outputs.gates), 'populatedMigration')
+        run: |
+          set -euo pipefail
+          gcloud sql backups create --instance="${CLOUDSQL_INSTANCE##*:}" --project="$GCP_PROJECT" \
+            --description="before $GITHUB_SHA" --quiet
       - name: Run Cloud SQL migrations and read the public landing snapshot
         if: steps.fresh.outputs.proceed == 'true'
         run: |
@@ -673,7 +728,7 @@ jobs:
   deploy-summary:
     permissions:
       contents: read
-    needs: [preflight, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, verify-container-security, migrate-and-promote]
+    needs: [preflight, release-scope, build-candidate, verify-static, verify-db, verify-integration-gcs, verify-browser-e2e, verify-visual-and-a11y, verify-container-security, qualify-upgrade, qualify-compatibility, qualify-load, qualify-recovery, migrate-and-promote]
     if: always() && needs.preflight.outputs.should_deploy == 'true'
     runs-on: ubuntu-24.04
     steps:
@@ -693,5 +748,9 @@ jobs:
             echo "| verify-browser-e2e | \`${{ needs.verify-browser-e2e.result }}\` |"
             echo "| verify-visual-and-a11y | \`${{ needs.verify-visual-and-a11y.result }}\` |"
             echo "| verify-container-security | \`${{ needs.verify-container-security.result }}\` |"
+            echo "| qualify-upgrade | \`${{ needs.qualify-upgrade.result }}\` |"
+            echo "| qualify-compatibility | \`${{ needs.qualify-compatibility.result }}\` |"
+            echo "| qualify-load | \`${{ needs.qualify-load.result }}\` |"
+            echo "| qualify-recovery | \`${{ needs.qualify-recovery.result }}\` |"
             echo "| migrate-and-promote | \`${{ needs.migrate-and-promote.result }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -14,7 +14,9 @@ export async function POST(req:Request) {
   const size=Number(req.headers.get("content-length"));
   if(!Number.isSafeInteger(size) || size<=0 || size>25*1024*1024) return new Response(null,{status:413});
   const form=await req.formData().catch(()=>null);
-  const file=form?.get("file"), kind=form?.get("kind");
+  const sent=form?.get("file"), kind=form?.get("kind");
+  // Store iPhone recordings as MP4, the type every supported browser plays.
+  const file=sent instanceof File && sent.type==="video/quicktime" ? new File([sent],"video.mp4",{type:"video/mp4"}) : sent;
   const video=kind==="technique_video"||kind==="professional";
   if(!form || !(file instanceof File) || !await validUpload(file,video)) return new Response(null,{status:400});
   const id=randomUUID();

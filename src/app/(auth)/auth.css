@@ -25,7 +25,6 @@
 .auth-alt a { font-weight: 800; color: var(--ink); text-underline-offset: 3px; }
 .auth-back { justify-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .auth-back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.auth-back svg { transform: scaleX(-1); }
 .auth-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 35%); border-top-color: var(--hi); display: inline-block; margin-inline-end: 8px; vertical-align: -3px; animation: auth-spin .7s linear infinite; }
 .auth-otp { letter-spacing: .4em; font-weight: 700; font-size: 22px; text-align: center; }
 .auth-check { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; font-weight: 500 !important; font-size: 14.5px !important; line-height: 1.5; cursor: pointer; }

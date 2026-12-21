@@ -36,7 +36,7 @@ export function ServicePending({ name }: { name: string }) {
       </section>
       <nav className="panel acct-links sp-links" aria-label="בינתיים">
         <a href={`https://wa.me/${WHATSAPP.waNumber}`} rel="noopener" target="_blank"><span><b>שאלה לאור</b><span className="meta">וואטסאפ, אם משהו דחוף או לא ברור</span></span><Icon name="chat" size={18} /></a>
-        <Link href="/app/account"><span><b>החשבון שלי</b><span className="meta">פרטים, סיסמה, אבטחה ופרטיות</span></span><Icon name="back" size={18} /></Link>
+        <Link href="/app/account"><span><b>החשבון שלי</b><span className="meta">פרטים, סיסמה, אבטחה ופרטיות</span></span><Icon name="arrow" size={18} /></Link>
       </nav>
     </div>
   );

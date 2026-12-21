@@ -103,7 +103,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       </section>
 
       <nav id="privacy" className="panel acc-links" aria-label="פרטיות ועוד בחשבון">
-        <Link href="/app/account/privacy"><span><b>פרטיות והסכמות</b><span className="meta">הסכמות, בקשות עיון ומחיקה, מדיניות ותקנון</span></span><Icon name="back" size={18} /></Link>
+        <Link href="/app/account/privacy"><span><b>פרטיות והסכמות</b><span className="meta">הסכמות, בקשות עיון ומחיקה, מדיניות ותקנון</span></span><Icon name="arrow" size={18} /></Link>
         {m?.status==="active" && <div className="acc-cancel"><span className="meta">רוצים לסיים את המסגרת?</span><CancellationButton key={m.id+":"+m.revision} id={m.id} revision={m.revision} pending={pendingCancel} deadline={m.notice_deadline} /></div>}
       </nav>
     </div>

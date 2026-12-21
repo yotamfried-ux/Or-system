@@ -77,6 +77,10 @@ test("original logo and upload type checks",async()=>{
   assert.equal(createHash("sha256").update(png).digest("hex"),"bea9b8c0a07b24182fea749d770a0d4702791d78ed0300e0d090897a5dc82ee9");
   assert.ok(await validUpload(new File([png],"logo.png",{type:"image/png"}),false));
   assert.ok(!await validUpload(new File([png],"video.mp4",{type:"video/mp4"}),true));
+  const iso=Buffer.concat([Buffer.alloc(4),Buffer.from("ftypqt  "),Buffer.alloc(16)]);
+  assert.ok(await validUpload(new File([iso],"clip.mov",{type:"video/quicktime"}),true));
+  assert.ok(!await validUpload(new File([png],"clip.mov",{type:"video/quicktime"}),true));
+  assert.ok(!await validUpload(new File([iso],"clip.mov",{type:"video/quicktime"}),false));
   assert.ok(!await validUpload(new File(["<script>alert(1)</script>"],"img.png",{type:"image/png"}),false));
 });
 
@@ -202,12 +206,12 @@ test("Docker and Actions references are immutable and scans receive no deploy au
     }
   }
   const deploy=read(".github/workflows/deploy.yml","utf8");
-  const scan=deploy.split("  verify-container-security:\n")[1].split("  migrate-and-promote:\n")[0];
+  const scan=deploy.split("  verify-container-security:\n")[1].split("  release-scope:\n")[0];
   assert.match(scan,/permissions: \{\}/);
   assert.doesNotMatch(scan,/id-token:|google-github-actions|checkout@|docker\.sock|secrets\./);
   assert.match(scan,/sha256sum --check --strict/);
   assert.match(scan,/aquasec\/trivy@sha256:[a-f0-9]{64}/);
-  assert.match(scan,/--exit-code 1 --severity HIGH,CRITICAL/);
+  assert.match(scan,/--exit-code 1 --ignore-unfixed --severity HIGH,CRITICAL/);
   assert.match(deploy,/  migrate-and-promote:\n(?:    .*\n)*?    needs: \[.*verify-container-security/);
   for(const path of [".dockerignore",".gcloudignore",".gitignore"]) {
     const lines=read(path,"utf8").split("\n");

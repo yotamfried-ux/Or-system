@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project_name": "Or-system",
-  "last_verified": "2026-12-16",
+  "last_verified": "2026-12-21",
   "classification": "MIGRATED",
   "gcp_project_ids": [
     "or-review-client"
@@ -15,8 +15,13 @@
       "storage": "Not provisioned for app uploads yet (GCS planned)"
     },
     "production": {
-      "status": "NOT_DEPLOYED",
-      "notes": "Pending client visual approval and GCP billing handover"
+      "status": "ACTIVE",
+      "hosting": "Google Cloud Run (or-system, us-central1)",
+      "url": "https://or-system-127461815212.us-central1.run.app",
+      "database": "Google Cloud SQL PostgreSQL 15 (or-review-pg / or_system_db)",
+      "deployment": ".github/workflows/deploy.yml from main only",
+      "operations": ".github/workflows/production-ops.yml",
+      "notes": "Verified from the deployment run log. Database tier intentionally unchanged (owner decision, small expected scale)"
     }
   },
   "active_providers": [

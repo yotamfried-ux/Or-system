@@ -1,21 +1,19 @@
-# Production qualification record
+# Production release qualification
 
-Use only with an authorized release. [The gate](../../scripts/verify/release-scope.mjs) checks the diff from the current serving SHA through the exact proposed main SHA with renames disabled. It rejects unrelated history. The deployment workflow repeats the identity check before opening the database proxy. The normal test jobs remain mandatory. Force dispatch does not waive these controls.
+A merge to `main` is the approval to release. The deployment then proves, on that exact commit and in the same workflow run, everything the change needs. There is no separate record to fill in and nothing to upload. Decided by the repository owner on 2026-12-21, replacing the earlier manual `RELEASE_QUALIFICATION` record.
 
-1. Set LIVE_SHA to the verified serving commit and GITHUB_SHA to the checked-out candidate in a clean full-history clone. Run `node scripts/verify/release-scope.mjs` locally without credentials or RELEASE_QUALIFICATION to see the required evidence. Routine changes such as CSS and public wording require no additional record. A missing record for a gated change exits unsuccessfully.
-2. Inspect the complete diff for additional risks. Review changes to migrations, deployment or access controls, authentication, deletion and other sensitive paths independently. Changes to signed data routes, libraries, server or load infrastructure require large-data reconciliation, mixed S0 and recovery. For migrations include populated upgrade evidence. The path list cannot identify every sensitive behavior or replace branch protection.
-3. Use actual qualification outputs for this candidate. Follow the [master requirements](../specification/production-qualification-master.md). For each gate record the test environment, command, elapsed time, dataset manifest, outcomes, failures, skipped cases, artifact references and reviewer in the restricted evidence system. Do not include credentials, signed URLs, raw user records, emails or unredacted logs. Pending, interrupted or partly verified runs cannot qualify. Reviewers must verify each underlying artifact including applicable higher tiers before recording a pass.
-4. For a gated release, use an existing approved evidence bucket with access restricted to the intended reviewers, evidence writers and read-only workflow identity. Set QUALIFICATION_BUCKET to the bucket name only. Each summary object under its qualification/ prefix is a UTF-8 JSON file of at most 1 MiB with fields `base`, `head`, `gate` and `result`. Include traceable references to the underlying evidence in result. Calculate the SHA-256 over the exact bytes. Do not enable new storage, change IAM or upload data without authorization.
-5. An authorized administrator records RELEASE_QUALIFICATION as a JSON object with the two full SHAs `base`, `head` and one property per required gate. Each property contains the exact fields from result plus `artifact` (the corresponding gs:// object path ending in .json) and `sha256` (64 lowercase hex characters). Never store authentication material in repository variables. The workflow reads only these pinned objects after authentication and before any migration. A changed summary or changed source invalidates the record. This validation does not establish reviewer independence. Protect the administration of repository variables, workflow edits, main and evidence storage separately.
+[The gate](../../scripts/verify/release-scope.mjs) compares the serving commit with the candidate and lists the required checks. Immediately before the first cloud mutation it reads GitHub's own job results. A failed, cancelled, skipped or missing required job blocks the release. A forced dispatch does not waive this.
 
-| Gate | Minimum result fields checked by code |
-|---|---|
-| All | status equal to PASS |
-| review | approved equal to true for the exact sensitive change after authorized review |
-| Other gates | positive integer passed, failed and skipped both zero |
-| mixedS0 | seconds at least 1800, users at least 25, trainees at least 500, persisted at least 100000, historyDays at least 365 |
-| largeData | actual persisted count at least 100000 and reconciled true. This floor does not establish the larger tier or release envelope. |
-| recovery | acknowledgedWritesMatched true |
-| populatedMigration | test counts as above and reviewed manifests for the actual upgrade path |
+| Change | Additional jobs | What they prove |
+|---|---|---|
+| Migrations, `scripts/db/` | `qualify-upgrade` | At least 100,000 existing rows survive the upgrade, a replay changes nothing, and an independent restore matches every table |
+| Migrations, `scripts/db/` | `qualify-compatibility` | The previous release keeps working on the new schema, so a rollback of traffic is safe |
+| Server code, data routes, `Dockerfile`, load tests, migrations | `qualify-load` | 25 concurrent users for 30 minutes on a year of data for 500 trainees, every acknowledged write matched before and after a database restart |
+| Same as above | `qualify-recovery` | Interrupted writes, worker exits, storage failures and a database outage |
+| Anything else (styles, public wording, docs) | none | The ten standard jobs still run |
 
-When a release is blocked, inspect the failed gate. Do not substitute projected counts or reuse results from a different SHA. Check the actual live traffic split, image digest and readiness before any retry. If traffic has changed independently, stop automatic recovery and escalate to the operator. A failed candidate can leave a zero-traffic tag that requires authorized cleanup. Database and content changes require their own recovery plan. The offline regression suite runs via `npm run test:review`.
+A release that needs the load check takes about 40 minutes longer. Before a schema change the deployment also creates an on-demand Cloud SQL backup, and stops if it cannot.
+
+When a release is blocked, open the failed job. Do not reuse results from another commit. If traffic has changed independently, stop and inspect. Restore the database only to a new instance, as in [the restore runbook](incident-and-restore.md).
+
+These controls do not replace branch protection on `main`.
