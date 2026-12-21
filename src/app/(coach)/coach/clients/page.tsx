@@ -155,11 +155,11 @@ export default async function ClientsPage({
                 const available=entry.active && entry.coach_id===s.userId;
                 return (
                 <tr key={r.relationshipId}>
-                  <td><Link className="rowlink" href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link>
+                  <td>{available ? <Link className="rowlink" href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link> : <b className="rowlink"><bdi>{r.name}</bdi></b>}
                     <div className="meta">{statusLabel[entry.status]}{entry.restricted?" · הזמנות מוגבלות":""}</div></td>
                   <td>
                     <div className="row cl-signals">
-                      {!available ? (entry.attention?"דורשת טיפול":entry.ending?"מסגרת מסתיימת":"אין נתוני מעקב זמינים") : (r.signals.length ? r.signals : [{ key: "none" as const, label: "הכול בסדר" }]).map((sg) => { const [cls, icon] = chip[sg.key]; return <span key={sg.key} className={cls}><Icon name={icon} size={15} />{sg.label}</span>; })}
+                      {!available ? (entry.attention?"דורשת טיפול":entry.ending?"מסגרת מסתיימת":entry.active?"אין נתוני מעקב זמינים":"הליווי נסגר, הכרטיס אינו פתוח לצפייה") : (r.signals.length ? r.signals : [{ key: "none" as const, label: "הכול בסדר" }]).map((sg) => { const [cls, icon] = chip[sg.key]; return <span key={sg.key} className={cls}><Icon name={icon} size={15} />{sg.label}</span>; })}
                     </div>
                   </td>
                   <td data-label="מסלול" className="cl-detail">{entry.plan_title ?? (entry.tier ? tierLabel[entry.tier] : "אין מסגרת פעילה")}{entry.remaining_sessions !== null ? <span className="meta"> · נותרו <bdi className="num">{entry.remaining_sessions}</bdi></span> : null}</td>
