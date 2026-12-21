@@ -36,8 +36,8 @@ export function Tracks() {
         
         <article className="v5-svc-card v5-svc-card--online" data-card="online">
           <span className="v5-svc-popular">הכי נבחר ★</span>
-          <div className="v5-svc-media-box v5-svc-media-box--art">
-            <OnlineArt />
+          <div className="v5-svc-media-box v5-photo-reveal">
+            <img src="/or/lp/v5/online.webp" alt="פינת אימון ביתית: מזרן, משקולות יד, קטלבל וטאבלט עם תוכנית האימון" />
           </div>
           <div className="v5-svc-card-inner-pad">
             <div>
@@ -64,7 +64,7 @@ export function Tracks() {
           <div className="v5-svc-flip__inner">
             <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.private} inert={flip.private}>
               <div className="v5-svc-media-box v5-photo-reveal">
-                <img src="/or/lp/v5/private.webp" alt="אור זנדבנק — אימונים אישיים פרונטליים" />
+                <img src="/or/lp/v5/private.webp" alt="עמדת אימון אישי: מתקן סקוואט עם מוט, ספסל, משקולות יד ומחברת מאמנת" />
               </div>
               <div className="v5-svc-card-inner-pad">
                 <div>
@@ -188,56 +188,5 @@ export function Tracks() {
           </div>
         </div>, document.body)}
     </>
-  );
-}
-
-/** Brand-palette illustration for the ONLINE card (Or 2026-12-21: a generic generated image, not her photo). Decorative. */
-function OnlineArt() {
-  return (
-    <svg className="v5-svc-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="oa-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#dfecfc" /><stop offset="1" stopColor="#c7dcf7" /></linearGradient>
-      </defs>
-      <rect width="400" height="250" fill="url(#oa-bg)" />
-      <circle cx="318" cy="64" r="96" fill="#d8e95e" opacity=".9" />
-      <circle cx="58" cy="226" r="70" fill="#ffffff" opacity=".55" />
-      <g transform="rotate(-8 300 150)">
-        <rect x="236" y="96" width="132" height="18" rx="9" fill="#141819" />
-        <rect x="222" y="78" width="22" height="54" rx="7" fill="#141819" />
-        <rect x="360" y="78" width="22" height="54" rx="7" fill="#141819" />
-        <rect x="244" y="84" width="10" height="42" rx="4" fill="#2b3133" />
-        <rect x="350" y="84" width="10" height="42" rx="4" fill="#2b3133" />
-      </g>
-      <g transform="translate(118 26)">
-        <rect width="128" height="240" rx="24" fill="#141819" />
-        <rect x="8" y="10" width="112" height="226" rx="18" fill="#ffffff" />
-        <rect x="46" y="16" width="36" height="7" rx="3.5" fill="#141819" />
-        <rect x="20" y="36" width="56" height="8" rx="4" fill="#141819" />
-        <rect x="20" y="50" width="86" height="6" rx="3" fill="#c6d0de" />
-        <rect x="20" y="64" width="88" height="7" rx="3.5" fill="#dfecfc" />
-        <rect x="20" y="64" width="58" height="7" rx="3.5" fill="#141819" />
-        {[86, 126, 166].map((y, i) => (
-          <g key={y} transform={`translate(18 ${y})`}>
-            <rect width="92" height="32" rx="10" fill={i === 2 ? "#dfecfc" : "#eef4fc"} />
-            <circle cx="78" cy="16" r="8" fill={i === 2 ? "#c6d0de" : "#d8e95e"} />
-            {i < 2 && <path d="m74.5 16 2.4 2.4 4.6-4.8" fill="none" stroke="#141819" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
-            <rect x="10" y="10" width="50" height="5" rx="2.5" fill="#141819" />
-            <rect x="10" y="19" width="34" height="4" rx="2" fill="#9dbce5" />
-          </g>
-        ))}
-      </g>
-      <g transform="translate(36 52)">
-        <rect width="92" height="62" rx="16" fill="#141819" />
-        <circle cx="46" cy="31" r="15" fill="#d8e95e" />
-        <path d="m41 23.5 13 7.5-13 7.5Z" fill="#141819" />
-      </g>
-      <g transform="translate(270 168)">
-        <rect width="104" height="44" rx="22" fill="#ffffff" />
-        <circle cx="82" cy="22" r="12" fill="#141819" />
-        <path d="m77 22 3.6 3.6 6.4-7" fill="none" stroke="#d8e95e" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="16" y="15" width="48" height="6" rx="3" fill="#141819" />
-        <rect x="16" y="25" width="32" height="5" rx="2.5" fill="#9dbce5" />
-      </g>
-    </svg>
   );
 }

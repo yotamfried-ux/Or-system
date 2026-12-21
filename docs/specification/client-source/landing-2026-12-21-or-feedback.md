@@ -76,3 +76,12 @@ Evidence (local preview, this revision):
 - CLS: 0.0009 at 1440 and 0 at 390, with motion on.
 - Checks: `npm test` 88 passed, `typecheck`, `test:review` 11/0, `check:inventory` and `build` all pass.
 - The landing E2E runs in the deploy pipeline.
+
+### Round 3b — track images (no people)
+Yotam generated two images from the prompts. They are in the same dark-loft still-life series as the shared-track photo, with no people.
+- `online.webp` replaces the SVG illustration.
+- `private.webp` replaces Or's portrait.
+- Both are cropped to 2:1 around the equipment and are 1200px wide.
+
+Also fixed: the "הכי נבחר" pill stretched across the online image. One rule set `left` and a later one set the inline-start side, so the pill now hugs its text.
+Checks: axe 0 at 390/1440, colour-audit logic 0, typecheck/test/build pass.
