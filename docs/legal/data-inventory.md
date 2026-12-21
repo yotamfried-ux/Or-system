@@ -80,6 +80,9 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `or_private.pi_settings` | Product Intelligence switches and approvals (default off) | — | system | owner via RPC | n/a |
 | `or_private.pi_events` | Optional local UX events (only with approval + user opt-in) | subject_id (pseudonymous local), coarse enums only; no free text | trainee / coach | service only | pending O08 |
 | `or_private.pi_reports` | Aggregate k-suppressed reports for EOS (no identifiers, no money) | — | system | owner preview via RPC | pending O08 |
+| `or_private.package_renewals` | Renewed three/six-month package windows | membership id, starts_on, months | trainee | service only (RLS enabled, all grants revoked; written by definer change_membership) | pending O08 |
+| `or_private.personal_reservations` | Per-booking policy snapshot for individual bookings under a signed V2 policy | workout id, membership id, policy id | trainee | service only (RLS enabled, all grants revoked; written by definer trigger) | pending O08 |
+| `or_private.late_changes` | Late-change receipts for personal reservations | workout id, scheduled_at, moved_to, recorded_at | trainee | service only (RLS enabled, all grants revoked; written by definer RPC) | pending O08 |
 | `public.landing_drafts` | LP03 landing page draft (single owner draft) | public business text and contact details intended for publication | owner | no direct read; owner via landing_admin_v1 / preview_landing_v1 | until replaced; history in versions |
 | `public.landing_versions` | LP04 immutable published landing snapshots | published business text, owner-approved plan projection (price only when opted in); published_by (staff) | owner | no direct read; visitors read only the live snapshot via landing_page_v1 | append-only; pending O08 |
 | `public.landing_state` | LP04 live version pointer and revision | changed_by (staff) | owner | no direct read; owner via landing_admin_v1 | singleton |
@@ -146,6 +149,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `add_exercise_video_v1` | training (external video link) | coach |
 | `approve_exercise_video_v1` | training (video review) | coach |
 | `set_trainee_bonus_v1` | training (prescription) | coach |
+| `set_trainee_bonus_v2` | training (prescription, revision-checked against the coach's observed activation) | coach |
 | `publish_program_v1` | training (program) | coach |
 | `clone_program_v1` | training (program) | coach |
 | `assign_program_v1` | training (assignment) | coach |
@@ -213,6 +217,8 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `pi_build_report_v1` | aggregate report build | service |
 | `pi_next_report_v1` | export queue | service |
 | `pi_record_delivery_v1` | export receipt | service |
+| `pi_confirm_claim_v1` | export queue (confirms a live claim is still sendable) | service |
+| `pi_record_delivery_v2` | export receipt (claim-checked, allowlisted receiver codes) | service |
 | `release_legal_hold_v1` | privacy rights, legal hold | owner+step-up |
 | `record_guardian_consent_v1` | minors, guardian identity | relationship coach |
 | `request_subject_export_v1` | all of the requester's own data incl. health answers (delivered only to the requester) | requester with approved access/export request |
