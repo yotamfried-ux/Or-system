@@ -290,35 +290,35 @@ The 227 inherited records retain candidate code and test references for investig
 | T13-0463 | Required — No silent reassignment of a pending payment. | PARTIAL_IMPLEMENTATION |
 | T13-0464 | Required — Clear selected customer and membership identity. | PARTIAL_IMPLEMENTATION |
 | T13-0465 | Required — Cancel or ignore stale search requests. | NOT_TESTED |
-| T13-0466 | Required — Correct empty/error/loading states. | NOT_TESTED |
+| T13-0466 | Required — Correct empty/error/loading states. | PARTIAL_IMPLEMENTATION |
 | T13-0467 | Required — Disable unsafe submissions. | PARTIAL_IMPLEMENTATION |
 | T13-0468 | Required — Stable idempotency for payments and refunds. | PARTIAL_IMPLEMENTATION |
 | T13-0469 | Required — Reconciliation after ambiguous network failures. | PARTIAL_IMPLEMENTATION |
-| T13-0470 | Required — Reject reusing an operation identifier with a materially different payload. | NOT_TESTED |
-| T13-0471 | Required — Safe concurrent submission behavior. | NOT_TESTED |
+| T13-0470 | Required — Reject reusing an operation identifier with a materially different payload. | PARTIAL_IMPLEMENTATION |
+| T13-0471 | Required — Safe concurrent submission behavior. | PARTIAL_IMPLEMENTATION |
 | T13-0472 | Required — Clear recovery after confirmed failure. | NOT_TESTED |
 | T13-0474 | Test lost responses after commit, retries, browser refresh, changed customer selection, duplicate submission and simultaneous operations. | PARTIAL_IMPLEMENTATION |
 | T13-0476 | Verify actual database records and amounts. | PARTIAL_IMPLEMENTATION |
 | T14-0492 | Required — Bounded detailed report queries. | PARTIAL_IMPLEMENTATION |
 | T14-0493 | Required — Stable pagination. | PARTIAL_IMPLEMENTATION |
 | T14-0494 | Required — Appropriate indexed date and membership filtering. | NOT_TESTED |
-| T14-0495 | Required — Accurate aggregate summaries. | NOT_TESTED |
-| T14-0496 | Required — Bounded historical comparison. | NOT_TESTED |
+| T14-0495 | Required — Accurate aggregate summaries. | PARTIAL_IMPLEMENTATION |
+| T14-0496 | Required — Bounded historical comparison. | PARTIAL_IMPLEMENTATION |
 | T14-0497 | Required — No unbounded JSON aggregation. | NOT_TESTED |
 | T14-0498 | Required — No loading of entire financial histories into the client. | PARTIAL_IMPLEMENTATION |
 | T14-0499 | Required — Shared authoritative accounting definitions. | NOT_TESTED |
 | T14-0503 | Verify — Gross received. | PARTIAL_IMPLEMENTATION |
 | T14-0504 | Verify — Confirmed refunds. | PARTIAL_IMPLEMENTATION |
-| T14-0505 | Verify — Net received before costs. | NOT_TESTED |
+| T14-0505 | Verify — Net received before costs. | PARTIAL_IMPLEMENTATION |
 | T14-0506 | Verify — Contracted value. | NOT_TESTED |
 | T14-0507 | Verify — Expected future revenue. | NOT_TESTED |
-| T14-0508 | Verify — Outstanding active and ended balances. | NOT_TESTED |
+| T14-0508 | Verify — Outstanding active and ended balances. | PARTIAL_IMPLEMENTATION |
 | T14-0509 | Verify — Credit. | NOT_TESTED |
-| T14-0510 | Verify — Unknown/unrecorded amounts. | NOT_TESTED |
+| T14-0510 | Verify — Unknown/unrecorded amounts. | PARTIAL_IMPLEMENTATION |
 | T14-0511 | Verify — Multi-currency correctness. | NOT_TESTED |
 | T14-0512 | Verify — Partial and split payments. | NOT_TESTED |
 | T14-0513 | Verify — Refund and reversal integrity. | PARTIAL_IMPLEMENTATION |
-| T14-0514 | Verify — Date/timezone boundaries. | NOT_TESTED |
+| T14-0514 | Verify — Date/timezone boundaries. | PARTIAL_IMPLEMENTATION |
 | T14-0515 | Verify — Membership allocation. | NOT_TESTED |
 | T14-0516 | Verify — Customer-detail/report/XLSX reconciliation. | NOT_TESTED |
 | T14-0518 | Do not introduce expenses, net profit, automated billing or tax invoice issuance. | NOT_TESTED |
@@ -592,59 +592,59 @@ The 227 inherited records retain candidate code and test references for investig
 | T29-1049 | Verify program and exercise deletion cannot silently damage historical records. | PARTIAL_IMPLEMENTATION |
 | T29-1051 | Test through actual browser workflows and independent SQL assertions. | PARTIAL_IMPLEMENTATION |
 | T30-1055 | Inspect all critical write paths. | NOT_TESTED |
-| T30-1057 | Require appropriate atomicity, revision checks, locking and stable operation identities. | NOT_TESTED |
+| T30-1057 | Require appropriate atomicity, revision checks, locking and stable operation identities. | PARTIAL_IMPLEMENTATION |
 | T30-1061 | Cover — Program publication. | NOT_TESTED |
 | T30-1062 | Cover — Assignment. | NOT_TESTED |
-| T30-1063 | Cover — Workout completion. | NOT_TESTED |
-| T30-1064 | Cover — Set recording. | NOT_TESTED |
-| T30-1065 | Cover — Payments. | NOT_TESTED |
-| T30-1066 | Cover — Refunds. | NOT_TESTED |
-| T30-1067 | Cover — Ledger reversals. | NOT_TESTED |
+| T30-1063 | Cover — Workout completion. | PARTIAL_IMPLEMENTATION |
+| T30-1064 | Cover — Set recording. | PARTIAL_IMPLEMENTATION |
+| T30-1065 | Cover — Payments. | PARTIAL_IMPLEMENTATION |
+| T30-1066 | Cover — Refunds. | PARTIAL_IMPLEMENTATION |
+| T30-1067 | Cover — Ledger reversals. | PARTIAL_IMPLEMENTATION |
 | T30-1068 | Cover — Booking. | NOT_TESTED |
 | T30-1069 | Cover — Capacity. | NOT_TESTED |
 | T30-1070 | Cover — Membership renewal. | NOT_TESTED |
 | T30-1071 | Cover — Session credit consumption. | NOT_TESTED |
-| T30-1072 | Cover — Media reservations. | NOT_TESTED |
+| T30-1072 | Cover — Media reservations. | PARTIAL_IMPLEMENTATION |
 | T30-1073 | Cover — Check-ins. | NOT_TESTED |
 | T30-1074 | Cover — Consent changes. | NOT_TESTED |
 | T30-1075 | Cover — Email token issuance. | NOT_TESTED |
-| T30-1076 | Cover — Export generation. | NOT_TESTED |
-| T30-1078 | Test multiple independent database connections and actual authenticated users. | NOT_TESTED |
-| T30-1080 | Include stale writes, duplicate requests, conflicting requests, out-of-order operations and retries after ambiguous responses. | NOT_TESTED |
+| T30-1076 | Cover — Export generation. | PARTIAL_IMPLEMENTATION |
+| T30-1078 | Test multiple independent database connections and actual authenticated users. | PARTIAL_IMPLEMENTATION |
+| T30-1080 | Include stale writes, duplicate requests, conflicting requests, out-of-order operations and retries after ambiguous responses. | PARTIAL_IMPLEMENTATION |
 | T30-1082 | Do not label sequential stale-revision checks a comprehensive concurrency workload test. | NOT_TESTED |
-| T31-1086 | Implement isolated deterministic failure simulations. | NOT_TESTED |
+| T31-1086 | Implement isolated deterministic failure simulations. | PARTIAL_IMPLEMENTATION |
 | T31-1090 | Cover — Application process termination. | PARTIAL_IMPLEMENTATION |
 | T31-1091 | Cover — Database connection interruption. | PARTIAL_IMPLEMENTATION |
-| T31-1092 | Cover — Temporary database unavailability. | NOT_TESTED |
+| T31-1092 | Cover — Temporary database unavailability. | PARTIAL_IMPLEMENTATION |
 | T31-1093 | Cover — Timeout before commit. | PARTIAL_IMPLEMENTATION |
-| T31-1094 | Cover — Lost response after commit. | NOT_TESTED |
+| T31-1094 | Cover — Lost response after commit. | PARTIAL_IMPLEMENTATION |
 | T31-1095 | Cover — Worker termination. | NOT_TESTED |
-| T31-1096 | Cover — Duplicate delivery. | NOT_TESTED |
+| T31-1096 | Cover — Duplicate delivery. | PARTIAL_IMPLEMENTATION |
 | T31-1097 | Cover — Deadlock and rollback. | PARTIAL_IMPLEMENTATION |
 | T31-1098 | Cover — Storage interruption. | PARTIAL_IMPLEMENTATION |
 | T31-1099 | Cover — Partial upload. | PARTIAL_IMPLEMENTATION |
-| T31-1100 | Cover — Export failure. | NOT_TESTED |
-| T31-1101 | Cover — Queue backlog. | NOT_TESTED |
-| T31-1102 | Cover — Expired leases. | NOT_TESTED |
-| T31-1103 | Cover — Rate limiting. | NOT_TESTED |
+| T31-1100 | Cover — Export failure. | PARTIAL_IMPLEMENTATION |
+| T31-1101 | Cover — Queue backlog. | PARTIAL_IMPLEMENTATION |
+| T31-1102 | Cover — Expired leases. | PARTIAL_IMPLEMENTATION |
+| T31-1103 | Cover — Rate limiting. | PARTIAL_IMPLEMENTATION |
 | T31-1104 | Cover — Memory pressure. | NOT_TESTED |
-| T31-1105 | Cover — Failed migration. | NOT_TESTED |
+| T31-1105 | Cover — Failed migration. | PARTIAL_IMPLEMENTATION |
 | T31-1106 | Cover — Failed deployment. | NOT_TESTED |
-| T31-1107 | Cover — Rollback. | NOT_TESTED |
+| T31-1107 | Cover — Rollback. | PARTIAL_IMPLEMENTATION |
 | T31-1108 | Cover — Mixed application versions. | NOT_TESTED |
 | T31-1110 | Verify correct user-visible errors, recovery, authorization, data integrity and resource cleanup. | NOT_TESTED |
-| T31-1112 | Do not run these tests on production. | NOT_TESTED |
-| T32-1124 | Include — Counts by entity. | NOT_TESTED |
+| T31-1112 | Do not run these tests on production. | PARTIAL_IMPLEMENTATION |
+| T32-1124 | Include — Counts by entity. | PARTIAL_IMPLEMENTATION |
 | T32-1125 | Include — Stable identifiers. | NOT_TESTED |
-| T32-1126 | Include — Historical versions. | NOT_TESTED |
-| T32-1127 | Include — Workout and set values. | NOT_TESTED |
+| T32-1126 | Include — Historical versions. | PARTIAL_IMPLEMENTATION |
+| T32-1127 | Include — Workout and set values. | PARTIAL_IMPLEMENTATION |
 | T32-1128 | Include — Membership balances. | NOT_TESTED |
 | T32-1129 | Include — Booking capacity. | NOT_TESTED |
-| T32-1130 | Include — Financial ledger totals. | NOT_TESTED |
+| T32-1130 | Include — Financial ledger totals. | PARTIAL_IMPLEMENTATION |
 | T32-1131 | Include — Media object and metadata consistency. | NOT_TESTED |
 | T32-1132 | Include — Consent and audit state. | NOT_TESTED |
 | T32-1133 | Include — Referential integrity. | NOT_TESTED |
-| T32-1134 | Include — Deterministic checksums where appropriate. | NOT_TESTED |
+| T32-1134 | Include — Deterministic checksums where appropriate. | PARTIAL_IMPLEMENTATION |
 | T32-1138 | Use property-based and randomized reproducible operation sequences for critical state machines. | NOT_TESTED |
 | T32-1142 | Do not rely on HTTP 200 or success banners. | NOT_TESTED |
 | T33-1152 | Test — Empty database. | PARTIAL_IMPLEMENTATION |
