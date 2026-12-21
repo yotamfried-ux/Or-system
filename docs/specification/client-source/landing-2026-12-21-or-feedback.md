@@ -103,3 +103,9 @@ Reproduced the tests' exact wait locally without reduced motion. It settles in a
 
 - Deploy of PR #80 passed every verification job but the production smoke check (`/` must contain the contiguous headline text) failed because the hero `<h1>` was split into per-word spans. Traffic stayed on the previous revision (no user impact).
 - Fix: the hero headline is a single continuous text run again and animates as one block (same easing/timing); section `<h2>` word reveals are unchanged. Verified locally: both smoke strings present in server HTML; animations settle in ~2.4s at 320/390/1024/1440; axe 0 violations; CLS 0.
+
+## Round 3e — iPhone Safari engine in the deploy gate (2026-12-21)
+
+- Added Playwright project `iphone-safari` (WebKit, iPhone 15 profile) to the deploy E2E jobs, scoped to the public landing specs (`landing-dec12`, `landing-motion`).
+- New `landing-motion.spec.ts` runs with motion ON on all projects: hero headline settles opaque and stays contiguous, the PRIVATE card's back face is what is painted after the flip (hit-test), heading words finish revealing, no horizontal overflow.
+- Local evidence (Chromium only; WebKit download is blocked in the agent sandbox): 14 device profiles from iPhone SE to Galaxy Tab S9 — no overflow, flip and quiz work by tap, 0 console errors. WebKit evidence comes from the deploy run.
