@@ -104,7 +104,7 @@ jobs:
           function check(node) {
             for (const t of node.tests??[]) for (const r of t.results) for (const e of r.errors) {
               const msg=(e.message??"").replace(/\x1b\[[0-9;]*m/g,"");
-              const tokens=msg.match(/(?:covered by [a-zA-Z0-9_ -]{1,75}|v5-[a-z0-9_-]+|not focused|not visible|not stable|intercepts pointer events|Received: (?:false|true|"false"|"true")|strict mode violation|Timeout [0-9]+ms)/g)??[];
+              const tokens=msg.match(/(?:focusstate-[A-Za-z0-9-]+|covered by [a-zA-Z0-9_ -]{1,75}|v5-[a-z0-9_-]+|not focused|not visible|not stable|intercepts pointer events|Received: (?:false|true|"false"|"true")|strict mode violation|Timeout [0-9]+ms)/g)??[];
               console.log(JSON.stringify({line:e.location?.line,kind:r.status,symptoms:[...new Set(tokens)].slice(0,12)}));
             }
             for(const child of [...(node.specs??[]),...(node.suites??[])]) check(child);
