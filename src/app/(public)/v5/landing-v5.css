@@ -1720,9 +1720,9 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
       display: inline-block;
       will-change: auto;
     }
-.v5-armed .v5-lp-hero__title .v5-w {
-      animation: v5-word-in .9s var(--lp-ease) backwards;
-      animation-delay: calc(60ms + var(--i, 0) * 45ms);
+.v5-armed .v5-lp-hero__title {
+      animation: v5-word-in .95s var(--lp-ease) backwards;
+      animation-delay: 80ms;
     }
 .v5-armed [data-v5-reveal] h2 .v5-w {
       opacity: .14;

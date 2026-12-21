@@ -98,3 +98,8 @@ Fix: the hero zoom/lift and the photo parallax are now driven by `chrome.tsx`.
 - The effect is skipped entirely under reduced motion.
 
 Reproduced the tests' exact wait locally without reduced motion. It settles in about 2.3 s at 320/390/1024/1440, with 0 scroll-timeline animations, 0 overflow and axe 0.
+
+## Round 3d — deploy smoke fix (2026-12-21)
+
+- Deploy of PR #80 passed every verification job but the production smoke check (`/` must contain the contiguous headline text) failed because the hero `<h1>` was split into per-word spans. Traffic stayed on the previous revision (no user impact).
+- Fix: the hero headline is a single continuous text run again and animates as one block (same easing/timing); section `<h2>` word reveals are unchanged. Verified locally: both smoke strings present in server HTML; animations settle in ~2.4s at 320/390/1024/1440; axe 0 violations; CLS 0.
