@@ -568,6 +568,8 @@ jobs:
           archive="$RUNNER_TEMP/scan/candidate.tar"
           test -f "$archive" && test ! -L "$archive" || exit 1
           printf '%s  %s\n' "$ARCHIVE_SHA" "$archive" | sha256sum --check --strict
+          # The scanner runs without capabilities, so its root user needs plain read access.
+          chmod 644 "$archive"
           # Only the immutable archive enters the scanner. No host socket, worktree or cloud configuration.
           TRIVY="aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
           trap 'rm -f "$archive"' EXIT

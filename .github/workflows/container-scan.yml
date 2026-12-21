@@ -34,6 +34,8 @@ jobs:
           curl -s http://127.0.0.1:8080/api/v1/health | jq -e '.status' >/dev/null || { docker logs app; exit 1; }
           docker rm -f app >/dev/null
           docker save candidate:local -o "$RUNNER_TEMP/candidate.tar"
+          # The scanner runs without capabilities, so its root user needs plain read access.
+          chmod 644 "$RUNNER_TEMP/candidate.tar"
           TRIVY="aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
           scan() {
             docker run --rm --cap-drop=ALL --security-opt=no-new-privileges --read-only \
