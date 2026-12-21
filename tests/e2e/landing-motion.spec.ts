@@ -38,5 +38,13 @@ test("motion on: hero settles visible, headline text stays contiguous, flip card
   // Section headings reveal fully once scrolled into view.
   await page.locator(".v5-svc-head h2").scrollIntoViewIfNeeded();
   await expect.poll(() => page.locator(".v5-svc-head h2 .v5-w").last().evaluate((e) => Number(getComputedStyle(e).opacity)), { timeout: 5_000 }).toBeGreaterThan(0.99);
+
+  // The "10+" badge counts up and ends on exactly "10+"; every timeline step lands as it is read.
+  await page.locator("#sec-about").scrollIntoViewIfNeeded();
+  await expect(page.locator(".v5-lp-about2__badge bdi")).toHaveText("10+", { timeout: 5_000 });
+  for (const step of await page.locator(".v5-tl-step").all()) {
+    await step.scrollIntoViewIfNeeded();
+    await expect(step).toHaveClass(/v5-is-lit/);
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });

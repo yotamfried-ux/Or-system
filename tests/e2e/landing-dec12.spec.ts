@@ -125,11 +125,14 @@ test("questionnaire: question 4 decides the recommendation and the WhatsApp mess
   await page.goto("/#sec-questionnaire");
   const quiz = page.locator("#sec-questionnaire");
   const send = quiz.locator(".v5-lp-quiz__card a[href^='https://wa.me/']");
-  for (const [where, title] of [["בבית או במכון", "ליווי אונליין"], ["פרונטלי", "אימונים פרונטליים"], ["שילוב", "כדאי לבדוק ליווי משולב בשיחה עם אור"]] as const) {
+  const choices = [["בבית או במכון", "ליווי אונליין"], ["פרונטלי", "אימונים פרונטליים"], ["שילוב", "כדאי לבדוק ליווי משולב בשיחה עם אור"]] as const;
+  for (const [round, [where, title]] of choices.entries()) {
     // Accordion: one question's answers at a time — open the question (if it is not already open), then answer.
     const answer = async (i: number, name: string | RegExp) => {
       const toggle = quiz.locator(".v5-lp-quiz__toggle").nth(i);
-      if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+      // The first pass advances automatically. A second click during
+      // that transition can immediately close the newly opened question.
+      if (round > 0 && (await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
       await quiz.locator(".v5-lp-quiz__panel").nth(i).getByRole("radio", { name, exact: typeof name === "string" }).check();
     };
