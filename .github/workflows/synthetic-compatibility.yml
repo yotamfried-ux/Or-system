@@ -1,0 +1,89 @@
+name: Synthetic mixed release rehearsal
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/legacy-upgrade-72-146efd8]
+    paths:
+      - '.github/workflows/synthetic-compatibility.yml'
+      - 'scripts/verify/mixed-release.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    timeout-minutes: 12
+    runs-on: ubuntu-24.04
+    container: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      NEXT_TELEMETRY_DISABLED: '1'
+      REVIEW_DEPLOYMENT: 'on'
+      BASELINE: 1e5087a480997b765f11d1e9098e942bbd0434e6
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.BASELINE }}
+          persist-credentials: false
+          path: baseline
+      - name: Build two locked releases with isolated runtime settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap jq openssl
+          for name in SESSION_SECRET CRON_SECRET LEAD_HASH_SECRET REVIEW_DEMO_PASSWORD; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            export "$name=$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+          for dir in baseline candidate; do
+            port=3101
+            if [ "$dir" = candidate ]; then port=3102; fi
+            (cd "$dir" && npm ci --prefer-offline --no-audit && NEXT_PUBLIC_APP_URL="http://127.0.0.1:$port" npm run build)
+          done
+      - name: Verify baseline, rejected startup, mixed sessions and rollback on upgraded PG15
+        shell: bash
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH=/usr/lib/postgresql/15/bin:$PATH
+          export PGHOST=127.0.0.1 PGPORT=5439 PGUSER=postgres OR_EPHEMERAL=1 PGOPTIONS='-c jit=off'
+          export PGPASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$PGPASSWORD"
+          export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:5439/or_verify"
+          git config --global --add safe.directory "$PWD"
+          git config --global --add safe.directory "$(realpath ../baseline)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../baseline rev-parse HEAD)" = "$BASELINE"
+          test -z "$(git status --porcelain)"
+          out=$(mktemp -d)
+          cluster=$(mktemp -d)
+          pw=$(mktemp)
+          printf '%s\n' "$PGPASSWORD" > "$pw"
+          chown postgres:postgres "$cluster" "$pw"
+          (cd /tmp && runuser -u postgres -- initdb -D "$cluster" --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile="$pw" >/dev/null)
+          (cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -l "$cluster/log" -o "-h 127.0.0.1 -p $PGPORT -k $cluster" -w start)
+          trap 'cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop' EXIT
+          createdb or_verify
+          test "$(psql -XAt -d or_verify -c 'show data_directory')" = "$cluster"
+          (cd ../baseline && node scripts/verify/db-reset.mjs) > "$out/reset.log"
+          awk '/^Applying [0-9]+_.*sql$/ {print $2}' "$out/reset.log" > "$out/receipts"
+          test "$(wc -l < "$out/receipts")" = 40
+          diff -u "$out/receipts" <(cd ../baseline && LC_ALL=C ls -1 supabase/migrations/*.sql | cut -d/ -f3)
+          while read -r file; do cmp "../baseline/supabase/migrations/$file" "supabase/migrations/$file"; done < "$out/receipts"
+          psql -XqAt -v ON_ERROR_STOP=1 -d or_verify <<SQL
+          create table or_private.schema_migrations(filename text primary key, applied_at timestamptz not null default now());
+          \copy or_private.schema_migrations(filename) from '$out/receipts'
+          SQL
+          runtime="$(openssl rand -hex 24)"
+          echo "::add-mask::$runtime"
+          printf "alter role or_runtime password '%s';\n" "$runtime" | psql -X -v ON_ERROR_STOP=1 -d or_verify
+          export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:$runtime@127.0.0.1:5439/or_verify"
+          node --conditions=react-server scripts/verify/mixed-release.mjs
