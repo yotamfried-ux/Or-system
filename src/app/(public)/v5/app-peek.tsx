@@ -89,7 +89,7 @@ export function AppPeek() {
           <div className={`v5-app-pane${tab === "feedback" ? " v5-is-active" : ""}`} id="pane-feedback">
             <div style={{background: '#f8fbff', border: '1px solid var(--sky)', borderRadius: '20px', padding: '16px', display: 'grid', gap: '12px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
-                <img className="v5-or-avatar" src="/or/lp/v5/avatar.webp" alt="אור זנדבנק" />
+                <img className="v5-or-avatar" src="/or/lp/v5/about-320.jpg" alt="אור זנדבנק" />
                 <div>
                   <div style={{fontWeight: '900', fontSize: '15px'}}>בדיקת טכניקה בווידאו</div>
                   <div style={{fontSize: '12.5px', color: 'var(--ink-3)'}}>משוב אישי ישירות על הסט שצילמת</div>

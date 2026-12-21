@@ -1301,16 +1301,8 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
       background: linear-gradient(90deg, #c6dd38 0%, var(--hi) 60%, #e7f67a 100%) !important;
       box-shadow: 0 0 12px rgba(216, 233, 94, 0.85) !important;
     }
-.v5-photo-reveal img {
-      transition: transform 1.1s cubic-bezier(.22, 1, .36, 1), filter .8s ease;
-      transform: scale(1.045);
-    }
-.v5-is-in .v5-photo-reveal img, .v5-lp-hero .v5-photo-reveal img {
-      transform: scale(1);
-    }
-.v5-photo-reveal:hover img {
-      transform: scale(1.03);
-    }
+/* Yotam 2026-12-21: Or's photos are shown as shot — no zoom on entry or hover (the hover zoom also exposed the
+   hero photo's edge as a thin vertical line). Photos open with the clip-path reveal only. */
 .v5-lp-hero {
       padding: 0 !important;
       gap: 0 !important;
@@ -1336,7 +1328,7 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
     }
 .v5-lp-hero__stage-fade {
       position: absolute;
-      inset: 0;
+      inset: -1px;
       background: linear-gradient(
         to top,
         #0d1013 0%,
@@ -1564,7 +1556,6 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
       object-fit: cover;
       object-position: center 18%;
       display: block;
-      filter: contrast(1.07);
     }
 .v5-lp-motiv__photo::after {
       content: "";
@@ -1750,16 +1741,10 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
 
 /* 2. Hero intro — the photo opens from a soft zoom/blur, then the actions rise in.
    (No opacity-0 start on the photo or title: they stay the first paint / LCP.) */
-.v5-armed .v5-lp-hero__stage img {
-      animation: v5-hero-photo-in 1.05s var(--lp-ease) backwards;
-    }
 .v5-armed .v5-lp-hero__ctas,
 .v5-armed .v5-lp-hero__stage-pill {
       animation: v5-rise .7s var(--lp-ease) backwards;
       animation-delay: .4s;
-    }
-@keyframes v5-hero-photo-in {
-      from { scale: 1.06; filter: blur(6px) brightness(.85); }
     }
 @keyframes v5-rise {
       from { opacity: 0; transform: translateY(16px); }
@@ -1789,19 +1774,9 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
 /* 5. Scroll-linked depth. Chrome (chrome.tsx) writes --v5-exit (hero leaving the screen, 0→1) and --v5-cover
    (a photo's pass through the viewport, 0→1) on scroll; only visitors without reduced-motion get the effect. */
 @media (prefers-reduced-motion: no-preference) {
-  .v5-armed .v5-lp-hero__stage img {
-        translate: 0 calc(var(--v5-exit, 0) * 6%);
-        scale: calc(1 + var(--v5-exit, 0) * .07);
-      }
   .v5-armed .v5-lp-hero__copy {
         translate: 0 calc(var(--v5-exit, 0) * -36px);
         opacity: calc(1 - var(--v5-exit, 0) * .65);
-      }
-  .v5-armed .v5-lp-motiv__photo img,
-  .v5-armed .v5-lp-final__portrait img,
-  .v5-armed .v5-lp-about-hero-media img {
-        translate: 0 calc((var(--v5-cover, .5) - .5) * 8%);
-        scale: 1.1;
       }
 }
 

@@ -10,7 +10,7 @@ export function Hero() {
   return (
       <section id="sec-hero" data-section-key="hero" className="v5-lp-hero">
         <div className="v5-lp-hero__stage v5-photo-reveal" aria-label="אור זנדבנק באימון כוח">
-          <img src="/or/lp/v5/hero.webp" alt="אור זנדבנק עם משקולת יד" />
+          <img src="/or/lp/v5/hero-1080.jpg" srcSet="/or/lp/v5/hero-720.jpg 720w, /or/lp/v5/hero-1080.jpg 1080w, /or/lp/v5/hero-1365.jpg 1365w" sizes="(min-width: 760px) 52vw, 100vw" fetchPriority="high" alt="אור זנדבנק עם משקולת יד" />
           <div className="v5-lp-hero__stage-fade" aria-hidden="true"></div>
           <span className="v5-lp-hero__stage-pill"><span className="v5-lp-eyebrow-dot"></span>אימוני כוח · ליווי פרונטלי ואונליין</span>
         </div>
@@ -71,7 +71,7 @@ export function About() {
       <section id="sec-about" data-section-key="about" className="v5-lp-section v5-lp-about-wrap" data-v5-reveal="">
         <div className="v5-lp-about-card">
           <div className="v5-lp-about-hero-media v5-photo-reveal">
-            <img src="/or/lp/v5/about.webp" alt="אור יושבת בחדר הכושר ומחייכת" />
+            <img src="/or/lp/v5/about-1200.jpg" srcSet="/or/lp/v5/about-800.jpg 800w, /or/lp/v5/about-1200.jpg 1200w, /or/lp/v5/about-1800.jpg 1800w" sizes="(min-width: 860px) 50vw, 100vw" loading="lazy" alt="אור יושבת בחדר הכושר ומחייכת" />
             <p className="v5-lp-about2__badge">
               <strong><bdi dir="ltr">10+</bdi></strong>
               <span>שנים של למידה<br />והתנסות באימונים</span>
@@ -113,7 +113,7 @@ export function Motivation() {
   return (
       <section className="v5-lp-motiv" aria-label="גישת האימון של אור" data-v5-reveal="">
         <figure className="v5-lp-motiv__photo v5-photo-reveal">
-          <img src="/or/lp/v5/motivation.webp" alt="אור בשחור-לבן ליד מוט עם משקולות בחדר הכושר" />
+          <img src="/or/lp/v5/motivation-1080.jpg" srcSet="/or/lp/v5/motivation-720.jpg 720w, /or/lp/v5/motivation-1080.jpg 1080w, /or/lp/v5/motivation-1365.jpg 1365w" sizes="(min-width: 760px) 45vw, 100vw" loading="lazy" alt="אור בשחור-לבן ליד מוט עם משקולות בחדר הכושר" />
         </figure>
         <div className="v5-lp-motiv__text">
           <p className="v5-lp-kicker" style={{color: 'var(--sky)', margin: '0'}}>הגישה שלי</p>
@@ -194,7 +194,7 @@ export function Closing() {
   return (
       <section id="sec-closing" data-section-key="closing" className="v5-lp-final v5-lp-final--showcase" data-v5-reveal="">
         <figure className="v5-lp-final__portrait v5-photo-reveal">
-          <img src="/or/lp/v5/final.webp" alt="אור מול המראה בחדר הכושר" />
+          <img src="/or/lp/v5/final-1080.jpg" srcSet="/or/lp/v5/final-720.jpg 720w, /or/lp/v5/final-1080.jpg 1080w, /or/lp/v5/final-1365.jpg 1365w" sizes="(min-width: 760px) 45vw, 100vw" loading="lazy" alt="אור מול המראה בחדר הכושר" />
         </figure>
         <div className="v5-lp-final__content-col">
           <div className="v5-lp-final__copy">
@@ -203,7 +203,7 @@ export function Closing() {
           </div>
           <div className="v5-lp-chat" role="img" aria-label="דוגמה לשיחה בוואטסאפ עם אור">
             <div className="v5-lp-chat__header">
-              <img className="v5-or-avatar v5-or-avatar--sm" src="/or/lp/v5/about.webp" alt="אור זנדבנק" />
+              <img className="v5-or-avatar v5-or-avatar--sm" src="/or/lp/v5/about-320.jpg" alt="אור זנדבנק" />
               <div>
                 <div className="v5-lp-chat__header-name">אור זנדבנק</div>
                 <div className="v5-lp-chat__header-sub">זמינה בוואטסאפ לשיחת התאמה</div>
