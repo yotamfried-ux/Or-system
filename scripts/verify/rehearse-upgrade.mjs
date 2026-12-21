@@ -26,8 +26,11 @@ assert(prior.length && prior.length<files.length);
 assert.deepEqual(prior,files.slice(0,prior.length));
 const snapshot=()=>Object.fromEntries(sql(readFileSync("tests/load/integrity-manifest.sql","utf8")).split("\n")
   .map(row=>{ const [table,...values]=row.split("|"); return [table,values]; }));
-const digests=()=>sql('select filename,source_sha256 from or_private.schema_migrations order by filename collate "C";').split("\n");
-const priorDigests=digests();
+// The legacy release ledger has only filename and applied_at. The real
+// migration plan adds source_sha256, so do not pre-alter the test database
+// or manufacture historical digests before taking the baseline.
+const priorDigests=sql(`select filename,to_jsonb(m)->>'source_sha256'
+  from or_private.schema_migrations m order by filename collate "C";`).split("\n");
 const before=snapshot();
 const plan=execFileSync("bash",["scripts/db/migration-plan.sh"],{encoding:"utf8"});
 const start=performance.now();
@@ -35,7 +38,7 @@ const result=sql(plan);
 const durationMs=performance.now()-start;
 assert.equal(result.split("\n").filter(line=>line.startsWith("Applying ")).length,files.length-prior.length);
 assert.deepEqual(ledger(),files);
-const currentDigests=digests();
+const currentDigests=sql('select filename,source_sha256 from or_private.schema_migrations order by filename collate "C";').split("\n");
 assert.deepEqual(currentDigests.slice(0,prior.length),priorDigests,"must retain earlier migration digests");
 for(const entry of currentDigests.slice(prior.length)) assert.match(entry,/\|[a-f0-9]{64}$/);
 const after=snapshot();
