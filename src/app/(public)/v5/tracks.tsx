@@ -20,9 +20,23 @@ export function Tracks({cards}:{cards:Card[]}) {
   }
   function turn(card:"private"|"shared",open:boolean) {
     setFlip(previous=>({...previous,[card]:open}));
-    requestAnimationFrame(()=>{
-      const next=open?".v5-svc-back":".v5-svc-more";
-      scroller.current?.querySelector<HTMLButtonElement>(`[data-card="${card}"] ${next}`)?.focus({preventScroll:true});
+    const root = scroller.current?.querySelector<HTMLElement>(`[data-card="${card}"]`);
+    const target = root?.querySelector<HTMLButtonElement>(open ? ".v5-svc-back" : ".v5-svc-more");
+    if (!root || !target) return;
+
+    // Visibility changes halfway through the CSS flip. Focusing before the
+    // destination is painted is ignored by WebKit. Wait for the real transition,
+    // and leave focus alone if the visitor has already moved elsewhere.
+    const source = document.activeElement;
+    requestAnimationFrame(async () => {
+      const face = target.closest<HTMLElement>(".v5-svc-face");
+      if (!face || !target.isConnected) return;
+      const animations = face.getAnimations().filter(a => "transitionProperty" in a && a.transitionProperty === "visibility");
+      await Promise.allSettled(animations.map(a => a.finished));
+      if (!target.isConnected || face.inert || getComputedStyle(target).visibility !== "visible") return;
+      if (document.activeElement === source || document.activeElement === document.body) {
+        target.focus({preventScroll:true});
+      }
     });
   }
   const scroller = useRef<HTMLDivElement>(null);

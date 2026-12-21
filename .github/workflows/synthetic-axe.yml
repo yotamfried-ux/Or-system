@@ -95,11 +95,18 @@ jobs:
             exit 1
           fi
           # Only publish static test labels, aggregate rule counts and outcomes.
-          jq -c '{total:length, uniqueStates:([.[]|[.width,.role,.label]]|unique|length),
-            passed:map(select(.error==null and (.violations|length)==0))|length,
-            errors:map(select(.error!=null))|length,
-            pendingRules:([.[].incomplete[]?]|group_by(.)|map({id:.[0],states:length})),
-            problems:map(select(.error!=null or (.violations|length)>0) |
-              {role,label,width,stateError:(.error!=null),rules:[.violations[]?.id]})}' "$out/axe-wide.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          node --input-type=module <<'JS' | tee -a "$GITHUB_STEP_SUMMARY"
+          import {readFileSync} from "node:fs";
+          const states=JSON.parse(readFileSync(process.env.VERIFY_OUT_DIR+"/axe-wide.json","utf8"));
+          const uniqueStates=new Set(states.map(s=>JSON.stringify([s.role,s.label,s.width]))).size;
+          const pendingRules={};
+          for (const row of states) for (const id of row.incomplete??[]) pendingRules[id]=(pendingRules[id]??0)+1;
+          const problems=states.filter(s=>s.error || !s.passes || s.violations.length)
+            .map(s=>({role:s.role,label:s.label,width:s.width,stateError:Boolean(s.error),
+              category:/timeout/i.test(s.error)?"timeout":s.error?"assertion":null,
+              rules:(s.violations??[]).map(v=>v.id)}));
+          console.log(JSON.stringify({total:states.length,uniqueStates,passed:states.length-problems.length,
+            errors:states.filter(s=>s.error).length,pendingRules,problems}));
+          if (uniqueStates!==states.length || states.length<81 || problems.length) process.exitCode=1;
+          JS
           test "$status" = 0
-          jq -e 'length>=81 and ([.[]|[.width,.role,.label]]|unique|length)==length and all(.[]; .passes>0 and .error==null and (.violations|length)==0)' "$out/axe-wide.json"

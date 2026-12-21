@@ -109,3 +109,21 @@ Reproduced the tests' exact wait locally without reduced motion. It settles in a
 - Added Playwright project `iphone-safari` (WebKit, iPhone 15 profile) to the deploy E2E jobs, scoped to the public landing specs (`landing-dec12`, `landing-motion`).
 - New `landing-motion.spec.ts` runs with motion ON on all projects: hero headline settles opaque and stays contiguous, the PRIVATE card's back face is what is painted after the flip (hit-test), heading words finish revealing, no horizontal overflow.
 - Local evidence (Chromium only; WebKit download is blocked in the agent sandbox): 14 device profiles from iPhone SE to Galaxy Tab S9 — no overflow, flip and quiz work by tap, 0 console errors. WebKit evidence comes from the deploy run.
+
+## Round 4 — motion layer v2 (Yotam 2026-12-21: "a very, very high level")
+
+Studied the reference (momentus) in a browser. Its techniques: scroll-scrubbed scale-in of images and card frames (0.9→1), spring pops of cards, word blur reveals, copy following headings, count-up numbers. Applied to OR:
+- Sections settle into place while entering (scale .955→1 and a 34px lift, scrubbed by scroll). The transform exists only while a section is entering.
+- Cards and list items pop on a sampled damped spring (`linear()`, ~8% overshoot); opacity stays on ease-out. Track cards don't blur, because a filter flattens 3D flips on iOS Safari.
+- The kicker's lime dash draws in, and the lead and sub copy follow the heading.
+- The "10+" badge pops onto the photo and counts 0→10. Digits are tabular and padded with a figure space, so the width is constant; server HTML stays "10+".
+- Timeline steps land at the reading line: the number springs up with a lime ring, and a lime rule fills along the card's base.
+- Pointer devices get a light sheen across the primary and accent buttons on hover.
+- Reduced motion: none of the above. 0 running animations measured; badge reads "10+".
+
+Evidence (local preview, Chromium):
+- Settle in ~2.4–2.7s at 320/390/1024/1440, with no overflow.
+- axe found 0 violations at 390 and 1440.
+- CLS was 0.0000 at 1440 and 0.0001 at 390.
+- The motion-on spec passes on Pixel 7, desktop and iPhone-sized profiles.
+- Filmstrips were reviewed for about, timeline and tracks.

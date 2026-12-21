@@ -30,7 +30,6 @@ const states = [
     const q = p.locator("#sec-questionnaire");
     for (const [i, name] of ["להתחזק", "קצת ניסיון", "3", /בבית או במכון/].entries()) {
       const toggle = q.locator(".v5-lp-quiz__toggle").nth(i);
-      if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
       const choice = q.locator(".v5-lp-quiz__panel").nth(i).getByRole("radio", { name, exact: typeof name === "string" });
       await choice.check();
