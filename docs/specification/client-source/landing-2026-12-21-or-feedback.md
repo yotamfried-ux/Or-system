@@ -52,3 +52,27 @@ half-turn, back after, nothing mirrored).
 - `npm test` (88 passed), `npm run typecheck`, `npm run check:inventory`, `npm run test:review` (11 passed), `npm run build`: PASS.
 - `tests/e2e/landing-dec12.spec.ts` updated (myth accordion, neutral wording, opaque header, 3+more FAQ, face visibility after flip). It needs the DB-backed stack and runs in the Cloud Build FULL tier before deploy; not run locally (NOT TESTED here).
 - Real-device iOS check of the flip: NOT TESTED here (no device); to be confirmed on Or's phone after deploy.
+
+## Round 3 — motion, hero blend, compact tracks, quiz accordion (2026-12-21, evening)
+
+Requested by Yotam (reference site for motion: a Framer fitness template; screenshots from iPhone and Android).
+
+| Request | Change |
+|---|---|
+| Upgrade animations, in the spirit of the reference | `motion.tsx` `<Words>` splits headings into words. Hero headline sharpens in word by word. Section headings reveal from blur when the section enters, and the about-highlight draws in. Lists and card rows stagger in. Photos open from an inset clip. Scroll-linked hero zoom, copy lift and photo parallax run where scroll timelines are supported. All of it is transform/opacity/filter/clip-path only, scoped to `.v5-armed` (JS on) and off under `prefers-reduced-motion`. |
+| First photo should blend with its background | The desktop hero fade ran toward the card's outer edge and left a hard seam beside the headline. It now melts into the copy side, with a soft vignette on the other edges. |
+| "10+" badge not symmetric | Explicit line break and `nowrap`: the pill hugs its two lines, with 14px/10px padding on each side. |
+| Section title and track cards in one screen (phone and desktop) | Shorter media panels (2.35:1 on phones, 16:8.2 on desktop), a tighter text rhythm, 46px buttons, and a compact flip-card back (it sets the shared card height). On desktop the title and sub-line sit side by side. Measured at 412×800 and 1440×900: the title plus a whole card fit. |
+| Panels touching on mobile | One vertical rhythm: every block in `<main>` is separated by `--lp-stack` (14px on phones, matching the side gutter, up to 32px on desktop). Measured equal at 360/390/768/1024/1440. |
+| Questionnaire as an accordion | All 4 questions are listed and one shows its answers at a time. Answering opens the next unanswered question. A closed answered question shows its answer. `aria-expanded`/`aria-controls`, and closed panels are `inert`. The E2E opens each question before answering. |
+| Closing section in one phone screen | The portrait becomes a band on phones. The headline starts below the chin. |
+| Or's face never cut | Every photo of Or was checked at 360/390/430/768/1024/1440/1920. The closing band and the private-track panel were re-framed on her face (hair to chin). |
+
+Not done yet: track images without people for the online and private tracks. Prompts were sent to Yotam, who will generate them; the shared-track photo stays as is.
+Evidence (local preview, this revision):
+- No horizontal overflow at 320–1920.
+- axe: 0 violations at 390 and 1440.
+- Colour-audit logic: 0 violations at 390/1440, closed and open.
+- CLS: 0.0009 at 1440 and 0 at 390, with motion on.
+- Checks: `npm test` 88 passed, `typecheck`, `test:review` 11/0, `check:inventory` and `build` all pass.
+- The landing E2E runs in the deploy pipeline.

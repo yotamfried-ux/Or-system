@@ -1388,13 +1388,15 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
         height: clamp(520px, 72vh, 680px); /* Or 2026-12-21: headline and CTAs within the first screen */
         min-height: 0;
       }
+  /* 2026-12-21: the fade ran toward the card's outer (left) edge, leaving a hard seam where the
+     photo meets the headline column. It now melts the photo into the copy side (right, inline-start
+     in RTL), with a soft top/bottom/outer vignette so no edge of the photo reads as a cut. */
   .v5-lp-hero__stage-fade {
-        background: linear-gradient(
-          to left,
-          rgba(13, 16, 19, 0.0) 58%,
-          rgba(13, 16, 19, 0.72) 88%,
-          #0d1013 100%
-        );
+        background:
+          linear-gradient(to right, rgba(13, 16, 19, 0) 48%, rgba(13, 16, 19, 0.55) 74%, rgba(13, 16, 19, 0.92) 92%, #0d1013 100%),
+          linear-gradient(to left, rgba(13, 16, 19, 0) 82%, rgba(13, 16, 19, 0.55) 100%),
+          linear-gradient(to top, rgba(13, 16, 19, 0.7) 0%, rgba(13, 16, 19, 0) 26%),
+          linear-gradient(to bottom, rgba(13, 16, 19, 0.45) 0%, rgba(13, 16, 19, 0) 20%);
       }
   .v5-lp-hero__copy {
         order: 1;
@@ -1433,8 +1435,8 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
       padding: 10px 14px;
       box-shadow: 0 12px 26px rgba(20, 24, 25, 0.18);
       display: flex;
-      align-items: baseline;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
       margin: 0;
     }
 .v5-lp-about2__badge strong {
@@ -1447,7 +1449,7 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
       font-size: 12px;
       font-weight: 800;
       line-height: 1.25;
-      max-width: 16ch;
+      white-space: nowrap; /* explicit <br>: the pill hugs both lines, equal padding on each side */
     }
 .v5-lp-about-body-pad {
       padding: 22px 20px 24px;
@@ -1708,3 +1710,260 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; }
 .v5-svc-card[data-card="shared"] .v5-svc-back-note { background: rgba(20, 24, 25, 0.07); border-color: rgba(20, 24, 25, 0.14); }
 /* 2026-12-21: section heads (fit / quiz / FAQ) no longer stick while scrolling — the side text drifting down read as a
    layout bug. They sit at the top of their row like every other section head. */
+
+/* ───────────────────────── Motion layer (2026-12-21) ─────────────────────────
+   Inspired by the reference Yotam sent (momentus): words that sharpen in one by one,
+   photos that open up, staggered cards and a soft scroll-linked parallax.
+   Rules: transform/opacity/filter/clip-path only (no layout shift); everything is
+   scoped to `.v5-armed` (JS on), so without JS all content is plainly visible; and
+   prefers-reduced-motion turns all of it off (see the block at the end). */
+
+/* 1. Headline words — hero on load, section headings when their section enters. */
+.v5-w {
+      display: inline-block;
+      will-change: auto;
+    }
+.v5-armed .v5-lp-hero__title .v5-w {
+      animation: v5-word-in .9s var(--lp-ease) backwards;
+      animation-delay: calc(60ms + var(--i, 0) * 45ms);
+    }
+.v5-armed [data-v5-reveal] h2 .v5-w {
+      opacity: .14;
+      filter: blur(7px);
+      transform: translateY(.28em);
+      transition: opacity .7s var(--lp-ease), filter .8s var(--lp-ease), transform .8s var(--lp-ease);
+      transition-delay: calc(140ms + var(--i, 0) * 60ms);
+    }
+.v5-armed [data-v5-reveal].v5-is-in h2 .v5-w { opacity: 1; filter: none; transform: none; }
+@keyframes v5-word-in {
+      from { opacity: .08; filter: blur(9px); transform: translateY(.32em); }
+    }
+
+/* The lime highlight under "נעים להכיר, אני אור." draws in after the words. */
+.v5-armed [data-v5-reveal] .v5-accent-mark {
+      background-size: 0% 100%;
+      background-repeat: no-repeat;
+      background-position: right center;
+      transition: background-size .9s var(--lp-ease) .55s;
+    }
+.v5-armed [data-v5-reveal].v5-is-in .v5-accent-mark { background-size: 100% 100%; }
+
+/* 2. Hero intro — the photo opens from a soft zoom/blur, then the actions rise in.
+   (No opacity-0 start on the photo or title: they stay the first paint / LCP.) */
+.v5-armed .v5-lp-hero__stage img {
+      animation: v5-hero-photo-in 1.05s var(--lp-ease) backwards;
+    }
+.v5-armed .v5-lp-hero__ctas,
+.v5-armed .v5-lp-hero__stage-pill {
+      animation: v5-rise .7s var(--lp-ease) backwards;
+      animation-delay: .4s;
+    }
+@keyframes v5-hero-photo-in {
+      from { scale: 1.06; filter: blur(6px) brightness(.85); }
+    }
+@keyframes v5-rise {
+      from { opacity: 0; transform: translateY(16px); }
+    }
+
+/* 3. Staggered children — lists and card rows enter one after another.
+   Fill mode `backwards` only, so hover lifts and the track-card flip keep working afterwards. */
+.v5-armed [data-v5-reveal]:not(.v5-is-in) .v5-stagger > * { opacity: 0; }
+.v5-armed [data-v5-reveal].v5-is-in .v5-stagger > * {
+      animation: v5-rise .75s var(--lp-ease) backwards;
+      animation-delay: calc(220ms + var(--si, 0) * 85ms);
+    }
+.v5-stagger > :nth-child(2) { --si: 1; }
+.v5-stagger > :nth-child(3) { --si: 2; }
+.v5-stagger > :nth-child(4) { --si: 3; }
+.v5-stagger > :nth-child(5) { --si: 4; }
+.v5-stagger > :nth-child(6) { --si: 5; }
+.v5-stagger > :nth-child(n+7) { --si: 6; }
+
+/* 4. Photos open up as their section enters (reference: images expanding into place). */
+.v5-armed [data-v5-reveal] .v5-photo-reveal {
+      clip-path: inset(7% 7% 7% 7% round 28px);
+      transition: clip-path 1.15s var(--lp-ease) .1s;
+    }
+.v5-armed [data-v5-reveal].v5-is-in .v5-photo-reveal { clip-path: inset(0 0 0 0 round 0); }
+
+/* 5. Scroll-linked depth, where the browser supports scroll timelines (Chrome, Edge, Safari 26).
+   Others simply get the static layout. */
+@supports (animation-timeline: view()) {
+  .v5-armed .v5-lp-hero__stage img {
+        animation: v5-hero-photo-in 1.05s var(--lp-ease) backwards, v5-drift-zoom linear both;
+        animation-timeline: auto, view();
+        animation-range: normal, exit 0% exit 100%;
+      }
+  .v5-armed .v5-lp-hero__copy {
+        animation: v5-copy-lift linear both;
+        animation-timeline: view();
+        animation-range: exit 15% exit 100%;
+      }
+  .v5-armed .v5-lp-motiv__photo img,
+  .v5-armed .v5-lp-final__portrait img,
+  .v5-armed .v5-lp-about-hero-media img {
+        animation: v5-parallax linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+  @keyframes v5-drift-zoom { to { translate: 0 6%; scale: 1.07; } }
+  @keyframes v5-copy-lift { to { translate: 0 -36px; opacity: .35; } }
+  @keyframes v5-parallax {
+        from { translate: 0 -4%; scale: 1.1; }
+        to { translate: 0 4%; scale: 1.1; }
+      }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v5-armed .v5-w, .v5-armed [data-v5-reveal] h2 .v5-w { opacity: 1 !important; filter: none !important; transform: none !important; }
+  .v5-armed [data-v5-reveal] .v5-stagger > * { opacity: 1 !important; }
+  .v5-armed [data-v5-reveal] .v5-photo-reveal { clip-path: none !important; }
+  .v5-armed [data-v5-reveal] .v5-accent-mark { background-size: 100% 100% !important; }
+}
+
+/* Tracks, compact (Yotam 2026-12-21): the section title and a whole track card should fit in one
+   phone screen together, and the title plus all three cards in one ~900px-tall desktop screen.
+   Shorter media panels, tighter text rhythm, 46px action buttons, no dead space above the buttons. */
+.v5-svc-wrap { padding: 20px 14px 16px; }
+.v5-svc-head { margin-bottom: 0; gap: 6px; }
+.v5-svc-grid { padding: 10px 4px 8px; }
+.v5-svc-card { min-height: 0; }
+.v5-svc-media-box { aspect-ratio: 2.35 / 1; }
+.v5-svc-card-inner-pad { padding: 14px 16px 16px; gap: 10px; justify-content: flex-start; }
+.v5-svc-top-row { margin-bottom: 6px; }
+.v5-svc-card h3 { font-size: 21px; margin-bottom: 8px; }
+.v5-svc-bullets { gap: 7px; margin-bottom: 0; font-size: 14px; line-height: 1.4; }
+.v5-svc-actions { gap: 8px; padding-top: 4px; }
+.v5-svc-actions .v5-btn { min-height: 46px; padding-block: 10px; }
+.v5-svc-dots { margin-top: 4px; }
+@container lp (min-width: 860px) {
+  .v5-svc-wrap { padding: 32px 32px 30px; }
+  .v5-svc-head {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 40px;
+        align-items: end;
+      }
+  .v5-svc-head .v5-lp-kicker { grid-column: 1; }
+  .v5-svc-head .v5-lp-h2 { grid-column: 1; }
+  .v5-svc-head .v5-lp-sub { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin: 0; }
+  .v5-svc-grid { padding: 18px 0 4px; }
+  .v5-svc-media-box { aspect-ratio: 16 / 8.2; }
+  .v5-svc-card-inner-pad { padding: 16px 20px 20px; }
+}
+
+/* Vertical rhythm (Yotam 2026-12-21: two panels touched with no gap on mobile).
+   One rule for the whole page: every block in <main> is separated from the previous one by the same
+   --lp-stack gap, and that gap tracks the side gutter (14px on phones), so the spacing reads as
+   symmetric. Open sections (no panel of their own) add a modest top padding before their heading. */
+.v5-lp { --lp-stack: clamp(14px, 2.6cqi, 32px); }
+.v5-lp main > * + * { margin-top: var(--lp-stack) !important; }
+.v5-lp-section { padding-top: clamp(26px, 4.6cqi, 64px); }
+.v5-lp-about-wrap { padding-top: 0 !important; }
+/* The flip-card back sets the shared card height (both faces share one grid cell), so it is
+   kept as compact as the front: otherwise every front gets an empty band above its buttons. */
+.v5-svc-face--back { padding: 18px 16px 16px !important; gap: 12px; }
+.v5-svc-face--back h4 { font-size: 20px; margin-bottom: 0; }
+.v5-svc-face--back .v5-svc-bullets { font-size: 14px; gap: 8px; margin-bottom: 0; }
+.v5-svc-back-note { padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+@container lp (min-width: 860px) {
+  .v5-svc-face--back { padding: 22px 20px 20px !important; gap: 16px; }
+  .v5-svc-face--back h4 { font-size: 22px; }
+}
+
+/* Questionnaire as an accordion (Yotam 2026-12-21): all four questions are listed; only the open one
+   shows its answers. A closed answered question shows its answer on the row, so the card stays short. */
+.v5-lp-quiz__list { display: grid; gap: 8px; }
+.v5-lp-quiz__q {
+      display: block;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background-color .25s var(--ease);
+    }
+.v5-lp-quiz__q.v5-is-open { border-color: var(--sky); box-shadow: 0 10px 24px -16px rgba(20, 42, 76, 0.35); }
+.v5-lp-quiz__qh { margin: 0; font-size: inherit; }
+.v5-lp-quiz__toggle {
+      width: 100%;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.35;
+      text-align: start;
+      cursor: pointer;
+      border-radius: inherit;
+    }
+.v5-lp-quiz__toggle .v5-num {
+      flex: none;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      background: var(--sky);
+      color: var(--ink);
+      font-size: 12px;
+      transition: background-color .25s var(--ease), color .25s var(--ease);
+    }
+.v5-lp-quiz__q.v5-is-done .v5-lp-quiz__toggle .v5-num { background: var(--primary); color: var(--hi); }
+.v5-lp-quiz__qt { flex: 1 1 auto; min-width: 0; }
+.v5-lp-quiz__picked {
+      flex: none;
+      max-width: 42%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-2);
+      background: var(--sky-soft);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+.v5-lp-quiz__chev {
+      flex: none;
+      width: 9px; height: 9px;
+      margin-inline: 4px 2px;
+      border: solid var(--ink-3);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-2px) rotate(45deg);
+      transition: transform .3s var(--lp-ease);
+    }
+.v5-lp-quiz__q.v5-is-open .v5-lp-quiz__chev { transform: translateY(2px) rotate(-135deg); }
+.v5-lp-quiz__panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows .38s var(--lp-ease);
+    }
+.v5-lp-quiz__q.v5-is-open .v5-lp-quiz__panel { grid-template-rows: 1fr; }
+.v5-lp-quiz__panel > .v5-lp-quiz__fs { min-height: 0; overflow: hidden; }
+.v5-lp-quiz__fs { border: 0; margin: 0; padding: 0 14px; min-width: 0; }
+.v5-lp-quiz__q.v5-is-open .v5-lp-quiz__fs { padding-bottom: 14px; }
+.v5-lp-quiz__fs .v5-lp-chips { padding-top: 2px; }
+.v5-lp-quiz__toggle:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+
+/* Closing, phones (Yotam 2026-12-21): the whole closing panel — headline, chat preview and CTA —
+   should fit in one phone screen. The portrait becomes a short band cropped to Or's face. */
+@container lp (max-width: 759.98px) {
+  /* Band tall enough for Or's whole face (hair to chin); the headline starts below the chin, never over it. */
+  .v5-lp-final__portrait { aspect-ratio: 4 / 2.2; }
+  .v5-lp-final__portrait img { object-position: center 36%; }
+  .v5-lp-final__portrait::after { background: linear-gradient(to top, #101417 0%, rgba(16,20,23,0) 22%); }
+  .v5-lp-final__content-col { margin-top: 0; gap: 14px; padding: 6px 18px 20px; }
+  .v5-lp-final__copy { gap: 10px; }
+  .v5-lp-final__body { font-size: 14.5px; line-height: 1.55; }
+  .v5-lp-chat { padding: 12px 14px; gap: 8px; border-radius: 20px; }
+  .v5-lp-chat__header { padding-bottom: 8px; margin-bottom: 2px; }
+  .v5-lp-chat p { padding: 8px 14px; }
+  .v5-lp-chat__out { font-size: 17px; }
+  .v5-lp-chat__in { font-size: 14px; }
+}
+
+/* Private-training card: Or's portrait in a wide panel — framed on her face (hair to chin) at every width. */
+.v5-svc-card[data-card="private"] .v5-svc-media-box img { object-position: center 36%; }

@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { waLink } from "@/content/business";
 import { QUIZ_QUESTIONS } from "./data";
+import { Words } from "./motion";
 
 const RECS = {
   online: ["ליווי אונליין", "תוכנית אישית באפליקציה, גמישות בזמנים ובקצב אישי, בדיקת טכניקה וליווי שוטף."],
@@ -15,6 +16,20 @@ const DAYS = { "2": "נתכנן סביב שני ימי אימון בשבוע.", 
 /** Suitability questionnaire (V5). Answers stay in the browser; the visitor reviews the WhatsApp message before sending. */
 export function QuizSection() {
   const [a, setA] = useState<Record<string, string>>({});
+  // Accordion (Yotam 2026-12-21): every question is listed, but only one shows its answers at a time.
+  // Picking an answer moves on to the next unanswered question; any question can be reopened to change it.
+  const [open, setOpen] = useState(0);
+  const advance = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const uid = useId();
+  const choose = (i: number, name: string, v: string) => {
+    const next = { ...a, [name]: v };
+    setA(next);
+    clearTimeout(advance.current);
+    const after = QUIZ_QUESTIONS.findIndex((x, k) => k > i && !next[x.name]);
+    const before = QUIZ_QUESTIONS.findIndex((x) => !next[x.name]);
+    const to = after >= 0 ? after : before;
+    if (to >= 0 && to !== i) advance.current = setTimeout(() => setOpen(to), 320);
+  };
   const picked = QUIZ_QUESTIONS.filter((x) => a[x.name]);
   const where = a.where as keyof typeof RECS | undefined;
   let rec: [string, string] | null = where ? [RECS[where][0], RECS[where][1]] : null;
@@ -28,21 +43,40 @@ export function QuizSection() {
     <section id="sec-questionnaire" data-section-key="questionnaire" className="v5-lp-quiz" data-v5-reveal="">
       <div className="v5-lp-quiz__head">
         <p className="v5-lp-kicker">שאלון התאמה</p>
-        <h2 className="v5-lp-h2">לא בטוחים מה מתאים לכם?</h2>
+        <h2 className="v5-lp-h2"><Words>לא בטוחים מה מתאים לכם?</Words></h2>
         <p className="v5-lp-sub">4 שאלות קצרות. בסוף מקבלים כיוון מדויק, ואפשר לשלוח לאור הודעה בוואטסאפ עם התשובות.</p>
       </div>
       <form className="v5-lp-quiz__card" onSubmit={(e) => e.preventDefault()}>
         <progress max={4} value={picked.length} aria-label="התקדמות בשאלון"></progress>
-        {QUIZ_QUESTIONS.map((x, i) => (
-          <fieldset key={x.name} className="v5-lp-quiz__q">
-            <legend><span className="v5-num">{i + 1}.</span> {x.q}</legend>
-            <div className="v5-lp-chips">
-              {x.opts.map(([v, label]) => (
-                <label key={v} className="v5-lp-chip"><input type="radio" name={`q-${x.name}`} value={v} checked={a[x.name] === v} onChange={() => setA((s) => ({ ...s, [x.name]: v }))} /><span>{label}</span></label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
+        <div className="v5-lp-quiz__list">
+          {QUIZ_QUESTIONS.map((x, i) => {
+            const isOpen = open === i;
+            const chosen = x.opts.find((o) => o[0] === a[x.name])?.[1];
+            const panel = `${uid}-q${i}`;
+            return (
+              <div key={x.name} className={`v5-lp-quiz__q${isOpen ? " v5-is-open" : ""}${chosen ? " v5-is-done" : ""}`}>
+                <h3 className="v5-lp-quiz__qh">
+                  <button type="button" className="v5-lp-quiz__toggle" aria-expanded={isOpen} aria-controls={panel} onClick={() => { clearTimeout(advance.current); setOpen(isOpen ? -1 : i); }}>
+                    <span className="v5-num" aria-hidden="true">{chosen ? "✓" : `${i + 1}.`}</span>
+                    <span className="v5-lp-quiz__qt">{x.q}</span>
+                    {chosen && !isOpen && <span className="v5-lp-quiz__picked">{chosen}</span>}
+                    <span className="v5-lp-quiz__chev" aria-hidden="true"></span>
+                  </button>
+                </h3>
+                <div className="v5-lp-quiz__panel" id={panel} inert={!isOpen}>
+                  <fieldset className="v5-lp-quiz__fs">
+                    <legend className="v5-sr-only">{x.q}</legend>
+                    <div className="v5-lp-chips">
+                      {x.opts.map(([v, label]) => (
+                        <label key={v} className="v5-lp-chip"><input type="radio" name={`q-${x.name}`} value={v} checked={a[x.name] === v} onChange={() => choose(i, x.name, v)} /><span>{label}</span></label>
+                      ))}
+                    </div>
+                  </fieldset>
+                </div>
+              </div>
+            );
+          })}
+        </div>
         <div className="v5-lp-quiz__result" aria-live="polite">
           {rec
             ? <><p className="v5-lp-quiz__rec">הכיוון שמתאים לך: <strong>{rec[0]}</strong></p><p style={{fontSize: '14.5px', color: 'var(--ink-2)'}}>{rec[1]}</p></>
