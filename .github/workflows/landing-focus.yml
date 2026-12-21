@@ -96,11 +96,18 @@ jobs:
           done
           curl -fsS "$REVIEW_BASE_URL/api/v1/health" >/dev/null
           status=0
-          npx playwright test tests/e2e/landing-dec12.spec.ts tests/e2e/landing-motion.spec.ts --project="$VIEWPORT" --workers=1 --retries=0 --output="$out/results" > "$out/playwright.log" 2>&1 || status=$?
-          node --input-type=module <<'JS'
+          extra=()
+          if [ "$VIEWPORT" != iphone-safari ]; then extra+=(tests/e2e/a11y.spec.ts); fi
+          npx playwright test "${extra[@]}" tests/e2e/landing-dec12.spec.ts tests/e2e/landing-motion.spec.ts --project="$VIEWPORT" --workers=1 --retries=0 --output="$out/results" > "$out/playwright.log" 2>&1 || status=$?
+          LOG_PATH="$out/playwright.log" node --input-type=module <<'JS'
           import {readFileSync} from "node:fs";
           const report=JSON.parse(readFileSync("docs/frontend/evidence/raw/e2e-results.json","utf8"));
           console.log(JSON.stringify(report.stats));
+          // Only collect static CSS class names and the size where reflow failed.
+          for(const line of readFileSync(process.env.LOG_PATH,"utf8").split("\n")) {
+            const hit=line.match(/CLIPPED .*? (\d+|spacing|text-200|400%-equivalent) (\[.*?\])/);
+            if(hit) console.log(JSON.stringify({width:hit[1],classes:JSON.parse(hit[2]).filter(c=>/^[A-Z0-9]+\.[a-zA-Z0-9_ -]*$/.test(c)).slice(0,12)}));
+          }
           function check(node) {
             for (const t of node.tests??[]) for (const r of t.results) for (const e of r.errors) {
               const msg=(e.message??"").replace(/\x1b\[[0-9;]*m/g,"");
@@ -111,6 +118,6 @@ jobs:
           }
           check(report);
           const s=report.stats;
-          if(report.errors.length || s.expected<6 || s.unexpected || s.skipped || s.flaky) process.exitCode=1;
+          if(report.errors.length || s.expected<7 || s.unexpected || s.skipped || s.flaky) process.exitCode=1;
           JS
           test "$status" = 0

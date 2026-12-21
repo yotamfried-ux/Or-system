@@ -189,3 +189,21 @@ test("both online plans and each comparison cell fit without horizontal scrollin
     expect(dimensions, `plan comparison at ${width}px`).toEqual({ hiddenWidth: 0, clippedCells: 0, wrappedPlanNames: 0 });
   }
 });
+
+test("a tap coinciding with automatic quiz advance keeps the next panel open and later taps can close it", async ({page}) => {
+  await page.goto("/#sec-questionnaire");
+  const quiz = page.locator("#sec-questionnaire");
+  const next = quiz.locator(".v5-lp-quiz__toggle").nth(1);
+  const now = new Date("2026-12-21T10:00:00Z");
+  // Freeze Date.now only. The application's real advance timer still runs.
+  await page.clock.setFixedTime(now);
+  await quiz.getByRole("radio", {name: "להתחזק", exact: true}).check();
+  await expect(next).toHaveAttribute("aria-expanded", "true");
+  await next.click();
+  await expect(next).toHaveAttribute("aria-expanded", "true");
+  await page.clock.setFixedTime(new Date(now.getTime()+1000));
+  await next.click();
+  await expect(next).toHaveAttribute("aria-expanded", "false");
+  await next.click();
+  await expect(quiz.getByRole("radio", {name:"קצת ניסיון",exact:true})).toBeVisible();
+});

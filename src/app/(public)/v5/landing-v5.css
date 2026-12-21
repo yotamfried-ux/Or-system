@@ -230,7 +230,10 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
 .v5-lp-menu summary::-webkit-details-marker { display: none; }
 .v5-lp-menu__panel {
       inset-inline-end: 0;
-      background: var(--surface);
+      background: var(--primary);
+      color: var(--surface);
+      max-height: calc(100dvh - 100px);
+      overflow-y: auto;
       width: min(260px, 82cqi);
       box-shadow: var(--shadow);
       border: 1px solid var(--line);
@@ -244,7 +247,7 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
     }
 .v5-lp-menu__panel a:not(.v5-btn) {
       min-height: 44px;
-      color: var(--ink);
+      color: var(--surface);
       border-radius: 12px;
       align-items: center;
       padding: 0 12px;
@@ -252,7 +255,8 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
       text-decoration: none;
       display: flex;
     }
-.v5-lp-menu__panel a:not(.v5-btn):hover { background: var(--sky-soft); }
+.v5-lp-menu__panel a:not(.v5-btn):hover { background: var(--navy-2); }
+.v5-lp-menu__panel a:not(.v5-btn):focus-visible { outline: 3px solid var(--hi); outline-offset: -3px; }
 @container lp (min-width: 900px) {
   .v5-lp-pill__links { display: flex; }
   .v5-lp-pill__login { display: inline-flex; }
@@ -2039,11 +2043,12 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
           inset: 0;
           z-index: -1;
           background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .42) 50%, transparent 68%);
-          transform: translateX(110%);
-          transition: transform .9s var(--lp-ease);
+          background-size: 320% 100%;
+          background-position: 0% 50%;
+          transition: background-position .9s var(--lp-ease);
           pointer-events: none;
         }
-    .v5-btn--accent:hover::after, .v5-btn--primary:hover::after { transform: translateX(-110%); }
+    .v5-btn--accent:hover::after, .v5-btn--primary:hover::after { background-position: 100% 50%; }
   }
 }
 .v5-lp-about2__badge bdi { font-variant-numeric: tabular-nums; }
@@ -2055,3 +2060,16 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
       from { box-shadow: 0 0 0 0 rgba(216, 233, 94, .7); }
       to { box-shadow: 0 0 0 16px rgba(216, 233, 94, 0); }
     }
+
+/* Long Hebrew labels must reflow within the card and hero at large text sizes. */
+.v5-svc-actions .v5-btn,
+.v5-lp-hero__ctas .v5-btn,
+.v5-lp-cta {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  line-height: 1.35;
+  padding-block: 10px;
+  text-align: center;
+}
