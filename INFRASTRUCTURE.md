@@ -76,6 +76,7 @@
 
 ## 7. Unresolved Questions
 
+- **Deferred cloud work (2026-12-22):** scheduled jobs, point-in-time recovery, on-demand backups, restore drill, deletion protection, email provider and alerts are **not active**. See [open cloud gaps](docs/runbooks/open-cloud-gaps.md).
 - Client billing handover for `or-review-client` (`db-f1-micro` cost).
 - Provisioning dedicated GCS bucket for private user/coach file uploads before production launch.
 - Updating `.github/workflows/backend.yml` from Docker Supabase CLI to plain PostgreSQL 15 + `pgTAP`.

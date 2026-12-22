@@ -3,7 +3,7 @@
 ## Backup Configuration (Verified Live 2026-12-13)
 - **Instance:** `or-review-pg` (`POSTGRES_15`, `us-central1-c`, `db-f1-micro`)
 - **Automated Backups:** `enabled: true`, `retainedBackups: 7`, `startTime: 02:00` UTC
-- **PITR / Transaction Logs:** `transactionLogRetentionDays: 7`
+- **PITR:** not enabled as of 2026-12-21. `transactionLogRetentionDays: 7` is only the retention setting. See [open cloud gaps](open-cloud-gaps.md).
 - **GCS Buckets:** `GCS_PROGRESS_BUCKET`, `GCS_TECHNIQUE_BUCKET`, `GCS_MEDICAL_BUCKET`, `GCS_SITE_BUCKET`, `GCS_PROFESSIONAL_BUCKET`
 
 ## Golden Rule: NEVER Restore Over Production
