@@ -45,10 +45,23 @@ candidate="$(tagged <<<"$snapshot")" || { echo "Expected a unique zero-traffic c
 revision="$(jq -er '.revisionName' <<<"$candidate")"
 url="$(jq -er '.url' <<<"$candidate")"
 [[ "$revision" == "$CLOUD_RUN_SERVICE"-* && "$revision" != "$previous" && "$url" =~ ^https://[a-z0-9.-]+\.run\.app$ ]]
+# Cloud Run resolves an OCI image index (e.g. BuildKit + attestation manifest)
+# to its linux/amd64 child manifest digest in spec.containers[0].image.
+repo_ref="${DEPLOY_IMAGE%@*}"
+expected_images=("$DEPLOY_IMAGE")
+if command -v docker >/dev/null 2>&1; then
+  amd64_digest="$(docker buildx imagetools inspect "$DEPLOY_IMAGE" --raw 2>/dev/null |
+    jq -r '(.manifests // [])[] | select(.platform.os=="linux" and .platform.architecture=="amd64") | .digest' 2>/dev/null |
+    head -n 1 || true)"
+  if [[ "$amd64_digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+    expected_images+=("${repo_ref}@${amd64_digest}")
+  fi
+fi
+expected_json="$(printf '%s\n' "${expected_images[@]}" | jq -R . | jq -s .)"
 gcloud run revisions describe "$revision" "${scope[@]}" --format=json |
-  jq -e --arg sha "$GITHUB_SHA" --arg image "$DEPLOY_IMAGE" --arg service "$CLOUD_RUN_SERVICE" '
+  jq -e --arg sha "$GITHUB_SHA" --argjson images "$expected_json" --arg service "$CLOUD_RUN_SERVICE" '
     .metadata.labels."commit-sha"==$sha and .metadata.labels."serving.knative.dev/service"==$service and
-    .spec.containers[0].image==$image and any(.status.conditions[]; .type=="Ready" and .status=="True")' >/dev/null
+    (.spec.containers[0].image as $img | any($images[]; . == $img)) and any(.status.conditions[]; .type=="Ready" and .status=="True")' >/dev/null
 check_code() {
   local code
   code="$(curl --connect-timeout 5 --max-time 12 -sS -o /dev/null -w '%{http_code}' "$url$1")"
