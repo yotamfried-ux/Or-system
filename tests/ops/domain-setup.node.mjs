@@ -24,8 +24,7 @@ reply() { printf '%s' "$2" >"$out"; printf '%s' "$1"; }
 case "$method $url" in
   *siteVerification/v1/token) if [[ "$MODE" == no-api ]]; then reply 403 '{"error":{"status":"PERMISSION_DENIED","message":"SECRET-DETAIL"}}'; else reply 200 '{"token":"google-site-verification=abc"}'; fi;;
   *siteVerification/v1/webResource*) if [[ "$MODE" == not-yet ]]; then reply 400 '{"error":{"message":"SECRET-DETAIL"}}'; else reply 200 '{}'; fi;;
-  "GET https://api.resend.com/domains") if [[ "$MODE" == send-only ]]; then reply 401 '{"name":"restricted_api_key","message":"SECRET-DETAIL"}'; elif [[ "$MODE" == existing ]]; then reply 200 '{"data":[{"id":"${id}","name":"app.example.com"}]}'; else reply 200 '{"data":[]}'; fi;;
-  "POST https://api.resend.com/domains") reply 201 '{"id":"${id}"}';;
+  "GET https://api.resend.com/domains") if [[ "$MODE" == send-only ]]; then reply 401 '{"name":"restricted_api_key","message":"SECRET-DETAIL"}'; elif [[ "$MODE" != new ]]; then reply 200 '{"data":[{"id":"${id}","name":"app.example.com"}]}'; else reply 200 '{"data":[]}'; fi;;
   "POST https://api.resend.com/domains/${id}/verify") reply 200 '{}';;
   "GET https://api.resend.com/domains/${id}") reply 200 '${JSON.stringify({ status: "pending", records })}';;
   *) reply 500 '{}';;
@@ -46,17 +45,18 @@ esac
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
-test("records prints every DNS value and adds the mail domain only once", () => {
-  for (const mode of ["new", "existing"]) {
-    const { status, stdout, stderr, calls } = run("records", mode);
-    assert.equal(status, 0, stderr);
-    assert.deepEqual(stdout.trim().split("\n"), [
-      "CNAME | app | ghs.googlehosted.com", "TXT | @ | google-site-verification=abc",
-      "MX | send.app | feedback-smtp.eu-west-1.amazonses.com | priority 10", "TXT | resend._domainkey.app | p=PUBLIC",
-    ]);
-    assert.equal(calls.includes("CALL POST https://api.resend.com/domains\n"), mode === "new");
-    assert.doesNotMatch(calls, /domain-mappings/);
-  }
+test("records prints every DNS value and changes nothing", () => {
+  const { status, stdout, stderr, calls } = run("records", "existing");
+  assert.equal(status, 0, stderr);
+  assert.deepEqual(stdout.trim().split("\n"), [
+    "CNAME | app | ghs.googlehosted.com", "TXT | @ | google-site-verification=abc",
+    "MX | send.app | feedback-smtp.eu-west-1.amazonses.com | priority 10", "TXT | resend._domainkey.app | p=PUBLIC",
+  ]);
+  assert.doesNotMatch(calls, /domain-mappings/);
+  const absent = run("records", "new");
+  assert.equal(absent.status, 1);
+  assert.match(absent.stdout, /google-site-verification=abc[\s\S]*not in the Resend account/);
+  for (const each of [calls, absent.calls]) assert.doesNotMatch(each, /POST https:\/\/api\.resend/);
 });
 
 test("a refused source is named, the other one is still printed, and the run fails", () => {

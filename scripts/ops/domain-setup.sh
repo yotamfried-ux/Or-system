@@ -41,17 +41,13 @@ ownership_code() {
 }
 
 resend=https://api.resend.com
-resend_domain() { # prints the id; creates the domain only for `records`
+# Prints the id. Never adds the domain: the owner does that in their own account, and the stored key may belong to another.
+resend_domain() {
   local status id
   status="$(call GET "$resend/domains" "$RESEND_KEY")"
   [[ "$status" == 200 ]] || { echo "Resend refused the stored key ($status, $(reason))." >&2; return 1; }
   id="$(jq -r --arg h "$HOST" '[.data[]? | select(.name==$h) | .id][0] // empty' "$work/body")"
-  if [[ -z "$id" && "$action" == records ]]; then
-    status="$(call POST "$resend/domains" "$RESEND_KEY" "$(jq -nc --arg h "$HOST" '{name:$h,region:"eu-west-1"}')")"
-    [[ "$status" == 200 || "$status" == 201 ]] || { echo "Resend did not add the domain ($status, $(reason))." >&2; return 1; }
-    id="$(jq -r '.id // empty' "$work/body")"
-  fi
-  [[ "$id" =~ ^[0-9a-f-]{36}$ ]] || { echo "The domain is not in Resend." >&2; return 1; }
+  [[ "$id" =~ ^[0-9a-f-]{36}$ ]] || { echo "The domain is not in the Resend account of the stored key." >&2; return 1; }
   echo "$id"
 }
 key() { gcloud secrets versions access latest --secret=RESEND_API_KEY --project="$GCP_PROJECT" 2>/dev/null; }
