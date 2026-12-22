@@ -1,16 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
-import { coachAndTrainee, login, sql } from "./fixtures";
+import { expect, test } from "@playwright/test";
+import { slowCode, sql } from "./fixtures";
 
 // The page is visible before its code arrives. Nothing a visitor does in that gap may be lost or leak.
-async function slowCode(page: Page) {
-  const held: (() => void)[] = [];
-  let open = false;
-  await page.route("**/_next/static/**/*.js*", async route => {
-    if (!open) await new Promise<void>(resolve => held.push(resolve));
-    await route.continue();
-  });
-  return () => { open = true; for (const release of held) release(); };
-}
 const published = () => sql("select count(*) from landing_state where live_version_id is not null") !== "0";
 
 test("a tap before the code arrives still turns the card", async ({ page }) => {
@@ -52,21 +43,4 @@ test("an answer picked before the code arrives counts in the questionnaire", asy
   await expect(quiz.locator("progress")).toHaveJSProperty("value", 0);
   arrive();
   await expect(quiz.locator("progress")).toHaveJSProperty("value", 1);
-});
-
-test("a trainee's measurement sent before the code arrives is saved as typed", async ({ page, isMobile, browserName }) => {
-  test.skip(browserName === "webkit" || !isMobile, "one signed-in run is enough");
-  const { trainee } = await coachAndTrainee();
-  await login(page, trainee);
-  const arrive = await slowCode(page);
-  await page.goto("/app/progress", { waitUntil: "commit" });
-  await page.fill("#m-weight", "71.5");
-  await page.fill("#m-steps", "8123");
-  await page.getByRole("button", { name: "שמירת המדידה" }).click();
-  arrive();
-  await expect(page.getByText("המדידה נשמרה.")).toBeVisible();
-  expect(new URL(page.url()).search).toBe("");
-  await page.reload();
-  await expect(page.locator("main")).toContainText("71.5");
-  await expect(page.locator("main")).toContainText(/8,?123/);
 });

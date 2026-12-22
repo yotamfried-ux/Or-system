@@ -140,3 +140,14 @@ export function extraRoster(coach: Account, count: number) {
       ${people.map(p => `('${p.rel}','${coach.id}','${p.id}')`).join(",")};`);
   return people;
 }
+
+/** Holds back the page's code until the returned function is called, as on a slow connection. */
+export async function slowCode(page: Page) {
+  const held: (() => void)[] = [];
+  let open = false;
+  await page.route("**/_next/static/**/*.js*", async route => {
+    if (!open) await new Promise<void>(resolve => held.push(resolve));
+    await route.continue();
+  });
+  return () => { open = true; for (const release of held) release(); };
+}
