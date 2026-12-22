@@ -12,7 +12,7 @@ State read from the live project on 2026-12-22 at 19:31 UTC (`production-ops` �
 | 6 | Email provider | **Open.** No verified sending domain. No password reset, activation or notification emails. Or copies invitation links by hand. Self-registration stays closed. | Domain and DNS access from the owner, then the [mail runbook](mail-and-auth-emails.md). Inspect the queue before resuming the job, so old messages are not sent. |
 | 7 | Alerts | **Partly closed.** Four policies are enabled (report). | Send one harmless test alert and confirm that the recipient got it and its recovery message. |
 | 8 | Runtime permissions | **Open.** The application's service account holds `roles/editor` (report), which is far more than it needs. | Replace it with narrow roles, one at a time, with a rollback. |
-| 9 | Old candidate addresses | **Open until the next deployment.** Failed releases left `cand-*` addresses of old versions reachable on the live database (seen in deployment 51104345120). | The deployment now closes them after a verified release. Confirm in `production-ops` → `status`. |
+| 9 | Old candidate addresses | **Open until the next completed deployment** (51151401018 stopped before promotion: browser packages downloaded too slowly on the runner). Failed releases left `cand-*` addresses of old versions reachable on the live database (seen in deployment 51104345120). | The deployment now closes them after a verified release. Confirm in `production-ops` → `status`. |
 
 An AI agent with cloud permissions can use the [ready prompt](../handoff/cloud-gaps-agent-prompt.md).
 
