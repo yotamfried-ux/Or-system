@@ -24,6 +24,9 @@ permissions:
 
 jobs:
   analyze:
+    # Free for public repositories. While private, enable only after the owner verifies usage rights.
+    # Both CI and production verification run the offline Semgrep rules regardless.
+    if: vars.CODEQL_LICENSE_CONFIRMED == 'true' || github.event.repository.visibility == 'public'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -43,16 +46,4 @@ jobs:
           set -euo pipefail
           sarif="../results/javascript.sarif"
           test -f "$sarif"
-          total="$(jq '[.runs[].results[]] | length' "$sarif")"
-          errors="$(jq '[.runs[].results[] | select(.level == "error")] | length' "$sarif")"
-          warnings="$(jq '[.runs[].results[] | select(.level == "warning")] | length' "$sarif")"
-          {
-            echo "### CodeQL Security Scan (`javascript-typescript`, `security-extended`)"
-            echo "- Total findings: \`$total\`"
-            echo "- Error-level (High/Critical): \`$errors\`"
-            echo "- Warning-level: \`$warnings\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$errors" -gt 0 ]; then
-            jq -r '.runs[].results[] | select(.level == "error") | "- [\(.ruleId)] \(.message.text)"' "$sarif"
-            exit 1
-          fi
+          node scripts/verify/codeql-results.mjs "$sarif" | tee -a "$GITHUB_STEP_SUMMARY"

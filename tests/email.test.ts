@@ -48,6 +48,8 @@ describe("email delivery infrastructure", () => {
       RESEND_API_KEY: process.env.RESEND_API_KEY,
       EMAIL_FROM: process.env.EMAIL_FROM,
       NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+      APP_ORIGIN: process.env.APP_ORIGIN,
+      RESEND_WEBHOOK_SECRET: process.env.RESEND_WEBHOOK_SECRET,
       EMAIL_SMTP_HOST: process.env.EMAIL_SMTP_HOST,
       EMAIL_SMTP_USER: process.env.EMAIL_SMTP_USER,
       EMAIL_SMTP_PASS: process.env.EMAIL_SMTP_PASS,
@@ -55,8 +57,12 @@ describe("email delivery infrastructure", () => {
     try {
       delete process.env.EMAIL_PROVIDER;
       process.env.EMAIL_FROM = "noreply@example.com";
+      delete process.env.APP_ORIGIN;
+      delete process.env.RESEND_WEBHOOK_SECRET;
       process.env.NEXT_PUBLIC_APP_URL = "https://example.com";
       process.env.RESEND_API_KEY = "re_test_123";
+      expect(resolveEmailTransport()).toBeNull();
+      process.env.RESEND_WEBHOOK_SECRET = "whsec_" + Buffer.alloc(32,1).toString("base64");
       expect(resolveEmailTransport()?.provider).toBe("resend");
 
       // Explicit EMAIL_PROVIDER=resend fails closed if RESEND_API_KEY is missing, even if SMTP/Gmail exist
@@ -142,9 +148,9 @@ describe("email delivery infrastructure", () => {
         ],
       })
       .mockResolvedValueOnce({ rows: [{ stale: true }] }) // o1 stale check
-      .mockResolvedValueOnce({ rows: [] }) // o1 cancel update
-      .mockResolvedValueOnce({ rows: [] }) // o2 sent update
-      .mockResolvedValueOnce({ rows: [] }); // o3 dead_letter update
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 }) // o1 cancel update
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 }) // o2 sent update
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 }); // o3 dead_letter update
 
     const send = vi
       .fn()
@@ -196,4 +202,35 @@ describe("email delivery infrastructure", () => {
       verifySvixSignature(body, { id, timestamp: ts, signature: `v1,${sig}` }, undefined, nowSec * 1000),
     ).toEqual({ ok: false, reason: "webhook_not_configured" });
   });
+});
+
+it("isolates the explicit ephemeral receiver and rejects invalid provider receipts", async () => {
+  const request = vi.fn().mockResolvedValue(new Response("{}", {status: 200}));
+  vi.stubGlobal("fetch", request);
+  vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://example.test");
+  vi.stubEnv("EMAIL_FROM", "test@example.test");
+  vi.stubEnv("EMAIL_PROVIDER", "test_loopback");
+  vi.stubEnv("RESEND_API_KEY", "synthetic-unused");
+  vi.stubEnv("EMAIL_API_URL_LOOPBACK", "http://127.0.0.1:3199/emails");
+  vi.stubEnv("OR_EPHEMERAL", "0");
+  try {
+    expect(resolveEmailTransport()).toBeNull();
+    vi.stubEnv("OR_EPHEMERAL", "1");
+    const local = resolveEmailTransport();
+    expect(local?.provider).toBe("resend");
+    vi.stubEnv("EMAIL_PROVIDER", "resend");
+    expect(resolveEmailTransport()).toBeNull();
+    vi.stubEnv("EMAIL_PROVIDER", "test_loopback");
+    vi.stubEnv("EMAIL_API_URL_LOOPBACK", "https://example.test/emails");
+    expect(resolveEmailTransport()).toBeNull();
+    const out = await local?.send({to:"test@example.test", subject:"test", text:"test", idempotencyKey:"test"});
+    expect(out).toMatchObject({ok:false,errorCode:"INVALID_RECEIPT",errorClass:"transient"});
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledWith("http://127.0.0.1:3199/emails",expect.objectContaining({
+      redirect:"error", headers:expect.objectContaining({Authorization:"Bearer test-loopback"}),
+    }));
+  } finally {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  }
 });

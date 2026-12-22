@@ -1,0 +1,79 @@
+import {test,expect,type Page} from "@playwright/test";
+import {randomUUID} from "node:crypto";
+import {admin,createAccount,rpc,sql} from "./fixtures";
+import {synthetic} from "../../scripts/verify/fixture.mjs";
+
+async function loseCommittedResponse(page:Page) {
+  await page.route("**/coach/reports*",async route=>{
+    if(!route.request().headers()["next-action"]) return route.continue();
+    await route.fetch();
+    await route.abort("failed");
+    await page.unroute("**/coach/reports*");
+  });
+}
+
+test("a confirmed choice survives search and lost payment and refund responses reconcile after reload",async({page,baseURL})=>{
+  test.setTimeout(180000);
+  const ref=randomUUID();
+  const owner=await synthetic(ref+"@e2e.or.test",randomUUID(),true,true);
+  await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
+  const customer=await createAccount("ledger","בדיקת "+ref.slice(0,8));
+  const {token}=await rpc<{token:string}>(owner.client,"create_invitation_v1",{p_email:customer.email});
+  const rel=await rpc<string>(customer.client,"accept_invitation_v1",{p_token:token});
+  await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
+  // A payment made today is beyond the first page when earlier days are busy.
+  // Include yesterday explicitly even on the first day of the local month.
+  const prior=await createAccount("prior","תשלומים קודמים");
+  const invite=await rpc<{token:string}>(owner.client,"create_invitation_v1",{p_email:prior.email});
+  const earlier=await rpc<string>(prior.client,"accept_invitation_v1",{p_token:invite.token});
+  const yesterday=sql("select (now() at time zone 'Asia/Jerusalem')::date-1");
+  sql(`insert into public.payment_records(id,relationship_id,amount_minor,currency,method,received_on,recorded_by,request)
+    select gen_random_uuid(),'${earlier}',500,'ILS','cash','${yesterday}','${owner.id}',jsonb_build_object('n',n)
+    from generate_series(1,26) n`);
+  await page.goto("/coach/reports?from="+yesterday);
+  const choice=page.locator("#pay-client");
+  const search=page.locator("#pay-client-q");
+  const submit=page.getByRole("button",{name:"רישום תשלום ידני"});
+  await expect(choice).toHaveValue("");
+  await expect(submit).toBeDisabled();
+  await search.fill(customer.name);
+  await search.press("Enter");
+  await choice.selectOption(rel);
+  await search.fill("absent-"+ref);
+  await search.press("Enter");
+  await expect(page.getByText("אין מתאמנות תואמות.")).toBeVisible();
+  await expect(choice).toHaveValue(rel);
+  await page.locator("#pay-amount").fill("123.45");
+  await page.locator("#pay-ref").fill(ref);
+  await loseCommittedResponse(page);
+  await submit.click();
+  const ledger=`select count(*),sum(amount_minor) from payment_records where relationship_id='${rel}'`;
+  await expect.poll(()=>sql(ledger)).toBe("1|12345");
+  await page.reload();
+  await page.getByText("בדיקת מצב הרישום").click();
+  await expect(page.getByText(/הפעולה הקודמת כבר נרשמה/)).toBeVisible();
+  await page.getByText("התחלת פעולה חדשה").click();
+  const row=page.getByRole("row").filter({hasText:ref});
+  const pager=page.getByRole("navigation",{name:"תשלומים",exact:true});
+  await expect(row).toHaveCount(0);
+  for(let current=1;!(await row.count());current++) {
+    const next=pager.getByRole("link",{name:"הבא",exact:true});
+    await expect(next).toBeVisible();
+    await next.click();
+    await expect(pager).toContainText("עמוד "+(current+1)+" מתוך");
+  }
+  await expect(row).toContainText("123.45");
+  await row.getByText("החזר",{exact:true}).click();
+  await row.getByLabel("סכום החזר").fill("23.45");
+  await row.getByLabel("סיבת החזר").fill("החזר חלקי");
+  await loseCommittedResponse(page);
+  await row.getByText("אישור החזר").click();
+  const refunds=`select count(*),sum(r.amount_minor) from payment_refunds r join payment_records p on p.id=r.payment_id where p.relationship_id='${rel}'`;
+  await expect.poll(()=>sql(refunds)).toBe("1|2345");
+  await page.reload();
+  await row.getByText("החזר",{exact:true}).click();
+  await row.getByText("בדיקת מצב הרישום").click();
+  await expect(row.getByText(/הפעולה הקודמת כבר נרשמה/)).toBeVisible();
+  expect(sql(ledger)).toBe("1|12345");
+  expect(sql(refunds)).toBe("1|2345");
+});

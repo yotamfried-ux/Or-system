@@ -3,33 +3,38 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/icons";
 import { classifications, groupLabels, groupProblem, groupRule, setProblem, toPayload, validate, type ExerciseRx, type Group, type GroupType, type SetRx, type Workout } from "@/lib/programs/model";
-import { publishProgram } from "../actions";
+import { usePicker } from "./picker";
+import type {Options, Choice} from "./options";
+import { publishProgram,saveTemplate } from "../actions";
 
 type Lib = { id: string; name: string; category: string };
 const uid = () => crypto.randomUUID();
 import { prescribed, reducedVolume, type Defaults } from "@/lib/programs/training";
 const num = (v: string): number | "" => (v.trim() === "" ? "" : Number(v));
 
-export function Builder({ prefs, suggestions, programId, initialName, initialWorkouts, version, library, clients }: {
-  prefs:Defaults; suggestions:{id:string;reasons:string[]}[]; programId: string; initialName: string; initialWorkouts: Workout[]; version: number; library: Lib[]; clients: { relationshipId: string; name: string }[];
+export function Builder({ reviewPage, prefs, suggestions, programId, initialName, initialWorkouts, version, library, clients, template }: {
+  reviewPage:number; prefs:Defaults; suggestions:{id:string;name:string;reasons:string[]}[]; programId: string; initialName: string; initialWorkouts: Workout[]; version: number; library: Options; clients: Options; template:{kind:string;who:string;revision:number}|null;
 }) {
   const [accessory,setAccessory]=useState(false);
   const [original,setOriginal]=useState<Workout[]|null>(null);
   const [approved,setApproved]=useState(false);
   const router = useRouter();
   const [name, setName] = useState(initialName);
-  const [workouts, setWorkouts] = useState<Workout[]>(initialWorkouts.length ? initialWorkouts : [{ uid: uid(), key: "A", name: "אימון A", classification: "full_body", groups: [] }]);
+  const [workouts, changeWorkouts] = useState<Workout[]>(initialWorkouts.length ? initialWorkouts : [{ uid: uid(), key: "A", name: "אימון A", classification: "full_body", groups: [] }]);
+  const [draftRevision,setDraftRevision]=useState(template?.revision??0);
+  const [reviewable,setReviewable]=useState(Boolean(template?.revision));
+  function setWorkouts(value: React.SetStateAction<Workout[]>) { setApproved(false); setReviewable(false); changeWorkouts(value); }
   const [active, setActive] = useState(0);
-  const [query, setQuery] = useState("");
-  const [pickerLimit, setPickerLimit] = useState(40);
+  const exercises = usePicker("exercise",library);
+  const customers = usePicker("client",clients);
+  const [selected,setSelected] = useState<Choice|null>(null);
+  const assignTo = selected?.id;
+  const choices = selected && !customers.items.some(c=>c.id===selected.id) ? [selected,...customers.items] : customers.items;
   const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
-  const [assignTo, setAssignTo] = useState("");
+
   const [pending, start] = useTransition();
   const w = workouts[active];
   const problems = useMemo(() => validate(name, workouts), [name, workouts]);
-  const allResults = library.filter((l) => !query || l.name.includes(query) || l.category.includes(query));
-  const results = allResults.slice(0, pickerLimit);
-
   function patchWorkout(fn: (w: Workout) => Workout) { setWorkouts((all) => all.map((x, i) => (i === active ? fn(x) : x))); setMsg(null); }
   function patchGroup(gi: number, fn: (g: Group) => Group) { patchWorkout((x) => ({ ...x, groups: x.groups.map((g, i) => (i === gi ? fn(g) : g)) })); }
   function patchExercise(gi: number, ei: number, fn: (e: ExerciseRx) => ExerciseRx) { patchGroup(gi, (g) => ({ ...g, exercises: g.exercises.map((e, i) => (i === ei ? fn(e) : e)) })); }
@@ -39,44 +44,76 @@ export function Builder({ prefs, suggestions, programId, initialName, initialWor
     // Append to the last linked group if it still needs exercises, otherwise start a regular group.
     patchWorkout((x) => {
       const last = x.groups.at(-1);
-      const needsMore = last && ((last.type === "superset" && last.exercises.length < 2) || (last.type === "giant_set" && last.exercises.length < 12 && last.exercises.length < 4));
+      const needsMore = last && ((last.type === "superset" && last.exercises.length < 2) || (last.type === "giant_set" && last.exercises.length < 4));
       const ex: ExerciseRx = { uid: uid(), exercise_id: l.id, name: l.name, sets: prescribed(prefs,accessory) };
       if (needsMore && last) return { ...x, groups: x.groups.map((g) => (g === last ? { ...g, exercises: [...g.exercises, ex] } : g)) };
       return { ...x, groups: [...x.groups, { uid: uid(), type: "regular", exercises: [ex] }] };
     });
   }
 
+  function storeDraft(){
+    if(!template||pending) return;
+    if(problems.length){setMsg({kind:"error",text:"השלימי את התרגילים והסטים לפני שמירה לבדיקה."});return;}
+    start(async()=>{
+      try {
+        const r=await saveTemplate(programId,draftRevision,name.trim(),toPayload(workouts),template.who,template.kind);
+        if(!r.ok){setMsg({kind:"error",text:r.message});return;}
+        setApproved(false);
+        setDraftRevision(r.data.revision);
+        setReviewable(false);
+        setMsg({kind:"ok",text:"הטיוטה נשמרה לבדיקה. טרם פורסמה."});
+        router.replace("/coach/programs/new?draft="+programId,{scroll:false});
+      } catch {setMsg({kind:"error",text:"לא התקבל אישור שמירה. בדקי את רשימת הטיוטות."});}
+    });
+  }
   function save() {
-    if(original && !approved) return;
+    if(template&&!reviewable) return;
+    if((original || template) && !approved) return;
     if (problems.length) { setMsg({ kind: "error", text: "יש לתקן את הנקודות שמסומנות לפני פרסום." }); return; }
     start(async () => {
-      const r = await publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null, original ? {approved} : null);
+      const r = await publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null, original ? {approved} : null, template ? {approved,revision:draftRevision} : null);
       if (r.ok) { setOriginal(null); setApproved(false); setMsg({ kind: "ok", text: `גרסה ${r.data.version} פורסמה${assignTo ? " ושויכה" : ""}. מתאמנות עם גרסה קודמת ממשיכות איתה עד שיוך חדש.` }); router.replace(`/coach/programs/${programId}`); router.refresh(); }
       else setMsg({ kind: "error", text: r.message });
     });
   }
 
   return (
-    <div className="pb">
+    <div className="pb" aria-busy={pending}>
+      <fieldset disabled={pending} style={{border:0,padding:0,minWidth:0,margin:0,display:"grid",gap:16,gridTemplateColumns:"minmax(0,1fr)"}}>
       <header className="page-head">
         <div className="stack-sm" style={{ flex: "1 1 320px" }}>
-          <p className="meta">{version ? <>גרסה מפורסמת אחרונה: <bdi className="num">{version}</bdi> · פרסום יוצר גרסה <bdi className="num">{version + 1}</bdi></> : "תוכנית חדשה · טיוטה במכשיר עד הפרסום"}</p>
+          <p className="meta">{version ? <>גרסה מפורסמת אחרונה: <bdi className="num">{version}</bdi> · פרסום יוצר גרסה <bdi className="num">{version + 1}</bdi></> : template?"תוכנית חדשה · טיוטה לבדיקה":"תוכנית חדשה · טיוטה במכשיר עד הפרסום"}</p>
           <h1 className="sr-only">{isNewTitle(name)}</h1>
           <label className="sr-only" htmlFor="pname">שם התוכנית</label>
-          <input id="pname" className="pb-title" value={name} onChange={(e) => { setName(e.target.value); setMsg(null); }} placeholder="שם התוכנית" maxLength={160} />
+          <input id="pname" className="pb-title" value={name} onChange={(e) => { setApproved(false); setReviewable(false); setName(e.target.value); setMsg(null); }} placeholder="שם התוכנית" maxLength={160} />
         </div>
         <div className="row">
-          <label className="sr-only" htmlFor="assign">שיוך אחרי פרסום</label>
-          <select id="assign" className="select" style={{ width: "auto", minWidth: 200 }} value={assignTo} onChange={(e) => setAssignTo(e.target.value)}>
-            <option value="">בלי שיוך עכשיו</option>
-            {clients.map((c) => <option key={c.relationshipId} value={c.relationshipId}>לשייך ל{c.name}</option>)}
-          </select>
-          <button className="btn btn--primary" onClick={save} disabled={pending|| (!!original&&!approved)} aria-describedby="pb-status">{pending ? "מפרסמת…" : `פרסום גרסה ${version + 1}`}</button>
+          <div className="stack-sm pb-clients">
+            <label htmlFor="clientq">חיפוש לקוח לשיוך</label>
+            <input id="clientq" type="search" className="input" {...customers.input} />
+            {customers.controls}
+            <label className="sr-only" htmlFor="assign">שיוך אחרי פרסום</label>
+            <select id="assign" className="select" disabled={pending} value={assignTo ?? ""} onChange={e=>setSelected(choices.find(c=>c.id===e.target.value) ?? null)}>
+              <option value="">בלי שיוך עכשיו</option>
+              {choices.map(c=><option key={c.id} value={c.id}>לשייך ל{c.name}</option>)}
+            </select>
+          </div>
+          {template&&<div className="stack-sm">
+            <p>טיוטה מוצעת · {draftRevision?"גרסה "+draftRevision:"טרם נשמרה"} · נדרשת בדיקת מאמנת</p>
+            <button className="btn btn--quiet" onClick={storeDraft} disabled={pending}>שמירת טיוטה לבדיקה</button>
+          </div>}
+          {template && <label><input type="checkbox" disabled={!reviewable||pending} checked={approved} onChange={e=>setApproved(e.target.checked)} /> בדקתי את התרגילים והעומסים בטיוטה ואני מאשרת פרסום</label>}
+          <button className="btn btn--primary" onClick={save} disabled={pending|| ((!!original || !!template)&&!approved)} aria-describedby="pb-status">{pending ? "מפרסמת…" : `פרסום גרסה ${version + 1}`}</button>
         </div>
       </header>
 
       {version>0&&<section className="panel stack" aria-label="Deload">
-        {suggestions.map(s=><p key={s.id}>כדאי לשקול שבוע Deload עבור {clients.find(c=>c.relationshipId===s.id)?.name} · {s.reasons.join(" · ")}</p>)}
+        {(reviewPage>1||suggestions.length>20)&&<nav className="row" aria-label="עמודי המלצות">
+          {reviewPage>1&&<button className="btn" onClick={()=>router.replace("?review="+(reviewPage-1),{scroll:false})}>הקודם</button>}
+          <span>המלצות · עמוד {reviewPage}</span>
+          {suggestions.length>20&&<button className="btn" onClick={()=>router.replace("?review="+(reviewPage+1),{scroll:false})}>הבא</button>}
+        </nav>}
+        {suggestions.slice(0,20).map(s=><p key={s.id}>כדאי לשקול שבוע Deload עבור {s.name} · {s.reasons.join(" · ")}</p>)}
         {!original?<button className="btn btn--quiet" onClick={()=>{setOriginal(workouts);setApproved(false);setWorkouts(reducedVolume(workouts));}}>יצירת טיוטת Deload</button>:<>
           <p>טיוטה מקומית לעריכה · סט אחד פחות בכל תרגיל, עד למינימום המותר. בדקי את העומס ובחרי למי לשייך את הגרסה.</p>
           <label><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/> בדקתי את הטיוטה ואני מאשרת פרסום Deload</label>
@@ -169,20 +206,13 @@ export function Builder({ prefs, suggestions, programId, initialName, initialWor
           <label><input type="checkbox" checked={accessory} onChange={e=>setAccessory(e.target.checked)}/> תרגיל עזר · {accessory?prefs.accessory:prefs.rest} שניות מנוחה</label>
           <h2 id="lib-t" style={{ fontSize: 18, marginBottom: 8 }}>מאגר תרגילים</h2>
           <label className="sr-only" htmlFor="libq">חיפוש תרגיל</label>
-          <input id="libq" className="input" type="search" placeholder="חיפוש לפי שם או אזור" value={query} onChange={(e) => { setQuery(e.target.value); setPickerLimit(40); }} />
+          <input id="libq" className="input" type="search" placeholder="חיפוש לפי שם או אזור" {...exercises.input} />
           <p className="meta" style={{ margin: "8px 0" }}>לחיצה מוסיפה לאימון <bdi>{w?.key}</bdi>. אם הקבוצה האחרונה היא סופר-סט או ג׳ייאנט-סט שעוד לא מלאה, התרגיל מצטרף אליה.</p>
-          {library.length === 0 ? <p className="muted">המאגר ריק. אפשר להוסיף תרגילים בלשונית מאגר התרגילים.</p> : (
-            <>
-              <ul className="pb-libl">{results.map((l) => <li key={l.id}><button type="button" onClick={() => addExercise(l)}><span><b>{l.name}</b><span className="meta">{l.category}</span></span><Icon name="plus" /></button></li>)}</ul>
-              {allResults.length > results.length && (
-                <button type="button" className="btn btn--sm btn--quiet" style={{ marginTop: 8, width: "100%" }} onClick={() => setPickerLimit((n) => n + 40)}>
-                  הצג עוד ({allResults.length - results.length} נוספים)
-                </button>
-              )}
-            </>
-          )}
+          {exercises.controls}
+          <ul className="pb-libl">{exercises.items.map(l => <li key={l.id}><button type="button" onClick={() => addExercise(l)}><span><b>{l.name}</b><span className="meta">{l.category}</span></span><Icon name="plus" /></button></li>)}</ul>
         </aside>
       </div>
+      </fieldset>
     </div>
   );
 }

@@ -1,0 +1,16 @@
+{
+  "sha": "b3eed7cb5cabc32319bdc3a7ba5373cc9949e1c5",
+  "dirty": false,
+  "users": 25,
+  "requestedSeconds": 1800,
+  "complete": true,
+  "reconciled": true,
+  "acknowledged": 5158,
+  "matches": 5158,
+  "persisted": 5158,
+  "distinct": 5158,
+  "measurementDays": 24,
+  "measurementMatches": 24,
+  "unacknowledged": 0,
+  "inFlightMatches": 0
+}

@@ -1,15 +1,19 @@
+import {MeasurementDate} from "@/components/measurement-date";
+import {measurementPhotoCounts} from "@/server/gallery";
+import { ExerciseLinksDialog } from "../../programs/exercise-links-dialog";
+import {asUser} from "@/server/trainee";
+import {MeasurementConfig} from "@/components/measurement-config";
 import { Followup } from "./followup";
-import { Gallery } from "@/components/gallery";
+import { Gallery, type GalleryQuery } from "@/components/gallery";
 import { LineChart } from "@/components/ui/line-chart";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
-import { loadClientProfile, workoutLabel } from "@/lib/client-profile";
+import { loadClientProfile, workoutLabel, profileSections, type ProfileSection, type ProfileQuery } from "@/lib/client-profile";
 import { requestDb } from "@/lib/db/server";
 import { formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
-import { Bidi } from "@/components/ui/bidi";
 import { PainSeenButton } from "./pain-seen";
 import { StartMembership, ReplaceMembership } from "./start-membership";
 import { BookingRestrictionControls, CustomerContactEditor, MembershipLifecycleControls } from "./business-controls";
@@ -24,29 +28,60 @@ type Tab = (typeof tabs)[number][0];
 const stateLabel: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", cancelled: "בוטל" };
 const scoreLabel: Record<string, string> = { energy: "אנרגיה", sleep: "שינה", load: "עומס", recovery: "התאוששות", hunger: "רעב", fullness: "שובע", habits: "הרגלים" };
 
-export default async function ClientProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; pain?: string }> }) {
+export default async function ClientProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<GalleryQuery & ProfileQuery & { tab?: string; pain?: string; payments?:string; restrictions?:string }> }) {
   const s = await requireCoach();
   const { id } = await params; const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const p = await loadClientProfile(id);
+  const p = await loadClientProfile(id,sp);
   if (!p) notFound();
   const tab = (tabs.find(([k]) => k === sp.tab)?.[0] ?? (sp.pain ? "overview" : "overview")) as Tab;
-  const openPains = p.pains.filter((x) => x.notificationId);
-  const focus = sp.pain ? p.pains.find((x) => x.id === sp.pain) : null;
-  const m = p.membership as null | { id:string;revision:number;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
+  const photoCounts=tab==="tracking"?await measurementPhotoCounts(id,p.metrics):new Map<string,number>();
+  const openPains = p.open;
+  const {pages,more}=p;
+  function historyNav(key:ProfileSection,label:string,anchor:string) {
+    const current=pages[key];
+    if(current===1&&!more[key]) return null;
+    function url(n:number) {
+      const params=new URLSearchParams({tab});
+      for(const name of profileSections) {
+        const page=name===key?n:pages[name];
+        if(page>1) params.set(name,String(page));
+      }
+      for(const name of ["months","legacy","videos","against","pain","payments","restrictions"] as const) {
+        const v=sp[name];
+        if(typeof v==="string"&&v.length<=36) params.set(name,v);
+      }
+      return "/coach/clients/"+id+"?"+params+"#"+anchor;
+    }
+    return <nav className="row" style={{padding:12,flexWrap:"wrap"}} aria-label={"עמודי "+label}>
+      {current>1&&<Link href={url(current-1)}>הקודם</Link>}
+      <span>עמוד {current}</span>
+      {more[key]&&<Link href={url(current+1)}>הבא</Link>}
+      {current>2&&<Link href={url(1)}>לעמוד הראשון</Link>}
+    </nav>;
+  }
+  const focus = sp.pain ? openPains.find((x) => x.id === sp.pain) : null;
+  const m = p.membership as null | { id:string;revision:number;cancellation_requested_on:string|null;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
   const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean; tier:string; state:string; effective_from:string; effective_until:string|null }[]).filter((x) => x.available && x.tier!==m?.tier && ["published","retired"].includes(x.state) && x.effective_from<=localDate(new Date()) && (!x.effective_until || x.effective_until>localDate(new Date()))) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const today = localDate(new Date());
   const db = await requestDb();
-  const ownerDetail = s.caps.owner && (tab === "membership" || tab === "overview")
-    ? ((await db.rpc("owner_customer_detail_v1", { p_relationship_id: id })).data as null | {
-        email?: string | null;
-        phone?: string | null;
-        city?: string | null;
-        onboarding_revision?: number;
-        payments?: { id: string; received_on: string; amount_minor: number; currency: string; method: string; external_reference: string }[];
-        restrictions?: { id: string; actions: string[]; reason: string; starts_at: string; ends_at: string | null }[];
-      })
+  const pageNo=(n?:string)=>n && /^[1-9]\d{0,6}$/.test(n)?Number(n):1;
+  const payments=pageNo(sp.payments), restrictions=pageNo(sp.restrictions);
+  function pager(type:"payments"|"restrictions",more:boolean) {
+    const current=type==="payments"?payments:restrictions;
+    const url=(n:number)=>`/coach/clients/${id}?tab=membership&payments=${type==="payments"?n:payments}&restrictions=${type==="restrictions"?n:restrictions}#${type==="payments"?"cpay-t":"rst-t"}`;
+    return (current>1||more) && <nav className="row" aria-label={type==="payments"?"עמודי תשלומים":"עמודי הגבלות"}>
+      {current>1&&<Link href={url(current-1)}>הקודם</Link>}<span>עמוד {current}</span>{more&&<Link href={url(current+1)}>הבא</Link>}
+    </nav>;
+  }
+  type OwnerDetail = {
+    payments: {id:string;received_on:string;amount_minor:number;currency:string;method:string;external_reference:string;refunded_minor:number;status:string}[];
+    restrictions: {id:string;actions:string[];reason:string;starts_at:string;ends_at:string|null}[];
+  };
+  const ownerDetail = s.caps.owner && tab==="membership" && p.client.active
+    ? await asUser(async db=>(await db.query<{detail:OwnerDetail}>(
+      "select or_private.customer_business_page($1,$2,$3) detail",[id,(payments-1)*20,(restrictions-1)*20])).rows[0].detail)
     : null;
   const onboardingRes = s.caps.owner && tab === "overview"
     ? await db.from("onboarding").select("revision, full_name, email, phone, city").eq("relationship_id", id).maybeSingle()
@@ -61,11 +96,12 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         <div className="row"><Link className="btn btn--quiet" href={`/coach/messages/${id}`}><Icon name="chat" />הודעה</Link><Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="calendar" />שיבוץ אימון</Link></div>
       </header>
 
-      {openPains.length > 0 && (
+      {(openPains.length > 0 || pages.open>1) && (
         <section className="banner banner--urgent cp-pain" role="alert" aria-labelledby="pain-t">
           <Icon name="alert" />
           <div className="stack-sm">
-            <h2 id="pain-t" className="cp-pain__t">דיווח כאב פתוח{openPains.length > 1 ? ` (${openPains.length})` : ""}</h2>
+            <h2 id="pain-t" className="cp-pain__t">{openPains.length ? "דיווח כאב פתוח" : "אין דיווחים פתוחים בעמוד זה"}</h2>
+            {historyNav("open","דיווחים פתוחים","pain-t")}
             {openPains.map((x) => (
               <div key={x.id} className={`cp-pain__item ${focus?.id === x.id ? "is-focus" : ""}`} id={`pain-${x.id}`}>
                 <p className="cp-pain__notes">“{x.notes}”</p>
@@ -82,7 +118,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       </nav>
 
       {tab === "overview" && <SuggestionCard items={suggestions} relationshipId={id} />}
-      {tab === "overview" && s.caps.owner && onboardingRes?.data && (
+      {tab === "overview" && s.caps.owner && p.client.active && onboardingRes?.data && (
         <section className="panel stack" style={{ gap: 10 }} aria-labelledby="cc-t">
           <div className="panel-title"><h2 id="cc-t">פרטי קשר וניהול לקוחה</h2></div>
           <CustomerContactEditor
@@ -90,9 +126,9 @@ export default async function ClientProfilePage({ params, searchParams }: { para
             revision={onboardingRes.data.revision ?? 0}
             initial={{
               full_name: obData?.full_name ?? p.client.name,
-              email: obData?.email ?? ownerDetail?.email ?? "",
-              phone: obData?.phone ?? ownerDetail?.phone ?? "",
-              city: obData?.city ?? ownerDetail?.city ?? "",
+              email: obData?.email ?? "",
+              phone: obData?.phone ?? "",
+              city: obData?.city ?? "",
             }}
           />
         </section>
@@ -111,7 +147,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
           </section>
           <section className="panel" aria-labelledby="ph-t">
             <div className="panel-title"><h2 id="ph-t">דיווחי כאב</h2></div>
-            {p.pains.length === 0 ? <p className="muted">אין דיווחים.</p> : <ul className="cp-list">{p.pains.slice(0, 5).map((x) => <li key={x.id}><span>{x.notes}</span><span className="meta">{formatShortDate(x.createdAt)}{x.notificationId ? " · פתוח" : " · נקרא"}</span></li>)}</ul>}
+            {historyNav("pains","דיווחי כאב","ph-t")}
+            {p.pains.length === 0 ? <p className="muted">אין דיווחים.</p> : <ul className="cp-list">{p.pains.map((x) => <li key={x.id}><span>{x.notes}</span><span className="meta">{formatShortDate(x.createdAt)}{x.notificationId ? " · פתוח" : " · נקרא"}</span></li>)}</ul>}
           </section>
         </div>
       )}
@@ -120,14 +157,18 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         <div className="stack">
           <section className="panel" aria-labelledby="as-t">
             <div className="panel-title"><h2 id="as-t">תוכנית משויכת</h2><Link className="meta" href="/coach/programs">לתוכניות</Link></div>
+            {p.client.active && <ExerciseLinksDialog name={p.client.name} target={{kind:"bonus",id}}/>}
+            {historyNav("programs","תוכניות","as-t")}
             {p.assignments.length === 0 ? <p className="muted">אין תוכנית משויכת. אפשר לשייך מתוך עורך התוכנית.</p> : p.assignments.map((a) => <p key={a.id}><Link href={`/coach/programs/${a.programId}`}><b>{a.name}</b></Link> <span className="meta">· גרסה <bdi className="num">{a.version}</bdi> · {a.workouts.map((w) => w.name).join(" / ")}</span></p>)}
           </section>
           <section className="panel panel--flush" aria-labelledby="up-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="up-t">משובצים</h2><Link className="btn btn--sm btn--quiet" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="plus" size={16} />שיבוץ</Link></div>
+            {historyNav("future","משובצים","up-t")}
             <WorkoutTable rows={p.upcoming} p={p} empty="אין אימונים משובצים." />
           </section>
           <section className="panel panel--flush" aria-labelledby="ps-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="ps-t">היסטוריה</h2></div>
+            {historyNav("past","אימונים קודמים","ps-t")}
             <WorkoutTable rows={p.past} p={p} empty="אין עדיין היסטוריה." />
           </section>
         </div>
@@ -135,21 +176,25 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
       {tab === "tracking" && (
         <div className="stack">
+          <details className="panel"><summary>תדירות מדידות אישית</summary><MeasurementConfig rel={id}/></details>
           <Followup id={id} premium={m?.tier==="premium"&&m.status==="active"}/>
           <section className="panel" aria-labelledby="cks-t">
             <div className="panel-title"><h2 id="cks-t">שאלוני מעקב</h2></div>
+            {historyNav("checks","שאלוני מעקב","cks-t")}
             {p.checkins.length === 0 ? <p className="muted">אין שאלונים.</p> : p.checkins.map((c) => (
-              <details key={c.id} className="cp-ck" open={c === lastCheckin}>
+              <details key={c.id} className="cp-ck" open={sp.checkin ? c.id===sp.checkin : c===lastCheckin}>
                 <summary><b>{formatShortDate(c.scheduled_date + "T12:00:00Z")}</b> <span className="meta">· {c.status === "submitted" ? "מולא" : c.status === "overdue" ? "באיחור" : "פתוח"}</span></summary>
                 {c.status === "submitted" ? <CheckinSummary c={c} /> : <p className="muted">ממתין למילוי.</p>}
+                {c.painAlert&&<PainSeenButton relationshipId={id} notificationId={c.painAlert}/>}
               </details>
             ))}
           </section>
           <section className="panel panel--flush" aria-labelledby="mt-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="mt-t">מדידות</h2></div>
+            {historyNav("measures","מדידות","mt-t")}
             {p.metrics.length === 0 ? <p className="muted" style={{ padding: 16 }}>אין מדידות.</p> : (
               <table className="dtable"><caption className="sr-only">מדידות והיקפים לפי תאריך</caption><thead><tr><th scope="col">תאריך</th><th scope="col">משקל (ק״ג)</th><th scope="col">צעדים</th><th scope="col">חזה</th><th scope="col">מותן</th><th scope="col">בטן</th><th scope="col">אגן</th><th scope="col">ירך</th><th scope="col">זרוע</th></tr></thead>
-                <tbody>{p.metrics.map((x) => { const c = (x.circumferences_cm as Record<string, number> | null) ?? {}; return <tr key={x.measured_on}><td><bdi className="num">{formatShortDate(x.measured_on + "T12:00:00Z")}</bdi></td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="חזה"><bdi className="num">{c.chest != null ? c.chest.toFixed(1) : "—"}</bdi></td><td data-label="מותן"><bdi className="num">{c.waist != null ? c.waist.toFixed(1) : "—"}</bdi></td><td data-label="בטן"><bdi className="num">{c.abdomen != null ? c.abdomen.toFixed(1) : "—"}</bdi></td><td data-label="אגן"><bdi className="num">{c.hips != null ? c.hips.toFixed(1) : "—"}</bdi></td><td data-label="ירך"><bdi className="num">{c.thigh != null ? c.thigh.toFixed(1) : "—"}</bdi></td><td data-label="זרוע"><bdi className="num">{c.arm != null ? c.arm.toFixed(1) : "—"}</bdi></td></tr>; })}</tbody></table>
+                <tbody>{p.metrics.map((x) => { const c = (x.circumferences_cm as Record<string, number> | null) ?? {}; return <tr key={x.measured_on}><td><MeasurementDate row={x} counts={photoCounts} query={sp} coachFor={id}/></td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="חזה"><bdi className="num">{c.chest != null ? c.chest.toFixed(1) : "—"}</bdi></td><td data-label="מותן"><bdi className="num">{c.waist != null ? c.waist.toFixed(1) : "—"}</bdi></td><td data-label="בטן"><bdi className="num">{c.abdomen != null ? c.abdomen.toFixed(1) : "—"}</bdi></td><td data-label="אגן"><bdi className="num">{c.hips != null ? c.hips.toFixed(1) : "—"}</bdi></td><td data-label="ירך"><bdi className="num">{c.thigh != null ? c.thigh.toFixed(1) : "—"}</bdi></td><td data-label="זרוע"><bdi className="num">{c.arm != null ? c.arm.toFixed(1) : "—"}</bdi></td></tr>; })}</tbody></table>
             )}
           </section>
           <section className="panel stack"><h2>מגמות וקבצים משותפים</h2>
@@ -159,7 +204,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               return value?[{date:x.measured_on,value}]:[];
             })}))}/>
             {p.metrics.map(x=>x.note&&<p key={x.measured_on}>{x.measured_on} · {x.note}</p>)}
-            <Gallery id={id}/>
+            <Gallery id={id} query={sp}/>
           </section>
           <section className="panel" aria-labelledby="hl-t">
             <div className="panel-title"><h2 id="hl-t">בריאות</h2></div>
@@ -177,32 +222,35 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
                 <div><dt>תקופה</dt><dd><bdi className="num">{m.starts_on.split("-").reverse().join(".")}–{m.ends_on.split("-").reverse().join(".")}</bdi></dd></div>
                 <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
-                <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", maximumFractionDigits: 0 }).format(m.price_minor / 100)}</bdi></dd></div>
+                <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", minimumFractionDigits: 2 }).format(m.price_minor / 100)}</bdi></dd></div>
               </dl>
             ) : s.caps.owner ? <StartMembership relationshipId={id} plans={plans} today={today} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
-            {m && s.caps.owner && (
+            {m && ["active","expired"].includes(m.status) && s.caps.owner && (
               <MembershipLifecycleControls
                 relationshipId={id}
                 membershipId={m.id}
                 revision={m.revision}
                 status={m.status}
+                cancellation={m.cancellation_requested_on ? (today>=m.ends_on?"due":"requested"):null}
                 today={today}
               />
             )}
             {m?.status === "active" && s.caps.owner && <ReplaceMembership id={m.id} revision={m.revision} plans={plans} />}
           </section>
 
-          {s.caps.owner && (
+          {ownerDetail && (
             <>
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="rst-t">
                 <div className="panel-title"><h2 id="rst-t">הגבלות הזמנה ושחרור</h2></div>
-                <BookingRestrictionControls relationshipId={id} restrictions={ownerDetail?.restrictions ?? []} />
+                <BookingRestrictionControls relationshipId={id} restrictions={ownerDetail.restrictions.slice(0,20)} />
+                {pager("restrictions",ownerDetail.restrictions.length>20)}
               </section>
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="cpay-t">
                 <div className="panel-title"><h2 id="cpay-t">תשלומים ויתרות לקוחה</h2></div>
-                <RecordPaymentForm defaultDate={today} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null} />
-                {(ownerDetail?.payments ?? []).length === 0 ? (
+                <RecordPaymentForm owner={s.userId} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null} />
+                {pager("payments",ownerDetail.payments.length>20)}
+                {ownerDetail.payments.length === 0 ? (
                   <p className="meta">אין תשלומים רשומים ללקוחה זו.</p>
                 ) : (
                   <div style={{ overflowX: "auto" }}>
@@ -213,14 +261,16 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                         </tr>
                       </thead>
                       <tbody>
-                        {(ownerDetail?.payments ?? []).map((pay) => (
+                        {ownerDetail.payments.slice(0,20).map((pay) => (
                           <tr key={pay.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
                             <td className="num">{pay.received_on}</td>
-                            <td className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: pay.currency || "ILS", maximumFractionDigits: 0 }).format(pay.amount_minor / 100)}</td>
+                            <td className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: pay.currency || "ILS", minimumFractionDigits: 2 }).format(pay.amount_minor / 100)}</td>
                             <td>{pay.method}</td>
                             <td className="num">{pay.external_reference}</td>
                             <td>
-                              <LedgerEntryActions kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={pay.amount_minor / 100} />
+                              {pay.status==="reversed"? "בוטל" : <>
+                              {pay.refunded_minor>0&&<span>הוחזרו {(pay.refunded_minor/100).toFixed(2)} {pay.currency}</span>}
+                              <LedgerEntryActions owner={s.userId} kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={(pay.amount_minor-pay.refunded_minor) / 100} /></>}
                             </td>
                           </tr>
                         ))}

@@ -12,10 +12,10 @@ const bucket = "synthetic-private";
 const bytes = new Uint8Array([0, 255, 13, 10, 128, 0]);
 const file = new File([bytes], "ignored.png", {type: "image/png"});
 
-function uploadResponse(cacheControl?: string) {
+function uploadResponse(cacheControl?: string, overrides: Record<string,unknown> = {}) {
   const fetchMock = vi.fn<typeof fetch>()
     .mockResolvedValueOnce(Response.json({access_token: "synthetic"}))
-    .mockResolvedValueOnce(Response.json({bucket, name, size: String(file.size), cacheControl}));
+    .mockResolvedValueOnce(Response.json({bucket, name, size: String(file.size), cacheControl, contentType:file.type, generation:"1", crc32c:"K5x8tQ==", ...overrides}));
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
@@ -45,7 +45,7 @@ it.each([
   const body = Buffer.from(await new Response(init?.body).arrayBuffer());
   const [start, meta, media, end] = body.toString("latin1").split("--" + boundary);
   expect(start).toBe("");
-  expect(JSON.parse(meta.split("\r\n\r\n")[1])).toMatchObject({name, cacheControl: "private, no-store"});
+  expect(JSON.parse(meta.split("\r\n\r\n")[1])).toMatchObject({name, cacheControl: "private, no-store", contentType:file.type, crc32c:"K5x8tQ=="});
   expect(media).toBe("\r\nContent-Type: image/png\r\n\r\n" + Buffer.from(bytes).toString("latin1") + "\r\n");
   expect(end).toBe("--\r\n");
   expect(receipt).toHaveBeenCalledOnce();
@@ -57,6 +57,15 @@ it.each([undefined, "public, max-age=3600"])("Q09 rejects unconfirmed cache meta
   await expect(putObject("or-progress-photos", name, file)).rejects.toThrow("invalid_receipt");
   expect(receipt).not.toHaveBeenCalled();
 });
+
+it.each([{generation:""}, {generation:undefined}, {contentType:"text/plain"}, {crc32c:"AAAAAA=="}])(
+  "rejects inconsistent private object receipts %j before registering them",async override=>{
+    vi.stubEnv("GCS_PROGRESS_BUCKET",bucket);
+    uploadResponse("private, no-store",override);
+    await expect(putObject("or-progress-photos",name,file)).rejects.toThrow("invalid_receipt");
+    expect(receipt).not.toHaveBeenCalled();
+  },
+);
 
 it("keeps public landing assets on the media upload path", async () => {
   vi.stubEnv("GCS_SITE_BUCKET", bucket);

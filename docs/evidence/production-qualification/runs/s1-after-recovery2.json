@@ -1,0 +1,87 @@
+{
+  "sha": "b3ef0be7bd7c4d770a939a7006ad336eee466860",
+  "dirty": false,
+  "tier": "S1",
+  "users": 10,
+  "seconds": 20.154726519000004,
+  "mode": "mixed",
+  "resources": {
+    "beginBytes": 1641856359,
+    "endBytes": 1641856359,
+    "samples": 39,
+    "peaks": {
+      "connections": 10,
+      "active": 2,
+      "locks": 0,
+      "memoryBytes": 5363613696
+    },
+    "sharedCgroupMeanCores": 1.983,
+    "oomKills": 0
+  },
+  "stats": {
+    "calendar": {
+      "n": 21,
+      "p50": 37.04,
+      "p95": 161.4,
+      "p99": 165.36
+    },
+    "inbox": {
+      "n": 21,
+      "p50": 57.11,
+      "p95": 150,
+      "p99": 186.94
+    },
+    "media": {
+      "n": 21,
+      "p50": 52.17,
+      "p95": 175.84,
+      "p99": 177.34
+    },
+    "progress": {
+      "n": 20,
+      "p50": 31.84,
+      "p95": 163.94,
+      "p99": 195.92
+    },
+    "access": {
+      "n": 20,
+      "p50": 26.16,
+      "p95": 92.77,
+      "p99": 195.17
+    },
+    "metrics": {
+      "n": 21,
+      "p50": 54.33,
+      "p95": 191.42,
+      "p99": 206.44
+    },
+    "history": {
+      "n": 22,
+      "p50": 35.95,
+      "p95": 207.73,
+      "p99": 211.28
+    },
+    "message": {
+      "n": 22,
+      "p50": 60.31,
+      "p95": 259.75,
+      "p99": 288.96
+    },
+    "customers": {
+      "n": 12,
+      "p50": 715.74,
+      "p95": 1351.08,
+      "p99": 1351.08
+    }
+  },
+  "count": 180,
+  "rps": 8.9309075878709,
+  "errors": {},
+  "peakPool": 10,
+  "peakWait": 0,
+  "initial": 258063,
+  "final": 258085,
+  "acknowledgedMessages": 22,
+  "latestMeasurements": 9,
+  "valid": true
+}

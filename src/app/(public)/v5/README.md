@@ -8,4 +8,5 @@ tokens, motion and container queries. Preview-only tooling (iPhone frame, previe
 - WhatsApp links use the canonical config in `src/content/business.ts` (`wa-links.ts`).
 - **Hidden until Or approves** (flags in `sections.tsx`): draft testimonials (`TESTIMONIALS_APPROVED`) and the unsourced
   "+100 מתאמנות מרוצות" figure (`CLIENT_COUNT_VERIFIED`). Flip a flag to publish exactly what V5 shows.
-- Page text now lives in these components (not in the DB landing JSON); the DB still controls the published gate, SEO tags and lead-form plans.
+- The public page and the owner preview use the same LandingView. Unedited legacy fields fall back to the V5 copy. Settings control edits, sections, images, SEO and publication. Publication and rollback are independent owner actions.
+- The promotion check compares the public projection's version and normalized title with the server-rendered main and heading. A withdrawn page must stay withdrawn. A changed snapshot requires a new check. Never overwrite a draft to make a code release pass.

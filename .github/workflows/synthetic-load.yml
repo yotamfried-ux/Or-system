@@ -1,0 +1,86 @@
+name: S0 thirty-minute mixed load and receipts
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/synthetic-load.yml'
+      - 'tests/load/**'
+      - 'src/server/**'
+      - 'src/lib/**'
+      - 'supabase/migrations/**'
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    container: node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Install locked dependencies and PostgreSQL 15
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends postgresql-15 postgresql-15-pgtap jq openssl
+          npm ci --prefer-offline --no-audit
+      - name: Seed one year for 500 trainees, run 25 users for 1800 seconds, restart and reconcile
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH=/usr/lib/postgresql/15/bin:$PATH
+          export PGHOST=127.0.0.1 PGPORT=5439 PGUSER=postgres OR_EPHEMERAL=1 PGOPTIONS='-c jit=off'
+          export PGPASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$PGPASSWORD"
+          export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:5439/or_verify"
+          git config --global --add safe.directory "$PWD"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          out=$(mktemp -d)
+          cluster=$(mktemp -d)
+          pw=$(mktemp)
+          printf '%s\n' "$PGPASSWORD" > "$pw"
+          chown postgres:postgres "$cluster" "$pw"
+          (cd /tmp && runuser -u postgres -- initdb -D "$cluster" --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile="$pw" >/dev/null)
+          (cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -l "$cluster/log" -o "-h 127.0.0.1 -p $PGPORT -k $cluster" -w start)
+          trap 'cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -m fast -w stop' EXIT
+          createdb or_verify
+          test "$(psql -XAt -d or_verify -c 'show data_directory')" = "$cluster"
+          runtime_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$runtime_password"
+          export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:$runtime_password@127.0.0.1:5439/or_verify"
+          export PGDATA="$cluster"
+          node scripts/verify/db-reset.mjs > "$out/reset.log" 2>&1
+          printf "alter role or_runtime password '%s';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
+          SCALE_TIER=S0 node --conditions=react-server tests/load/synthetic-generator.mjs > "$out/seed.json"
+          jq -ec --arg sha "$GITHUB_SHA" 'select(.sha==$sha and .dirty==false and .rows>=100000 and .tier=="S0") | {sha,tier,version,rows}' "$out/seed.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(psql -XAt -d or_verify -c 'select count(*) from scale_test.run where trainees>=500 and completed=trainees and days>=365')" = 1
+          export SCALE_RECEIPTS="$out/journal.ndjson" SCALE_PROGRESS=1 SCALE_USERS=25 SCALE_SECONDS=1800 SCALE_MODE=mixed
+          load_status=0
+          node --conditions=react-server tests/load/mixed-runtime.mjs > "$out/mixed.json" || load_status=$?
+          if [ -s "$out/mixed.json" ]; then jq -c . "$out/mixed.json" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+          verify() {
+            node tests/load/recheck-receipts.mjs "$SCALE_RECEIPTS" > "$out/$1.json"
+            jq -e --arg sha "$GITHUB_SHA" '.sha==$sha and .dirty==false and .complete and .reconciled and .users==25 and .requestedSeconds==1800 and .acknowledged>0 and .unacknowledged==0' "$out/$1.json" >/dev/null
+          }
+          test "$load_status" = 0
+          verify before
+          (cd /tmp && runuser -u postgres -- pg_ctl -D "$cluster" -l "$cluster/log" -m fast -w restart)
+          verify after
+          cmp "$out/before.json" "$out/after.json"
+          jq -e --arg sha "$GITHUB_SHA" --slurpfile receipt "$out/after.json" '
+            .sha==$sha and .dirty==false and .users==25 and .seconds>=1800 and .mode=="mixed" and .tier=="S0"
+            and .valid and (.errors|length)==0 and .checkFailed==false
+            and .checked==$receipt[0].matches and .acknowledgedMessages==$receipt[0].acknowledged
+            and .latestMeasurements==$receipt[0].measurementDays
+            and (.stats|length)==9
+            and (.stats|to_entries|all(.value.n>0 and .value.p99<=5000 and
+              .value.p95 <= (if .key=="message" or .key=="metrics" then 1000 else 750 end)))' "$out/mixed.json"
+          echo "All acknowledged writes matched before and after a restart." | tee -a "$GITHUB_STEP_SUMMARY"

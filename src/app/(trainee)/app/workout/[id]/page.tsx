@@ -1,3 +1,4 @@
+import {pendingNotice} from "@/server/collection";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadWorkout } from "@/lib/workout/load";
@@ -26,5 +27,5 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
       </div>
     );
   }
-  return <WorkoutScreen initial={w} />;
+  return <WorkoutScreen key={w.sessionId} healthNotice={await pendingNotice("health")} initial={w} />;
 }

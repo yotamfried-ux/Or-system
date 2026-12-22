@@ -1,0 +1,1025 @@
+{
+  "sha": "bd2daedd4ea599d48bd49bb1bff1809de9cb4065",
+  "dirty": false,
+  "prior": "20261216232200_booking_credit.sql",
+  "durationMs": 153.503088999998,
+  "applied": [
+    "20261217171500_export_cleanup_batches.sql"
+  ],
+  "replayApplied": 0,
+  "invalidIndexes": 0,
+  "before": {
+    "auth.email_changes": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.email_outbox": [
+      "500",
+      "-344987586684248925",
+      "-47066510304275089438"
+    ],
+    "auth.email_webhook_events": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.or_throttle": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.owner_counters": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.password_reset_tokens": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.registrations": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.sessions": [
+      "35",
+      "-3553328928414060160",
+      "-45877511877377847748"
+    ],
+    "auth.totp_factors": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.users": [
+      "501",
+      "1256832293616144941",
+      "-152035923025398477816"
+    ],
+    "or_private.audit_events": [
+      "500",
+      "-1235738687237581448",
+      "-188960921300669827054"
+    ],
+    "or_private.chat_message_receipts": [
+      "5189",
+      "-858415192924843878",
+      "110099020411306628988"
+    ],
+    "or_private.checkin_receipts": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.contact_suppressions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.export_jobs": [
+      "10",
+      "157711325944304231",
+      "29885616261149599458"
+    ],
+    "or_private.guardian_consents": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.invitations": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.job_runs": [
+      "1",
+      "-6893525356535341044",
+      "-2291838384141059399"
+    ],
+    "or_private.late_changes": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.legal_holds": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.measurement_cadence": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.measurement_cursor": [
+      "1",
+      "527838502688660298",
+      "1869440184727808203"
+    ],
+    "or_private.media_deletion_approvals": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.medical_policies": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.membership_end_notes": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.menu_templates": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.minor_policies": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.owner_grants": [
+      "1",
+      "-8404115582119121037",
+      "5155262513028710801"
+    ],
+    "or_private.package_renewals": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.personal_reservations": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.pi_event_types": [
+      "4",
+      "6605912807744717645",
+      "-8335242703715436016"
+    ],
+    "or_private.pi_events": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.pi_reports": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.pi_settings": [
+      "1",
+      "2989975810139475901",
+      "9006045906328647215"
+    ],
+    "or_private.processing_purposes": [
+      "8",
+      "-4958643393049201874",
+      "17209271184054354217"
+    ],
+    "or_private.program_version_exercises": [
+      "4",
+      "-8702810981860674551",
+      "-23188231479807700122"
+    ],
+    "or_private.rate_windows": [
+      "24",
+      "-8026403441863647458",
+      "24916842289855766053"
+    ],
+    "or_private.retention_policies": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.retention_runs": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.schema_migrations": [
+      "72",
+      "6542944761050851434",
+      "-19190162378931225345"
+    ],
+    "or_private.statutory_rules": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.training_drafts": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.workout_receipts": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.booking_restrictions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.business_setting_versions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.calendar_workouts": [
+      "41014",
+      "-3498163578325272651",
+      "-508054439435834724360"
+    ],
+    "public.chat_mentions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.chat_messages": [
+      "36023",
+      "3371564858456474319",
+      "-1135035625953582090649"
+    ],
+    "public.checkin_schedules": [
+      "500",
+      "1877460596843506761",
+      "37134142410143924596"
+    ],
+    "public.checkins": [
+      "500",
+      "395647858124359553",
+      "287977688890677514985"
+    ],
+    "public.coach_trainees": [
+      "500",
+      "-2335598524204869402",
+      "-55081169561136701822"
+    ],
+    "public.consents": [
+      "500",
+      "335726697074984932",
+      "-130739472945551535650"
+    ],
+    "public.content_versions": [
+      "4",
+      "1103089650611460227",
+      "3099604221476486273"
+    ],
+    "public.declaration_details": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.deload_approvals": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.exercise_alternatives": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.exercise_videos": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.exercises": [
+      "4",
+      "2333910118898141092",
+      "-7350465039697349913"
+    ],
+    "public.group_session_participants": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.group_sessions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.health_declarations": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.inactivity_rules": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.landing_drafts": [
+      "1",
+      "401243072913674048",
+      "5291622809217259790"
+    ],
+    "public.landing_leads": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.landing_state": [
+      "1",
+      "1081728539575980719",
+      "8509885237984333089"
+    ],
+    "public.landing_versions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.medical_clearances": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.membership_business_days": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.membership_events": [
+      "500",
+      "-9138015361273675112",
+      "43560533046714385686"
+    ],
+    "public.membership_freezes": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.membership_policies": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.memberships": [
+      "500",
+      "7849271947453088987",
+      "-122546791923327840012"
+    ],
+    "public.notice_receipts": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.notifications": [
+      "5689",
+      "-2077248441924607591",
+      "-112001356148594177746"
+    ],
+    "public.nutrition_preferences": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.onboarding": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.pain_reports": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.payment_records": [
+      "3004",
+      "765755903189053454",
+      "-217306402283060903311"
+    ],
+    "public.payment_refunds": [
+      "50",
+      "7032062920687621400",
+      "-21784598114143682617"
+    ],
+    "public.plan_versions": [
+      "4",
+      "-7598569759814097061",
+      "-9465916959055489230"
+    ],
+    "public.plans": [
+      "4",
+      "4469458163106614654",
+      "-10306714714220252752"
+    ],
+    "public.privacy_requests": [
+      "20",
+      "279672766858821950",
+      "9845899248911987069"
+    ],
+    "public.private_media": [
+      "6122",
+      "-3924722936419002381",
+      "288231683092390705303"
+    ],
+    "public.profiles": [
+      "501",
+      "7940580325862292511",
+      "-98382742928083917038"
+    ],
+    "public.program_assignments": [
+      "500",
+      "-4949234309818695442",
+      "38097285912952705324"
+    ],
+    "public.program_versions": [
+      "1",
+      "1117192651951605732",
+      "4345399382511231084"
+    ],
+    "public.programs": [
+      "1",
+      "7939955172835528266",
+      "1454988934419972659"
+    ],
+    "public.progress_metrics": [
+      "20294",
+      "1421673550081388226",
+      "-1039563709254337494260"
+    ],
+    "public.protein_entries": [
+      "5019",
+      "-7504068620408696378",
+      "43853198018896539090"
+    ],
+    "public.purpose_consents": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.template_tags": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.trainee_bonuses": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.trainee_preferences": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.training_defaults": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.workout_items": [
+      "164056",
+      "-8391842923114273218",
+      "-442360131804877149640"
+    ],
+    "public.workout_sessions": [
+      "41014",
+      "2483356200486318999",
+      "1601348575245254193299"
+    ],
+    "public.workout_sets": [
+      "492168",
+      "2228678504449803863",
+      "-424912103979232130599"
+    ],
+    "scale_test.objects": [
+      "6122",
+      "-1992843520736782798",
+      "-184582303751917892178"
+    ],
+    "scale_test.run": [
+      "1",
+      "-9050696845291753213",
+      "4801374592709308325"
+    ],
+    "storage.buckets": [
+      "4",
+      "6506332503542806955",
+      "-3843993331092552152"
+    ],
+    "storage.objects": [
+      "0",
+      "0",
+      "0"
+    ]
+  },
+  "after": {
+    "auth.email_changes": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.email_outbox": [
+      "500",
+      "-344987586684248925",
+      "-47066510304275089438"
+    ],
+    "auth.email_webhook_events": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.or_throttle": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.owner_counters": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.password_reset_tokens": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.registrations": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.sessions": [
+      "35",
+      "-3553328928414060160",
+      "-45877511877377847748"
+    ],
+    "auth.totp_factors": [
+      "0",
+      "0",
+      "0"
+    ],
+    "auth.users": [
+      "501",
+      "1256832293616144941",
+      "-152035923025398477816"
+    ],
+    "or_private.audit_events": [
+      "500",
+      "-1235738687237581448",
+      "-188960921300669827054"
+    ],
+    "or_private.chat_message_receipts": [
+      "5189",
+      "-858415192924843878",
+      "110099020411306628988"
+    ],
+    "or_private.checkin_receipts": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.contact_suppressions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.export_jobs": [
+      "10",
+      "157711325944304231",
+      "29885616261149599458"
+    ],
+    "or_private.guardian_consents": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.invitations": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.job_runs": [
+      "1",
+      "-6893525356535341044",
+      "-2291838384141059399"
+    ],
+    "or_private.late_changes": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.legal_holds": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.measurement_cadence": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.measurement_cursor": [
+      "1",
+      "527838502688660298",
+      "1869440184727808203"
+    ],
+    "or_private.media_deletion_approvals": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.medical_policies": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.membership_end_notes": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.menu_templates": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.minor_policies": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.owner_grants": [
+      "1",
+      "-8404115582119121037",
+      "5155262513028710801"
+    ],
+    "or_private.package_renewals": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.personal_reservations": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.pi_event_types": [
+      "4",
+      "6605912807744717645",
+      "-8335242703715436016"
+    ],
+    "or_private.pi_events": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.pi_reports": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.pi_settings": [
+      "1",
+      "2989975810139475901",
+      "9006045906328647215"
+    ],
+    "or_private.processing_purposes": [
+      "8",
+      "-4958643393049201874",
+      "17209271184054354217"
+    ],
+    "or_private.program_version_exercises": [
+      "4",
+      "-8702810981860674551",
+      "-23188231479807700122"
+    ],
+    "or_private.rate_windows": [
+      "24",
+      "-8026403441863647458",
+      "24916842289855766053"
+    ],
+    "or_private.retention_policies": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.retention_runs": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.schema_migrations": [
+      "73",
+      "-2091260944255288843",
+      "-13249889763602875032"
+    ],
+    "or_private.statutory_rules": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.training_drafts": [
+      "0",
+      "0",
+      "0"
+    ],
+    "or_private.workout_receipts": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.booking_restrictions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.business_setting_versions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.calendar_workouts": [
+      "41014",
+      "-3498163578325272651",
+      "-508054439435834724360"
+    ],
+    "public.chat_mentions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.chat_messages": [
+      "36023",
+      "3371564858456474319",
+      "-1135035625953582090649"
+    ],
+    "public.checkin_schedules": [
+      "500",
+      "1877460596843506761",
+      "37134142410143924596"
+    ],
+    "public.checkins": [
+      "500",
+      "395647858124359553",
+      "287977688890677514985"
+    ],
+    "public.coach_trainees": [
+      "500",
+      "-2335598524204869402",
+      "-55081169561136701822"
+    ],
+    "public.consents": [
+      "500",
+      "335726697074984932",
+      "-130739472945551535650"
+    ],
+    "public.content_versions": [
+      "4",
+      "1103089650611460227",
+      "3099604221476486273"
+    ],
+    "public.declaration_details": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.deload_approvals": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.exercise_alternatives": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.exercise_videos": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.exercises": [
+      "4",
+      "2333910118898141092",
+      "-7350465039697349913"
+    ],
+    "public.group_session_participants": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.group_sessions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.health_declarations": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.inactivity_rules": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.landing_drafts": [
+      "1",
+      "401243072913674048",
+      "5291622809217259790"
+    ],
+    "public.landing_leads": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.landing_state": [
+      "1",
+      "1081728539575980719",
+      "8509885237984333089"
+    ],
+    "public.landing_versions": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.medical_clearances": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.membership_business_days": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.membership_events": [
+      "500",
+      "-9138015361273675112",
+      "43560533046714385686"
+    ],
+    "public.membership_freezes": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.membership_policies": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.memberships": [
+      "500",
+      "7849271947453088987",
+      "-122546791923327840012"
+    ],
+    "public.notice_receipts": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.notifications": [
+      "5689",
+      "-2077248441924607591",
+      "-112001356148594177746"
+    ],
+    "public.nutrition_preferences": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.onboarding": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.pain_reports": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.payment_records": [
+      "3004",
+      "765755903189053454",
+      "-217306402283060903311"
+    ],
+    "public.payment_refunds": [
+      "50",
+      "7032062920687621400",
+      "-21784598114143682617"
+    ],
+    "public.plan_versions": [
+      "4",
+      "-7598569759814097061",
+      "-9465916959055489230"
+    ],
+    "public.plans": [
+      "4",
+      "4469458163106614654",
+      "-10306714714220252752"
+    ],
+    "public.privacy_requests": [
+      "20",
+      "279672766858821950",
+      "9845899248911987069"
+    ],
+    "public.private_media": [
+      "6122",
+      "-3924722936419002381",
+      "288231683092390705303"
+    ],
+    "public.profiles": [
+      "501",
+      "7940580325862292511",
+      "-98382742928083917038"
+    ],
+    "public.program_assignments": [
+      "500",
+      "-4949234309818695442",
+      "38097285912952705324"
+    ],
+    "public.program_versions": [
+      "1",
+      "1117192651951605732",
+      "4345399382511231084"
+    ],
+    "public.programs": [
+      "1",
+      "7939955172835528266",
+      "1454988934419972659"
+    ],
+    "public.progress_metrics": [
+      "20294",
+      "1421673550081388226",
+      "-1039563709254337494260"
+    ],
+    "public.protein_entries": [
+      "5019",
+      "-7504068620408696378",
+      "43853198018896539090"
+    ],
+    "public.purpose_consents": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.template_tags": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.trainee_bonuses": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.trainee_preferences": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.training_defaults": [
+      "0",
+      "0",
+      "0"
+    ],
+    "public.workout_items": [
+      "164056",
+      "-8391842923114273218",
+      "-442360131804877149640"
+    ],
+    "public.workout_sessions": [
+      "41014",
+      "2483356200486318999",
+      "1601348575245254193299"
+    ],
+    "public.workout_sets": [
+      "492168",
+      "2228678504449803863",
+      "-424912103979232130599"
+    ],
+    "scale_test.objects": [
+      "6122",
+      "-1992843520736782798",
+      "-184582303751917892178"
+    ],
+    "scale_test.run": [
+      "1",
+      "-9050696845291753213",
+      "4801374592709308325"
+    ],
+    "storage.buckets": [
+      "4",
+      "6506332503542806955",
+      "-3843993331092552152"
+    ],
+    "storage.objects": [
+      "0",
+      "0",
+      "0"
+    ]
+  }
+}

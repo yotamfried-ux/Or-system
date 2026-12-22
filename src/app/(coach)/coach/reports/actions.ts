@@ -1,5 +1,5 @@
 "use server";
-import { randomUUID } from "node:crypto";
+import { asUser } from "@/server/trainee";
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
@@ -15,10 +15,16 @@ function revalidateFinance(relationshipId?: string | null) {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const resolveOpId = (key?: string) => (key && UUID_RE.test(key) ? key : randomUUID());
+export async function ledgerReceipt(kind:"payment"|"refund",id:string) {
+  const owner = await requireCoach();
+  if (!owner.caps.owner || !UUID_RE.test(id)) throw Error("invalid_operation");
+  return asUser(async db=>(await db.query<{recorded:boolean}>(
+    "select or_private.ledger_receipt($1,$2) recorded",[kind,id]
+  )).rows[0].recorded);
+}
 
 export async function recordPaymentAction(input: {
-  idempotencyKey?: string;
+  idempotencyKey: string;
   relationshipId: string;
   membershipId?: string | null;
   amountMajor: number;
@@ -44,7 +50,8 @@ export async function recordPaymentAction(input: {
   const ref = input.externalReference.trim();
   if (!ref) return { ok: false, code: "missing_reference", message: "יש להזין אסמכתא / מספר קבלה." };
 
-  const id = resolveOpId(input.idempotencyKey);
+  const id = input.idempotencyKey;
+  if (!UUID_RE.test(id)) return {ok:false,code:"invalid_operation",message:"מזהה הפעולה לא תקין."};
   const db = await requestDb();
   const { error } = await db.rpc("record_payment_v1", {
     p_payment_id: id,
@@ -63,7 +70,7 @@ export async function recordPaymentAction(input: {
 }
 
 export async function recordRefundAction(input: {
-  idempotencyKey?: string;
+  idempotencyKey: string;
   paymentId: string;
   relationshipId?: string | null;
   amountMajor: number;
@@ -81,7 +88,8 @@ export async function recordRefundAction(input: {
   }
   if (!input.reason.trim()) return { ok: false, code: "missing_reason", message: "יש להזין סיבת החזר." };
 
-  const id = resolveOpId(input.idempotencyKey);
+  const id = input.idempotencyKey;
+  if (!UUID_RE.test(id)) return {ok:false,code:"invalid_operation",message:"מזהה הפעולה לא תקין."};
   const db = await requestDb();
   const { error } = await db.rpc("record_refund_v1", {
     p_refund_id: id,

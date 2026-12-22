@@ -28,17 +28,20 @@ function formatMonth(m: string) {
 }
 
 export function GalleryCompare({
+  against,
   photos,
   videos,
   owner,
 }: {
+  against?: string;
   photos: GalleryPhoto[];
   videos: GalleryVideo[];
   owner: boolean;
 }) {
   const months = [...new Set(photos.map((p) => p.month))].sort().reverse();
-  const [monthA, setMonthA] = useState(months[0] ?? "");
-  const [monthB, setMonthB] = useState(months[1] ?? months[0] ?? "");
+  const requested = months.find(m => m.slice(0, 7) === against);
+  const [monthA, setMonthA] = useState(months.find(m => m !== requested) ?? months[0] ?? "");
+  const [monthB, setMonthB] = useState(requested ?? months[1] ?? months[0] ?? "");
   const [compareOpen, setCompareOpen] = useState(months.length >= 2);
 
   const byMonth = (m: string) => {
@@ -86,7 +89,7 @@ export function GalleryCompare({
                       return (
                         <div key={ang} className="stack" style={{ gap: 6 }}>
                           <strong className="meta">זווית: {label}</strong>
-                          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+                          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%,220px), 1fr))", gap: 12 }}>
                             <div>
                               <small className="meta">{formatMonth(monthA)}</small>
                               {pA ? <MediaItem id={pA.id} angle={pA.angle} date={pA.date} owner={owner} /> : <p className="meta">חסרה תמונת {label} לחודש זה</p>}
@@ -111,14 +114,14 @@ export function GalleryCompare({
               const missing = ANGLES.filter(([a]) => !set.has(a)).map(([, l]) => l);
               const complete = missing.length === 0;
               return (
-                <section key={m} className="panel stack" style={{ gap: 10 }} aria-label={`סט חודשי ${formatMonth(m)}`}>
+                <section key={m} id={"photos-"+m.slice(0,7)} className="panel stack" style={{ gap: 10 }} aria-label={`סט חודשי ${formatMonth(m)}`}>
                   <div className="row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                     <strong>חודש {formatMonth(m)}</strong>
                     <span className={complete ? "chip chip--ok" : "chip chip--info"}>
                       {complete ? "סט מלא (3/3 זוויות)" : `סט חלקי (${3 - missing.length}/3) · חסר: ${missing.join(", ")}`}
                     </span>
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%,200px), 1fr))", gap: 12 }}>
                     {ANGLES.map(([ang, label]) => {
                       const item = set.get(ang);
                       return (
@@ -144,7 +147,7 @@ export function GalleryCompare({
 
       {videos.length > 0 && (
         <section className="stack" style={{ gap: 8 }} aria-label="סרטוני טכניקה">
-          <strong>סרטוני טכניקה ({videos.length})</strong>
+          <strong>סרטוני טכניקה בעמוד זה ({videos.length})</strong>
           {videos.map((v) => (
             <div key={v.id}>
               <MediaItem id={v.id} angle={null} date={v.date} owner={owner} />

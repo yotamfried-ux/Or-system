@@ -20,5 +20,9 @@ export async function submitHealth(contentVersionId: string, answers: Record<str
     });
     revalidatePath("/app"); revalidatePath("/app/account"); revalidatePath("/onboarding");
     return {ok:true,data:{clearanceRequired}};
-  } catch { return toActionError(null); }
+  } catch(error) {
+    if(error instanceof Error && error.message==="health_request_conflict")
+      return {ok:false,code:"health_request_conflict",message:"כבר נשמרה הצהרה עם פרטים אחרים. יש לרענן את העמוד ולבדוק את ההצהרה לפני חתימה נוספת."};
+    return toActionError(null);
+  }
 }

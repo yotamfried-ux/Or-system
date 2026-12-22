@@ -1,4 +1,6 @@
 "use server";
+import { asUser } from "@/server/trainee";
+import { localRangeToUtc } from "@/lib/dates";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requestDb } from "@/lib/db/server";
@@ -40,15 +42,16 @@ export async function renewMembership(
   relationshipId: string,
   membershipId: string,
   revision: number,
+  requestId: string,
   months?: number,
 ): Promise<ActionResult<null>> {
   const db = await requestDb();
   const { error } = await db.rpc("change_membership_v1", {
     p_membership_id: membershipId,
-    p_request_id: randomUUID(),
+    p_request_id: requestId,
     p_expected_revision: revision,
     p_action: "renew",
-    p_payload: months ? { months } : {},
+    p_payload: months ? { term_months: months } : {},
   });
   if (error) return toActionError(error);
   revalidatePath(`/coach/clients/${relationshipId}`);
@@ -60,6 +63,7 @@ export async function freezeMembership(
   relationshipId: string,
   membershipId: string,
   revision: number,
+  requestId: string,
   startsOn: string,
   endsOn: string,
 ): Promise<ActionResult<null>> {
@@ -69,7 +73,7 @@ export async function freezeMembership(
   const db = await requestDb();
   const { error } = await db.rpc("change_membership_v1", {
     p_membership_id: membershipId,
-    p_request_id: randomUUID(),
+    p_request_id: requestId,
     p_expected_revision: revision,
     p_action: "freeze",
     p_payload: { starts_on: startsOn, ends_on: endsOn },
@@ -84,18 +88,17 @@ export async function cancelMembership(
   relationshipId: string,
   membershipId: string,
   revision: number,
+  requestId: string,
   reason: string,
 ): Promise<ActionResult<null>> {
   if (!reason.trim()) return { ok: false, code: "missing_reason", message: "יש להזין סיבת סיום מסגרת." };
-  const db = await requestDb();
-  const { error } = await db.rpc("change_membership_v1", {
-    p_membership_id: membershipId,
-    p_request_id: randomUUID(),
-    p_expected_revision: revision,
-    p_action: "cancel",
-    p_payload: { reason: reason.trim() },
-  });
-  if (error) return toActionError(error);
+  if (reason.trim().length>500) return toActionError({message:"invalid_restriction"});
+  try {
+    await asUser(async db=>{
+      await db.query("select or_private.finish_membership($1,$2,$3,$4,$5)",
+        [relationshipId,membershipId,requestId,revision,reason.trim()]);
+    });
+  } catch (error) { return toActionError(error instanceof Error ? error : null); }
   revalidatePath(`/coach/clients/${relationshipId}`);
   revalidatePath("/coach/clients");
   return { ok: true, data: null };
@@ -105,11 +108,14 @@ export async function restrictBookings(
   relationshipId: string,
   actions: string[],
   reason: string,
+  requestId: string,
   endsOn?: string,
 ): Promise<ActionResult<{ id: string }>> {
   if (!reason.trim()) return { ok: false, code: "missing_reason", message: "יש להזין סיבת הגבלה." };
   if (actions.length === 0) return { ok: false, code: "missing_actions", message: "יש לבחור לפחות פעולה מוגבלת אחת." };
-  const id = randomUUID();
+  if (endsOn && (!/^\d{4}-\d{2}-\d{2}$/.test(endsOn) || !Number.isFinite(Date.parse(endsOn)) ||
+    new Date(endsOn).toISOString().slice(0,10)!==endsOn)) return toActionError({message:"invalid_restriction"});
+  const id = requestId;
   const db = await requestDb();
   const { error } = await db.rpc("restrict_bookings_v1", {
     p_id: id,
@@ -117,7 +123,7 @@ export async function restrictBookings(
     p_actions: actions,
     p_reason: reason.trim(),
     p_starts_at: undefined,
-    p_ends_at: endsOn ? `${endsOn}T23:59:59+02:00` : undefined,
+    p_ends_at: endsOn ? localRangeToUtc(endsOn,endsOn).to : undefined,
   });
   if (error) return toActionError(error);
   revalidatePath(`/coach/clients/${relationshipId}`);
@@ -147,19 +153,10 @@ export async function updateCustomerContact(
   expectedRevision: number,
   data: { full_name: string; email: string; phone: string; city: string },
 ): Promise<ActionResult<null>> {
-  const db = await requestDb();
-  const { error } = await db.rpc("save_onboarding_v1", {
-    p_relationship_id: relationshipId,
-    p_expected_revision: expectedRevision,
-    p_patch: {
-      full_name: data.full_name.trim(),
-      email: data.email.trim(),
-      phone: data.phone.trim(),
-      city: data.city.trim(),
-    },
-    p_complete: false,
-  });
-  if (error) return toActionError(error);
+  try {
+    await asUser(db=>db.query("select or_private.edit_contact($1,$2,$3,$4,$5,$6)",
+      [relationshipId,expectedRevision,data.full_name,data.email,data.phone,data.city]));
+  } catch (error) { return toActionError(error instanceof Error ? error : null); }
   revalidatePath(`/coach/clients/${relationshipId}`);
   revalidatePath("/coach/clients");
   return { ok: true, data: null };

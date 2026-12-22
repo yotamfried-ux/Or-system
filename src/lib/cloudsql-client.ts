@@ -17,6 +17,14 @@ export const pool = new Pool({
   connectionTimeoutMillis: 5_000,
 });
 
+// pg removes a failed idle connection before notifying the pool. Without an
+// error listener Node treats a routine backend restart as an uncaught error.
+// Never log driver errors or client objects (connection strings, SQL or PII).
+function disconnected() {
+  console.error(JSON.stringify({severity:"ERROR",event:"postgres_connection_lost"}));
+}
+pool.on("error", disconnected);
+
 /**
  * Acquires a pooled Postgres client, opens a transaction, binds per-transaction
  * JWT GUCs via parameterized set_config calls, executes `fn`, and commits or
@@ -28,6 +36,12 @@ export async function withRequestContext<T>(
 ): Promise<T> {
   const client = await pool.connect();
   let discard = false;
+  // During gaps between queries the checked-out client has no pool listener.
+  const onDisconnect = () => {
+    discard = true;
+    disconnected();
+  };
+  client.on("error", onDisconnect);
 
   try {
     await client.query("BEGIN");
@@ -63,6 +77,7 @@ export async function withRequestContext<T>(
     }
     throw err;
   } finally {
+    client.removeListener("error", onDisconnect);
     if (discard) {
       client.release(true);
     } else {

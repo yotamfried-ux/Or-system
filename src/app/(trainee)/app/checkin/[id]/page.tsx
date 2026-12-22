@@ -1,3 +1,4 @@
+import {Collection} from "@/components/collection/field";
 import { Upload } from "@/components/media";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,10 +32,10 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
       {c.status === "submitted" ? (
         <section className="panel stack" role="status"><p className="banner banner--ok"><Icon name="check" />השאלון נשלח ב־<bdi className="num">{formatShortDate(c.submitted_at!)}</bdi>. אור תראה אותו בפרופיל שלך.</p><Link className="btn btn--quiet" href="/app" style={{ justifySelf: "start" }}>חזרה להיום</Link></section>
       ) : <>
-        {weekly&&<section className="panel stack"><h2>סרטוני טכניקה · עד שלושה בשבוע</h2><Upload kind="technique_video"/></section>}
-        {monthly&&<section className="panel stack"><h2>תמונות חודשיות · חזית, פרופיל וגב</h2><Upload kind="progress_photo"/>
+        {weekly&&<section className="panel stack"><h2>סרטוני טכניקה · עד שלושה בשבוע</h2><Collection point="progress_media"><Upload kind="technique_video"/></Collection></section>}
+        {monthly&&<section className="panel stack"><h2>תמונות חודשיות · חזית, פרופיל וגב</h2><Collection point="progress_media"><Upload kind="progress_photo"/></Collection>
           <Link href="/app/progress">הנחיות מדידה, בחירת צד קבוע והיסטוריה</Link></section>}
-        <CheckinForm id={c.id} proteinMode={mode} weekly={weekly} monthly={monthly} />
+        <Collection point="checkin"><CheckinForm id={c.id} proteinMode={mode} weekly={weekly} monthly={monthly} /></Collection>
       </>}
     </div>
   );

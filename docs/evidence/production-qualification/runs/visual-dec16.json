@@ -1,0 +1,292 @@
+{
+  "before": "3dadb70208be2383c6f406be4855deb0fb718cc3",
+  "after": "31ebeb72fe6a540c2b849c5b754121da8960fa48",
+  "sections": [
+    {
+      "section": "lp-hero-1440",
+      "sha": "5a4f5331cc8d77e22edaad37cbf4b5ff78c37b56f0a3ab302b9ec9cdfdce1f88",
+      "width": 1200,
+      "height": 756,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/hero-640.webp"
+      ],
+      "baseline": "5a4f5331cc8d77e22edaad37cbf4b5ff78c37b56f0a3ab302b9ec9cdfdce1f88",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-motiv-1440",
+      "sha": "2d15f937b27bf3482dacd112d138c12e95a65f3c7596bf0496b45948c9e8dafa",
+      "width": 1200,
+      "height": 576,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/motivation-800.webp"
+      ],
+      "baseline": "2d15f937b27bf3482dacd112d138c12e95a65f3c7596bf0496b45948c9e8dafa",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-myths-1440",
+      "sha": "b266f471b05048c85f43cf43f81e1fb8ac50833dc037aa6d7bcb7f191a7c041d",
+      "width": 1200,
+      "height": 718,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "b266f471b05048c85f43cf43f81e1fb8ac50833dc037aa6d7bcb7f191a7c041d",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-about2-1440",
+      "sha": "ed1141c5fa7cde84ba4d99477beec6c60f7ef14edf0373d9780218a8763bf32b",
+      "width": 1200,
+      "height": 768,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/about-800.webp"
+      ],
+      "baseline": "ed1141c5fa7cde84ba4d99477beec6c60f7ef14edf0373d9780218a8763bf32b",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-svc-1440",
+      "sha": "0485368c2ee0b4fa39ec89d97402c1917b7ef4ba19a39c59c8b2e8f64ecabee9",
+      "width": 1200,
+      "height": 913,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/online-480.webp",
+        "/or/lp/private-480.webp"
+      ],
+      "baseline": "0485368c2ee0b4fa39ec89d97402c1917b7ef4ba19a39c59c8b2e8f64ecabee9",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-fit-1440",
+      "sha": "4fd46f7fedda70963c8ccf4810a9d3761ffdeae9e5bb2902237fb4d096689313",
+      "width": 1200,
+      "height": 621,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "4fd46f7fedda70963c8ccf4810a9d3761ffdeae9e5bb2902237fb4d096689313",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-quiz-1440",
+      "sha": "0faabeb5286aa3361ebd384574317b2a2ba1bfe083ad5459bd42db759d5834c9",
+      "width": 1200,
+      "height": 751,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "0faabeb5286aa3361ebd384574317b2a2ba1bfe083ad5459bd42db759d5834c9",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-faq2-1440",
+      "sha": "dd1870ddc381a38c6cf2d4472b36dff2279d6c5eca7752410c7b3920ec23383b",
+      "width": 1200,
+      "height": 810,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "dd1870ddc381a38c6cf2d4472b36dff2279d6c5eca7752410c7b3920ec23383b",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-final-1440",
+      "sha": "23dbc8fd5b141b805cfe469c0d613bca8d264390a3199596caef917d07f2337e",
+      "width": 1200,
+      "height": 1149,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/final-640.webp"
+      ],
+      "baseline": "23dbc8fd5b141b805cfe469c0d613bca8d264390a3199596caef917d07f2337e",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-online-hero-1440-on",
+      "sha": "05e9b025612dd6def041f8de01d3d3b38accb859aad081653962caf5332ca578",
+      "width": 1200,
+      "height": 631,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/online-page-640.webp"
+      ],
+      "baseline": "05e9b025612dd6def041f8de01d3d3b38accb859aad081653962caf5332ca578",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-pk-1440-on",
+      "sha": "f5b4771556b17a6c73ff78f1ea221c7513aeec3ca09c25ebed25538fca012230",
+      "width": 1200,
+      "height": 715,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "f5b4771556b17a6c73ff78f1ea221c7513aeec3ca09c25ebed25538fca012230",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-cmp-1440-on",
+      "sha": "50012c160ff515c72b4da6663847d0bdc776f40472e2b64290b099c880d3908c",
+      "width": 1200,
+      "height": 784,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "50012c160ff515c72b4da6663847d0bdc776f40472e2b64290b099c880d3908c",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-final-1440-on",
+      "sha": "1378a170a694eecf9c6c21223b3df78b4f958125fd8d831a64fc0f468a348f54",
+      "width": 1200,
+      "height": 372,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "1378a170a694eecf9c6c21223b3df78b4f958125fd8d831a64fc0f468a348f54",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-hero-390",
+      "sha": "80e2fcf21064de9510bee8721e852a200f595e1779780e241f6ad30d62f83485",
+      "width": 358,
+      "height": 1056,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/hero-640.webp"
+      ],
+      "baseline": "80e2fcf21064de9510bee8721e852a200f595e1779780e241f6ad30d62f83485",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-motiv-390",
+      "sha": "452a43eb0051a292807f97951bebcc8c1277ffd28eebbbb0639486a66806c068",
+      "width": 358,
+      "height": 812,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/motivation-480.webp"
+      ],
+      "baseline": "452a43eb0051a292807f97951bebcc8c1277ffd28eebbbb0639486a66806c068",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-myths-390",
+      "sha": "121db261b8ea22a70756d5c8d7406901add94d3cffc0eefe19b254cc33dc33c6",
+      "width": 358,
+      "height": 997,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "121db261b8ea22a70756d5c8d7406901add94d3cffc0eefe19b254cc33dc33c6",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-about2-390",
+      "sha": "62e291ad6645ebc380af007fe8c6de9e5894c713c586db43c4ecf689b2c18bf2",
+      "width": 358,
+      "height": 1123,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/about-800.webp"
+      ],
+      "baseline": "62e291ad6645ebc380af007fe8c6de9e5894c713c586db43c4ecf689b2c18bf2",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-svc-390",
+      "sha": "6bb4cb306e969c9eec0222f7357ce226dee771fa2acf2206a766b36624501eb5",
+      "width": 358,
+      "height": 1943,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/online-480.webp",
+        "/or/lp/private-480.webp"
+      ],
+      "baseline": "6bb4cb306e969c9eec0222f7357ce226dee771fa2acf2206a766b36624501eb5",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-fit-390",
+      "sha": "817dd51aea20da4fb9bab671e5dc4ca6cd91e3afe2913de711845bf0c5bcab84",
+      "width": 358,
+      "height": 941,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "817dd51aea20da4fb9bab671e5dc4ca6cd91e3afe2913de711845bf0c5bcab84",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-quiz-390",
+      "sha": "0ebeaca444e72d48c46ca7ef18aa457ea08f15afda81cf73d0c0e71f6a0bf2ee",
+      "width": 358,
+      "height": 1203,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "0ebeaca444e72d48c46ca7ef18aa457ea08f15afda81cf73d0c0e71f6a0bf2ee",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-faq2-390",
+      "sha": "f7a40331d0a86510321e1ba63686439e198ff672186ddaeccd53ba0bd901042c",
+      "width": 358,
+      "height": 1276,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "f7a40331d0a86510321e1ba63686439e198ff672186ddaeccd53ba0bd901042c",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-final-390",
+      "sha": "b9c613937efae72ac7546bb5e2afba229ad2f8eba8f34e20c7017dbdcda3a7b0",
+      "width": 358,
+      "height": 1648,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/final-640.webp"
+      ],
+      "baseline": "b9c613937efae72ac7546bb5e2afba229ad2f8eba8f34e20c7017dbdcda3a7b0",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-online-hero-390-on",
+      "sha": "3cacdbbcf8ddea776e2486a290bd2ae32853ae743107cc0c1c5fd87783e42f43",
+      "width": 358,
+      "height": 1036,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [
+        "/or/lp/online-page-640.webp"
+      ],
+      "baseline": "3cacdbbcf8ddea776e2486a290bd2ae32853ae743107cc0c1c5fd87783e42f43",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-pk-390-on",
+      "sha": "3d780677e8cda77efc4c8219dde2cdf37ddae30bacf8bdc9434856ac39ee4f50",
+      "width": 358,
+      "height": 1116,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "3d780677e8cda77efc4c8219dde2cdf37ddae30bacf8bdc9434856ac39ee4f50",
+      "sameBytes": true
+    },
+    {
+      "section": "lp-cmp-390-on",
+      "sha": "71a7f6b2ab3657f73c35b585f0a5f7117fc9286da6d3223770e6bcce51f981d2",
+      "width": 358,
+      "height": 901,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "ee82d72d3d46a9313ceecf07abc2960a157eba227f3cd74e380c7cab9757f64e",
+      "sameBytes": false
+    },
+    {
+      "section": "lp-final-390-on",
+      "sha": "f3a647d7806b5b8408ba4252b7e5bc42de493abed2c4b4de5186b75658d85b57",
+      "width": 358,
+      "height": 370,
+      "font": "Heebo, \"Heebo Fallback\", Inter, \"Inter Fallback\", \"Noto Sans Hebrew Variable\", system-ui, sans-serif",
+      "images": [],
+      "baseline": "2010edc61be4ae0ded16b14c7163f774478df19d233ab1e698a35b9565a9cb42",
+      "sameBytes": false
+    }
+  ]
+}

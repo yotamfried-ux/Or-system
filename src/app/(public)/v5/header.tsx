@@ -6,7 +6,8 @@ import { WA } from "./wa-links";
 const LINKS = [["sec-about", "היכרות"], ["sec-tracks", "מסלולים"], ["sec-app", "האפליקציה"], ["sec-fitcheck", "למי מתאים"], ["sec-questionnaire", "שאלון"], ["sec-faq", "שאלות"]] as const;
 const MOBILE = [["sec-about", "היכרות"], ["sec-tracks", "מסלולים"], ["sec-app", "הצצה לאפליקציה"], ["sec-fitcheck", "למי זה מתאים"], ["sec-questionnaire", "שאלון התאמה"], ["sec-faq", "שאלות נפוצות"]] as const;
 
-export function Header() {
+export function Header({about,tracks}:{about:boolean;tracks:boolean}) {
+  const visible=([id]:readonly [string,string])=>id==="sec-about"?about:id==="sec-tracks"?tracks:true;
   const menu = useRef<HTMLDetailsElement>(null);
   return (
     <header className="v5-lp-pill">
@@ -14,7 +15,7 @@ export function Header() {
         <img className="v5-brand-logo-img" src="/or/lp/v5/logo.webp" alt="Or Zandbank" />
       </a>
       <nav className="v5-lp-pill__links" aria-label="ניווט באתר">
-        {LINKS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+        {LINKS.filter(visible).map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
       </nav>
       <div className="v5-lp-pill__actions">
         <Link className="v5-btn v5-btn--sm v5-btn--quiet v5-lp-pill__login" href="/login">כניסה לחשבון</Link>
@@ -24,7 +25,7 @@ export function Header() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
           </summary>
           <nav className="v5-lp-menu__panel" aria-label="ניווט נייד" onClick={(e) => { if ((e.target as HTMLElement).closest("a") && menu.current) menu.current.open = false; }}>
-            {MOBILE.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+            {MOBILE.filter(visible).map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
             <Link className="v5-btn v5-btn--sm v5-btn--quiet" href="/login" style={{ marginTop: "6px" }}>כניסה לחשבון</Link>
           </nav>
         </details>

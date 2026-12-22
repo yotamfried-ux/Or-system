@@ -1,0 +1,44 @@
+{
+  "sha": "0b6dbc93221f48a2fa3a7940c748679d2afcfd01",
+  "dirty": false,
+  "actual": {
+    "accounts": 100001,
+    "relationships": 100000,
+    "mediaMetadata": 1000000
+  },
+  "bytes": "771882343",
+  "seedMs": 1232.179308,
+  "calls": [
+    {
+      "operation": "first",
+      "ms": 711.62,
+      "total": 100000,
+      "rows": 25,
+      "offset": 0
+    },
+    {
+      "operation": "last",
+      "ms": 726.93,
+      "total": 100000,
+      "rows": 25,
+      "offset": 99975
+    },
+    {
+      "operation": "search",
+      "ms": 275.31,
+      "total": 1,
+      "rows": 1,
+      "offset": 0
+    },
+    {
+      "operation": "media-1",
+      "ms": 87.94,
+      "rows": 10
+    },
+    {
+      "operation": "media-100000",
+      "ms": 47.27,
+      "rows": 10
+    }
+  ]
+}

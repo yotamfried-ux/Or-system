@@ -1,6 +1,7 @@
 /* Exercise library (Or's feedback): Hebrew name with English under it, body area, expandable how-to / key points / mistakes / video. */
 .ex-areas { display: flex; flex-wrap: wrap; gap: 8px; }
-.ex-area { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 14px; text-decoration: none; transition: background-color .15s var(--ease-out), border-color .15s var(--ease-out); }
+.ex-area-pager { flex-basis: 100%; flex-wrap: wrap; }
+.ex-area { max-width: 100%; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 14px; text-decoration: none; transition: background-color .15s var(--ease-out), border-color .15s var(--ease-out); }
 .ex-area:hover { border-color: var(--line-strong); }
 .ex-area[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .ex-area .num { font-size: 12px; opacity: .75; }
@@ -43,3 +44,7 @@
   .ex-form-2 { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .ex-chev, .ex-area { transition: none; } }
+.ex-catalog { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.ex-catalog .ex-coverage { display: block; line-height: 1.7; }
+.ex-catalog .ex-coverage strong { display: block; }
+.ex-tags { min-width: 0; }

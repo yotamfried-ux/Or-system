@@ -98,7 +98,7 @@ export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; ro
           name: "פרטי הייצוא",
           headers: ["שדה", "ערך"],
           rows: [["נוצר בתאריך (שעון ישראל)", localTime(payload.snapshot_at)], ["מספר שורות", rows.length],
-            ["סינון", JSON.stringify(payload.filters)]],
+            ["סינון", JSON.stringify({...payload.filters,query:payload.filters.query?"חיפוש פעיל":undefined})]],
         },
       ],
     };
@@ -152,7 +152,7 @@ export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; ro
     });
   }
   if (sheets.length !== wanted.size) throw new Error("invalid_export_scope");
-  const rowCount = report.payments.length + report.refunds.length + report.outstanding.length;
+  const rowCount = sheets.reduce((n,s)=>n+s.rows.length,0);
   return { sheets, rowCount };
 }
 
@@ -174,6 +174,10 @@ export async function generateExport(rpc: ServiceRpc, jobId: string):
   Promise<{ ok: true; rowCount: number; downloadToken: string; expiresAt: string } | { ok: false; code: string; status: number }> {
   const payload = await rpc("export_payload_v1", { p_job_id: jobId });
   if (payload.error || !payload.data) {
+    if((payload.error as {message?:string}|null)?.message==="stale_preview") {
+      await rpc("fail_export_v1",{p_job_id:jobId,p_code:"stale_preview"});
+      return {ok:false,code:"stale_preview",status:409};
+    }
     await rpc("fail_export_v1", { p_job_id: jobId, p_code: "payload_unavailable" });
     return { ok: false, code: "export_failed", status: 503 };
   }

@@ -5,9 +5,10 @@ import { requestDb } from "@/lib/db/server";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 
 /** U12: trainee requests (or withdraws) cancellation; notice deadlines are computed by the server. */
-export async function membershipRequest(membershipId: string, revision: number, action: "request_cancellation" | "withdraw_cancellation"): Promise<ActionResult<null>> {
+export async function membershipRequest(membershipId: string, revision: number, action: "request_cancellation" | "withdraw_cancellation", requestId: string): Promise<ActionResult<null>> {
+  if (action !== "request_cancellation" && action !== "withdraw_cancellation") return toActionError(null);
   const storeDb = await requestDb();
-  const { error } = await storeDb.rpc("change_membership_v1", { p_membership_id: membershipId, p_request_id: randomUUID(), p_expected_revision: revision, p_action: action, p_payload: {} });
+  const { error } = await storeDb.rpc("change_membership_v1", { p_membership_id: membershipId, p_request_id: requestId, p_expected_revision: revision, p_action: action, p_payload: {} });
   if (error) return error.message === "cancellation_already_pending_or_lapsed" ? { ok: false, code: error.message, message: "כבר קיימת בקשת ביטול, או שהמסגרת הסתיימה." } : toActionError(error);
   revalidatePath("/app/account");
   return { ok: true, data: null };

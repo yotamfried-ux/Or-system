@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 grant usage on schema extensions to authenticated, service_role;
 grant execute on all functions in schema extensions to authenticated, service_role;
 set local search_path = public, extensions;
-select plan(57);
+select plan(58);
 
 select has_table('public','onboarding','onboarding has its own scoped records');
 select has_table('public','memberships','membership data is versioned by enrollment');
@@ -108,6 +108,15 @@ select throws_ok($$select submit_medical_clearance_v1(
   '20000000-0002-4000-8000-000000000001',(select id from health_declarations),
   '20000000-0007-4000-8000-000000000002',timezone('Asia/Jerusalem',now())::date
 )$$,'22023','medical_clearance_unavailable','reserved uploads cannot be attached as medical evidence');
+select throws_ok($$select submit_medical_clearance_v1(
+  '20000000-0002-4000-8000-000000000001',(select id from health_declarations),
+  '20000000-0007-4000-8000-000000000001',timezone('Asia/Jerusalem',now())::date
+)$$,'PT409','clearance_policy_pending','no implicit certificate policy through the older RPC');
+reset role;
+insert into or_private.medical_policies(version,certificate_max_age_months,renewal_interval_months,
+  declaration_interval_months,basis,approved_at,validity_basis)
+ values(99001,3,12,24,'synthetic legacy limit',now(),'issue_age');
+set local role authenticated;
 select lives_ok($$select submit_medical_clearance_v1(
   '20000000-0002-4000-8000-000000000001',(select id from health_declarations),
   '20000000-0007-4000-8000-000000000001',timezone('Asia/Jerusalem',now())::date

@@ -42,9 +42,7 @@ function placeholderSvg(url) {
 
 export function referenceHtml() {
   return readFileSync("design/references/or-momentus-2026-12-11.html","utf8")
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"")
     .replace(/<link\b[^>]*>/gi,"")
-    .replace(/\son\w+=(?:"[^"]*"|'[^']*')/gi,"")
     .replace("</head>",`<style id="offline-fonts">${fontFaces()}</style></head>`);
 }
 
@@ -57,7 +55,9 @@ export async function reference(page,screen) {
       if(!FONT_FILES[family]||!/^[a-z0-9-]+\.woff2?$/.test(file)) return route.abort();
       return route.fulfill({body:readFileSync(join(FONT_FILES[family],"files",file)),contentType:file.endsWith("woff2")?"font/woff2":"font/woff"});
     }
-    if(url==="https://reference.local/") return route.fulfill({body:referenceHtml(),contentType:"text/html; charset=utf-8"});
+    if(url==="https://reference.local/") return route.fulfill({body:referenceHtml(),contentType:"text/html; charset=utf-8",
+      // The browser itself refuses the file's scripts and inline handlers.
+      headers:{"content-security-policy":"script-src 'none'"}});
     if(url.startsWith("https://reference.local/or/")) {
       const path=new URL(url).pathname;
       if(!/^\/or\/[a-z0-9-]+\.(webp|jpg|png)$/.test(path)) return route.abort();

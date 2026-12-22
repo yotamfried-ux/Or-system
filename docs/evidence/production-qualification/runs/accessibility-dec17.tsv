@@ -1,0 +1,109 @@
+suite	project	state	passing_rules	violations	axe_contrast_pending	axe_focus_pending	empty_probes	measured_pixels_nodes	covered_by_modal	contrast_remaining	contrast_failures
+invitation-accessibility	mobile	invitation error	24	0	5	4	0	0	5	0	0
+invitation-accessibility	mobile	invitation created	23	0	5	4	0	0	5	0	0
+invitation-accessibility	desktop	invitation error	24	0	3	4	0	0	3	0	0
+invitation-accessibility	desktop	invitation created	23	0	3	4	0	0	3	0	0
+signed-accessibility	mobile	/coach	26	0	2	0	0	2	0	0	0
+signed-accessibility	mobile	/coach/account	31	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/calendar	29	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/clients	28	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/coach/clients/[id]	28	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/coach/messages	27	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/coach/messages/[id]	27	0	2	0	0	2	0	0	0
+signed-accessibility	mobile	/coach/more	22	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/coach/programs	27	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/programs/[id]	30	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/programs/exercises	28	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/reports	29	0	15	0	0	15	0	0	0
+signed-accessibility	mobile	/coach/settings	29	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/settings/website	25	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/website-preview	23	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	preview text	23	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/website-preview	18	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/clients/[id]?tab=tracking	27	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/coach/clients/[id]?tab=training	25	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/coach/clients/[id]?tab=membership	27	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/coach/programs/new	30	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/coach/clients?invite=1	24	0	5	4	0	0	5	0	0
+signed-accessibility	mobile	/app	24	0	5	0	0	5	0	0	0
+signed-accessibility	mobile	/app/account	31	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/app/account/health	25	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/app/account/privacy	27	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/app/calendar	24	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/app/checkin/[id]	25	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/app/messages	26	0	2	0	0	2	0	0	0
+signed-accessibility	mobile	/app/progress	26	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/app/workout/[id]	21	0	1	0	0	1	0	0	0
+signed-accessibility	mobile	/onboarding	28	0	0	0	0	0	0	0	0
+signed-accessibility	mobile	/onboarding?welcome=1	28	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/coach	27	0	4	0	0	4	0	0	0
+signed-accessibility	desktop	/coach/account	31	0	5	0	0	5	0	0	0
+signed-accessibility	desktop	/coach/calendar	29	0	4	0	0	4	0	0	0
+signed-accessibility	desktop	/coach/clients	28	0	7	0	0	7	0	0	0
+signed-accessibility	desktop	/coach/clients/[id]	28	0	9	0	0	9	0	0	0
+signed-accessibility	desktop	/coach/messages	27	0	4	0	0	4	0	0	0
+signed-accessibility	desktop	/coach/messages/[id]	27	0	5	0	0	5	0	0	0
+signed-accessibility	desktop	/coach/more	22	0	2	0	0	2	0	0	0
+signed-accessibility	desktop	/coach/programs	27	0	5	0	0	5	0	0	0
+signed-accessibility	desktop	/coach/programs/[id]	30	0	8	0	0	8	0	0	0
+signed-accessibility	desktop	/coach/programs/exercises	28	0	7	0	0	7	0	0	0
+signed-accessibility	desktop	/coach/reports	28	0	15	0	0	15	0	0	0
+signed-accessibility	desktop	/coach/settings	29	0	4	0	0	4	0	0	0
+signed-accessibility	desktop	/coach/settings/website	25	0	4	0	0	4	0	0	0
+signed-accessibility	desktop	/coach/website-preview	23	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	preview text	23	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/coach/website-preview	18	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/coach/clients/[id]?tab=tracking	27	0	9	0	0	9	0	0	0
+signed-accessibility	desktop	/coach/clients/[id]?tab=training	26	0	9	0	0	9	0	0	0
+signed-accessibility	desktop	/coach/clients/[id]?tab=membership	27	0	9	0	0	9	0	0	0
+signed-accessibility	desktop	/coach/programs/new	30	0	6	0	0	6	0	0	0
+signed-accessibility	desktop	/coach/clients?invite=1	24	0	7	4	0	0	7	0	0
+signed-accessibility	desktop	/app	25	0	4	0	0	4	0	0	0
+signed-accessibility	desktop	/app/account	32	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/app/account/health	26	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/app/account/privacy	28	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/app/calendar	25	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/app/checkin/[id]	26	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/app/messages	27	0	1	0	0	1	0	0	0
+signed-accessibility	desktop	/app/progress	27	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/app/workout/[id]	22	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/onboarding	28	0	0	0	0	0	0	0	0
+signed-accessibility	desktop	/onboarding?welcome=1	28	0	0	0	0	0	0	0	0
+a11y	mobile	/	31	0	11	0	0	11	0	0	0
+a11y	mobile	/online	26	0	0	0	0	0	0	0	0
+a11y	mobile	/join	20	0	0	0	0	0	0	0	0
+a11y	mobile	/accessibility	24	0	0	0	0	0	0	0	0
+a11y	mobile	/login	25	0	14	0	2	14	0	0	0
+a11y	mobile	/privacy	20	0	0	0	0	0	0	0	0
+a11y	mobile	/terms	20	0	0	0	0	0	0	0	0
+a11y	mobile	/reset	24	0	9	0	1	9	0	0	0
+a11y	mobile	/register	21	0	9	0	0	9	0	0	0
+a11y	mobile	/register/check	23	0	15	0	0	15	0	0	0
+a11y	mobile	/reset/update	20	0	7	0	0	7	0	0	0
+a11y	mobile	/auth/callback waiting	17	0	0	0	0	0	0	0	0
+a11y	mobile	/auth/callback expired	25	0	15	0	2	15	0	0	0
+a11y	mobile	/auth/email waiting	17	0	0	0	0	0	0	0	0
+a11y	mobile	/auth/email expired	25	0	15	0	2	15	0	0	0
+a11y	mobile	/auth/verify waiting	17	0	0	0	0	0	0	0	0
+a11y	mobile	/auth/verify expired	23	0	13	0	0	13	0	0	0
+a11y	mobile	/login/code	24	0	13	0	1	13	0	0	0
+a11y	mobile	/login/code error	26	0	14	0	1	14	0	0	0
+a11y	desktop	/	31	0	11	0	0	11	0	0	0
+a11y	desktop	/online	25	0	0	0	0	0	0	0	0
+a11y	desktop	/join	20	0	0	0	0	0	0	0	0
+a11y	desktop	/accessibility	24	0	0	0	0	0	0	0	0
+a11y	desktop	/login	25	0	14	0	2	14	0	0	0
+a11y	desktop	/privacy	20	0	0	0	0	0	0	0	0
+a11y	desktop	/terms	20	0	0	0	0	0	0	0	0
+a11y	desktop	/reset	24	0	9	0	1	9	0	0	0
+a11y	desktop	/register	21	0	9	0	0	9	0	0	0
+a11y	desktop	/register/check	23	0	15	0	0	15	0	0	0
+a11y	desktop	/reset/update	20	0	7	0	0	7	0	0	0
+a11y	desktop	/auth/callback waiting	17	0	0	0	0	0	0	0	0
+a11y	desktop	/auth/callback expired	25	0	15	0	2	15	0	0	0
+a11y	desktop	/auth/email waiting	17	0	0	0	0	0	0	0	0
+a11y	desktop	/auth/email expired	25	0	15	0	2	15	0	0	0
+a11y	desktop	/auth/verify waiting	17	0	0	0	0	0	0	0	0
+a11y	desktop	/auth/verify expired	23	0	13	0	0	13	0	0	0
+a11y	desktop	/login/code	24	0	13	0	1	13	0	0	0
+a11y	desktop	/login/code error	26	0	14	0	1	14	0	0	0

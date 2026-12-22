@@ -1,19 +1,14 @@
 // Adapted from Tori tests/unit/xlsx.test.ts @ 57f30cb (same owner); OR adds an
 // independent reader (openpyxl) instead of only inspecting our own XML.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildExportWorkbook, payloadSheets, type ExportPayload } from "../src/server/exports";
 import { buildXlsx, sanitizeCellText, XLSX_MIME } from "../src/server/xlsx";
 
 type Cell = { v: unknown; t: string };
-function readBack(bytes: Uint8Array): Record<string, { rtl: boolean; frozen: string | null; rows: Cell[][] }> {
-  const dir = mkdtempSync(join(tmpdir(), "or-xlsx-"));
-  const file = join(dir, "book.xlsx");
-  writeFileSync(file, bytes);
-  const result = spawnSync(process.env.OR_TEST_PYTHON ?? "python3", ["-I", join(__dirname, "tools", "read_xlsx.py"), file], { encoding: "utf8" });
+function readBack(bytes: Uint8Array): Record<string, { rtl: boolean; frozen: string | null; language:string; title:string; wrapped:boolean; tables:{range:string;headers:string[];headerRows:number}[]; rows: Cell[][] }> {
+  const result = spawnSync(process.env.OR_TEST_PYTHON ?? "python3", ["-I", join(__dirname, "tools", "read_xlsx.py"), "-"], { input:bytes, encoding: "utf8" });
   if (result.status !== 0) throw new Error(result.stderr);
   return JSON.parse(result.stdout);
 }
@@ -25,12 +20,34 @@ describe("buildXlsx", () => {
     ]));
     const sheet = book["לקוחות"];
     expect(sheet.rtl).toBe(true);
+    expect(sheet.language).toBe("he-IL");
+    expect(sheet.title).toBe("לקוחות");
+    expect(sheet.wrapped).toBe(true);
+    expect(sheet.tables).toEqual([{range:"A1:C3",headers:["שם","יתרה","טלפון"],headerRows:1}]);
     expect(sheet.frozen).toBe("A2");
     expect(sheet.rows[1][0].v).toBe("נועה כהן");
     expect(sheet.rows[1][1]).toEqual({ v: 12.5, t: "n" });
     expect(sheet.rows[2][1]).toEqual({ v: 0, t: "n" });
     expect(sheet.rows[1][2]).toEqual({ v: "0501234567", t: "s" }); // leading zero preserved as text
     expect(XLSX_MIME).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  });
+
+  it("associates data with unambiguous table headers after an empty sheet and past Z",()=>{
+    const headers=["שם","שם","A&B","=abc",...Array.from({length:23},(_,i)=>String(i))];
+    const book=readBack(buildXlsx([
+      {name:"ריק",headers:["כותרת"],rows:[]},
+      {name:"מלא",headers,rows:[headers.map((_,i)=>i)]},
+    ]));
+    expect(book["ריק"].tables).toEqual([]);
+    expect(book["ריק"].rows).toHaveLength(1);
+    const sheet=book["מלא"];
+    expect(sheet.title).toBe("ריק · מלא");
+    expect(sheet.tables[0].range).toBe("A1:AA2");
+    expect(sheet.tables[0].headers.slice(0,4)).toEqual(["שם","שם (2)","A&B","'=abc"]);
+    expect(sheet.tables[0].headers).toEqual(sheet.rows[0].map(c=>c.v));
+    expect(sheet.rows[1][26].v).toBe(26);
+    expect(()=>buildXlsx([{name:"x",headers:["a"],rows:[[1,2]]}])).toThrow("invalid_export_columns");
+    expect(()=>buildXlsx([{name:"x",headers:[" "],rows:[[1]]}])).toThrow("invalid_export_header");
   });
 
   it("stores malicious text as inert strings, never formulas", () => {

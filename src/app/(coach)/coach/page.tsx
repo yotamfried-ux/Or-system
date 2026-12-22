@@ -22,23 +22,43 @@ const timeAgo = (iso?: string) => {
 
 const PAGE_SIZE = 25;
 
-export default async function CoachToday({ searchParams }: { searchParams?: Promise<{ page?: string }> }) {
+export default async function CoachToday({ searchParams }: { searchParams?: Promise<{ page?: string; alerts?:string; today?:string; urgent?:string }> }) {
   const s = await requireCoach();
   const sp = searchParams ? await searchParams : {};
-  const rawPage = Number(sp.page ?? 1);
+  const pageNumber=(v?:string)=>typeof v==="string" && /^[1-9]\d{0,6}$/.test(v)?Number(v):1;
+  const urgentOnly=sp.urgent==="1";
+  const rawPage=pageNumber(sp.page);
+  const alerts=pageNumber(sp.alerts),today=pageNumber(sp.today);
   const { queue, agenda, snap, rows, page, totalPages, totalActive } = await asUser(async (db) => {
     const counts = await coachClientCounts(db);
     const totalActive = counts.active;
     const totalPages = Math.max(1, Math.ceil(totalActive / PAGE_SIZE));
     const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
     const pageClients = await coachClientPage({ activeOnly: true, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, db);
-    const queue = await attentionQueue(undefined, db);
-    const agenda = await todayAgenda(undefined, db);
+    const queue = await attentionQueue(db, alerts, urgentOnly);
+    const agenda = await todayAgenda(db, today);
     const snap = await weekSnapshot(undefined, db, totalActive);
     const rows = await clientRows(pageClients, db);
     return { queue, agenda, snap, rows, page, totalPages, totalActive };
   });
-  const urgent = queue.filter((q) => q.urgent).length;
+  const urgent=queue.urgent;
+  function href(next:Partial<Record<"alerts"|"today"|"page",number>>,anchor:string,onlyUrgent=urgentOnly) {
+    const pages={page,alerts,today,...next};
+    const params=new URLSearchParams();
+    if(onlyUrgent) params.set("urgent","1");
+    for(const [key,value] of Object.entries(pages)) if(value>1) params.set(key,String(value));
+    return "/coach"+(params.size?"?"+params:"")+"#"+anchor;
+  }
+  function pager(key:"alerts"|"today",total:number,label:string,anchor:string) {
+    const last=Math.ceil(total/PAGE_SIZE);
+    if(last<=1) return null;
+    const current=Math.min(last,key==="alerts"?alerts:today);
+    return <nav className="row" style={{flexWrap:"wrap"}} aria-label={label}>
+      {current>1&&<Link href={href({[key]:current-1},anchor)}>הקודם</Link>}
+      <span>עמוד {current} מתוך {last}</span>
+      {current<last&&<Link href={href({[key]:current+1},anchor)}>הבא</Link>}
+    </nav>;
+  }
   return (
     <div className="stack ct-today">
       <header className="page-head">
@@ -46,22 +66,24 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
         <div className="row"><Link className="btn btn--quiet" href="/coach/clients?invite=1"><Icon name="plus" />הזמנת מתאמנת</Link><Link className="btn btn--primary" href="/coach/calendar?new=1"><Icon name="calendar" />שיבוץ אימון</Link></div>
       </header>
 
-      {/* Stat tiles lead to the data behind them (Or's feedback): urgent → clients needing attention, sessions → today in the calendar, week → the matrix, active → the full client list. */}
+      {/* Stat tiles lead to the data behind them (Or's feedback): urgent → individual pain alerts, sessions → today in the agenda, week → the matrix, active → the full client list. */}
       <section className="tiles" aria-label="תמונת מצב">
-        <Link className={`tile ${urgent > 0 ? "tile--urgent" : ""}`} href="/coach/clients?f=attention"><span>{urgent > 0 && <Icon name="alert" size={16} />} דחוף לטיפול</span><b>{urgent}</b></Link>
-        <Link className="tile tile--sky" href="#agenda"><span>מפגשים היום</span><b>{agenda.length}</b></Link>
+        <Link className={`tile ${urgent > 0 ? "tile--urgent" : ""}`} href={href({alerts:1},"queue",true)}><span>{urgent > 0 && <Icon name="alert" size={16} />} דחוף לטיפול</span><b>{urgent}</b></Link>
+        <Link className="tile tile--sky" href="#agenda"><span>מפגשים היום</span><b>{agenda.total}</b></Link>
         <a className="tile tile--mid ct-ringtile" href="#week"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={48} stroke={3} tone="ink" label={<b className="num" style={{ fontSize: 12 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></a>
         <Link className="tile tile--sky" href="/coach/clients?f=all"><span>מתאמנים/ות פעילים/ות</span><b>{snap.active}</b></Link>
       </section>
 
       <div className="ct-grid">
         <section className="panel" id="queue" aria-labelledby="q-t">
-          <div className="panel-title"><h2 id="q-t">דורש את תשומת ליבך</h2><span className="meta">לפי דחיפות · {queue.length}</span></div>
-          {queue.length === 0 ? (
-            <div className="empty"><Icon name="check" size={28} /><h3>אין כרגע משהו שמחכה לך</h3><p>דיווחי כאב, שאלונים ומסגרות שמסתיימות יופיעו כאן.</p></div>
+          <div className="panel-title"><h2 id="q-t">{urgentOnly?"דיווחים דחופים":"דורש את תשומת ליבך"}</h2><span className="meta">לפי דחיפות · {queue.total}</span></div>
+          {urgentOnly && <Link className="btn btn--quiet" href={href({alerts:1},"queue",false)}>לכל ההתראות</Link>}
+          {pager("alerts",queue.total,"עמודי התראות","queue")}
+          {queue.total === 0 ? (
+            <div className="empty"><Icon name="check" size={28} /><h3>{urgentOnly?"אין כרגע דיווחים דחופים":"אין כרגע משהו שמחכה לך"}</h3>{!urgentOnly && <p>דיווחי כאב, שאלונים ומסגרות שמסתיימות יופיעו כאן.</p>}</div>
           ) : (
             <ol className="queue">
-              {queue.map((q) => (
+              {queue.items.map((q) => (
                 <li key={q.key} className={q.urgent ? "is-urgent" : ""}>
                   <span className="queue__n" aria-hidden="true" />
                   <div>
@@ -82,9 +104,10 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
         <div className="stack" style={{ gap: 16 }}>
         <section className="panel" id="agenda" aria-labelledby="ag-t">
           <div className="panel-title"><h2 id="ag-t">היום</h2><Link href="/coach/calendar" className="meta">ללוח השנה</Link></div>
-          {agenda.length === 0 ? <p className="muted">אין מפגשים מתוכננים להיום.</p> : (
+          {pager("today",agenda.total,"עמודי מפגשים","agenda")}
+          {agenda.total === 0 ? <p className="muted">אין מפגשים מתוכננים להיום.</p> : (
             <ul className="ct-agenda">
-              {agenda.map((e) => (
+              {agenda.items.map((e) => (
                 <li key={e.id} className={e.kind === "group" ? "is-group" : ""}>
                   <time className="num" dateTime={e.at}>{formatTime(e.at)}</time>
                   <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : "אימון אישי"}{e.state === "completed" ? " · בוצע" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
@@ -104,8 +127,8 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
           <nav className="row" aria-label="דפדוף בטבלת השבוע" style={{ justifyContent: "space-between", marginTop: 12 }}>
             <span className="meta">עמוד <bdi className="num">{page}</bdi> מתוך <bdi className="num">{totalPages}</bdi> · <bdi className="num">{totalActive}</bdi> מתאמנים פעילים</span>
             <div className="row">
-              {page > 1 && <Link className="btn btn--sm btn--quiet" href={`/coach?page=${page - 1}#week`}>הקודם</Link>}
-              {page < totalPages && <Link className="btn btn--sm btn--quiet" href={`/coach?page=${page + 1}#week`}>הבא</Link>}
+              {page > 1 && <Link className="btn btn--sm btn--quiet" href={href({page:page-1},"week")}>הקודם</Link>}
+              {page < totalPages && <Link className="btn btn--sm btn--quiet" href={href({page:page+1},"week")}>הבא</Link>}
             </div>
           </nav>
         )}

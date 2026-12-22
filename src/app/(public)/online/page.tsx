@@ -1,32 +1,34 @@
+import {appOrigin} from "@/server/app-origin";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { hiddenRobots } from "@/lib/robots-policy";
 import { Icon } from "@/components/ui/icons";
 import * as L from "@/content/landing-2026-12-12";
-import { load, Photo, SiteFooter, SiteHeader } from "../site";
+import { load, offersOnline, Photo, SiteFooter, SiteHeader } from "../site";
 import { WaIcon, WaLink } from "../wa";
 import { Reveal } from "../reveal";
 import "../landing.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = await load().catch(() => ({ published: false as const }));
-  const index = process.env.LANDING_INDEXING === "on" && p.published;
+  if(!offersOnline(p)) return {title:"אור",robots:hiddenRobots()};
+  const index = process.env.LANDING_INDEXING === "on" && process.env.REVIEW_DEPLOYMENT!=="on";
   const title = "ליווי אונליין · BASIC ו-PREMIUM · אור";
   const description = "ליווי אונליין עם אור: שיחת פתיחה, שאלון מקיף, הגדרת מטרות ותוכנית אימונים אישית באפליקציה. השוואה בין BASIC ל-PREMIUM.";
-  const url = (process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000") + "/online";
+  const url = (appOrigin() ?? "http://127.0.0.1:3000") + "/online";
   return { title: { absolute: title }, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "he_IL", type: "website", siteName: "אור", images: [{ url: "/or/og.jpg", width: 1200, height: 630, alt: "אור באימון סקוואט עם מוט" }] }, robots: index ? { index, follow: index } : hiddenRobots() };
 }
 
 export default async function OnlinePage() {
   const p = await load();
-  if (!p.published) return <main id="main" className="lp-unpub"><h1 className="display">הדף עוד לא פורסם</h1><Link className="btn btn--primary" href="/login">כניסה</Link></main>;
+  if (!p.published || !offersOnline(p)) return <main id="main" className="lp-unpub"><h1 className="display">הדף עוד לא פורסם</h1><Link className="btn btn--primary" href="/login">כניסה</Link></main>;
   const O = L.online;
   return (
     <div className="lp">
       <Reveal />
-      <SiteHeader cta="וואטסאפ לאור" />
+      <SiteHeader sections={p.content.sections} cta="וואטסאפ לאור" />
       <main id="main">
-        <nav aria-label="מיקום בדף" className="lp-crumbs"><a href="/#sec-tracks"><Icon name="back" size={16} />חזרה לכל המסלולים</a></nav>
+        <nav aria-label="מיקום בדף" className="lp-crumbs"><a href={p.content.sections && !p.content.sections.includes("services")?"/":"/#sec-tracks"}><Icon name="back" size={16} />{p.content.sections && !p.content.sections.includes("services")?"חזרה לדף הבית":"חזרה לכל המסלולים"}</a></nav>
         <section className="lp-online-hero" aria-labelledby="on-t">
           <div className="lp-online-hero__copy">
             <p className="lp-eyebrow">ONLINE</p>
@@ -75,7 +77,7 @@ export default async function OnlinePage() {
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter contact={p.content.contact} />
     </div>
   );
 }

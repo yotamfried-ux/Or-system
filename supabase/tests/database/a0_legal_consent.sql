@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(26);
+select plan(35);
 
 insert into auth.users(id,email,email_confirmed_at) values
  ('a1000000-0000-4000-8000-000000000001','owner@example.test',now()),
@@ -59,6 +59,15 @@ select throws_ok($$select public.set_purpose_consent_v1('a5000000-0000-4000-8000
 reset role;
 select ok(or_private.may_contact_for('a1000000-0000-4000-8000-000000000002','marketing_email'),'granted and not suppressed: contact allowed');
 select is((select profile_id from public.purpose_consents where id='a5000000-0000-4000-8000-000000000001'),'a1000000-0000-4000-8000-000000000002'::uuid,'actor is server-derived');
+insert into public.content_versions(id,kind,tier,version,content,approved_at)
+ values('a4000000-0000-4000-8000-000000000021','purpose_notice','marketing_email',21,
+ '{"text":"version 21","controller":"example","purpose":"updates"}',now());
+select ok(not or_private.may_contact_for('a1000000-0000-4000-8000-000000000002','marketing_email'),'replacement notice invalidates old marketing grant');
+set local role authenticated;
+select is((select v->>'decision' from jsonb_array_elements(public.my_consents_v1()) v where v->>'purpose'='marketing_email'),'outdated','old decision stays visible for withdrawal');
+select is((select v#>>'{published,content,text}' from jsonb_array_elements(public.my_consents_v1()) v where v->>'purpose'='marketing_email'),'version 21','current notice available for informed grant');
+select throws_ok($$select public.set_purpose_consent_v1('a5000000-0000-4000-8000-000000000001','marketing_email',true,'a4000000-0000-4000-8000-000000000021')$$,'23505','consent_request_conflict','cannot reuse receipt with a different notice');
+reset role;
 set local role authenticated;
 select pg_temp.actor('a1000000-0000-4000-8000-000000000002','a2000000-0000-4000-8000-000000000002');
 select lives_ok($$select public.set_purpose_consent_v1(gen_random_uuid(),'marketing_email',false)$$,'withdrawal always allowed');
@@ -71,9 +80,16 @@ insert into public.content_versions(id,kind,tier,version,content,approved_at) va
  ('a4000000-0000-4000-8000-000000000003','collection_notice','onboarding',1,'{"text":"synthetic","controller":"synthetic","purpose":"onboarding"}',now()-interval '1 minute');
 set local role authenticated;
 select pg_temp.actor('a1000000-0000-4000-8000-000000000002','a2000000-0000-4000-8000-000000000002');
+select is(or_private.pending_collection_notice('onboarding')->>'id','a4000000-0000-4000-8000-000000000003','only the active notice is presented for review');
+select throws_ok($$select public.acknowledge_notice_v1('onboarding',gen_random_uuid())$$,
+  '22023','stale_or_unknown_notice','a different version cannot be acknowledged');
 select throws_ok($$select public.save_onboarding_v1('a3000000-0000-4000-8000-000000000001',0,'{"city":"תל אביב"}',false)$$,
   'PT409','notice_acknowledgement_required','collection blocked until the notice in force is acknowledged');
 select lives_ok($$select public.acknowledge_notice_v1('onboarding','a4000000-0000-4000-8000-000000000003')$$,'trainee acknowledges the notice');
+select is(or_private.pending_collection_notice('onboarding'),null::jsonb,'accepted version no longer interrupts the form');
+select pg_temp.actor('a1000000-0000-4000-8000-000000000001','a2000000-0000-4000-8000-000000000001');
+select is(or_private.pending_collection_notice('onboarding')->>'version','1','receipts are isolated between accounts');
+select pg_temp.actor('a1000000-0000-4000-8000-000000000002','a2000000-0000-4000-8000-000000000002');
 select lives_ok($$select public.save_onboarding_v1('a3000000-0000-4000-8000-000000000001',0,'{"city":"תל אביב"}',false)$$,'collection proceeds after acknowledgement');
 
 reset role;
@@ -84,5 +100,10 @@ set local role authenticated;
 select pg_temp.actor('a1000000-0000-4000-8000-000000000002','a2000000-0000-4000-8000-000000000002');
 select throws_ok($$select public.send_chat_message_v1('a3000000-0000-4000-8000-000000000001',gen_random_uuid(),'שלום')$$,
   'PT409','notice_acknowledgement_required','chat collection gated once a chat notice exists');
+reset role;
+insert into public.content_versions(kind,tier,version,content,approved_at)
+ values('collection_notice','onboarding',2,'{"text":"new text","controller":"synthetic","purpose":"onboarding"}',now());
+set local role authenticated;
+select is(or_private.pending_collection_notice('onboarding')->>'version','2','a newly published notice requires its own receipt');
 select * from finish();
 rollback;

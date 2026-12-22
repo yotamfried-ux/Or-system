@@ -1,70 +1,154 @@
 import {randomUUID} from "node:crypto";
+import Link from "next/link";
 import {redirect} from "next/navigation";
 import {requireCoach} from "@/lib/session";
 import {requestDb} from "@/lib/db/server";
+import {asUser} from "@/server/trainee";
+import {localDate,localMidnightUtc} from "@/lib/dates";
+import {days,fields,modes,readBooking,type BookingSettings} from "@/lib/booking-settings";
 
-const modes={personal:"אישי",group:"קבוצתי",online:"אונליין"};
-const fields={
-  min_lead_minutes:["זמן מינימלי להזמנה בדקות",0,43200],
-  reschedule_notice_minutes:["התראה לשינוי בדקות",0,43200],
-  cancel_notice_minutes:["התראה לביטול בדקות",0,43200],
-  horizon_days:["טווח הזמנה בימים",1,730],
-  capacity:["מספר משתתפים מרבי",1,40]
-} as const;
-type Settings={modes?:Record<string,Record<string,number>>;exception_dates?:string[]};
-type Version={id:string;version:number;state:string;revision:number;settings:Settings;effective_from:string};
-export type BookingSnapshot={current:Version|null;versions:Version[]};
+type Version={id:string;version:number;state:string;revision:number;settings:BookingSettings;effective_from:string|null;change_reason?:string};
+export type BookingSnapshot={current:Version|null;versions:Version[];history:Version[];total:number};
+type Impact={future_reservations_created_before:number;active_memberships:number};
 function back(state:string):never {redirect("/coach/settings?booking="+state+"#bk-t");}
 
-async function save(form:FormData) {
+async function submit(operation:"save"|"publish"|"restore",page:number,form:FormData) {
   "use server";
   if(!(await requireCoach()).caps.owner) return back("failed");
-  const db=await requestDb();
-  const values:Record<string,Record<string,number>>={};
-  for(const mode of Object.keys(modes)) {
-    const row:Record<string,number>={};
-    for(const [key,[,min,max]] of Object.entries(fields)) {
-      const value=String(form.get(mode+"."+key)??"").trim();
-      if(!value || (key==="capacity"&&mode!=="group")) continue;
-      if(!/^\d+$/.test(value)||Number(value)<min||Number(value)>max) return back("failed");
-      row[key]=Number(value);
-    }
-    values[mode]=row;
-  }
-  const dates=String(form.get("dates")??"").split(/[,\s]+/).filter(Boolean);
-  const id=String(form.get("id")??"");
-  const result=await db.rpc("save_business_setting_draft_v1",{
-    p_version_id:id||randomUUID(),p_category:"booking",
-    p_expected_revision:id?Number(form.get("revision")):null as never,
-    p_settings:{modes:values,exception_dates:[...new Set(dates)]}
-  });
-  return back(result.error?"failed":"saved");
+  try {
+    await asUser(async db=>{
+      await db.query("select pg_advisory_xact_lock(hashtextextended('setting:booking',0))");
+      const snapshot=(await db.query<{v:BookingSnapshot}>(
+        "select or_private.setting_page('booking',$1) v",[(page-1)*10])).rows[0].v;
+      const draft=snapshot.versions[0];
+      if((snapshot.current?.id??"")!==form.get("current") || (draft?.id??"")!==form.get("id") ||
+          String(draft?.revision??"")!==form.get("revision")) throw Error("stale_revision");
+      if(operation==="publish") {
+        const reason=String(form.get("reason")??"").trim();
+        const day=String(form.get("date")??"");
+        if(!draft||!form.has("confirm")||reason.length<3||reason.length>1000||
+           !/^\d{4}-\d\d-\d\d$/.test(day)||localDate(localMidnightUtc(day))!==day) throw Error("invalid_request");
+        const preview=(await db.query<{v:Impact}>("select public.preview_business_setting_v1($1) v",[draft.id])).rows[0].v;
+        if(String(preview.active_memberships)!==form.get("members") ||
+          String(preview.future_reservations_created_before)!==form.get("reservations")) throw Error("stale_preview");
+        await db.query(`select public.publish_business_setting_v1($1,$2,
+          case when $3::date=(now() at time zone 'Asia/Jerusalem')::date then now()
+               else $3::date::timestamp at time zone 'Asia/Jerusalem' end,$4)`,[draft.id,draft.revision,day,reason]);
+        return;
+      }
+      const prior=snapshot.history.find(v=>v.id===form.get("source")&&v.state==="published");
+      if(operation==="restore"&&(draft||!prior)) throw Error("draft_conflict");
+      const settings=operation==="restore"?prior!.settings:readBooking(form,draft?.settings??snapshot.current?.settings??{});
+      await db.query("select public.save_business_setting_draft_v1($1,'booking',$2,$3)",
+        [draft?.id??randomUUID(),draft?.revision??null,settings]);
+    });
+  } catch {return back("failed");}
+  return back(operation==="publish"?"published":"saved");
 }
-export async function BookingEditor({snapshot,status}:{snapshot:BookingSnapshot;status?:string}) {
-  const draft=snapshot.versions.find(v=>v.state==="draft");
+
+function Summary({settings}:{settings:BookingSettings}) {
+  return <div className="stack">
+    {Object.entries(modes).map(([mode,title])=>{
+      const row=settings.modes?.[mode];
+      if(!row) return null;
+      const rules=(Object.keys(fields) as (keyof typeof fields)[])
+        .filter(k=>row[k]!==undefined).map(k=>fields[k][0]+" · "+row[k]);
+      return <div key={mode}><b>{title}</b>
+        {rules.map(rule=><p key={rule}>{rule}</p>)}
+        {row.availability ? days.map((day,i)=><p key={day}>{day} · <bdi>{row.availability?.[i]?.map(r=>r.join("–")).join(", ")||"סגור"}</bdi></p>)
+          : <p>אין הגבלת שעות</p>}
+      </div>;
+    })}
+    <p>תאריכים חסומים · <bdi>{settings.exception_dates?.join(", ")||"אין"}</bdi></p>
+    <p>{settings.approval_required?"שינוי עצמי של מועד חסום":"אין דרישת אישור לשינוי מועד"}</p>
+    {settings.no_show&&<p>סף אי־הגעה שנשמר · {settings.no_show.auto_restrict_after}. אין הגבלה אוטומטית.</p>}
+  </div>;
+}
+
+export async function BookingEditor({snapshot,status,page}:{snapshot:BookingSnapshot;status?:string;page:number}) {
+  const draft=snapshot.versions[0];
   const values=draft?.settings??snapshot.current?.settings;
   const preview=draft?await (await requestDb()).rpc("preview_business_setting_v1",{p_version_id:draft.id}):null;
-  const impact=preview?.data as {future_reservations_created_before:number;active_memberships:number}|null;
-  return <details open={!!status}>
-    <summary>עריכת טיוטת מדיניות הזמנות {draft&&"· גרסה "+draft.version}</summary>
-    <p>השמירה מיועדת לבדיקה בלבד. היא לא משנה הזמנות, הסכמים או את מדיניות הביטול בתוקף. שדה ריק משאיר את הכלל ללא הגדרה.</p>
-    {status==="failed"&&<p role="alert">לא ניתן לשמור. בדקי את הערכים ורענני אם הטיוטה השתנתה.</p>}
+  const impact=preview?.data as Impact|null;
+  const today=localDate(new Date());
+  const identity=<>
+    <input type="hidden" name="current" value={snapshot.current?.id??""}/>
+    <input type="hidden" name="id" value={draft?.id??""}/>
+    <input type="hidden" name="revision" value={draft?.revision??""}/>
+  </>;
+  return <>
+    {status==="failed"&&<p role="alert">הפעולה לא הושלמה. בדקי את הערכים ואת הגרסה העדכנית לפני ניסיון נוסף.</p>}
     {status==="saved"&&<p role="status">הטיוטה נשמרה לבדיקה.</p>}
-    {impact&&<p>מנויים פעילים · {impact.active_memberships} | הזמנות קיימות שישמרו את תנאיהן · {impact.future_reservations_created_before}</p>}
-    <form action={save} className="stack">
-      <input type="hidden" name="id" value={draft?.id??""}/>
-      <input type="hidden" name="revision" value={draft?.revision??""}/>
-      {Object.entries(modes).map(([mode,title])=><fieldset className="stack" key={mode} style={{minWidth:0}}>
-        <legend>{title}</legend>
-        {Object.entries(fields).map(([key,[label,min,max]])=>key==="capacity"&&mode!=="group"?null:
-          <label className="field" key={key}>{label}
-            <input className="input" type="number" min={min} max={max} name={mode+"."+key} defaultValue={values?.modes?.[mode]?.[key]}/>
-          </label>)}
-      </fieldset>)}
-      <label className="field">תאריכים חסומים בפורמט YYYY-MM-DD, תאריך בכל שורה
-        <textarea className="textarea" name="dates" dir="ltr" maxLength={4500} defaultValue={values?.exception_dates?.join("\n")}/>
-      </label>
-      <button className="btn btn--primary">שמירת טיוטה לבדיקה</button>
-    </form>
-  </details>;
+    {status==="published"&&<p role="status">הגרסה פורסמה למועד שנבחר.</p>}
+    <details key={draft?.id+"."+draft?.revision} open={status==="failed"}>
+      <summary>עריכת טיוטת מדיניות הזמנות {draft&&"· גרסה "+draft.version}</summary>
+      <p>שמירת טיוטה אינה משנה הזמנות קיימות. שדה מספרי ריק משאיר את הכלל ללא הגבלה.</p>
+      <form action={submit.bind(null,"save",page)} className="stack">
+        {identity}
+        {Object.entries(modes).map(([mode,title])=>{
+          const row=values?.modes?.[mode];
+          return <fieldset className="stack" key={mode} style={{minWidth:0}}>
+            <legend>{title}</legend>
+            {(Object.keys(fields) as (keyof typeof fields)[]).map(key=>{
+              if(key==="capacity"&&mode!=="group") return null;
+              const [label,min,max]=fields[key];
+              return <label className="field" key={key}>{label}
+                <input className="input" type="number" min={min} max={max} name={mode+"."+key} defaultValue={row?.[key]}/>
+              </label>;
+            })}
+            <label className="field">שעות זמינות לשינוי מועד
+              <select className="select" name={mode+".schedule"} defaultValue={row?.availability?"limited":"any"}>
+                <option value="any">ללא הגבלת שעות</option><option value="limited">לפי החלונות השבועיים</option>
+              </select>
+            </label>
+            <details open={!!row?.availability}>
+              <summary>חלונות שבועיים לפי שעון ישראל</summary>
+              <p>במצב חלונות שבועיים יום ריק סגור. אפשר להזין עד שישה טווחים מופרדים בפסיק, למשל <bdi dir="ltr">08:00-12:00, 16:00-19:00</bdi>.</p>
+              {days.map((day,i)=><label className="field" key={day}>{day}
+                <input className="input" dir="ltr" name={mode+".day"+i} maxLength={100} defaultValue={row?.availability?.[i]?.map(pair=>pair.join("-")).join(", ")}/>
+              </label>)}
+            </details>
+          </fieldset>;
+        })}
+        <label className="field">תאריכים חסומים בפורמט YYYY-MM-DD, תאריך בכל שורה
+          <textarea className="textarea" name="dates" dir="ltr" maxLength={4500} defaultValue={values?.exception_dates?.join("\n")}/>
+        </label>
+        <label><input name="approval" type="checkbox" defaultChecked={values?.approval_required}/> חסימת שינוי עצמי של מועד עד לתיאום עם המאמנת</label>
+        <button className="btn btn--primary">שמירת טיוטה לבדיקה</button>
+      </form>
+    </details>
+    {draft&&<details open={status==="saved"}>
+      <summary>בדיקת טיוטה לפני פרסום · גרסה {draft.version}</summary>
+      <Summary settings={draft.settings}/>
+      {!impact ? <p role="alert">לא ניתן לפרסם עד לטעינת השפעת השינוי.</p> : <>
+        <p>נכון לעכשיו יש {impact.active_memberships} מנויים פעילים ו־{impact.future_reservations_created_before} אימונים עתידיים ששומרים על התנאים הקיימים.</p>
+        <form className="stack" action={submit.bind(null,"publish",page)}>
+          {identity}
+          <input type="hidden" name="members" value={impact.active_memberships}/>
+          <input type="hidden" name="reservations" value={impact.future_reservations_created_before}/>
+          <label>תחילת תוקף לפי שעון ישראל, היום לפרסום מיידי<input className="input" name="date" type="date" min={today} required/></label>
+          <label>סיבת השינוי<textarea className="input" name="reason" required minLength={3} maxLength={1000}/></label>
+          <label><input type="checkbox" required name="confirm"/> בדקתי את הגרסה השמורה ואישרתי את תנאיה להזמנות חדשות.</label>
+          <button className="btn btn--primary">פרסום מדיניות ההזמנות</button>
+        </form>
+      </>}
+    </details>}
+    <details open={page>1}>
+      <summary>היסטוריית מדיניות ההזמנות</summary>
+      {snapshot.history.map(v=><details key={v.id}>
+        <summary>גרסה {v.version} · {v.effective_from?"בתוקף מ־"+localDate(v.effective_from):"טיוטה"}</summary>
+        {v.change_reason&&<p>{v.change_reason}</p>}
+        <Summary settings={v.settings}/>
+        {v.state==="published"&&!draft&&<form action={submit.bind(null,"restore",page)}>
+          {identity}<input type="hidden" name="source" value={v.id}/>
+          <button className="btn btn--quiet">שחזור כטיוטה חדשה</button>
+        </form>}
+      </details>)}
+      {(page>1||snapshot.total>10)&&<nav aria-label="גרסאות מדיניות" className="row">
+        {page>1&&<Link href={`/coach/settings?history=${page-1}#bk-t`}>הקודם</Link>}
+        <span>עמוד {page}</span>
+        {page*10<snapshot.total&&<Link href={`/coach/settings?history=${page+1}#bk-t`}>הבא</Link>}
+      </nav>}
+    </details>
+  </>;
 }

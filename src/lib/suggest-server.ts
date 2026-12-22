@@ -1,37 +1,39 @@
 import { asUser } from "@/server/trainee";
 import "server-only";
-import { detectSignals, suggestEdits, type Suggestion } from "./suggest";
+import { AREAS, detectSignals, suggestEdits, type Suggestion } from "./suggest";
 
-const toIso = (v: Date | string): string => (v instanceof Date ? v.toISOString() : v);
+/** Recent coach hints only. Full histories and unread alerts are independent. */
+export async function workoutSuggestions(relationshipId:string, coachId:string):Promise<Suggestion[]> {
+  return asUser(async client=>{
+    type Report = { body:string; at:Date; source:"chat"|"pain_report" };
+    const {rows}=await client.query<Report>(`
+      (select body,created_at as at,'chat' as source from chat_messages
+        where relationship_id=$1 and sender_id<>$2 and created_at>=now()-interval '14 days'
+        order by created_at desc,id desc limit 60)
+      union all
+      (select notes,created_at as at,'pain_report' as source from pain_reports
+        where relationship_id=$1 and created_at>=now()-interval '14 days'
+        order by created_at desc,id desc limit 20)`,[relationshipId,coachId]);
+    const signals=detectSignals(rows.map(row=>({...row,at:row.at.toISOString()})));
+    if(!signals.length) return [];
+    const categories=[...new Set(AREAS.filter(area=>signals.some(s=>s.area===area.area))
+      .flatMap(area=>area.categories))];
+    if(!categories.length) return suggestEdits(signals,[]);
 
-/** Last 14 days of the trainee's own chat messages + pain reports -> rule-based edit suggestions for the coach. */
-export async function workoutSuggestions(relationshipId: string, coachId: string): Promise<Suggestion[]> {
-  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
-  return asUser(async (client) => {
-    const [msgs, pains, exs, alts] = await Promise.all([
-      client.query<{ body: string; created_at: Date | string; sender_id: string }>(
-        "select body, created_at, sender_id from chat_messages where relationship_id = $1 and sender_id != $2 and created_at >= $3 order by created_at desc limit 60",
-        [relationshipId, coachId, since],
-      ),
-      client.query<{ notes: string; created_at: Date | string }>(
-        "select notes, created_at from pain_reports where relationship_id = $1 and created_at >= $2 order by created_at desc limit 20",
-        [relationshipId, since],
-      ),
-      client.query<{ id: string; name: string; category: string }>(
-        "select id, name, category from exercises where archived_at is null",
-      ),
-      client.query<{ exercise_id: string; alternative_id: string }>(
-        "select exercise_id, alternative_id from exercise_alternatives",
-      ),
-    ]);
-    const signals = detectSignals([
-      ...msgs.rows.map((m) => ({ body: m.body, at: toIso(m.created_at), source: "chat" as const })),
-      ...pains.rows.map((p) => ({ body: p.notes, at: toIso(p.created_at), source: "pain_report" as const })),
-    ]);
-    if (!signals.length) return [];
-    const name = new Map(exs.rows.map((e) => [e.id, e.name]));
-    const library = exs.rows.map((e) => ({ id: e.id, name: e.name, category: e.category,
-      alternatives: alts.rows.filter((a) => a.exercise_id === e.id && name.has(a.alternative_id)).map((a) => ({ id: a.alternative_id, name: name.get(a.alternative_id)! })) }));
-    return suggestEdits(signals, library);
+    // A card can show only three alternatives. Select at most three active pairs
+    // per relevant category without materializing the coach's exercise library.
+    type Pair={id:string;name:string;category:string;alt_id:string;alt_name:string};
+    const pairs=await client.query<Pair>(`
+      select pair.* from unnest($1::text[]) as requested(category)
+      cross join lateral (
+        select e.id,e.name,e.category,a.id as alt_id,a.name as alt_name
+        from exercises e join exercise_alternatives x on x.exercise_id=e.id
+        join exercises a on a.id=x.alternative_id
+        where e.archived_at is null and a.archived_at is null and e.category=requested.category
+        order by e.name,e.id,a.name,a.id limit 3
+      ) pair order by pair.name,pair.id,pair.alt_name,pair.alt_id`,[categories]);
+    return suggestEdits(signals,pairs.rows.map(pair=>({
+      id:pair.id,name:pair.name,category:pair.category,alternatives:[{id:pair.alt_id,name:pair.alt_name}],
+    })));
   });
 }

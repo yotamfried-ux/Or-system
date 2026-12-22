@@ -1,5 +1,7 @@
 # Parallel Coordination Register (Sessions A, B, C)
 
+> Historical record only. Refer to the [independent execution record](independent-results.md) and [current gates](gate-matrix.md) for this candidate. Earlier completion labels and configuration snapshots are unverified.
+
 - **Tracking Issue:** https://github.com/yotamfried-ux/Or-system/issues/31
 - **Master Contract:** [`docs/specification/production-qualification-master.md`](../../specification/production-qualification-master.md)
 - **Baseline `main` at Start:** `fcedd1530524debbb4b6f14f9bacf844a60fbf8b` (PR #29 merged; PR #30 merged to `main`)
@@ -23,3 +25,21 @@
 2. Never overwrite ongoing auth changes in `src/server/auth.ts` or `src/app/(auth)/*` without reconciling against latest `main`.
 3. Every code/schema change lands via PR + full GitHub CI/CD pipeline (no force pushes, no duplicate migrations, no CI bypasses).
 4. Final integrated qualification (Q22) re-runs all applicable gates against the final merged `main` SHA.
+
+## 2026-12-14 independent verification
+
+Codex owns the integrated verification branch `codex/momentus-qualification` from
+`57771e346965fb9ec5750fd57c19d80c8ebc0755`. Q05/Q06/Q08/Q09/Q12 first slice.
+No owner credential, auth provisioning, billing, deployment or other branch changes.
+Inspected #31 and #35 (open), #47 (draft), #57 (merged 53a3a71), #59 (open)
+and Engineering-OS #347 (open). Reconciled the storage changes and tests from
+#47 at a983df4 only, leaving historical security reports separate. Real GCS remains unverified.
+
+Independent reproduction at baseline: 793 pgTAP assertions passed while two
+null-revision v3 saves returned revisions 1 then 2. The two-browser regression
+failed on that code. The working tree correction rejected the second edit on
+desktop and mobile. The first late-page run exposed repeated scans of all
+alternative targets and was cancelled. With set-based eligibility and the
+owner policy change, the authenticated 1,001-row catalog query took 23.691 ms
+in one EXPLAIN ANALYZE. The desktop workflow persisted assignment of exercise
+1,001 to customer 501. These observations precede final integrated verification.

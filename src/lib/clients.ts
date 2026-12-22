@@ -1,7 +1,7 @@
 import { asUser } from "@/server/trainee";
 import type { PoolClient } from "pg";
 import "server-only";
-import { coachClientPage, coachClients, type Client, type ClientFilter } from "./coach";
+import { coachClientPage, type Client, type ClientFilter } from "./coach";
 import { localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
 
@@ -18,7 +18,7 @@ export type ClientRow = Client & {
   nextFollowUp: { date: string; cadence: "weekly" | "fortnightly" | "monthly"; overdue: boolean } | null;
 };
 
-import { cadenceLabel, followUpCadence, nextOccurrence } from "./cadence";
+import { followUpCadence, nextOccurrence } from "./cadence";
 export { followUpCadence, nextOccurrence };
 
 /** One canonical list (SUX03): relationship + membership + this week's plan + open signals, all under RLS. */
@@ -70,11 +70,10 @@ export async function clientPageRows(
   return sharedClient ? run(sharedClient) : asUser(run);
 }
 
-export async function clientRows(preloaded?: Client[], sharedClient?: PoolClient): Promise<ClientRow[]> {
+export async function clientRows(clients: Client[], sharedClient?: PoolClient): Promise<ClientRow[]> {
   const session = await getSession();
   if (!session) return [];
   const run = async (client: PoolClient): Promise<ClientRow[]> => {
-    const clients = preloaded ?? await coachClients(client);
     const rels = clients.map((c) => c.relationshipId);
     if (!rels.length) return [];
     const w = weekRange(); const r = localRangeToUtc(w.start, w.end);
@@ -91,15 +90,15 @@ export async function clientRows(preloaded?: Client[], sharedClient?: PoolClient
       [rels],
     );
     const notes = await client.query<{ relationship_id: string; kind: string }>(
-      "select relationship_id, kind from notifications where read_at is null and kind = any($1::text[])",
-      [["pain_reported", "checkin_pain", "checkin_low_score"]],
+      "select distinct relationship_id, kind from notifications where read_at is null and kind = any($1::text[]) and relationship_id = any($2::uuid[])",
+      [["pain_reported", "checkin_pain", "checkin_low_score"],rels],
     );
     const checkins = await client.query<{ relationship_id: string; status: string; scheduled_date: Date | string }>(
-      "select relationship_id, status, scheduled_date from checkins where relationship_id = any($1::uuid[]) and status <> 'submitted'",
+      "select distinct on (relationship_id) relationship_id, status, scheduled_date from checkins where relationship_id = any($1::uuid[]) and status <> 'submitted' order by relationship_id,scheduled_date",
       [rels],
     );
     const { rows: sched } = await client.query<{ relationship_id: string | null; tier: string | null; cadence: string; anchor_date: Date | string; enabled: boolean }>(
-      "select relationship_id, tier, cadence, anchor_date, enabled from checkin_schedules where enabled = true",
+      "select relationship_id, tier, cadence, anchor_date, enabled from checkin_schedules where enabled = true and (relationship_id is null or relationship_id=any($1::uuid[]))",[rels],
     );
     const mByRel = new Map(members.rows.map((x) => [x.relationship_id, x]));
     const lastByRel = new Map(last.rows.map((x) => [x.relationship_id, x]));

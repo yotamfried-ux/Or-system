@@ -1,3 +1,20 @@
+# Independent source intake, 2026-12-14
+
+Reviewed from `57771e346965fb9ec5750fd57c19d80c8ebc0755`. The historical table below remains a discovery aid only. The infrastructure manifest's undeployed label conflicts with a successful health response. The current release baseline is recorded in [independent results](independent-results.md).
+
+| Authorized input | Retrieved text SHA-256 |
+|---|---|
+| Client feedback, Dec 5 | `3bbcc0993249b06b8dec510d126ea1cd97e93e742dfe582653432c38d746c4d2` |
+| Landing requirements, Dec 12 | `7d6b84ead362535f540927abd283f8d9424e56b8aa9ac362d439116697da41cc` |
+| Measurement guide, Dec 10 | `8f4f9e472aeac1a85920b8f02480ef5ce2f7092ae456421787b54ba2f154f731` |
+| Updated terms, Nov 30 | `78455b37b02bb69104f44394a041f4e1070136375d0c678182c2f375c77308b6` |
+
+The authenticated connector returned all four documents. Digests describe extracted text, excluding images and formatting. The December 12 DOCX has 108 paragraphs, no tables and 11 embedded images. The seven supplied original photographs are present. Visual and paragraph-level reconciliation remains open. The December 11 professional DOCX remains unresolved following the Drive name search. Do not infer approval or replace missing material.
+
+Assignment text SHA-256 `c7de097062a61d4cfa74f677373a063f2c488c5562b03b2d76eefb7e0b66c5b1`. [Indexed local files](source-index.json) capture the initial file inventory. Indexing alone provides no acceptance evidence.
+
+## Historical inventory
+
 # Authoritative Source Manifest & Precedence Rules
 
 - **Generated:** 2026-12-13

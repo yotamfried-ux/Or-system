@@ -2,7 +2,7 @@
 // isolated PostgreSQL database and the built app. Email goes to a local receiver (EMAIL_API_URL_LOOPBACK), never
 // to a real provider. Synthetic accounts only; never production.
 //
-// The app must be started with: PUBLIC_REGISTRATION=on RESEND_API_KEY=<any> EMAIL_FROM=<any>
+// The app must be started with: PUBLIC_REGISTRATION=on OR_EPHEMERAL=1 EMAIL_PROVIDER=test_loopback EMAIL_FROM=<any>
 // EMAIL_API_URL_LOOPBACK=http://127.0.0.1:3199/emails. Run this file on its own (not in parallel with other
 // integration files): it makes the synthetic database's coaching business unambiguous (exactly one owner).
 import assert from "node:assert/strict";
@@ -27,7 +27,7 @@ before(async () => {
   receiver = createServer((req, res) => {
     let body = "";
     req.on("data", (c) => (body += c));
-    req.on("end", () => { try { mail.push(JSON.parse(body)); } catch { /* ignore */ } res.writeHead(200, { "content-type": "application/json" }); res.end("{\"id\":\"local\"}"); });
+    req.on("end", () => { try { mail.push(JSON.parse(body)); } catch { /* ignore */ } res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({id: req.headers["idempotency-key"] || randomUUID()})); });
   });
   await new Promise((r) => receiver.listen(3199, "127.0.0.1", r));
 });
@@ -82,7 +82,7 @@ async function signIn(page, email, password, next = "") {
 const path = (page) => new URL(page.url()).pathname;
 
 test("registration gate, validation, verification, routing, entitlement and account management", async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.OR_TEST_CHROMIUM});
   try {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
@@ -319,7 +319,7 @@ test("temporary password: expiry is enforced at sign-in and for live sessions", 
   sql(`insert into auth.users(id,email) values(:'a0',:'a1');
        update public.profiles set role='coach',display_name='Temp' where id=:'a0';
        select auth.set_initial_password(:'a0', :'a2');`, id, email, await passwordHash(temporary));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.OR_TEST_CHROMIUM});
   try {
     const page = await (await browser.newContext()).newPage();
     await signIn(page, email, temporary);

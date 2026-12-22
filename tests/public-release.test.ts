@@ -22,7 +22,7 @@ describe("public release guards", () => {
   });
 
   it("public source has no internal image labels or development wording", () => {
-    const files = ["src/app/(public)/page.tsx", "src/app/(public)/legal-doc.tsx", "src/app/(public)/lead-form.tsx", "src/styles/ds.css"];
+    const files = ["src/app/(public)/page.tsx", "src/app/(public)/landing-view.tsx", "src/app/(public)/legal-doc.tsx", "src/app/(public)/lead-form.tsx", "src/styles/ds.css"];
     for (const f of files) expect(readFileSync(f, "utf8")).not.toMatch(/תמונה זמנית|גרסת דף|tmp-label|גרסת בדיקה/);
   });
 });

@@ -15,7 +15,8 @@
 
 | Layer | Provider / Service | Resource / Details | Status |
 | :--- | :--- | :--- | :--- |
-| **Application Hosting** | Google Cloud Run | `or-review-staging` (`us-central1`, maxScale 3) — `https://or-review-staging-dtghxha5oq-uc.a.run.app` | `ACTIVE` |
+| **Production** | Google Cloud Run | `or-system` (`us-central1`) — `https://or-system-127461815212.us-central1.run.app`, database `or_system_db` on `or-review-pg`. Deployed only by `.github/workflows/deploy.yml` from `main` | `ACTIVE` |
+| **Staging** | Google Cloud Run | `or-review-staging` (`us-central1`, maxScale 3) — `https://or-review-staging-dtghxha5oq-uc.a.run.app` | `ACTIVE` |
 | **Database** | Google Cloud SQL (PostgreSQL 15) | Instance `or-review-pg` (`us-central1-c`, `db-f1-micro`), DB `or_review_db` (48 tables restored) | `ACTIVE` |
 | **Auth & Session** | First-party Cloud SQL session + Postgres RLS shim | `or_session` HMAC-signed HTTP-only cookie + `auth.uid()`/`auth.role()`/`auth.jwt()` SQL shim (`src/lib/cloudsql-client.ts` on active review branch); transitional Supabase env vars remain during cutover | `MIGRATING` |
 | **Object Storage** | Google Cloud Storage (planned for user uploads) | Only `run-sources-or-review-client-us-central1` exists for Cloud Run source deploys; no app upload bucket provisioned yet | `ACTIVE` (deploy) / `NOT_DEPLOYED` (app uploads) |
@@ -69,8 +70,13 @@
 
 ---
 
+- **2026-12-21:** Production facts above confirmed from the Deploy Production run log, not from a separate console inspection. Release controls: [release-qualification](docs/runbooks/release-qualification.md). Backups, point-in-time recovery, restore drills and scheduled jobs are operated through `.github/workflows/production-ops.yml` (`status` prints the live configuration). The owner approved these on 2026-12-21 and decided to keep the current database tier, because the expected scale is small.
+
+---
+
 ## 7. Unresolved Questions
 
+- **Deferred cloud work (2026-12-22):** scheduled jobs, point-in-time recovery, on-demand backups, restore drill, deletion protection, email provider and alerts are **not active**. See [open cloud gaps](docs/runbooks/open-cloud-gaps.md).
 - Client billing handover for `or-review-client` (`db-f1-micro` cost).
 - Provisioning dedicated GCS bucket for private user/coach file uploads before production launch.
 - Updating `.github/workflows/backend.yml` from Docker Supabase CLI to plain PostgreSQL 15 + `pgTAP`.

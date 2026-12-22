@@ -43,8 +43,8 @@ const ALLOWED = new Map(Object.entries({
   "or_private.catalog_active": "boolean: whether the business catalogue is active (no personal data)",
   "or_private.validate_landing_content": "pure validation of the supplied text",
   // Creates a new object owned by the caller when the id is unused; updates are limited to coach_id = auth.uid().
-  "public.save_exercise_v1": "insert-or-update guarded by ON CONFLICT ... WHERE coach_id = auth.uid()",
-  "public.save_exercise_v2": "insert-or-update guarded by ON CONFLICT ... WHERE coach_id = auth.uid()",
+  "public.save_exercise_v1": "create-only, conflicting id rejected",
+  "public.save_exercise_v2": "create-only, conflicting id rejected",
   "or_private.save_exercise_v1": "same as public wrapper", "or_private.save_exercise_v2": "same as public wrapper",
   // Business catalogue shared with every coach and with trainees of the same coach by design.
   "public.list_plans_v1": "coaches see published plan versions; full history only for the owner",

@@ -80,6 +80,9 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `or_private.pi_settings` | Product Intelligence switches and approvals (default off) | — | system | owner via RPC | n/a |
 | `or_private.pi_events` | Optional local UX events (only with approval + user opt-in) | subject_id (pseudonymous local), coarse enums only; no free text | trainee / coach | service only | pending O08 |
 | `or_private.pi_reports` | Aggregate k-suppressed reports for EOS (no identifiers, no money) | — | system | owner preview via RPC | pending O08 |
+| `or_private.package_renewals` | Renewed three/six-month package windows | membership id, starts_on, months | trainee | service only (RLS enabled, all grants revoked; written by definer change_membership) | pending O08 |
+| `or_private.personal_reservations` | Per-booking policy snapshot for individual bookings under a signed V2 policy | workout id, membership id, policy id | trainee | service only (RLS enabled, all grants revoked; written by definer trigger) | pending O08 |
+| `or_private.late_changes` | Late-change receipts for personal reservations | workout id, scheduled_at, moved_to, recorded_at | trainee | service only (RLS enabled, all grants revoked; written by definer RPC) | pending O08 |
 | `public.landing_drafts` | LP03 landing page draft (single owner draft) | public business text and contact details intended for publication | owner | no direct read; owner via landing_admin_v1 / preview_landing_v1 | until replaced; history in versions |
 | `public.landing_versions` | LP04 immutable published landing snapshots | published business text, owner-approved plan projection (price only when opted in); published_by (staff) | owner | no direct read; visitors read only the live snapshot via landing_page_v1 | append-only; pending O08 |
 | `public.landing_state` | LP04 live version pointer and revision | changed_by (staff) | owner | no direct read; owner via landing_admin_v1 | singleton |
@@ -146,6 +149,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `add_exercise_video_v1` | training (external video link) | coach |
 | `approve_exercise_video_v1` | training (video review) | coach |
 | `set_trainee_bonus_v1` | training (prescription) | coach |
+| `set_trainee_bonus_v2` | training (prescription, revision-checked against the coach's observed activation) | coach |
 | `publish_program_v1` | training (program) | coach |
 | `clone_program_v1` | training (program) | coach |
 | `assign_program_v1` | training (assignment) | coach |
@@ -213,6 +217,8 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `pi_build_report_v1` | aggregate report build | service |
 | `pi_next_report_v1` | export queue | service |
 | `pi_record_delivery_v1` | export receipt | service |
+| `pi_confirm_claim_v1` | export queue (confirms a live claim is still sendable) | service |
+| `pi_record_delivery_v2` | export receipt (claim-checked, allowlisted receiver codes) | service |
 | `release_legal_hold_v1` | privacy rights, legal hold | owner+step-up |
 | `record_guardian_consent_v1` | minors, guardian identity | relationship coach |
 | `request_subject_export_v1` | all of the requester's own data incl. health answers (delivered only to the requester) | requester with approved access/export request |
@@ -253,6 +259,21 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 - `public.trainee_preferences` stores walkthrough state and measurement sides for the relationship. Trainee write, related read. Onboarding priority, goals, success and exercise preferences and check-in answers follow existing relationship access. GCS receipts contain MIME, size, checksum and generation. Private media deletion retains the approval gate. No real collection before L24.
 
 ### Coach program preferences
+- `or_private.training_drafts` holds coach-authored workout snapshots, revisions, classification and the approval timestamp and actor. Access is restricted to the originating coach via scoped functions. No trainee relationship is stored. Review retention with program history.
+- `or_private.measurement_cadence` holds versioned reminder intervals with plan or relationship identifiers. Coach access is limited to owned schedules. The engagement worker uses these preferences when evaluating due reminders. Include relationship overrides in privacy review.
 - `public.training_defaults` stores coach-only prescription defaults and the optional Deload interval.
 - `public.template_tags` classifies the coach's own reusable programs. These tags describe templates and do not classify trainees.
 - `public.deload_approvals` records the approving coach, time and immutable program version. Approval and publication commit together. Retain with the associated program subject to the existing retention review.
+
+P05/P06 catalog corrections (Q08). `edit_exercise_v1`, `set_exercise_archived_v2`,
+`approve_exercise_video_v2` and `set_exercise_alternative_v2` require the owning coach's live session.
+The catalog revision and alternative applicability flag follow the exercise retention policy.
+Legacy v1/v2 saves are create-only. Unversioned archive, review, muscle and alternative changes are revoked.
+
+### Measurement worker position
+
+`or_private.measurement_cursor` contains one internal scan position, a relationship UUID or null. It moves with the committed batch and resets at the end of a sweep. It contains no measurement values. It is unavailable to application roles and is excluded from user-facing analytics and exports.
+
+### Customer administration
+
+`or_private.membership_end_notes` links a cancellation receipt to the responsible owner and a limited business reason. Only the owner coaching the relationship may record the note through the cancellation transaction. No direct runtime table access, log output or analytics. Include these notes in restricted rights reviews, holds and the retention decision for contracts. No automated destruction is enabled. Contact corrections change the four existing onboarding contact fields under the owner's active relationship. They do not modify authentication, signatures, consent or health answers.

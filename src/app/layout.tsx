@@ -1,3 +1,4 @@
+import {appOrigin} from "@/server/app-origin";
 import type { Metadata, Viewport } from "next";
 import { Heebo, Inter } from "next/font/google";
 import { hiddenRobots } from "@/lib/robots-policy";
@@ -27,7 +28,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: { default: "OR", template: "%s · OR" },
   description: "אימונים וליווי אישי עם אור",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000"),
+  metadataBase: new URL(appOrigin() ?? "http://127.0.0.1:3000"),
   robots: hiddenRobots(),
 };
 

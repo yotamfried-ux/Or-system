@@ -3,9 +3,8 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
-import { jobClient } from "@/server/clients";
 import { toActionError, type ActionResult } from "@/lib/rpc";
-import type { Json } from "@/types/database";
+import { asUser } from "@/server/trainee";
 
 export async function setDisplayName(name: string): Promise<ActionResult<null>> {
   if (!name.trim() || name.trim().length > 120) return { ok: false, code: "invalid", message: "שם לא תקין." };
@@ -17,42 +16,50 @@ export async function setDisplayName(name: string): Promise<ActionResult<null>> 
 }
 
 /** T33: lead lifecycle new → contacted → closed (close reason optional). */
-export async function setLeadStatus(id: string, status: "new" | "contacted" | "closed", reason?: string): Promise<ActionResult<null>> {
-  const storeDb = await requestDb();
-  const { error } = await storeDb.rpc("set_lead_status_v1", { p_lead_id: id, p_status: status, ...(status === "closed" && reason?.trim() ? { p_close_reason: reason.trim() } : {}) });
-  if (error) return toActionError(error);
-  revalidatePath("/coach/settings");
-  return { ok: true, data: null };
+export async function setLeadStatus(id:string,changed:string|null,status:"new"|"contacted"|"closed",reason?:string):Promise<ActionResult<null>> {
+  try {
+    await asUser(db=>db.query("select or_private.change_lead($1,$2,$3,$4)",
+      [id,changed,status,status==="closed"?reason?.trim():null]));
+    revalidatePath("/coach/settings");
+    return {ok:true,data:null};
+  } catch(error) {
+    return toActionError(error as {code?:string;message?:string});
+  }
 }
 
 export async function saveAndPublishBusinessSetting(
   category: "profile" | "notifications",
   settings: Record<string, unknown>,
   reason: string,
+  currentId: string | null,
   draftId?: string,
   revision?: number,
-): Promise<ActionResult<null>> {
+): Promise<ActionResult<string>> {
   const s = await requireCoach();
-  if (!s.caps.owner) return { ok: false, code: "owner_required", message: "פעולה זו זמינה רק לבעלת העסק." };
-  const db = await requestDb();
-  const id = draftId || randomUUID();
-  const draftRes = await db.rpc("save_business_setting_draft_v1", {
-    p_version_id: id,
-    p_category: category,
-    p_expected_revision: revision ?? 0,
-    p_settings: settings as Json,
-  });
-  if (draftRes.error) return toActionError(draftRes.error);
-  const nextRev = ((draftRes.data as { revision?: number } | null)?.revision) ?? ((revision ?? 0) + 1);
-  const pubRes = await db.rpc("publish_business_setting_v1", {
-    p_version_id: id,
-    p_expected_revision: nextRev,
-    p_effective_from: new Date().toISOString(),
-    p_reason: reason.trim() || "עדכון הגדרות עסק",
-  });
-  if (pubRes.error) return toActionError(pubRes.error);
+  if (!s.caps.owner) return toActionError({message:"owner_required"});
+  if (!["profile","notifications"].includes(category)) return toActionError({message:"invalid_settings"});
+  const id = draftId ?? randomUUID();
+  try {
+    await asUser(async db => {
+      // Match the catalog's category lock. A second browser opening an empty
+      // draft must not silently publish over the first browser's changes.
+      await db.query("select pg_advisory_xact_lock(hashtextextended('setting:' || $1::text, 0))", [category]);
+      const {rows: [snapshot]} = await db.query<{current_id:string|null; draft_id:string|null}>(
+        `select data->'current'->>'id' current_id,
+          (select v->>'id' from jsonb_array_elements(data->'versions') v where v->>'state'='draft' limit 1) draft_id
+         from (select or_private.setting_page($1,0) data) settings`, [category]);
+      if (snapshot.current_id !== currentId || snapshot.draft_id !== (draftId ?? null)) throw Error("stale_revision");
+      const draft = await db.query<{revision:number}>(
+        "select (public.save_business_setting_draft_v1($1,$2,$3,$4)->>'revision')::int revision",
+        [id,category,draftId ? revision : null,settings]);
+      await db.query("select public.publish_business_setting_v1($1,$2,clock_timestamp(),$3)",
+        [id,draft.rows[0].revision,reason.trim()]);
+    });
+  } catch (error) {
+    return toActionError(error instanceof Error ? error : null);
+  }
   revalidatePath("/coach/settings");
-  return { ok: true, data: null };
+  return { ok: true, data: id };
 }
 
 export async function updatePiControls(localMeasurement: boolean, researchExport: boolean): Promise<ActionResult<null>> {
@@ -72,10 +79,13 @@ export async function buildPiReport(windowStart: string): Promise<ActionResult<u
   const s = await requireCoach();
   if (!s.caps.owner) return { ok: false, code: "owner_required", message: "פעולה זו זמינה רק לבעלת העסק." };
   if (!/^\d{4}-\d{2}-01$/.test(windowStart)) return { ok: false, code: "invalid_window", message: "חלון חודשי לא תקין." };
-  const db = jobClient();
-  if (!db) return { ok: false, code: "db_unavailable", message: "שירות בסיס הנתונים אינו זמין." };
-  const { data, error } = await db.rpc("pi_build_report_v1", { p_window_start: windowStart });
-  if (error) return toActionError(error);
-  revalidatePath("/coach/settings");
-  return { ok: true, data };
+  try {
+    const data=await asUser(async db=>(await db.query(
+      "select or_private.pi_owner_build($1::date) as result",[windowStart]
+    )).rows[0].result);
+    revalidatePath("/coach/settings");
+    return {ok:true,data};
+  } catch(error) {
+    return toActionError(error as {code?:string;message?:string});
+  }
 }

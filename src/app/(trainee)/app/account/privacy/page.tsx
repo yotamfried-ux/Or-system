@@ -1,3 +1,4 @@
+import {Choice,type Purpose} from "./choice";
 import Link from "next/link";
 import { requireTrainee } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
@@ -14,14 +15,15 @@ export default async function PrivacyAndConsents() {
   await requireTrainee();
   const storeDb = await requestDb();
   const [consents, reqs] = await Promise.all([storeDb.rpc("my_consents_v1", {}), storeDb.rpc("my_privacy_requests_v1", {})]);
-  const cs = (consents.data ?? []) as { purpose: string; category: string; active: boolean; decision: string | null }[];
+  const cs = (consents.data ?? []) as Purpose[];
   const rs = (reqs.data ?? []) as { id: string; kind: string; state: string; submitted_at?: string; created_at?: string }[];
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 860, marginInline: "auto", width: "100%" }}>
-      <header className="page-head"><div><Link className="meta" href="/app/account">← חזרה לחשבון</Link><h1>פרטיות והסכמות</h1><p>מה נשמר עליך, אילו שימושים אישרת, ובקשות לעיון, עותק או מחיקה.</p></div></header>
+      <header className="page-head"><div><Link className="meta" href="/app/account">חזרה לחשבון</Link><h1>פרטיות והסכמות</h1><p>מה נשמר עליך, אילו שימושים אישרת, ובקשות לעיון, עותק או מחיקה.</p></div></header>
       <section className="panel stack" aria-labelledby="c-t"><div className="panel-title"><h2 id="c-t">הסכמות</h2></div>
-        <ul className="list">{cs.map((c) => <li key={c.purpose} className="priv-row"><span>{purposeLabel[c.purpose] ?? c.purpose}</span><span className="meta">{c.category === "essential" ? "חלק מהשירות" : !c.active ? "לא פעיל — ממתין לאישור מדיניות" : c.decision === "granted" ? "מאושר" : "לא מאושר"}</span></li>)}</ul>
-        <p className="meta">שימושים שיווקיים ומחקריים כבויים כברירת מחדל, ואינם זמינים עד שהמדיניות שלהם תאושר משפטית.</p>
+        <p className="meta">כל בחירה היא נפרדת. אפשר לבטל הסכמה לשימוש רשות בכל עת בלי לפגוע בשירות האימון.</p>
+        {consents.error?<p role="alert">לא ניתן לקרוא את ההסכמות כרגע. נסו לרענן את העמוד.</p>:
+          <ul className="list">{cs.map(c=><Choice key={c.purpose} value={c} label={purposeLabel[c.purpose]??c.purpose}/>)}</ul>}
       </section>
       <section className="panel stack" aria-labelledby="p-t"><div className="panel-title"><h2 id="p-t">בקשות פרטיות</h2><span className="row" style={{ gap: 12 }}><Link className="meta" href="/privacy">מדיניות הפרטיות</Link><Link className="meta" href="/terms">תקנון</Link></span></div>
         {rs.length > 0 && <ul className="list">{rs.map((r) => <li key={r.id} className="spread" style={{ padding: "8px 0" }}><span>בקשת {reqKind[r.kind] ?? r.kind}</span><span className="meta">{reqState[r.state] ?? r.state}{(r.submitted_at ?? r.created_at) ? ` · ${formatShortDate((r.submitted_at ?? r.created_at)!)}` : ""}</span></li>)}</ul>}

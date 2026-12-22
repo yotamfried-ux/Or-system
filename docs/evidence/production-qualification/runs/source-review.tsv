@@ -1,0 +1,654 @@
+# cfc799663e5aa90abbf0423aeee648bf1b85581e | static matching only | 221 files | 431 non-extension routines
+kind	source	server functions	call sites	text matches
+actions	src/app/(auth)/actions.ts	signOutAction,signIn,routeSignedIn,signInCode,register,resendVerification,requestReset,updatePassword	-	cursor,loop
+entry	src/app/(auth)/layout.tsx	-	-	-
+module	src/app/(auth)/login/code/form.tsx	-	-	-
+entry	src/app/(auth)/login/code/page.tsx	-	-	-
+module	src/app/(auth)/login/form.tsx	-	-	-
+entry	src/app/(auth)/login/page.tsx	-	-	-
+module	src/app/(auth)/register/check/form.tsx	-	-	-
+entry	src/app/(auth)/register/check/page.tsx	-	-	-
+module	src/app/(auth)/register/form.tsx	-	-	-
+entry	src/app/(auth)/register/page.tsx	-	-	-
+module	src/app/(auth)/reset/form.tsx	-	-	-
+entry	src/app/(auth)/reset/page.tsx	-	-	-
+module	src/app/(auth)/reset/update/form.tsx	-	-	-
+entry	src/app/(auth)/reset/update/page.tsx	-	-	-
+module	src/app/(auth)/steps.tsx	-	-	loop
+actions	src/app/(coach)/coach/account/actions.ts	verifyFactor	-	cursor
+entry	src/app/(coach)/coach/account/page.tsx	-	all@21	fanout
+actions	src/app/(coach)/coach/actions.ts	markHandled	query@12	-
+actions	src/app/(coach)/coach/calendar/actions.ts	scheduleInstant,scheduleWorkout,moveWorkout,cancelWorkout	query@24,query@45,query@62	cache
+module	src/app/(coach)/coach/calendar/item-actions.tsx	-	-	-
+entry	src/app/(coach)/coach/calendar/page.tsx	-	slice@27,query@35,query@50,slice@69,slice@69,slice@69,slice@69,slice@97,slice@107,slice@110,slice@110	limit,offset,cursor,aggregate,sort,loop,slice
+module	src/app/(coach)/coach/calendar/schedule-form.tsx	-	-	loop
+actions	src/app/(coach)/coach/clients/[id]/actions.ts	markPainSeen,startMembership,changePlan,renewMembership,freezeMembership,cancelMembership,restrictBookings,liftBookingRestriction,updateCustomerContact	rpc@12,rpc@23,rpc@31,rpc@48,rpc@72,query@95,slice@114,rpc@117,rpc@138,query@154	slice,cache
+module	src/app/(coach)/coach/clients/[id]/business-controls.tsx	-	-	loop
+module	src/app/(coach)/coach/clients/[id]/followup.tsx	save	query@7,query@14	cache
+entry	src/app/(coach)/coach/clients/[id]/page.tsx	-	rpc@62,query@80,from@84,slice@138,slice@241,slice@260	loop,slice
+module	src/app/(coach)/coach/clients/[id]/pain-seen.tsx	-	-	-
+module	src/app/(coach)/coach/clients/[id]/start-membership.tsx	-	-	loop
+actions	src/app/(coach)/coach/clients/actions.ts	invite	rpc@16	cache
+module	src/app/(coach)/coach/clients/invite-dialog.tsx	-	-	-
+entry	src/app/(coach)/coach/clients/page.tsx	-	query@51,slice@167	offset,aggregate,loop,slice
+module	src/app/(coach)/coach/handled-button.tsx	-	-	-
+entry	src/app/(coach)/coach/messages/[id]/page.tsx	-	all@19	fanout
+entry	src/app/(coach)/coach/messages/page.tsx	-	slice@14	loop,slice
+entry	src/app/(coach)/coach/more/page.tsx	-	-	-
+entry	src/app/(coach)/coach/page.tsx	-	-	limit,offset,loop
+module	src/app/(coach)/coach/programs/[id]/builder.tsx	-	slice@116,slice@201	loop,slice
+actions	src/app/(coach)/coach/programs/[id]/options.ts	options	query@23,slice@25	limit,offset,sort,slice
+entry	src/app/(coach)/coach/programs/[id]/page.tsx	-	all@21,query@31,query@42,from@59,from@61	limit,sort,set,fanout
+module	src/app/(coach)/coach/programs/[id]/picker.tsx	-	-	retry
+actions	src/app/(coach)/coach/programs/actions.ts	publishProgram,cloneProgram,saveTemplate	query@18,query@19,query@20,query@21,rpc@36,query@45	cache
+module	src/app/(coach)/coach/programs/clone-button.tsx	-	-	-
+actions	src/app/(coach)/coach/programs/exercises/actions.ts	saveExercise,archiveExercise	query@27,query@43	loop,cache
+module	src/app/(coach)/coach/programs/exercises/error.tsx	-	-	-
+module	src/app/(coach)/coach/programs/exercises/exercise-editor.tsx	-	-	-
+module	src/app/(coach)/coach/programs/exercises/loading.tsx	-	-	-
+entry	src/app/(coach)/coach/programs/exercises/page.tsx	-	-	loop
+entry	src/app/(coach)/coach/programs/page.tsx	tag	query@16,query@17,query@38,query@49,slice@79,slice@86	limit,offset,aggregate,sort,loop,slice,cache
+actions	src/app/(coach)/coach/reports/actions.ts	revalidateFinance,ledgerReceipt,recordPaymentAction,recordRefundAction,reverseLedgerEntryAction	query@21,rpc@56,rpc@94,rpc@117	cache
+module	src/app/(coach)/coach/reports/export-panel.tsx	-	-	loop,retry
+module	src/app/(coach)/coach/reports/finance-panel.tsx	-	slice@201	limit,offset,loop,slice,retry
+entry	src/app/(coach)/coach/reports/page.tsx	-	slice@86,slice@99,query@106,all@113,rpc@114,rpc@117,from@134,slice@371	loop,slice,fanout
+module	src/app/(coach)/coach/reports/use-ledger-operation.ts	-	from@43	retry
+actions	src/app/(coach)/coach/settings/actions.ts	setDisplayName,setLeadStatus,saveAndPublishBusinessSetting,updatePiControls,buildPiReport	rpc@13,query@22,query@47,query@48,query@53,query@56,rpc@70,rpc@85	limit,lock,cache
+module	src/app/(coach)/coach/settings/booking.tsx	submit	query@20,query@21,query@31,query@34,query@42,rpc@71	loop,lock
+actions	src/app/(coach)/coach/settings/console-actions.ts	manageBusiness	query@15,query@25,query@29,query@30,query@31,query@32	cache
+module	src/app/(coach)/coach/settings/console-form.tsx	-	-	-
+module	src/app/(coach)/coach/settings/forms.tsx	-	-	-
+module	src/app/(coach)/coach/settings/landing.tsx	edit	rpc@26,rpc@30,rpc@57	loop,cache
+module	src/app/(coach)/coach/settings/owner-console.tsx	-	query@53,from@74,query@82,slice@89	loop,slice
+module	src/app/(coach)/coach/settings/owner-hub.tsx	-	slice@110,slice@112,slice@182	loop,slice
+entry	src/app/(coach)/coach/settings/page.tsx	-	query@33,all@36,rpc@37,rpc@38,rpc@42,rpc@43,slice@43,slice@43,slice@43,rpc@44,rpc@45	offset,loop,slice,fanout
+module	src/app/(coach)/coach/settings/training.tsx	save	query@22	loop,cache
+module	src/app/(coach)/coach/week-matrix.tsx	-	slice@32	loop,slice
+module	src/app/(coach)/error.tsx	-	-	-
+entry	src/app/(coach)/layout.tsx	-	-	-
+entry	src/app/(public)/accessibility/page.tsx	-	-	-
+module	src/app/(public)/faq-ask.tsx	-	-	loop
+entry	src/app/(public)/join/page.tsx	accept	rpc@17	-
+module	src/app/(public)/lead-form.tsx	-	-	loop,retry
+module	src/app/(public)/legal-doc.tsx	-	rpc@12	loop
+entry	src/app/(public)/online/page.tsx	-	-	loop
+entry	src/app/(public)/page.tsx	-	-	offset,loop
+entry	src/app/(public)/privacy/page.tsx	-	-	-
+module	src/app/(public)/quiz.tsx	-	-	cursor,loop
+module	src/app/(public)/reveal.tsx	-	-	cursor,loop
+module	src/app/(public)/service-cards.tsx	-	-	loop,retry
+module	src/app/(public)/site.tsx	-	rpc@21	-
+entry	src/app/(public)/terms/page.tsx	-	-	-
+module	src/app/(public)/wa.tsx	-	-	-
+actions	src/app/(trainee)/app/account/actions.ts	membershipRequest,privacyRequest	rpc@10,rpc@21	cache
+module	src/app/(trainee)/app/account/forms.tsx	-	-	loop
+entry	src/app/(trainee)/app/account/health/page.tsx	-	-	-
+entry	src/app/(trainee)/app/account/page.tsx	-	all@24,rpc@25,rpc@26,rpc@27,from@29	loop,fanout
+entry	src/app/(trainee)/app/account/privacy/page.tsx	-	all@16,rpc@16,rpc@16	loop,fanout
+module	src/app/(trainee)/app/account/upgrade.tsx	-	-	loop
+actions	src/app/(trainee)/app/actions.ts	startWorkout	rpc@7	-
+actions	src/app/(trainee)/app/calendar/actions.ts	traineeMove,traineeCancel	rpc@11,rpc@19	cache
+module	src/app/(trainee)/app/calendar/item-actions.tsx	-	-	-
+entry	src/app/(trainee)/app/calendar/page.tsx	-	from@17,from@21,from@22	loop
+actions	src/app/(trainee)/app/checkin/[id]/actions.ts	submitCheckin	rpc@19	cache
+module	src/app/(trainee)/app/checkin/[id]/checkin-form.tsx	-	-	loop
+entry	src/app/(trainee)/app/checkin/[id]/page.tsx	-	from@19,rpc@21	-
+entry	src/app/(trainee)/app/messages/page.tsx	-	-	-
+entry	src/app/(trainee)/app/page.tsx	-	from@24,all@32,from@33,limit@34,in@34,from@34,limit@35,from@35,limit@36,from@36,rpc@37,slice@48,all@49,from@157,from@159	limit,set,loop,slice,fanout
+actions	src/app/(trainee)/app/progress/actions.ts	recordMetrics	rpc@21	cache
+module	src/app/(trainee)/app/progress/metrics-form.tsx	-	-	loop
+entry	src/app/(trainee)/app/progress/page.tsx	-	offset@35,limit@35,from@35,slice@36,limit@39,from@37,slice@69	limit,offset,loop,slice
+module	src/app/(trainee)/app/service-pending.tsx	-	-	loop
+module	src/app/(trainee)/app/start-button.tsx	-	-	-
+actions	src/app/(trainee)/app/workout/[id]/actions.ts	reportPain,sync,canonical	rpc@11,slice@11,rpc@22,from@31,from@32	cursor,slice
+entry	src/app/(trainee)/app/workout/[id]/page.tsx	-	-	-
+module	src/app/(trainee)/app/workout/[id]/workout-screen.tsx	-	-	sort,loop,retry
+module	src/app/(trainee)/error.tsx	-	-	-
+entry	src/app/(trainee)/layout.tsx	-	-	-
+actions	src/app/(trainee)/onboarding/actions.ts	saveOnboarding,acceptTerms	rpc@16,rpc@27	cache
+entry	src/app/(trainee)/onboarding/page.tsx	-	from@19,all@21,from@22,limit@24,from@24,from@25,all@28	limit,loop,fanout
+module	src/app/(trainee)/onboarding/wizard.tsx	-	slice@25,slice@90	loop,slice
+entry	src/app/api/internal/jobs/route.ts	-	rpc@14,all@17,rpc@24,rpc@39,rpc@40,rpc@42,rpc@46,rpc@48,rpc@51,rpc@68	loop,fanout
+entry	src/app/api/review/switch/route.ts	-	-	-
+entry	src/app/api/v1/demos/[name]/route.ts	-	limit@13,from@13	limit
+entry	src/app/api/v1/exports/[jobId]/download/route.ts	-	query@32,from@44	blob
+entry	src/app/api/v1/exports/[jobId]/route.ts	-	query@15	-
+entry	src/app/api/v1/exports/route.ts	-	query@34,query@41	lock
+entry	src/app/api/v1/health/route.ts	-	query@14	-
+entry	src/app/api/v1/landing/media/[name]/route.ts	-	rpc@10	loop
+entry	src/app/api/v1/leads/route.ts	-	rpc@39	-
+entry	src/app/api/v1/media/[mediaId]/download/route.ts	-	rpc@16	-
+entry	src/app/api/v1/media/route.ts	-	rpc@34,slice@36,rpc@45,rpc@50	cursor,slice
+entry	src/app/api/v1/owner/customers/route.ts	-	rpc@25,rpc@35	limit,offset
+entry	src/app/api/v1/privacy-requests/[requestId]/export/route.ts	-	query@26	cursor
+entry	src/app/api/v1/webhooks/resend/route.ts	-	-	-
+entry	src/app/auth/callback/page.tsx	-	slice@11	slice
+entry	src/app/auth/email/confirm/route.ts	-	-	-
+entry	src/app/auth/email/page.tsx	-	slice@11	slice
+entry	src/app/auth/exchange/route.ts	-	-	-
+entry	src/app/auth/signout/route.ts	-	-	-
+entry	src/app/auth/verify/confirm/route.ts	-	-	-
+entry	src/app/auth/verify/page.tsx	-	slice@11	slice
+entry	src/app/layout.tsx	-	-	-
+entry	src/app/llms.txt/route.ts	-	slice@19	cursor,loop,slice
+module	src/app/not-found.tsx	-	-	-
+actions	src/app/review/actions.ts	viewAsVisitor,demoLogin	-	-
+entry	src/app/review/map/page.tsx	-	-	loop
+entry	src/app/review/page.tsx	-	-	-
+entry	src/app/review/shot/[name]/route.ts	-	-	-
+entry	src/app/review/shots/page.tsx	-	slice@17	loop,slice
+module	src/app/robots.ts	-	-	-
+module	src/app/sitemap.ts	-	-	loop
+module	src/components/account/forms.tsx	-	-	set
+module	src/components/account/sections.tsx	-	-	-
+module	src/components/auth/password-field.tsx	-	-	loop
+actions	src/components/chat/actions.ts	sendMessage	rpc@12	retry,cache
+module	src/components/chat/thread.tsx	-	-	cursor,loop
+module	src/components/coach/suggestion-card.tsx	-	-	loop
+module	src/components/gallery-compare.tsx	-	-	sort,loop
+module	src/components/gallery.tsx	-	query@19,slice@22,query@24,query@27,slice@65,slice@69	limit,offset,sort,set,loop,slice
+actions	src/components/guide-actions.ts	remember,setSides,requestDeletion	query@9,query@18,query@24	cache
+module	src/components/guide.tsx	-	-	loop
+actions	src/components/health/actions.ts	submitHealth	query@15,query@17	cache
+module	src/components/health/health-form.tsx	-	-	loop
+actions	src/components/measurement-actions.ts	saveCadence	query@10	cache
+module	src/components/measurement-config.tsx	-	query@5	-
+module	src/components/measurement-editor.tsx	-	-	-
+module	src/components/media.tsx	-	-	loop
+module	src/components/policy.tsx	-	-	loop
+module	src/components/review/review-bar.tsx	-	-	loop
+module	src/components/shell/coach-shell.tsx	-	-	-
+module	src/components/shell/nav.tsx	-	-	loop
+module	src/components/shell/trainee-shell.tsx	-	-	cursor
+module	src/components/ui/bidi.tsx	-	-	loop
+module	src/components/ui/brand.tsx	-	-	-
+module	src/components/ui/icons.tsx	-	-	-
+module	src/components/ui/line-chart.tsx	-	slice@22,slice@22,slice@26,slice@26	sort,loop,slice
+module	src/components/ui/week-dial.tsx	-	-	loop
+module	src/content/business.ts	-	-	-
+module	src/content/landing-2026-12-12.ts	-	-	loop
+module	src/lib/auth/db.ts	-	query@7,query@61,query@91,query@122,query@144,query@158	limit,set,write
+module	src/lib/auth/next.ts	-	-	-
+module	src/lib/auth/password-policy.ts	-	-	-
+module	src/lib/auth/password.ts	-	from@49,from@50	blob
+module	src/lib/auth/session.ts	-	from@66,from@67	blob
+module	src/lib/booking-settings.ts	-	slice@53	loop,slice
+module	src/lib/cadence.ts	-	slice@13,slice@17	cursor,slice
+module	src/lib/chat.ts	-	query@14,slice@23,query@37,slice@53	limit,offset,cursor,sort,slice
+module	src/lib/client-profile.ts	-	query@34,from@42,all@44,query@45,query@56,offset@63,limit@63,from@63,offset@64,limit@64,in@64,from@64,offset@65,limit@65,from@65,offset@66,limit@66,offset@67,limit@67,from@67,rpc@68,slice@73,in@79,from@77,query@84	limit,offset,aggregate,sort,set,loop,slice,fanout
+module	src/lib/clients.ts	-	query@35,query@80,query@84,query@88,query@92,query@96,query@100	limit,offset,aggregate,sort,set,loop
+module	src/lib/cloudsql-client.ts	-	query@47,query@50,query@51,query@52,query@53,query@56,query@60,query@64,query@70,query@74	cursor
+module	src/lib/coach.ts	-	query@19,query@71,query@93,query@121,query@181,query@214,query@221,query@241	limit,offset,cursor,aggregate,sort,set,loop
+module	src/lib/dates.ts	-	from@20,slice@20,slice@21,slice@52,slice@66	offset,loop,slice
+module	src/lib/db/must.ts	-	-	-
+module	src/lib/db/server.ts	-	-	-
+module	src/lib/db/service.ts	-	-	-
+module	src/lib/db/types.ts	-	-	limit,offset
+module	src/lib/measurements.ts	-	slice@18	sort,loop,slice
+module	src/lib/onboarding.ts	-	limit@11,from@11,limit@19,from@19	limit
+module	src/lib/policy.ts	-	slice@22,slice@26,slice@28	slice,lock
+module	src/lib/programs/model.ts	-	-	loop
+module	src/lib/programs/training.ts	-	from@9,slice@23,slice@51	loop,slice
+module	src/lib/review-screens.ts	-	-	-
+module	src/lib/review.ts	-	-	-
+module	src/lib/robots-policy.ts	-	-	-
+module	src/lib/rpc.ts	-	-	-
+module	src/lib/session.ts	-	query@27,query@36,query@43,query@107	limit,cache
+module	src/lib/suggest-server.ts	-	query@9,query@26	limit,sort,loop
+module	src/lib/suggest.ts	-	slice@27,slice@37,slice@39	sort,loop,slice
+module	src/lib/workout/load.ts	-	query@31,query@42,all@61,query@62,query@66,query@80,all@103,query@105,query@111,query@128,query@133,query@142,all@149,query@151,query@220,query@226	limit,sort,set,loop,fanout
+module	src/lib/workout/queue.ts	-	slice@79	cursor,loop,slice,retry
+module	src/proxy.ts	-	-	-
+actions	src/server/account-actions.ts	accountSession,changePassword,signOutOthers,beginFactor,confirmFactor,cancelFactor,removeFactor,requestEmailChange,saveName,saveContact	rpc@105,from@119,rpc@121	cache
+module	src/server/app-origin.ts	-	-	-
+module	src/server/auth.ts	-	query@40,query@60,query@71,query@82,query@90,query@99,query@117,query@119,query@121,query@136,query@143,query@163,query@178,query@191,query@207,query@224,query@234,query@252,query@258,query@260,query@261,query@262,query@263,query@272,query@299,query@301,query@302,query@303,query@317,query@323,query@329,query@343,query@355,query@361,query@375,query@377,query@386,query@398	limit,cursor,aggregate,set,loop,retry,lock,write,removal
+module	src/server/clients.ts	-	-	-
+module	src/server/credentials.mjs	-	from@40,from@52,from@52	limit,cursor,retry,blob
+module	src/server/email.ts	-	slice@126,from@184,from@189,slice@199,from@230,from@233,from@302,from@307,from@310,query@425,query@448,query@459,query@468,query@492,query@500,query@523,query@536,query@541,query@546,query@559,query@585,query@630,query@675,query@725,query@733,query@796	limit,cursor,aggregate,sort,set,loop,slice,retry,blob,write
+module	src/server/eos-export.ts	-	from@26,slice@59	loop,slice,blob
+module	src/server/exercise-catalog.ts	-	query@25	limit,offset,aggregate,sort,set
+module	src/server/exports.ts	-	from@193,query@213,query@215,query@216,query@219,query@220	loop,blob
+module	src/server/factor.mjs	-	from@25,from@34,from@35,from@36,from@37	loop,blob
+module	src/server/file-validation.mjs	-	from@3,slice@3	slice,blob
+module	src/server/gcs.ts	-	from@33,query@76,query@84	blob
+module	src/server/http.ts	-	-	limit,cursor,loop
+module	src/server/measurement-schedule.ts	-	query@7	loop
+module	src/server/otp.mjs	-	from@8,from@16,from@16	loop,blob
+module	src/server/pg-data.mjs	-	query@17,query@31,query@63	limit,offset,aggregate,sort,set,loop
+module	src/server/registration.ts	-	query@21	cache
+module	src/server/resend-webhook.ts	-	query@23,query@29,query@37,from@48,slice@75,from@78,from@92,query@126	limit,sort,set,loop,slice,lock,blob,write
+module	src/server/trainee.ts	-	query@14	-
+module	src/server/training.ts	-	query@5,query@10	limit,offset,sort,loop
+module	src/server/xlsx.ts	-	slice@51,slice@72,slice@76	offset,loop,slice
+module	src/types/database.ts	-	-	blob
+definer	auth.activate_relationship(request_id uuid)	-	-	lock,write
+definer	auth.apply_email_change(request_id uuid, digest_hex text)	-	-	lock,write
+definer	auth.begin_registration(request_id uuid, mail text, name text, hash text, digest_hex text, notice uuid)	-	-	aggregate,lock,write,removal
+definer	auth.claim_email_batch(p_limit integer, p_key text)	-	-	limit,sort,set,retry,lock
+definer	auth.claim_email_outbox(p_limit integer)	-	-	-
+invoker	auth.clear_temporary_expiry()	-	-	-
+definer	auth.complete_factor_login(pending_id uuid, replacement_id uuid, step bigint, ttl_seconds integer)	-	-	lock,write
+definer	auth.complete_registration(request_id uuid, digest_hex text, session_id uuid, ttl_seconds integer)	-	-	cursor,lock,write
+definer	auth.issue_account_link(account uuid, request_id uuid, digest_hex text, valid_for interval)	-	-	write
+invoker	auth.jwt()	-	-	-
+definer	auth.queue_activation(mail text, invite text, request_id uuid, digest_hex text)	-	-	lock,write
+definer	auth.registration_coach()	-	-	aggregate
+definer	auth.registration_status()	-	-	-
+definer	auth.remove_trainee_factor(account uuid)	-	-	removal
+definer	auth.requires_login_factor(account uuid)	-	-	-
+definer	auth.resend_registration(request_id uuid, mail text, digest_hex text)	-	-	limit,aggregate,sort,lock,write
+invoker	auth.role()	-	-	-
+definer	auth.rotate_owner_session(previous_id uuid, replacement_id uuid, step bigint)	-	-	lock,write
+definer	auth.set_initial_password(account uuid, hash text)	-	-	lock,write
+invoker	auth.uid()	-	-	-
+definer	or_private.accept_invitation(p_token text)	-	-	lock,write
+definer	or_private.accept_terms(p_relationship_id uuid, p_content_version_id uuid, p_signed_name text)	-	-	lock,write
+definer	or_private.acknowledge_notice(p_collection_point text, p_content_version_id uuid)	-	-	write
+invoker	or_private.active_content(p_kind text, p_tier text)	-	-	limit,sort
+definer	or_private.active_medical_policy()	-	-	limit,sort
+definer	or_private.add_exercise_video_v1(p_exercise_id uuid, p_id uuid, p_url text, p_origin text, p_persona text)	-	-	write
+invoker	or_private.add_workout_bonus(p_session workout_sessions, p_command jsonb)	-	-	aggregate
+definer	or_private.advance_exercise(p_id uuid, p_expected_revision integer)	-	-	write
+definer	or_private.approve_deload(program uuid, revision integer)	-	-	write
+definer	or_private.approve_exercise_video_v1(p_id uuid, p_approved boolean)	-	-	-
+definer	or_private.approve_private_media_deletion(p_media_id uuid, p_approval_reference text)	-	-	write
+definer	or_private.assign_program_v1(p_id uuid, p_relationship_id uuid, p_program_id uuid, p_program_version integer)	-	-	write
+definer	or_private.audit(action text, relationship_id uuid, subject_id uuid)	-	-	write
+definer	or_private.audit_details(p_actor uuid, p_action text, p_subject uuid, p_details jsonb)	-	-	write
+definer	or_private.booking_mode(p_relationship_id uuid, p_at timestamp with time zone)	-	-	limit
+definer	or_private.booking_restrictions_list(p_active_only boolean)	-	-	aggregate,sort
+invoker	or_private.business_deadline(p_renewal date, p_business_days integer)	-	-	limit,offset,aggregate,sort
+definer	or_private.business_metrics_internal(p_from date, p_to date, p_tier text)	-	-	aggregate,set
+definer	or_private.business_report(p_from date, p_to date, p_tier text, p_compare boolean)	-	-	-
+definer	or_private.business_settings(p_category text)	-	-	aggregate,sort,set
+invoker	or_private.business_time_zone()	-	-	-
+definer	or_private.cadence_version(p_plan uuid, p_rel uuid, p_revision integer, p_weight integer, p_circ integer)	-	-	limit,sort,lock,write
+definer	or_private.can_access(relationship_id uuid)	-	-	set
+definer	or_private.can_read_exercise(p_exercise_id uuid)	-	-	-
+definer	or_private.can_read_group_session(p_group_session_id uuid)	-	-	-
+definer	or_private.can_read_or_content(p_kind text, p_tier text, p_content_version_id uuid)	-	-	-
+definer	or_private.can_read_private_media(p_media_id uuid)	-	-	-
+definer	or_private.can_read_program_version(p_program_id uuid, p_version integer)	-	-	-
+definer	or_private.can_read_training_video(p_exercise_id uuid, p_reviewed_at timestamp with time zone, p_withdrawn_at timestamp with time zone)	-	-	-
+definer	or_private.can_read_workout_session(p_session_id uuid)	-	-	-
+definer	or_private.can_upload_private_media(p_bucket_id text, p_object_name text)	-	-	-
+definer	or_private.cancel_group_session_v1(p_group_session_id uuid, p_expected_revision bigint)	-	-	sort,loop,write
+definer	or_private.cancel_individual_workout_v1(p_id uuid, p_expected_revision bigint)	-	-	-
+definer	or_private.cancel_workout_v1(p_id uuid, p_expected_revision bigint)	-	-	lock,write
+definer	or_private.catalog_active()	-	-	set
+definer	or_private.catalog_page(p_offset integer)	-	-	limit,offset,aggregate,sort
+definer	or_private.change_lead(p_id uuid, p_expected timestamp with time zone, p_status text, p_reason text)	-	-	lock
+definer	or_private.change_membership(p_membership_id uuid, p_request_id uuid, p_expected_revision integer, p_action text, p_payload jsonb)	-	-	aggregate,set,lock,write
+definer	or_private.change_membership_to_plan(p_membership_id uuid, p_request_id uuid, p_expected_revision integer, p_replacement_id uuid, p_plan_version_id uuid)	-	-	set,write
+invoker	or_private.checkin_cadence_rank(p_cadence text)	-	-	-
+definer	or_private.claim_export(p_job_id uuid, p_token text)	-	-	lock,blob,write
+definer	or_private.clone_program_v1(p_source_id uuid, p_source_version integer, p_id uuid, p_name text)	-	-	write
+definer	or_private.close_relationship(p_relationship_id uuid)	-	-	write
+definer	or_private.coach_weekly_summary(p_week_start date, p_timezone text, p_after_relationship uuid, p_limit integer)	-	-	limit,aggregate,sort,set
+definer	or_private.complete_export(p_job_id uuid, p_file_base64 text, p_row_count integer)	-	-	lock,blob,write
+definer	or_private.configure_checkin(p_relationship_id uuid, p_tier text, p_cadence text, p_anchor_date date, p_local_time time without time zone, p_timezone text, p_enabled boolean, p_overdue_after_hours integer)	-	-	set,lock,write
+definer	or_private.configure_inactivity(p_lookback_days integer)	-	-	write
+definer	or_private.confirm_private_media_deletion(p_media_id uuid)	-	-	set,lock
+definer	or_private.consume_rate(action text, maximum integer)	-	-	write
+definer	or_private.create_group_session_v1(p_id uuid, p_label text, p_scheduled_at timestamp with time zone, p_time_zone text)	-	-	write
+definer	or_private.create_invitation(p_email text)	-	-	write
+definer	or_private.create_plan(p_plan_id uuid, p_code text, p_tier text, p_title text)	-	-	set,write
+definer	or_private.create_profile()	-	-	write
+definer	or_private.current_consent(p_profile_id uuid, p_purpose text)	-	-	limit,sort
+definer	or_private.current_tier(p_relationship_id uuid)	-	-	-
+definer	or_private.customer_business_page(p_rel uuid, p_payment integer, p_restriction integer)	-	-	limit,offset,aggregate,sort
+definer	or_private.customer_detail(p_relationship_id uuid)	-	-	limit,aggregate,sort
+definer	or_private.customer_detail_audited(p_relationship_id uuid)	-	-	write
+definer	or_private.customer_rows_internal(p_filters jsonb)	-	-	-
+definer	or_private.decide_privacy_request(p_id uuid, p_decision text, p_reason text, p_legal_hold boolean)	-	-	set,lock,write
+definer	or_private.declaration_notes(declaration uuid, limitations text, details text)	-	-	write
+definer	or_private.deliver_measurements(p_as_of timestamp with time zone)	-	-	limit,sort,lock,write
+definer	or_private.edit_contact(p_rel uuid, p_revision integer, p_name text, p_email text, p_phone text, p_city text)	-	-	write
+definer	or_private.effective_setting(p_category text, p_at timestamp with time zone)	-	-	limit,sort
+definer	or_private.end_program_assignment_v1(p_id uuid)	-	-	write
+definer	or_private.enforce_booking_policy()	-	-	-
+definer	or_private.enforce_booking_windows()	-	-	-
+definer	or_private.enforce_group_booking()	-	-	aggregate
+definer	or_private.enforce_group_session_dates()	-	-	-
+definer	or_private.enforce_minor_gate()	-	-	limit,sort
+definer	or_private.enforce_minor_guardian()	-	-	-
+definer	or_private.enroll_group_session_v1(p_group_session_id uuid, p_assignment_id uuid, p_workout_key text, p_request_id uuid)	-	-	aggregate,write
+definer	or_private.erase_measurement_on_withdrawal()	-	-	removal
+definer	or_private.exercise_muscles(exercise uuid, description text)	-	-	write
+invoker	or_private.export_columns(p_kind text)	-	-	-
+definer	or_private.export_payload(p_job_id uuid)	-	-	set
+definer	or_private.export_status(p_job_id uuid)	-	-	-
+definer	or_private.fail_export(p_job_id uuid, p_code text)	-	-	write
+definer	or_private.fail_private_media_upload(p_media_id uuid)	-	-	-
+definer	or_private.finalize_private_media(p_media_id uuid)	-	-	-
+definer	or_private.financial_page(p_from date, p_to date, p_tier text, p_pages jsonb, p_summary boolean)	-	-	-
+definer	or_private.financial_report(p_from date, p_to date, p_tier text)	-	-	-
+definer	or_private.financial_report_internal(p_from date, p_to date, p_tier text)	-	-	-
+definer	or_private.financial_slice(p_from date, p_to date, p_tier text, p_limit integer, p_pages jsonb)	-	-	limit,offset,aggregate,sort,set
+definer	or_private.finish_membership(p_rel uuid, p_member uuid, p_request uuid, p_revision integer, p_reason text)	-	-	write
+invoker	or_private.finish_workout(p_session workout_sessions, p_command jsonb)	-	-	set,write
+definer	or_private.generate_export_payload(p_job_id uuid)	-	-	-
+definer	or_private.get_membership_summary(p_relationship_id uuid)	-	-	limit,sort
+definer	or_private.grant_owner(p_profile_id uuid)	-	-	write
+invoker	or_private.group_membership_covers(p_relationship_id uuid, p_scheduled_at timestamp with time zone)	-	-	-
+definer	or_private.has_live_session()	-	-	-
+definer	or_private.has_step_up()	-	-	set
+definer	or_private.health_status(p_relationship_id uuid)	-	-	limit,sort
+invoker	or_private.insert_program_version(p_id uuid, p_version integer, p_name text, p_workouts jsonb)	-	-	write
+definer	or_private.is_coach()	-	-	-
+definer	or_private.is_owner()	-	-	-
+definer	or_private.is_relationship_coach(relationship_id uuid)	-	-	-
+definer	or_private.is_relationship_trainee(p_relationship_id uuid)	-	-	-
+definer	or_private.landing_admin()	-	-	limit,aggregate,sort
+definer	or_private.landing_leads(p_status text, p_offset integer, p_limit integer)	-	-	limit,offset,aggregate,sort,set
+definer	or_private.landing_object_is_live(p_name text)	-	-	-
+definer	or_private.landing_page()	-	-	-
+definer	or_private.landing_plan_projection(c jsonb)	-	-	limit,aggregate,sort
+invoker	or_private.landing_text_ok(v jsonb, max_len integer, required boolean)	-	-	-
+invoker	or_private.landing_version_json(v landing_versions)	-	-	-
+invoker	or_private.latest_checkin_slot(p_anchor date, p_local_time time without time zone, p_timezone text, p_cadence text, p_as_of timestamp with time zone)	-	-	-
+definer	or_private.ledger_receipt(p_kind text, p_id uuid)	-	-	set,lock
+definer	or_private.lift_booking_restriction(p_id uuid, p_reason text)	-	-	lock,write
+definer	or_private.list_plans(p_on date)	-	-	aggregate,sort,set
+invoker	or_private.live_on(p_reversed_at timestamp with time zone, p_to date)	-	-	-
+invoker	or_private.local_bounds(p_from date, p_to date, OUT from_at timestamp with time zone, OUT to_at timestamp with time zone)	-	-	-
+invoker	or_private.lock_append_only()	-	-	-
+invoker	or_private.lock_coach_group_session(p_group_session_id uuid)	-	-	lock
+invoker	or_private.lock_group_calendar_before_start(p_group_session_id uuid)	-	-	sort,set,lock
+invoker	or_private.lock_landing_version()	-	-	-
+invoker	or_private.lock_ledger_row()	-	-	-
+definer	or_private.lock_owned_media(p_media_id uuid)	-	-	lock
+invoker	or_private.lock_plan_version()	-	-	-
+invoker	or_private.lock_reviewed_version()	-	-	aggregate,set
+invoker	or_private.lock_setting_version()	-	-	-
+invoker	or_private.log_workout_set(p_session workout_sessions, p_command jsonb)	-	-	limit,sort,set,write
+definer	or_private.mark_notification_read(p_notification_id uuid)	-	-	write
+invoker	or_private.materialize_workout_item(p_session_id uuid, p_item_id uuid, p_group_order integer, p_exercise_order integer, p_group_type text, p_kind text, p_exercise_id uuid, p_display_name text, p_instructions text, p_sets jsonb)	-	-	write
+definer	or_private.may_contact_for(p_profile_id uuid, p_purpose text)	-	-	-
+definer	or_private.measurement_for_ids(p_as_of timestamp with time zone, p_ids uuid[])	-	-	limit,sort
+definer	or_private.measurement_quiet(p_as_of timestamp with time zone)	-	-	-
+definer	or_private.measurement_schedule(p_as_of timestamp with time zone, p_rel uuid)	-	-	-
+definer	or_private.measurement_sides(rel uuid, arm_side text, leg_side text)	-	-	write
+definer	or_private.media_receipt(bucket text, object_key text, receipt jsonb)	-	-	write,removal
+definer	or_private.medical_attachment_ready(p_relationship_id uuid, p_media_id uuid)	-	-	-
+definer	or_private.membership_balances_internal(p_as_of date)	-	-	aggregate
+definer	or_private.membership_dashboard(p_expiring_days integer, p_low_balance integer)	-	-	aggregate,sort,set
+invoker	or_private.membership_result(p_membership memberships)	-	-	-
+definer	or_private.membership_rights(p_membership_id uuid)	-	-	aggregate,sort
+definer	or_private.move_group_session_v1(p_group_session_id uuid, p_expected_revision bigint, p_scheduled_at timestamp with time zone)	-	-	sort,loop,write
+definer	or_private.move_individual_workout_v1(p_id uuid, p_expected_revision bigint, p_scheduled_at timestamp with time zone)	-	-	-
+definer	or_private.move_workout_v1(p_id uuid, p_expected_revision bigint, p_scheduled_at timestamp with time zone)	-	-	lock,write
+definer	or_private.my_capabilities()	-	-	-
+definer	or_private.my_consents()	-	-	aggregate,sort
+definer	or_private.my_measurements(p_rel uuid)	-	-	aggregate,sort
+definer	or_private.my_privacy_requests()	-	-	aggregate,sort
+definer	or_private.notify(recipient_id uuid, relationship_id uuid, kind text, dedupe_key text, urgency text)	-	-	set,write
+definer	or_private.notify_self_registration_ready()	-	-	-
+definer	or_private.nutrition_settings(p_relationship_id uuid)	-	-	-
+invoker	or_private.onboarding_age(p_birth date, p_age integer)	-	-	-
+definer	or_private.open_workout_v1(p_calendar_workout_id uuid)	-	-	cursor,sort,loop,lock,write
+definer	or_private.owner_customers(p_filters jsonb, p_sort text, p_offset integer, p_limit integer)	-	-	limit,offset,aggregate,sort,set
+definer	or_private.owner_customers_count(p_filters jsonb)	-	-	aggregate
+definer	or_private.owns_group_session(p_group_session_id uuid)	-	-	-
+definer	or_private.owns_training_catalog(p_coach_id uuid)	-	-	-
+invoker	or_private.payment_json(p payment_records)	-	-	aggregate
+definer	or_private.pi_build_due()	-	-	-
+definer	or_private.pi_build_report(p_window_start date)	-	-	write
+definer	or_private.pi_compose(p_window_start date)	-	-	sort,set,loop
+definer	or_private.pi_controls()	-	-	limit,aggregate,sort
+definer	or_private.pi_metric_counts(p_start date, p_end date)	-	-	aggregate,set
+definer	or_private.pi_next_report()	-	-	limit,sort,lock
+definer	or_private.pi_preview(p_window_start date)	-	-	-
+definer	or_private.pi_record_delivery(p_id uuid, p_status integer, p_code text)	-	-	set,retry,write
+invoker	or_private.plan_version_json(v plan_versions)	-	-	-
+definer	or_private.premium_video_limit()	-	-	aggregate,lock
+definer	or_private.prepare_workbook(p_id uuid, p_kind text, p_filters jsonb, p_columns text[], p_digest text)	-	-	set,lock,write
+definer	or_private.preview_landing()	-	-	-
+definer	or_private.preview_setting(p_version_id uuid)	-	-	aggregate
+invoker	or_private.previous_exercise_sets(p_relationship_id uuid, p_exercise_id uuid, p_before timestamp with time zone)	-	-	limit,sort
+definer	or_private.prior_exercise_performance_v1(p_session_id uuid, p_item_id uuid)	-	-	-
+definer	or_private.privacy_page(p_offset integer)	-	-	limit,offset,aggregate,sort
+definer	or_private.privacy_request_queue(p_open_only boolean)	-	-	limit,aggregate,sort,set
+definer	or_private.private_media_deletion_queue(p_limit integer)	-	-	limit,sort,lock
+definer	or_private.private_media_download(p_media_id uuid)	-	-	-
+definer	or_private.protect_template_id()	-	-	lock
+definer	or_private.protein_mode(p_relationship_id uuid)	-	-	-
+definer	or_private.publish_landing(p_request_id uuid, p_expected_revision integer)	-	-	lock,write
+definer	or_private.publish_plan_version(p_version_id uuid, p_expected_revision integer, p_reason text)	-	-	lock,write
+definer	or_private.publish_program_v1(p_id uuid, p_name text, p_expected_version integer, p_workouts jsonb)	-	-	write
+definer	or_private.publish_setting(p_version_id uuid, p_expected_revision integer, p_effective_from timestamp with time zone, p_reason text)	-	-	lock,write
+definer	or_private.publish_training_draft(p_id uuid, p_revision integer, p_approved boolean)	-	-	lock,write
+definer	or_private.published_content(p_kind text, p_scope text)	-	-	limit,sort,set
+definer	or_private.purge_exports()	-	-	write
+invoker	or_private.quick_match(x jsonb, q text)	-	-	-
+definer	or_private.record_guardian_consent(p_relationship_id uuid, p_guardian_name text, p_relation text, p_content_version_id uuid)	-	-	write
+definer	or_private.record_job_run(p_job text, p_ok boolean, p_attempted_at timestamp with time zone)	-	-	write
+definer	or_private.record_payment(p_payment_id uuid, p_relationship_id uuid, p_membership_id uuid, p_amount_minor bigint, p_currency text, p_method text, p_external_reference text, p_received_on date, p_note text)	-	-	lock,write
+definer	or_private.record_progress_metrics(p_relationship_id uuid, p_measured_on date, p_weight_kg numeric, p_steps integer, p_body_fat_percent numeric, p_circumferences_cm jsonb, p_replace boolean)	-	-	write
+definer	or_private.record_progress_metrics_v2(p_relationship_id uuid, p_measured_on date, p_weight_kg numeric, p_steps integer, p_body_fat_percent numeric, p_circumferences_cm jsonb, p_note text, p_replace boolean)	-	-	write
+definer	or_private.record_protein(p_relationship_id uuid, p_consumed_on date, p_grams numeric)	-	-	write
+definer	or_private.record_refund(p_refund_id uuid, p_payment_id uuid, p_amount_minor bigint, p_refunded_on date, p_reason text)	-	-	aggregate,lock,write
+definer	or_private.record_ux_event(p_id uuid, p_event_type text, p_props jsonb)	-	-	loop,write
+invoker	or_private.reject_individual_group_calendar_command(p_calendar_workout_id uuid, p_coach_only boolean)	-	-	-
+invoker	or_private.reject_program_version_mutation()	-	-	-
+definer	or_private.relationship_can_mention_exercise(p_relationship_id uuid, p_exercise_id uuid)	-	-	-
+definer	or_private.release_landing(p_content jsonb, p_request_id uuid)	-	-	limit,sort,lock,write
+definer	or_private.release_legal_hold(p_request_id uuid, p_reason text)	-	-	write
+definer	or_private.remember_guide(rel uuid, finished boolean)	-	-	write
+definer	or_private.remove_group_session_participant_v1(p_group_session_id uuid, p_calendar_workout_id uuid)	-	-	set,lock,write
+definer	or_private.report_pain(p_relationship_id uuid, p_operation_id uuid, p_calendar_workout_id uuid, p_notes text)	-	-	write
+definer	or_private.request_export(p_job_id uuid, p_kind text, p_filters jsonb, p_columns text[])	-	-	limit,aggregate,sort,set,lock,write
+definer	or_private.request_private_media_deletion(p_media_id uuid)	-	-	set
+definer	or_private.request_subject_export(p_job_id uuid, p_request_id uuid)	-	-	set,lock,write
+definer	or_private.require_collection_notice()	-	-	-
+definer	or_private.require_owner(p_step_up boolean)	-	-	-
+definer	or_private.require_reschedule_notice(p_relationship_id uuid, p_scheduled_at timestamp with time zone)	-	-	-
+definer	or_private.require_service_entitlement()	-	-	-
+definer	or_private.reserve_private_media(p_media_id uuid, p_relationship_id uuid, p_kind text, p_photo_month date, p_photo_angle text, p_share_with_coach boolean)	-	-	aggregate,set,lock,write
+definer	or_private.restore_landing_version(p_request_id uuid, p_version integer, p_expected_state_revision integer)	-	-	lock,write
+definer	or_private.restrict_bookings(p_id uuid, p_relationship_id uuid, p_actions text[], p_reason text, p_starts_at timestamp with time zone, p_ends_at timestamp with time zone)	-	-	aggregate,sort,lock,write
+definer	or_private.restriction_applies(p_relationship_id uuid, p_action text, p_at timestamp with time zone)	-	-	set
+definer	or_private.retire_plan_version(p_version_id uuid, p_effective_until date)	-	-	lock,write
+definer	or_private.reverse_ledger_entry(p_kind text, p_id uuid, p_reason text)	-	-	lock,write
+definer	or_private.review_medical_clearance(p_clearance_id uuid, p_approved boolean, p_valid_until date)	-	-	lock,write
+definer	or_private.revoke_owner(p_profile_id uuid)	-	-	write
+definer	or_private.roster_by_name(actor uuid, quick text, requested integer, page_size integer, contacts boolean)	-	-	limit,offset,aggregate,sort,set
+definer	or_private.roster_details(p_filters jsonb, p_coach uuid, p_ids uuid[])	-	-	limit,sort,set
+definer	or_private.roster_page(p_filters jsonb, p_sort text, p_offset integer, p_limit integer, p_owner boolean)	-	-	limit,offset,aggregate,sort,set
+definer	or_private.roster_source(p_filters jsonb, p_coach uuid)	-	-	-
+definer	or_private.run_engagement_jobs(p_as_of timestamp with time zone)	-	-	limit,cursor,sort,set,loop,lock,write
+definer	or_private.run_membership_jobs(p_limit integer)	-	-	limit,sort,set,loop,lock,write
+definer	or_private.run_retention(p_dry_run boolean, p_limit integer)	-	-	limit,aggregate,sort,set,loop,lock,write,removal
+definer	or_private.save_exercise_v1(p_id uuid, p_name text, p_category text, p_equipment text[], p_instructions text, p_notes text)	-	-	-
+definer	or_private.save_exercise_v2(p_id uuid, p_name text, p_name_en text, p_category text, p_equipment text[], p_instructions text, p_key_points text, p_common_mistakes text, p_notes text)	-	-	-
+definer	or_private.save_exercise_v3(p_id uuid, p_name text, p_category text, p_equipment text[], p_instructions text, p_common_mistakes text, p_name_en text, p_key_points text, p_notes text, p_expected_revision integer)	-	-	write
+definer	or_private.save_landing_draft(p_expected_revision integer, p_content jsonb)	-	-	lock,write
+definer	or_private.save_onboarding(p_relationship_id uuid, p_expected_revision integer, p_patch jsonb, p_complete boolean)	-	-	set,lock,write
+definer	or_private.save_plan_draft(p_version_id uuid, p_plan_id uuid, p_expected_revision integer, p_draft jsonb)	-	-	set,lock,write
+definer	or_private.save_setting_draft(p_version_id uuid, p_category text, p_expected_revision integer, p_settings jsonb)	-	-	lock,write
+definer	or_private.save_training_defaults(integer, integer, integer, integer, integer, integer, integer)	-	-	write
+definer	or_private.save_training_draft(p_id uuid, p_expected integer, p_name text, p_workouts jsonb, p_who text, p_kind text)	-	-	lock,write
+definer	or_private.schedule_workout_v1(p_id uuid, p_assignment_id uuid, p_workout_key text, p_scheduled_at timestamp with time zone, p_time_zone text)	-	-	write
+invoker	or_private.seal_content_version()	-	-	set
+definer	or_private.send_chat_message(p_relationship_id uuid, p_client_message_id uuid, p_body text, p_mentions jsonb)	-	-	loop,write
+definer	or_private.service_access(p_relationship_id uuid)	-	-	limit,sort
+definer	or_private.service_entitled(p_relationship_id uuid)	-	-	-
+definer	or_private.set_display_name(p_name text)	-	-	write
+definer	or_private.set_exercise_alternative_v1(p_exercise_id uuid, p_alternative_id uuid, p_enabled boolean)	-	-	write,removal
+definer	or_private.set_exercise_archived_v1(p_id uuid, p_archived boolean)	-	-	write
+definer	or_private.set_followup(rel uuid, anchor_day date, local_hour time without time zone, weekly boolean, enabled boolean)	-	-	write
+definer	or_private.set_lead_status(p_lead_id uuid, p_status text, p_close_reason text)	-	-	set,write
+definer	or_private.set_nutrition_preferences(p_relationship_id uuid, p_optional_protein_enabled boolean, p_target_grams numeric, p_menu_enabled boolean, p_technique_video_enabled boolean)	-	-	write
+definer	or_private.set_pi_controls(p_local_measurement boolean, p_research_export boolean)	-	-	lock,write
+definer	or_private.set_private_media_sharing(p_media_id uuid, p_shared boolean)	-	-	-
+definer	or_private.set_purpose_consent(p_request_id uuid, p_purpose text, p_granted boolean, p_notice_version_id uuid)	-	-	set,write,removal
+definer	or_private.set_trainee_bonus_v1(p_relationship_id uuid, p_exercise_id uuid, p_prescription jsonb)	-	-	write,removal
+definer	or_private.setting_page(p_category text, p_offset integer)	-	-	limit,offset,aggregate,sort,set
+invoker	or_private.snapshot_program_recipe(p_workouts jsonb, p_coach_id uuid)	-	-	set,loop
+definer	or_private.stamp_medical_clearance()	-	-	-
+definer	or_private.start_membership(p_relationship_id uuid, p_membership_id uuid, p_tier text, p_starts_on date, p_initial_months integer, p_sessions integer)	-	-	set,lock,write
+definer	or_private.start_membership_from_plan(p_relationship_id uuid, p_membership_id uuid, p_plan_version_id uuid, p_starts_on date)	-	-	set,write
+definer	or_private.subject_access_payload(p_subject uuid)	-	-	aggregate,sort,set
+definer	or_private.submit_checkin(p_checkin_id uuid, p_answers jsonb)	-	-	limit,aggregate,sort,set,lock,blob,write
+definer	or_private.submit_health(p_relationship_id uuid, p_content_version_id uuid, p_signed_name text, p_answers jsonb, p_request_id uuid)	-	-	aggregate,lock,write
+definer	or_private.submit_lead(p_lead_id uuid, p_name text, p_contact_kind text, p_contact text, p_plan_code text, p_message text, p_notice_version integer, p_source_hash text)	-	-	aggregate,set,write
+definer	or_private.submit_medical_clearance(p_relationship_id uuid, p_declaration_id uuid, p_media_id uuid, p_issued_on date)	-	-	lock,write
+definer	or_private.submit_privacy_request(p_id uuid, p_kind text, p_details text)	-	-	limit,sort,set,write
+definer	or_private.suggest_menu(p_relationship_id uuid, p_measured_on date)	-	-	limit,sort
+invoker	or_private.swap_workout_exercise(p_session_id uuid, p_command jsonb)	-	-	write
+definer	or_private.sync_workout_v1(p_session_id uuid, p_operation_id uuid, p_base_revision bigint, p_command jsonb)	-	-	lock,write
+definer	or_private.tag_template(program uuid, who text, kind text)	-	-	write,removal
+definer	or_private.tier_change_replacements()	-	-	-
+invoker	or_private.today()	-	-	-
+definer	or_private.trainee_cancel_workout(p_id uuid, p_expected_revision bigint)	-	-	lock,write
+invoker	or_private.training_command_uuid(p_value jsonb)	-	-	-
+definer	or_private.training_draft_page(p_id uuid, p_offset integer)	-	-	limit,offset,aggregate,sort
+definer	or_private.unpublish_landing(p_expected_state_revision integer)	-	-	lock,write
+invoker	or_private.use_membership_session(p_relationship_id uuid, p_workout_id uuid)	-	-	set,lock,write
+invoker	or_private.valid_circumferences(p_values jsonb)	-	-	-
+invoker	or_private.valid_timezone(p_timezone text)	-	-	-
+invoker	or_private.validate_landing_content(c jsonb)	-	-	set,loop
+invoker	or_private.validate_period(p_from date, p_to date)	-	-	-
+invoker	or_private.validate_set_prescription(p_sets jsonb)	-	-	loop
+invoker	or_private.validate_settings(p_category text, p_settings jsonb)	-	-	set,loop
+definer	or_private.validate_workbook(p_kind text, p_filters jsonb, p_columns text[])	-	-	aggregate,set
+definer	or_private.weekly_entitlement()	-	-	-
+definer	or_private.weekly_visible(rel uuid)	-	-	-
+definer	or_private.withdraw_privacy_request(p_id uuid)	-	-	set,write
+definer	or_private.workbook_data(p_kind text, p_filters jsonb, p_columns text[])	-	-	limit,offset,aggregate,sort,set
+invoker	or_private.workbook_hash(p_data jsonb, p_id uuid, p_owner uuid)	-	-	-
+definer	or_private.workout_progress_v1(p_relationship_id uuid, p_exercise_id uuid, p_from timestamp with time zone, p_until timestamp with time zone)	-	-	aggregate,sort
+invoker	public.accept_invitation_v1(p_token text)	-	-	-
+invoker	public.accept_terms_v1(p_relationship_id uuid, p_content_version_id uuid, p_signed_name text)	-	-	-
+invoker	public.acknowledge_notice_v1(p_collection_point text, p_content_version_id uuid)	-	-	-
+invoker	public.add_exercise_video_v1(p_exercise_id uuid, p_id uuid, p_url text, p_origin text, p_persona text)	-	-	-
+invoker	public.approve_exercise_video_v1(p_id uuid, p_approved boolean)	-	-	-
+definer	public.approve_exercise_video_v2(p_id uuid, p_approved boolean, p_expected_revision integer)	-	-	-
+invoker	public.approve_private_media_deletion_v1(p_media_id uuid, p_approval_reference text)	-	-	-
+invoker	public.assign_program_v1(p_id uuid, p_relationship_id uuid, p_program_id uuid, p_program_version integer)	-	-	-
+invoker	public.booking_restrictions_v1(p_active_only boolean)	-	-	-
+invoker	public.business_report_v1(p_from date, p_to date, p_tier text, p_compare boolean)	-	-	-
+invoker	public.business_settings_v1(p_category text)	-	-	-
+invoker	public.cancel_group_session_v1(p_group_session_id uuid, p_expected_revision bigint)	-	-	-
+invoker	public.cancel_workout_v1(p_id uuid, p_expected_revision bigint)	-	-	-
+invoker	public.change_membership_to_plan_v1(p_membership_id uuid, p_request_id uuid, p_expected_revision integer, p_replacement_id uuid, p_plan_version_id uuid)	-	-	-
+invoker	public.change_membership_v1(p_membership_id uuid, p_request_id uuid, p_expected_revision integer, p_action text, p_payload jsonb)	-	-	-
+invoker	public.claim_export_v1(p_job_id uuid, p_token text)	-	-	-
+invoker	public.clone_program_v1(p_source_id uuid, p_source_version integer, p_id uuid, p_name text)	-	-	-
+invoker	public.close_relationship_v1(p_relationship_id uuid)	-	-	-
+invoker	public.coach_weekly_summary_v1(p_week_start date, p_timezone text, p_after_relationship uuid, p_limit integer)	-	-	-
+invoker	public.complete_export_v1(p_job_id uuid, p_file_base64 text, p_row_count integer)	-	-	blob
+invoker	public.configure_checkin_v1(p_relationship_id uuid, p_tier text, p_cadence text, p_anchor_date date, p_local_time time without time zone, p_timezone text, p_enabled boolean, p_overdue_after_hours integer)	-	-	-
+invoker	public.configure_inactivity_v1(p_lookback_days integer)	-	-	-
+invoker	public.confirm_private_media_deletion_v1(p_media_id uuid)	-	-	-
+invoker	public.create_group_session_v1(p_id uuid, p_label text, p_scheduled_at timestamp with time zone, p_time_zone text)	-	-	-
+invoker	public.create_invitation_v1(p_email text)	-	-	-
+invoker	public.create_plan_v1(p_plan_id uuid, p_code text, p_tier text, p_title text)	-	-	-
+invoker	public.decide_privacy_request_v1(p_id uuid, p_decision text, p_reason text, p_legal_hold boolean)	-	-	-
+definer	public.edit_exercise_v1(p_id uuid, p_expected_revision integer, p_name text, p_category text, p_equipment text[], p_instructions text, p_common_mistakes text, p_name_en text, p_key_points text, p_notes text, p_muscles text, p_video text, p_alternatives_na boolean)	-	-	limit,sort,write
+invoker	public.end_program_assignment_v1(p_id uuid)	-	-	-
+invoker	public.enroll_group_session_v1(p_group_session_id uuid, p_assignment_id uuid, p_workout_key text, p_request_id uuid)	-	-	-
+invoker	public.export_payload_v1(p_job_id uuid)	-	-	-
+invoker	public.export_status_v1(p_job_id uuid)	-	-	-
+invoker	public.fail_export_v1(p_job_id uuid, p_code text)	-	-	-
+invoker	public.fail_private_media_upload_v1(p_media_id uuid)	-	-	-
+invoker	public.finalize_private_media_v1(p_media_id uuid)	-	-	-
+invoker	public.financial_report_v1(p_from date, p_to date, p_tier text)	-	-	-
+invoker	public.grant_owner_v1(p_profile_id uuid)	-	-	-
+invoker	public.health_status_v1(p_relationship_id uuid)	-	-	-
+invoker	public.landing_admin_v1()	-	-	-
+invoker	public.landing_leads_v1(p_status text, p_offset integer, p_limit integer)	-	-	-
+definer	public.landing_page_v1()	-	-	-
+invoker	public.lift_booking_restriction_v1(p_id uuid, p_reason text)	-	-	-
+invoker	public.list_plans_v1(p_on date)	-	-	-
+invoker	public.mark_notification_read_v1(p_notification_id uuid)	-	-	-
+invoker	public.membership_dashboard_v1(p_expiring_days integer, p_low_balance integer)	-	-	-
+invoker	public.membership_rights_v1(p_membership_id uuid)	-	-	-
+invoker	public.membership_summary_v1(p_relationship_id uuid)	-	-	-
+invoker	public.move_group_session_v1(p_group_session_id uuid, p_expected_revision bigint, p_scheduled_at timestamp with time zone)	-	-	-
+invoker	public.move_workout_v1(p_id uuid, p_expected_revision bigint, p_scheduled_at timestamp with time zone)	-	-	-
+invoker	public.my_capabilities_v1()	-	-	-
+invoker	public.my_consents_v1()	-	-	-
+invoker	public.my_privacy_requests_v1()	-	-	-
+invoker	public.nutrition_settings_v1(p_relationship_id uuid)	-	-	-
+invoker	public.open_workout_v1(p_calendar_workout_id uuid)	-	-	-
+invoker	public.owner_customer_detail_v1(p_relationship_id uuid)	-	-	-
+definer	public.owner_customers_count_v1(p_filters jsonb)	-	-	-
+invoker	public.owner_customers_v1(p_filters jsonb, p_sort text, p_offset integer, p_limit integer)	-	-	-
+invoker	public.pi_build_due_v1()	-	-	-
+invoker	public.pi_build_report_v1(p_window_start date)	-	-	-
+invoker	public.pi_controls_v1()	-	-	-
+invoker	public.pi_next_report_v1()	-	-	-
+invoker	public.pi_preview_v1(p_window_start date)	-	-	-
+invoker	public.pi_record_delivery_v1(p_id uuid, p_status integer, p_code text)	-	-	-
+invoker	public.preview_business_setting_v1(p_version_id uuid)	-	-	-
+invoker	public.preview_landing_v1()	-	-	-
+invoker	public.prior_exercise_performance_v1(p_session_id uuid, p_item_id uuid)	-	-	-
+invoker	public.privacy_request_queue_v1(p_open_only boolean)	-	-	-
+invoker	public.private_media_deletion_queue_v1(p_limit integer)	-	-	-
+invoker	public.private_media_download_v1(p_media_id uuid)	-	-	-
+invoker	public.progress_period_summary_v1(p_relationship_id uuid, p_start date, p_end date)	-	-	aggregate
+invoker	public.publish_business_setting_v1(p_version_id uuid, p_expected_revision integer, p_effective_from timestamp with time zone, p_reason text)	-	-	-
+invoker	public.publish_landing_v1(p_request_id uuid, p_expected_revision integer)	-	-	-
+invoker	public.publish_plan_version_v1(p_version_id uuid, p_expected_revision integer, p_reason text)	-	-	-
+invoker	public.publish_program_v1(p_id uuid, p_name text, p_expected_version integer, p_workouts jsonb)	-	-	-
+definer	public.published_content_v1(p_kind text, p_scope text)	-	-	-
+invoker	public.purge_exports_v1()	-	-	-
+invoker	public.record_guardian_consent_v1(p_relationship_id uuid, p_guardian_name text, p_relation text, p_content_version_id uuid)	-	-	-
+invoker	public.record_job_run_v1(p_job text, p_ok boolean, p_attempted_at timestamp with time zone)	-	-	-
+invoker	public.record_payment_v1(p_payment_id uuid, p_relationship_id uuid, p_membership_id uuid, p_amount_minor bigint, p_currency text, p_method text, p_external_reference text, p_received_on date, p_note text)	-	-	-
+invoker	public.record_progress_metrics_v1(p_relationship_id uuid, p_measured_on date, p_weight_kg numeric, p_steps integer, p_body_fat_percent numeric, p_circumferences_cm jsonb, p_replace boolean)	-	-	-
+invoker	public.record_progress_metrics_v2(p_relationship_id uuid, p_measured_on date, p_weight_kg numeric, p_steps integer, p_body_fat_percent numeric, p_circumferences_cm jsonb, p_note text, p_replace boolean)	-	-	-
+invoker	public.record_protein_v1(p_relationship_id uuid, p_consumed_on date, p_grams numeric)	-	-	-
+invoker	public.record_refund_v1(p_refund_id uuid, p_payment_id uuid, p_amount_minor bigint, p_refunded_on date, p_reason text)	-	-	-
+invoker	public.record_ux_event_v1(p_id uuid, p_event_type text, p_props jsonb)	-	-	-
+invoker	public.release_legal_hold_v1(p_request_id uuid, p_reason text)	-	-	-
+invoker	public.remove_group_session_participant_v1(p_group_session_id uuid, p_calendar_workout_id uuid)	-	-	-
+invoker	public.report_pain_v1(p_relationship_id uuid, p_operation_id uuid, p_calendar_workout_id uuid, p_notes text)	-	-	-
+invoker	public.request_export_v1(p_job_id uuid, p_kind text, p_filters jsonb, p_columns text[])	-	-	-
+invoker	public.request_private_media_deletion_v1(p_media_id uuid)	-	-	-
+invoker	public.request_subject_export_v1(p_job_id uuid, p_request_id uuid)	-	-	-
+invoker	public.reserve_private_media_v1(p_media_id uuid, p_relationship_id uuid, p_kind text, p_photo_month date, p_photo_angle text, p_share_with_coach boolean)	-	-	-
+invoker	public.restore_landing_version_v1(p_request_id uuid, p_version integer, p_expected_state_revision integer)	-	-	-
+invoker	public.restrict_bookings_v1(p_id uuid, p_relationship_id uuid, p_actions text[], p_reason text, p_starts_at timestamp with time zone, p_ends_at timestamp with time zone)	-	-	-
+invoker	public.retire_plan_version_v1(p_version_id uuid, p_effective_until date)	-	-	-
+invoker	public.reverse_ledger_entry_v1(p_kind text, p_id uuid, p_reason text)	-	-	-
+invoker	public.review_medical_clearance_v1(p_clearance_id uuid, p_approved boolean, p_valid_until date)	-	-	-
+invoker	public.revoke_owner_v1(p_profile_id uuid)	-	-	-
+invoker	public.run_engagement_jobs()	-	-	-
+invoker	public.run_membership_jobs(p_limit integer)	-	-	-
+invoker	public.run_retention_v1(p_dry_run boolean, p_limit integer)	-	-	-
+invoker	public.save_business_setting_draft_v1(p_version_id uuid, p_category text, p_expected_revision integer, p_settings jsonb)	-	-	-
+invoker	public.save_exercise_v1(p_id uuid, p_name text, p_category text, p_equipment text[], p_instructions text, p_notes text)	-	-	-
+invoker	public.save_exercise_v2(p_id uuid, p_name text, p_name_en text, p_category text, p_equipment text[], p_instructions text, p_key_points text, p_common_mistakes text, p_notes text)	-	-	-
+definer	public.save_exercise_v3(p_id uuid, p_name text, p_category text, p_equipment text[], p_instructions text, p_common_mistakes text, p_name_en text, p_key_points text, p_notes text, p_expected_revision integer)	-	-	-
+invoker	public.save_landing_draft_v1(p_expected_revision integer, p_content jsonb)	-	-	-
+invoker	public.save_onboarding_v1(p_relationship_id uuid, p_expected_revision integer, p_patch jsonb, p_complete boolean)	-	-	-
+invoker	public.save_plan_draft_v1(p_version_id uuid, p_plan_id uuid, p_expected_revision integer, p_draft jsonb)	-	-	-
+invoker	public.schedule_workout_v1(p_id uuid, p_assignment_id uuid, p_workout_key text, p_scheduled_at timestamp with time zone, p_time_zone text)	-	-	-
+invoker	public.send_chat_message_v1(p_relationship_id uuid, p_client_message_id uuid, p_body text, p_mentions jsonb)	-	-	-
+invoker	public.service_access_v1(p_relationship_id uuid)	-	-	-
+invoker	public.set_display_name_v1(p_name text)	-	-	-
+invoker	public.set_exercise_alternative_v1(p_exercise_id uuid, p_alternative_id uuid, p_enabled boolean)	-	-	-
+definer	public.set_exercise_alternative_v2(p_exercise_id uuid, p_alternative_id uuid, p_enabled boolean, p_expected_revision integer)	-	-	write
+invoker	public.set_exercise_archived_v1(p_id uuid, p_archived boolean)	-	-	-
+definer	public.set_exercise_archived_v2(p_id uuid, p_archived boolean, p_expected_revision integer)	-	-	-
+invoker	public.set_lead_status_v1(p_lead_id uuid, p_status text, p_close_reason text)	-	-	-
+invoker	public.set_nutrition_preferences_v1(p_relationship_id uuid, p_optional_protein_enabled boolean, p_target_grams numeric, p_menu_enabled boolean, p_technique_video_enabled boolean)	-	-	-
+invoker	public.set_pi_controls_v1(p_local_measurement boolean, p_research_export boolean)	-	-	-
+invoker	public.set_private_media_sharing_v1(p_media_id uuid, p_shared boolean)	-	-	-
+invoker	public.set_purpose_consent_v1(p_request_id uuid, p_purpose text, p_granted boolean, p_notice_version_id uuid)	-	-	-
+invoker	public.set_trainee_bonus_v1(p_relationship_id uuid, p_exercise_id uuid, p_prescription jsonb)	-	-	-
+invoker	public.start_membership_from_plan_v1(p_relationship_id uuid, p_membership_id uuid, p_plan_version_id uuid, p_starts_on date)	-	-	-
+invoker	public.start_membership_v1(p_relationship_id uuid, p_membership_id uuid, p_tier text, p_starts_on date, p_initial_months integer, p_sessions integer)	-	-	-
+invoker	public.submit_checkin_v1(p_checkin_id uuid, p_answers jsonb)	-	-	-
+invoker	public.submit_health_v1(p_relationship_id uuid, p_content_version_id uuid, p_signed_name text, p_answers jsonb, p_request_id uuid)	-	-	-
+invoker	public.submit_lead_v1(p_lead_id uuid, p_name text, p_contact_kind text, p_contact text, p_plan_code text, p_message text, p_notice_version integer, p_source_hash text)	-	-	-
+invoker	public.submit_medical_clearance_v1(p_relationship_id uuid, p_declaration_id uuid, p_media_id uuid, p_issued_on date)	-	-	-
+invoker	public.submit_privacy_request_v1(p_id uuid, p_kind text, p_details text)	-	-	-
+invoker	public.suggest_menu_v1(p_relationship_id uuid, p_measured_on date)	-	-	-
+invoker	public.sync_workout_v1(p_session_id uuid, p_operation_id uuid, p_base_revision bigint, p_command jsonb)	-	-	-
+invoker	public.trainee_cancel_workout_v1(p_id uuid, p_expected_revision bigint)	-	-	-
+invoker	public.unpublish_landing_v1(p_expected_state_revision integer)	-	-	-
+invoker	public.withdraw_privacy_request_v1(p_id uuid)	-	-	-
+invoker	public.workout_progress_v1(p_relationship_id uuid, p_exercise_id uuid, p_from timestamp with time zone, p_until timestamp with time zone)	-	-	-

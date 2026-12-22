@@ -16,6 +16,7 @@ export function homePath(role: Role) {
 export function safeNext(next: unknown, role: Role): string {
   const home = homePath(role);
   if (typeof next !== "string" || next.length === 0 || next.length > 512) return home;
+  // oxlint-disable-next-line eslint/no-control-regex -- Reject control characters in the redirect destination before URL parsing.
   if (!next.startsWith("/") || next.startsWith("//") || /[\\\s\u0000-\u001f\u007f]/.test(next) || /%(?:2e|2f|5c|7f|0[0-9a-f]|1[0-9a-f])/i.test(next)) return home;
   if (next.includes("/../") || next.endsWith("/..") || next.includes("/./")) return home;
   return areas[role].test(next) ? next : home;

@@ -144,7 +144,7 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .dtable th { text-align: start; font-size: 13px; color: var(--ink-3); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .dtable td { padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 15px; vertical-align: middle; }
 .dtable tr:last-child td { border-bottom: 0; }
-.dtable a.rowlink { font-weight: 700; color: var(--ink); text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+.dtable .rowlink { font-weight: 700; color: var(--ink); text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
 .dtable a.rowlink:hover { text-decoration: underline; }
 @media (max-width: 760px) {
   .dtable, .dtable tbody, .dtable tr, .dtable td { display: block; width: 100%; }
@@ -301,7 +301,8 @@ input[type="password"]::-ms-clear {
    .form-grid: filter/entry forms as an even grid (never ragged, never a stray control on its own row). */
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; align-items: end; }
 .form-grid > .span-all { grid-column: 1 / -1; }
-.form-grid .field { min-width: 0; }
+.form-grid .field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.form-grid .field :is(input, select) { min-width: 0; }
 /* native checkboxes match the site's ink colour at a touch-friendly size (zero specificity: components can override) */
 :where(input[type="checkbox"]) { accent-color: var(--ink); width: 22px; height: 22px; flex: none; }
 

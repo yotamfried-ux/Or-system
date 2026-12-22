@@ -43,10 +43,12 @@ export function outline(
   return parts.map(([name,classification],i)=>{
     const pool = (library ?? []).filter((ex) => {
       if (classification === "lower_body" || classification === "legs") return /רגליים|ירך|ישבן|תחתון|סקוואט|דדליפט/i.test(ex.category + " " + ex.name);
-      if (classification === "upper_body" || classification === "push" || classification === "pull") return /חזה|גב|כתפ|יד|עליון|לחיצ|משיכ/i.test(ex.category + " " + ex.name);
+      if (classification === "push") return /חזה|לחיצ|דחיפ|יד אחורית/i.test(ex.category+" "+ex.name);
+      if (classification === "pull") return /גב|משיכ|חתירה|יד קדמית/i.test(ex.category+" "+ex.name);
+      if (classification === "upper_body") return /חזה|גב|כתפ|יד|עליון|לחיצ|משיכ/i.test(ex.category + " " + ex.name);
       return true;
     });
-    const chosen = (pool.length ? pool : (library ?? [])).slice(0, 4);
+    const chosen = pool.slice(0, 4);
     const groups = chosen.map((ex, gi) => ({
       uid: `outline-${i}-g-${gi}`,
       type: "regular" as const,

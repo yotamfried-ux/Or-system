@@ -1,3 +1,4 @@
+import {appOrigin} from "@/server/app-origin";
 import { randomUUID } from "node:crypto";
 import { getSession } from "@/lib/session";
 import { sameOrigin } from "@/server/auth";
@@ -13,14 +14,18 @@ export async function POST(req:Request) {
   const size=Number(req.headers.get("content-length"));
   if(!Number.isSafeInteger(size) || size<=0 || size>25*1024*1024) return new Response(null,{status:413});
   const form=await req.formData().catch(()=>null);
-  const file=form?.get("file"), kind=form?.get("kind");
+  const sent=form?.get("file"), kind=form?.get("kind");
+  // Store iPhone recordings as MP4, the type every supported browser plays.
+  const file=sent instanceof File && sent.type==="video/quicktime" ? new File([sent],"video.mp4",{type:"video/mp4"}) : sent;
   const video=kind==="technique_video"||kind==="professional";
   if(!form || !(file instanceof File) || !await validUpload(file,video)) return new Response(null,{status:400});
   const id=randomUUID();
   if(kind==="professional"||kind==="landing-media") {
     if(s.role!=="coach" || !s.caps.owner) return new Response(null,{status:403});
+    const origin=appOrigin();
+    if(video&&!origin) return new Response(null,{status:503});
     const object=(video?"":"landing/")+id+"."+file.type.split("/")[1];
-    try { await putObject(kind,object,file); const url=video&&process.env.NEXT_PUBLIC_APP_URL?new URL("/api/v1/demos/"+object,process.env.NEXT_PUBLIC_APP_URL).href:undefined;
+    try { await putObject(kind,object,file); const url=video&&origin?new URL("/api/v1/demos/"+object,origin).href:undefined;
       return Response.json({object,url},{status:201}); }
     catch { return new Response(null,{status:503}); }
   }

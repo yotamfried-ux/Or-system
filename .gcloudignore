@@ -9,3 +9,20 @@ test-results
 playwright-report
 *.key
 *.pem
+
+# Keep local review data and short-lived workload identity files out.
+gha-creds-*.json
+*.p12
+*.pfx
+.npmrc
+**/.npmrc
+**/.env*
+**/gha-creds-*.json
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/.review-credentials*
+docs/frontend/evidence/raw
+coverage
+*.tsbuildinfo

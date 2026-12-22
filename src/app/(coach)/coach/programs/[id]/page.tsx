@@ -1,33 +1,58 @@
+import {asUser} from "@/server/trainee";
 import { outline } from "@/lib/programs/training";
 import { defaults, recommendations } from "@/server/training";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { must } from "@/lib/db/must";
-import { coachClients } from "@/lib/coach";
+import { options } from "./options";
 import { fromStored, type GroupType, type SetRx } from "@/lib/programs/model";
 import { Builder } from "./builder";
 import "./builder.css";
 
 export const metadata = { title: "בניית תוכנית" };
 
-export default async function ProgramBuilderPage({ params,searchParams }: { params: Promise<{ id: string }>;searchParams:Promise<{kind?:string;who?:string}> }) {
+export default async function ProgramBuilderPage({ params,searchParams }: { params: Promise<{ id: string }>;searchParams:Promise<{kind?:string;who?:string;draft?:string;review?:string}> }) {
   await requireCoach();
   const { id } = await params;
   const isNew = id === "new";
   if (!isNew && !/^[0-9a-f-]{36}$/.test(id)) notFound();
   const storeDb = await requestDb();
-  const [lib, clients] = await Promise.all([
-    storeDb.from("exercises").select("id, name, category").is("archived_at", null).order("name"),
-    coachClients(),
+  const [lib, clients, prefs] = await Promise.all([
+    options("exercise","",1), options("client","",1), defaults()
   ]);
   let name = "", version = 0, workouts: ReturnType<typeof fromStored> = [];
-  const programId = isNew ? crypto.randomUUID() : id;
+  let programId = isNew ? crypto.randomUUID() : id;
+  let initialTemplate:{kind:string;who:string;revision:number}|null=null;
   if(isNew) {
-    const {kind,who}=await searchParams;
-    if(kind && (who==="אישה"||who==="גבר")) {
-      workouts=outline(kind, lib.data ?? []);
-      if(workouts.length) name=kind+" · "+who;
+    const {kind,who,draft}=await searchParams;
+    if(draft) {
+      if(!/^[a-f0-9-]{36}$/.test(draft)) notFound();
+      const {rows}=await asUser(db=>db.query<{v:{name:string;audience:string;category:string;revision:number;workouts:Parameters<typeof fromStored>[0]}|null}>(
+        "select or_private.training_draft_page($1,0) v",[draft]));
+      const saved=rows[0].v;
+      if(!saved) notFound();
+      programId=draft;
+      name=saved.name;
+      initialTemplate={who:saved.audience,kind:saved.category,revision:saved.revision};
+      let n=0;
+      workouts=fromStored(saved.workouts,()=>"draft-"+n++);
+    } else if(kind && (who==="אישה"||who==="גבר")) {
+      // Sample each movement independently of the alphabetic picker page.
+      const {rows}=await asUser(db=>db.query<{id:string;name:string;category:string}>(`
+        with pool as (
+          select e.id,e.name,e.category,case
+            when e.category||' '||e.name ~* 'רגליים|ירך|ישבן|תחתון|סקוואט|דדליפט' then 'legs'
+            when e.category||' '||e.name ~* 'חזה|לחיצ|דחיפ|יד אחורית' then 'push'
+            when e.category||' '||e.name ~* 'גב|משיכ|חתירה|יד קדמית' then 'pull'
+            when e.category||' '||e.name ~* 'ליבה|בטן|כתפ' then 'core' end movement
+          from public.exercises e where e.coach_id=(select auth.uid()) and e.archived_at is null
+            and ($1<>'אימון ביתי' or e.category in ('משקל גוף','ללא ציוד') or e.equipment && array['משקל גוף','ללא ציוד']::text[])
+        ), ranked as (
+          select *,row_number() over(partition by movement order by name,id) n from pool where movement is not null
+        ) select id,name,category from ranked where n<=4 order by n,movement,id limit 16`,[kind]));
+      workouts=outline(kind,rows,prefs);
+      if(workouts.length) { initialTemplate={kind,who,revision:0}; name=kind+" · "+who; }
     }
   }
   if (!isNew) {
@@ -38,7 +63,9 @@ export default async function ProgramBuilderPage({ params,searchParams }: { para
     let n = 0;
     workouts = fromStored((v?.workouts ?? []) as { key: string; name: string; classification: string; groups: { type: GroupType; exercises: { exercise_id: string; display_name?: string; sets: SetRx[] }[] }[] }[], () => `u${n++}`);
   }
-  const prefs=await defaults();
-  const suggestions=isNew?[]:await recommendations(programId,prefs.weeks);
-  return <Builder prefs={prefs} suggestions={suggestions} programId={programId} initialName={name} initialWorkouts={workouts} version={version} library={must(lib, true) ?? []} clients={clients.filter((c) => c.active).map((c) => ({ relationshipId: c.relationshipId, name: c.name }))} />;
+
+  const {review}=await searchParams;
+  const page=review&&/^[1-9]\d{0,7}$/.test(review)?Number(review):1;
+  const suggestions=isNew?[]:await recommendations(programId,prefs.weeks,page);
+  return <Builder key={programId+"-"+initialTemplate?.revision} reviewPage={page} prefs={prefs} suggestions={suggestions} programId={programId} initialName={name} initialWorkouts={workouts} version={version} library={lib} clients={clients} template={initialTemplate} />;
 }

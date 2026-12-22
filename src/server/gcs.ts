@@ -41,18 +41,40 @@ export async function privateUrl(logical:string,name:string) {
 
 export async function sitePhoto(name:string) {
   const {endpoint}=location("landing-media",name);
-  const response=await fetch(endpoint+"?alt=media",{headers:await authorization(),cache:"no-store"});
+  const response=await fetch(endpoint+"?alt=media",{headers:await authorization(),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
   if(!response.ok || !/^image\/(jpeg|webp|png)$/.test(response.headers.get("content-type")??"")) throw Error("unavailable");
   return response.blob();
 }
 
 const privateCachePolicy = "private, no-store";
 
+// Cloud Storage uses the Castagnoli CRC32C, encoded as big-endian base64.
+// Stream the file to avoid an additional full-size buffer for large videos.
+const crcTable=Uint32Array.from({length:256},(_,n)=>{
+  let value=n;
+  for(let i=0;i<8;i++) value=(value>>>1)^((value&1)?0x82f63b78:0);
+  return value;
+});
+async function checksum(file:File) {
+  let crc=0xffffffff;
+  const reader=file.stream().getReader();
+  try {
+    for(;;) {
+      const {done,value}=await reader.read();
+      if(done) break;
+      for(const byte of value) crc=crcTable[(crc^byte)&255]^(crc>>>8);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes=Buffer.alloc(4);
+  bytes.writeUInt32BE((~crc)>>>0);
+  return bytes.toString("base64");
+}
+
 // A signed GET is served by Storage directly. Set the object's response policy
 // atomically with its bytes, without a second write or an overwrite window.
-function privateUpload(name: string, file: File) {
+function privateUpload(name: string, file: File, crc32c: string) {
   const boundary = "or-" + randomUUID();
-  const metadata = JSON.stringify({ name, cacheControl: privateCachePolicy });
+  const metadata = JSON.stringify({ name, cacheControl: privateCachePolicy, contentType: file.type, crc32c });
   return new Blob([
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n`,
     `--${boundary}\r\nContent-Type: ${file.type}\r\n\r\n`,
@@ -64,7 +86,8 @@ function privateUpload(name: string, file: File) {
 export async function putObject(logical:string,name:string,file:File) {
   const {bucket}=location(logical,name);
   const isPrivate = logical.startsWith("or-");
-  const body = isPrivate ? privateUpload(name, file) : file;
+  const crc32c = isPrivate ? await checksum(file) : "";
+  const body = isPrivate ? privateUpload(name, file, crc32c) : file;
   const params = new URLSearchParams({ uploadType: isPrivate ? "multipart" : "media", ifGenerationMatch: "0", name });
   const url = "https://storage.googleapis.com/upload/storage/v1/b/"+bucket+"/o?"+params;
   const response=await fetch(url,{method:"POST",headers:{...await authorization(),"Content-Type":body.type},body,cache:"no-store"});
@@ -72,7 +95,9 @@ export async function putObject(logical:string,name:string,file:File) {
   const object=await response.json();
   if(object.name!==name || object.bucket!==bucket || Number(object.size)!==file.size) throw Error("invalid_receipt");
   if (!isPrivate) return;
-  if (object.cacheControl !== privateCachePolicy) throw Error("invalid_receipt");
+  if (object.cacheControl !== privateCachePolicy || object.crc32c !== crc32c ||
+      object.contentType !== file.type || typeof object.generation !== "string" ||
+      !/^[1-9]\d*$/.test(object.generation)) throw Error("invalid_receipt");
   await withRequestContext({uid:null,role:"service_role"},db=>db.query(
     "select or_private.media_receipt($1,$2,$3)",[logical,name,{size:file.size,mimetype:file.type,generation:object.generation,crc32c:object.crc32c}]));
 }

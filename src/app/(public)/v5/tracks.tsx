@@ -1,15 +1,50 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useRef, useState } from "react";
+import { online as offer } from "@/content/landing-2026-12-12";
 import { WA } from "./wa-links";
 import { Words } from "./motion";
 
-export function Tracks() {
+type Card = {kind:string;title?:string;body?:string};
+export function Tracks({cards}:{cards:Card[]}) {
+  const online=cards.find(c=>c.kind==="online");
+  const personal=cards.find(c=>c.kind==="personal");
+  const group=cards.find(c=>c.kind==="group");
   const [flip, setFlip] = useState({ private: false, shared: false });
   const [active, setActive] = useState(0);
-  const [compare, setCompare] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  function openComparison() {
+    dialog.current?.showModal();
+    closeButton.current?.focus({preventScroll:true});
+  }
+  function turn(card:"private"|"shared",open:boolean) {
+    setFlip(previous=>({...previous,[card]:open}));
+    const root = scroller.current?.querySelector<HTMLElement>(`[data-card="${card}"]`);
+    const target = root?.querySelector<HTMLButtonElement>(open ? ".v5-svc-back" : ".v5-svc-more");
+    if (!root || !target) return;
+
+    // Visibility changes halfway through the CSS flip. Focusing before the
+    // destination is painted is ignored by WebKit. Wait for the real transition,
+    // and leave focus alone if the visitor has already moved elsewhere.
+    const source = document.activeElement;
+    const container = root;
+    const next = target;
+    const until = performance.now() + 1500;
+    function focusShownSide() {
+      if (!next.isConnected || performance.now() > until) return;
+      const active = document.activeElement;
+      if (active && active !== document.body && active !== source && !container.querySelector("[inert]")?.contains(active)) return;
+      if (!next.closest("[inert]") && getComputedStyle(next).visibility === "visible") {
+        next.focus({preventScroll:true});
+        if (document.activeElement === next && next.matches(":focus")) return;
+      }
+      requestAnimationFrame(focusShownSide);
+    }
+    requestAnimationFrame(focusShownSide);
+  }
   const scroller = useRef<HTMLDivElement>(null);
-  const goTo = (i: number) => scroller.current?.querySelectorAll(".v5-svc-card")[i]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  const goTo = (i: number) => scroller.current?.querySelectorAll(".v5-svc-card")[i]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth", inline: "center", block: "nearest" });
   const onScroll = () => {
     const el = scroller.current; if (!el) return;
     const mid = el.getBoundingClientRect().left + el.clientWidth / 2;
@@ -17,12 +52,6 @@ export function Tracks() {
     el.querySelectorAll(".v5-svc-card").forEach((c, i) => { const r = c.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mid); if (d < min) { min = d; best = i; } });
     setActive(best);
   };
-  useEffect(() => {
-    if (!compare) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setCompare(false); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [compare]);
   return (
     <>
     <section id="sec-tracks" data-section-key="tracks" className="v5-svc-wrap" data-v5-reveal="">
@@ -33,8 +62,8 @@ export function Tracks() {
       </header>
 
       <div className="v5-svc-grid v5-stagger" ref={scroller} onScroll={onScroll}>
-        
-        <article className="v5-svc-card v5-svc-card--online" data-card="online">
+
+        {online&&<article className="v5-svc-card v5-svc-card--online" data-card="online">
           <span className="v5-svc-popular">הכי נבחר ★</span>
           <div className="v5-svc-media-box v5-photo-reveal">
             <img src="/or/lp/v5/online.webp" alt="פינת אימון ביתית: מזרן, משקולות יד, קטלבל וטאבלט עם תוכנית האימון" />
@@ -45,7 +74,8 @@ export function Tracks() {
                 <span className="v5-svc-pill v5-svc-pill--lime">ONLINE</span>
                 <span className="v5-svc-subtag">גמישות מכל מקום</span>
               </div>
-              <h3>ליווי אונליין</h3>
+              <h3>{online?.title??"ליווי אונליין"}</h3>
+              {online?.body && <p className="v5-svc-desc">{online.body}</p>}
               <ul className="v5-svc-bullets">
                 <li><span className="v5-svc-check v5-svc-check--lime">✓</span><span>תוכנית מותאמת אישית באפליקציה</span></li>
                 <li><span className="v5-svc-check v5-svc-check--lime">✓</span><span>סרטוני הדגמה + בדיקת טכניקה בווידאו</span></li>
@@ -53,14 +83,15 @@ export function Tracks() {
               </ul>
             </div>
             <div className="v5-svc-actions">
-              <button type="button" className="v5-btn v5-btn--quiet v5-svc-compare-link" onClick={() => setCompare(true)}>להשוואת Basic ו־Premium</button>
+              <a className="v5-svc-compare-link" href="/online">מידע על הליווי אונליין</a>
+              <button type="button" className="v5-btn v5-btn--quiet v5-svc-compare-link" ref={trigger} aria-haspopup="dialog" onClick={openComparison}>להשוואת Basic ו־Premium</button>
               <a className="v5-btn v5-btn--accent" target="_blank" rel="noopener noreferrer" href={WA.online}>לפרטים ולבדיקת התאמה</a>
             </div>
           </div>
-        </article>
+        </article>}
 
-        
-        <article className={`v5-svc-card v5-svc-flip${flip.private ? " v5-is-flipped" : ""}`} data-card="private">
+
+        {personal&&<article className={`v5-svc-card v5-svc-flip${flip.private ? " v5-is-flipped" : ""}`} data-card="private">
           <div className="v5-svc-flip__inner">
             <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.private} inert={flip.private}>
               <div className="v5-svc-media-box v5-photo-reveal">
@@ -72,7 +103,8 @@ export function Tracks() {
                     <span className="v5-svc-pill v5-svc-pill--sky">PRIVATE</span>
                     <span className="v5-svc-subtag">פרונטלי</span>
                   </div>
-                  <h3>אימונים אישיים</h3>
+                  <h3>{personal?.title??"אימונים אישיים"}</h3>
+                  {personal?.body && <p className="v5-svc-desc">{personal.body}</p>}
                   <ul className="v5-svc-bullets">
                     <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>נוכחות מלאה ותיקון טכניקה בזמן אמת</span></li>
                     <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>בניית ביטחון במכון ובמשקולות חופשיות</span></li>
@@ -80,7 +112,7 @@ export function Tracks() {
                   </ul>
                 </div>
                 <div className="v5-svc-actions">
-                  <button type="button" className="v5-btn v5-btn--quiet v5-svc-more" aria-expanded={flip.private} onClick={() => setFlip((f) => ({ ...f, private: true }))}>מה כולל המסלול? ↺</button>
+                  <button type="button" className="v5-btn v5-btn--quiet v5-svc-more" tabIndex={0} aria-expanded={flip.private} onClick={() => turn("private", true)}>מה כולל המסלול? ↺</button>
                   <a className="v5-btn v5-btn--primary" target="_blank" rel="noopener noreferrer" href={WA.private}>לפרטים ולבדיקת התאמה</a>
                 </div>
               </div>
@@ -101,14 +133,14 @@ export function Tracks() {
               </div>
               <div className="v5-svc-actions">
                 <a className="v5-btn v5-btn--accent" target="_blank" rel="noopener noreferrer" href={WA.private}>לפרטים בוואטסאפ</a>
-                <button type="button" className="v5-btn v5-btn--quiet v5-svc-back" aria-expanded={flip.private} onClick={() => setFlip((f) => ({ ...f, private: false }))} style={{background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,0.35)'}}>חזרה לכרטיס →</button>
+                <button type="button" className="v5-btn v5-btn--quiet v5-svc-back" tabIndex={0} aria-expanded={flip.private} onClick={() => turn("private", false)} style={{background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,0.35)'}}>חזרה לכרטיס →</button>
               </div>
             </div>
           </div>
-        </article>
+        </article>}
 
-        
-        <article className={`v5-svc-card v5-svc-flip${flip.shared ? " v5-is-flipped" : ""}`} data-card="shared">
+
+        {group&&<article className={`v5-svc-card v5-svc-flip${flip.shared ? " v5-is-flipped" : ""}`} data-card="shared">
           <div className="v5-svc-flip__inner">
             <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.shared} inert={flip.shared}>
               <div className="v5-svc-media-box v5-photo-reveal">
@@ -120,7 +152,8 @@ export function Tracks() {
                     <span className="v5-svc-pill v5-svc-pill--soft">SHARED</span>
                     <span className="v5-svc-subtag">פרונטלי</span>
                   </div>
-                  <h3>אימונים אישיים בקבוצה קטנה</h3>
+                  <h3>{group?.title??"אימונים אישיים בקבוצה קטנה"}</h3>
+                  {group?.body && <p className="v5-svc-desc">{group.body}</p>}
                   <ul className="v5-svc-bullets">
                     <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>יחס אישי בקבוצה אינטימית ומדויקת</span></li>
                     <li><span className="v5-svc-check v5-svc-check--sky">✓</span><span>אנרגיה קבוצתית שגורמת להתמיד</span></li>
@@ -128,7 +161,7 @@ export function Tracks() {
                   </ul>
                 </div>
                 <div className="v5-svc-actions">
-                  <button type="button" className="v5-btn v5-btn--quiet v5-svc-more" aria-expanded={flip.shared} onClick={() => setFlip((f) => ({ ...f, shared: true }))}>מה כולל המסלול? ↺</button>
+                  <button type="button" className="v5-btn v5-btn--quiet v5-svc-more" tabIndex={0} aria-expanded={flip.shared} onClick={() => turn("shared", true)}>מה כולל המסלול? ↺</button>
                   <a className="v5-btn v5-btn--primary" target="_blank" rel="noopener noreferrer" href={WA.shared}>לפרטים ולבדיקת התאמה</a>
                 </div>
               </div>
@@ -149,24 +182,24 @@ export function Tracks() {
               </div>
               <div className="v5-svc-actions">
                 <a className="v5-btn v5-btn--primary" target="_blank" rel="noopener noreferrer" href={WA.shared}>לפרטים בוואטסאפ</a>
-                <button type="button" className="v5-btn v5-btn--quiet v5-svc-back" aria-expanded={flip.shared} onClick={() => setFlip((f) => ({ ...f, shared: false }))} style={{background: 'transparent'}}>חזרה לכרטיס →</button>
+                <button type="button" className="v5-btn v5-btn--quiet v5-svc-back" tabIndex={0} aria-expanded={flip.shared} onClick={() => turn("shared", false)} style={{background: 'transparent'}}>חזרה לכרטיס →</button>
               </div>
             </div>
           </div>
-        </article>
+        </article>}
       </div>
 
       <div className="v5-svc-dots">
-        {["ליווי אונליין", "אימונים אישיים", "קבוצה קטנה"].map((label, i) => (
+        {[online&&"ליווי אונליין",personal&&"אימונים אישיים",group&&"קבוצה קטנה"].filter(Boolean).map((label, i) => (
           <button key={label} type="button" className={`v5-svc-dot${active === i ? " v5-is-active" : ""}`} aria-label={label} aria-current={active === i} onClick={() => goTo(i)}></button>
         ))}
       </div>
     </section>
-      {compare && createPortal(
-        <div className="v5-root v5-root--portal">
-          <div className="v5-overlay v5-is-open" onClick={(e) => { if (e.target === e.currentTarget) setCompare(false); }}>
-    <div className="v5-modal" role="dialog" aria-modal="true" aria-labelledby="cmp-title">
-      <button type="button" className="v5-modal-close" onClick={() => setCompare(false)} aria-label="סגירה">✕</button>
+      {online&&<dialog ref={dialog} className="v5-overlay" aria-labelledby="cmp-title"
+        onClose={()=>trigger.current?.focus()}
+        onClick={e=>{if(e.target===e.currentTarget) e.currentTarget.close();}}>
+    <div className="v5-modal">
+      <button type="button" ref={closeButton} className="v5-modal-close" onClick={() => dialog.current?.close()} aria-label="סגירה">✕</button>
       <span className="v5-svc-pill v5-svc-pill--lime">ONLINE</span>
       <h3 id="cmp-title" style={{fontSize: '22px', fontWeight: '900', marginTop: '10px'}}>השוואת Basic ו־Premium</h3>
       <table className="v5-cmp-table">
@@ -174,19 +207,19 @@ export function Tracks() {
           <tr><th>מה כלול</th><th>Basic</th><th>Premium</th></tr>
         </thead>
         <tbody>
-          <tr><th>תוכנית אישית באפליקציה</th><td>✓</td><td>✓</td></tr>
-          <tr><th>סרטוני הדגמה ומעקב משקלים</th><td>✓</td><td>✓</td></tr>
-          <tr><th>התאמת תוכנית ועומסים</th><td>דו-שבועי</td><td>שבועי</td></tr>
-          <tr><th>בדיקת טכניקה בווידאו</th><td>מוגבל</td><td>ללא הגבלה</td></tr>
-          <tr><th>זמינות שוטפת בוואטסאפ</th><td>צ׳ק-אין</td><td>שוטף וצמוד</td></tr>
+          {offer.compare.map(([feature,basic,premium])=><tr key={feature}>
+            <th scope="row">{feature}</th>
+            {[basic,premium].map((value,i)=><td key={i}>
+              {value==="✓"||value==="—"?<><span aria-hidden="true">{value}</span><span className="v5-sr-only">{value==="✓"?"כלול":"לא כלול"}</span></>:value}
+            </td>)}
+          </tr>)}
         </tbody>
       </table>
       <div style={{marginTop: '18px', display: 'flex', gap: '10px', flexWrap: 'wrap'}}>
         <a className="v5-btn v5-btn--accent" style={{flex: '1'}} target="_blank" rel="noopener noreferrer" href={WA.compare}>להתייעצות בוואטסאפ</a>
       </div>
     </div>
-          </div>
-        </div>, document.body)}
+      </dialog>}
     </>
   );
 }

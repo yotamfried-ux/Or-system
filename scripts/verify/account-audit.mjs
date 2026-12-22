@@ -1,8 +1,8 @@
 // Visual + accessibility audit of the authentication and account screens (V1 §31), on a disposable database only.
 // Captures every screen/state at the 8 required widths (horizontal-overflow check), saves 2x screenshots at 390 and
-// 1440 for review, and runs axe (WCAG 2.1 A/AA) at 390 and 1440.
+// 1440 for review, and runs axe (WCAG 2.2 A/AA) at 390 and 1440.
 //
-// Needs: a built app on OR_TEST_APP_URL started with PUBLIC_REGISTRATION=on, RESEND_API_KEY, EMAIL_FROM and
+// Needs: a built app on OR_TEST_APP_URL started with PUBLIC_REGISTRATION=on, EMAIL_PROVIDER=test_loopback, EMAIL_FROM and
 // EMAIL_API_URL_LOOPBACK=http://127.0.0.1:3199/emails; OR_TEST_DB_URL (superuser) and OR_EPHEMERAL=1.
 // Makes the synthetic database's business unambiguous (one owner), so never point it at a shared database.
 import { execFileSync } from "node:child_process";
@@ -13,18 +13,20 @@ import { resolve } from "node:path";
 import * as axePkg from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { passwordHash } from "../../src/server/credentials.mjs";
+import { isolatedDatabase } from "./guard.mjs";
 import { settlePage, VIEWPORT_HEIGHT, WIDTHS } from "./shared.mjs";
 
 if (process.env.OR_EPHEMERAL !== "1") throw new Error("account-audit runs only against a disposable database (OR_EPHEMERAL=1).");
 const app = process.env.OR_TEST_APP_URL ?? "http://127.0.0.1:3100";
-const db = process.env.OR_TEST_DB_URL;
+if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(app) || process.env.EMAIL_PROVIDER !== "test_loopback") throw Error("Isolated test receiver required");
+const db = isolatedDatabase(process.env.OR_TEST_DB_URL);
 const out = resolve(process.env.ACCOUNT_AUDIT_DIR ?? "docs/frontend/evidence/account-2026-12-13");
 const AxeBuilder = axePkg.AxeBuilder ?? axePkg.default?.AxeBuilder ?? axePkg.default ?? axePkg;
 const sql = (s, ...args) => execFileSync("psql", ["-X", "-At", "-v", "ON_ERROR_STOP=1", ...args.flatMap((a, i) => ["-v", `a${i}=${a}`]), db],
   { encoding: "utf8", input: s }).trim();
 
 const mail = [];
-const receiver = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { try { mail.push(JSON.parse(b)); } catch { /* */ } res.end("{}"); }); });
+const receiver = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { try { mail.push(JSON.parse(b)); } catch { /* */ } res.end(JSON.stringify({id:req.headers["idempotency-key"] ?? randomUUID()})); }); });
 await new Promise((r) => receiver.listen(3199, "127.0.0.1", r));
 
 function totp(seed) {
@@ -39,7 +41,8 @@ function totp(seed) {
 const pw = `Audit-${randomUUID()}`, hash = await passwordHash(pw);
 const coach = randomUUID(), done = randomUUID(), fresh = randomUUID(), tag = coach.slice(0, 6);
 const coachEmail = `audit-owner.${tag}@example.com`, doneEmail = `audit-ready.${tag}@example.com`, freshEmail = `audit-new.${tag}@example.com`;
-sql(`update or_private.owner_grants set revoked_at=clock_timestamp() where revoked_at is null;
+if (sql("select count(*) from or_private.owner_grants where revoked_at is null") !== "0") throw Error("Dedicated owner-free fixture required");
+sql(`begin;
   insert into auth.users(id,email,password_hash,email_confirmed_at) values(:'a0',:'a3',:'a6',now()),(:'a1',:'a4',:'a6',now()),(:'a2',:'a5',:'a6',now());
   update public.profiles set role='coach',display_name='אור זנדבנק' where id=:'a0';
   update public.profiles set display_name='נגה לוי' where id=:'a1';
@@ -48,10 +51,10 @@ sql(`update or_private.owner_grants set revoked_at=clock_timestamp() where revok
   insert into public.coach_trainees(coach_id,trainee_id,origin) values(:'a0',:'a1','self_registration'),(:'a0',:'a2','self_registration');
   insert into public.onboarding(relationship_id,revision,full_name,city,completed_at) select id,1,'נגה לוי','חיפה',now() from public.coach_trainees where trainee_id=:'a1';
   insert into public.content_versions(kind,tier,version,content,approved_at)
-    select 'privacy_notice',null,coalesce(max(version),0)+1,'{"text":"מדיניות פרטיות סינתטית"}',now() from public.content_versions where kind='privacy_notice';`,
+    select 'privacy_notice',null,coalesce(max(version),0)+1,'{"text":"מדיניות פרטיות סינתטית"}',now() from public.content_versions where kind='privacy_notice'; commit;`,
   coach, done, fresh, coachEmail, doneEmail, freshEmail, hash);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.OR_TEST_CHROMIUM });
 const results = [];
 mkdirSync(out, { recursive: true });
 
@@ -76,7 +79,8 @@ async function capture(name, open) {
       widths.push({ width, overflow: m.scroll > m.inner, dir: m.dir });
       if (width === 390 || width === 1440) {
         await page.screenshot({ path: `${out}/${name}-${width}.png`, fullPage: true });
-        const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa","wcag22a","wcag22aa"]).analyze();
+        widths.at(-1).incomplete = axe.incomplete.map(v=>v.id);
         widths.at(-1).axe = axe.violations.map((v) => `${v.id} (${v.nodes.length})`);
       }
     }
@@ -117,7 +121,7 @@ await capture("login-code", async (p) => {
   await p.goto(`${app}/login`); await p.fill("#email", doneEmail); await p.fill("#password", pw);
   await p.click("form:has(#email) button[type=submit]"); await p.waitForURL((u) => u.pathname === "/login/code");
 });
-sql("update or_private.owner_grants set revoked_at=clock_timestamp() where revoked_at is null"); // no single owner → gate closed
+sql("update or_private.owner_grants set revoked_at=clock_timestamp() where profile_id=:'a0'",coach); // no single owner → gate closed
 await capture("register-closed", (p) => p.goto(`${app}/register`));
 
 await browser.close();

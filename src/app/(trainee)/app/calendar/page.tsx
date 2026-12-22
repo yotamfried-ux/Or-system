@@ -1,46 +1,85 @@
 import Link from "next/link";
 import { requireService } from "@/lib/session";
-import { requestDb } from "@/lib/db/server";
-import { must } from "@/lib/db/must";
-import { addDaysIso, formatDate, formatTime, localDate, localMidnightUtc } from "@/lib/dates";
+import { asUser } from "@/server/trainee";
+import { formatDate, formatTime, localDate, localMidnightUtc } from "@/lib/dates";
 import { ItemActions } from "./item-actions";
 
 export const metadata = { title: "לוח שנה" };
 const stateLabel: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", cancelled: "בוטל" };
+const size = 25;
+type Row = { id: string; scheduled_at: Date; state: string; revision: number; label: string };
+type Params = { upcoming?: string; history?: string };
+const pageNumber = (v?: string) => typeof v === "string" && /^[1-9]\d{0,6}$/.test(v) ? Number(v) : 1;
 
-export default async function TraineeCalendar() {
+export default async function TraineeCalendar({ searchParams }: { searchParams: Promise<Params> }) {
   const s = await requireService();
   if (!s.relationshipId) return <div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3></div>;
-  const storeDb = await requestDb();
+  const params = await searchParams;
+  const pages = { upcoming: pageNumber(params.upcoming), history: pageNumber(params.history) };
   const today = localDate(new Date());
-  const from = localMidnightUtc(addDaysIso(today, -7)).toISOString(), to = localMidnightUtc(addDaysIso(today, 29)).toISOString();
-  const rows = must(await storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, revision").eq("relationship_id", s.relationshipId).gte("scheduled_at", from).lt("scheduled_at", to).order("scheduled_at"), true) ?? [];
-  const aIds = [...new Set(rows.map((r) => r.assignment_id))];
-  const names = new Map<string, string>();
-  for (const id of aIds) {
-    const a = must(await storeDb.from("program_assignments").select("program_id, program_version").eq("id", id).maybeSingle(), true);
-    const v = a ? must(await storeDb.from("program_versions").select("workouts").eq("program_id", a.program_id).eq("version", a.program_version).maybeSingle(), true) : null;
-    for (const w of ((v?.workouts ?? []) as { key: string; name: string }[])) names.set(`${id}:${w.key}`, w.name);
-  }
-  const upcoming = rows.filter((r) => localDate(r.scheduled_at) >= today), past = rows.filter((r) => localDate(r.scheduled_at) < today).reverse();
-  const item = (r: (typeof rows)[number], actions: boolean) => {
-    const label = names.get(`${r.assignment_id}:${r.workout_key}`) ?? `אימון ${r.workout_key}`;
+  const start = localMidnightUtc(today);
+  const sections = await asUser(async db => {
+    // Completed workouts belong to history even if finished before their scheduled slot.
+    // Keep the version pinned by the assignment, including after that assignment ends.
+    async function read(key: keyof Params) {
+      const future = key === "upcoming";
+      const order = future ? "asc" : "desc";
+      return (await db.query<Row>(`
+        with visible as materialized (
+          select id, scheduled_at, assignment_id, workout_key, state, revision
+          from calendar_workouts where relationship_id=$1 and
+            ${future ? "scheduled_at >= $2 and state not in ('completed','partial')" :
+                        "(scheduled_at < $2 or state in ('completed','partial'))"}
+          order by scheduled_at ${order}, id ${order} limit $3 offset $4
+        )
+        select c.id, c.scheduled_at, c.state, c.revision::int,
+          coalesce((select w->>'name' from jsonb_array_elements(v.workouts) w
+                    where w->>'key'=c.workout_key limit 1),'אימון '||c.workout_key) as label
+        from visible c left join program_assignments a on a.id=c.assignment_id
+        left join program_versions v on v.program_id=a.program_id and v.version=a.program_version
+        order by c.scheduled_at ${order}, c.id ${order}`,
+        [s.relationshipId, start, size + 1, (pages[key] - 1) * size])).rows;
+    }
+    return { upcoming: await read("upcoming"), history: await read("history") };
+  });
+
+  function item(r: Row) {
+    const date = localDate(r.scheduled_at);
+    const finished = r.state === "completed" || r.state === "partial";
     return (
       <li key={r.id} className="th-later__row">
         <span className="th-later__day"><b>{formatDate(r.scheduled_at, { weekday: "long" })}</b><span className="num">{formatDate(r.scheduled_at, { day: "numeric", month: "numeric", year: "numeric" })} · {formatTime(r.scheduled_at)}</span></span>
-        <span className="th-later__what">{label}<span className="meta"> · {stateLabel[r.state] ?? r.state}</span></span>
-        {actions && r.state === "planned" ? <ItemActions id={r.id} revision={r.revision} label={label} date={localDate(r.scheduled_at)} time={formatTime(r.scheduled_at)} />
-          : r.state === "in_progress" || (r.state === "planned" && localDate(r.scheduled_at) === today) ? <Link className="btn btn--sm btn--quiet" href={`/app/workout/${r.id}`}>לאימון</Link> : <span />}
+        <span className="th-later__what">{r.label}<span className="meta"> · {stateLabel[r.state] ?? r.state}</span></span>
+        <span className="row">
+          {(finished || r.state === "in_progress" || (r.state === "planned" && date === today)) &&
+            <Link className="btn btn--sm btn--quiet" prefetch={false} href={`/app/workout/${r.id}`}>
+              {finished ? "לסיכום" : "לאימון"}<span className="sr-only"> {r.label} {formatDate(r.scheduled_at)} {formatTime(r.scheduled_at)}</span>
+            </Link>}
+          {r.state === "planned" && date >= today &&
+            <ItemActions key={r.revision} id={r.id} revision={r.revision} label={r.label} date={date} time={formatTime(r.scheduled_at)} />}
+        </span>
       </li>
     );
-  };
+  }
+  function section(key: keyof Params, heading: string, empty: string) {
+    const rows = sections[key], page = pages[key];
+    const href = (n: number) => `/app/calendar?upcoming=${key === "upcoming" ? n : pages.upcoming}&history=${key === "history" ? n : pages.history}#${key}`;
+    return <section className="panel stack" aria-labelledby={key}>
+      <div className="panel-title"><h2 id={key}>{heading}</h2></div>
+      {rows.length ? <ul className="th-later">{rows.slice(0, size).map(item)}</ul> :
+        <p className="muted">{page > 1 ? "אין אימונים בעמוד זה." : empty}</p>}
+      {(page > 1 || rows.length > size) && <nav className="row" aria-label={heading}>
+        {page > 1 && <Link href={href(page - 1)}>לעמוד הקודם</Link>}
+        <span>עמוד {page}</span>
+        {rows.length > size && <Link href={href(page + 1)}>לעמוד הבא</Link>}
+      </nav>}
+    </section>;
+  }
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 860, marginInline: "auto", width: "100%" }}>
-      <header className="page-head"><div><h1>לוח שנה</h1><p>האימונים שאור שיבצה לך לארבעת השבועות הקרובים.</p></div></header>
-      <section className="panel" aria-labelledby="up-t"><div className="panel-title"><h2 id="up-t">בהמשך</h2></div>
-        {upcoming.length === 0 ? <p className="muted">אין אימונים משובצים.</p> : <ul className="th-later">{upcoming.map((r) => item(r, true))}</ul>}</section>
-      <section className="panel" aria-labelledby="ps-t"><div className="panel-title"><h2 id="ps-t">השבוע שעבר</h2></div>
-        {past.length === 0 ? <p className="muted">אין אימונים בשבוע האחרון.</p> : <ul className="th-later">{past.map((r) => item(r, false))}</ul>}</section>
+      <header className="page-head"><h1>לוח שנה</h1></header>
+      {section("upcoming", "בהמשך", "אין אימונים משובצים.")}
+      {section("history", "היסטוריית אימונים", "עדיין אין אימונים בהיסטוריה.")}
     </div>
   );
 }

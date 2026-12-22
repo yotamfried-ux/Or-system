@@ -1,5 +1,7 @@
 # Disaster Recovery & Backup Qualification (`Q13` / Priority 4.16)
 
+> Historical record only. Refer to the [independent execution record](independent-results.md) and [current gates](gate-matrix.md) for this candidate. Earlier completion labels and configuration snapshots are unverified.
+
 - **Date:** 2026-12-14
 - **GCP Project:** `or-review-client`
 - **Cloud SQL Instance:** `or-review-pg` (`PostgreSQL 15`, `us-central1`)
