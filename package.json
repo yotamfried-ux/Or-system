@@ -23,7 +23,7 @@
     "test:e2e": "playwright test",
     "review:seed": "node scripts/review-seed.mjs",
     "coverage": "node scripts/coverage-report.mjs",
-    "test:review": "node --test tests/review.node.mjs tests/ops/release.node.mjs"
+    "test:review": "node --test tests/review.node.mjs tests/ops/release.node.mjs tests/ops/domain-setup.node.mjs"
   },
   "dependencies": {
     "@fontsource-variable/assistant": "^5.3.0",

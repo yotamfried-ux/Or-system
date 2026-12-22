@@ -21,6 +21,7 @@
       "database": "Google Cloud SQL PostgreSQL 15 (or-review-pg / or_system_db)",
       "deployment": ".github/workflows/deploy.yml from main only",
       "operations": ".github/workflows/production-ops.yml",
+      "domain": ".github/workflows/domain-setup.yml",
       "notes": "Verified from the deployment run log. Database tier intentionally unchanged (owner decision, small expected scale)"
     }
   },

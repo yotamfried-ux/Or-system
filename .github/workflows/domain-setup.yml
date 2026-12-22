@@ -1,0 +1,67 @@
+name: Custom Domain (operator)
+
+# Manual. `records` prints the DNS records the domain owner adds; `connect` maps the address once they exist.
+# DNS records are public values. Keys, tokens and API error bodies are never printed.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [records, connect]
+        default: records
+      root_domain:
+        description: "Registered domain, for example example.com"
+        required: true
+      host:
+        description: "Application address, for example app.example.com"
+        required: true
+      confirm:
+        description: "type PRODUCTION to run connect"
+        default: ""
+
+concurrency:
+  group: domain-setup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  domain:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Require confirmation for changes to the live service
+        env:
+          ACTION: ${{ inputs.action }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          [[ "$ACTION" == records || "$CONFIRM" == PRODUCTION ]] || { echo "Type PRODUCTION in 'confirm' to run $ACTION."; exit 1; }
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - id: auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+          token_format: access_token
+          access_token_lifetime: 900s
+          access_token_scopes: https://www.googleapis.com/auth/siteverification
+      - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
+        with:
+          install_components: beta
+      - name: Domain
+        env:
+          ACTION: ${{ inputs.action }}
+          ROOT_DOMAIN: ${{ inputs.root_domain }}
+          HOST: ${{ inputs.host }}
+          SITE_TOKEN: ${{ steps.auth.outputs.access_token }}
+          GCP_PROJECT: or-review-client
+          GCP_REGION: us-central1
+          CLOUD_RUN_SERVICE: or-system
+        run: |
+          set -o pipefail
+          bash scripts/ops/domain-setup.sh "$ACTION" | tee -a "$GITHUB_STEP_SUMMARY"
