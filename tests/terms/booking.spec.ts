@@ -61,6 +61,8 @@ test("signed personal late cancellation charges once across two tabs and competi
   await expect(service.getByRole("status")).toContainText(date);
   await page.getByRole("button",{name:"ביטול בקשת הסיום",exact:true}).click();
   await page.getByRole("button",{name:"כן, להמשיך במסגרת",exact:true}).click();
+  // An open dialog hides the page behind it from role queries. Wait until the saved answer closes it.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(service.getByRole("status")).toHaveCount(0);
   expect(sql(`select count(*) from membership_events where membership_id='${member}'
     and kind in ('cancellation_requested','cancellation_withdrawn')`)).toBe("2");
