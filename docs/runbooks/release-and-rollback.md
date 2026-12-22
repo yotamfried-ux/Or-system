@@ -8,6 +8,7 @@
    - Deploys a **no-traffic candidate revision** (`--no-traffic --tag=cand-<sha7>`).
    - Runs smoke checks against the candidate URL (`/api/v1/health` verifying `releaseSha`).
    - Promotes candidate to 100% traffic only if smoke passes.
+   - Closes every other `cand-*` address. A failed release leaves its address open, and the old version behind it still reads the live database. The revisions stay for rollback.
 
 ## Rollback Procedure
 If post-promotion regression occurs:

@@ -23,6 +23,8 @@ EXPECTED_LANDING="$(python3 scripts/ops/landing-smoke.py --expected <<< "$projec
 if [[ "$CASE" == missing-snapshot ]]; then unset EXPECTED_LANDING; fi
 active=fixture-old
 deployed=false
+tagged_new=false
+stale_tags=true
 sleep() { :; }
 gh() {
   if [[ "$CASE" == superseded && "$deployed" == true ]]; then echo "$old"; else echo "$GITHUB_SHA"; fi
@@ -37,8 +39,9 @@ gcloud() {
       local target="$active" seen="${tag:-none}"
       if [[ "$CASE" == independent && "$active" == fixture-new ]]; then target=fixture-other; fi
       if [[ "$CASE" == missing-tag ]]; then seen=other; fi
-      jq -nc --arg target "$target" --arg tag "$seen" --argjson deployed "$deployed" '
+      jq -nc --arg target "$target" --arg tag "$seen" --argjson deployed "$tagged_new" --argjson stale "$stale_tags" '
         {status:{traffic:([{tag:"unrelated",revisionName:"fixture-unrelated"},{revisionName:$target,percent:100}]+
+        (if $stale then [{tag:"cand-0000001",revisionName:"fixture-older"},{tag:"cand-0000002-1-1",revisionName:"fixture-oldest"}] else [] end)+
         (if $deployed then [{tag:$tag,revisionName:"fixture-new",url:"https://candidate.run.app"}] else [] end))}}'
       ;;
     "run revisions describe")
@@ -57,6 +60,7 @@ gcloud() {
     "run deploy fixture")
       [[ " $* " == *" --no-traffic "* && " $* " == *" --tag=$tag "* && " $* " == *" --image=$DEPLOY_IMAGE "* ]] || return 2
       deployed=true
+      tagged_new=true
       echo DEPLOY
       ;;
     "run services update-traffic")
@@ -65,6 +69,11 @@ gcloud() {
         case "$option" in
           --to-revisions=fixture-new=100) active=fixture-new;;
           --to-revisions=fixture-old=100) active=fixture-old;;
+          --remove-tags="$tag") tagged_new=false;;
+          --remove-tags=cand-0000001,cand-0000002-1-1)
+            if [[ "$CASE" == stale-refused ]]; then return 1; fi
+            stale_tags=false; echo CLOSED; return;;
+          --remove-tags=*) return 2;;
         esac
       done
       echo "ROUTE $active"
