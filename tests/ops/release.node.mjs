@@ -137,12 +137,13 @@ test("a slow package mirror is abandoned for another one, and a second failure s
   const fake=(name,body)=>writeFileSync(join(dir,name),"#!/usr/bin/env bash\n"+body,{mode:0o755});
   fake("sudo",'exec "$@"\n');
   fake("dpkg",'echo "dpkg $*" >>"$CALLS"\n');
+  const slow="http://azure.archive.ubuntu.com/ubuntu/\tpriority:1\n", other="http://archive.ubuntu.com/ubuntu/\tpriority:2\n";
   // Hangs while the slow mirror is listed (or always), exactly as the package manager did.
   fake("npx",`echo "$*" >>"$CALLS"
 if [[ "$2" == install-deps ]] && { [[ "$MODE" == always ]] || { [[ "$MODE" == slow ]] && grep -q azure "$APT_MIRRORS"; }; }; then sleep 30; fi
 `);
   for(const [mode,status,installs] of [["fast",0,1],["slow",0,2],["always",124,2]]) {
-    writeFileSync(mirrors,"http://azure.archive.ubuntu.com/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n");
+    writeFileSync(mirrors,slow+other);
     writeFileSync(calls,"");
     const result=spawnSync("bash",["scripts/verify/browser-deps.sh","chromium","webkit"],{encoding:"utf8",timeout:12000,
       env:{...process.env,PATH:dir+":"+process.env.PATH,MODE:mode,CALLS:calls,APT_MIRRORS:mirrors,FIRST_LIMIT:"1",SECOND_LIMIT:"1"}});
@@ -150,7 +151,6 @@ if [[ "$2" == install-deps ]] && { [[ "$MODE" == always ]] || { [[ "$MODE" == sl
     assert.equal(result.status,status,mode+result.stderr);
     assert.equal(log.match(/playwright install-deps chromium webkit/g).length,installs);
     assert.equal(log.includes("playwright install chromium webkit"),status===0);
-    assert.equal(readFileSync(mirrors,"utf8").includes("azure"),mode==="fast");
-    assert.match(readFileSync(mirrors,"utf8"),/\/\/archive\.ubuntu\.com/);
+    assert.equal(readFileSync(mirrors,"utf8"),mode==="fast"?slow+other:other);
   }
 });
