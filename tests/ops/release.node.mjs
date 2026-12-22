@@ -25,7 +25,8 @@ test("promotion takes the immutable image from this build and enforces both stat
 });
 
 for(const [scenario,expected] of Object.entries({
-  success:["fixture-new"],"wrong-input":[],split:[],"wrong-image":[],"missing-tag":[],
+  success:["fixture-new"],"slow-ready":["fixture-new"],"never-ready":[],"single-image":["fixture-new"],
+  "registry-denied":[],"tampered-index":[],"other-platform":[],"wrong-input":[],split:[],"wrong-image":[],"missing-tag":[],
   edited:["fixture-new"],withdrawn:["fixture-new"],"unexpected-publication":[],
   "unexpected-withdrawal":[],"stale-version":[],"missing-edit":[],"missing-snapshot":[],
   superseded:[],"candidate-sha":[],"stale-content":[],independent:["fixture-new"],
@@ -33,9 +34,10 @@ for(const [scenario,expected] of Object.entries({
 })) test("offline promotion control — "+scenario,()=>{
   const {status,stdout,stderr,signal}=run(["tests/ops/promotion-double.sh"],{CASE:scenario});
   assert.equal(signal,null);
-  assert.equal(status,["success","edited","withdrawn"].includes(scenario)?0:1,stderr);
+  assert.equal(status,["success","slow-ready","single-image","edited","withdrawn"].includes(scenario)?0:1,stderr);
   assert.deepEqual([...stdout.matchAll(/^ROUTE (.+)$/gm)].map(m=>m[1]),expected);
-  assert.equal(stdout.includes("DEPLOY"),!["wrong-input","split","missing-snapshot"].includes(scenario));
+  assert.equal(stdout.includes("DEPLOY"),!["wrong-input","split","missing-snapshot","registry-denied","tampered-index","other-platform"].includes(scenario));
+  if(["wrong-image","never-ready"].includes(scenario)) assert.match(stderr,/Candidate identity refused: \{"checks"/);
   if(expected.length===2) assert.match(stderr,/Restored and verified fixture-old/);
 });
 

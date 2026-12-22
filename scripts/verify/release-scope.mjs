@@ -25,7 +25,7 @@ export function releaseScope(files) {
       required.add("mixedRelease");
     }
     const dataRoute=/^src\/app\/.*\/(actions|route|page)\.(ts|tsx)$/.test(file) && /^src\/app\/\((coach|trainee)\)/.test(file);
-    if(migration||dataRoute||/^((src\/(server|lib|app\/api)\/)|(tests\/load\/)|Dockerfile$|scripts\/ops\/(setup-cloud-scheduler|promote-candidate)\.)/.test(file)) {
+    if(migration||dataRoute||/^((src\/(server|lib|app\/api)\/)|(tests\/load\/)|Dockerfile$|scripts\/ops\/(setup-cloud-scheduler|promote-candidate|platform-image)\.)/.test(file)) {
       required.add("mixedLoad");
       required.add("recovery");
     }

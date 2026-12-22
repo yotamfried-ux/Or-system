@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run only after the deployment workflow's verification and migration gates.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/platform-image.sh"
 [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
 [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ && "$DEPLOY_IMAGE" == "$AR_REPO/or-system@$DIGEST" ]]
 [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
@@ -25,6 +26,7 @@ health() {
     jq -e --arg sha "$2" '.releaseSha==$sha and .status=="ok" and .database=="ok"' <<<"$response" >/dev/null
 }
 assert_current
+recorded_image="$(platform_image "$DEPLOY_IMAGE")"
 initial="$(service)"
 previous="$(serving <<<"$initial")" || { echo "Expected one serving revision at 100%" >&2; exit 1; }
 [[ "$PUBLIC_URL" =~ ^https://[a-z0-9.-]+\.run\.app$ ]]
@@ -40,28 +42,34 @@ tagged() {
     select(length==1 and ((.[0].percent // 0)==0)) | .[0] | {revisionName,url}'
 }
 snapshot="$(service)"
-[[ "$(serving <<<"$snapshot")" == "$previous" ]]
+[[ "$(serving <<<"$snapshot")" == "$previous" ]] || { echo "Serving revision is no longer $previous alone" >&2; exit 1; }
 candidate="$(tagged <<<"$snapshot")" || { echo "Expected a unique zero-traffic candidate tag" >&2; exit 1; }
 revision="$(jq -er '.revisionName' <<<"$candidate")"
 url="$(jq -er '.url' <<<"$candidate")"
-[[ "$revision" == "$CLOUD_RUN_SERVICE"-* && "$revision" != "$previous" && "$url" =~ ^https://[a-z0-9.-]+\.run\.app$ ]]
-# Cloud Run resolves an OCI image index (e.g. BuildKit + attestation manifest)
-# to its linux/amd64 child manifest digest in spec.containers[0].image.
-repo_ref="${DEPLOY_IMAGE%@*}"
-expected_images=("$DEPLOY_IMAGE")
-if command -v docker >/dev/null 2>&1; then
-  amd64_digest="$(docker buildx imagetools inspect "$DEPLOY_IMAGE" --raw 2>/dev/null |
-    jq -r '(.manifests // [])[] | select(.platform.os=="linux" and .platform.architecture=="amd64") | .digest' 2>/dev/null |
-    head -n 1 || true)"
-  if [[ "$amd64_digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
-    expected_images+=("${repo_ref}@${amd64_digest}")
+[[ "$revision" == "$CLOUD_RUN_SERVICE"-* && "$revision" != "$previous" && "$url" =~ ^https://[a-z0-9.-]+\.run\.app$ ]] ||
+  { echo "Unexpected candidate revision or URL: $revision $url" >&2; exit 1; }
+# Name each identity check, so a refusal says which value differed. These fields hold no secrets.
+describe_revision() {
+  gcloud run revisions describe "$revision" "${scope[@]}" --format=json |
+    jq -c --arg sha "$GITHUB_SHA" --arg image "$recorded_image" --arg service "$CLOUD_RUN_SERVICE" '{
+      checks:{commit:(.metadata.labels."commit-sha"==$sha),
+        service:(.metadata.labels."serving.knative.dev/service"==$service),
+        image:(.spec.containers[0].image==$image),
+        ready:any(.status.conditions[]?; .type=="Ready" and .status=="True")},
+      observed:{commit:.metadata.labels."commit-sha",service:.metadata.labels."serving.knative.dev/service",
+        images:[.spec.containers[]?.image],digest:.status.imageDigest,
+        conditions:[.status.conditions[]? | {type,status,reason}]}}'
+}
+for attempt in $(seq 1 "${READY_ATTEMPTS:-12}"); do
+  identity="$(describe_revision)"
+  if jq -e '.checks | all' <<<"$identity" >/dev/null; then break; fi
+  # Only readiness can change after the revision exists.
+  if ! jq -e '.checks | .commit and .service and .image' <<<"$identity" >/dev/null ||
+     [[ "$attempt" == "${READY_ATTEMPTS:-12}" ]]; then
+    echo "Candidate identity refused: $identity" >&2; exit 1
   fi
-fi
-expected_json="$(printf '%s\n' "${expected_images[@]}" | jq -R . | jq -s .)"
-gcloud run revisions describe "$revision" "${scope[@]}" --format=json |
-  jq -e --arg sha "$GITHUB_SHA" --argjson images "$expected_json" --arg service "$CLOUD_RUN_SERVICE" '
-    .metadata.labels."commit-sha"==$sha and .metadata.labels."serving.knative.dev/service"==$service and
-    (.spec.containers[0].image as $img | any($images[]; . == $img)) and any(.status.conditions[]; .type=="Ready" and .status=="True")' >/dev/null
+  sleep 5
+done
 check_code() {
   local code
   code="$(curl --connect-timeout 5 --max-time 12 -sS -o /dev/null -w '%{http_code}' "$url$1")"
