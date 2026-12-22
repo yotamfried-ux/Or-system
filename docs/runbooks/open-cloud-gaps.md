@@ -14,6 +14,8 @@ Work that needs cloud permissions the deployment identity does not have. The own
 
 Gap 1 comes first: without it the weekly follow-up does not work for clients.
 
+To hand this work to an AI agent with cloud permissions, use the [ready prompt](../handoff/cloud-gaps-agent-prompt.md). It requires a findings report at the end.
+
 ## Granting access
 
 A project owner runs this once in Cloud Shell. `DEPLOYER_EMAIL` is the account stored in the `GCP_DEPLOYER_SA` GitHub secret.

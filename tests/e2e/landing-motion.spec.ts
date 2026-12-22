@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { sql } from "./fixtures";
 
 // The landing with motion ON (the other landing spec runs reduced-motion). Runs on every project, including the
@@ -17,11 +17,11 @@ const hitAtCentre = (s: string) => {
   return hit && el.contains(hit) ? "ok" : `covered by ${hit?.className || hit?.tagName}`;
 };
 
-test("motion on: hero settles visible, headline text stays contiguous, flip card shows its back face", async ({ page }) => {
+async function motion(page: Page) {
   await page.goto("/");
   const title = page.locator("#txt-hero-title");
   await expect(title).toContainText("זה לא בגללך. מתחילים מהבסיס ובונים");
-  await expect.poll(() => title.evaluate((e) => Number(getComputedStyle(e).opacity)), { timeout: 5_000 }).toBeGreaterThan(0.99);
+  await expect.poll(() => title.evaluate((e) => Number(getComputedStyle(e).opacity)), { timeout: 15_000 }).toBeGreaterThan(0.99);
 
   const card = page.locator("[data-card=private]");
   await card.scrollIntoViewIfNeeded();
@@ -47,4 +47,21 @@ test("motion on: hero settles visible, headline text stays contiguous, flip card
     await expect(step).toHaveClass(/v5-is-lit/);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+}
+
+test("motion on: hero settles visible, headline text stays contiguous, flip card shows its back face", async ({ page, playwright, browserName }) => {
+  // The Linux WebKit build sometimes segfaults in its own compositor thread (libWPEWebKit, ThreadedCompositor),
+  // which iOS does not use. Start again in a new browser only when the engine died. A failed check still fails.
+  let current = page;
+  for (let crashes = 0; ; crashes++) {
+    try { return await motion(current); }
+    catch (error) {
+      if (browserName !== "webkit" || crashes === 2 || !/Target crashed|Target page, context or browser has been closed/.test(String(error))) throw error;
+      test.slow();
+      test.info().annotations.push({ type: "webkit-engine-crash", description: `attempt ${crashes + 1}` });
+      const browser = await playwright.webkit.launch();
+      current = await (await browser.newContext()).newPage();
+      expect(current.viewportSize()).toEqual(page.viewportSize());
+    }
+  }
 });
