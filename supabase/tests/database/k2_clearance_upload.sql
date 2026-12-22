@@ -1,4 +1,6 @@
 begin;
+-- Certificate dates follow Israel, also between midnight in Israel and midnight UTC.
+set local timezone='Asia/Jerusalem';
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
 select plan(29);

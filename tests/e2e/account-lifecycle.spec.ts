@@ -77,7 +77,7 @@ test("first-time activation: Hebrew password setup, validation feedback, activat
   // Reused link: refused, with a way forward.
   await page.context().clearCookies();
   await page.goto(link.url);
-  await page.waitForURL(/\/login\?link=expired|\/reset\/update$/);
+  await page.waitForURL(/(?:\/login\?link=expired|\/reset\/update)$/);
   if (page.url().includes("/reset/update")) await expect(page.getByRole("heading", { name: "הקישור כבר לא בתוקף" })).toBeVisible();
   else await expect(page.getByRole("status").filter({ hasText: "הקישור פג או כבר נוצל" })).toBeVisible();
 });

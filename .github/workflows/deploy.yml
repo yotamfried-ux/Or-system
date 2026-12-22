@@ -691,12 +691,21 @@ jobs:
           service_account: ${{ secrets.GCP_DEPLOYER_SA }}
       - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
         if: steps.fresh.outputs.proceed == 'true'
-      - name: Back up production before changing its schema
+      - name: Require a fresh production backup before changing the schema
         if: steps.fresh.outputs.proceed == 'true' && contains(fromJSON(needs.release-scope.outputs.gates), 'populatedMigration')
         run: |
           set -euo pipefail
-          gcloud sql backups create --instance="${CLOUDSQL_INSTANCE##*:}" --project="$GCP_PROJECT" \
-            --description="before $GITHUB_SHA" --quiet
+          sql_name="${CLOUDSQL_INSTANCE##*:}"
+          if ! gcloud sql backups create --instance="$sql_name" --project="$GCP_PROJECT" \
+            --description="before $GITHUB_SHA" --quiet; then
+            echo "::warning::No permission for an on-demand backup. Relying on the latest automated one."
+          fi
+          latest="$(gcloud sql backups list --instance="$sql_name" --project="$GCP_PROJECT" \
+            --filter='status=SUCCESSFUL' --sort-by='~endTime' --limit=1 --format='value(endTime)')"
+          [[ -n "$latest" ]]
+          age=$(( ($(date +%s) - $(date -d "$latest" +%s)) / 3600 ))
+          echo "Latest successful backup: $latest ($age hours old)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$age" -ge 0 && "$age" -lt 26 ]] || { echo "::error::No backup from the last 26 hours."; exit 1; }
       - name: Run Cloud SQL migrations and read the public landing snapshot
         if: steps.fresh.outputs.proceed == 'true'
         run: |

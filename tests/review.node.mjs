@@ -188,8 +188,17 @@ test("SARIF security severity blocks high findings even at warning level",()=>{
   const run={tool:{driver:{name:"CodeQL",rules}},results:[
     {ruleId:"high",level:"warning"},{ruleIndex:1},{ruleId:"problem"},{ruleId:"low",properties:{"security-severity":"9.0"}}
   ]};
-  assert.deepEqual(summarizeCodeql({runs:[run]}),{findings:4,errors:1,highOrCritical:2,blocking:3});
+  assert.deepEqual(summarizeCodeql({runs:[run]}),{findings:4,errors:1,highOrCritical:2,reviewed:0,blocking:3});
   assert.equal(summarizeCodeql({runs:[{...run,results:[]}]}).blocking,0);
+  const at=(uri,text)=>({physicalLocation:{artifactLocation:{uri}},message:{text}});
+  const flow=(uri,text)=>({threadFlows:[{locations:[{location:at(uri,text)}]}]});
+  const cookie=flow("src/server/auth.ts",'store.get("or_mfa")');
+  const hash=codeFlows=>summarizeCodeql({runs:[{tool:{driver:{name:"CodeQL",
+    rules:[{id:"js/insufficient-password-hash",properties:{"security-severity":"8.1"}}]}},
+    results:[{ruleId:"js/insufficient-password-hash",locations:[at("src/lib/auth/session.ts")],codeFlows}]}]});
+  assert.equal(hash([cookie]).blocking,0);
+  assert.equal(hash([cookie]).reviewed,1);
+  for(const flows of [undefined,[],[cookie,flow("src/server/auth.ts","input.password")],[flow("src/app/x.ts",'store.get("or_mfa")')]]) assert.equal(hash(flows).blocking,1);
   assert.throws(()=>summarizeCodeql({runs:[]}));
   assert.throws(()=>summarizeCodeql({runs:[{...run,results:[{ruleId:"unknown"}]}]}));
   assert.throws(()=>summarizeCodeql({runs:[{...run,invocations:[{executionSuccessful:false}]}]}));

@@ -18,7 +18,7 @@ async function scan(page, url, label) {
   const res = await page.goto(url, { waitUntil: "networkidle" }).catch((e) => ({ status: () => 0, err: e }));
   if (res.status() >= 500 || res.status() === 0) { failures.push(`${label} ${url}: HTTP ${res.status()}`); return []; }
   await page.waitForTimeout(150);
-  const { text, html, sel } = await page.evaluate((s) => ({ text: document.body.innerText, html: document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ""), sel: s.filter((q) => document.querySelector(q)) }), FORBIDDEN_SELECTORS);
+  const { text, html, sel } = await page.evaluate((s) => ({ text: document.body.innerText, html: (() => { const copy = document.documentElement.cloneNode(true); copy.querySelectorAll("script").forEach((e) => e.remove()); return copy.outerHTML; })(), sel: s.filter((q) => document.querySelector(q)) }), FORBIDDEN_SELECTORS);
   const meta = await page.evaluate(() => [document.title, ...[...document.querySelectorAll("meta[content],img[alt],[aria-label],[title],[placeholder]")].map((e) => e.getAttribute("content") ?? e.getAttribute("alt") ?? e.getAttribute("aria-label") ?? e.getAttribute("title") ?? e.getAttribute("placeholder"))].join("\n"));
   for (const re of FORBIDDEN) if (re.test(text) || re.test(meta)) failures.push(`${label} ${new URL(page.url()).pathname}: forbidden text ${re}`);
   if (/_next\/static\/[^"]*review-bar/.test(html)) failures.push(`${label} ${url}: review bar bundle referenced`);

@@ -12,7 +12,7 @@ A merge to `main` is the approval to release. The deployment then proves, on tha
 | Same as above | `qualify-recovery` | Interrupted writes, worker exits, storage failures and a database outage |
 | Anything else (styles, public wording, docs) | none | The ten standard jobs still run |
 
-A release that needs the load check takes about 40 minutes longer. Before a schema change the deployment also creates an on-demand Cloud SQL backup, and stops if it cannot.
+A release that needs the load check takes about 40 minutes longer. Before a schema change the deployment creates an on-demand Cloud SQL backup if its identity may do so. It always stops unless a successful backup from the last 26 hours exists.
 
 When a release is blocked, open the failed job. Do not reuse results from another commit. If traffic has changed independently, stop and inspect. Restore the database only to a new instance, as in [the restore runbook](incident-and-restore.md).
 

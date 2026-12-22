@@ -3,10 +3,23 @@
 import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 
+// The or_mfa cookie holds a random session id. session.ts signs it with HMAC-SHA-256.
+// CodeQL takes the name for a password. Accept that one data flow only: any other
+// source reaching the same line still blocks.
+function reviewed(id,item) {
+  const uri=location=>location?.physicalLocation?.artifactLocation?.uri;
+  return id==="js/insufficient-password-hash" && item.locations?.length===1 &&
+    uri(item.locations[0])==="src/lib/auth/session.ts" && item.codeFlows?.length>0 &&
+    item.codeFlows.every(flow=>flow.threadFlows?.length>0 && flow.threadFlows.every(thread=>{
+      const source=thread.locations?.[0]?.location;
+      return uri(source)==="src/server/auth.ts" && source.message?.text==='store.get("or_mfa")';
+    }));
+}
+
 export function summarizeCodeql(report) {
   const invalid=()=>{throw new Error("Invalid or incomplete CodeQL report");};
   if(!Array.isArray(report?.runs)||!report.runs.length) invalid();
-  const counts={findings:0,errors:0,highOrCritical:0,blocking:0};
+  const counts={findings:0,errors:0,highOrCritical:0,reviewed:0,blocking:0};
   for(const run of report.runs) {
     const driver=run?.tool?.driver;
     if(driver?.name!=="CodeQL"||!Array.isArray(run.results)||
@@ -32,7 +45,7 @@ export function summarizeCodeql(report) {
       counts.findings++;
       if(error) counts.errors++;
       if(high) counts.highOrCritical++;
-      if(error||high) counts.blocking++;
+      if(error||high) counts[reviewed(id,item)?"reviewed":"blocking"]++;
     }
   }
   return counts;
@@ -45,6 +58,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     console.log(`- Findings ${counts.findings}`);
     console.log(`- Error level ${counts.errors}`);
     console.log(`- Security score 7.0 or higher ${counts.highOrCritical}`);
+    console.log(`- Reviewed false positives ${counts.reviewed}`);
     console.log(`- Blocking results ${counts.blocking}`);
     if(counts.blocking) process.exitCode=1;
   } catch {
