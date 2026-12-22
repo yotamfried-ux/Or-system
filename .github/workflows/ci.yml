@@ -189,6 +189,8 @@ jobs:
               node scripts/verify/with-app.mjs node --test tests/integration/self-registration.mjs
             # Cross-account authorization fuzzer over every callable RPC (runtime role, synthetic review data, ~5 s).
             npm run -s review:seed >/dev/null
+            # Hostile visitor, trainee and second coach: closed pages, injection, forged cookies and every server action called directly.
+            OR_TEST_APP_URL=http://127.0.0.1:3100 node scripts/verify/with-app.mjs node --test tests/security/attacks.mjs
             node tests/security/authz-fuzz.mjs
           '
 
