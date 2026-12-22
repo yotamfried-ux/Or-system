@@ -11,6 +11,7 @@ export function Tracks({cards}:{cards:Card[]}) {
   const group=cards.find(c=>c.kind==="group");
   const [flip, setFlip] = useState({ private: false, shared: false });
   const [active, setActive] = useState(0);
+  const handoff = useRef(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -30,14 +31,20 @@ export function Tracks({cards}:{cards:Card[]}) {
     const source = document.activeElement;
     const container = root;
     const next = target;
-    const until = performance.now() + 1500;
+    const mine = ++handoff.current;
+    // Counted in painted frames, not wall-clock time: on a slow phone the first
+    // frame after the flip can arrive after any fixed deadline, and keyboard
+    // focus would then be lost to the page. Focus must also hold for a few
+    // frames, because a repaint can still drop it.
+    let frames = 0, held = 0;
     function focusShownSide() {
-      if (!next.isConnected || performance.now() > until) return;
+      if (mine !== handoff.current || !next.isConnected || ++frames > 600) return;
       const active = document.activeElement;
-      if (active && active !== document.body && active !== source && !container.querySelector("[inert]")?.contains(active)) return;
+      if (active && active !== document.body && active !== source && active !== next && !container.querySelector("[inert]")?.contains(active)) return;
       if (!next.closest("[inert]") && getComputedStyle(next).visibility === "visible") {
-        next.focus({preventScroll:true});
-        if (document.activeElement === next && next.matches(":focus")) return;
+        if (active !== next) next.focus({preventScroll:true});
+        held = document.activeElement === next && next.matches(":focus") ? held + 1 : 0;
+        if (held > 10) return;
       }
       requestAnimationFrame(focusShownSide);
     }

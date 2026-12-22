@@ -131,6 +131,23 @@ test("tracks: PRIVATE and SHARED turn over by keyboard; ONLINE opens the Basic/P
   await expect(page.locator("body")).not.toContainText("₪");
 });
 
+test("a slow phone still gets keyboard focus on the side it turned to", async ({ page }) => {
+  await page.goto("/#sec-tracks");
+  const root = page.locator("[data-card=private]");
+  await root.locator(".v5-svc-more").focus();
+  // The page freezes for two seconds right after the turn starts, as on an overloaded device.
+  await page.evaluate(() => new Promise<void>(resolve => {
+    document.activeElement?.addEventListener("click", () => requestAnimationFrame(() => {
+      const end = performance.now() + 2000;
+      while (performance.now() < end) { /* busy */ }
+      resolve();
+    }), { once: true });
+    (document.activeElement as HTMLElement).click();
+  }));
+  await expect(root).toHaveClass(/v5-is-flipped/);
+  await expect(root.locator(".v5-svc-back")).toBeFocused();
+});
+
 test("questionnaire: question 4 decides the recommendation and the WhatsApp message", async ({ page }) => {
   await page.goto("/#sec-questionnaire");
   const quiz = page.locator("#sec-questionnaire");
