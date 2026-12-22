@@ -93,7 +93,7 @@ test("break-in attempts", { skip: !app && "OR_TEST_APP_URL not set" }, async (t)
       const started = Date.now(), res = await call(path, token), text = await res.text(), label = path.slice(0, 120);
       if (res.status >= 500) broken.push(`${res.status} ${label}`);
       assert.ok(Date.now() - started < 4500, `${label} stalled`);
-      assert.ok(!internals.test(text.replace(/<script[\s\S]*?<\/script>/g, "")), `${label} leaked internals`);
+      assert.ok(!internals.test(text), `${label} leaked internals`);
       assert.ok(!/<img src=x onerror/i.test(text), `${label} reflected markup`);
       assert.ok(!text.includes("scrypt") && !text.includes("password_hash,"), `${label} leaked credentials`);
     });
@@ -104,7 +104,7 @@ test("break-in attempts", { skip: !app && "OR_TEST_APP_URL not set" }, async (t)
   await t.test("invented, altered and swapped session cookies are worthless", async () => {
     const [session, expires, mac] = victim.token.split(".");
     const forged = [`${session}.${expires}.${"0".repeat(64)}`, `${session}.${Number(expires) + 86400000}.${mac}`, `${owner.token.split(".")[0]}.${expires}.${mac}`,
-      `${session}.${expires}.`, `${session}.${expires}`, victim.id, "null", `${session}.${expires}.${createHmac("sha256", "secret").update(`${session}.${expires}`).digest("hex")}`];
+      `${session}.${expires}.`, `${session}.${expires}`, victim.id, "null", `${session}.${expires}.${createHmac("sha256", randomUUID()).update(`${session}.${expires}`).digest("hex")}`];
     for (const token of forged) {
       const res = await call("/app", token);
       assert.ok([302, 303, 307].includes(res.status), `forged cookie opened /app: ${res.status}`);
