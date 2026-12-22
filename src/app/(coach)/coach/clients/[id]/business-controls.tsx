@@ -219,8 +219,8 @@ export function CustomerContactEditor({
   return (
     <form onSubmit={save} className="row" style={{ flexWrap: "wrap", gap: 10, alignItems: "end" }}>
       <div className="field"><label htmlFor="cc-n">שם מלא</label><input id="cc-n" className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
-      <div className="field"><label htmlFor="cc-e">אימייל ליצירת קשר בלבד</label><input id="cc-e" type="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-      <div className="field"><label htmlFor="cc-p">טלפון</label><input id="cc-p" className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+      <div className="field"><label htmlFor="cc-e">אימייל ליצירת קשר בלבד</label><input id="cc-e" type="email" className="input ltr" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+      <div className="field"><label htmlFor="cc-p">טלפון</label><input id="cc-p" type="tel" inputMode="tel" className="input ltr" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
       <div className="field"><label htmlFor="cc-c">עיר</label><input id="cc-c" className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
       <button type="submit" className="btn btn--quiet" disabled={pending}>שמירת פרטי קשר</button>
       {msg && <span className="meta" role="status">{msg}</span>}

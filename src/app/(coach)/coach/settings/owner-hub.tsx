@@ -157,7 +157,7 @@ export function ProductIntelligencePanel({
     setMsg(null);
     startTransition(async () => {
       const res = await updatePiControls(localM, researchE);
-      setMsg(res.ok ? "בקרות Product Intelligence עודכנו." : res.message);
+      setMsg(res.ok ? "ההגדרות נשמרו." : res.message);
       if (res.ok) router.refresh();
     });
   }

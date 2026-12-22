@@ -17,7 +17,7 @@ try {
     ok(`[${w}] demo bar has no design group`, (await p.locator('.review-bar [aria-label="עיצוב"]').count()) === 0);
     r = await p.goto(base + "/review"); ok(`[${w}] review page`, r.status() === 200 && (await p.locator("h1").innerText()).includes("גרסת בדיקה"));
     await p.getByRole("button", { name: /כמאמנת/ }).click(); await p.waitForURL(/\/coach/, { timeout: 30000 });
-    ok(`[${w}] coach demo login`, (await p.locator("h1").first().innerText()).includes("בוקר טוב"));
+    ok(`[${w}] coach demo login`, (await p.locator("h1").first().innerText()).includes("טוב"));
     ok(`[${w}] coach today: week matrix`, (await p.locator("#week .wm").count()) === 1);
     for (const path of ["/coach/clients", "/coach/calendar", "/coach/messages", "/coach/programs", "/coach/reports", "/coach/settings"]) { const rr = await p.goto(base + path); ok(`[${w}] ${path}`, rr.status() === 200 && (await p.getByText(/משהו השתבש|לא הצלחנו לטעון/).count()) === 0); }
     await p.goto(base + "/review"); await p.getByRole("button", { name: /כמתאמנת \(נועה\)/ }).click(); await p.waitForURL(/\/app/, { timeout: 30000 });

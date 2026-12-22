@@ -166,7 +166,7 @@ export default async function ClientsPage({
                   <td data-label="השבוע">{available ? <WeekMarks days={r.weekDays} done={r.weekDone} planned={r.weekPlanned} /> : "—"}</td>
                   <td data-label="מעקב הבא" className="cl-detail">{r.nextFollowUp ? <span className={r.nextFollowUp.overdue ? "cl-due is-urgent" : "cl-due"}><bdi className="num">{r.nextFollowUp.date.split("-").reverse().slice(0, 2).join(".")}</bdi><span className="meta"> · {followUpCadence(r.nextFollowUp.cadence)}{r.nextFollowUp.overdue ? " · באיחור" : ""}</span></span> : <span className="meta">לא הוגדר</span>}</td>
                   <td data-label="פעילות אחרונה" className="cl-detail">{entry.last_activity_at ? <bdi className="num">{formatShortDate(entry.last_activity_at)}</bdi> : "עוד לא"}</td>
-                  <td data-label="תקופת מסגרת" className="cl-detail">{entry.starts_on && <><bdi>{formatShortDate(entry.starts_on)}</bdi> – </>}{entry.ends_on ? <bdi className="num">{entry.ends_on.split("-").reverse().join(".")}</bdi> : "—"}</td>
+                  <td data-label="תקופת מסגרת" className="cl-detail">{entry.starts_on && <><bdi>{formatShortDate(entry.starts_on)}</bdi> – </>}{entry.ends_on ? <bdi className="num">{formatShortDate(entry.ends_on)}</bdi> : "—"}</td>
                 </tr>
               );})}
             </tbody>

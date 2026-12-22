@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { formatShortDate } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 
 const CUSTOMER_COLUMNS: [string, string][] = [
@@ -235,7 +236,7 @@ export function ExportPanel({
       ) : (
         <div className="stack" style={{ gap: 10 }}>
           <p className="meta">
-            טווח תאריכים: <strong className="num">{from}</strong> עד <strong className="num">{to}</strong>
+            טווח תאריכים: <strong className="num">{formatShortDate(from)}</strong> עד <strong className="num">{formatShortDate(to)}</strong>
             {tier ? ` · מסלול: ${tier}` : " · כל המסלולים"}
           </p>
           <fieldset className="ex-cols">
