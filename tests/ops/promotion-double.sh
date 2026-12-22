@@ -7,7 +7,13 @@ export GITHUB_SHA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 old=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 export LIVE_SHA="$old"
 export GCP_PROJECT=fixture GCP_REGION=test CLOUD_RUN_SERVICE=fixture AR_REPO=example.invalid/synthetic
-export DIGEST="sha256:$(printf '%064d' 0)" PUBLIC_URL=https://fixture.run.app INTEGRATION_ID=synthetic
+amd64="sha256:$(printf '%064d' 1)"
+arch=amd64
+if [[ "$CASE" == other-platform ]]; then arch=arm64; fi
+index="$(jq -nc --arg amd64 "$amd64" --arg arch "$arch" '{manifests:[{digest:$amd64,platform:{os:"linux",architecture:$arch}},
+  {digest:("sha256:"+"2"*64),platform:{os:"unknown",architecture:"unknown"}}]}')"
+if [[ "$CASE" == single-image ]]; then index='{"config":{}}'; fi
+export DIGEST="sha256:$(printf '%s' "$index" | sha256sum | cut -d' ' -f1)" PUBLIC_URL=https://fixture.run.app INTEGRATION_ID=synthetic
 export DEPLOY_IMAGE="$AR_REPO/or-system@$DIGEST"
 if [[ "$CASE" == wrong-input ]]; then DEPLOY_IMAGE="$AR_REPO/or-system:latest"; fi
 projection='{"published":true,"version":5,"title":"אימונים שמתאימים לחיים שלך"}'
@@ -38,12 +44,16 @@ gcloud() {
     "run revisions describe")
       if [[ "$4" == fixture-old ]]; then echo "$old"; return; fi
       [[ "$4" == fixture-new ]] || return 2
-      local image="$DEPLOY_IMAGE"
+      local image="$AR_REPO/or-system@$amd64"
+      if [[ "$CASE" == single-image ]]; then image="$DEPLOY_IMAGE"; fi
       if [[ "$CASE" == wrong-image ]]; then image="other"; fi
-      jq -nc --arg image "$image" --arg sha "$GITHUB_SHA" '
+      local ready=True
+      if [[ "$CASE" == never-ready || ( "$CASE" == slow-ready && "$attempt" -lt 3 ) ]]; then ready=Unknown; fi
+      jq -nc --arg image "$image" --arg sha "$GITHUB_SHA" --arg ready "$ready" '
         {metadata:{labels:{"commit-sha":$sha,"serving.knative.dev/service":"fixture"}},
-        spec:{containers:[{image:$image}]},status:{conditions:[{type:"Ready",status:"True"}]}}'
+        spec:{containers:[{image:$image}]},status:{conditions:[{type:"Ready",status:$ready}]}}'
       ;;
+    "auth print-access-token --quiet") echo synthetic-token;;
     "run deploy fixture")
       [[ " $* " == *" --no-traffic "* && " $* " == *" --tag=$tag "* && " $* " == *" --image=$DEPLOY_IMAGE "* ]] || return 2
       deployed=true
@@ -65,6 +75,15 @@ gcloud() {
 }
 curl() {
   local endpoint="${!#}" sha="$GITHUB_SHA"
+  if [[ "$endpoint" == "https://example.invalid/v2/synthetic/or-system/manifests/$DIGEST" ]]; then
+    [[ "$(cat)" == "Authorization: Bearer synthetic-token" && "$CASE" != registry-denied ]] || return 22
+    [[ "$*" != *synthetic-token* ]] || return 2
+    local content="$index"
+    if [[ "$CASE" == tampered-index ]]; then content+=' '; fi
+    while [[ "$1" != -o ]]; do shift; done
+    printf '%s' "$content" >"$2"
+    return
+  fi
   if [[ "$endpoint" == "$PUBLIC_URL/"* ]]; then
     if [[ "$active" == fixture-old || "$CASE" == bad-public ]]; then sha="$old"; fi
   elif [[ "$endpoint" != https://candidate.run.app/* ]]; then return 2

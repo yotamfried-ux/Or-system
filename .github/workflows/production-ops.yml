@@ -97,5 +97,40 @@ jobs:
             report "Database" gcloud sql instances describe "$SQL_NAME" --project="$GCP_PROJECT" \
               --format='yaml(state,settings.tier,settings.availabilityType,settings.deletionProtectionEnabled,settings.backupConfiguration.enabled,settings.backupConfiguration.pointInTimeRecoveryEnabled,settings.backupConfiguration.transactionLogRetentionDays)'
             report "Latest backups" gcloud sql backups list --instance="$SQL_NAME" --project="$GCP_PROJECT" --limit=3 --format='value(endTime,type,status)'
+            # The projection keeps environment values and secret names out of the public log.
+            revisions() {
+              gcloud run revisions list --service="$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" \
+                --sort-by='~metadata.creationTimestamp' --limit=3 --format=json |
+                jq -c '.[] | {name:.metadata.name,commit:.metadata.labels."commit-sha",service:.metadata.labels."serving.knative.dev/service",
+                  images:[.spec.containers[]?.image],digest:.status.imageDigest,conditions:[.status.conditions[]? | {type,status,reason}]}'
+              gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format=json |
+                jq -c '[.status.traffic[] | {revisionName,percent,tag}]'
+            }
+            report "Application revisions" revisions
+            # Proves that the deployment can match the built image to what Cloud Run records.
+            built_image() {
+              source scripts/ops/platform-image.sh
+              local repo=us-central1-docker.pkg.dev/$GCP_PROJECT/cloud-run-source-deploy/or-system commit digest
+              commit="$(curl --max-time 12 -fsS "$PUBLIC_URL/api/v1/health?ready=1" | jq -er .releaseSha)" || return 1
+              digest="$(gcloud artifacts docker images describe "$repo:$commit" --project="$GCP_PROJECT" --format='value(image_summary.digest)')" || return 1
+              echo "live commit $commit"
+              echo "built $repo@$digest"
+              echo "expected on Cloud Run $(platform_image "$repo@$digest")"
+            }
+            report "Live image" built_image
+            job_runs() {
+              local admin proxy="$RUNNER_TEMP/status-sql-proxy" pid status=0
+              command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null; } || return 1
+              curl -fsSL https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.3/cloud-sql-proxy.linux.amd64 -o "$proxy" || return 1
+              chmod +x "$proxy"
+              admin="$(gcloud secrets versions access latest --secret=OR_SYSTEM_ADMIN_URL --project="$GCP_PROJECT")" || return 1
+              "$proxy" "$CLOUDSQL_INSTANCE" --port 5432 >/dev/null 2>&1 &
+              pid=$!
+              for _ in $(seq 1 30); do pg_isready -q -h 127.0.0.1 -p 5432 && break; sleep 1; done
+              psql -Xq "${admin%%\?*}?host=127.0.0.1&port=5432" -f scripts/ops/job-status.sql || status=$?
+              kill "$pid"
+              return "$status"
+            }
+            report "Job results in the database" job_runs
             report "Scheduled jobs" gcloud scheduler jobs list --project="$GCP_PROJECT" --location="$GCP_REGION" --format='value(name.basename(),schedule,state,lastAttemptTime,status.code)'
           } | tee -a "$GITHUB_STEP_SUMMARY"
