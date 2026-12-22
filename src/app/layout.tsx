@@ -10,6 +10,8 @@ import { reviewTools } from "@/lib/review";
 import { ReviewBar } from "@/components/review/review-bar";
 import { getSession } from "@/lib/session";
 import { connection } from "next/server";
+import { headers } from "next/headers";
+import { EarlyInput } from "@/components/early-input";
 
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
@@ -39,12 +41,14 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The CSP nonce (src/proxy.ts) is per request, so every page must render dynamically; a prerendered page has no nonce and its scripts are blocked.
   await connection();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   // Review deployment only: which demo role is signed in, for the "view as" buttons. Never rendered in production.
   const review = reviewTools();
   const reviewRole = review ? await currentDemoRole() : "visitor";
   return (
     <html lang="he" dir="rtl" className={`${heebo.variable} ${inter.variable}`}>
       <body>
+        <EarlyInput nonce={nonce} />
         <a className="skip" href="#main">דילוג לתוכן</a>
         {review && <ReviewBar role={reviewRole} />}
         {children}

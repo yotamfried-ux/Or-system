@@ -14,6 +14,8 @@ State read from the live project on 2026-12-22 at 19:31 UTC (`production-ops` â†
 | 8 | Runtime permissions | **Open.** The application's service account holds `roles/editor` (report), which is far more than it needs. | Replace it with narrow roles, one at a time, with a rollback. |
 | 9 | Old candidate addresses | **Open until the next completed deployment** (51151401018 stopped before promotion: browser packages downloaded too slowly on the runner). Failed releases left `cand-*` addresses of old versions reachable on the live database (seen in deployment 51104345120). | The deployment now closes them after a verified release. Confirm in `production-ops` â†’ `status`. |
 
+**Custom domain.** `Custom Domain (operator)` (`.github/workflows/domain-setup.yml`) with `records` prints the DNS records to add. After the domain owner adds them, `connect` proves ownership to Google, maps the address to `or-system` and asks Resend to check the mail records. The links in the application move to the new address in a separate step, after it answers over HTTPS.
+
 An AI agent with cloud permissions can use the [ready prompt](../handoff/cloud-gaps-agent-prompt.md).
 
 ## Granting access for the restore drill
