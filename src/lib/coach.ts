@@ -1,7 +1,7 @@
 import { asUser } from "@/server/trainee";
 import type { PoolClient } from "pg";
 import "server-only";
-import { localDate, localRangeToUtc, weekRange } from "./dates";
+import { formatShortDate, localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
 
 export type Client = { relationshipId: string; traineeId: string; name: string; active: boolean };
@@ -176,7 +176,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
         href:profile+"?tab=training",action:"להיסטוריית האימונים"};
       case "ending": return {...base,kind:"membership_ending",what:[
         n.ids.length ? "תזכורת לחידוש המסגרת" : "",
-        n.ends ? "המסגרת מסתיימת ב-"+n.ends.split("-").reverse().join(".") : "",
+        n.ends ? "המסגרת מסתיימת ב-"+formatShortDate(n.ends) : "",
         n.remaining!==null ? "נותרו "+n.remaining+" אימונים" : "",
       ].filter(Boolean).join(" · "),href:profile+"?tab=membership",action:"למסגרת"};
       default: return {...base,kind:"checkin_overdue",what:"שאלון המעקב לא מולא במועד",href:"/coach/messages/"+rel,action:"לשליחת הודעה"};

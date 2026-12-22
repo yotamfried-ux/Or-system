@@ -3,7 +3,7 @@ import { asUser } from "@/server/trainee";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
-import { addDaysIso, localDate } from "@/lib/dates";
+import { addDaysIso, formatShortDate, localDate } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
 import { ExportPanel } from "./export-panel";
 import { LedgerEntryActions, RecordPaymentForm, type ClientOption } from "./finance-panel";
@@ -55,6 +55,8 @@ const METHOD_LABELS: Record<string, string> = {
   check: "צ'ק", card_external: "כרטיס (חיצוני)", other: "אחר",
 };
 
+const MEMBERSHIP_STATUS: Record<string, string> = { active: "פעיל", frozen: "מוקפא", pending: "טרם התחיל", ended: "הסתיים", expired: "הסתיים", cancelled: "בוטל", changed: "הוחלף" };
+const BALANCE_STATUS: Record<string, string> = { unknown_renewal_price: "חסר מחיר חידוש", unknown_tier_change: "חסר מחיר אחרי מעבר מסלול" };
 const fmtMoney = (minor: number | undefined | null, currency = "ILS") =>
   minor === undefined || minor === null
     ? "לא ידוע"
@@ -220,7 +222,7 @@ export default async function Reports({
                 return <section key={primaryCurrency} aria-labelledby={"fin-"+primaryCurrency} className="stack" style={{ gap: 12 }}>
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap" }}>
                   <h2 id={"fin-"+primaryCurrency} className="rp-h">סיכום כספי ({primaryCurrency})</h2>
-                  {compare && <span className="meta">תקופת השוואה: {prev.from} עד {prev.to}</span>}
+                  {compare && <span className="meta">תקופת השוואה: <bdi className="num">{formatShortDate(prev.from)}</bdi> עד <bdi className="num">{formatShortDate(prev.to)}</bdi></span>}
                 </div>
                 <div className="tiles">
                   {tile("תשלומים שהתקבלו", fmtMoney(finCur?.received_gross_minor ?? 0, primaryCurrency), compare ? deltaLabel(finCur?.received_gross_minor, finPrev?.received_gross_minor, true, primaryCurrency) : undefined)}
@@ -297,11 +299,11 @@ export default async function Reports({
                               <Link href={`/coach/clients/${b.relationship_id}`}>{b.customer_name || "מתאמנת"}</Link>
                             </td>
                             <td>{tierLabel[b.tier] ?? b.tier}</td>
-                            <td>{b.membership_status}</td>
+                            <td>{MEMBERSHIP_STATUS[b.membership_status] ?? "לא ידוע"}</td>
                             <td className="num">{fmtMoney(b.contracted_minor, b.currency)}</td>
                             <td className="num">{fmtMoney(b.paid_minor - b.refunded_minor, b.currency)}</td>
                             <td className="num"><strong>{b.balance_status === "known" ? fmtMoney(b.outstanding_minor, b.currency) : "לא ידוע"}</strong></td>
-                            <td>{b.balance_status === "known" ? "מאומת" : b.balance_status}</td>
+                            <td>{b.balance_status === "known" ? "מאומת" : BALANCE_STATUS[b.balance_status] ?? "לא ידוע"}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -326,7 +328,7 @@ export default async function Reports({
                       <tbody>
                         {fin.payments.map((pay) => (
                           <tr key={pay.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
-                            <td className="num">{pay.received_on}</td>
+                            <td className="num">{formatShortDate(pay.received_on)}</td>
                             <td>
                               <Link href={`/coach/clients/${pay.relationship_id}`}>{pay.customer_name || "פרופיל מתאמנת"}</Link>
                             </td>
@@ -366,7 +368,7 @@ export default async function Reports({
                       <tbody>
                         {fin.refunds.map((rf) => (
                           <tr key={rf.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
-                            <td className="num">{rf.refunded_on}</td>
+                            <td className="num">{formatShortDate(rf.refunded_on)}</td>
                             <td className="num">{fmtMoney(rf.amount_minor, rf.currency)}</td>
                             <td className="num">{rf.payment_id.slice(0, 8)}…</td>
                             <td><LedgerEntryActions owner={s.userId} kind="refund" id={rf.id} defaultDate={today} /></td>

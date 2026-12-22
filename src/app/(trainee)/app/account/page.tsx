@@ -10,6 +10,7 @@ import { emailConfigured } from "@/server/email";
 import { AccountHeader, DevicesSection, PasswordSection, ProfileSection } from "@/components/account/sections";
 import { ContactForm, FactorEnrol, RemoveFactorForm } from "@/components/account/forms";
 import { requestDb } from "@/lib/db/server";
+import { formatShortDate } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { CancellationButton } from "./forms";
@@ -72,18 +73,18 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <Guide start="help" tier={m?.tier??(c?.completed_at?c.tier:null)} name={s.displayName?.split(" ")[0]??""}/>
       <section id="service" className="panel stack" aria-labelledby="m-t"><div className="panel-title"><h2 id="m-t">המסגרת שלי</h2></div>
         {m ? <>
-          <p><b>{tierLabel[m.tier] ?? m.tier}</b> · <bdi className="num">{m.starts_on.split("-").reverse().join(".")}–{m.ends_on.split("-").reverse().join(".")}</bdi> · נותרו <bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</p>
+          <p><b>{tierLabel[m.tier] ?? m.tier}</b> · <bdi className="num">{formatShortDate(m.starts_on)}–{formatShortDate(m.ends_on)}</bdi> · נותרו <bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</p>
           {m.service_policy==="v2" && m.status==="active" && <>
             {m.freeze_max_days!==null && m.freeze_notice_days!==null &&
               <p>לפי ההסכם החתום אפשר לבקש מאור הקפאה של עד {m.freeze_max_days} ימים במצטבר לחבילה.</p>}
             <p>בקשת סיום יש להגיש 14 ימי עסקים לפני החידוש.
-              {!pendingCancel && m.notice_deadline && <> המועד האחרון הוא <bdi>{m.notice_deadline.split("-").reverse().join(".")}</bdi>.</>}
+              {!pendingCancel && m.notice_deadline && <> המועד האחרון הוא <bdi>{formatShortDate(m.notice_deadline)}</bdi>.</>}
               {!m.notice_deadline && " חסרים נתונים בלוח ימי העסקים. אפשר לשלוח את הבקשה לבדיקה של אור."}
               {pendingCancel && m.cancellation_deadline && m.cancellation_requested_on && m.cancellation_requested_on>m.cancellation_deadline &&
                 " הבקשה נשלחה לאחר המועד וממתינה לבדיקה של אור."}
             </p>
           </>}
-          {pendingCancel && <p className="banner banner--info" role="status">נשלחה בקשה לסיום המסגרת{m.cancellation_deadline ? ` · מועד ההודעה לפי התקנון: ${m.cancellation_deadline.split("-").reverse().join(".")}` : ""}.</p>}
+          {pendingCancel && <p className="banner banner--info" role="status">נשלחה בקשה לסיום המסגרת{m.cancellation_deadline ? ` · מועד ההודעה לפי התקנון: ${formatShortDate(m.cancellation_deadline)}` : ""}.</p>}
           <p className="meta">הקפאה וחידוש נעשים מול אור.</p>
         </> : access && !access.entitled
           ? <p className="muted">החשבון פעיל, ושירות האימון עוד לא הופעל. {access.onboarding_completed ? "אור עוברת על שאלון ההיכרות וחוזרת אלייך לגבי המסלול המתאים." : <>השלב הבא: <Link href="/onboarding">שאלון ההיכרות</Link>.</>}</p>
@@ -96,7 +97,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       </section>}
 
       <section className="panel stack" aria-labelledby="h-t"><div className="panel-title"><h2 id="h-t">הצהרת בריאות</h2></div>
-        <p>מצב: <b>{healthText[hs?.state ?? ""] ?? "לא ידוע"}</b>{hs?.expires_on ? <> · תוקף ההצהרה עד <bdi className="num">{hs.expires_on.split("-").reverse().join(".")}</bdi></> : null}</p>
+        <p>מצב: <b>{healthText[hs?.state ?? ""] ?? "לא ידוע"}</b>{hs?.expires_on ? <> · תוקף ההצהרה עד <bdi className="num">{formatShortDate(hs.expires_on)}</bdi></> : null}</p>
         {needsClearance&&(upload?<Collection point="health"><ClearanceUpload context={upload}/></Collection>:
           <p>נדרש אישור רפואי לפני תחילת האימונים. העלאה דרך החשבון אינה זמינה כרגע. אפשר לתאם עם אור דרך מאובטחת להגשה בלי לשלוח את המסמך בצ׳אט.</p>)}
         {(hs?.state === "declaration_expired" || hs?.state === "declaration_required") && <Link className="btn btn--primary" style={{ justifySelf: "start" }} href="/app/account/health">לחתימה על הצהרה</Link>}

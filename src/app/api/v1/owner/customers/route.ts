@@ -9,7 +9,7 @@ const search = z.strictObject({
   sort: z.enum(["name", "last_activity", "remaining_sessions", "expiry"]).default("name"),
   offset: integer.default(0),
   limit: integer.pipe(z.number().min(1)).transform(n => Math.min(n, 100)).default(25),
-  query: z.string().trim().max(100).optional(),
+  query: z.string().trim().max(100).refine(v => !v.includes("\0")).optional(),
   tier: z.enum(["basic", "premium", "personal", "group"]).optional(),
   status: z.enum(["active", "frozen", "onboarding", "ended"]).optional(),
   quick: z.enum(["all", "attention", "ending", "inactive"]).optional(),

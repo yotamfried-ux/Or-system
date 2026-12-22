@@ -92,7 +92,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
     <div className="stack" style={{ gap: 20 }}>
       <nav aria-label="פירורי לחם" className="meta"><Link href="/coach/clients">הלקוחות שלי</Link> / <bdi>{p.client.name}</bdi></nav>
       <header className="page-head">
-        <div><h1><bdi>{p.client.name}</bdi></h1><p>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{m.ends_on.split("-").reverse().join(".")}</bdi></> : "אין מסגרת פעילה"}{!p.client.active && " · לא פעילה"}</p></div>
+        <div><h1><bdi>{p.client.name}</bdi></h1><p>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi></> : "אין מסגרת פעילה"}{!p.client.active && " · לא פעילה"}</p></div>
         <div className="row"><Link className="btn btn--quiet" href={`/coach/messages/${id}`}><Icon name="chat" />הודעה</Link><Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="calendar" />שיבוץ אימון</Link></div>
       </header>
 
@@ -203,7 +203,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               const value=(x.circumferences_cm as Record<string,number>|null)?.[key];
               return value?[{date:x.measured_on,value}]:[];
             })}))}/>
-            {p.metrics.map(x=>x.note&&<p key={x.measured_on}>{x.measured_on} · {x.note}</p>)}
+            {p.metrics.map(x=>x.note&&<p key={x.measured_on}><bdi className="num">{formatShortDate(x.measured_on)}</bdi> · {x.note}</p>)}
             <Gallery id={id} query={sp}/>
           </section>
           <section className="panel" aria-labelledby="hl-t">
@@ -220,7 +220,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
             {m ? (
               <dl className="cp-dl">
                 <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
-                <div><dt>תקופה</dt><dd><bdi className="num">{m.starts_on.split("-").reverse().join(".")}–{m.ends_on.split("-").reverse().join(".")}</bdi></dd></div>
+                <div><dt>תקופה</dt><dd><bdi className="num">{formatShortDate(m.starts_on)}–{formatShortDate(m.ends_on)}</bdi></dd></div>
                 <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
                 <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", minimumFractionDigits: 2 }).format(m.price_minor / 100)}</bdi></dd></div>
               </dl>
@@ -263,7 +263,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                       <tbody>
                         {ownerDetail.payments.slice(0,20).map((pay) => (
                           <tr key={pay.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
-                            <td className="num">{pay.received_on}</td>
+                            <td className="num">{formatShortDate(pay.received_on)}</td>
                             <td className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: pay.currency || "ILS", minimumFractionDigits: 2 }).format(pay.amount_minor / 100)}</td>
                             <td>{pay.method}</td>
                             <td className="num">{pay.external_reference}</td>

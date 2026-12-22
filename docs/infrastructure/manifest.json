@@ -84,7 +84,7 @@
     "gcloud secrets list --project=or-review-client"
   ],
   "unresolved_questions": [
-    "Deferred by the owner on 2026-12-22, not active: Cloud Scheduler jobs, point-in-time recovery, on-demand backups, restore drill, deletion protection, email provider, alerts (docs/runbooks/open-cloud-gaps.md)",
+    "Open on 2026-12-22: email sending domain (email_delivery job paused), restore drill data comparison, alert delivery test, roles/editor on the runtime account. Closed: five scheduled jobs, point-in-time recovery, on-demand backups, deletion protection (docs/runbooks/open-cloud-gaps.md)",
     "Client billing handover for or-review-client",
     "GCS bucket provisioning for private file uploads",
     "Migrating .github/workflows/backend.yml from Supabase CLI to PostgreSQL 15 container",

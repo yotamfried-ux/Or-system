@@ -28,7 +28,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 760, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><p className="meta"><Link href="/app">היום</Link></p><h1>שאלון מעקב</h1>
-        <p>{weekly?"שבועי":monthly?"חודשי":"דו־שבועי"} · החל ב־<bdi className="num">{formatShortDate(c.period_start + "T12:00:00Z")}</bdi>{c.status === "overdue" ? " · המועד עבר, אפשר עדיין למלא" : ""}</p></div></header>
+        <p>{weekly?"שבועי":monthly?"חודשי":"דו־שבועי"} · לתקופה <bdi className="num">{formatShortDate(c.period_start)}</bdi> עד <bdi className="num">{formatShortDate(c.scheduled_date)}</bdi>{c.status === "overdue" ? " · המועד עבר, אפשר עדיין למלא" : ""}</p></div></header>
       {c.status === "submitted" ? (
         <section className="panel stack" role="status"><p className="banner banner--ok"><Icon name="check" />השאלון נשלח ב־<bdi className="num">{formatShortDate(c.submitted_at!)}</bdi>. אור תראה אותו בפרופיל שלך.</p><Link className="btn btn--quiet" href="/app" style={{ justifySelf: "start" }}>חזרה להיום</Link></section>
       ) : <>

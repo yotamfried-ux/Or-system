@@ -27,9 +27,18 @@ describe("Asia/Jerusalem date helpers", () => {
   });
 });
 
-import { localDateTimeUtc, addDaysIso } from "../src/lib/dates";
+import { localDateTimeUtc, addDaysIso, formatShortDate, greeting } from "../src/lib/dates";
 describe("localDateTimeUtc", () => {
   it("18:00 in Jerusalem winter (UTC+2) is 16:00Z", () => expect(localDateTimeUtc("2026-12-10", "18:00").toISOString()).toBe("2026-12-10T16:00:00.000Z"));
   it("18:00 in Jerusalem summer (UTC+3) is 15:00Z", () => expect(localDateTimeUtc("2026-07-10", "18:00").toISOString()).toBe("2026-07-10T15:00:00.000Z"));
   it("adds days across a month end", () => expect(addDaysIso("2026-11-29", 3)).toBe("2026-12-02"));
+});
+
+describe("what people read", () => {
+  it("greets by the hour in Israel, not the server's", () => {
+    const at = (utc: string) => greeting(new Date(`2026-12-22T${utc}:00Z`)); // UTC+2
+    expect([at("03:00"), at("09:59"), at("10:00"), at("15:10"), at("20:00"), at("23:30")])
+      .toEqual(["בוקר טוב", "בוקר טוב", "צהריים טובים", "ערב טוב", "לילה טוב", "לילה טוב"]);
+  });
+  it("writes a stored calendar date the same way everywhere", () => expect(formatShortDate("2027-06-02")).toBe("2.6.2027"));
 });

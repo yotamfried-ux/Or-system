@@ -2,6 +2,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
+import { formatShortDate } from "@/lib/dates";
 import { membershipRequest, privacyRequest } from "./actions";
 
 export function CancellationButton({ id, revision, pending: isPending, deadline }: { id: string; revision: number; pending: boolean; deadline: string | null }) {
@@ -14,7 +15,7 @@ export function CancellationButton({ id, revision, pending: isPending, deadline 
       <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl">
           <Dialog.Title>{isPending ? "לבטל את בקשת הסיום?" : "לשלוח בקשה לסיום המסגרת?"}</Dialog.Title>
-          <Dialog.Description className="muted">{isPending ? "המסגרת תמשיך כרגיל." : "הבקשה נשמרת עם תאריך היום. מועד ההודעה המוקדמת והתנאים נקבעים לפי התקנון שנחתם. אור תיצור קשר לגבי ההמשך."}{deadline ? ` מועד אחרון לפי התקנון: ${deadline.split("-").reverse().join(".")}.` : ""}</Dialog.Description>
+          <Dialog.Description className="muted">{isPending ? "המסגרת תמשיך כרגיל." : "הבקשה נשמרת עם תאריך היום. מועד ההודעה המוקדמת והתנאים נקבעים לפי התקנון שנחתם. אור תיצור קשר לגבי ההמשך."}{deadline ? ` מועד אחרון לפי התקנון: ${formatShortDate(deadline)}.` : ""}</Dialog.Description>
           {err && <p className="banner banner--urgent" role="alert" style={{ marginTop: 12 }}>{err}</p>}
           <div className="dialog-actions">
             <button className="btn btn--primary" disabled={busy} onClick={() => start(async () => { setErr(null); const r = await membershipRequest(id, revision, action, request.current ??= crypto.randomUUID())

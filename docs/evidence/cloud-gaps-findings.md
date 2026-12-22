@@ -1,5 +1,7 @@
 # Cloud Gaps Findings Report
 
+> **Update, 2026-12-22 15:00 UTC.** After this report was written, five of the six jobs were enabled and each has a recorded success. `email_delivery` stays paused. The image fix in item 7 did not work in the deployment job (run 51018803241 failed) and was replaced in #89. Current state: [open cloud gaps](../runbooks/open-cloud-gaps.md).
+
 **Date:** 2026-12-22  
 **Project:** `or-review-client` (`us-central1`)  
 **Live Cloud Run service:** `or-system`, revision `or-system-00058-pim` (100% traffic), `releaseSha`: `cd4ad54312c10ee4db3e9bbde8f6c05d1ab57d04` (PR #87)  

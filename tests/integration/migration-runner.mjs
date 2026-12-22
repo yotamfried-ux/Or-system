@@ -28,7 +28,18 @@ test("PG15 migration transaction, interruption, lock contention, receipt failure
     assert.equal(res.status,0,res.stderr);
     return res.stdout;
   }
-  function execute(expected) {
+  // psql can exit a moment before its server session ends and releases the migration lock.
+  async function sessionsClosed() {
+    for(let i=0;i<100;i++) {
+      const {rows}=await db.query(`select count(*)::int v from pg_stat_activity
+        where datname=current_database() and backend_type='client backend' and pid<>pg_backend_pid()`);
+      if(rows[0].v===0) return;
+      await new Promise(r=>setTimeout(r,100));
+    }
+    assert.fail("A previous migration session is still open");
+  }
+  async function execute(expected) {
+    await sessionsClosed();
     const result=spawnSync("psql",["-X","-q",target.href],{cwd,encoding:"utf8",input:render(),timeout:30000});
     if (expected) {
       assert.ok(result.status>0);
@@ -50,14 +61,14 @@ test("PG15 migration transaction, interruption, lock contention, receipt failure
         create table or_private.schema_migrations(filename text primary key, applied_at timestamptz default now());
         create table public.archive(id int primary key);
         insert into public.archive select generate_series(1,10000)`);
-      execute(/Empty ledger/);
+      await execute(/Empty ledger/);
       await db.query("grant select on or_private.schema_migrations to authenticated");
       await db.query("insert into or_private.schema_migrations(filename) values($1)",[initial]);
       await db.query("select pg_advisory_lock(187654,90317)");
-      execute(/Another migration session/);
+      await execute(/Another migration session/);
       await db.query("select pg_advisory_unlock(187654,90317)");
       await db.query("begin; lock table public.archive in access share mode");
-      execute(/lock timeout/);
+      await execute(/lock timeout/);
       await db.query("rollback");
       await absent();
       assert.equal(await value("select relrowsecurity v from pg_class where oid='or_private.schema_migrations'::regclass"),true);
@@ -65,33 +76,36 @@ test("PG15 migration transaction, interruption, lock contention, receipt failure
 
       // Disconnect this fixture's migrator after ALTER and before its receipt.
       writeFileSync(join(folder,pending),upgrade+"select pg_sleep(45);\n");
-      const child=spawn("psql",["-X","-q",target.href],{cwd,env:{...process.env,PGAPPNAME:name},stdio:["pipe","ignore","ignore"]});
+      await sessionsClosed();
+      const child=spawn("psql",["-X","-q",target.href],{cwd,env:{...process.env,PGAPPNAME:name},stdio:["pipe","ignore","pipe"]});
       const exited=once(child,"exit");
+      let complaint="";
+      child.stderr.setEncoding("utf8").on("data",text=>{complaint+=text;});
       child.stdin.end(render());
       let stopped=false;
-      for(let i=0;i<100 && !stopped;i++){
+      for(let i=0;i<100 && !stopped && child.exitCode===null;i++){
         const found=await db.query(`select pg_terminate_backend(pid) as stopped from pg_stat_activity
           where datname=current_database() and application_name=$1 and wait_event='PgSleep' and pid<>pg_backend_pid()`,[name]);
         stopped=found.rows[0]?.stopped;
         if (!stopped) await new Promise(r=>setTimeout(r,100));
       }
-      assert.equal(stopped,true);
+      assert.equal(stopped,true,"The migration was not interrupted: "+complaint);
       assert.notEqual((await exited)[0],0);
       await absent();
       writeFileSync(join(folder,pending),upgrade);
       await db.query("alter table or_private.schema_migrations add constraint receipt_fault check (source_sha256 is null)");
-      execute(/receipt_fault/);
+      await execute(/receipt_fault/);
       await absent();
       await db.query("alter table or_private.schema_migrations drop constraint receipt_fault");
-      execute();
-      execute();
+      await execute();
+      await execute();
       assert.equal(await value("select count(*)::int v from or_private.schema_migrations where length(source_sha256)=64"),1);
       assert.equal(await value("select sum(id)::int v from public.archive where accepted"),50005000);
       writeFileSync(join(folder,pending),upgrade+"-- changed\n");
-      execute(/absent or modified/);
+      await execute(/absent or modified/);
       writeFileSync(join(folder,pending),upgrade);
       writeFileSync(join(folder,"20261201120000_missing.sql"),"select 1;\n");
-      execute(/Gap in migration history/);
+      await execute(/Gap in migration history/);
     } finally {
       await db.end();
       await admin.query("drop database "+name);

@@ -30,6 +30,16 @@ export function formatDate(d: Date | string, opts: Intl.DateTimeFormatOptions = 
 export const formatTime = (d: Date | string) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(d));
 export const formatShortDate = (d: Date | string) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric" }).format(new Date(d));
 
+/** Greeting that follows the hour in Israel, not the server's clock. */
+export function greeting(now: Date = new Date()): string {
+  const hour = Number(formatTime(now).slice(0, 2));
+  if (hour < 5) return "לילה טוב";
+  if (hour < 12) return "בוקר טוב";
+  if (hour < 17) return "צהריים טובים";
+  if (hour < 22) return "ערב טוב";
+  return "לילה טוב";
+}
+
 /** Offset (minutes east of UTC) of `tz` at the given instant, from Intl (DST-correct). */
 export function tzOffsetMinutes(instant: Date, tz = TZ): number {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
 import { attentionQueue, coachClientCounts, coachClientPage, todayAgenda, weekSnapshot } from "@/lib/coach";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, formatTime, greeting } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Ring } from "@/components/ui/brand";
 import { HandledButton } from "./handled-button";
@@ -62,7 +62,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
   return (
     <div className="stack ct-today">
       <header className="page-head">
-        <div><p className="meta">{formatDate(new Date())}</p><h1>בוקר טוב{s.displayName ? `, ${s.displayName.split(" ")[0]}` : ""}</h1></div>
+        <div><p className="meta">{formatDate(new Date())}</p><h1>{greeting()}{s.displayName ? `, ${s.displayName.split(" ")[0]}` : ""}</h1></div>
         <div className="row"><Link className="btn btn--quiet" href="/coach/clients?invite=1"><Icon name="plus" />הזמנת מתאמנת</Link><Link className="btn btn--primary" href="/coach/calendar?new=1"><Icon name="calendar" />שיבוץ אימון</Link></div>
       </header>
 

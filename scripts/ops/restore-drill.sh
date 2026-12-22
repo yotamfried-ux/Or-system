@@ -35,6 +35,15 @@ pitr="$(gcloud sql instances describe "$source_name" --project="$GCP_PROJECT" \
   --format='value(settings.backupConfiguration.pointInTimeRecoveryEnabled)')"
 [[ "$pitr" == True ]] || { echo "Point-in-time recovery is off. Run enable-pitr first." >&2; exit 1; }
 
+# An identity that may clone but not delete would leave a paid copy of client data behind.
+need='["cloudsql.instances.clone","cloudsql.instances.connect","cloudsql.instances.delete","cloudsql.instances.get","cloudsql.instances.list","cloudsql.instances.update"]'
+granted="$(gcloud auth print-access-token --quiet | sed 's/^/Authorization: Bearer /' |
+  curl --connect-timeout 5 --max-time 20 -fsS -X POST -H @- -H 'Content-Type: application/json' \
+    --data "{\"permissions\":$need}" "https://cloudresourcemanager.googleapis.com/v1/projects/$GCP_PROJECT:testIamPermissions")" ||
+  { echo "Could not check the permissions for the drill. Nothing was created." >&2; exit 1; }
+missing="$(jq -r --argjson need "$need" '$need-(.permissions // []) | join(", ")' <<<"$granted")"
+[[ -z "$missing" ]] || { echo "Missing permissions: $missing. Nothing was created." >&2; exit 1; }
+
 admin="$(gcloud secrets versions access latest --secret=OR_SYSTEM_ADMIN_URL --project="$GCP_PROJECT")"
 base="${admin%%\?*}"
 connect() { # instance port

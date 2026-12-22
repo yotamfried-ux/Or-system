@@ -108,7 +108,7 @@ export default async function Settings({searchParams}:{searchParams:Promise<{cat
         </section>
 
         <section className="panel stack" aria-labelledby="pi-t">
-          <div className="panel-title"><h2 id="pi-t">Product Intelligence ובקרת טלמטריה</h2></div>
+          <div className="panel-title"><h2 id="pi-t">נתוני שימוש ודוחות מחקר</h2></div>
           <ProductIntelligencePanel
             controls={(piCtrlRes?.data ?? null) as Parameters<typeof ProductIntelligencePanel>[0]["controls"]}
             preview={(piPrevRes?.data ?? null) as Parameters<typeof ProductIntelligencePanel>[0]["preview"]}
