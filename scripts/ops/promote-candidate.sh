@@ -121,6 +121,15 @@ if ! route_to "$revision" --remove-tags="$tag" || ! verify_live "$revision" "$GI
   fi
   exit 1
 fi
+# A candidate address left by a failed release keeps an old version of the application reachable, on the live
+# database, by anyone who has the link. Close them all. The revisions stay, so a rollback still works.
+stale() { service | jq -r '[.status.traffic[] | select((.percent // 0)==0) | .tag // empty | select(startswith("cand-"))] | join(",")'; }
+leftover="$(stale)" || leftover=unknown
+if [[ "$leftover" =~ ^cand-[a-z0-9,-]+$ ]]; then
+  gcloud run services update-traffic "$CLOUD_RUN_SERVICE" "${scope[@]}" --remove-tags="$leftover" --quiet || true
+  leftover="$(stale)" || leftover=unknown
+fi
+[[ -z "$leftover" ]] || echo "::warning::Old candidate addresses are still open: $leftover"
 {
   echo "### Production Deployment Verified"
   printf -- '- Source SHA: `%s`\n- Image: `%s`\n- Revision: `%s`\n' "$GITHUB_SHA" "$DEPLOY_IMAGE" "$revision"
