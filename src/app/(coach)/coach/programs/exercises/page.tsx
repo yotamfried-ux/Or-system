@@ -1,3 +1,4 @@
+import { currentLink } from "@/server/app-origin";
 import { ExerciseLinksDialog } from "../exercise-links-dialog";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
@@ -75,7 +76,7 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
                     <section><h3>איך מבצעים</h3>{how ? <p>{how}</p> : <p className="muted">עוד לא נכתב.</p>}</section>
                     <section><h3>דגשים חשובים</h3>{keys.length ? <ul className="ex-points">{keys.map((k) => <li key={k}>{k}</li>)}</ul> : <p className="muted">עוד לא נכתבו.</p>}</section>
                     <section><h3>טעויות נפוצות</h3>{mistakes.length ? <ul className="ex-points ex-points--warn">{mistakes.map((k) => <li key={k}>{k}</li>)}</ul> : <p className="muted">עוד לא נכתבו.</p>}</section>
-                    <section><h3>סרטון הדגמה</h3>{video ? <a className="btn btn--sm btn--quiet" href={video} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />צפייה בסרטון</a> : <p className="muted">עוד אין סרטון. מוסיפים קישור בכפתור “עריכה”.</p>}</section>
+                    <section><h3>סרטון הדגמה</h3>{video ? <a className="btn btn--sm btn--quiet" href={currentLink(video)} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />צפייה בסרטון</a> : <p className="muted">עוד אין סרטון. מוסיפים קישור בכפתור “עריכה”.</p>}</section>
                     {x.notes && <section className="ex-notes"><h3>הערות פנימיות</h3><p>{x.notes}</p></section>}
                     <div className="ex-actions">{!x.archived_at && <ExerciseLinksDialog name={x.name} target={{kind:"alternative",id:x.id}}/>}<ExerciseEditor ex={{ id: x.id, revision:x.revision, alternativesNA:x.alternatives_na, name: x.name, nameEn: x.name_en, muscles:x.muscles, category: x.category, equipment: x.equipment ?? [], instructions: x.instructions, keyPoints: x.key_points, commonMistakes: x.common_mistakes, notes: x.notes, video: video ?? "", archived: !!x.archived_at }} /></div>
                   </div>

@@ -1,4 +1,5 @@
 import { asUser } from "@/server/trainee";
+import { currentLink } from "@/server/app-origin";
 import "server-only";
 import type { PoolClient } from "pg";
 import { getSession } from "../session";
@@ -200,7 +201,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
           const v = videos.find(
             (x) => x.exercise_id === it.exercise_id,
           );
-          return v ? { url: v.url } : null;
+          return v ? { url: currentLink(v.url) } : null;
         })(),
       })),
       bonuses,

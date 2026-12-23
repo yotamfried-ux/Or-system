@@ -1,4 +1,4 @@
-import {appOrigin} from "./app-origin";
+import {appOrigin,appOrigins} from "./app-origin";
 import "server-only";
 import { matchedCounter } from "./otp.mjs";
 import { cookies, headers } from "next/headers";
@@ -27,8 +27,8 @@ const unavailable = { error:{message:"unavailable"} };
 const ok = { error:null };
 
 export function sameOrigin(request:Request) {
-  const expected = appOrigin();
-  return !!expected && request.headers.get("origin") === expected;
+  const origin = request.headers.get("origin");
+  return !!appOrigin() && !!origin && appOrigins().includes(origin);
 }
 
 export async function requestIdentity() {

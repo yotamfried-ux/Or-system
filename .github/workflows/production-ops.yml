@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "status | backup | enable-pitr | restore-drill | scheduler"
+        description: "status | backup | enable-pitr | restore-drill | scheduler | address | email"
         type: choice
-        options: [status, backup, enable-pitr, restore-drill, scheduler]
+        options: [status, backup, enable-pitr, restore-drill, scheduler, address, email]
         default: status
       confirm:
         description: "type PRODUCTION to run anything other than status"
@@ -36,6 +36,8 @@ jobs:
       CLOUDSQL_INSTANCE: or-review-client:us-central1:or-review-pg
       SQL_NAME: or-review-pg
       PUBLIC_URL: https://or-system-127461815212.us-central1.run.app
+      APP_URL: https://app.orzandbank.com
+      EMAIL_FROM: Momentus <no-reply@app.orzandbank.com>
       ACTION: ${{ inputs.action }}
       CONFIRM: ${{ inputs.confirm }}
     steps:
@@ -88,6 +90,9 @@ jobs:
           enabled="$(gcloud services list --enabled --project="$GCP_PROJECT" --filter='config.name=cloudscheduler.googleapis.com' --format='value(config.name)' || true)"
           [[ -n "$enabled" ]] || gcloud services enable cloudscheduler.googleapis.com --project="$GCP_PROJECT" --quiet
           bash scripts/ops/setup-cloud-scheduler.sh --apply
+      - name: Change the application address or turn on mail
+        if: inputs.action == 'address' || inputs.action == 'email'
+        run: bash scripts/ops/runtime-settings.sh "$ACTION"
       - name: Report current state
         if: ${{ !cancelled() }}
         run: |

@@ -22,6 +22,7 @@
       "deployment": ".github/workflows/deploy.yml from main only",
       "operations": ".github/workflows/production-ops.yml",
       "domain": ".github/workflows/domain-setup.yml",
+      "custom_url": "https://app.orzandbank.com",
       "notes": "Verified from the deployment run log. Database tier intentionally unchanged (owner decision, small expected scale)"
     }
   },
@@ -85,15 +86,18 @@
     "gcloud secrets list --project=or-review-client"
   ],
   "unresolved_questions": [
-    "Open on 2026-12-22: email sending domain (email_delivery job paused), restore drill data comparison (deployment account lacks three Cloud SQL permissions), old candidate addresses until the next deployment closes them, alert delivery test, roles/editor on the runtime account. Closed: five scheduled jobs, point-in-time recovery, on-demand backups, deletion protection (docs/runbooks/open-cloud-gaps.md)",
+    "Open on 2026-12-23: production mail settings (domain verified, email_delivery job paused), restore drill data comparison (deployment account lacks three Cloud SQL permissions), alert delivery test, roles/editor on the runtime account. Closed: five scheduled jobs, old candidate addresses, point-in-time recovery, on-demand backups, deletion protection (docs/runbooks/open-cloud-gaps.md)",
     "Client billing handover for or-review-client",
     "GCS bucket provisioning for private file uploads",
-    "Migrating .github/workflows/backend.yml from Supabase CLI to PostgreSQL 15 container",
-    "Resend custom sending domain verification at resend.com/domains and switching EMAIL_FROM from transitional onboarding@resend.dev (required before external recipients and PUBLIC_REGISTRATION=on)"
+    "Migrating .github/workflows/backend.yml from Supabase CLI to PostgreSQL 15 container"
   ],
   "optional_env_vars": [
     "RESEND_API_KEY",
     "EMAIL_FROM",
+    "EMAIL_PROVIDER",
+    "RESEND_WEBHOOK_SECRET",
+    "APP_ORIGIN",
+    "APP_ORIGIN_PREVIOUS",
     "PUBLIC_REGISTRATION"
   ]
 }
