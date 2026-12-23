@@ -74,6 +74,10 @@ test("every active exercise occurs once, archived and unreviewed links cannot fi
     expect(pending.items.map(x=>x.video).sort()).toEqual(["https://example.invalid/"+n,null,null]);
     const literal = await exerciseCatalog("!%_","משקל גוף",false,true,1,1);
     expect(literal.items.map(x=>x.name)).toEqual(["Literal!%_"]);
+    await db.query("reset role");
+    await db.query("update exercises set name_en=' goblet  SQUAT' where id=(select id from cohort where i=1)");
+    await authenticate();
+    expect((await exerciseCatalog("","",false,true,1,1)).coverage.missingVideo).toBe(1);
     const archived = await exerciseCatalog("","",true,false,1,1);
     expect(archived.total).toBe(1);
     expect(archived.items[0].archived_at).toBeTruthy();

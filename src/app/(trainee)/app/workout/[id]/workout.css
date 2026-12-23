@@ -49,3 +49,12 @@
 }
 .wk-title { font: inherit; font-size: 14px; font-weight: 600; margin: 0; }
 .wk-set.is-current .wk-set__hint { color: var(--ink); } /* ink-3 on sun failed AA (axe, I2) */
+
+/* Demonstration: a small loop beside the summary, the full one once it is open. */
+.wk-how--demo summary { display: flex; align-items: center; gap: 12px; min-height: 76px; margin-top: 8px; cursor: pointer; font-weight: 600; }
+.wk-how--demo summary::after { content: ""; width: 9px; height: 9px; margin-inline: auto 6px; border: solid var(--ink-3); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.wk-how--demo[open] summary::after { transform: rotate(-135deg); }
+.wk-how--demo summary::-webkit-details-marker { display: none; }
+.wk-how .ex-demo img { display: block; width: 100%; max-width: 320px; height: auto; margin: 4px auto 10px; border-radius: var(--r-row); background: #fff; }
+.wk-how summary .ex-demo img { width: 72px; margin: 0; border: 1px solid var(--line); }
+.wk-how[open] summary .ex-demo { display: none; }

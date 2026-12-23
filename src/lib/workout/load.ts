@@ -3,6 +3,7 @@ import { currentLink } from "@/server/app-origin";
 import "server-only";
 import type { PoolClient } from "pg";
 import { getSession } from "../session";
+import { demoFor } from "../demos";
 
 const toIso = (v: Date | string): string => (v instanceof Date ? v.toISOString() : v);
 
@@ -13,7 +14,7 @@ export type WorkoutItem = {
   id: string; groupOrder: number; exerciseOrder: number; groupType: "regular" | "superset" | "drop_set" | "giant_set"; kind: "prescribed" | "bonus";
   exerciseId: string; prescribedExerciseId: string; name: string; instructions: string; sets: WorkoutSet[];
   previous: { at: string; sets: { ordinal: number; weightKg: number | null; reps: number | null }[] } | null;
-  hasAlternatives: boolean; video: { url: string } | null;
+  hasAlternatives: boolean; video: { url: string } | null; demo: string | null;
 };
 export type LoadedWorkout = {
   sessionId: string; calendarWorkoutId: string; state: "active" | "partial" | "completed"; revision: number;
@@ -171,7 +172,10 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       revision: Number(s.revision),
       title,
       scheduledAt: cal ? toIso(cal.scheduled_at) : "",
-      items: items.map((it) => ({
+      items: items.map((it) => {
+        const coaching=cues.find(c=>c.id===it.exercise_id);
+        const v=videos.find(x=>x.exercise_id===it.exercise_id);
+        return {
         id: it.id,
         groupOrder: it.group_order,
         exerciseOrder: it.exercise_order,
@@ -180,7 +184,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
         exerciseId: it.exercise_id,
         prescribedExerciseId: it.prescribed_exercise_id,
         name: it.display_name,
-        instructions: it.instructions, coaching:cues.find(c=>c.id===it.exercise_id),
+        instructions: it.instructions, coaching,
         sets: sets
           .filter((x) => x.item_id === it.id)
           .map((x) => ({
@@ -197,13 +201,10 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
           })),
         previous: prior.get(it.id) ?? null,
         hasAlternatives: swappable.has(it.id),
-        video: (() => {
-          const v = videos.find(
-            (x) => x.exercise_id === it.exercise_id,
-          );
-          return v ? { url: currentLink(v.url) } : null;
-        })(),
-      })),
+        video: v ? { url: currentLink(v.url) } : null,
+        // The coach's own approved video replaces the stock demonstration.
+        demo: active && !v ? demoFor(coaching?.name_en, it.display_name) : null,
+      };}),
       bonuses,
     };
   });

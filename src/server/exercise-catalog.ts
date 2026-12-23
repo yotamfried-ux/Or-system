@@ -1,5 +1,6 @@
 import "server-only";
 import { asUser } from "./trainee";
+import { demoNames } from "../lib/demos";
 import type { Database } from "@/types/database";
 
 type Row = Database["public"]["Tables"]["exercises"]["Row"] & {video: string | null};
@@ -31,7 +32,8 @@ export async function exerciseCatalog(q: string, area: string, archived: boolean
         btrim(name_en)='' as en, btrim(muscles)='' as muscle,
         cardinality(equipment)=0 and lower(btrim(category)) not in ('משקל גוף','ללא ציוד','bodyweight','body weight','no equipment') as gear,
         btrim(instructions)='' as how, btrim(key_points)='' as cues, btrim(common_mistakes)='' as mistakes,
-        not links.has_video as video,
+        not links.has_video and not lower(regexp_replace(btrim(name_en),'\\s+',' ','g'))=any($7)
+          and not lower(regexp_replace(btrim(name),'\\s+',' ','g'))=any($7) as video,
         not e.alternatives_na and not links.has_alternative as alts
       from public.exercises e
       join or_private.exercise_link_coverage($1) links on links.exercise_id=e.id
@@ -71,5 +73,5 @@ export async function exerciseCatalog(q: string, area: string, archived: boolean
       coalesce((select jsonb_agg(categories order by name) from categories),'[]') as areas,
       coalesce((select jsonb_agg(detail order by name,id) from detail),'[]') as items
     from bounds cross join area_bounds cross join coverage
-  `,[archived,searchTerm(q),area,missing,pageNumber(requested),pageNumber(areaPage)])).rows[0]);
+  `,[archived,searchTerm(q),area,missing,pageNumber(requested),pageNumber(areaPage),demoNames])).rows[0]);
 }

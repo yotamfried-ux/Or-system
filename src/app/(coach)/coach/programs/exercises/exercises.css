@@ -48,3 +48,6 @@
 .ex-catalog .ex-coverage { display: block; line-height: 1.7; }
 .ex-catalog .ex-coverage strong { display: block; }
 .ex-tags { min-width: 0; }
+.ex-demo { display: block; }
+.ex-demo img { display: block; width: 100%; max-width: 280px; height: auto; border: 1px solid var(--line); border-radius: var(--r-row); background: #fff; }
+.ex-demo + * { margin-top: 10px; }

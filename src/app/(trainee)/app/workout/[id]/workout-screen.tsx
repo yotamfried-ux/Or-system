@@ -11,6 +11,7 @@ import { useWorkoutSync, type SyncState } from "./use-workout-sync";
 import type { LoadedWorkout, WorkoutItem, WorkoutSet, WorkoutChoices } from "@/lib/workout/load";
 import { Icon } from "@/components/ui/icons";
 import { Ring } from "@/components/ui/brand";
+import { ExerciseDemo } from "@/components/exercise-demo";
 import { choices, reportPain } from "./actions";
 
 const groupLabel = { superset: "סופר-סט · מבצעים ברצף", drop_set: "דרופ-סט · מורידים משקל בין סבבים", giant_set: "ג׳ייאנט-סט · רצף תרגילים" } as const;
@@ -125,7 +126,8 @@ export function WorkoutScreen({ initial, healthNotice }: { healthNotice:Collecti
                     <p className="meta">{it.previous ? <>בפעם הקודמת: <span className="num">{summarize(it.previous.sets)}</span></> : "אין עדיין ביצוע קודם לתרגיל הזה"}</p>
                   </div>
                 </div>
-                {(it.instructions||it.coaching)&&<details><summary>ביצוע ודגשים</summary>
+                {(it.instructions||it.coaching||it.demo)&&<details className={it.demo?"wk-how wk-how--demo":"wk-how"}><summary>{it.demo&&<ExerciseDemo slug={it.demo} name=""/>}<span>ביצוע ודגשים</span></summary>
+                  {it.demo&&<ExerciseDemo slug={it.demo} name={it.name}/>}
                   <p>{[it.coaching?.category,it.coaching?.muscles].filter(Boolean).join(" · ")}</p>
                   {it.instructions&&<p>{it.instructions}</p>}
                   {it.coaching?.key_points&&<p><b>דגשים</b> · {it.coaching.key_points}</p>}
