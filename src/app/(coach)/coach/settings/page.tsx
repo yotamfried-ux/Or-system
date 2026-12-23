@@ -7,6 +7,7 @@ import { PolicyPreview } from "@/components/policy";
 import { Training } from "./training";
 import { Upload } from "@/components/media";
 import Link from "next/link";
+import { LeadContact } from "./lead-contact";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { formatShortDate, formatTime, localDate } from "@/lib/dates";
@@ -78,7 +79,7 @@ export default async function Settings({searchParams}:{searchParams:Promise<{cat
           </nav>
           {items.length === 0 ? <p className="muted" style={{ padding: 16 }}>{leadPage>1?"אין עוד פניות בעמוד זה.":"אין פניות בסינון זה."}</p> : (
             <table className="dtable"><caption className="sr-only">פניות</caption><thead><tr><th scope="col">שם</th><th scope="col">דרך חזרה</th><th scope="col">התקבלה</th><th scope="col">מצב</th><th scope="col"><span className="sr-only">פעולות</span></th></tr></thead>
-              <tbody>{items.map((l) => <tr key={l.id}><td><b><bdi>{l.name}</bdi></b>{l.message && <span className="meta" style={{ display: "block" }}>{l.message}</span>}</td><td data-label="דרך חזרה"><bdi className="ltr">{l.contact}</bdi></td>
+              <tbody>{items.map((l) => <tr key={l.id}><td><b><bdi>{l.name}</bdi></b>{l.message && <span className="meta" style={{ display: "block" }}>{l.message}</span>}</td><td data-label="דרך חזרה"><LeadContact name={l.name} kind={l.contact_kind} contact={l.contact} /></td>
                 <td data-label="התקבלה"><bdi className="num">{formatShortDate(l.created_at)} {formatTime(l.created_at)}</bdi></td><td data-label="מצב">{leadState[l.status] ?? l.status}{l.close_reason ? ` · ${closeReason[l.close_reason] ?? l.close_reason}` : ""}</td><td><LeadActions key={l.status_changed_at} id={l.id} changed={l.status_changed_at} status={l.status} /></td></tr>)}</tbody></table>
           )}
           </>}
