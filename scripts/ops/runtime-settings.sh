@@ -2,6 +2,7 @@
 # Changes settings of the live service without a new build.
 #   runtime-settings.sh address   make APP_URL the application's own address; PUBLIC_URL keeps working
 #   runtime-settings.sh email     send mail through Resend, with the keys stored in Secret Manager
+#   runtime-settings.sh indexing  let search engines list the published landing page
 # The new revision is checked on a private address before it gets traffic, and the previous one is restored if the
 # public check fails. Runs in the deployment's concurrency group. Never prints a key.
 set -euo pipefail
@@ -23,6 +24,14 @@ works() {
     [[ "$(probe "$1" "$origin")" == 303 ]] || { echo "Requests from $origin are refused" >&2; return 1; }
   done
   [[ "$(probe "$1" https://foreign.example)" == 403 ]] || { echo "A foreign origin was not refused" >&2; return 1; }
+  [[ "$action" != indexing ]] || listed "$1" || { echo "Search visibility is not as expected" >&2; return 1; }
+}
+# The landing page may be listed and names the application's own address. The sign-in page stays hidden.
+listed() {
+  local page login map
+  page="$(curl --max-time 15 -fsSi "$1/")" && login="$(curl --max-time 15 -fsS "$1/login")" && map="$(curl --max-time 15 -fsS "$1/sitemap.xml")" || return 1
+  ! grep -qiE '^x-robots-tag:|name="robots" content="noindex' <<<"$page" && grep -q "rel=\"canonical\" href=\"$APP_URL\"" <<<"$page" &&
+    grep -q 'name="robots" content="noindex' <<<"$login" && grep -q "<loc>$APP_URL</loc>" <<<"$map"
 }
 version() {
   local n
@@ -31,13 +40,14 @@ version() {
   echo "$n"
 }
 
+action="${1:-}"
 initial="$(service)"
 previous="$(serving <<<"$initial")" || fail "Expected one serving revision at 100%."
 # The new revision copies the latest template, which after a failed release is not the one being served.
 [[ "$(jq -r .status.latestCreatedRevisionName <<<"$initial")" == "$previous" ]] || fail "The latest revision is not the serving one. Deploy first."
 release="$(sha "$PUBLIC_URL")" || fail "The live service is not ready."
 
-case "${1:-}" in
+case "$action" in
   address)
     [[ "$(sha "$APP_URL")" == "$release" ]] || fail "$APP_URL does not answer over HTTPS yet."
     settings=("--update-env-vars=APP_ORIGIN=$APP_URL,APP_ORIGIN_PREVIOUS=$PUBLIC_URL");;
@@ -47,7 +57,10 @@ case "${1:-}" in
     key="$(version RESEND_API_KEY)" && hook="$(version RESEND_WEBHOOK_SECRET)" || fail "A mail secret is missing."
     settings=("--update-env-vars=EMAIL_PROVIDER=resend,EMAIL_FROM=$EMAIL_FROM"
       "--update-secrets=RESEND_API_KEY=RESEND_API_KEY:$key,RESEND_WEBHOOK_SECRET=RESEND_WEBHOOK_SECRET:$hook");;
-  *) echo "Use address or email" >&2; exit 2;;
+  indexing)
+    jq -e --arg url "$APP_URL" 'any(.spec.template.spec.containers[0].env[]?; .name=="APP_ORIGIN" and .value==$url)' <<<"$initial" >/dev/null || fail "Run address first."
+    settings=("--update-env-vars=LANDING_INDEXING=on");;
+  *) echo "Use address, email or indexing" >&2; exit 2;;
 esac
 
 gcloud run services update "$CLOUD_RUN_SERVICE" "${scope[@]}" "${settings[@]}" --no-traffic --tag="$tag" --quiet >/dev/null 2>&1 || fail "The new revision was not created."
@@ -60,7 +73,7 @@ works "$url" || { route --remove-tags="$tag" || true; fail "The new revision fai
 route --to-revisions="$revision=100" --remove-tags="$tag" || true
 for attempt in 1 2 3 4 5 6; do
   if [[ "$(service | serving)" == "$revision" ]] && works "$PUBLIC_URL" && works "$APP_URL"; then
-    echo "Active: $1 ($revision)"; exit 0
+    echo "Active: $action ($revision)"; exit 0
   fi
   sleep "${RETRY_WAIT:-5}"
 done

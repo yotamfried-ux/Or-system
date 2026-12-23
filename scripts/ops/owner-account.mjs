@@ -28,6 +28,7 @@ import { createHash, randomInt, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import pg from "pg";
 import { passwordHash, signed } from "../../src/server/credentials.mjs";
+import { renderEmailHtml } from "../../src/server/email-template.mjs";
 
 const [action, ...rest] = process.argv.slice(2);
 const opt = Object.fromEntries(rest.map((a) => a.replace(/^--/, "").split("=")));
@@ -157,9 +158,10 @@ try {
         "שלום אור,",
         "",
         kind === "activation"
-          ? "החשבון שלך באתר מוכן. כדי להפעיל אותו, פתחי את הקישור ובחרי סיסמה:"
-          : "כדי לבחור סיסמה חדשה לחשבון, פתחי את הקישור:",
-        link,
+          ? "החשבון שלך באתר מוכן. כדי להפעיל אותו צריך רק לבחור סיסמה."
+          : "אפשר לבחור עכשיו סיסמה חדשה לחשבון שלך.",
+        "",
+        `${kind === "activation" ? "הפעלת החשבון" : "בחירת סיסמה חדשה"}: ${link}`,
         "",
         `הקישור אישי, עובד פעם אחת בלבד ותקף ${hours} שעות. אל תעבירי אותו לאף אחד.`,
         "אם לא ציפית להודעה הזו, אפשר להתעלם ממנה.",
@@ -167,7 +169,7 @@ try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [email], subject, text }),
+        body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [email], subject, text, html: renderEmailHtml({ subject, text, origin: appUrl }) }),
         signal: AbortSignal.timeout(10000),
       }).catch(() => null);
       delivered = Boolean(res?.ok);

@@ -14,10 +14,10 @@ import {
   deliverPendingAuthEmails,
   emailConfigured,
   processEmailOutbox,
-  renderMomentusEmailHtml,
   resolveEmailTransport,
   type EmailTransport,
 } from "../src/server/email";
+import { renderEmailHtml } from "../src/server/email-template.mjs";
 import { verifySvixSignature } from "../src/server/resend-webhook";
 
 describe("email delivery infrastructure", () => {
@@ -166,15 +166,19 @@ describe("email delivery infrastructure", () => {
     expect(lastUpdate?.[1]).toBe("dead_letter");
   });
 
-  it("renders accessible Hebrew RTL Momentus HTML templates alongside plain text", () => {
-    const html = renderMomentusEmailHtml(
-      "Momentus — אימות כתובת אימייל",
-      "שלום,\nלאימות החשבון:\nhttps://or.example.com/auth/verify?t=abc\nהקישור תקף ל-24 שעות.",
-    );
+  it("renders the text as a branded Hebrew message whose button carries the exact link", () => {
+    const link = "https://app.example.com/auth/verify#code=a.b-c_d%3D";
+    const html = renderEmailHtml({
+      subject: "נשאר רק <לאשר>", origin: "https://app.example.com",
+      text: `היי,\n\nהכתובת החדשה היא new@example.com.\n\nאישור האימייל: ${link}\n\nשכחתי סיסמה: https://app.example.com/reset\n\nהקישור תקף ל-24 שעות.`,
+    });
     expect(html).toContain('lang="he" dir="rtl"');
-    expect(html).toContain("MOMENTUS · OR");
-    expect(html).toContain("https://or.example.com/auth/verify?t=abc");
-    expect(html).toContain("להמשך לחשבון Momentus");
+    expect(html).toContain('src="https://app.example.com/or/mail-header.png"');
+    expect(html).toContain("נשאר רק &lt;לאשר&gt;");
+    expect(html).toContain('<bdi dir="ltr">new@example.com</bdi>');
+    expect(html).toMatch(/<a href="https:\/\/app\.example\.com\/auth\/verify#code=a\.b-c_d%3D"[^>]*>אישור האימייל<\/a>/);
+    expect(html).toMatch(/<a href="https:\/\/app\.example\.com\/reset"[^>]*>שכחתי סיסמה<\/a>/);
+    expect(html).not.toContain("אישור האימייל: ");
   });
 
   it("verifies Svix webhook signatures and rejects expired/tampered requests", () => {
