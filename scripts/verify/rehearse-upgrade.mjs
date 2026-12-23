@@ -32,6 +32,13 @@ const snapshot=()=>Object.fromEntries(sql(readFileSync("tests/load/integrity-man
 const priorDigests=sql(`select filename,to_jsonb(m)->>'source_sha256'
   from or_private.schema_migrations m order by filename collate "C";`).split("\n");
 const before=snapshot();
+// The starter library adds exercises for the owner. Every earlier exercise must stay identical, and the additions
+// must be exactly that library: remember which exercises existed, and sign those alone after the upgrade.
+const starter="20261223190000_starter_exercises.sql";
+const addsStarter=files.includes(starter)&&!prior.includes(starter);
+const earlier=sql("select coalesce(array_agg(id),'{}') from public.exercises;");
+const owners=Number(sql(`select count(*) from or_private.owner_grants g join public.profiles p on p.id=g.profile_id
+  where g.revoked_at is null and p.role='coach';`));
 const plan=execFileSync("bash",["scripts/db/migration-plan.sh"],{encoding:"utf8"});
 const start=performance.now();
 const result=sql(plan);
@@ -42,8 +49,20 @@ const currentDigests=sql('select filename,source_sha256 from or_private.schema_m
 assert.deepEqual(currentDigests.slice(0,prior.length),priorDigests,"must retain earlier migration digests");
 for(const entry of currentDigests.slice(prior.length)) assert.match(entry,/\|[a-f0-9]{64}$/);
 const after=snapshot();
+const untouched={...after};
+if(addsStarter) {
+  untouched["public.exercises"]=sql(`with kept as (
+      select (case when to_jsonb(t)->'alternatives_na'='false'::jsonb then to_jsonb(t)-'alternatives_na' else to_jsonb(t) end)::text as j
+      from public.exercises t where id=any('${earlier}'::uuid[]))
+    select count(*),coalesce(bit_xor(hashtextextended(j,7)),0),coalesce(sum(hashtextextended(j,137)),0) from kept;`).split("|");
+  const [added,expected]=sql(`select count(*),count(*) filter(where e.notes like 'מאגר פתיחה%' and exists(
+      select from or_private.owner_grants g where g.profile_id=e.coach_id and g.revoked_at is null))
+    from public.exercises e where not e.id=any('${earlier}'::uuid[]);`).split("|").map(Number);
+  assert.equal(added,121*owners,"adds the starter library once per owner");
+  assert.equal(expected,added,"adds nothing but the starter library");
+}
 for(const [table,signature] of Object.entries(before)) {
-  if(table!=="or_private.schema_migrations") assert.deepEqual(after[table],signature,table);
+  if(table!=="or_private.schema_migrations") assert.deepEqual(untouched[table],signature,table);
 }
 assert.equal(sql(plan),"","second execution must apply no files");
 assert.deepEqual(snapshot(),after);
