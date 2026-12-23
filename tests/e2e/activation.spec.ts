@@ -1,4 +1,4 @@
-import {expect,test} from "@playwright/test";
+import {expect,test} from "./test";
 import {randomUUID} from "node:crypto";
 import {createAccount,rpc,sql} from "./fixtures";
 import {signed} from "../../src/server/credentials.mjs";

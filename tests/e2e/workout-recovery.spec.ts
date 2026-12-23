@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { coachAndTrainee, login, rpc, sql, workoutToday } from "./fixtures";
 
 async function openWorkout(page: Page, extras = false) {

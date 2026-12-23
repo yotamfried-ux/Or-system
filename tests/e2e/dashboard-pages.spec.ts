@@ -1,5 +1,5 @@
 import {randomUUID} from "node:crypto";
-import {test,expect} from "@playwright/test";
+import {test,expect} from "./test";
 import {coachAndTrainee,extraRoster,login,sql,workoutToday} from "./fixtures";
 
 test("old urgent reports outrank 260 newer notifications, independent expiring memberships and paged agenda",async({page})=>{

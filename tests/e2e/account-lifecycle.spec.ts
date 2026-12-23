@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { createAccount, login, sql } from "./fixtures";
 import { signed } from "../../src/server/credentials.mjs";
 

@@ -1,4 +1,4 @@
-import {test,expect} from "@playwright/test";
+import {test,expect} from "./test";
 import {randomUUID} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {coachAndTrainee,login,workoutToday,sql} from "./fixtures";

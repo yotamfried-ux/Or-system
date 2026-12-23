@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { admin, coachAndTrainee, login, rpc, sql } from "./fixtures";
 
 // One day, two people, two devices: what the trainee writes is what the coach reads, and the other way round.

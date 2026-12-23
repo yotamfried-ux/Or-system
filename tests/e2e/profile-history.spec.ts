@@ -1,4 +1,4 @@
-import {expect,test} from "@playwright/test";
+import {expect,test} from "./test";
 import {coachAndTrainee,login,sql,workoutToday,rpc} from "./fixtures";
 
 test("coach and trainee can reach old measures and reports without losing unread alerts",async({page,context})=>{

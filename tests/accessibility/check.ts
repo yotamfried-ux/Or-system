@@ -2,6 +2,7 @@ import {expect,type Page} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {measureContrast} from "./contrast";
 import {tags,widths} from "./inventory";
+import {readBrokenText} from "./layout";
 
 export async function auditState(page:Page,label:string) {
   await page.evaluate(()=>document.fonts.ready.then(()=>true));
@@ -20,7 +21,7 @@ export async function auditState(page:Page,label:string) {
   expect.soft(await page.locator("html[dir=rtl][lang=he]").count(),label).toBe(1);
 }
 
-async function checkOverflow(page:Page,label:string) {
+async function checkOverflow(page:Page,label:string,squeezed=false) {
   const {delta,clipped,outside}=await page.evaluate(async()=>{
     await document.fonts.ready;
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -45,6 +46,7 @@ async function checkOverflow(page:Page,label:string) {
   });
   if(clipped.length) console.log("CLIPPED",label,JSON.stringify(clipped));
   expect.soft(clipped,label+" clipped text").toEqual([]);
+  expect.soft(await readBrokenText(page,squeezed),label+" split or squeezed text").toEqual([]);
   if(delta>1) console.log("OVERFLOW",label,delta,JSON.stringify(outside));
   expect.soft(delta,label).toBeLessThanOrEqual(1);
 }
@@ -53,7 +55,7 @@ export async function reflow(page:Page,label:string) {
   const original=page.viewportSize();
   for(const width of widths) {
     await page.setViewportSize({width,height:844});
-    await checkOverflow(page,label+" "+width);
+    await checkOverflow(page,label+" "+width,width>=375);
   }
   await page.setViewportSize({width:320,height:256});
   await checkOverflow(page,label+" 400%-equivalent");
@@ -80,6 +82,7 @@ export async function reflow(page:Page,label:string) {
   // CSS spacing override, independent of the text size simulation.
   await page.setViewportSize({width:375,height:844});
   const spacing=await page.addStyleTag({content:"html body * {line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}html body p{margin-block-end:2em!important}"});
+  await spacing.evaluate(el=>{(el as HTMLElement).dataset.auditSize="";});
   await checkOverflow(page,label+" spacing");
   await spacing.evaluate(el=>el.parentNode?.removeChild(el));
   if(original) await page.setViewportSize(original);

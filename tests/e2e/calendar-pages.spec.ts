@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { coachAndTrainee, extraRoster, login, rpc, sql, workoutToday } from "./fixtures";
 
 test("calendar pages the schedule and active assignments independently and retains historical names",async({page})=>{

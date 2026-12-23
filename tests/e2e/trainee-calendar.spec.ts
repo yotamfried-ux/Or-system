@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { coachAndTrainee, login, sql, workoutToday } from "./fixtures";
 
 test("trainee calendar reaches tied rows years outside the former five-week window", async ({ page }) => {

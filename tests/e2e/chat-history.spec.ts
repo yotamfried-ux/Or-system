@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { coachAndTrainee, extraRoster, login, sql } from "./fixtures";
 
 test("a busy thread cannot hide quiet conversations or lose timestamp ties", async ({page,context}) => {

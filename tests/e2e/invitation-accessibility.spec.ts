@@ -1,4 +1,4 @@
-import {test,expect} from "@playwright/test";
+import {test,expect} from "./test";
 import {randomUUID} from "node:crypto";
 import {coachAndTrainee,login,sql} from "./fixtures";
 import {auditState,reflow} from "../accessibility/check";

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 import { coachAndTrainee, login } from "./fixtures";
 
 // Regression for the axe-wide target-size failure at 390 px on /coach/account in the password-error state:

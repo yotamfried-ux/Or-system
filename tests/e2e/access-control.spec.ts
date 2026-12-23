@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { coachAndTrainee, login, sql } from "./fixtures";
 
 // Journey I (part): role separation, protected routes and logout, asserted against the server, not the UI alone.
