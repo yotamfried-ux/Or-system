@@ -62,6 +62,11 @@ type PendingTokenRow = {
   is_activation: boolean;
 };
 
+/** A screen that asks for the address, opened with it filled in. It is in the fragment, so no server or log sees it. */
+function accountLink(appUrl: string, screen: "login" | "reset", email: string): string {
+  return `${appUrl}/${screen}#email=${encodeURIComponent(email)}`;
+}
+
 function appBaseUrl(): string | null {
   return appOrigin();
 }
@@ -658,7 +663,7 @@ export async function stageEmailChange(db:PoolClient,requestId:string) {
     userId: row.user_id,
     tokenId: row.id,
     subject: "אישור כתובת האימייל החדשה",
-    bodyText: `היי,\n\nביקשת שהכניסה לחשבון שלך אצל אור תהיה מעכשיו עם הכתובת הזאת. נשאר רק לאשר.\n\nאישור הכתובת החדשה: ${link}\n\nהקישור תקף ל-20 דקות ולשימוש אחד. אחרי האישור נכנסים מחדש עם הכתובת החדשה.\nלא ביקשת את השינוי? אפשר להתעלם מההודעה, והכתובת לא תשתנה.\n`,
+    bodyText: `היי,\n\nביקשת שהכניסה לחשבון שלך אצל אור תהיה מעכשיו עם הכתובת הזאת. נשאר רק לאשר.\n\nאישור הכתובת החדשה: ${link}\n\nהקישור תקף ל-20 דקות ולשימוש אחד. אחרי האישור זו הכתובת לכניסה לחשבון.\nלא ביקשת את השינוי? אפשר להתעלם מההודעה, והכתובת לא תשתנה.\n`,
   });
   await enqueueInTransaction(db,{
     idempotencyKey: `email_change_notice:${row.id}`,
@@ -667,7 +672,7 @@ export async function stageEmailChange(db:PoolClient,requestId:string) {
     userId: row.user_id,
     tokenId: row.id,
     subject: "בקשה לשינוי כתובת האימייל שלך",
-    bodyText: `היי,\n\nקיבלנו בקשה להחליף את כתובת האימייל של החשבון שלך אצל אור לכתובת ${row.new_email}.\nהשינוי ייכנס לתוקף רק אחרי אישור מהכתובת החדשה.\n\nאם ביקשת את זה, אין צורך לעשות דבר. אם לא, כדאי לבחור סיסמה חדשה עכשיו ולעדכן את אור.\n\nבחירת סיסמה חדשה: ${appUrl}/reset\n`,
+    bodyText: `היי,\n\nקיבלנו בקשה להחליף את כתובת האימייל של החשבון שלך אצל אור לכתובת ${row.new_email}.\nהשינוי ייכנס לתוקף רק אחרי אישור מהכתובת החדשה.\n\nאם ביקשת את זה, אין צורך לעשות דבר. אם לא, כדאי לבחור סיסמה חדשה עכשיו ולעדכן את אור.\n\nבחירת סיסמה חדשה: ${accountLink(appUrl,"reset",row.email)}\n`,
   });
 }
 
@@ -740,7 +745,7 @@ export async function deliverExistingAccountNotice(email: string): Promise<boole
     subject: "כבר יש לך חשבון אצל אור",
     bodyText:
       `היי,\n\nקיבלנו בקשה לפתוח חשבון חדש עם כתובת האימייל הזאת, אבל כבר יש לך חשבון שמשויך אליה. אפשר פשוט להיכנס.\n\n` +
-      `כניסה לחשבון: ${appUrl}/login\n\nשכחתי סיסמה: ${appUrl}/reset\n\nלא ביקשת לפתוח חשבון? אפשר להתעלם מההודעה. החשבון שלך לא השתנה.\n`,
+      `כניסה לחשבון: ${accountLink(appUrl,"login",email)}\n\nשכחתי סיסמה: ${accountLink(appUrl,"reset",email)}\n\nלא ביקשת לפתוח חשבון? אפשר להתעלם מההודעה. החשבון שלך לא השתנה.\n`,
   }).catch(() => false);
 }
 
@@ -760,7 +765,7 @@ export async function deliverSecurityNotice(email: string, kind: keyof typeof se
     kind: "security_notice",
     recipientEmail: email,
     subject,
-    bodyText: `היי,\n\n${body}\n\nאם עשית את זה, הכול בסדר ואין צורך לעשות דבר. אם לא, כדאי לבחור סיסמה חדשה עכשיו ולכתוב לאור.\n\nבחירת סיסמה חדשה: ${appUrl}/reset\n`,
+    bodyText: `היי,\n\n${body}\n\nאם עשית את זה, הכול בסדר ואין צורך לעשות דבר. אם לא, כדאי לבחור סיסמה חדשה עכשיו ולכתוב לאור.\n\nבחירת סיסמה חדשה: ${accountLink(appUrl,"reset",email)}\n`,
   }).catch(() => false);
 }
 

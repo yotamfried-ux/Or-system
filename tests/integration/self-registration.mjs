@@ -135,7 +135,14 @@ test("registration gate, validation, verification, routing, entitlement and acco
     const notice = await waitMail(coachEmail, 1);
     assert.match(notice[0].subject, /כבר יש לך חשבון/, "existing account receives a notice instead of a link");
     assert.equal(linkIn(notice[0], "/auth/verify"), undefined, "the notice grants nothing");
-    for (const target of ["/login", "/reset"]) assert.ok(notice[0].html.includes(`<a href="${app}${target}"`), `the notice leads to ${target}`);
+    const notified = await (await browser.newContext()).newPage();
+    for (const target of ["/login", "/reset"]) {
+      const href = new RegExp(`<a href="(${app}${target}#email=[^"]+)"`).exec(notice[0].html)?.[1];
+      assert.ok(href, `the notice leads to ${target}`);
+      await notified.goto("about:blank"); await notified.goto(href);
+      await notified.waitForFunction((v) => document.querySelector("#email")?.value === v, coachEmail);
+      assert.ok(!notified.url().includes("#"), "the address leaves the address bar");
+    }
     const header = await fetch(/<img src="([^"]+)"/.exec(notice[0].html)[1]);
     assert.equal(header.headers.get("content-type"), "image/png", "the logo in the message is served");
     assert.equal(header.headers.get("cross-origin-resource-policy"), "cross-origin", "mail clients may show the logo");
@@ -278,15 +285,31 @@ test("registration gate, validation, verification, routing, entitlement and acco
     assert.ok(change, "confirmation sent to the new address");
     assert.equal(sql("select count(*) from auth.users where lower(email)=:'a0'", moved), "0", "not changed before confirmation");
     await page.goto(change);
-    await page.waitForURL((u) => u.pathname === "/login", { timeout: 15000 });
+    // This browser was signed in, authenticator included, and stays in the account.
+    await page.waitForURL((u) => u.pathname === "/app/account", { timeout: 15000 });
+    assert.ok(await page.getByText("כתובת האימייל עודכנה").isVisible(), "the change is confirmed on screen");
     assert.equal(sql("select count(*) from auth.users where lower(email)=:'a0'", moved), "1", "changed after confirmation");
+    // Elsewhere the link opens nothing: only the password is left to type.
+    const again = `again.${id}@example.com`;
+    await page.click("summary:has-text('שינוי כתובת האימייל')");
+    await page.fill("#ac-email", again);
+    await page.locator("form:has(#ac-email) input[name=current]").fill(next);
+    await page.locator("form:has(#ac-email) button[type=submit]").click();
+    const elsewhere = await (await browser.newContext()).newPage();
+    await elsewhere.goto(linkIn((await waitMail(again, 1))[0], "/auth/email"));
+    await elsewhere.waitForURL((u) => u.pathname === "/login", { timeout: 15000 });
+    await elsewhere.waitForFunction((v) => document.querySelector("#email")?.value === v, again);
+    await elsewhere.goto(`${app}/app`);
+    assert.equal(path(elsewhere), "/login", "a stranger's browser is not signed in");
+    await page.goto(`${app}/app`);
+    assert.equal(path(page), "/login", "the earlier session ended with the change");
 
     // Forgotten password via email link.
     await page.goto(`${app}/reset`);
-    await page.fill("#email", moved);
+    await page.fill("#email", again);
     await page.click("form:has(#email) button[type=submit]");
     await page.getByText("נשלח אליה קישור").waitFor();
-    const reset = linkIn((await waitMail(moved, 2)).at(-1), "/auth/callback");
+    const reset = linkIn((await waitMail(again, 2)).at(-1), "/auth/callback");
     assert.ok(reset, "reset link delivered");
     await page.goto(reset);
     await page.waitForURL((u) => u.pathname === "/reset/update", { timeout: 15000 });
@@ -294,8 +317,11 @@ test("registration gate, validation, verification, routing, entitlement and acco
     await page.fill("input[name=password]", recovered);
     await page.fill("input[name=confirm]", recovered);
     await page.click("form:has(input[name=confirm]) button[type=submit]");
-    await page.waitForURL((u) => u.pathname === "/login", { timeout: 15000 });
-    await signIn(page, moved, next);
+    // The new password is not asked for again, but a reset never skips the authenticator.
+    await page.waitForURL((u) => u.pathname === "/login/code", { timeout: 15000 });
+    await page.goto(`${app}/app`);
+    assert.equal(path(page), "/login", "no access before the code");
+    await signIn(page, again, next);
     assert.equal(path(page), "/login", "password before recovery rejected");
   } finally {
     await browser.close();
@@ -321,9 +347,20 @@ test("invitation: the message activates the account", async () => {
     await page.fill("input[name=password]", password);
     await page.fill("input[name=confirm]", password);
     await page.click("form:has(input[name=confirm]) button[type=submit]");
-    await page.waitForURL((u) => u.pathname === "/login", { timeout: 15000 });
-    await signIn(page, email, password);
-    assert.ok(["/onboarding", "/app"].includes(path(page)), `the invited trainee is in (${path(page)})`);
+    await page.waitForURL((u) => u.pathname === "/onboarding", { timeout: 15000 });
+    assert.ok(await page.getByText("החשבון נפתח").isVisible(), "straight in, without signing in again");
+    // The same for a forgotten password.
+    await page.context().clearCookies();
+    await page.goto(`${app}/reset`);
+    await page.fill("#email", email);
+    await page.click("form:has(#email) button[type=submit]");
+    await page.getByText("נשלח אליה קישור").waitFor();
+    await page.goto(linkIn((await waitMail(email, 2)).at(-1), "/auth/callback"));
+    await page.waitForURL((u) => u.pathname === "/reset/update", { timeout: 15000 });
+    await page.fill("input[name=password]", password + "2");
+    await page.fill("input[name=confirm]", password + "2");
+    await page.click("form:has(input[name=confirm]) button[type=submit]");
+    await page.waitForURL((u) => ["/app", "/onboarding"].includes(u.pathname), { timeout: 15000 });
   } finally {
     await browser.close();
   }

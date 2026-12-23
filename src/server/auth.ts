@@ -93,6 +93,22 @@ export async function requestIdentity() {
     store.set("or_mfa","",options(0));
     return ok;
   }
+  /** Sign this browser in to an account that has just proved itself, so it is not asked again. An authenticator still
+   *  has its say, unless this browser already passed it. Null when the account may not sign in. */
+  async function beginSession(uid:string, factorPassed=false):Promise<{factor:boolean}|null> {
+    const id=randomUUID();
+    const row=await withRequestContext(identity,async db=>(await db.query<{aal:string}>(
+      `insert into auth.sessions(id,user_id,aal,not_after,created_at,updated_at)
+       select $1,u.id,k.aal,now()+case when k.aal='aal1' then $3 else 300 end*interval '1 second',now(),now()
+       from auth.users u cross join lateral (select case when not $4 and auth.requires_login_factor(u.id) then 'mfa_pending' else 'aal1' end as aal) k
+       where u.id=$2 and ${validUser} returning aal`,[id,uid,lifetime,factorPassed])).rows[0]);
+    if(!row) return null;
+    await signOut();
+    const factor=row.aal==="mfa_pending";
+    const expires=new Date(Date.now()+(factor?300:lifetime)*1000);
+    store.set(factor?"or_mfa":"or_session",signSessionCookie(id,expires),sessionCookieOptions(expires));
+    return {factor};
+  }
   async function signInWithPassword({email,password}:{email:string;password:string}):Promise<{error:null|{message:string};factor?:boolean}> {
     email=email.trim().toLowerCase();
     if (!email || email.length>254 || !password || password.length>1024 || !await allowed(email,"login")) return unavailable;
@@ -242,7 +258,8 @@ export async function requestIdentity() {
     store.set("or_recovery",code,options(1200));
     return ok;
   }
-  async function updateUser({password}:{password:string}) {
+  /** Set the password from a one-use link and continue signed in: the link and the new password were just proved. */
+  async function updateUser({password}:{password:string}):Promise<{error:null|{message:string};session?:{factor:boolean}|null}> {
     const token=store.get("or_recovery")?.value;
     const id=verified("recovery",token);
     if(!id || !isValidPassword(password)) return unavailable;
@@ -254,18 +271,18 @@ export async function requestIdentity() {
           and (c.banned_until is null or c.banned_until<=now())
           and (r.invitation_id is not null or c.email_confirmed_at is not null) for update of c`,[id,createHash("sha256").update(token!).digest("hex")]);
       const uid=result.rows[0]?.user_id;
-      if(!uid) return false;
+      if(!uid) return null;
       const used=await db.query("update auth.password_reset_tokens set used_at=now() where id=$1 and used_at is null and expires_at>now()",[id]);
-      if(!used.rowCount) return false;
+      if(!used.rowCount) return null;
       if(result.rows[0].invitation_id) await db.query("select auth.activate_relationship($1)",[id]);
       await db.query("update auth.password_reset_tokens set used_at=now() where user_id=$1 and used_at is null",[uid]);
       await db.query("update auth.users set password_hash=$2,password_change_required=false where id=$1",[uid,hash]);
       await db.query("update auth.sessions set revoked_at=now(),not_after=now() where user_id=$1",[uid]);
-      return true;
+      return uid as string;
     });
     if(!changed) return unavailable;
     await signOut();
-    return ok;
+    return {error:null,session:await beginSession(changed)};
   }
   // ---- authenticated account management -------------------------------------------------------------------
   async function credential(uid:string) {
@@ -380,14 +397,18 @@ export async function requestIdentity() {
     });
     return (await deliverEmailChange(id).catch(()=>false)) ? "sent" as const : "sent_unverified" as const;
   }
-  async function applyEmailChange(code:string) {
+  /** Confirm the new address. The browser that was signed in to this account stays signed in. Any other one signs in
+   *  with the password: a mistyped address belongs to a stranger, and one press must not open the account to them. */
+  async function applyEmailChange(code:string):Promise<{signedIn:boolean;email:string}|null> {
     const id=verified("email-change",code);
-    if(!id) return false;
+    if(!id) return null;
+    const before=await user();
     const changed=await withRequestContext(identity,async db=>(await db.query<{uid:string|null}>(
       "select auth.apply_email_change($1,$2) as uid",[id,createHash("sha256").update(code).digest("hex")])).rows[0]?.uid);
-    if(!changed) return false;
+    if(!changed) return null;
     await signOut();
-    return true;
+    const signedIn=before?.id===changed && !!await beginSession(changed,true);
+    return {signedIn,email:(await credential(changed))?.email??""};
   }
   /** Remove the sign-in authenticator (trainee accounts only; the owner's is reset by the operator). */
   async function removeFactor(password:string) {

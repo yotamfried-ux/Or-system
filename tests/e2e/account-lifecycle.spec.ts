@@ -45,7 +45,6 @@ test("first-time activation: Hebrew password setup, validation feedback, activat
   await page.goto(link.url);
   await page.waitForURL(/\/reset\/update$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ברוכים הבאים! בוחרים סיסמה לחשבון");
-  await expect(page.getByText("1 מתוך 2")).toBeVisible();
 
   const pw = page.getByLabel("סיסמה חדשה", { exact: true });
   const confirm = page.getByLabel("אימות הסיסמה", { exact: true });
@@ -67,11 +66,9 @@ test("first-time activation: Hebrew password setup, validation feedback, activat
   await expect(page.getByRole("list", { name: "דרישות הסיסמה" }).locator("li[data-ok]")).toHaveCount(3);
   await page.getByRole("button", { name: "הפעלת החשבון" }).click();
 
-  await page.waitForURL(/\/login\?activated=1/);
-  await expect(page.getByRole("status").filter({ hasText: "החשבון הופעל" })).toBeVisible();
-  expect(sql(`select used_at is not null from auth.password_reset_tokens where id=${q(link.rid)}`)).toBe("t");
-  await signIn(page, coach.email, password);
+  // Straight into the account, without typing the same details again.
   await page.waitForURL(/\/coach$/);
+  expect(sql(`select used_at is not null from auth.password_reset_tokens where id=${q(link.rid)}`)).toBe("t");
   await expect(page.getByRole("navigation", { name: "ניווט ראשי" }).first()).toBeVisible();
 
   // Reused link: refused, with a way forward.
@@ -184,7 +181,8 @@ test("forgotten password: neutral response, single-use expiring link, new passwo
   await page.getByLabel("סיסמה חדשה", { exact: true }).fill(next);
   await page.getByLabel("אימות הסיסמה", { exact: true }).fill(next);
   await page.getByRole("button", { name: "שמירת הסיסמה" }).click();
-  await page.waitForURL(/\/login\?reset=done/);
+  await page.waitForURL(/\/coach$/);
+  await page.context().clearCookies();
   await signIn(page, coach.email, coach.password);
   await loginRefused(page);
   await signIn(page, coach.email, next);

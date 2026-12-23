@@ -113,7 +113,9 @@ export async function updatePassword(_: PasswordState, form: FormData): Promise<
   if (form.get("password") !== form.get("confirm")) return { error: "האימות אינו זהה לסיסמה. כדאי להקליד שוב את שתיהן.", field: "confirm" };
   const { auth } = await requestIdentity();
   const kind = await auth.recoveryKind();
-  const { error } = await auth.updateUser({ password: p.data });
+  const { error, session } = await auth.updateUser({ password: p.data });
   if (error) return { error: "הקישור פג או כבר נוצל, ולכן הסיסמה לא נשמרה. אפשר לבקש קישור חדש בעמוד \"שכחתי סיסמה\".", field: "form" };
-  redirect(kind === "activation" ? "/login?activated=1" : "/login?reset=done");
+  if (!session) redirect(kind === "activation" ? "/login?activated=1" : "/login?reset=done");
+  if (session.factor) redirect("/login/code");
+  return routeSignedIn(kind === "activation" ? "/onboarding?welcome=1" : "");
 }

@@ -4,11 +4,13 @@ import { useActionState } from "react";
 import { signIn, type AuthState } from "../actions";
 import { Icon } from "@/components/ui/icons";
 import { PasswordField } from "@/components/auth/password-field";
+import { PrefillEmail } from "@/components/auth/prefill-email";
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signIn, {});
   return (
     <form action={action} className="stack" noValidate>
+      <PrefillEmail target="email" />
       <input type="hidden" name="next" value={next} />
       <div className="field">
         <label htmlFor="email">כתובת אימייל</label>

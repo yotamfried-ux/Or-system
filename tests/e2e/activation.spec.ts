@@ -23,7 +23,8 @@ test("invitation requires mailbox control, activation is single-use and reset re
   const activation=link();
   expect(sql(`select count(*) from auth.users where email='${email}' and email_confirmed_at is not null`)).toBe("0");
   await change(activation,password);
-  await page.waitForURL("**/login?activated=1");
+  await page.waitForURL("**/onboarding?welcome=1");
+  await page.context().clearCookies();
   await page.goto(activation);
   await expect(page.getByRole("heading",{name:"הקישור כבר לא בתוקף"})).toBeVisible();
   await expect(page.locator("#password")).toHaveCount(0);
@@ -40,6 +41,6 @@ test("invitation requires mailbox control, activation is single-use and reset re
   await page.getByRole("button", { name: "שליחת קישור" }).click();
   await expect(page.getByRole("status").filter({hasText:"נשלח אליה קישור"})).toBeVisible();
   await change(link(),randomUUID());
-  await page.waitForURL("**/login?reset=done");
-  expect(sql(`select count(*) from auth.sessions s join auth.users u on u.id=s.user_id where u.email='${email}' and revoked_at is null`)).toBe("0");
+  await page.waitForURL("**/onboarding");
+  expect(sql(`select count(*) from auth.sessions s join auth.users u on u.id=s.user_id where u.email='${email}' and revoked_at is null`)).toBe("1");
 });

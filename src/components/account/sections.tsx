@@ -18,13 +18,14 @@ export function AccountHeader({ name, kicker = "החשבון שלי", children }
   );
 }
 
-export function ProfileSection({ name, email, role, emailDelivery, note, children }: {
-  name: string | null; email: string | null; role: string; emailDelivery: boolean; note: string; children?: React.ReactNode;
+export function ProfileSection({ name, email, role, emailDelivery, note, emailChanged, children }: {
+  name: string | null; email: string | null; role: string; emailDelivery: boolean; note: string; emailChanged?: boolean; children?: React.ReactNode;
 }) {
   return (
     <section id="profile" className="panel acct-sec" aria-labelledby="pf-t">
       <div className="acct-sec__head"><h2 id="pf-t">פרטים אישיים</h2><p>{note}</p></div>
       <div className="stack">
+        {emailChanged && <p className="banner banner--ok" role="status"><Icon name="check" size={18} />כתובת האימייל עודכנה. מעכשיו נכנסים עם הכתובת החדשה.</p>}
         <NameForm current={name ?? ""} />
         {children}
         <dl className="acct-facts">

@@ -11,7 +11,7 @@ import { verifyFactor } from "./actions";
 
 export const metadata = { title: "החשבון שלי" };
 
-type SP = { password?: string; factor?: string; verified?: string; devices?: string };
+type SP = { password?: string; factor?: string; verified?: string; devices?: string; email?: string };
 
 export default async function Account({ searchParams }: { searchParams: Promise<SP> }) {
   const s = await requireCoach({ passwordChange: true });
@@ -27,7 +27,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <a href="#profile">פרטים</a><a href="#password">סיסמה</a>{s.caps.owner && <a href="#factor">אימות דו-שלבי</a>}<a href="#devices">מכשירים</a>
       </nav>
 
-      <ProfileSection name={s.displayName} email={s.email} role={s.caps.owner ? "מאמנת · בעלת העסק" : "מאמנת"} emailDelivery={emailConfigured()}
+      <ProfileSection emailChanged={sp.email === "changed"} name={s.displayName} email={s.email} role={s.caps.owner ? "מאמנת · בעלת העסק" : "מאמנת"} emailDelivery={emailConfigured()}
         note="כך השם מופיע למתאמנים בהודעות ובאפליקציה." />
       <PasswordSection changed={sp.password === "changed"} />
 
