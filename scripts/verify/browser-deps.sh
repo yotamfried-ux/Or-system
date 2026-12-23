@@ -15,6 +15,11 @@ packages() { # seconds, browsers...
 }
 if ! packages "${FIRST_LIMIT:-180}" "$@"; then
   echo "::warning::System packages did not install in time. Trying another mirror."
+  # A stopped package manager may leave dpkg finishing its current step with the lock held (deployment 51418107694).
+  for ((waited = 0; waited < ${LOCK_LIMIT:-120}; waited += 2)); do
+    sudo fuser -s /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock || break
+    sleep 2
+  done
   sudo dpkg --configure -a
   if [[ -f "$mirrors" ]]; then sudo sed -i '/azure\.archive\.ubuntu\.com/d' "$mirrors"; fi
   [[ -s "$mirrors" ]] || echo "http://archive.ubuntu.com/ubuntu/" | sudo tee "$mirrors" >/dev/null
