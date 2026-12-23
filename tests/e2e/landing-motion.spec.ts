@@ -14,8 +14,27 @@ const hitAtCentre = (s: string) => {
   el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
   const r = el.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-  return hit && el.contains(hit) ? "ok" : `covered by ${hit?.className || hit?.tagName}`;
+  if (hit && el.contains(hit)) return "ok";
+  // What each face of a flip card is doing, in letters and digits only: CI prints this phrase and nothing else.
+  const faces = [...(el.closest(".v5-svc-flip")?.querySelectorAll(".v5-svc-face") ?? [])].map((face) => {
+    const style = getComputedStyle(face);
+    const turned = style.transform === "none" ? "flat" : `m${Math.round(new DOMMatrix(style.transform).m11 * 100)}`;
+    const moves = face.getAnimations().map((a) => `${a.playState}${Math.round(Number(a.currentTime))}`).join("-") || "still";
+    return `${turned} ${style.visibility} ${moves}`;
+  });
+  return `covered by ${String(hit?.className || hit?.tagName).split(" ")[0]} ${faces.join(" ")}`;
 };
+
+/** Wait for `sel` to take the tap. A failure also says whether it recovered on its own three seconds later. */
+async function expectTappable(page: Page, sel: string) {
+  let last = "";
+  try { await expect.poll(async () => (last = await page.evaluate(hitAtCentre, sel)), { timeout: 3_000 }).toBe("ok"); }
+  catch (error) {
+    if (page.isClosed() || !last || last === "ok") throw error;
+    await page.waitForTimeout(3_000);
+    throw new Error(`Timeout 3000ms: ${last}; later: ${await page.evaluate(hitAtCentre, sel)}`, { cause: error });
+  }
+}
 
 async function motion(page: Page) {
   await page.goto("/");
@@ -25,15 +44,18 @@ async function motion(page: Page) {
 
   const card = page.locator("[data-card=private]");
   await card.scrollIntoViewIfNeeded();
-  await card.locator(".v5-svc-face--front .v5-svc-more").click();
-  await expect(card).toHaveClass(/v5-is-flipped/);
   const back = card.locator(".v5-svc-face--back");
-  await expect(back).toHaveCSS("visibility", "visible");
-  // After the turn the back face is what is painted and hit-testable, not the (mirrored) front.
-  await expect.poll(() => page.evaluate(hitAtCentre, "[data-card=private] .v5-svc-face--back h4"), { timeout: 3_000 }).toBe("ok");
-  await back.locator(".v5-svc-back").click();
-  await expect(card).not.toHaveClass(/v5-is-flipped/);
-  await expect.poll(() => page.evaluate(hitAtCentre, "[data-card=private] .v5-svc-face--front .v5-svc-more"), { timeout: 3_000 }).toBe("ok");
+  // Several turns: a side that sometimes stays dead after the flip must not pass on a lucky first try.
+  for (let turn = 0; turn < 8; turn++) {
+    await card.locator(".v5-svc-face--front .v5-svc-more").click();
+    await expect(card).toHaveClass(/v5-is-flipped/);
+    await expect(back).toHaveCSS("visibility", "visible");
+    // After the turn the back face is what is painted and hit-testable, not the (mirrored) front.
+    await expectTappable(page, "[data-card=private] .v5-svc-face--back h4");
+    await back.locator(".v5-svc-back").click();
+    await expect(card).not.toHaveClass(/v5-is-flipped/);
+    await expectTappable(page, "[data-card=private] .v5-svc-face--front .v5-svc-more");
+  }
 
   // Section headings reveal fully once scrolled into view.
   await page.locator(".v5-svc-head h2").scrollIntoViewIfNeeded();
@@ -50,6 +72,7 @@ async function motion(page: Page) {
 }
 
 test("motion on: hero settles visible, headline text stays contiguous, flip card shows its back face", async ({ page, playwright, browserName }) => {
+  test.slow();
   // The Linux WebKit build sometimes segfaults in its own compositor thread (libWPEWebKit, ThreadedCompositor),
   // which iOS does not use. Start again in a new browser only when the engine died. A failed check still fails.
   let current = page;
@@ -57,7 +80,6 @@ test("motion on: hero settles visible, headline text stays contiguous, flip card
     try { return await motion(current); }
     catch (error) {
       if (browserName !== "webkit" || crashes === 2 || !/Target crashed|Target page, context or browser has been closed/.test(String(error))) throw error;
-      test.slow();
       test.info().annotations.push({ type: "webkit-engine-crash", description: `attempt ${crashes + 1}` });
       const browser = await playwright.webkit.launch();
       current = await (await browser.newContext()).newPage();

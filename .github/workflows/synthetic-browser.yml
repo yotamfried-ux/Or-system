@@ -143,7 +143,7 @@ jobs:
             # No screenshots, request bodies, snapshots, identities or stack traces in public output.
             # Symptoms are fixed phrases and CSS class names only.
             jq -c 'def symptoms: (.message // "") | gsub("\u001b\\[[0-9;]*m";"") |
-                [scan("covered by [A-Za-z0-9_ -]{1,75}|Timeout:? +[0-9]+ ?ms|not (?:visible|stable|focused)|Target crashed|Received: +(?:true|false|[0-9.]+)")] | unique;
+                [scan("covered by [A-Za-z0-9_ -]{1,120}|Timeout:? +[0-9]+ ?ms|not (?:visible|stable|focused)|Target crashed|Received: +(?:true|false|[0-9.]+)")] | unique;
               .. | objects | select(has("tests") and has("file") and has("line")) |
               . as $spec | .tests[] | select(.status!="expected") |
               {file:$spec.file,line:$spec.line,status,results:[.results[] |
