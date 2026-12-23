@@ -27,6 +27,8 @@ group by 1,2,3 order by 1,2,3;
 
 For expired final attempts, compare the provider receipt and event history before deciding on any reissue. Suppress further sends to complained or invalid addresses. Correct configuration before attempting a fresh challenge. Never requeue entire classes of messages, reuse expired links or force a sent status. Use the user-initiated resend or recovery flow for a new challenge. Inspect the aggregate `email_queue` log and heartbeat for delayed, dead, expired and adverse counts.
 
+A coach's invitation is sent as soon as it is created (kind `invite`, key `invitation:<id>`). Its link opens `/auth/invitation` with a proof that exists only in the message, so the invited person continues straight to choosing a password without a second message. The coach also sees a plain `/join` link, which carries no proof and still asks for a confirmation message. If the message cannot be sent, the screen says so and offers that link.
+
 ## Local verification
 
 On a new disposable loopback database run `npx vitest run -c vitest.database.config.ts` with the runtime role. For browser verification start the built application with `OR_EPHEMERAL=1`, `EMAIL_PROVIDER=test_loopback`, `EMAIL_API_URL_LOOPBACK=http://127.0.0.1:3199/emails`, synthetic sender, local origin and synthetic webhook secret. Enable the registration gate only in that isolated process. Run `node --test --test-concurrency=1 tests/integration/{self-registration,first-password,resend-webhook}.mjs`. Never configure a real provider for this test.

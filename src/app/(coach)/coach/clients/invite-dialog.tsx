@@ -24,7 +24,8 @@ export function InviteDialog({ defaultOpen = false }: { defaultOpen?: boolean })
 // validation state and clipboard feedback before the next invitation.
 function InvitationForm() {
   const [state, action, pending] = useActionState<InviteState, FormData>(invite, {});
-  const [email, setEmail] = useState("");
+  // A lead's address arrives in the fragment. The portal renders in the browser only.
+  const [email, setEmail] = useState(() => typeof window === "undefined" ? "" : new URLSearchParams(window.location.hash.slice(1)).get("email") ?? "");
   const [copyState, setCopyState] = useState<"idle"|"copied"|"denied">("idle");
   const emailRef = useRef<HTMLInputElement>(null);
   const linkRef = useRef<HTMLInputElement>(null);
@@ -47,26 +48,26 @@ function InvitationForm() {
 
   return state.link ? (
     <div className="stack">
-      <p className="banner banner--ok" role="status"><Icon name="check" /><span>ההזמנה נוצרה עבור <bdi>{state.email}</bdi>.</span></p>
-      <Dialog.Description className="muted">ההזמנה לא נשלחת מכאן במייל. העתיקי את הקישור ושלחי אותו למתאמנת, למשל בוואטסאפ. הקישור תקף לזמן מוגבל ומתאים רק לכתובת הזו.</Dialog.Description>
+      <p className="banner banner--ok" role="status"><Icon name="check" /><span>{state.sent ? "ההזמנה נשלחה במייל אל" : "ההזמנה נוצרה עבור"} <bdi>{state.email}</bdi>.</span></p>
+      <Dialog.Description className="muted">{state.sent ? "אין צורך לעשות עוד דבר. המתאמנת תבחר סיסמה מתוך המייל ותמשיך לשאלון. אם המייל לא הגיע, אפשר לשלוח לה גם את הקישור הזה, למשל בוואטסאפ." : "המייל לא נשלח הפעם. העתיקי את הקישור ושלחי אותו למתאמנת, למשל בוואטסאפ."} ההזמנה תקפה לשבוע ומתאימה רק לכתובת הזו.</Dialog.Description>
       <div className="field"><label htmlFor="inv-link">קישור הצטרפות</label><input ref={linkRef} id="inv-link" className="input ltr" readOnly value={state.link} onFocus={(e) => e.currentTarget.select()} /></div>
       <div className="dialog-actions">
-        <button className="btn btn--primary" onClick={copyLink}><Icon name="link" />העתקת הקישור</button>
-        <Dialog.Close asChild><button className="btn btn--quiet">סגירה</button></Dialog.Close>
+        <button className={`btn ${state.sent ? "btn--quiet" : "btn--primary"}`} onClick={copyLink}><Icon name="link" />העתקת הקישור</button>
+        <Dialog.Close asChild><button className={`btn ${state.sent ? "btn--primary" : "btn--quiet"}`}>סגירה</button></Dialog.Close>
       </div>
       {copyState==="copied" && <p role="status">הקישור הועתק</p>}
       {copyState==="denied" && <p role="alert">לא ניתן להעתיק אוטומטית. אפשר להעתיק את הקישור המסומן ידנית.</p>}
     </div>
   ) : (
     <form action={action} className="stack" noValidate>
-      <Dialog.Description className="muted">המתאמנת תצטרף עם כתובת המייל הזו בלבד. אחרי ההצטרפות היא תמלא פרטים, הצהרת בריאות ותקנון.</Dialog.Description>
+      <Dialog.Description className="muted">ההזמנה תישלח לכתובת הזו במייל, ורק איתה אפשר להצטרף. אחרי ההצטרפות היא תמלא פרטים, הצהרת בריאות ותקנון.</Dialog.Description>
       <div className="field">
         <label htmlFor="inv-email">אימייל של המתאמנת</label>
         <input ref={emailRef} value={email} onChange={event=>setEmail(event.target.value)} id="inv-email" name="email" type="email" className="input ltr" autoComplete="off" required aria-invalid={state.error ? true : undefined} aria-describedby={state.error ? "inv-err" : undefined} />
         {state.error && <p id="inv-err" className="error" role="alert"><Icon name="alert" size={16} />{state.error}</p>}
       </div>
       <div className="dialog-actions">
-        <button className="btn btn--primary" disabled={pending}>{pending ? "יוצרת הזמנה…" : "יצירת הזמנה"}</button>
+        <button className="btn btn--primary" disabled={pending}>{pending ? "שולחת הזמנה…" : "שליחת הזמנה"}</button>
         <Dialog.Close asChild><button type="button" className="btn btn--quiet">ביטול</button></Dialog.Close>
       </div>
     </form>

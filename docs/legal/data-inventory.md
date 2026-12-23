@@ -12,7 +12,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 |---|---|---|---|---|---|
 | `public.profiles` | Account role and display name | display_name; role | trainee / coach | own profile; counterpart of an active relationship (profile_read); owner via RPC (display_name) | pending O08 |
 | `public.coach_trainees` | Coach-trainee relationship | coach_id, trainee_id, closed_at | trainee | relationship members (relationship_read); owner via RPC (customer list) | pending O08 |
-| `or_private.invitations` | Coach invitation tokens | email_digest (unsalted SHA-256 of email, pseudonymous) | trainee (prospective) | service only (definer RPCs); owner sees pending count only | pending O08 |
+| `or_private.invitations` | Coach invitation tokens; the invited address is kept only in the `auth.email_outbox` message (kind `invite`) | email_digest (unsalted SHA-256 of email, pseudonymous) | trainee (prospective) | service only (definer RPCs); owner sees pending count only | pending O08 |
 | `or_private.audit_events` | Audit trail, no payloads | actor_id, relationship_id, subject_id; details (counts, key names, outcome) | system | service only (no grants) | pending O08 |
 | `or_private.rate_windows` | Rate-limit counters | actor_id | system | service only (definer) | pending O08 |
 | `public.notifications` | In-app notifications | recipient_id; kind reveals events (checkin_pain, pain_reported, health_clearance_required); no body text | trainee / coach | recipient, when the relationship is accessible (notification_read) | pending O08 |
