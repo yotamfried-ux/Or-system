@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import {publicRoutes,transitions,factor} from "../accessibility/inventory";
 import {auditState,reflow} from "../accessibility/check";
 import {coachAndTrainee,login} from "./fixtures";

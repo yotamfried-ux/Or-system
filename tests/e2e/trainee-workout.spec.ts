@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { coachAndTrainee, login, sql, workoutToday } from "./fixtures";
 
 // U01, U05, U06-adjacent, R14–R16, N05: start, log sets through the queue, finish; assert authoritative DB state.

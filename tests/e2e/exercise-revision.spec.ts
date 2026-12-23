@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { randomUUID } from "node:crypto";
 import { createAccount, login, rpc, sql } from "./fixtures";
 

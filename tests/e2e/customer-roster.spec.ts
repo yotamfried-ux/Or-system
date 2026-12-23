@@ -1,4 +1,4 @@
-import {test,expect} from "@playwright/test";
+import {test,expect} from "./test";
 import {randomUUID} from "node:crypto";
 import {admin,rpc,sql} from "./fixtures";
 import {synthetic} from "../../scripts/verify/fixture.mjs";

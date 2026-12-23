@@ -1,4 +1,4 @@
-import {test,expect} from "@playwright/test";
+import {test,expect} from "./test";
 
 // A 320 CSS px viewport models the available width at 400% of 1280.
 // Text-only scaling is simulated separately for px-sized labels as well as rem.

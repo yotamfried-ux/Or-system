@@ -1,4 +1,4 @@
-import {test,expect} from "@playwright/test";
+import {test,expect} from "./test";
 import {coachAndTrainee,login,rpc,sql} from "./fixtures";
 import {Client} from "pg";
 import {db} from "../../scripts/verify/fixture.mjs";

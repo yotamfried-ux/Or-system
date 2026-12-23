@@ -328,6 +328,55 @@ test("registration gate, validation, verification, routing, entitlement and acco
   }
 });
 
+test("invitation: the coach only enters an address and one message opens the account", async () => {
+  const email = `Mailed.${randomUUID()}@example.com`, lower = email.toLowerCase(), password = `Mailed-${randomUUID()}`;
+  const coach = randomUUID(), coachPassword = `Coach-${randomUUID()}`;
+  sql(`insert into auth.users(id,email,password_hash,email_confirmed_at) values(:'a0',:'a0'||'@example.com',:'a1',now());
+       update public.profiles set role='coach',display_name='מאמנת סינתטית' where id=:'a0';`, coach, await passwordHash(coachPassword));
+  const browser = await chromium.launch({executablePath:process.env.OR_TEST_CHROMIUM});
+  try {
+    const page = await (await browser.newContext()).newPage();
+    await page.goto(`${app}/login`);
+    await page.fill("#email", `${coach}@example.com`);
+    await page.fill("#password", coachPassword);
+    await page.click("form:has(#password) button[type=submit]");
+    await page.waitForURL((u) => u.pathname.startsWith("/coach") || u.pathname.startsWith("/login/"), { timeout: 15000 });
+    await page.goto(`${app}/coach/clients?invite=1`);
+    await page.fill("#inv-email", email);
+    await page.getByRole("button", { name: "שליחת הזמנה" }).click();
+    await page.getByText("ההזמנה נשלחה במייל אל").waitFor();
+    assert.ok(await page.getByLabel("קישור הצטרפות").isVisible(), "the link stays available as a backup");
+    const [message] = await waitMail(lower, 1);
+    assert.equal(message.subject, "אור הזמינה אותך להתאמן איתה");
+    const link = linkIn(message, "/auth/invitation");
+    assert.ok(link, "invitation link delivered");
+    // The proof belongs to this address and this invitation only.
+    const other = await (await browser.newContext()).newPage();
+    await other.goto(link.replace(encodeURIComponent(lower), encodeURIComponent("other@example.com")));
+    await other.waitForURL((u) => u.pathname === "/join" && u.searchParams.get("state") === "invalid", { timeout: 15000 });
+    await other.goto(link.replace(/#code=./, (m) => "#code=" + (m.at(-1) === "0" ? "1" : "0")));
+    await other.waitForURL((u) => u.pathname === "/join" && u.searchParams.get("state") === "invalid", { timeout: 15000 });
+    // The invited person: one press, a password, the questionnaire.
+    const guest = await (await browser.newContext()).newPage();
+    await guest.goto(link);
+    await guest.waitForURL((u) => u.pathname === "/reset/update", { timeout: 15000 });
+    assert.equal(sql(`select count(*) from auth.password_reset_tokens r join auth.users u on u.id=r.user_id where u.email=:'a0' and r.delivered_at is null`, lower), "0", "nothing left for the mail worker");
+    await guest.fill("input[name=password]", password);
+    await guest.fill("input[name=confirm]", password);
+    await guest.click("form:has(input[name=confirm]) button[type=submit]");
+    await guest.waitForURL((u) => u.pathname === "/onboarding", { timeout: 15000 });
+    assert.equal(sql(`select count(*) from public.coach_trainees c join auth.users u on u.id=c.trainee_id where u.email=:'a0' and c.coach_id=:'a1'`, lower, coach), "1");
+    assert.equal(inbox(lower).length, 1, "one message is enough");
+    // Pressed again later, elsewhere: sign in, with the address filled in.
+    const later = await (await browser.newContext()).newPage();
+    await later.goto(link);
+    await later.waitForURL((u) => u.pathname === "/login" && u.searchParams.get("next")?.startsWith("/join?token="), { timeout: 15000 });
+    await later.waitForFunction((v) => document.querySelector("#email")?.value === v, lower);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("invitation: the message activates the account", async () => {
   const id = randomUUID(), email = `invited.${id}@example.com`, token = randomBytes(32).toString("hex"), password = `Invited-${randomUUID()}`;
   sql(`insert into or_private.invitations(coach_id,email_digest,token_digest,expires_at)

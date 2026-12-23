@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { randomUUID } from "node:crypto";
-import { sql } from "./fixtures";
+import { coachAndTrainee, login, sql } from "./fixtures";
 
 // Journey A: a visitor leaves a lead on the public landing page; the owner sees it and manages it. Requires LEADS_ENABLED=on and the seeded synthetic owner.
 test("a lead from the landing page reaches the owner, who marks it contacted and closes it", async ({ page }) => {
@@ -24,6 +24,7 @@ test("a lead from the landing page reaches the owner, who marks it contacted and
   const row = page.getByRole("row").filter({ hasText: name });
   await expect(row).toBeVisible();
   await expect(row).toContainText("חדשה");
+  await expect(row.getByRole("link",{name:"מענה בוואטסאפ"})).toHaveAttribute("href","https://wa.me/972501234567");
   // Keep the old row mounted until the server acknowledges the transition.
   // A reason entered in that window would be discarded by the revision key.
   let release!: () => void;
@@ -75,7 +76,12 @@ test("owner sees counts over the entire lead list and a stale editor cannot clos
   const other=await context.newPage();
   await other.goto(page.url());
   const stale=other.getByRole("row").filter({hasText:name});
-  await stale.getByLabel("סיבת סגירה").selectOption("duplicate");
+  // A choice made before the page is interactive is lost, so repeat it until the close button answers to it.
+  await expect(async()=>{
+    await stale.getByLabel("סיבת סגירה").selectOption("");
+    await stale.getByLabel("סיבת סגירה").selectOption("duplicate");
+    await expect(stale.getByRole("button",{name:"סגירה",exact:true})).toBeEnabled({timeout:1000});
+  }).toPass({timeout:30000});
   await page.getByRole("row").filter({hasText:name}).getByText("סימון שחזרתי").click();
   await expect.poll(()=>sql(`select status from landing_leads where name='${name}'`)).toBe("contacted");
   await stale.getByRole("button",{name:"סגירה",exact:true}).click();
@@ -111,4 +117,18 @@ test("a lost inquiry receipt retries identical details once without a second lea
   expect(sent.length).toBe(2);
   expect(sent[0]===sent[1]).toBe(true);
   expect(count()).toBe("1");
+});
+
+test("a lead who left an email is invited without typing the address again", async ({ page }) => {
+  const { coach } = await coachAndTrainee();
+  sql(`insert into or_private.owner_grants(profile_id) values ('${coach.id}')`);
+  const id = randomUUID(), email = `lead.${id.slice(0, 8)}@e2e.or.test`;
+  sql(`insert into public.landing_leads(id,name,contact_kind,contact,notice_version,source_hash)
+    values ('${id}','Lead ${id.slice(0, 6)}','email','${email}',1,'${"0".repeat(64)}')`);
+  await login(page, coach);
+  await page.goto("/coach/settings");
+  await page.getByRole("row").filter({ hasText: email }).getByRole("link", { name: /שליחת הזמנה/ }).click();
+  await expect(page.getByLabel("אימייל של המתאמנת")).toHaveValue(email);
+  expect(page.url()).not.toContain("?email");
+  sql(`delete from public.landing_leads where id='${id}'`);
 });

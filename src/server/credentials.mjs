@@ -52,5 +52,12 @@ export function verified(purpose,raw) {
   return timingSafeEqual(Buffer.from(tag), Buffer.from(mac(purpose,id))) ? id : null;
 }
 
+/** Proof that an invitation was opened from the invited mailbox: only the message itself carries it. */
+export const invitationProof = (email, token) => mac("invitation-mail", email+"\0"+token);
+export function provesInvitation(email, token, proof) {
+  return /^[a-f0-9]{64}$/.test(token) && /^[a-f0-9]{64}$/.test(proof) &&
+    timingSafeEqual(Buffer.from(proof), Buffer.from(invitationProof(email,token)));
+}
+
 /** Runs other password-derivation work (e.g. legacy-format verification) under the same bound. */
 export const boundedCredentialWork = (fn) => slot(fn);

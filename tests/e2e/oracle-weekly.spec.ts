@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { coachAndTrainee, laterTodayIso, login, rpc, sql, TZ, workoutToday } from "./fixtures";
 
 // Numeric oracle (contract §3 data integrity). Expected values are written by hand from the

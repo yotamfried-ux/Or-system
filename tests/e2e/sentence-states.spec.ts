@@ -1,0 +1,46 @@
+import {randomUUID} from "node:crypto";
+import {expect,test} from "./test";
+import {reflow} from "../accessibility/check";
+import {coachAndTrainee,login,rpc,sql} from "./fixtures";
+
+// Notices that mix text with a name, a date, a price or a link, in states the page tour does not reach.
+test("health and questionnaire notices stay whole sentences",async({page})=>{
+  test.setTimeout(150000);
+  const {coach,trainee,relationshipId:id}=await coachAndTrainee();
+  sql(`insert into public.memberships(relationship_id,tier,starts_on,ends_on,initial_months)
+    values('${id}','basic',current_date-2,current_date+90,3)`);
+  const check=randomUUID(),schedule=randomUUID();
+  sql(`insert into checkin_schedules(id,coach_id,relationship_id,cadence,anchor_date,local_time,timezone)
+    values('${schedule}','${coach.id}','${id}','monthly',current_date-31,'09:00','Asia/Jerusalem');
+    insert into checkins(id,relationship_id,schedule_id,scheduled_at,scheduled_date,timezone,period_start,status,submitted_at)
+    values('${check}','${id}','${schedule}',now(),current_date,'Asia/Jerusalem',current_date-30,'submitted',now())`);
+  await login(page,trainee);
+  await page.goto("/app/checkin/"+check);
+  await expect(page.locator(".banner")).toContainText("השאלון נשלח");
+  await reflow(page,"questionnaire sent");
+  sql(`set session_replication_role=replica; update health_declarations set clearance_required=true where relationship_id='${id}'`);
+  await page.goto("/app");
+  await expect(page.locator(".banner").filter({hasText:"נדרש אישור רפואי"})).toBeVisible();
+  await reflow(page,"clearance required");
+  sql(`set session_replication_role=replica; update health_declarations set expires_on=or_private.today() where relationship_id='${id}'`);
+  await page.goto("/app");
+  await expect(page.locator(".banner").filter({hasText:"אינה בתוקף"})).toBeVisible();
+  await reflow(page,"declaration expired");
+});
+
+test("the membership confirmation stays a whole sentence",async({page})=>{
+  test.setTimeout(150000);
+  const {coach,relationshipId}=await coachAndTrainee();
+  sql(`insert into or_private.owner_grants(profile_id) values ('${coach.id}')`);
+  const plan=randomUUID(),version=randomUUID();
+  await rpc(coach.client,"create_plan_v1",{p_plan_id:plan,p_code:"plan-"+plan.slice(0,8),p_tier:"basic",p_title:"ONLINE BASIC"});
+  const saved=await rpc<{revision:number}>(coach.client,"save_plan_draft_v1",{p_plan_id:plan,p_version_id:version,p_expected_revision:null,p_draft:{
+    price_minor:25000,currency:"ILS",contract_months:3,renewal:"none",freeze_allowed:true,effective_from:sql("select or_private.today()")
+  }});
+  await rpc(coach.client,"publish_plan_version_v1",{p_version_id:version,p_expected_revision:saved.revision,p_reason:"נתוני בדיקה בלבד"});
+  await login(page,coach);
+  await page.goto(`/coach/clients/${relationshipId}?tab=membership`);
+  await page.getByRole("button",{name:"פתיחת מסגרת"}).click();
+  await expect(page.locator(".banner").filter({hasText:"לאשר פתיחת"})).toBeVisible();
+  await reflow(page,"membership confirmation");
+});

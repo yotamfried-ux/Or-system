@@ -1,4 +1,4 @@
-import {test,expect,type Page} from "@playwright/test";
+import {test,expect,type Page} from "./test";
 import {randomUUID} from "node:crypto";
 import {admin,createAccount,rpc,sql} from "./fixtures";
 import {synthetic} from "../../scripts/verify/fixture.mjs";

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { coachAndTrainee, login, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
 import { begin, instrument } from "./ux";
+import { addDaysIso } from "../../src/lib/dates";
 
 // Core journeys end to end: real UI, real server, every outcome asserted in the database
 // (end conditions from docs/frontend/evaluation/task-corpus.json).
@@ -50,6 +51,23 @@ test("T29 coach schedules a workout for a trainee from the calendar", async ({ p
   expect(Number(sql(`select count(*) from calendar_workouts where relationship_id='${relationshipId}'`))).toBe(before + 1);
   expect(sql(`select to_char(scheduled_at at time zone '${TZ}', 'YYYY-MM-DD HH24:MI') from calendar_workouts where relationship_id='${relationshipId}' order by scheduled_at desc limit 1`)).toBe(`${day} 10:30`);
   await end("T29", "coach", { source: "journeys.spec" });
+});
+
+test("a weekly workout is booked once for all its weeks", async ({ page }) => {
+  const { coach, relationshipId } = await coachAndTrainee();
+  await workoutToday(coach, relationshipId);
+  const day = localIso(2);
+  await login(page, coach);
+  await page.goto(`/coach/calendar?w=${day}&rel=${relationshipId}`);
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("תאריך").first().fill(day);
+  await page.getByLabel("שעה").first().fill("10:30");
+  await page.getByLabel("חזרה").selectOption("4");
+  await page.getByRole("button", { name: "שיבוץ", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "שובצו 4 אימונים" })).toBeVisible();
+  const booked = sql(`select string_agg(to_char(scheduled_at at time zone '${TZ}', 'YYYY-MM-DD HH24:MI'), ',' order by scheduled_at)
+    from calendar_workouts where relationship_id='${relationshipId}' and to_char(scheduled_at at time zone '${TZ}', 'HH24:MI')='10:30'`).split(",");
+  expect(booked).toEqual([0, 7, 14, 21].map((n) => `${addDaysIso(day, n)} 10:30`));
 });
 
 test("U10 trainee moves her planned workout to another day", async ({ page }) => {

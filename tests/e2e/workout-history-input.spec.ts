@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { coachAndTrainee, laterTodayIso, login, rpc, sql, TZ, workoutToday } from "./fixtures";
 
 test("previous completed sets stay aligned and quick log respects explicit clear and zero",async ({page})=>{

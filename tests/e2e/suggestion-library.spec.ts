@@ -1,4 +1,4 @@
-import {expect,test} from "@playwright/test";
+import {expect,test} from "./test";
 import {coachAndTrainee,login,sql,workoutToday} from "./fixtures";
 
 test("chat hints use the linked active category and ignore archived alternatives",async({page})=>{

@@ -10,6 +10,7 @@ export const onboarding="/onboarding";
 export const preview="/coach/website-preview";
 export const factor="/login/code";
 export const transitions=[
+  {path:"/auth/invitation",post:"/auth/invitation/open",failure:"/join?state=invalid"},
   {path:"/auth/callback",post:"/auth/exchange",failure:"/login?link=expired"},
   {path:"/auth/email",post:"/auth/email/confirm",failure:"/login?email=expired"},
   {path:"/auth/verify",post:"/auth/verify/confirm",failure:"/register/check?link=expired"},

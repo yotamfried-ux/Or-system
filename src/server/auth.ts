@@ -7,7 +7,7 @@ import { withRequestContext, type RequestContext } from "@/lib/cloudsql-client";
 import { signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/lib/auth/session";
 import { verifyPassword as legacyPassword } from "@/lib/auth/password";
 import { isValidPassword } from "@/lib/auth/password-policy";
-import { boundedCredentialWork, mac, needsRehash, passwordHash, verifyPassword, verified, signed } from "./credentials.mjs";
+import { boundedCredentialWork, mac, needsRehash, passwordHash, verifyPassword, verified, signed,provesInvitation} from "./credentials.mjs";
 import { stageAuthEmail, stageEmailChange, stageRegistration, deliverAuthEmailById, deliverEmailChange, deliverRegistration, deliverExistingAccountNotice, deliverSecurityNotice } from "./email";
 import { newSeed, openSeed, otpauthUri, sealSeed } from "./factor.mjs";
 import { clientAddress } from "./http";
@@ -242,6 +242,21 @@ export async function requestIdentity() {
     });
     await deliverAuthEmailById(id).catch(() => false);
   }
+  /** The invitation was opened from the invited mailbox, so its address is proved: straight on, without a second message. */
+  async function openInvitation(email:string,token:string,proof:string):Promise<"password"|"account"|null> {
+    email=email.trim().toLowerCase();
+    if(!email||email.length>254||!provesInvitation(email,token,proof)||!await allowed(email,"activate")) return null;
+    const id=randomUUID(), code=signed("recovery",id);
+    const next=await withRequestContext(identity,async db=>{
+      await db.query("select auth.queue_activation($1,$2,$3,$4)",[email,token,id,createHash("sha256").update(code).digest("hex")]);
+      // Used right here: mark it delivered so that the mail worker does not send it as well.
+      if((await db.query("update auth.password_reset_tokens set delivered_at=now() where id=$1",[id])).rowCount) return "password" as const;
+      const known=await db.query(`select 1 from auth.users u where lower(u.email)=$1 and u.password_hash is not null and ${validUser}`,[email]);
+      return known.rowCount ? "account" as const : null;
+    });
+    if(next==="password") store.set("or_recovery",code,options(1200));
+    return next;
+  }
   /** What the pending one-use link is for, without consuming it: first-time activation (no password yet) or reset. */
   async function recoveryKind() {
     const token=store.get("or_recovery")?.value;
@@ -423,5 +438,5 @@ export async function requestIdentity() {
   }
   return {context,contextFor, account:{changePassword,signOutOthers,otherSessions,factorState,beginFactor,confirmFactor,cancelFactor,removeFactor,requestEmailChange,applyEmailChange},
     registration:{register,resendRegistration,completeRegistration},
-    auth:{stepUp,recoveryKind,getUser:async()=>({data:{user:await user()}}),activate,signOut,signInWithPassword,completeFactorLogin,factorPending,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
+    auth:{stepUp,recoveryKind,getUser:async()=>({data:{user:await user()}}),activate,openInvitation,signOut,signInWithPassword,completeFactorLogin,factorPending,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
 }

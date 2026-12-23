@@ -45,7 +45,7 @@ test("U17 invite a new trainee", async ({ page }) => {
   const end = await begin(page);
   await page.getByRole("link", { name: "הזמנת מתאמנת" }).click();
   await page.getByLabel("אימייל של המתאמנת").pressSequentially(email);
-  await page.getByRole("button", { name: "יצירת הזמנה" }).click();
+  await page.getByRole("button", { name: "שליחת הזמנה" }).click();
   await expect(page.getByText("ההזמנה נוצרה")).toBeVisible();
   expect(Number(sql(q))).toBe(before + 1);
   await end("U17", "coach");

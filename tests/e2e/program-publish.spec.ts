@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { coachAndTrainee, login, sql } from "./fixtures";
 
 // Journeys C and H: coach builds, publishes and assigns a program, then reduces it with an approved Deload version.

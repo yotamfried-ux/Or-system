@@ -1,4 +1,4 @@
-import {expect,test} from "@playwright/test";
+import {expect,test} from "./test";
 import {coachAndTrainee,login,sql} from "./fixtures";
 
 test("photo sets, matched angles and historical selection preserve independent pages and sharing", async({page,context})=>{

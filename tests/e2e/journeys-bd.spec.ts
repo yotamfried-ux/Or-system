@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { randomUUID } from "node:crypto";
 import { coachAndTrainee, createAccount, ensureApprovedContent, login, rpc, sql, workoutToday } from "./fixtures";
 import { signed } from "../../src/server/credentials.mjs";

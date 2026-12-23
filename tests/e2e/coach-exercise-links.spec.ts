@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { coachAndTrainee, login, rpc, sql, workoutToday } from "./fixtures";
 
 test("coach links an alternative and bonus, stale changes fail, trainee keeps logged items after withdrawal",async ({page,browser})=>{

@@ -7,7 +7,7 @@ import net from "node:net";
 import tls from "node:tls";
 import { withRequestContext } from "../lib/cloudsql-client";
 import { randomUUID } from "node:crypto";
-import { signed } from "./credentials.mjs";
+import { invitationProof, signed } from "./credentials.mjs";
 
 const identity = { uid: null, role: "or_identity" } as const;
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
@@ -588,6 +588,22 @@ export async function stageAuthEmail(db:PoolClient,tokenId:string) {
 export async function deliverAuthEmailById(id:string):Promise<boolean> {
   const transport=resolveEmailTransport();
   return transport?deliverQueued(transport,`auth_token:${id}`):false;
+}
+
+/** Sends the coach's invitation. False means it did not leave now, so the coach still has to pass the link on. */
+export async function deliverInvitation(input:{id:string;token:string;email:string}):Promise<boolean> {
+  const transport=resolveEmailTransport(), appUrl=appBaseUrl();
+  if(!transport||!appUrl) return false;
+  const email=input.email.trim().toLowerCase();
+  // In the fragment: neither the address nor the proof reaches a server log.
+  const link=`${appUrl}/auth/invitation#code=${invitationProof(email,input.token)}&token=${input.token}&email=${encodeURIComponent(email)}`;
+  return sendThroughOutbox(transport,{
+    idempotencyKey:`invitation:${input.id}`,
+    kind:"invite",
+    recipientEmail:email,
+    subject:"אור הזמינה אותך להתאמן איתה",
+    bodyText:`היי,\n\nאור פתחה לך מקום במערכת האימונים שלה. נשאר לבחור סיסמה, וממשיכים ישר לשאלון ההיכרות.\n\nהצטרפות לאימונים: ${link}\n\nההזמנה תקפה לשבוע ומתאימה רק לכתובת הזאת.\nלא ציפית להזמנה? אפשר להתעלם מההודעה.\n`,
+  });
 }
 
 /** Drains pending auth emails (outbox + any un-enqueued tokens) up to `limit`. */

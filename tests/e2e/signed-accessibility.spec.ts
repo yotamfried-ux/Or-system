@@ -1,4 +1,4 @@
-import {test,expect,type Page} from "@playwright/test";
+import {test,expect,type Page} from "./test";
 import {coachRoutes,traineeRoutes,onboarding,preview} from "../accessibility/inventory";
 import {auditState,reflow} from "../accessibility/check";
 import {randomUUID} from "node:crypto";
