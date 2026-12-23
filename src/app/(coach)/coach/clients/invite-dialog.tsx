@@ -47,8 +47,8 @@ function InvitationForm() {
 
   return state.link ? (
     <div className="stack">
-      <p className="banner banner--ok" role="status"><Icon name="check" />ההזמנה נוצרה עבור <bdi>{state.email}</bdi>.</p>
-      <Dialog.Description className="muted">עוד לא אושר ספק לשליחת מיילים, ולכן ההזמנה לא נשלחה אוטומטית. העתיקי את הקישור ושלחי אותו בערוץ שסיכמת איתה. הקישור תקף לזמן מוגבל ומתאים רק לכתובת הזו.</Dialog.Description>
+      <p className="banner banner--ok" role="status"><Icon name="check" /><span>ההזמנה נוצרה עבור <bdi>{state.email}</bdi>.</span></p>
+      <Dialog.Description className="muted">ההזמנה לא נשלחת מכאן במייל. העתיקי את הקישור ושלחי אותו למתאמנת, למשל בוואטסאפ. הקישור תקף לזמן מוגבל ומתאים רק לכתובת הזו.</Dialog.Description>
       <div className="field"><label htmlFor="inv-link">קישור הצטרפות</label><input ref={linkRef} id="inv-link" className="input ltr" readOnly value={state.link} onFocus={(e) => e.currentTarget.select()} /></div>
       <div className="dialog-actions">
         <button className="btn btn--primary" onClick={copyLink}><Icon name="link" />העתקת הקישור</button>

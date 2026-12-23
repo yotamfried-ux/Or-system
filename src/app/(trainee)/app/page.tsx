@@ -30,10 +30,10 @@ export default async function TraineeHome() {
   if (health.error) throw new DataError(health.error.code ?? "unknown");
   const healthState = (health.data as { state?: string } | null)?.state;
   const clearanceWarning = (healthState==="clearance_required"||healthState==="clearance_expired"||healthState==="clearance_under_review") && (
-    <p className="banner banner--urgent" role="status"><Icon name="alert" />
+    <p className="banner banner--urgent" role="status"><Icon name="alert" /><span>
       {healthState==="clearance_under_review"?"האישור הרפואי ממתין לבדיקה.":healthState==="clearance_expired"?"תוקף האישור הרפואי פג.":"נדרש אישור רפואי."}
       {" יש להמתין לאישור לפני תחילת האימונים. "}<Link href="/app/account#h-t">למצב האישור בחשבון</Link>
-    </p>
+    </span></p>
   );
   if (!access?.entitled) return <>{clearanceWarning}<ServicePending name={firstName(s.displayName)} /></>;
 
@@ -70,7 +70,7 @@ export default async function TraineeHome() {
 
       {clearanceWarning}
       {(healthState === "declaration_expired" || healthState === "declaration_required") && (
-        <p className="banner banner--urgent" role="status"><Icon name="alert" />{healthState === "declaration_required" ? "עוד לא נחתמה הצהרת בריאות." : "הצהרת הבריאות שלך אינה בתוקף."} <Link href="/app/account/health">לחתימה על ההצהרה</Link></p>
+        <p className="banner banner--urgent" role="status"><Icon name="alert" /><span>{healthState === "declaration_required" ? "עוד לא נחתמה הצהרת בריאות." : "הצהרת הבריאות שלך אינה בתוקף."} <Link href="/app/account/health">לחתימה על ההצהרה</Link></span></p>
       )}
 
       <div className="th-grid">

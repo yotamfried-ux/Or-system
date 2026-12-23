@@ -18,7 +18,7 @@ export function StartMembership({ relationshipId, plans, today }: { relationship
       <div className="field"><label htmlFor="sm-plan">מסלול</label>
         <select id="sm-plan" className="select" value={plan} onChange={(e) => { setPlan(e.target.value); setConfirm(false); }}>{plans.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></div>
       <div className="field"><label htmlFor="sm-from">תאריך התחלה</label><input id="sm-from" type="date" className="input" value={from} onChange={(e) => { setFrom(e.target.value); setConfirm(false); }} /></div>
-      {confirm && p && <p className="banner banner--info" role="status">לאשר פתיחת <Bidi text={p.title} />: <bdi className="num">{ils(p.price_minor, p.currency)}</bdi>, התחייבות ל־<bdi className="num">{p.contract_months}</bdi> חודשים{p.session_count ? <>, <bdi className="num">{p.session_count}</bdi> מפגשים</> : null}. המחיר והתנאים נשמרים במסגרת כפי שהם היום.</p>}
+      {confirm && p && <p className="banner banner--info" role="status"><span>לאשר פתיחת <Bidi text={p.title} />: <bdi className="num">{ils(p.price_minor, p.currency)}</bdi>, התחייבות ל־<bdi className="num">{p.contract_months}</bdi> חודשים{p.session_count ? <>, <bdi className="num">{p.session_count}</bdi> מפגשים</> : null}. המחיר והתנאים נשמרים במסגרת כפי שהם היום.</span></p>}
       {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
       <div className="row"><button className="btn btn--primary" disabled={pending}>{pending ? "פותחת…" : confirm ? "אישור ופתיחת המסגרת" : "פתיחת מסגרת"}</button>{confirm && <button type="button" className="btn btn--quiet" onClick={() => setConfirm(false)}>ביטול</button>}</div>
     </form>

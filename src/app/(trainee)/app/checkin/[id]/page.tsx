@@ -30,7 +30,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
       <header className="page-head"><div><p className="meta"><Link href="/app">היום</Link></p><h1>שאלון מעקב</h1>
         <p>{weekly?"שבועי":monthly?"חודשי":"דו־שבועי"} · לתקופה <bdi className="num">{formatShortDate(c.period_start)}</bdi> עד <bdi className="num">{formatShortDate(c.scheduled_date)}</bdi>{c.status === "overdue" ? " · המועד עבר, אפשר עדיין למלא" : ""}</p></div></header>
       {c.status === "submitted" ? (
-        <section className="panel stack" role="status"><p className="banner banner--ok"><Icon name="check" />השאלון נשלח ב־<bdi className="num">{formatShortDate(c.submitted_at!)}</bdi>. אור תראה אותו בפרופיל שלך.</p><Link className="btn btn--quiet" href="/app" style={{ justifySelf: "start" }}>חזרה להיום</Link></section>
+        <section className="panel stack" role="status"><p className="banner banner--ok"><Icon name="check" /><span>השאלון נשלח ב־<bdi className="num">{formatShortDate(c.submitted_at!)}</bdi>. אור תראה אותו בפרופיל שלך.</span></p><Link className="btn btn--quiet" href="/app" style={{ justifySelf: "start" }}>חזרה להיום</Link></section>
       ) : <>
         {weekly&&<section className="panel stack"><h2>סרטוני טכניקה · עד שלושה בשבוע</h2><Collection point="progress_media"><Upload kind="technique_video"/></Collection></section>}
         {monthly&&<section className="panel stack"><h2>תמונות חודשיות · חזית, פרופיל וגב</h2><Collection point="progress_media"><Upload kind="progress_photo"/></Collection>
