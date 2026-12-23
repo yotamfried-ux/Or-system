@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { requestReset, type AuthState } from "../actions";
 import { Icon } from "@/components/ui/icons";
+import { PrefillEmail } from "@/components/auth/prefill-email";
 
 export function ResetForm({ delivery }: { delivery: boolean }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(requestReset, {});
@@ -19,6 +20,7 @@ export function ResetForm({ delivery }: { delivery: boolean }) {
   );
   return (
     <form action={action} className="stack" noValidate>
+      <PrefillEmail target="email" />
       <div className="field">
         <label htmlFor="email">אימייל</label>
         <input id="email" name="email" type="email" className="input ltr" autoComplete="email" required aria-invalid={state.error ? true : undefined} aria-describedby={state.error ? "reset-error" : undefined} />

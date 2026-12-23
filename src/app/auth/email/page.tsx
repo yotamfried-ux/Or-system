@@ -13,7 +13,12 @@ export default function EmailChange() {
     const fail=()=>location.replace("/login?email=expired");
     if(!code) {fail();return;}
     fetch("/auth/email/confirm",{method:"POST",body:code,redirect:"error",cache:"no-store"})
-      .then(r=>r.ok?location.replace("/login?email=changed"):fail()).catch(fail);
+      .then(async r=>{
+        if(!r.ok) return fail();
+        const {signedIn,email}=await r.json() as {signedIn:boolean;email:string};
+        // Signed in on this device: back to the account. Otherwise only the password is left to type.
+        location.replace(signedIn?"/auth/account?email=changed":`/login?email=changed#email=${encodeURIComponent(email)}`);
+      }).catch(fail);
   },[]);
   return <main id="main"><p role="status">מאשרים את הכתובת החדשה…</p><noscript>כדי להמשיך יש לאפשר JavaScript בדפדפן.</noscript></main>;
 }

@@ -17,7 +17,7 @@ import { CancellationButton } from "./forms";
 import { UpgradeOptions, type UpgradeOption } from "./upgrade";
 
 export const metadata = { title: "החשבון שלי" };
-type SP = { password?: string; factor?: string; devices?: string };
+type SP = { password?: string; factor?: string; devices?: string; email?: string };
 const healthText: Record<string, string> = { current: "בתוקף", declaration_required: "עוד לא נחתמה", declaration_expired: "פג תוקף — נדרש חידוש", clearance_required: "נדרש אישור רפואי", clearance_under_review: "אישור רפואי בבדיקה", clearance_expired: "האישור הרפואי פג" };
 
 export default async function Account({ searchParams }: { searchParams: Promise<SP> }) {
@@ -48,7 +48,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <a href="#profile">פרטים</a><a href="#password">סיסמה</a><a href="#factor">אימות דו-שלבי</a><a href="#devices">מכשירים</a><a href="#service">המסגרת שלי</a><a href="#privacy">פרטיות</a>
       </nav>
 
-      <ProfileSection name={s.displayName} email={s.email} role="מתאמנ/ת" emailDelivery={emailConfigured()} note="השם מופיע לאור בהודעות ובכרטיס שלך. טלפון ועיר משמשים אותה ליצירת קשר.">
+      <ProfileSection emailChanged={sp.email === "changed"} name={s.displayName} email={s.email} role="מתאמנ/ת" emailDelivery={emailConfigured()} note="השם מופיע לאור בהודעות ובכרטיס שלך. טלפון ועיר משמשים אותה ליצירת קשר.">
         {c ? <Collection point="onboarding"><ContactForm phone={c.phone ?? ""} city={c.city ?? ""} /></Collection> : <p className="meta">טלפון ועיר נשמרים בשאלון ההיכרות, ויופיעו כאן אחרי שממלאים אותו.</p>}
       </ProfileSection>
       <PasswordSection changed={sp.password === "changed"} />

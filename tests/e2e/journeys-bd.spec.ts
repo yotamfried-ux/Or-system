@@ -22,12 +22,7 @@ test("B: invited trainee activates, onboards, gets the welcome and walkthrough o
   await page.locator("#confirm").fill(password);
   await expect(page.getByRole("heading", { name: "ברוכים הבאים! בוחרים סיסמה לחשבון" })).toBeVisible();
   await page.getByRole("button", { name: "הפעלת החשבון" }).click();
-  await page.waitForURL("**/login?activated=1");
-
-  await page.locator("#email").fill(email);
-  await page.locator("#password").fill(password);
-  await page.getByRole("button", { name: "כניסה", exact: true }).click();
-  await page.waitForURL("**/onboarding");
+  await page.waitForURL("**/onboarding?welcome=1");
   const relationshipId = sql(`select r.id from coach_trainees r join auth.users u on u.id=r.trainee_id where u.email='${email}'`);
   expect(relationshipId).toMatch(/^[0-9a-f-]{36}$/);
 
