@@ -2,7 +2,19 @@
 // process.env.NEXT_PUBLIC_* accesses when building the image. A single image
 // serves isolated test, candidate and live origins. Never use the Host header.
 export function appOrigin(env:Record<string,string|undefined>=process.env):string|null {
-  const raw=(env.APP_ORIGIN??env.NEXT_PUBLIC_APP_URL)?.trim();
+  return parse(env.APP_ORIGIN??env.NEXT_PUBLIC_APP_URL);
+}
+/** The current origin first, then the one it replaced (APP_ORIGIN_PREVIOUS), whose links people still hold. */
+export function appOrigins(env:Record<string,string|undefined>=process.env):string[] {
+  return [...new Set([appOrigin(env),parse(env.APP_ORIGIN_PREVIOUS)].filter(origin=>origin!==null))];
+}
+/** A stored link to the replaced origin, moved to the current one, where the reader is signed in. */
+export function currentLink(link:string,env:Record<string,string|undefined>=process.env):string {
+  const [origin,previous]=appOrigins(env);
+  return previous&&link.startsWith(previous+"/") ? origin+link.slice(previous.length) : link;
+}
+function parse(value:string|undefined):string|null {
+  const raw=value?.trim();
   if(!raw) return null;
   try {
     const url=new URL(raw);

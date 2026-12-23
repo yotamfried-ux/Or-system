@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Custom domain for the application and its email.
+# Custom domain for the application.
 #   domain-setup.sh records   print the DNS records the domain owner has to add (these are public values)
-#   domain-setup.sh connect   after the records exist: prove ownership, map the address, ask Resend to check
+#   domain-setup.sh connect   after the records exist: prove ownership and map the address
 # Needs ROOT_DOMAIN, HOST (a subdomain of it), GCP_PROJECT, GCP_REGION, CLOUD_RUN_SERVICE and SITE_TOKEN (an access
-# token with the siteverification scope). Never prints a key, a token or an API error body.
+# token with the siteverification scope). The mail records are shown in the owner's Resend account: the stored key can
+# only send. Never prints a key, a token or an API error body.
 set -uo pipefail
 : "${GCP_PROJECT:?}" "${GCP_REGION:?}" "${CLOUD_RUN_SERVICE:?}" "${SITE_TOKEN:?}"
 action="${1:-}"
@@ -24,7 +25,7 @@ call() {
   printf 'header = "Authorization: Bearer %s"\n' "$3" |
     curl --config - --max-time 30 -sS -o "$work/body" -w '%{http_code}' -X "$1" -H 'Content-Type: application/json' "${data[@]}" "$2" || echo 000
 }
-reason() { jq -r '(.error.details[]?.reason? // empty), (.error.status? // empty), (.name? // empty)' "$work/body" 2>/dev/null | grep -Em1 '^[A-Za-z_]+$' || echo "no reason given"; }
+reason() { jq -r '(.error.details[]?.reason? // empty), (.error.status? // empty)' "$work/body" 2>/dev/null | grep -Em1 '^[A-Za-z_]+$' || echo "no reason given"; }
 
 google=https://www.googleapis.com/siteVerification/v1
 site="$(jq -nc --arg d "$ROOT_DOMAIN" '{site:{type:"INET_DOMAIN",identifier:$d}}')"
@@ -40,37 +41,6 @@ ownership_code() {
   jq -r '"TXT | @ | \(.token)"' "$work/body"
 }
 
-resend=https://api.resend.com
-# Prints the id. Never adds the domain: the owner does that in their own account, and the stored key may belong to another.
-resend_domain() {
-  local status id
-  status="$(call GET "$resend/domains" "$RESEND_KEY")"
-  [[ "$status" == 200 ]] || { echo "Resend refused the stored key ($status, $(reason))." >&2; return 1; }
-  id="$(jq -r --arg h "$HOST" '[.data[]? | select(.name==$h) | .id][0] // empty' "$work/body")"
-  [[ "$id" =~ ^[0-9a-f-]{36}$ ]] || { echo "The domain is not in the Resend account of the stored key." >&2; return 1; }
-  echo "$id"
-}
-key() { gcloud secrets versions access latest --secret=RESEND_API_KEY --project="$GCP_PROJECT" 2>/dev/null; }
-mail() {
-  local id status
-  RESEND_KEY="$(key)" || { problem "The stored Resend key cannot be read."; return; }
-  [[ "$RESEND_KEY" =~ ^re_[A-Za-z0-9_]+$ ]] || { problem "The stored Resend key is not valid."; return; }
-  id="$(resend_domain 2>"$work/why")" || { problem "$(cat "$work/why")"; return; }
-  if [[ "$action" == connect ]]; then
-    status="$(call POST "$resend/domains/$id/verify" "$RESEND_KEY")"
-    [[ "$status" == 200 ]] || { problem "Resend did not start the check ($status, $(reason))."; return; }
-    sleep "${VERIFY_WAIT:-20}"
-  fi
-  status="$(call GET "$resend/domains/$id" "$RESEND_KEY")"
-  [[ "$status" == 200 ]] || { problem "Resend did not return the records ($status, $(reason))."; return; }
-  if [[ "$action" == connect ]]; then
-    jq -r '"Resend: \(.status)", (.records[]? | "  \(.type) \(.name): \(.status)")' "$work/body"
-  else
-    # Resend names records relative to the registered root domain or in full. Print them relative to the root.
-    jq -r --arg root ".$ROOT_DOMAIN" '.records[]? | "\(.type) | \(.name | rtrimstr($root)) | \(.value)\(if .priority then " | priority \(.priority)" else "" end)"' "$work/body"
-  fi
-}
-
 mapping() { gcloud beta run domain-mappings describe --domain="$HOST" --region="$GCP_REGION" --project="$GCP_PROJECT" --format=json 2>/dev/null; }
 address() {
   local status target
@@ -79,8 +49,8 @@ address() {
   echo "Google: ownership confirmed"
   target="$(mapping | jq -r '.spec.routeName // empty')"
   if [[ -z "$target" ]]; then
-    gcloud beta run domain-mappings create --service="$CLOUD_RUN_SERVICE" --domain="$HOST" --region="$GCP_REGION" --project="$GCP_PROJECT" --quiet >/dev/null 2>&1 ||
-      { problem "The address could not be mapped to the service."; return; }
+    gcloud beta run domain-mappings create --service="$CLOUD_RUN_SERVICE" --domain="$HOST" --region="$GCP_REGION" --project="$GCP_PROJECT" --quiet >/dev/null 2>"$work/why" ||
+      { problem "The address could not be mapped to the service ($(grep -oEm1 '[A-Z]+_[A-Z_]+' "$work/why" || echo "no reason given"))."; return; }
   elif [[ "$target" != "$CLOUD_RUN_SERVICE" ]]; then problem "The address already points to another service."; return
   fi
   mapping | jq -r '(.status.resourceRecords[]? | "Expected DNS: \(.type) \(.name) \(.rrdata)"), (.status.conditions[]? | "Mapping \(.type): \(.status) \(.reason // "")")'
@@ -92,5 +62,4 @@ if [[ "$action" == records ]]; then
 else
   address
 fi
-mail
 exit "$failed"
