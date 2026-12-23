@@ -10,5 +10,6 @@ muscles were coloured red, and the poses were assembled into loops for this proj
 
 **Not drawn one-to-one in the dataset.** These were assembled from neighbouring drawings and deserve a closer look by
 the coach: hip thrust, quadruped hip extension, fire hydrant, clamshell, frog pump, B-stance deadlift, pike push-up, bird dog,
-stability ball rollout, cat cow, seated figure four, child's pose, thoracic rotation. Cable pull-through is shown with
+stability ball rollout, cat cow, seated figure four, child's pose, thoracic rotation, dumbbell floor press,
+reverse crunch, cable woodchop. Cable pull-through is shown with
 a band, and the one-arm dumbbell row with the free hand on the knee.
