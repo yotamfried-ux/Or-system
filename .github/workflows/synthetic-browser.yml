@@ -141,10 +141,13 @@ jobs:
             echo "### $VIEWPORT · $GITHUB_SHA · synthetic storage"
             jq -c '.stats, {runnerErrors:(.errors|length)}' "$report"
             # No screenshots, request bodies, snapshots, identities or stack traces in public output.
-            jq -c '.. | objects | select(has("tests") and has("file") and has("line")) |
+            # Symptoms are fixed phrases and CSS class names only.
+            jq -c 'def symptoms: (.message // "") | gsub("\u001b\\[[0-9;]*m";"") |
+                [scan("covered by [A-Za-z0-9_ -]{1,75}|Timeout:? +[0-9]+ ?ms|not (?:visible|stable|focused)|Target crashed|Received: +(?:true|false|[0-9.]+)")] | unique;
+              .. | objects | select(has("tests") and has("file") and has("line")) |
               . as $spec | .tests[] | select(.status!="expected") |
               {file:$spec.file,line:$spec.line,status,results:[.results[] |
-                 {status,duration,errors:[.errors[] | {line:.location.line, column:.location.column}]}]}' "$report"
+                 {status,duration,errors:[.errors[] | {line:.location.line, column:.location.column, symptoms:symptoms}]}]}' "$report"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           test "$status" = 0
           minimum=105
