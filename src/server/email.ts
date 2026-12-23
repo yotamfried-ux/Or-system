@@ -1,6 +1,7 @@
 import { lockReceipt, reconcileReceipt, validWebhookSecret } from "./resend-webhook";
 import type { PoolClient } from "pg";
 import {appOrigin} from "./app-origin";
+import { renderEmailHtml } from "./email-template.mjs";
 import "server-only";
 import net from "node:net";
 import tls from "node:tls";
@@ -78,38 +79,6 @@ export function computeBackoffSeconds(attempts: number, jitterRatio = 0.2): numb
   return base + jitter;
 }
 
-function escapeHtml(s: string): string {
-  return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-}
-
-/** Render Momentus-branded, accessible Hebrew RTL HTML alongside plain-text email bodies. */
-export function renderMomentusEmailHtml(subject: string, bodyText: string): string {
-  const lines = bodyText.trim().split(/\r?\n/);
-  const blocks = lines.map((line) => {
-    const trimmed = line.trim();
-    if (!trimmed) return "";
-    if (/^https?:\/\/\S+$/.test(trimmed)) {
-      const safe = escapeHtml(trimmed);
-      return `<p style="margin:20px 0;"><a href="${safe}" style="display:inline-block;background:#102A43;color:#FFFFFF;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:700;font-size:15px;">להמשך לחשבון Momentus</a></p><p style="margin:8px 0 0;font-size:12px;color:#52606D;word-break:break-all;">אם הכפתור אינו נפתח, העתיקו את הקישור:<br>${safe}</p>`;
-    }
-    return `<p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:#102A43;">${escapeHtml(trimmed)}</p>`;
-  }).filter(Boolean).join("\n");
-
-  return `<!doctype html>
-<html lang="he" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head>
-<body style="margin:0;padding:24px 12px;background:#F6F1E9;font-family:Arial,Helvetica,sans-serif;direction:rtl;text-align:right;">
-  <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E2D9CC;border-radius:16px;padding:28px 24px;">
-    <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;color:#1D4E89;margin-bottom:16px;">MOMENTUS · OR</div>
-    <h1 style="margin:0 0 16px;font-size:20px;line-height:1.35;color:#102A43;">${escapeHtml(subject)}</h1>
-    ${blocks}
-    <hr style="border:0;border-top:1px solid #EDE6DA;margin:24px 0 12px;">
-    <p style="margin:0;font-size:12px;color:#627D98;">הודעה תפעולית אוטומטית ממערכת Momentus. אין להשיב להודעה זו.</p>
-  </div>
-</body>
-</html>`;
-}
-
 async function sendResend(
   target: string,
   apiKey: string,
@@ -130,7 +99,7 @@ async function sendResend(
         to: [msg.to],
         subject: msg.subject,
         text: msg.text,
-        html: renderMomentusEmailHtml(msg.subject, msg.text),
+        html: renderEmailHtml({ subject: msg.subject, text: msg.text, origin: appOrigin() }),
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
@@ -396,15 +365,16 @@ export function emailConfigured(): boolean {
 function buildAuthEmail(appUrl: string, tokenId: string, isActivation: boolean) {
   const code = signed("recovery", tokenId);
   const link = `${appUrl}/auth/callback#code=${encodeURIComponent(code)}`;
+  const once = "הקישור תקף ל-20 דקות ולשימוש אחד.";
   if (isActivation) {
     return {
-      subject: "Or-system — הפעלת חשבון",
-      text: `הוזמנת להצטרף לאימונים עם אור.\nלהפעלת החשבון והגדרת סיסמה, יש להיכנס לקישור (תקף ל-20 דקות):\n${link}\n`,
+      subject: "החשבון שלך אצל אור מוכן",
+      text: `היי,\n\nאור הזמינה אותך להתאמן איתה. כדי להיכנס לחשבון צריך רק לבחור סיסמה.\n\nהפעלת החשבון: ${link}\n\n${once}\nלא ציפית להזמנה? אפשר להתעלם מההודעה.\n`,
     };
   }
   return {
-    subject: "Or-system — איפוס סיסמה",
-    text: `התקבלה בקשה לאיפוס סיסמה בחשבונך.\nלהגדרת סיסמה חדשה, יש להיכנס לקישור (תקף ל-20 דקות):\n${link}\nאם לא ביקשת זאת, ניתן להתעלם מהודעה זו.\n`,
+    subject: "בחירת סיסמה חדשה",
+    text: `היי,\n\nקיבלנו בקשה לאיפוס הסיסמה לחשבון שלך אצל אור.\n\nבחירת סיסמה חדשה: ${link}\n\n${once}\nלא ביקשת לאפס? אפשר להתעלם מההודעה. הסיסמה שלך לא השתנתה.\n`,
   };
 }
 
@@ -687,8 +657,8 @@ export async function stageEmailChange(db:PoolClient,requestId:string) {
     recipientEmail: row.new_email,
     userId: row.user_id,
     tokenId: row.id,
-    subject: "אור · אישור שינוי כתובת אימייל",
-    bodyText: `ביקשת לעדכן את כתובת האימייל בחשבון לכתובת זו.\nלאישור השינוי, יש להיכנס לקישור (תקף ל-20 דקות):\n${link}\n`,
+    subject: "אישור כתובת האימייל החדשה",
+    bodyText: `היי,\n\nביקשת שהכניסה לחשבון שלך אצל אור תהיה מעכשיו עם הכתובת הזאת. נשאר רק לאשר.\n\nאישור הכתובת החדשה: ${link}\n\nהקישור תקף ל-20 דקות ולשימוש אחד. אחרי האישור נכנסים מחדש עם הכתובת החדשה.\nלא ביקשת את השינוי? אפשר להתעלם מההודעה, והכתובת לא תשתנה.\n`,
   });
   await enqueueInTransaction(db,{
     idempotencyKey: `email_change_notice:${row.id}`,
@@ -696,8 +666,8 @@ export async function stageEmailChange(db:PoolClient,requestId:string) {
     recipientEmail: row.email,
     userId: row.user_id,
     tokenId: row.id,
-    subject: "אור · בקשה לשינוי כתובת אימייל",
-    bodyText: `התקבלה בקשה לשנות את כתובת האימייל בחשבונך ל-${row.new_email}.\nאם לא ביקשת זאת, מומלץ להחליף סיסמה מיד.\n`,
+    subject: "בקשה לשינוי כתובת האימייל שלך",
+    bodyText: `היי,\n\nקיבלנו בקשה להחליף את כתובת האימייל של החשבון שלך אצל אור לכתובת ${row.new_email}.\nהשינוי ייכנס לתוקף רק אחרי אישור מהכתובת החדשה.\n\nאם ביקשת את זה, אין צורך לעשות דבר. אם לא, כדאי לבחור סיסמה חדשה עכשיו ולעדכן את אור.\n\nבחירת סיסמה חדשה: ${appUrl}/reset\n`,
   });
 }
 
@@ -737,16 +707,19 @@ export async function stageRegistration(db:PoolClient,registrationId:string,rese
     )).rows[0];
   if (!row) throw Error("registration_unavailable");
   const link = `${appUrl}/auth/verify#code=${encodeURIComponent(signed("registration", row.id))}`;
-  const first = row.display_name.split(" ")[0];
+  // Anyone can type a name here, so only a plain one goes into the message. A link in it would be sent under our name.
+  const first = row.display_name.trim().split(/\s+/)[0];
+  const greeting = /^[\p{L}\p{M}'"׳״-]{1,30}$/u.test(first) ? `היי ${first}` : "היי";
   await enqueueInTransaction(db, {
     idempotencyKey: `registration:${row.id}`,
     kind: resend ? "verification_resend" : "verification",
     recipientEmail: row.email,
     tokenId: row.id,
-    subject: "אישור כתובת האימייל · החשבון אצל אור",
+    subject: "נשאר רק לאשר את האימייל",
     bodyText:
-      `היי ${first},\n\nכדי להשלים את פתיחת החשבון, יש לאשר את כתובת האימייל בקישור הזה (תקף ל-24 שעות, לשימוש אחד):\n${link}\n\n` +
-      `אחרי האישור נכנסים ישר לחשבון וממשיכים לשאלון ההיכרות.\nאם לא ביקשת לפתוח חשבון, אפשר להתעלם מההודעה. שום חשבון לא ייפתח בלי האישור.\n`,
+      `${greeting},\n\nכיף שהצטרפת. כדי לפתוח את החשבון שלך אצל אור צריך רק לאשר את כתובת האימייל. ` +
+      `מיד אחר כך ממשיכים לשאלון ההיכרות.\n\nאישור האימייל: ${link}\n\n` +
+      `הקישור תקף ל-24 שעות ולשימוש אחד.\nלא ביקשת לפתוח חשבון? אפשר להתעלם מההודעה. שום חשבון לא ייפתח בלי האישור.\n`,
   });
 }
 
@@ -766,8 +739,8 @@ export async function deliverExistingAccountNotice(email: string): Promise<boole
     recipientEmail: email,
     subject: "כבר יש לך חשבון אצל אור",
     bodyText:
-      `התקבלה בקשה לפתוח חשבון חדש עם כתובת האימייל הזאת, אבל כבר קיים חשבון שמשויך אליה.\n\n` +
-      `כניסה לחשבון: ${appUrl}/login\nשכחת סיסמה? ${appUrl}/reset\n\nאם לא ביקשת זאת, אפשר להתעלם מההודעה. החשבון שלך לא השתנה.\n`,
+      `היי,\n\nקיבלנו בקשה לפתוח חשבון חדש עם כתובת האימייל הזאת, אבל כבר יש לך חשבון שמשויך אליה. אפשר פשוט להיכנס.\n\n` +
+      `כניסה לחשבון: ${appUrl}/login\n\nשכחתי סיסמה: ${appUrl}/reset\n\nלא ביקשת לפתוח חשבון? אפשר להתעלם מההודעה. החשבון שלך לא השתנה.\n`,
   }).catch(() => false);
 }
 
@@ -787,7 +760,7 @@ export async function deliverSecurityNotice(email: string, kind: keyof typeof se
     kind: "security_notice",
     recipientEmail: email,
     subject,
-    bodyText: `${body}\n\nאם זה היית את/ה, אין צורך לעשות דבר.\nאם לא, כדאי לבחור סיסמה חדשה מיד: ${appUrl}/reset\nולכתוב לאור.\n`,
+    bodyText: `היי,\n\n${body}\n\nאם עשית את זה, הכול בסדר ואין צורך לעשות דבר. אם לא, כדאי לבחור סיסמה חדשה עכשיו ולכתוב לאור.\n\nבחירת סיסמה חדשה: ${appUrl}/reset\n`,
   }).catch(() => false);
 }
 

@@ -47,6 +47,7 @@
 - `CLOUD_SQL_DATABASE_URL` / `DATABASE_URL` (Cloud SQL PostgreSQL 15 connection string)
 - `NEXT_PUBLIC_APP_URL`
 - `APP_ORIGIN` (the application's own address, overrides `NEXT_PUBLIC_APP_URL`) and `APP_ORIGIN_PREVIOUS` (the address it replaced, still accepted): set by `production-ops` → `address`
+- `LANDING_INDEXING` (`on` lets search engines list the published landing page; every other page stays hidden): set by `production-ops` → `indexing`
 - `LEAD_HASH_SECRET`
 - `REVIEW_DEMO_PASSWORD`
 - `REVIEW_VARIANTS`

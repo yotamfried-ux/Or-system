@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "status | backup | enable-pitr | restore-drill | scheduler | address | email"
+        description: "status | backup | enable-pitr | restore-drill | scheduler | address | email | indexing"
         type: choice
-        options: [status, backup, enable-pitr, restore-drill, scheduler, address, email]
+        options: [status, backup, enable-pitr, restore-drill, scheduler, address, email, indexing]
         default: status
       confirm:
         description: "type PRODUCTION to run anything other than status"
@@ -37,7 +37,7 @@ jobs:
       SQL_NAME: or-review-pg
       PUBLIC_URL: https://or-system-127461815212.us-central1.run.app
       APP_URL: https://app.orzandbank.com
-      EMAIL_FROM: Momentus <no-reply@app.orzandbank.com>
+      EMAIL_FROM: Or Zandbank <no-reply@app.orzandbank.com>
       ACTION: ${{ inputs.action }}
       CONFIRM: ${{ inputs.confirm }}
     steps:
@@ -90,8 +90,8 @@ jobs:
           enabled="$(gcloud services list --enabled --project="$GCP_PROJECT" --filter='config.name=cloudscheduler.googleapis.com' --format='value(config.name)' || true)"
           [[ -n "$enabled" ]] || gcloud services enable cloudscheduler.googleapis.com --project="$GCP_PROJECT" --quiet
           bash scripts/ops/setup-cloud-scheduler.sh --apply
-      - name: Change the application address or turn on mail
-        if: inputs.action == 'address' || inputs.action == 'email'
+      - name: Change the application address, mail or search visibility
+        if: inputs.action == 'address' || inputs.action == 'email' || inputs.action == 'indexing'
         run: bash scripts/ops/runtime-settings.sh "$ACTION"
       - name: Report current state
         if: ${{ !cancelled() }}
@@ -137,5 +137,13 @@ jobs:
               return "$status"
             }
             report "Job results in the database" job_runs
+            # Dates only. They show whether a secret was replaced, never what it holds.
+            mail_secrets() {
+              local name
+              for name in RESEND_API_KEY RESEND_WEBHOOK_SECRET; do
+                echo "$name: $(gcloud secrets versions list "$name" --project="$GCP_PROJECT" --filter=state=ENABLED --sort-by=~createTime --limit=1 --format='value(name.basename(),createTime)' 2>/dev/null || echo missing)"
+              done
+            }
+            report "Mail secrets" mail_secrets
             report "Scheduled jobs" gcloud scheduler jobs list --project="$GCP_PROJECT" --location="$GCP_REGION" --format='value(name.basename(),schedule,state,lastAttemptTime,status.code)'
           } | tee -a "$GITHUB_STEP_SUMMARY"

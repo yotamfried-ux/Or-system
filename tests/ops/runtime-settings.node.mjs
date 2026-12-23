@@ -14,8 +14,12 @@ function run(action, mode = "", extra = {}) {
 at=$live; [[ "$url" == https://cand.run.app* ]] && at=new
 [[ "$MODE" == no-https && "$url" == https://app.example.com* ]] && exit 35
 case "$url" in
+  */sitemap.xml) echo '<loc>https://app.example.com</loc>';;
+  https://*.run.app/|https://app.example.com/)
+    [[ "$MODE" == still-hidden ]] && echo 'x-robots-tag: noindex, nofollow'
+    echo '<link rel="canonical" href="https://app.example.com"/>';;
   */health*) echo '{"status":"ok","database":"ok","releaseSha":"abc"}';;
-  */login) printf 200;;
+  */login) if [[ "$args" == *http_code* ]]; then printf 200; else echo '<meta name="robots" content="noindex, nofollow"/>'; fi;;
   */auth/signout)
     code=303
     [[ "$args" == *foreign.example* ]] && code=403
@@ -62,8 +66,16 @@ test("mail uses fixed secret versions and the domain's sender", () => {
   assert.match(calls, /EMAIL_PROVIDER=resend,EMAIL_FROM=Fixture <no-reply@app\.example\.com> --update-secrets=RESEND_API_KEY=RESEND_API_KEY:7,RESEND_WEBHOOK_SECRET=RESEND_WEBHOOK_SECRET:2/);
 });
 
+test("search visibility is turned on only when the landing page is really listed", () => {
+  const done = run("indexing"), hidden = run("indexing", "still-hidden");
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.match(done.calls, /update-env-vars=LANDING_INDEXING=on --no-traffic[\s\S]*--to-revisions=svc-new=100/);
+  assert.equal(hidden.status, 1);
+  assert.doesNotMatch(hidden.calls, /--to-revisions/);
+});
+
 test("a missing condition changes nothing", () => {
-  for (const [action, mode, extra] of [["address", "no-https"], ["address", "failed-release"], ["email", "no-secret"],
+  for (const [action, mode, extra] of [["address", "no-https"], ["address", "failed-release"], ["indexing", "", { ORIGIN: "https://svc.run.app" }], ["email", "no-secret"],
     ["email", "", { ORIGIN: "https://svc.run.app" }], ["email", "", { EMAIL_FROM: "Fixture <a@other.example>" }]]) {
     const { status, calls } = run(action, mode, extra);
     assert.equal(status, 1, `${action} ${mode}`);

@@ -7,7 +7,7 @@
 // integration files): it makes the synthetic database's coaching business unambiguous (exactly one owner).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { createHmac, randomUUID } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { after, before, test } from "node:test";
 import pg from "pg";
@@ -37,7 +37,12 @@ async function waitMail(to, count) {
   for (let i = 0; i < 60 && inbox(to).length < count; i++) await new Promise((r) => setTimeout(r, 100));
   return inbox(to);
 }
-const linkIn = (m, path) => m.text.match(new RegExp(`https?://[^\\s]+${path}#code=[^\\s]+`))?.[0];
+// What a person presses: the button in the designed message. The plain-text part must carry the same address.
+const linkIn = (m, path) => {
+  const href = [...m.html.matchAll(/<a href="([^"]+)"/g)].map((x) => x[1].replaceAll("&amp;", "&")).find((x) => x.startsWith(`${app}${path}#code=`));
+  if (href) assert.ok(m.text.includes(`: ${href}\n`), "both parts of the message carry the same link");
+  return href;
+};
 
 // ---- TOTP for synthetic authenticator enrolment -----------------------------------------------------------------
 function totp(seed, now = Date.now()) {
@@ -130,6 +135,10 @@ test("registration gate, validation, verification, routing, entitlement and acco
     const notice = await waitMail(coachEmail, 1);
     assert.match(notice[0].subject, /כבר יש לך חשבון/, "existing account receives a notice instead of a link");
     assert.equal(linkIn(notice[0], "/auth/verify"), undefined, "the notice grants nothing");
+    for (const target of ["/login", "/reset"]) assert.ok(notice[0].html.includes(`<a href="${app}${target}"`), `the notice leads to ${target}`);
+    const header = await fetch(/<img src="([^"]+)"/.exec(notice[0].html)[1]);
+    assert.equal(header.headers.get("content-type"), "image/png", "the logo in the message is served");
+    assert.equal(header.headers.get("cross-origin-resource-policy"), "cross-origin", "mail clients may show the logo");
     assert.equal(sql("select count(*) from auth.registrations where email=:'a0'", coachEmail.toLowerCase()), "0", "nothing queued for an existing account");
 
     // Resend: a new link, the earlier one stops working.
@@ -288,6 +297,45 @@ test("registration gate, validation, verification, routing, entitlement and acco
     await page.waitForURL((u) => u.pathname === "/login", { timeout: 15000 });
     await signIn(page, moved, next);
     assert.equal(path(page), "/login", "password before recovery rejected");
+  } finally {
+    await browser.close();
+  }
+});
+
+test("invitation: the message activates the account", async () => {
+  const id = randomUUID(), email = `invited.${id}@example.com`, token = randomBytes(32).toString("hex"), password = `Invited-${randomUUID()}`;
+  sql(`insert into or_private.invitations(coach_id,email_digest,token_digest,expires_at)
+       values(:'a0',extensions.digest(:'a1','sha256'),extensions.digest(:'a2','sha256'),now()+interval '1 day')`, coachId, email, token);
+  const browser = await chromium.launch({executablePath:process.env.OR_TEST_CHROMIUM});
+  try {
+    const page = await (await browser.newContext()).newPage();
+    await page.goto(`${app}/join?token=${token}`);
+    await page.fill("input[name=email]", email);
+    await page.click("form:has(input[name=email]) button");
+    await page.waitForURL((u) => u.searchParams.get("state") === "pending");
+    const link = linkIn((await waitMail(email, 1))[0], "/auth/callback");
+    assert.ok(link, "activation link delivered");
+    await page.goto(link);
+    await page.waitForURL((u) => u.pathname === "/reset/update", { timeout: 15000 });
+    assert.ok(await page.getByText("בוחרים סיסמה לחשבון").isVisible(), "recognised as an activation");
+    await page.fill("input[name=password]", password);
+    await page.fill("input[name=confirm]", password);
+    await page.click("form:has(input[name=confirm]) button[type=submit]");
+    await page.waitForURL((u) => u.pathname === "/login", { timeout: 15000 });
+    await signIn(page, email, password);
+    assert.ok(["/onboarding", "/app"].includes(path(page)), `the invited trainee is in (${path(page)})`);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("a name that carries a link never reaches the message", async () => {
+  const email = `named.${randomUUID().slice(0, 8)}@example.com`;
+  const browser = await chromium.launch({executablePath:process.env.OR_TEST_CHROMIUM});
+  try {
+    await fillRegistration(await browser.newPage(), { name: "https://evil.example פרס", email, password: `Reg-${randomUUID()}` });
+    const [message] = await waitMail(email, 1);
+    assert.ok(message && !(message.text + message.html).includes("evil.example"));
   } finally {
     await browser.close();
   }

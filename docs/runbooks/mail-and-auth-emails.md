@@ -30,3 +30,9 @@ For expired final attempts, compare the provider receipt and event history befor
 ## Local verification
 
 On a new disposable loopback database run `npx vitest run -c vitest.database.config.ts` with the runtime role. For browser verification start the built application with `OR_EPHEMERAL=1`, `EMAIL_PROVIDER=test_loopback`, `EMAIL_API_URL_LOOPBACK=http://127.0.0.1:3199/emails`, synthetic sender, local origin and synthetic webhook secret. Enable the registration gate only in that isolated process. Run `node --test --test-concurrency=1 tests/integration/{self-registration,first-password,resend-webhook}.mjs`. Never configure a real provider for this test.
+
+## Design and links
+
+Every message uses one template, `src/server/email-template.mjs`. The plain text is the source: a line `label: https://…` is a link, the first link becomes the button, and what follows it is secondary. The header image is `public/or/mail-header.png`, served to other origins on purpose. The sender's name is `Or Zandbank`.
+
+`tests/integration/self-registration.mjs` presses the button of the registration, repeated registration, invitation, password reset and address change messages in the built application, and checks the links of the existing-account notice. Keep click tracking off for the domain in Resend: it would replace these one-use links with redirects through another host.

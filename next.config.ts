@@ -26,6 +26,8 @@ const config: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/api/:path*", headers: apiCsp },
+      // Mail clients load the header of our messages from their own origin.
+      { source: "/or/mail-header.png", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
     ];
   },
 };
