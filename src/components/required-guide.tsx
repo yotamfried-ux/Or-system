@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import "./required-guide.css";
 
-// One rule for every form: pressing a button never fails silently. If something required is missing, the visitor is
-// taken to the first missing field, told what it is and how many are left, and can go on to the next one from there.
+// One rule for every form: pressing a button never fails silently. The page goes back to the first field that is
+// missing, with a small note beside it. Pressing again leads to the next one. Required fields carry a small star.
 //  - A form needs only the usual `required` attributes, with or without `noValidate`.
 //  - <fieldset data-require-one> needs at least one ticked box.
 //  - <button data-needs="id"> cannot work yet: a press leads to what is missing in the element with that
@@ -15,7 +14,6 @@ import "./required-guide.css";
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 type Target = Control | HTMLFieldSetElement | HTMLButtonElement;
 type Gap = { target: Target; label: string; text: string };
-type Guide = { scope: HTMLElement; submitter: HTMLElement | null; gaps: Gap[]; at: Target | null };
 
 const isControl = (e: Element): e is Control => e.matches("input,select,textarea");
 const isChoice = (e: Element) => e.matches("[type=radio],[type=checkbox]");
@@ -65,16 +63,29 @@ function gapsIn(scope: HTMLElement): Gap[] {
 
 /** The part that is outlined: the whole question for a choice, the field itself otherwise. */
 const frame = (t: Target): Element => t instanceof HTMLFieldSetElement ? t
-  : isChoice(t) ? t.closest("fieldset[class]:not(.panel),[role=radiogroup],label") ?? t
+  : t.matches("[type=radio]") ? t.closest("fieldset:not(.panel),[role=radiogroup]") ?? t.closest("label") ?? t
+  : t.matches("[type=checkbox]") ? t.closest("label") ?? t
   : t.matches("[type=file]") ? t.closest(".file-pick,label") ?? t : t;
+
+/** Where the small note is shown: under the field, or at the end of the question. */
+const place = (t: Target): Element | null => t instanceof HTMLFieldSetElement ? t
+  : t.matches("[type=radio]") ? frame(t) : t.closest(".field,label") ?? t.parentElement;
 
 function unmark(t: Target) {
   frame(t).removeAttribute("data-gap");
-  if ((t as HTMLElement).dataset.gapInvalid !== undefined) { t.removeAttribute("aria-invalid"); delete (t as HTMLElement).dataset.gapInvalid; }
+  place(t)?.removeAttribute("data-gap-note");
+  if (t.dataset.gapInvalid !== undefined) { t.removeAttribute("aria-invalid"); delete t.dataset.gapInvalid; }
 }
-function mark(t: Target) {
-  frame(t).setAttribute("data-gap", "");
+function mark({ target: t, text }: Gap) {
+  if (!(t instanceof HTMLButtonElement)) frame(t).setAttribute("data-gap", "");
+  place(t)?.setAttribute("data-gap-note", text);
   if (isControl(t) && !isChoice(t) && !t.hasAttribute("aria-invalid")) { t.setAttribute("aria-invalid", "true"); t.dataset.gapInvalid = ""; }
+}
+function filled(t: Target) {
+  if (t instanceof HTMLButtonElement) return true;
+  if (t instanceof HTMLFieldSetElement) return !!t.querySelector("input:checked");
+  if (t.matches("[type=checkbox]")) return (t as HTMLInputElement).checked;
+  return !blank(t) && (isChoice(t) || !!t.value.trim()) && (t.validity.valid || !!t.form?.noValidate);
 }
 
 const GUIDE = "or:guide";
@@ -93,34 +104,25 @@ function lead(t: Target) {
 
 export function RequiredGuide() {
   const path = usePathname();
-  const [guide, setGuide] = useState<Guide | null>(null);
-  const current = useRef<Guide | null>(null);
+  const [say, setSay] = useState("");
+  const current = useRef<Gap | null>(null);
 
-  function show(next: Guide | null) {
-    for (const g of current.current?.gaps ?? []) unmark(g.target);
-    for (const g of next?.gaps ?? []) if (!(g.target instanceof HTMLButtonElement)) mark(g.target);
+  function show(next: Gap | null) {
+    if (current.current) unmark(current.current.target);
+    if (next) mark(next);
     current.current = next;
-    setGuide(next);
-  }
-  function go(gap: Gap) {
-    const g = current.current;
-    if (g) show({ ...g, at: gap.target });
-    lead(gap.target);
+    setSay(next ? [next.text, next.label].filter(Boolean).join(": ") : "");
   }
 
   // Another page: whatever was missing on the previous one no longer matters.
   useEffect(() => () => show(null), [path]);
 
   useEffect(() => {
-    let pressed: HTMLElement | null = null, timer = 0, watch: MutationObserver | undefined, stop = 0;
-    const open = (scope: HTMLElement, gaps: Gap[], submitter: HTMLElement | null) => {
-      show({ scope, gaps, submitter, at: gaps[0].target });
-      lead(gaps[0].target);
-    };
+    let timer = 0, watch: MutationObserver | undefined, stop = 0;
+    const open = (gap: Gap) => { show(gap); lead(gap.target); };
     const click = (e: MouseEvent) => {
       const button = e.target instanceof Element ? e.target.closest<HTMLElement>("button") : null;
       if (!button) return;
-      pressed = button;
       const needs = button.dataset.needs;
       const scope = needs ? document.getElementById(needs) : null;
       if (!scope) { if (needs) { e.preventDefault(); e.stopImmediatePropagation(); } return; }
@@ -130,8 +132,8 @@ export function RequiredGuide() {
         : gapsIn(scope.querySelector("form") ?? scope);
       const next = self instanceof HTMLButtonElement ? self : gaps.length ? null
         : scope.querySelector<HTMLButtonElement>("form button:not([type=button]):not(:disabled),button:not(:disabled)");
-      if (next) gaps = [{ target: next, label: labelOf(next), text: "קודם צריך ללחוץ על" }];
-      if (gaps.length) open(scope, gaps, button);
+      if (next) gaps = [{ target: next, label: "", text: `קודם צריך ללחוץ על "${labelOf(next)}"` }];
+      if (gaps.length) open(gaps[0]);
     };
     // The browser's own check found something. Its bubble names one field, in the browser's language, and may be off screen.
     const invalid = (e: Event) => {
@@ -141,7 +143,7 @@ export function RequiredGuide() {
       clearTimeout(timer);
       timer = window.setTimeout(() => {
         const gaps = gapsIn(form);
-        if (gaps.length) open(form, gaps, pressed && form.contains(pressed) ? pressed : null);
+        if (gaps.length) open(gaps[0]);
       });
     };
     const submit = (e: SubmitEvent) => {
@@ -150,7 +152,7 @@ export function RequiredGuide() {
       const gaps = gapsIn(form);
       if (gaps.length) {
         e.preventDefault(); e.stopImmediatePropagation();
-        open(form, gaps, e.submitter);
+        open(gaps[0]);
         return;
       }
       show(null);
@@ -173,22 +175,11 @@ export function RequiredGuide() {
     }
     const asked = (e: Event) => {
       const target = e.target as Target, { text, label } = (e as CustomEvent<{ text: string; label: string }>).detail;
-      open(target, [{ target, text, label: label || labelOf(target) }], null);
+      open({ target, text, label: label || (text === "שדה חובה" ? labelOf(target) : "") });
     };
     const changed = () => {
-      const g = current.current;
-      if (!g) return;
-      // React may first redraw the form, for instance to show a question that depends on this answer.
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        const now = current.current;
-        if (!now) return;
-        if (!now.scope.isConnected || now.gaps.some(x => x.target instanceof HTMLButtonElement)) { show(null); return; }
-        const field = now.scope.matches("input,select,textarea");
-        const gaps = field ? now.gaps.filter(x => isControl(x.target) && !(x.target.matches("[type=checkbox]") ? (x.target as HTMLInputElement).checked : x.target.value.trim()))
-          : gapsIn(now.scope.querySelector("form") ?? now.scope);
-        show({ ...now, gaps });
-      }, 60);
+      const at = current.current?.target;
+      if (at && (!at.isConnected || filled(at))) show(null);
     };
     addEventListener("click", click, true);
     addEventListener("invalid", invalid, true);
@@ -203,23 +194,5 @@ export function RequiredGuide() {
     };
   }, []);
 
-  if (!guide || !guide.scope.isConnected) return null;
-  const { gaps, at, submitter } = guide;
-  const index = Math.max(0, gaps.findIndex(g => g.target === at));
-  const shown = gaps[index], following = gaps.length > 1 ? gaps[(index + 1) % gaps.length] : null;
-  const again = submitter?.isConnected && !submitter.dataset.needs ? submitter : null;
-  // Inside a dialog everything outside it is inert, so the guide goes in.
-  const dialog = guide.scope.closest<HTMLElement>("[role=dialog]");
-  const bar = (
-    <div className={dialog ? "rq rq--dialog" : "rq"} data-required-guide="">
-      <div className="rq__text" role="status">
-        {shown ? <><b>{shown.text}{shown.label && ":"}</b> <span>{shown.label}</span>{gaps.length > 1 && <span className="rq__count">נשארו {gaps.length} שדות להשלמה</span>}</>
-          : <b>כל שדות החובה מלאים.</b>}
-      </div>
-      {!shown && again ? <button type="button" className="btn btn--sm btn--accent" onClick={() => { show(null); again.click(); }}>{again.textContent?.trim() || "המשך"}</button>
-        : following && <button type="button" className="btn btn--sm btn--accent" onClick={() => go(following)}>לשדה הבא</button>}
-      <button type="button" className="rq__close" aria-label="סגירת ההנחיה" onClick={() => show(null)}>✕</button>
-    </div>
-  );
-  return createPortal(bar, dialog ?? document.body);
+  return <p className="sr-only" role="status" data-required-guide="">{say}</p>;
 }

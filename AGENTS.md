@@ -48,7 +48,7 @@ Client-requested changes must not unintentionally reduce previously achieved UI/
 
 ## Forms never fail silently (owner requirement, 24.12.2026)
 
-A press on any button either works or leads the person to the first thing that is missing, says what it is and how many are left, and lets them go on to the next one. `src/components/required-guide.tsx` does this for the whole application:
+A press on any button either works or goes back to the first thing that is missing, with a small note beside it; the next press leads to the next one. Required fields carry a small star. Keep it quiet: no bars, counters or bold warnings. `src/components/required-guide.tsx` does this for the whole application:
 
 - Mark required fields with `required` (also in a `noValidate` form), and a group of tick boxes with `<fieldset data-require-one>`.
 - Do not disable a button because something is not filled in yet. Give it `data-needs="<id of the field, form or button that comes first>"`, and keep the handler and the server refusing as before. `disabled` is for work in progress or a choice that does not exist.

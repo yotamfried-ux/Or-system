@@ -69,17 +69,17 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
   }
   /** Opens the first workout that is not ready and leads to the exact place. */
   function showProblem() {
-    if(!name.trim()) return guideTo(document.getElementById("pname"),"שדה חובה","שם התוכנית");
+    if(!name.trim()) return guideTo(document.getElementById("pname"),"שדה חובה");
     const index=workouts.findIndex(x=>validate("-",[x]).length);
     const bad=workouts[index];
-    if(!bad) return guideTo(document.getElementById("wkey"),"המזהה מופיע פעמיים","מזהה האימון");
+    if(!bad) return guideTo(document.getElementById("wkey"),"המזהה מופיע פעמיים");
     setActive(index);
     const why=validate("-",[bad])[0];
     setTimeout(()=>{
-      if(!bad.name.trim()) guideTo(document.getElementById("wname"),"שדה חובה","שם האימון");
-      else if(!bad.groups.length) guideTo(document.getElementById("libq"),"צריך להוסיף תרגיל",`אימון ${bad.key}`);
+      if(!bad.name.trim()) guideTo(document.getElementById("wname"),"שדה חובה");
+      else if(!bad.groups.length) guideTo(document.getElementById("libq"),`אימון ${bad.key}: צריך להוסיף תרגיל`);
       else guideTo(document.querySelector<HTMLElement>("[role=tabpanel] input[aria-invalid=true]")
-        ?? document.querySelector<HTMLElement>("[role=tabpanel] .pb-group:has(.pb-warn) select") ?? document.getElementById("wkey"),"צריך לתקן",why.replace(/\.$/,""));
+        ?? document.querySelector<HTMLElement>("[role=tabpanel] .pb-group:has(.pb-warn) select") ?? document.getElementById("wkey"),why.replace(/\.$/,""));
     },50);
   }
   function save() {
@@ -221,8 +221,7 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
         <aside className="panel pb-lib" aria-labelledby="lib-t">
           <label><input type="checkbox" checked={accessory} onChange={e=>setAccessory(e.target.checked)}/> תרגיל עזר · {accessory?prefs.accessory:prefs.rest} שניות מנוחה</label>
           <h2 id="lib-t" style={{ fontSize: 18, marginBottom: 8 }}>מאגר תרגילים</h2>
-          <label className="sr-only" htmlFor="libq">חיפוש תרגיל</label>
-          <input id="libq" className="input" type="search" placeholder="חיפוש לפי שם או אזור" {...exercises.input} />
+          <div className="field"><label className="sr-only" htmlFor="libq">חיפוש תרגיל</label><input id="libq" className="input" type="search" placeholder="חיפוש לפי שם או אזור" {...exercises.input} /></div>
           <p className="meta" style={{ margin: "8px 0" }}>לחיצה מוסיפה לאימון <bdi>{w?.key}</bdi>. אם הקבוצה האחרונה היא סופר-סט או ג׳ייאנט-סט שעוד לא מלאה, התרגיל מצטרף אליה.</p>
           {exercises.controls}
           <ul className="pb-libl">{exercises.items.map(l => <li key={l.id}><button type="button" onClick={() => addExercise(l)}><span><b>{l.name}</b><span className="meta">{l.category}</span></span><Icon name="plus" /></button></li>)}</ul>

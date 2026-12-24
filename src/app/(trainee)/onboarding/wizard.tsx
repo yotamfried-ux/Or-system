@@ -73,7 +73,7 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
         <Notice notice={onboardingNotice}><form className="panel stack" onSubmit={(e) => { e.preventDefault(); saveDetails(); }}>
           <fieldset disabled={pending} className="stack ob-fields">
           <h2 className="ob-h" tabIndex={-1}>{a[0]}</h2>
-          <p>שדות רשות מסומנים.</p>
+          <p className="req-key"><b aria-hidden="true">*</b> שדה חובה</p>
           <div className="ob-grid">{txt("full_name",a[1])}{txt("birth_date","תאריך לידה",{type:"date"})}{txt("email",a[4], { type: "email" })}{txt("phone",a[3], { type: "tel" })}{txt("city",a[5])}{txt("preferred_address", "איך לפנות אליך? (את / אתה / בשם)")}</div>
           <div className="field"><label htmlFor="ob-tier">{a[6]}</label><select id="ob-tier" required className="select" value={String(d.tier ?? "")} disabled={!!assignedTier} onChange={(e) => {set("tier", e.target.value);setTDone(false);}}><option value="">בחירה</option>{tiers.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>{assignedTier && <span className="meta">המסלול נקבע עם אור.</span>}</div>
           <h2 className="ob-h">{b[0]}</h2>
