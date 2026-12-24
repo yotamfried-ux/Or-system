@@ -162,7 +162,9 @@ test("client copy retains each source line and table row across the content modu
   // Part E uses the updated terms above. Check each source substitution
   // explicitly, in agreement with the full paragraph test in intake-source.test.ts.
   const {hours}=JSON.parse(read("src/content/welcome.json","utf8"));
-  check("onboarding-questionnaire","intake",[[3,58],[78,107]],{
+  // Line 82, the request to attach a medical certificate, was taken out by the owner on 24.12.2026: Or reads the declaration.
+  assert.match(read("docs/specification/client-source/onboarding-questionnaire.md","utf8").split(/\r?\n/)[81],/^אם סומנה תשובה.*יש לצרף אישור רפואי/);
+  check("onboarding-questionnaire","intake",[[3,58],[78,81],[83,107]],{
     93:{original:/^## 5\. הורדת האפליקציה והתחברות$/,current:"5. כניסה לאפליקציה"},
     94:{original:/יישלח אליך קישור להורדת האפליקציה/,current:"אפשר להיכנס לאפליקציה מהדפדפן עם פרטי החשבון שלך. כדאי לשמור את עמוד הכניסה במועדפים כדי לחזור ולעדכן את הנתונים."},
     103:{original:/שעות מענה בוואטסאפ.*09:00/,current:hours+" אין מענה בשבתות ובחגים. הודעות שנשלחות מחוץ לשעות אלה ייענו ביום הפעילות הבא."}
