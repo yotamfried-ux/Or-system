@@ -1,3 +1,4 @@
+import { activeHealth } from "@/lib/onboarding";
 import { preferences } from "@/server/trainee";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
@@ -29,6 +30,8 @@ export default async function TraineeHome() {
   ]);
   if (health.error) throw new DataError(health.error.code ?? "unknown");
   const healthState = (health.data as { state?: string } | null)?.state;
+  // Without an approved text there is nothing to sign, so nobody is sent to an empty page.
+  const canSign = !!(await activeHealth());
   const clearanceWarning = (healthState==="clearance_required"||healthState==="clearance_expired"||healthState==="clearance_under_review") && (
     <p className="banner banner--urgent" role="status"><Icon name="alert" /><span>
       {healthState==="clearance_under_review"?"האישור הרפואי ממתין לבדיקה.":healthState==="clearance_expired"?"תוקף האישור הרפואי פג.":"נדרש אישור רפואי."}
@@ -69,7 +72,7 @@ export default async function TraineeHome() {
       </header>
 
       {clearanceWarning}
-      {(healthState === "declaration_expired" || healthState === "declaration_required") && (
+      {(healthState === "declaration_expired" || healthState === "declaration_required") && canSign && (
         <p className="banner banner--urgent" role="status"><Icon name="alert" /><span>{healthState === "declaration_required" ? "עוד לא נחתמה הצהרת בריאות." : "הצהרת הבריאות שלך אינה בתוקף."} <Link href="/app/account/health">לחתימה על ההצהרה</Link></span></p>
       )}
 

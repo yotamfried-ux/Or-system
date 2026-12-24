@@ -1,3 +1,4 @@
+import { activeHealth } from "@/lib/onboarding";
 import {clearanceContext} from "@/server/clearance";
 import {ClearanceUpload} from "@/components/health/clearance";
 import {Collection} from "@/components/collection/field";
@@ -39,6 +40,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const options: UpgradeOption[] = (lp?.published ? lp.plans ?? [] : []).filter((p) => p.tier !== m?.tier).map((p) => ({ code: p.code, title: p.title,
     detail: [`${p.contract_months} חודשים`, p.session_count ? `${p.session_count} מפגשים` : null, p.response_cadence && !p.response_cadence.includes("[") ? p.response_cadence : null].filter(Boolean).join(" · ") }));
   const hs = (health.data as { state?: string; expires_on?: string } | null);
+  const canSign = !!(await activeHealth());
   const needsClearance=hs?.state==="clearance_required"||hs?.state==="clearance_expired";
   const upload=needsClearance&&s.relationshipId?await clearanceContext(s.relationshipId):null;
   return (
@@ -97,10 +99,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       </section>}
 
       <section className="panel stack" aria-labelledby="h-t"><div className="panel-title"><h2 id="h-t">הצהרת בריאות</h2></div>
-        <p>מצב: <b>{healthText[hs?.state ?? ""] ?? "לא ידוע"}</b>{hs?.expires_on ? <> · תוקף ההצהרה עד <bdi className="num">{formatShortDate(hs.expires_on)}</bdi></> : null}</p>
+        <p>מצב: <b>{hs?.state === "declaration_required" && !canSign ? "ההצהרה עוד לא מוכנה. נבקש ממך לחתום כשתהיה." : healthText[hs?.state ?? ""] ?? "לא ידוע"}</b>{hs?.expires_on ? <> · תוקף ההצהרה עד <bdi className="num">{formatShortDate(hs.expires_on)}</bdi></> : null}</p>
         {needsClearance&&(upload?<Collection point="health"><ClearanceUpload context={upload}/></Collection>:
           <p>נדרש אישור רפואי לפני תחילת האימונים. העלאה דרך החשבון אינה זמינה כרגע. אפשר לתאם עם אור דרך מאובטחת להגשה בלי לשלוח את המסמך בצ׳אט.</p>)}
-        {(hs?.state === "declaration_expired" || hs?.state === "declaration_required") && <Link className="btn btn--primary" style={{ justifySelf: "start" }} href="/app/account/health">לחתימה על הצהרה</Link>}
+        {(hs?.state === "declaration_expired" || hs?.state === "declaration_required") && canSign && <Link className="btn btn--primary" style={{ justifySelf: "start" }} href="/app/account/health">לחתימה על הצהרה</Link>}
       </section>
 
       <nav id="privacy" className="panel acc-links" aria-label="פרטיות ועוד בחשבון">
