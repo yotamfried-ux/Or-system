@@ -34,7 +34,8 @@ test("a workout and an exercise are chosen in the conversation and open for both
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("checkbox")).toHaveCount(3);
   await expect(dialog).not.toContainText("תרגיל שלא בתוכנית");
-  await review(page, "choose a workout or an exercise");
+  // Layout only: the contrast check also measures the dimmed page behind the window.
+  await reflow(page, "choose a workout or an exercise");
   await dialog.getByRole("searchbox").fill("סקוואט");
   await dialog.getByRole("checkbox", { name: "סקוואט בדיקה" }).check();
   await dialog.getByRole("searchbox").fill("");
