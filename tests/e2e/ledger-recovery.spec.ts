@@ -95,5 +95,6 @@ test("a payment can be recorded without a reference",async({page,baseURL})=>{
   await page.getByRole("button",{name:"רישום תשלום ידני"}).click();
   await expect(page.getByText("התשלום נרשם ביומן הכספי.")).toBeVisible();
   expect(sql(`select amount_minor,external_reference is null from payment_records where relationship_id='${rel}'`)).toBe("25000|t");
-  await expect(page.getByRole("row").filter({hasText:"250"}).first()).toContainText("לא נרשמה");
+  await page.goto(`/coach/clients/${rel}?tab=membership`);
+  await expect(page.getByRole("row").filter({hasText:"250"})).toContainText("לא נרשמה");
 });

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { synthetic, db, admin } from "../../scripts/verify/fixture.mjs";
 export { admin };
@@ -120,6 +120,10 @@ export async function workoutToday(coach: Account, relationshipId: string) {
 }
 
 export async function login(page: Page, a: Account) {
+  // People sign in from addresses of their own. One address may try 100 times in ten minutes (src/server/auth.ts),
+  // and the whole suite together tries more than that.
+  const [b, c, d] = randomBytes(3);
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `10.${b}.${c}.${d}` });
   await page.goto("/login");
   await page.getByLabel("אימייל").fill(a.email);
   await page.getByLabel("סיסמה").fill(a.password);
