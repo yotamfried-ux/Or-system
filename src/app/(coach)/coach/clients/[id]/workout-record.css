@@ -1,0 +1,9 @@
+.wr-item { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 4px; min-width: 0; }
+.wr-sets { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.wr-sets th, .wr-sets td { text-align: start; padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; font-size: 15px; }
+.wr-sets thead th { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+.wr-sets th:first-child { width: 34px; }
+.wr-sets tr:last-child > * { border-bottom: 0; }
+.wr-sets .is-open { background: var(--surface-2); }
+.wr-note { display: block; }
+.wr-pain { white-space: pre-wrap; overflow-wrap: anywhere; }

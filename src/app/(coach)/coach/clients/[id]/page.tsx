@@ -26,12 +26,15 @@ import { SuggestionCard } from "@/components/coach/suggestion-card";
 import { DeclarationPanel } from "./declaration";
 import { certificateState } from "@/server/certificate";
 import { clientDeclaration } from "@/server/declaration";
+import { workoutRecord } from "@/server/coach-training";
+import { AssignDialog, EndAssignment } from "../../programs/assignment";
+import { recordHref, workoutState } from "../../calendar/state";
+import { WorkoutRecordPanel } from "./workout-record";
 import "./profile.css";
 
 export const metadata = { title: "פרופיל מתאמן/ת" };
 const tabs = [["overview", "סקירה"], ["training", "אימונים"], ["tracking", "מעקב"], ["membership", "מסגרת"]] as const;
 type Tab = (typeof tabs)[number][0];
-const stateLabel: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", cancelled: "בוטל" };
 const scoreLabel: Record<string, string> = { energy: "אנרגיה", sleep: "שינה", load: "עומס", recovery: "התאוששות", hunger: "רעב", fullness: "שובע", habits: "הרגלים" };
 
 export default async function ClientProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<GalleryQuery & ProfileQuery & { tab?: string; pain?: string; payments?:string; restrictions?:string }> }) {
@@ -42,6 +45,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   if (!p) notFound();
   const tab = (tabs.find(([k]) => k === sp.tab)?.[0] ?? (sp.pain ? "overview" : "overview")) as Tab;
   const photoCounts=tab==="tracking"?await measurementPhotoCounts(id,p.metrics):new Map<string,number>();
+  const record=tab==="training"&&isUuid(sp.workout)?await workoutRecord(id,sp.workout):null;
   const openPains = p.open;
   const {pages,more}=p;
   function historyNav(key:ProfileSection,label:string,anchor:string) {
@@ -115,7 +119,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
             {openPains.map((x) => (
               <div key={x.id} className={`cp-pain__item ${focus?.id === x.id ? "is-focus" : ""}`} id={`pain-${x.id}`}>
                 <p className="cp-pain__notes">“{x.notes}”</p>
-                <p className="meta">{formatDate(x.createdAt)} · <bdi className="num">{formatTime(x.createdAt)}</bdi>{x.calendarWorkoutId ? " · במהלך אימון" : ""}</p>
+                <p className="meta">{formatDate(x.createdAt)} · <bdi className="num">{formatTime(x.createdAt)}</bdi>{x.calendarWorkoutId && <> · <Link href={`/coach/clients/${id}?tab=training&workout=${x.calendarWorkoutId}#record`}>במהלך אימון</Link></>}</p>
                 <div className="row"><Link className="btn btn--sm btn--strong" href={`/coach/messages/${id}`}><Icon name="chat" size={16} />פתיחת שיחה איתה</Link><PainSeenButton relationshipId={id} notificationId={x.notificationId!} /></div>
               </div>
             ))}
@@ -166,21 +170,24 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
       {tab === "training" && (
         <div className="stack">
+          {record && <WorkoutRecordPanel record={record} close={`/coach/clients/${id}?tab=training`} />}
+          {isUuid(sp.workout) && !record && <p className="banner banner--info" role="status"><Icon name="info" />האימון לא נמצא אצל המתאמנת הזו.</p>}
           <section className="panel" aria-labelledby="as-t">
             <div className="panel-title"><h2 id="as-t">תוכנית משויכת</h2><Link className="meta" href="/coach/programs">לתוכניות</Link></div>
             {p.client.active && <ExerciseLinksDialog name={p.client.name} target={{kind:"bonus",id}}/>}
             {historyNav("programs","תוכניות","as-t")}
-            {p.assignments.length === 0 ? <p className="muted">אין תוכנית משויכת. אפשר לשייך מתוך עורך התוכנית.</p> : p.assignments.map((a) => <p key={a.id}><Link href={`/coach/programs/${a.programId}`}><b>{a.name}</b></Link> <span className="meta">· גרסה <bdi className="num">{a.version}</bdi> · {a.workouts.map((w) => w.name).join(" / ")}</span></p>)}
+            {p.assignments.length === 0 ? <p className="muted">אין תוכנית משויכת.</p> : <ul className="as-people">{p.assignments.map((a) => <li key={a.id}><span><Link href={`/coach/programs/${a.programId}`}><b>{a.name}</b></Link> <span className="meta">· גרסה <bdi className="num">{a.version}</bdi> · {a.workouts.map((w) => w.name).join(" / ")}</span></span>{p.client.active && <EndAssignment id={a.id} program={a.name} client={p.client.name} />}</li>)}</ul>}
+            {p.client.active && <p><AssignDialog client={{ id, name: p.client.name }} label="שיוך תוכנית" /></p>}
           </section>
           <section className="panel panel--flush" aria-labelledby="up-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="up-t">משובצים</h2><Link className="btn btn--sm btn--quiet" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="plus" size={16} />שיבוץ</Link></div>
             {historyNav("future","משובצים","up-t")}
-            <WorkoutTable rows={p.upcoming} p={p} empty="אין אימונים משובצים." />
+            <WorkoutTable rows={p.upcoming} p={p} rel={id} empty="אין אימונים משובצים." />
           </section>
           <section className="panel panel--flush" aria-labelledby="ps-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="ps-t">היסטוריה</h2></div>
             {historyNav("past","אימונים קודמים","ps-t")}
-            <WorkoutTable rows={p.past} p={p} empty="אין עדיין היסטוריה." />
+            <WorkoutTable rows={p.past} p={p} rel={id} empty="אין עדיין היסטוריה." />
           </section>
         </div>
       )}
@@ -313,10 +320,10 @@ function CheckinSummary({ c }: { c: { weight_kg: number | null; previous_weight_
   );
 }
 
-function WorkoutTable({ rows, p, empty }: { rows: { id: string; scheduledAt: string; state: string; workoutKey: string; assignmentId: string }[]; p: Parameters<typeof workoutLabel>[0]; empty: string }) {
+function WorkoutTable({ rows, p, empty, rel }: { rel: string; rows: { id: string; scheduledAt: string; state: string; workoutKey: string; assignmentId: string }[]; p: Parameters<typeof workoutLabel>[0]; empty: string }) {
   if (!rows.length) return <p className="muted" style={{ padding: 16 }}>{empty}</p>;
   return (
     <table className="dtable"><caption className="sr-only">אימונים</caption><thead><tr><th scope="col">אימון</th><th scope="col">מועד</th><th scope="col">מצב</th></tr></thead>
-      <tbody>{rows.map((w) => <tr key={w.id}><td>{workoutLabel(p, w.assignmentId, w.workoutKey)}</td><td data-label="מועד">{formatDate(w.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.scheduledAt)}</bdi></td><td data-label="מצב">{stateLabel[w.state] ?? w.state}</td></tr>)}</tbody></table>
+      <tbody>{rows.map((w) => <tr key={w.id}><td>{recordHref(rel, w.id, w.state) ? <Link className="rowlink" href={recordHref(rel, w.id, w.state)!}>{workoutLabel(p, w.assignmentId, w.workoutKey)}<span className="meta" style={{ marginInlineStart: 8 }}>מה בוצע</span></Link> : workoutLabel(p, w.assignmentId, w.workoutKey)}</td><td data-label="מועד">{formatDate(w.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.scheduledAt)}</bdi></td><td data-label="מצב">{workoutState(w.state, w.scheduledAt)}</td></tr>)}</tbody></table>
   );
 }
