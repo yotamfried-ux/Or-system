@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadWorkout } from "@/lib/workout/load";
 import { requireService } from "@/lib/session";
+import { requestIdentity } from "@/server/auth";
 import { formatDate, formatTime } from "@/lib/dates";
 import { StartWorkoutButton } from "../../start-button";
 import { WorkoutScreen } from "./workout-screen";
@@ -12,7 +13,7 @@ import "./workout.css";
 export const metadata = { title: "אימון" };
 
 export default async function WorkoutPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireService();
+  const s = await requireService();
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const w = await loadWorkout(id);
@@ -28,5 +29,8 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
       </div>
     );
   }
-  return <WorkoutScreen key={w.sessionId} healthNotice={await pendingNotice("health")} initial={w} />;
+  const { auth } = await requestIdentity();
+  const [healthNotice, chatNotice, { data: { user } }] = await Promise.all([pendingNotice("health"), pendingNotice("chat"), auth.getUser()]);
+  return <WorkoutScreen key={w.sessionId} healthNotice={healthNotice} chatNotice={chatNotice} relationshipId={s.relationshipId!} initial={w}
+    account={s.userId} until={user ? +user.not_after : 0} />;
 }

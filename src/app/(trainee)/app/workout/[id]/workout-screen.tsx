@@ -7,22 +7,48 @@ import { formatShortDate, formatTime } from "@/lib/dates";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useRestTimer } from "./use-rest-timer";
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef, type ReactNode } from "react";
 import { useWorkoutSync, type SyncState } from "./use-workout-sync";
 import type { LoadedWorkout, WorkoutItem, WorkoutSet, WorkoutChoices } from "@/lib/workout/load";
 import { Icon } from "@/components/ui/icons";
 import { Ring } from "@/components/ui/brand";
 import { ExerciseDemo } from "@/components/exercise-demo";
 import { choices, reportPain } from "./actions";
+import { sendMessage } from "@/components/chat/actions";
+import { guideTo } from "@/components/required-guide";
+import { unusualWeight } from "@/lib/workout/weight";
 
 const groupLabel = { superset: "סופר-סט · מבצעים ברצף", drop_set: "דרופ-סט · מורידים משקל בין סבבים", giant_set: "ג׳ייאנט-סט · רצף תרגילים" } as const;
 
-export function WorkoutScreen({ initial, healthNotice }: { healthNotice:CollectionNotice|null;initial: LoadedWorkout }) {
+type Doubt = { weight: number; before: number; complete: boolean };
+const setKey = (it: WorkoutItem, s: WorkoutSet) => `${it.id}-${s.ordinal}`;
+const weights = (sets: { weightKg: number | null }[]) => sets.map((s) => s.weightKg ?? 0);
+
+/** `offline`: opened from the device without a connection (src/app/offline), with what to say about it. */
+export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relationshipId = "", account = "", until = 0, offline }: {
+  initial: LoadedWorkout; healthNotice: CollectionNotice | null; chatNotice?: CollectionNotice | null; relationshipId?: string; account?: string; until?: number; offline?: ReactNode;
+}) {
   const router = useRouter();
-  const { items, state, sync, pending, problem, conflict, enqueue, retry, resolve, locked, structural, generation } = useWorkoutSync(initial);
+  const { items, state, sync, pending, problem, conflict, enqueue, retry, resolve, locked, structural, generation } = useWorkoutSync(initial, offline ? null : { account, until, healthNotice });
   const [invalid, setInvalid] = useState<string | null>(null);
+  // A weight that looks like a slip is asked about, beside its set. It waits there and nothing else stops.
+  const [doubts, setDoubts] = useState<Record<string, Doubt>>({});
+  const settle = (key: string) => setDoubts((d) => key in d ? Object.fromEntries(Object.entries(d).filter(([k]) => k !== key)) : d);
+  function confirmWeight(it: WorkoutItem, s: WorkoutSet, { weight, complete }: Doubt) {
+    const reps = s.reps ?? it.previous?.sets.find(p => p.ordinal === s.ordinal)?.reps ?? s.prescribedReps;
+    if (!enqueue({ type: "set", item_id: it.id, ordinal: s.ordinal, weight_kg: weight, ...(complete ? { completed: true, reps } : {}) })) return;
+    if (complete) timer.arm(s.restSeconds);
+    settle(setKey(it, s));
+    document.getElementById(`done-${setKey(it, s)}`)?.focus();
+  }
+
   function toggleDone(it: WorkoutItem, s: WorkoutSet) {
-    const completed = !s.completed;
+    const completed = !s.completed, key = setKey(it, s), doubt = doubts[key];
+    if (doubt && completed) {
+      setDoubts({ ...doubts, [key]: { ...doubt, complete: true } });
+      document.getElementById(`yes-${key}`)?.focus();
+      return;
+    }
     const weight_kg = s.weightEntered ? s.weightKg : s.weightKg ?? it.previous?.sets.find((p) => p.ordinal === s.ordinal)?.weightKg ?? null;
     const reps = s.reps ?? it.previous?.sets.find(p => p.ordinal === s.ordinal)?.reps ?? s.prescribedReps;
     if (enqueue({ type: "set", item_id: it.id, ordinal: s.ordinal, completed, ...(completed ? { weight_kg, reps } : {}) })) {
@@ -44,6 +70,14 @@ export function WorkoutScreen({ initial, healthNotice }: { healthNotice:Collecti
     }
     setInvalid(null);
     input.value = String(n ?? "");
+    if (field === "weight_kg") {
+      const today = weights(it.sets.filter((x) => x.ordinal !== s.ordinal)), before = weights(it.previous?.sets ?? []);
+      if (n !== null && n !== current && unusualWeight(n, before, today)) {
+        setDoubts((d) => ({ ...d, [setKey(it, s)]: { weight: n, before: Math.max(0, ...before), complete: false } }));
+        return;
+      }
+      settle(setKey(it, s));
+    }
     if (n !== current) enqueue({ type: "set", item_id: it.id, ordinal: s.ordinal, [field]: n });
   }
 
@@ -60,7 +94,7 @@ export function WorkoutScreen({ initial, healthNotice }: { healthNotice:Collecti
   const finished = state !== "active";
   const timer = useRestTimer(initial.sessionId,initial.items[0]?.sets[0]?.restSeconds ?? 60,finished);
 
-  if (finished && sync === "saved") return <Finished workout={{ ...initial, items }} state={state} done={doneCount} total={allSets.length} onHome={() => router.push("/app")} />;
+  if (finished && sync === "saved") return <Finished relationshipId={relationshipId} notice={chatNotice} workout={{ ...initial, items }} state={state} done={doneCount} total={allSets.length} onHome={() => router.push("/app")} />;
 
   return (
     <div className="wk">
@@ -80,7 +114,8 @@ export function WorkoutScreen({ initial, healthNotice }: { healthNotice:Collecti
 
       <div className="wk-layout">
       <div className="wk-body">
-        {sync === "offline" && <p className="banner banner--warn" role="status"><Icon name="cloudOff" />אין חיבור. האימון נשמר במכשיר ויסונכרן כשהחיבור יחזור.</p>}
+        {offline}
+        {sync === "offline" && !offline && <p className="banner banner--warn" role="status"><Icon name="cloudOff" />אין חיבור. האימון נשמר במכשיר ויסונכרן כשהחיבור יחזור.</p>}
         {invalid && <p className="banner banner--urgent" role="alert">{invalid}</p>}
         {structural && pending > 0 && <p className="banner banner--info" role="status">עריכת האימון תתאפשר אחרי אישור השינוי בשרת.</p>}
         {problem && <div className="banner banner--urgent" role="alert">
@@ -138,6 +173,7 @@ export function WorkoutScreen({ initial, healthNotice }: { healthNotice:Collecti
                 {it.sets.map((s) => {
                   const isCurrent = current?.i.id === it.id && current.s.ordinal === s.ordinal;
                   const prev = it.previous?.sets.find((p) => p.ordinal === s.ordinal);
+                  const key = setKey(it, s), doubt = doubts[key];
                   return (
                     <div key={s.ordinal} className={`wk-set ${s.completed ? "is-done" : ""} ${isCurrent ? "is-current" : ""}`}>
                       <span className="wk-set__n num">{s.ordinal}</span>
@@ -147,10 +183,17 @@ export function WorkoutScreen({ initial, healthNotice }: { healthNotice:Collecti
                       <label className="sr-only" htmlFor={`rp-${it.id}-${s.ordinal}`}>חזרות, סט {s.ordinal} (מתוכנן {s.prescribedReps})</label>
                       <input disabled={locked} key={`rp-${s.reps}`} id={`rp-${it.id}-${s.ordinal}`} className="wk-input num" inputMode="numeric" enterKeyHint="done" defaultValue={s.reps ?? ""} placeholder={String(prev?.reps ?? s.prescribedReps)}
                         onBlur={(e) => commitValue(it, s, "reps", e.currentTarget)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
-                      <button disabled={locked} className="wk-done" aria-pressed={s.completed} onClick={() => toggleDone(it, s)}>
+                      <button id={`done-${key}`} disabled={locked} className="wk-done" aria-pressed={s.completed} onClick={() => toggleDone(it, s)}>
                         <Icon name="check" size={18} /><span>{s.completed ? "בוצע" : "בוצע?"}</span>
                         <span className="sr-only">{`סט ${s.ordinal}${s.completed ? " — לחיצה מבטלת" : ""}`}</span>
                       </button>
+                      {doubt && <div className="wk-ask" role="alert">
+                        <p><b><bdi className="num">{doubt.weight}</bdi> ק״ג?</b> {doubt.before > 0 ? <>באימון הקודם המשקל הגבוה ביותר היה <bdi className="num">{doubt.before}</bdi> ק״ג.</> : "זה משקל גבוה במיוחד."}</p>
+                        <div className="row">
+                          <button id={`yes-${key}`} className="btn btn--sm btn--primary" disabled={locked} onClick={() => confirmWeight(it, s, doubt)}>נכון, לשמור</button>
+                          <button className="btn btn--sm btn--quiet" onClick={() => { const input = document.getElementById(`kg-${key}`) as HTMLInputElement | null; input?.focus(); input?.select(); }}>לתקן</button>
+                        </div>
+                      </div>}
                       {prev && <p className="wk-set__hint meta">באימון הקודם · {prev.weightKg === null ? "ללא משקל מתועד" : `${prev.weightKg} ק״ג`} · {prev.reps} חזרות. בתוכנית · {s.prescribedReps} חזרות</p>}
                       {(s.rpe || s.rir !== null || s.notes) && <p className="wk-set__hint meta">{[s.rpe ? `RPE ${s.rpe}` : null, s.rir !== null ? `RIR ${s.rir}` : null, s.notes].filter(Boolean).join(" · ")}</p>}
                     </div>
@@ -194,7 +237,11 @@ export function WorkoutScreen({ initial, healthNotice }: { healthNotice:Collecti
         <button className="iconbtn wk-timer__reset" onClick={timer.reset} aria-label="איפוס טיימר"><Icon name="reset" /></button>
       </div>
         <div className="wk-end">
-          <FinishDialog disabled={locked} done={required.filter(x => x.s.completed).length} total={required.length} onFinish={(outcome) => enqueue({ type: "finish", outcome })} />
+          <FinishDialog disabled={locked} open={() => {
+            const waiting = Object.keys(doubts)[0];
+            if (waiting) guideTo(document.getElementById(`yes-${waiting}`), "קודם צריך לאשר או לתקן את המשקל");
+            return !waiting;
+          }} done={required.filter(x => x.s.completed).length} total={required.length} onFinish={(outcome) => enqueue({ type: "finish", outcome })} />
           <PainDialog notice={healthNotice} calendarWorkoutId={initial.calendarWorkoutId} />
           <p className="meta" style={{ textAlign: "center" }}>אפשר לעצור באמצע. אימון חלקי נשמר ונספר כחלקי.</p>
         </div>
@@ -286,11 +333,11 @@ function SwapDialog({ sessionId, item, onSwap }: { sessionId:string; item: Worko
   );
 }
 
-function FinishDialog({ disabled, done, total, onFinish }: { disabled: boolean; done: number; total: number; onFinish: (o: "completed" | "partial") => boolean }) {
+function FinishDialog({ disabled, open, done, total, onFinish }: { disabled: boolean; open: () => boolean; done: number; total: number; onFinish: (o: "completed" | "partial") => boolean }) {
   const all = done === total && total > 0;
   return (
     <Dialog.Root>
-      <Dialog.Trigger asChild><button disabled={disabled} className="btn btn--primary btn--block">סיום אימון</button></Dialog.Trigger>
+      <Dialog.Trigger asChild><button disabled={disabled} className="btn btn--primary btn--block" onClick={(e) => { if (!open()) e.preventDefault(); }}>סיום אימון</button></Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl">
@@ -344,7 +391,47 @@ function PainDialog({ calendarWorkoutId,notice }: { notice:CollectionNotice|null
   );
 }
 
-function Finished({ workout, state, done, total, onHome }: { workout: LoadedWorkout; state: string; done: number; total: number; onHome: () => void }) {
+/** A finished workout is not opened again. What was written wrong reaches Or as a message, with the workout's name and date. */
+function CorrectionDialog({ workout, relationshipId, notice }: { workout: LoadedWorkout; relationshipId: string; notice: CollectionNotice | null }) {
+  const [text, setText] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+  // One id per text: sending the same note again never doubles it.
+  const note = useRef<{ id: string; text: string } | null>(null);
+  return (
+    <Dialog.Root onOpenChange={(open) => { if (open && state === "sent") setState("idle"); }}>
+      <Dialog.Trigger asChild><button className="btn btn--quiet">משהו לא נרשם נכון?</button></Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="dialog-overlay" />
+        <Dialog.Content className="dialog" dir="rtl">
+          <Dialog.Title>תיקון באימון שהסתיים</Dialog.Title>
+          <Dialog.Description className="muted">הרישום של האימון נשאר כמו שנשמר. מה שנכתב כאן נשלח לאור בהודעות, עם שם האימון והתאריך.</Dialog.Description>
+          {state === "sent" ? <>
+            <p className="banner banner--ok" role="status" style={{ marginTop: 16 }}><Icon name="check" />התיקון נשלח לאור. הוא מופיע גם בהודעות.</p>
+            <div className="dialog-actions"><Dialog.Close asChild><button className="btn btn--primary">סגירה</button></Dialog.Close></div>
+          </> : (
+            <Notice notice={notice}>
+            <form className="stack" style={{ marginTop: 16 }} onSubmit={async (e) => {
+              e.preventDefault(); setError(""); setState("sending");
+              if (note.current?.text !== text) note.current = { id: crypto.randomUUID(), text };
+              const { id } = note.current;
+              const r = await attempt(() => sendMessage(relationshipId, id, `תיקון לאימון ״${workout.title}״ מ-${formatShortDate(workout.scheduledAt)}: ${text.trim()}`));
+              if (r.ok) { setText(""); note.current = null; setState("sent"); } else { setError(r.message); setState("idle"); }
+            }}>
+              <div className="field"><label htmlFor="fix-note">מה צריך לתקן?</label><textarea id="fix-note" className="textarea" required maxLength={2000} readOnly={state === "sending"}
+                placeholder="למשל: בסקוואט, סט 2, הרמתי 40 ק״ג ולא 400" value={text} onChange={(e) => setText(e.target.value)} /></div>
+              {error && <p className="banner banner--urgent" role="alert">{error}</p>}
+              <div className="dialog-actions"><button className="btn btn--primary" disabled={state === "sending"}>{state === "sending" ? "שולחים…" : "שליחה לאור"}</button><Dialog.Close asChild><button type="button" className="btn btn--quiet">ביטול</button></Dialog.Close></div>
+            </form>
+            </Notice>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+function Finished({ relationshipId, notice, workout, state, done, total, onHome }: { relationshipId: string; notice: CollectionNotice | null; workout: LoadedWorkout; state: string; done: number; total: number; onHome: () => void }) {
   return (
     <div className="panel stack" style={{ maxWidth: 560, margin: "32px auto", textAlign: "center", justifyItems: "center" }}>
       <div role="status">
@@ -369,6 +456,7 @@ function Finished({ workout, state, done, total, onHome }: { workout: LoadedWork
           </ul>
         </section>
       ))}
+      <CorrectionDialog workout={workout} relationshipId={relationshipId} notice={notice} />
       <Link href="/app/calendar">חזרה ללוח השנה</Link>
       <button className="btn btn--primary" onClick={onHome}>חזרה לדף הבית</button>
     </div>

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/ui/brand";
+import { SignedOut } from "@/components/device/keep";
 import "./auth.css";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="auth">
+      <SignedOut />
       <main id="main" className="auth__main stack">
         <Link href="/" aria-label="לדף הבית של אור" className="auth__brand"><Wordmark size={34} /></Link>
         {children}

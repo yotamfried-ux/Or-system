@@ -24,3 +24,13 @@ export async function privacyRequest(kind: string, details: string): Promise<Act
   revalidatePath("/app/account");
   return { ok: true, data: null };
 }
+
+/** Regret is allowed as long as the request was not decided. The database settles a decision made at the same moment. */
+export async function withdrawPrivacyRequest(id: string): Promise<ActionResult<null>> {
+  const storeDb = await requestDb();
+  const { data, error } = await storeDb.rpc("withdraw_privacy_request_v1", { p_id: id });
+  if (error) return toActionError(error);
+  revalidatePath("/app/account/privacy");
+  if ((data as { state?: string } | null)?.state !== "withdrawn") return { ok: false, code: "decided", message: "הבקשה כבר טופלה, ולכן אי אפשר לבטל אותה." };
+  return { ok: true, data: null };
+}

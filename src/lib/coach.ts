@@ -1,7 +1,7 @@
 import { asUser } from "@/server/trainee";
 import type { PoolClient } from "pg";
 import "server-only";
-import { formatShortDate, localDate, localRangeToUtc, weekRange } from "./dates";
+import { formatDate, formatShortDate, formatTime, localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
 
 export type Client = { relationshipId: string; traineeId: string; name: string; active: boolean };
@@ -105,9 +105,10 @@ export function coachClientById(id:string) {
 }
 
 
-export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "inactivity" | "new_signup"; urgent: boolean;
+export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "inactivity" | "new_signup" | "booking"; urgent: boolean;
   relationshipId: string; who: string; what: string; when?: string; href: string; action: string; notificationIds: string[] };
 
+const slot = (at: Date) => `${formatDate(at,{weekday:"long",day:"numeric",month:"numeric"})} ${formatTime(at)}`;
 const dashboardSize = 25;
 
 /** Rank all eligible items before paging. Keep each pain alert separate.
@@ -122,10 +123,10 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
     with ranked as (
       select n.kind,n.id,n.relationship_id,n.created_at,n.dedupe_key,
              (row_number() over (partition by n.kind,n.relationship_id order by n.created_at desc,n.id)-1)
-               / case when n.kind in ('pain_reported','checkin_pain') then 1 else 50 end as batch
+               / case when n.kind in ('pain_reported','checkin_pain','booking_moved','booking_cancelled') then 1 else 50 end as batch
       from notifications n join coach_trainees t on t.id=n.relationship_id
       where n.read_at is null and n.recipient_id=t.coach_id and t.active
-        and n.kind in ('pain_reported','checkin_pain','checkin_low_score','checkin_overdue','self_signup_ready','inactivity','health_declared','certificate_attached')
+        and n.kind in ('pain_reported','checkin_pain','checkin_low_score','checkin_overdue','self_signup_ready','inactivity','health_declared','certificate_attached','booking_moved','booking_cancelled')
         and (not $4::boolean or n.kind in ('pain_reported','checkin_pain'))
     ), candidates as materialized (
       select kind, relationship_id, max(created_at) as created_at,
@@ -133,7 +134,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
              (array_agg(dedupe_key order by created_at desc,id))[1] as dedupe,
              null::date as ends,null::integer as remaining,
              case kind when 'pain_reported' then 0 when 'checkin_pain' then 0
-                       when 'checkin_low_score' then 1 when 'health_declared' then 1 when 'certificate_attached' then 1 when 'self_signup_ready' then 3 else 4 end as priority
+                       when 'checkin_low_score' then 1 when 'health_declared' then 1 when 'certificate_attached' then 1 when 'booking_moved' then 2 when 'booking_cancelled' then 2 when 'self_signup_ready' then 3 else 4 end as priority
       from ranked group by kind,relationship_id,batch
       union all
       select 'ending',m.relationship_id,null,
@@ -174,6 +175,12 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
         href:profile+"#health",action:"לצפייה בהצהרה"};
       case "certificate_attached": return {...base,kind:"health_clearance",what:"צורף אישור רפואי",
         href:profile+"#health",action:"לצפייה באישור"};
+      case "booking_moved": case "booking_cancelled": {
+        // booking:<workout>:<revision>:<old time>:<new time>
+        const [from,to]=(n.dedupe??"").split(":").slice(3).map(t=>new Date(Number(t)*1000));
+        return {...base,kind:"booking",what:to?`הזמן של אימון השתנה: מ${slot(from)} ל${slot(to)}`:`אימון בוטל: ${slot(from)}`,
+          href:"/coach/calendar?w="+localDate(to??from),action:"ללוח השנה"};
+      }
       case "self_signup_ready": return {...base,kind:"new_signup",what:"נרשמה בעצמה והשלימה את שאלון ההיכרות · ממתינה לבחירת מסלול",
         href:profile+"?tab=membership",action:"לבחירת מסלול"};
       case "inactivity": return {...base,kind:"inactivity",what:"ללא פעילות בתקופת המעקב",

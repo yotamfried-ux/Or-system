@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { WorkoutQueue, type QueuedOp, type SendResult, type WorkoutCommand } from "@/lib/workout/queue";
 import type { LoadedWorkout, WorkoutItem } from "@/lib/workout/load";
 import { canonical, sync as sendOperation } from "./actions";
+import { forgetWorkout, keepOfflineScreen, keepWorkout, OPEN_WORKOUT, type KeptWorkout } from "@/lib/device";
 
 export type SyncState = "loading" | "saved" | "pending" | "offline" | "error" | "conflict";
 type Problem = "storage" | "unreadable" | "delivery" | "rejected";
@@ -20,6 +21,9 @@ async function send(op: QueuedOp): Promise<SendResult> {
   }
 }
 
+// Opened from the device without a connection: sets are kept, and the real page sends them once it opens.
+const offlineSend = async (): Promise<SendResult> => ({kind:"offline"});
+
 // Reapply every patch in order, including explicit nulls and zeroes. A
 // structural edit needs the server's actual prescription and coaching cues.
 function project(items: WorkoutItem[], command: WorkoutCommand) {
@@ -34,7 +38,8 @@ function project(items: WorkoutItem[], command: WorkoutCommand) {
   });
 }
 
-export function useWorkoutSync(snapshot: LoadedWorkout) {
+/** `device` says whose workout it is, for opening it again without a connection. Without it the workout is offline already. */
+export function useWorkoutSync(snapshot: LoadedWorkout, device: Omit<KeptWorkout,"workout"> | null) {
   // The screen is keyed by session. A background route refresh must never
   // replace the in-flight queue or adopt a revision the user has not seen.
   const [initial] = useState(snapshot);
@@ -51,6 +56,7 @@ export function useWorkoutSync(snapshot: LoadedWorkout) {
   const syncing = useRef<WorkoutQueue | null>(null);
   const blocked = useRef(false);
   const refreshItems = useRef(false);
+  const detached = !device;
 
   function fail(kind: Problem) {
     blocked.current = true;
@@ -96,7 +102,7 @@ export function useWorkoutSync(snapshot: LoadedWorkout) {
 
   useEffect(() => {
     let q: WorkoutQueue;
-    try { q = new WorkoutQueue(initial.sessionId,initial.revision,send); }
+    try { q = new WorkoutQueue(initial.sessionId,initial.revision,detached ? offlineSend : send); }
     catch { fail("unreadable"); return; }
     queue.current = q;
     blocked.current = false;
@@ -117,7 +123,24 @@ export function useWorkoutSync(snapshot: LoadedWorkout) {
       queue.current = null;
       syncing.current = null;
     };
-  }, [initial,flush]);
+  }, [initial,flush,detached]);
+
+  const [signedOut,setSignedOut] = useState(false);
+  useEffect(() => {
+    if (detached) return;
+    keepOfflineScreen();
+    const removed = (e: StorageEvent) => { if (e.key === OPEN_WORKOUT && e.newValue === null) setSignedOut(true); };
+    window.addEventListener("storage",removed);
+    return () => window.removeEventListener("storage",removed);
+  }, [detached]);
+  // The copy holds what the screen shows, and the revision its unsent sets start from. Applying those again changes nothing.
+  const {account,until,healthNotice} = device ?? {};
+  useEffect(() => {
+    if (!account || !until || signedOut || sync === "loading") return;
+    if (state !== "active") return forgetWorkout();
+    keepWorkout({account,until,healthNotice:healthNotice ?? null,workout:{...initial,
+      revision:queue.current?.currentRevision ?? initial.revision,items:items.map(it => ({...it,demo:null}))}});
+  }, [account,until,healthNotice,signedOut,initial,items,state,sync,pending]);
 
   function enqueue(command: WorkoutCommand) {
     const q = queue.current;

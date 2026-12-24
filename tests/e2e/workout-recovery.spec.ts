@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "./test";
 import { coachAndTrainee, login, rpc, sql, workoutToday } from "./fixtures";
 
+// These tests hold back and drop requests of the page, which the browser does not offer them while a service worker is in between.
+test.use({serviceWorkers:"block"});
+
 async function openWorkout(page: Page, extras = false) {
   const { coach, trainee, relationshipId } = await coachAndTrainee();
   const w = await workoutToday(coach, relationshipId);
