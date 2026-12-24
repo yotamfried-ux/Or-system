@@ -337,7 +337,7 @@ input[type="password"]::-ms-clear {
 /* A closed section: its name, its present value, and one press to open. */
 .fold { scroll-margin-top: 96px; }
 .fold.panel { padding-block: 4px; }
-.fold > summary { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; min-height: 48px; cursor: pointer; list-style: none; color: var(--ink); }
+.fold > summary { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; min-height: 48px; padding-block: 8px; cursor: pointer; list-style: none; color: var(--ink); }
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-inline: auto 6px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate var(--t-state) var(--ease); }
 .fold[open] > summary::after { rotate: 225deg; }
