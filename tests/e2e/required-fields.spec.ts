@@ -27,17 +27,13 @@ test("joining: every missing answer is shown in turn, and the form goes on when 
   await expect(page.locator("[data-gap-note]")).toHaveCount(0);
   await save.click();
   await ledTo(page,page.locator("#ob-phone"),"טלפון");
-  for(const [id,value] of Object.entries({phone:"0501234567",city:"חיפה",preferred_address:"את",motivation:"סיבה",daily_routine:"שגרה",previous_experience:"רקע"})) await page.locator("#ob-"+id).fill(value);
+  for(const [id,value] of Object.entries({phone:"0501234567",city:"חיפה",preferred_address:"את"})) await page.locator("#ob-"+id).fill(value);
   await save.click();
   await ledTo(page,page.locator("#ob-tier"),/מסלול|תוכנית|ליווי/);
   await page.locator("#ob-tier").selectOption("basic");
-  for(const [id,value] of Object.entries({wpw:"3",min:"45",loc:"gym"})) await page.locator("#ob-"+id).selectOption(value);
-  await save.click();
-  const groups=page.locator("fieldset.hf-q");
-  await ledTo(page,groups.first().getByRole("checkbox").first(),"צריך לבחור לפחות אפשרות אחת");
-  for(const g of await groups.all()) await g.getByRole("checkbox").first().check();
   await save.click();
 
+  const groups=page.locator("fieldset.hf-q");
   const onward=page.getByRole("button",{name:"המשך לתקנון"});
   await onward.click();
   await ledTo(page,groups.first().getByRole("radio").first(),"צריך לבחור תשובה");

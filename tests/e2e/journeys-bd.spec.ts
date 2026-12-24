@@ -90,11 +90,10 @@ test("D: trainee completes a workout and the coach dashboard updates", async ({ 
 });
 
 async function fillOnboarding(page: Page) {
-  for (const [id, value] of Object.entries({ full_name: "מתאמנת חדשה", birth_date: "1995-06-15", phone: "050-0000000", city: "חיפה", preferred_address: "את", motivation: "לחזור לשגרה", daily_routine: "עבודה ואימון בערב", previous_experience: "מעט", priorities: "שגרה", success_criteria: "התמדה", consistency: "זמן קבוע" })) {
+  for (const [id, value] of Object.entries({ full_name: "מתאמנת חדשה", birth_date: "1995-06-15", phone: "050-0000000", city: "חיפה", preferred_address: "את" })) {
     await page.locator("#ob-" + id).fill(value);
   }
-  for (const [id, value] of Object.entries({ tier: "basic", wpw: "3", min: "45", loc: "gym" })) await page.locator("#ob-" + id).selectOption(value);
-  for (const group of await page.locator("fieldset.hf-q").all()) await group.getByRole("checkbox").first().check();
+  await page.locator("#ob-tier").selectOption("basic");
   await page.getByRole("button", { name: "שמירה והמשך" }).click();
   const qs = page.locator("fieldset.hf-q");
   await expect(qs.first()).toBeVisible();

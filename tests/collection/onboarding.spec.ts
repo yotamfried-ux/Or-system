@@ -41,14 +41,9 @@ test("a trainee resumes a partial draft, acknowledges current notices and sees t
   await page.reload();
   await expect(page.locator("#ob-city")).toHaveValue("חיפה");
   expect(sql(`select completed_at is null from onboarding where relationship_id='${rel}'`)).toBe("t");
-  for(const [id,value] of Object.entries({birth_date:"1995-06-15",phone:"0501234567",preferred_address:"בשם",motivation:"סיבה",daily_routine:"שגרה",previous_experience:"רקע",body_focus:"יעדים"}))
+  for(const [id,value] of Object.entries({birth_date:"1995-06-15",phone:"0501234567",preferred_address:"בשם"}))
     await page.locator("#ob-"+id).fill(value);
-  for(const [id,v] of Object.entries({tier:"basic",wpw:"5",min:"75",loc:"hybrid"}))
-    await page.locator("#ob-"+id).selectOption(v);
-  for(const group of await page.locator("fieldset.hf-q").all()) {
-    await group.getByRole("checkbox").first().check();
-    await group.getByRole("checkbox").last().check();
-  }
+  await page.locator("#ob-tier").selectOption("basic");
   await page.getByRole("button",{name:"שמירה והמשך"}).click();
   await expect(page.getByText("נוסח בדיקה "+health.slice(0,8))).toBeVisible();
   await expect(page.locator("#hf-name")).toHaveCount(0);
@@ -65,7 +60,7 @@ test("a trainee resumes a partial draft, acknowledges current notices and sees t
   const warning=page.getByText(/נדרש אישור רפואי בתוקף לפני תחילת/);
   await expect(warning).toBeVisible();
   await page.reload();
-  await expect(page.locator("#ob-min")).toHaveValue("75");
+  await expect(page.locator("#ob-tier")).toHaveValue("basic");
   await page.getByRole("button",{name:"שמירה והמשך"}).click();
   await expect(warning).toBeVisible();
   await page.getByRole("button",{name:"המשך לתקנון"}).click();

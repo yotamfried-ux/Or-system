@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 grant usage on schema extensions to authenticated, service_role;
 grant execute on all functions in schema extensions to authenticated, service_role;
 set local search_path = public, extensions;
-select plan(58);
+select plan(60);
 
 select has_table('public','onboarding','onboarding has its own scoped records');
 select has_table('public','memberships','membership data is versioned by enrollment');
@@ -74,8 +74,12 @@ select is((select expires_on from health_declarations),(timezone('Asia/Jerusalem
 select is((select clearance_required from health_declarations),true,'positive medical answers are recorded as requiring clearance');
 select lives_ok($$select accept_terms_v1('20000000-0002-4000-8000-000000000001','20000000-0003-4000-8000-000000000002','Fixture Trainee')$$,
  'trainee signs the approved terms for their plan');
-select lives_ok($$select save_onboarding_v1('20000000-0002-4000-8000-000000000001',1,'{}',true)$$,
- 'trainee can finish onboarding after both signatures with clearance separately tracked');
+select throws_ok($$select save_onboarding_v1('20000000-0002-4000-8000-000000000001',1,'{"city":null}',true)$$,
+ '22023','onboarding_fields_required','basic details are still required to finish');
+select lives_ok($$select save_onboarding_v1('20000000-0002-4000-8000-000000000001',1,
+ '{"motivation":null,"daily_routine":null,"previous_experience":null,"training_levels":null,"workouts_per_week":null,"workout_minutes":null,"training_location":null,"goals":null}',true)$$,
+ 'trainee can finish with basic details only, after both signatures, with clearance separately tracked');
+select is((select motivation from onboarding),null::text,'background answers may stay empty');
 select isnt((select completed_at from onboarding),null::timestamptz,'completion is persisted by the server');
 select set_config('request.jwt.claims','{"sub":"20000000-0000-4000-8000-000000000001","session_id":"20000000-0001-4000-8000-000000000001","role":"authenticated"}',true);
 select is((select count(*) from health_declarations),0::bigint,'coach cannot read sensitive health answers by default');
