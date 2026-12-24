@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public,extensions,or_private;
-select plan(16);
+select plan(21);
 insert into auth.users(id,email) values
  ('2a000000-0000-4000-8000-000000000001','join.coach@example.test'),
  ('2a000000-0000-4000-8000-000000000002','join.first@example.test'),
@@ -56,5 +56,22 @@ insert into public.content_versions(kind,tier,version,content,approved_at) value
 select is(or_private.missing_documents('2a000000-0002-4000-8000-000000000002')->>'terms','false','a later version does not void a signed agreement');
 update public.health_declarations set expires_on=or_private.today() where relationship_id='2a000000-0002-4000-8000-000000000002';
 select is(or_private.missing_documents('2a000000-0002-4000-8000-000000000002')->>'health','true','an expired declaration is asked for again');
+
+-- The same terms are published for every plan: one signature covers a change of plan. Different terms are signed again.
+insert into public.content_versions(id,kind,tier,version,content,approved_at)
+select ('2a000000-0004-4000-8000-00000000000'||n)::uuid,'terms',t,10,jsonb_build_object('text',x,'disclaimer','Synthetic fixture','service_policy','v2'),now()
+from (values(1,'basic','Same'),(2,'premium','Same'),(3,'personal','Other')) v(n,t,x);
+insert into public.membership_policies(terms_id,freeze_max_days,freeze_notice_days,approved_at)
+select id,14,0,now() from public.content_versions where version=10 and kind='terms';
+insert into public.consents(relationship_id,content_version_id,signed_name)
+values('2a000000-0002-4000-8000-000000000002','2a000000-0004-4000-8000-000000000001','Second');
+select ok(or_private.agreed_terms('2a000000-0002-4000-8000-000000000002','2a000000-0004-4000-8000-000000000002'),'the same terms of another plan are covered');
+select ok(not or_private.agreed_terms('2a000000-0002-4000-8000-000000000002','2a000000-0004-4000-8000-000000000003'),'different terms are not covered');
+select ok(not or_private.agreed_terms('2a000000-0002-4000-8000-000000000001','2a000000-0004-4000-8000-000000000001'),'a signature covers only the person who signed');
+prepare open_plan(text) as insert into public.memberships(relationship_id,tier,starts_on,ends_on,initial_months,policy_id)
+  select '2a000000-0002-4000-8000-000000000002',$1,or_private.today(),or_private.today()+90,3,p.id
+  from public.membership_policies p join public.content_versions c on c.id=p.terms_id where c.tier=$1 and c.version=10;
+select throws_ok('execute open_plan(''personal'')','PT409','signed_terms_required','a plan with different terms waits for its signature');
+select lives_ok('execute open_plan(''premium'')','a plan with the same terms opens without a second signature');
 select * from finish();
 rollback;
