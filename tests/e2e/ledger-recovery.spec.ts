@@ -35,7 +35,9 @@ test("a confirmed choice survives search and lost payment and refund responses r
   const search=page.locator("#pay-client-q");
   const submit=page.getByRole("button",{name:"רישום תשלום ידני"});
   await expect(choice).toHaveValue("");
-  await expect(submit).toBeDisabled();
+  await submit.click(); // without a customer nothing is recorded: the press leads to the choice
+  await expect(choice).toBeFocused();
+  expect(sql(`select count(*) from payment_records where relationship_id='${rel}'`)).toBe("0");
   await search.fill(customer.name);
   await search.press("Enter");
   await choice.selectOption(rel);
