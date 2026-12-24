@@ -86,10 +86,8 @@
     "gcloud secrets list --project=or-review-client"
   ],
   "unresolved_questions": [
-    "Open on 2026-12-23: restore drill data comparison (deployment account lacks three Cloud SQL permissions), alert delivery test, roles/editor on the runtime account. Closed: production mail through Resend (production-ops resume-mail resumes the email_delivery job), five scheduled jobs, old candidate addresses, point-in-time recovery, on-demand backups, deletion protection (docs/runbooks/open-cloud-gaps.md)",
-    "Client billing handover for or-review-client",
-    "GCS bucket provisioning for private file uploads",
-    "Migrating .github/workflows/backend.yml from Supabase CLI to PostgreSQL 15 container"
+    "Open on 2026-12-24 (docs/runbooks/open-cloud-gaps.md): or-email-delivery paused until a project owner resumes it, restore drill data comparison, alert delivery test, roles/editor on the runtime account, a real invitation followed to an inbox",
+    "Client billing handover for or-review-client"
   ],
   "optional_env_vars": [
     "RESEND_API_KEY",

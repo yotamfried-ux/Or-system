@@ -1,6 +1,10 @@
-# Open cloud gaps
+# Open gaps
 
-State read from the live project on 2026-12-22 at 19:31 UTC (`production-ops` → `status`, run 51149837323; live commit `d35a90e`), after the work described in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again.
+Everything still open in OR-system, updated 2026-12-24. Live commit when written: `f7a4e5c` (`production-ops` → `status` on 2026-12-24 confirmed it, and that `or-email-delivery` is `PAUSED`). The rows of the cloud table were otherwise last read on 2026-12-22 (run 51149837323) after the work in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again. The legal side is out of scope here.
+
+**With cloud permissions, work on 1, 4, 7, 8 and 10, in that order.** The [ready prompt](../handoff/cloud-gaps-agent-prompt.md) has the steps and what counts as proof. The other open items need a person and are listed below the cloud table.
+
+## Cloud
 
 | # | Gap | State | What is left |
 |---|---|---|---|
@@ -13,10 +17,28 @@ State read from the live project on 2026-12-22 at 19:31 UTC (`production-ops` �
 | 7 | Alerts | **Partly closed.** Four policies are enabled (report). | Send one harmless test alert and confirm that the recipient got it and its recovery message. |
 | 8 | Runtime permissions | **Open.** The application's service account holds `roles/editor` (report), which is far more than it needs. | Replace it with narrow roles, one at a time, with a rollback. |
 | 9 | Old candidate addresses | **Closed.** Deployment 51173843808 closed all of them (`status` run 51180746636 shows one address). Each deployment closes any that a failed release leaves. | |
+| 10 | Real invitation | **Open.** Test mail was delivered from production, and the invitation flow passes in the test environment. An invitation sent from the live site has not been followed to an inbox. | The coach invites a mailbox the owner names. `production-ops` → `status` must then show one more `sent` / `delivered` message, and its link must open the password page. |
 
-**Custom domain.** `Custom Domain (operator)` (`.github/workflows/domain-setup.yml`) with `records` prints the DNS records of the address, and `connect` proves ownership to Google and maps it to `or-system`. `app.orzandbank.com` was mapped on 2026-12-23. The deployment account needs the custom role `orDomainMapper` for that. After the address answers over HTTPS, `production-ops` → `address` makes it the application's own (`APP_ORIGIN`). The earlier address stays accepted through `APP_ORIGIN_PREVIOUS`, so existing links keep working. It was switched on 2026-12-23 (run 51326694530). `production-ops` → `indexing` lets search engines list the published landing page (`LANDING_INDEXING=on`), as the owner asked on 2026-12-23. The bare domain is a separate address: until its DNS records point to Cloud Run it does not open. `orzandbank.com` and `www.orzandbank.com` were mapped on 2026-12-24 (runs 51553745573 and 51553971494) and their certificates wait for DNS. `records` prints the records the domain owner adds instead of the registrar's parking record. The application redirects both to `app.orzandbank.com` (`bareDomainTarget` in `src/server/app-origin.ts`). `address`, `email` and `indexing` check a new revision before it gets traffic and restore the previous one on failure.
+**Custom domain.** `Custom Domain (operator)` (`.github/workflows/domain-setup.yml`) with `records` prints the DNS records of the address, and `connect` proves ownership to Google and maps it to `or-system`. `app.orzandbank.com` was mapped on 2026-12-23. The deployment account needs the custom role `orDomainMapper` for that. After the address answers over HTTPS, `production-ops` → `address` makes it the application's own (`APP_ORIGIN`). The earlier address stays accepted through `APP_ORIGIN_PREVIOUS`, so existing links keep working. It was switched on 2026-12-23 (run 51326694530). `production-ops` → `indexing` lets search engines list the published landing page (`LANDING_INDEXING=on`), as the owner asked on 2026-12-23. **The bare domain is not a gap:** on 2026-12-24 the owner decided that `app.orzandbank.com` is the main address and that `orzandbank.com` stays as it is. It does not open, because its DNS does not point to Cloud Run. `orzandbank.com` and `www.orzandbank.com` were mapped on 2026-12-24 (runs 51553745573 and 51553971494) and that mapping can stay unused. If this changes, `records` prints the DNS records to add, and the application redirects both to `app.orzandbank.com` (`bareDomainTarget` in `src/server/app-origin.ts`). `address`, `email` and `indexing` check a new revision before it gets traffic and restore the previous one on failure.
 
-An AI agent with cloud permissions can use the [ready prompt](../handoff/cloud-gaps-agent-prompt.md).
+## Needs a person, not cloud permissions
+
+| # | Gap | Who | Action |
+|---|---|---|---|
+| 11 | Follow-up questionnaires for everyone | Coach | Save "שאלוני מעקב לכולן" once in the settings. Until then they are not sent automatically. |
+| 12 | Exercise demonstrations | Coach | Review the 18 that were assembled from other drawings. They are listed in [exercise demos](../content/exercise-demos.md). |
+| 13 | Two-step sign-in | Coach | Confirm that it is on for the coach account. |
+| 14 | Real iPhone | Owner | Go through joining, a workout, a check-in and messages on a physical iPhone. Only emulation was tested. |
+| 15 | Mail key | Resend account owner | Replace the Resend key if it was ever sent in a chat, store the new one in Secret Manager, deploy, send one test message, then revoke the old key. Remove copies kept outside Secret Manager. |
+| 16 | Protection of `main` | Repository admin | Require a pull request and the CI checks before merging. Confirm that `auto-merge.yml` still works. |
+| 17 | Old draft pull requests | Owner | Decide whether to close #73 and #74. |
+
+## Owner decisions, closed on purpose
+
+- **Payments:** recorded by hand until a payment provider is chosen.
+- **Contact form on the landing page:** off (`LEADS_ENABLED`). Enquiries arrive through WhatsApp.
+- **Self-registration:** off (`PUBLIC_REGISTRATION`). It also depends on legal approval.
+- **Database tier:** stays as it is.
 
 ## Granting access for the restore drill
 
@@ -29,4 +51,4 @@ gcloud projects add-iam-policy-binding or-review-client --member="serviceAccount
 gcloud projects remove-iam-policy-binding or-review-client --member="serviceAccount:$SA" --role=roles/cloudsql.admin --condition=None
 ```
 
-Record the measured time in [incident and restore](incident-and-restore.md), then update this page, `INFRASTRUCTURE.md` and `docs/infrastructure/manifest.json`.
+Record the measured recovery time in [incident and restore](incident-and-restore.md), then update this page, `INFRASTRUCTURE.md` and `docs/infrastructure/manifest.json`.
