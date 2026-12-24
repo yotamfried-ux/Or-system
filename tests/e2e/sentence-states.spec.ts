@@ -21,7 +21,8 @@ test("health and questionnaire notices stay whole sentences",async({page,browser
   // Signed before the form said that Or reads it: closed to her until the trainee shares it.
   sql(`set session_replication_role=replica; update health_declarations set clearance_required=true where relationship_id='${id}'`);
   await page.goto("/app");
-  await expect(page.locator("main")).not.toContainText("אישור רפואי");
+  // The client's document asks for a certificate after a "yes".
+  await expect(page.locator("main")).toContainText("לצרף אישור רפואי");
   const other=await (await browser.newContext({...info.project.use,baseURL})).newPage();
   try {
     await login(other,coach);
