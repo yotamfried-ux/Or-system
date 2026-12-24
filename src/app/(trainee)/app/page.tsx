@@ -11,7 +11,6 @@ import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidn
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekDial } from "@/components/ui/week-dial";
-import { clearanceContext } from "@/server/clearance";
 import { callName } from "@/lib/call-name";
 import { StartWorkoutButton } from "./start-button";
 import {measurementSchedule} from "@/server/measurement-schedule";
@@ -27,24 +26,12 @@ export default async function TraineeHome() {
   const ob = must(await storeDb.from("onboarding").select("completed_at, preferred_address").eq("relationship_id", s.relationshipId).maybeSingle(), true);
   if (!ob?.completed_at) redirect("/onboarding");
   const name = callName(ob.preferred_address, s.displayName);
-  const [due, access, health] = await Promise.all([
+  const [due, access] = await Promise.all([
     missingDocuments(s.relationshipId),
     serviceAccess(),
-    storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
   ]);
   if (due.health || due.terms) redirect("/onboarding");
-  if (health.error) throw new DataError(health.error.code ?? "unknown");
-  const healthState = (health.data as { state?: string } | null)?.state;
-  const needsCertificate = healthState==="clearance_required"||healthState==="clearance_expired";
-  const canUpload = needsCertificate && !!(await clearanceContext(s.relationshipId));
-  const clearanceWarning = (needsCertificate||healthState==="clearance_under_review") && (
-    <div className="banner banner--urgent th-clearance" role="status"><Icon name="alert" /><div className="stack-sm">
-      <p>{healthState==="clearance_under_review"?"האישור הרפואי התקבל וממתין לבדיקה.":healthState==="clearance_expired"?"תוקף האישור הרפואי פג.":"לפי הצהרת הבריאות נדרש אישור רפואי."} מתחילים להתאמן אחרי שהאישור נבדק.</p>
-      {canUpload ? <Link className="btn btn--primary btn--sm" style={{justifySelf:"start"}} href="/app/account#certificate"><Icon name="camera" size={18}/>העלאת האישור</Link>
-        : <Link href="/app/account#certificate">למצב האישור בחשבון</Link>}
-    </div></div>
-  );
-  if (!access?.entitled) return <>{clearanceWarning}<ServicePending name={name} /></>;
+  if (!access?.entitled) return <ServicePending name={name} />;
 
   const prefs=await preferences(s.relationshipId);
   const week = weekRange();
@@ -77,7 +64,6 @@ export default async function TraineeHome() {
         <div><p className="meta">{formatDate(new Date())}</p><h1>היי {name}</h1></div>
       </header>
 
-      {clearanceWarning}
 
       <div className="th-grid">
         <div className="stack">

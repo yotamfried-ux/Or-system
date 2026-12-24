@@ -18,3 +18,4 @@
 .cp-flag { color: var(--urgent); font-weight: 600; display: flex; gap: 6px; align-items: center; }
 .cp-dl { display: grid; gap: 12px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .cp-dl dt { color: var(--ink-3); font-size: 14px; } .cp-dl dd { margin: 0; font-weight: 650; font-size: 17px; }
+.cp-yes { color: var(--urgent); }

@@ -4,7 +4,7 @@ import {reflow} from "../accessibility/check";
 import {coachAndTrainee,login,rpc,sql} from "./fixtures";
 
 // Notices that mix text with a name, a date, a price or a link, in states the page tour does not reach.
-test("health and questionnaire notices stay whole sentences",async({page})=>{
+test("health and questionnaire notices stay whole sentences",async({page,browser,baseURL},info)=>{
   test.setTimeout(150000);
   const {coach,trainee,relationshipId:id}=await coachAndTrainee();
   sql(`insert into public.memberships(relationship_id,tier,starts_on,ends_on,initial_months)
@@ -18,10 +18,24 @@ test("health and questionnaire notices stay whole sentences",async({page})=>{
   await page.goto("/app/checkin/"+check);
   await expect(page.locator(".banner")).toContainText("השאלון נשלח");
   await reflow(page,"questionnaire sent");
+  // Signed before the form said that Or reads it: closed to her until the trainee shares it.
   sql(`set session_replication_role=replica; update health_declarations set clearance_required=true where relationship_id='${id}'`);
   await page.goto("/app");
-  await expect(page.locator(".banner").filter({hasText:"נדרש אישור רפואי"})).toBeVisible();
-  await reflow(page,"clearance required");
+  await expect(page.locator("main")).not.toContainText("אישור רפואי");
+  const other=await (await browser.newContext({...info.project.use,baseURL})).newPage();
+  try {
+    await login(other,coach);
+    await other.goto("/coach/clients/"+id);
+    await expect(other.locator("#health")).toContainText("התשובות סגורות");
+    await expect(other.locator("#health")).not.toContainText("סומנה");
+    await page.goto("/app/account");
+    await reflow(page,"declaration not shared");
+    await page.getByRole("button",{name:"שיתוף ההצהרה עם אור"}).click();
+    await expect(page.locator("#health")).toContainText("אור רואה את התשובות והפירוט");
+    await other.reload();
+    await expect(other.locator("#health")).toContainText("סומנה תשובה ״כן״");
+    await reflow(other,"declaration read by the coach");
+  } finally { await other.context().close(); }
   sql(`set session_replication_role=replica; update health_declarations set expires_on=or_private.today() where relationship_id='${id}'`);
   await page.goto("/app");
   await page.waitForURL("**/onboarding");

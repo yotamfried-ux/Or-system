@@ -2,7 +2,7 @@ begin;
 set local timezone='Asia/Jerusalem';
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(31);
+select plan(28);
 insert into auth.users(id,email) select ('97000000-0000-4000-8000-00000000000'||n)::uuid,'n0.'||n||'@example.test' from generate_series(1,4) n;
 insert into auth.sessions(id,user_id) select ('97000000-0001-4000-8000-00000000000'||n)::uuid,('97000000-0000-4000-8000-00000000000'||n)::uuid from generate_series(1,4) n;
 \set coach '97000000-0000-4000-8000-000000000001'
@@ -63,56 +63,32 @@ select is((select count(*) from public.notifications where kind='chat_message' a
 reset role;
 set local request.jwt.claims='{}';
 
--- Certificates: closed to the coach unless the approved policy names the coach.
-select is((select count(*) from or_private.medical_policies where coach_reviews),0::bigint,'the migration approves no one');
+-- The health declaration: open to the client's own coach once its trainee signed or shared it as such.
 insert into public.content_versions(id,kind,tier,version,content,approved_at) values
- ('97000000-0003-4000-8000-000000000001','health',null,99005,'{"questions":[{"id":"fixture","text":"Synthetic fixture"}]}',now()),
- ('97000000-0003-4000-8000-000000000002','collection_notice','health',99005,'{"text":"synthetic","controller":"synthetic","purpose":"test"}',now());
-insert into or_private.medical_policies(version,certificate_max_age_months,renewal_interval_months,declaration_interval_months,basis,approved_at,validity_basis,coach_reviews)
- values(99010,3,12,24,'synthetic private',now(),'renewal',false);
-set local role authenticated;
-set local request.jwt.claims=:'t1';
-select public.acknowledge_notice_v1('health','97000000-0003-4000-8000-000000000002');
-select (public.submit_health_v1(:'rel','97000000-0003-4000-8000-000000000001','Synthetic Trainee','{"fixture":true}',gen_random_uuid())).id as decl \gset
-select is((or_private.clearance_upload_context(:'rel')->>'coach')::boolean,false,'the form says the coach will not see it');
-\set asset '97000000-0005-4000-8000-000000000001'
-select or_private.clearance_upload(:'rel',:'decl',99010,'97000000-0003-4000-8000-000000000002',current_date,:'asset',false);
-reset role;
-insert into storage.objects(bucket_id,name) values('or-medical-documents',:'asset');
-set local role authenticated;
-select or_private.clearance_upload(:'rel',:'decl',99010,'97000000-0003-4000-8000-000000000002',current_date,:'asset',true);
-reset role;
-select id as cert from public.medical_clearances where media_id=:'asset' \gset
--- A later policy that names the coach does not open what was handed in before it.
-insert into or_private.medical_policies(version,certificate_max_age_months,renewal_interval_months,declaration_interval_months,basis,approved_at,validity_basis,coach_reviews)
- values(99011,3,12,24,'synthetic coach review',now(),'renewal',true);
+ ('97000000-0003-4000-8000-000000000001','health',null,99005,'{"questions":[{"id":"a","text":"First"},{"id":"b","text":"Second"}]}',now());
+\set decl '97000000-0004-4000-8000-000000000001'
+insert into public.health_declarations(id,relationship_id,content_version_id,signed_name,expires_on,answers,clearance_required)
+ values(:'decl',:'rel','97000000-0003-4000-8000-000000000001','Synthetic Signer',current_date+700,'{"a":false,"b":true}',true);
+insert into public.declaration_details(declaration_id,details) values(:'decl','Synthetic detail');
 set local role authenticated;
 set local request.jwt.claims=:'c1';
-select is(or_private.certificate_for_review(:'rel'),null::jsonb,'an earlier certificate stays closed');
-select throws_ok(format('select * from or_private.certificate_file(%L)',:'cert'),'42501','relationship_unavailable','so does its file');
-select throws_ok(format('select or_private.decide_certificate(%L,false,null)',:'cert'),'42501','relationship_unavailable','and its decision');
-reset role;
--- The same certificate, handed in under the policy that names the coach.
-alter table public.medical_clearances disable trigger user;
-update public.medical_clearances set submitted_policy_version=99011 where id=:'cert';
-alter table public.medical_clearances enable trigger user;
-set local role authenticated;
-select is(or_private.certificate_for_review(:'rel')->>'state','pending','the coach sees it waiting');
-select is((select object_name from or_private.certificate_file(:'cert')),:'asset','and can open it');
+select is(or_private.client_declaration(:'rel'),'{"shared":false}'::jsonb,'an unshared declaration tells the coach nothing');
+select is((select count(*) from public.health_declarations where id=:'decl'),0::bigint,'the table itself stays closed to the coach');
+select throws_ok(format('select or_private.share_declaration(%L)',:'decl'),'42501','relationship_unavailable','the coach cannot open it alone');
+set local request.jwt.claims=:'t2';
+select throws_ok(format('select or_private.share_declaration(%L)',:'decl'),'42501','relationship_unavailable','another trainee cannot share it');
+select is(or_private.declaration_shared(:'decl'),false,'another trainee learns nothing');
+set local request.jwt.claims=:'t1';
+select throws_ok(format('select or_private.client_declaration(%L)',:'rel'),'42501','relationship_unavailable','the coach view is for the coach');
+select lives_ok(format('select or_private.share_declaration(%L)',:'decl'),'its trainee shares it');
+select lives_ok(format('select or_private.share_declaration(%L)',:'decl'),'sharing again changes nothing');
+select is(or_private.declaration_shared(:'decl'),true,'the trainee sees that it is shared');
+set local request.jwt.claims=:'c1';
+select is(or_private.client_declaration(:'rel')->'answers','[{"yes":false,"text":"First"},{"yes":true,"text":"Second"}]'::jsonb,'the coach reads the answers in order');
+select is(or_private.client_declaration(:'rel')->>'details','Synthetic detail','and the detail');
+select is((select count(*) from public.notifications where relationship_id=:'rel' and kind='health_declared'),1::bigint,'the coach is told once');
 set local request.jwt.claims=:'c2';
-select is(or_private.certificate_for_review(:'rel'),null::jsonb,'another coach sees nothing');
-select throws_ok(format('select * from or_private.certificate_file(%L)',:'cert'),'42501','relationship_unavailable','another coach cannot open it');
-set local request.jwt.claims=:'t1';
-select throws_ok(format('select or_private.decide_certificate(%L,true,current_date+30)',:'cert'),'42501','relationship_unavailable','a trainee cannot approve their own certificate');
-set local request.jwt.claims=:'c1';
-select throws_ok(format('select or_private.decide_certificate(%L,true,current_date+4000)',:'cert'),'22023','invalid_clearance_validity','validity stays within the policy');
-select lives_ok(format('select or_private.decide_certificate(%L,true,current_date+30)',:'cert'),'the coach accepts it');
-set local request.jwt.claims=:'t1';
-select is(public.health_status_v1(:'rel')->>'state','current','the trainee may train');
-set local request.jwt.claims=:'c1';
-select throws_ok(format('select or_private.decide_certificate(%L,false,null)',:'cert'),'55000','clearance_review_final','a decision is final');
+select throws_ok(format('select or_private.client_declaration(%L)',:'rel'),'42501','relationship_unavailable','another coach cannot read it');
 reset role;
-select is((select count(*) from or_private.audit_events where action='medical_document_viewed' and relationship_id=:'rel'),1::bigint,'each viewing is recorded');
-select is(or_private.active_medical_policy() is not null,true,'fixture policy only');
 select * from finish();
 rollback;

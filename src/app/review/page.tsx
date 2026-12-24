@@ -49,7 +49,7 @@ export default async function ReviewHome({ searchParams }: { searchParams: Promi
 
       <section className="rv-card" aria-labelledby="rv-open">
         <h2 id="rv-open">מה עוד לא בנוי</h2>
-        <p>תמונות התקדמות, עורך דף הנחיתה ועורך מדיניות ההזמנות, תשלומים ואימונים קבוצתיים. אישור רפואי נבדק כרגע רק על ידי מפעיל המערכת.</p>
+        <p>תמונות התקדמות, עורך דף הנחיתה ועורך מדיניות ההזמנות, תשלומים ואימונים קבוצתיים.</p>
       </section>
     </main>
   );

@@ -39,7 +39,7 @@ const messages: Record<string, string> = {
   landing_incomplete: "כדי לפרסם צריך לפחות כותרת ראשית.",
   onboarding_consents_required: "כדי לסיים צריך לחתום על הצהרת הבריאות ולאשר את התקנון.",
   documents_required: "לפני האימון צריך לחתום על הצהרת הבריאות ולאשר את התקנון. שניהם מחכים בעמוד הבית.",
-  health_review_required: "לפני פתיחת אימון חדש יש לבדוק בחשבון את מצב הצהרת הבריאות והאישור הרפואי.",
+  health_review_required: "לפני פתיחת אימון חדש יש לדבר עם אור על הצהרת הבריאות.",
   plan_required: "יש לבחור מסלול מהקטלוג.",
   // Reasons a person can act on. tests/error-messages.test.ts fails when the database gains one that is missing here.
   minor_policy_not_approved: "ההצטרפות היא מגיל 18. כדאי לבדוק את שנת הלידה.",

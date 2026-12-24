@@ -15,7 +15,7 @@ import { ageOn, formatShortDate } from "@/lib/dates";
 // Only part א of the client's intake document is asked here. Or covers background and preferences (ב, ג) by phone.
 const {identity:a}=intake;
 const tiers:[string,string][]=[["basic",a[7]],["premium",a[8]],["personal","PRIVATE · אימונים אישיים"],["group","SHARED · אימונים קבוצתיים"]];
-export function Wizard({ signOnly, onboardingNotice,healthNotice,initial, revision: rev0, assignedTier, health, healthDone, clearanceState, termsByTier, termsDone }: { signOnly: boolean; onboardingNotice:CollectionNotice|null;healthNotice:CollectionNotice|null;initial: Draft; revision: number; assignedTier: string | null; health: HealthContent | null; healthDone: boolean; clearanceState:string|null; termsByTier: Record<string, TermsContent | null>; termsDone: boolean }) {
+export function Wizard({ signOnly, onboardingNotice,healthNotice,initial, revision: rev0, assignedTier, health, healthDone, termsByTier, termsDone }: { signOnly: boolean; onboardingNotice:CollectionNotice|null;healthNotice:CollectionNotice|null;initial: Draft; revision: number; assignedTier: string | null; health: HealthContent | null; healthDone: boolean; termsByTier: Record<string, TermsContent | null>; termsDone: boolean }) {
   const router = useRouter(); const [pending, start] = useTransition();
   const [step, setStep] = useState<1 | 2 | 3>(!signOnly ? 1 : healthDone ? 3 : 2); const [rev, setRev] = useState(rev0);
   const [d, setD] = useState<Draft>({ ...initial, tier: assignedTier ?? initial.tier ?? "" });
@@ -24,7 +24,6 @@ export function Wizard({ signOnly, onboardingNotice,healthNotice,initial, revisi
   const [saved,setSaved]=useState(false);
   // A refused entry: the form leads to its field and says there what is wrong.
   const [bad,setBad]=useState<{field:string;text:string}|null>(null);
-  const [clearance,setClearance]=useState(clearanceState);
   const section=useRef<HTMLDivElement>(null);
   const previous=useRef(step);
   useEffect(()=>{
@@ -87,8 +86,7 @@ export function Wizard({ signOnly, onboardingNotice,healthNotice,initial, revisi
       )}
       {step === 2 && (
         <section id="ob-health" className="panel stack" aria-labelledby="hf-t"><h2 tabIndex={-1} id="hf-t" className="ob-h">הצהרת בריאות</h2>
-          {hDone ? <p className="banner banner--ok" role="status">יש הצהרת בריאות בתוקף.</p> : health ? <Notice notice={healthNotice}><HealthForm content={health} defaultName={sig} onDone={(required) => {setClearance(required?"clearance_required":null);setHDone(true);}} /></Notice> : <p className="banner banner--info">הצהרת הבריאות עוד לא מוכנה, ואפשר להמשיך בלעדיה. כשהיא תהיה מוכנה, נבקש ממך לחתום עליה.</p>}
-          {hDone&&<ClearanceNotice state={clearance}/>}
+          {hDone ? <p className="banner banner--ok" role="status">יש הצהרת בריאות בתוקף.</p> : health ? <Notice notice={healthNotice}><HealthForm content={health} defaultName={sig} onDone={() => setHDone(true)} /></Notice> : <p className="banner banner--info">הצהרת הבריאות עוד לא מוכנה, ואפשר להמשיך בלעדיה. כשהיא תהיה מוכנה, נבקש ממך לחתום עליה.</p>}
           <div className="row"><button className="btn btn--primary" data-needs={hDone || !health ? undefined : "ob-health"} onClick={() => setStep(3)}>המשך לתקנון</button>{!signOnly && <button className="btn btn--quiet" onClick={() => setStep(1)}>חזרה לפרטים</button>}</div>
         </section>
       )}
@@ -102,7 +100,6 @@ export function Wizard({ signOnly, onboardingNotice,healthNotice,initial, revisi
               <div className="field"><label htmlFor="tr-sig">חתימה: שם מלא</label><input id="tr-sig" maxLength={200} disabled={pending} className="input" value={sig} onChange={(e) => setSig(e.target.value)} required /></div>
               <button className="btn btn--quiet" style={{ justifySelf: "start" }} disabled={pending}>קראתי ומאשר/ת את התקנון</button></form>}
           </>}
-          <ClearanceNotice state={clearance}/>
           <details className="stack"><summary>{intake.next[0].replace(/^.*?: /, "")}</summary>
             {intake.next.slice(1).map(line=>line.replace("(בחלקים ד׳–ה׳ למעלה) ","")).map((line,i)=><p key={i} style={{marginBlock:10}}>{/^\d/.test(line)?<b>{line}</b>:line}</p>)}
           </details>
@@ -111,11 +108,4 @@ export function Wizard({ signOnly, onboardingNotice,healthNotice,initial, revisi
       )}
     </div>
   );
-}
-
-
-function ClearanceNotice({state}:{state:string|null}) {
-  if(state==="clearance_under_review") return <p role="status">האישור הרפואי ממתין לבדיקה. השלמת השאלון אינה אישור להתחלת אימונים.</p>;
-  if(state!=="clearance_required"&&state!=="clearance_expired") return null;
-  return <p role="status" className="banner banner--info">נדרש אישור רפואי בתוקף לפני תחילת האימונים. אפשר להשלים את השאלון ולעקוב אחר מצב האישור באזור החשבון.</p>;
 }

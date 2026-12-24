@@ -21,19 +21,16 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   // Someone who already joined returns here only to sign documents that were published later.
   const due = ob?.completed_at ? await missingDocuments(s.relationshipId) : null;
   if (due && !due.health && !due.terms) redirect("/app");
-  const [mem, health, decl, consents, status] = await Promise.all([
+  const [mem, health, decl, consents] = await Promise.all([
     storeDb.from("memberships").select("tier").eq("relationship_id", s.relationshipId).eq("status", "active").maybeSingle(),
     activeHealth(),
-    storeDb.from("health_declarations").select("id, content_version_id, expires_on, clearance_required").eq("relationship_id", s.relationshipId).order("signed_at", { ascending: false }).order("id", { ascending:false }).limit(1),
+    storeDb.from("health_declarations").select("id, content_version_id, expires_on").eq("relationship_id", s.relationshipId).order("signed_at", { ascending: false }).order("id", { ascending:false }).limit(1),
     storeDb.from("consents").select("content_version_id").eq("relationship_id", s.relationshipId),
-    storeDb.rpc("health_status_v1",{p_relationship_id:s.relationshipId}),
   ]);
   const assignedTier = (mem.data?.tier as string | undefined) ?? null;
   const termsByTier = Object.fromEntries(await Promise.all(["basic", "premium", "personal", "group"].map(async (t) => [t, await activeTerms(t)] as const)));
   const today = localDate(new Date());
   const d = decl.data?.[0];
-  const hs=status.data as {state?:string;declaration_id?:string}|null;
-  const clearanceState=d?.clearance_required?(hs?.declaration_id===d.id?hs.state??"clearance_required":"clearance_required"):null;
   const healthDone = due ? !due.health : !!(d && health && d.content_version_id === health.id && d.expires_on > today);
   const tier = assignedTier ?? (ob?.tier as string | undefined) ?? null;
   const termsDone = due ? !due.terms : !!(tier && termsByTier[tier] && (consents.data ?? []).some((c) => c.content_version_id === termsByTier[tier]!.id));
@@ -50,7 +47,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
         : selfRegistered
         ? "שלושה שלבים קצרים. אחר כך אור עוברת על הפרטים וחוזרת אלייך לגבי המסלול המתאים. אפשר לשמור טיוטה ולחזור להמשך."
         : "שלושה שלבים קצרים, ואז אור בונה לך תוכנית אישית. אפשר לשמור טיוטה ולחזור להמשך."}</p></header>
-      <Wizard signOnly={!!due} onboardingNotice={await pendingNotice("onboarding")} healthNotice={await pendingNotice("health")} initial={initial} revision={Number(ob?.revision ?? 0)} assignedTier={assignedTier} health={health} healthDone={healthDone} clearanceState={clearanceState} termsByTier={termsByTier} termsDone={termsDone} />
+      <Wizard signOnly={!!due} onboardingNotice={await pendingNotice("onboarding")} healthNotice={await pendingNotice("health")} initial={initial} revision={Number(ob?.revision ?? 0)} assignedTier={assignedTier} health={health} healthDone={healthDone} termsByTier={termsByTier} termsDone={termsDone} />
     </div>
   );
 }
