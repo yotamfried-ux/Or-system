@@ -1,0 +1,45 @@
+/* One idea per part. The card and the parts stay the same height whatever is due. */
+.pg { display: grid; gap: 20px; max-width: 920px; margin-inline: auto; width: 100%; }
+.pg .page-head { margin-bottom: 0; }
+.pg-today { display: grid; gap: 14px; }
+.pg-today__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pg-today__list > li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
+.pg-today__list svg { margin-top: 2px; }
+.pg-today__list .is-due svg { color: var(--ink); } .pg-today__list .is-ok svg { color: var(--ok); }
+.pg-today__list b, .pg-today__list .meta { display: block; }
+.pg .tabs { margin-bottom: 0; overflow: visible; }
+.pg .tabs a { flex: 1; justify-content: center; }
+.pg-two { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 360px) { .pg-two { grid-template-columns: minmax(0, 1fr); } }
+.pg-two .input { min-width: 0; }
+.pg-more > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; list-style: none; }
+.pg-more > summary::-webkit-details-marker { display: none; }
+.pg-more > summary::before { content: ""; width: 8px; height: 8px; margin-inline: 4px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); flex: none; transition: transform var(--t-state) var(--ease); }
+.pg-more[open] > summary::before { transform: rotate(225deg) translate(-2px, -2px); }
+.pg-more > summary + * { padding-top: 8px; }
+.pg-rowacts { gap: 4px; }
+@media (max-width: 760px) { .dtable--compact td.pg-acts { grid-column: 1 / -1; } }
+/* the figure and the tape */
+.fig { width: 100%; height: auto; fill: var(--sky); stroke: none; }
+.fig__arm { fill: none; stroke: var(--sky); stroke-width: 19; stroke-linecap: round; }
+.fig__arm--in { stroke: var(--sky-2); stroke-width: 15; }
+.fig__tape { fill: none; stroke: var(--ink); stroke-width: 13; stroke-linecap: round; }
+.fig__tape-in { fill: none; stroke: var(--hi); stroke-width: 8; stroke-linecap: round; }
+.fig__line { fill: none; stroke: var(--mid-2); stroke-width: 3; stroke-linecap: round; }
+.fig__t { font: 600 17px var(--font-ui); fill: var(--ink-2); text-anchor: middle; }
+.tp { display: grid; grid-template-columns: minmax(96px, 190px) minmax(0, 1fr); gap: 20px; align-items: start; scroll-margin-top: 80px; }
+.tp h3, .slot h3 { font-size: 20px; }
+@media (max-width: 480px) { .tp { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; } }
+.tp-sum > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; min-height: 48px; }
+#tape { scroll-margin-top: 80px; }
+#tape-head:focus { outline: none; }
+.mv-now { font-size: 18px; }
+/* photos */
+.slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.slot { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-row); align-items: start; }
+.slot__fig { max-width: 72px; }
+.slot__msg { font-size: 14px; overflow-wrap: anywhere; }
+@media (min-width: 860px) { .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); } .slot { grid-template-columns: minmax(0, 1fr); align-content: start; } .slot__fig { max-width: 84px; margin-inline: auto; } }
+.pg-month { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.pg-month a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .pg-more > summary::before { transition: none; } }

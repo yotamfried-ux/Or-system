@@ -7,7 +7,8 @@ import {asUser} from "@/server/trainee";
 import {MeasurementConfig} from "@/components/measurement-config";
 import { Followup } from "./followup";
 import { Gallery, type GalleryQuery } from "@/components/gallery";
-import { LineChart } from "@/components/ui/line-chart";
+import { MetricView } from "@/components/ui/metric-view";
+import { METRICS, seriesOf } from "@/lib/measurements";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
@@ -209,11 +210,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
             )}
           </section>
           <section className="panel stack"><h2>מגמות וקבצים משותפים</h2>
-            <LineChart title="משקל" unit="ק״ג" series={[{key:"weight",label:"משקל",points:p.metrics.filter(x=>x.weight_kg!=null).map(x=>({date:x.measured_on,value:Number(x.weight_kg)}))}]}/>
-            <LineChart title="היקפים" unit="ס״מ" series={Object.entries({chest:"חזה",waist:"מותן",abdomen:"בטן",hips:"אגן",thigh:"ירך",arm:"זרוע"}).map(([key,label])=>({key,label,points:p.metrics.flatMap(x=>{
-              const value=(x.circumferences_cm as Record<string,number>|null)?.[key];
-              return value?[{date:x.measured_on,value}]:[];
-            })}))}/>
+            <MetricView title="לאורך זמן" series={Object.fromEntries(METRICS.map(m=>[m.key,seriesOf(p.metrics,m.key)]))}/>
             {p.metrics.map(x=>x.note&&<p key={x.measured_on}><bdi className="num">{formatShortDate(x.measured_on)}</bdi> · {x.note}</p>)}
             <Gallery id={id} query={sp}/>
           </section>

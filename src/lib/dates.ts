@@ -81,3 +81,8 @@ export function ageOn(birthDate: string, today = localDate(new Date())): number 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || birthDate > today) return null;
   return Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4)) - (today.slice(5) < birthDate.slice(5) ? 1 : 0);
 }
+
+/** The month a progress photo may belong to: "YYYY-MM", from 2020 to this month. null for anything else. */
+export function photoMonth(value: unknown, today = localDate(new Date())): string | null {
+  return typeof value === "string" && /^20[2-9]\d-(0[1-9]|1[0-2])$/.test(value) && value <= today.slice(0, 7) ? value : null;
+}

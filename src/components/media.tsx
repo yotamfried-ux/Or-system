@@ -1,9 +1,13 @@
 "use client";
-import { useState } from "react";
+import { attempt } from "@/lib/attempt";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { requestDeletion } from "./guide-actions";
+import { heicHelp, lostUpload, readable, refusedUpload, tooLarge } from "@/lib/send-media";
+import { Ask } from "./ask";
+import { requestDeletion, setSharing } from "./guide-actions";
+import "./media.css";
 
-const angles:Record<string,string>={front:"חזית",side:"פרופיל",back:"גב"};
+export const angles:Record<string,string>={front:"חזית",side:"פרופיל",back:"גב"};
 export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professional"|"landing-media"}) {
   const video=kind==="technique_video"||kind==="professional";
   const [busy,setBusy]=useState(false);
@@ -13,28 +17,31 @@ export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professi
   return <form className="stack" onSubmit={async e=>{
     e.preventDefault();
     const form=e.currentTarget;
-    const chosen=new FormData(form).get("file");
-    const limit=video?24:10;
-    if(chosen instanceof File&&chosen.size>limit*1024*1024) {
-      setMessage(`הקובץ גדול מדי (${Math.ceil(chosen.size/1024/1024)} מ״ב). אפשר להעלות עד ${limit} מ״ב.${video?" כדאי לקצר את הסרטון לסט אחד ולנסות שוב.":""}`);
-      return;
-    }
-    setBusy(true);setMessage("");
+    const body=new FormData(form);
+    const chosen=body.get("file");
+    setMessage("");
+    if(!(chosen instanceof File)) return;
+    setBusy(true);
     try {
-      const response=await fetch("/api/v1/media",{method:"POST",body:new FormData(form)});
+      const file=video?chosen:await readable(chosen);
+      if(!file) {setMessage(heicHelp);return;}
+      const large=tooLarge(file.size,video);
+      if(large) {setMessage(large);return;}
+      body.set("file",file);
+      const response=await fetch("/api/v1/media",{method:"POST",body});
       if(response.ok) {
         const result=await response.json();
         setMessage(result.url?"להדבקה בשדה סרטון הדגמה בעריכת התרגיל · "+result.url:result.object?"מזהה הנכס שהועלה · "+result.object:"הקובץ נשמר.");
         form.reset();setFileName("");router.refresh();
-      } else setMessage(response.status===429?"מכסת ההעלאות נוצלה.":response.status===400||response.status===413?"יש לבדוק את סוג הקובץ וגודלו.":"ההעלאה לא הושלמה. בדקו הרשאות וזמינות אחסון.");
-    } catch {setMessage("החיבור נותק. בדקו אם הקובץ נשמר לפני העלאה נוספת.");}
+      } else setMessage(await refusedUpload(response));
+    } catch {setMessage(lostUpload);}
     finally {setBusy(false);}
   }}>
     <input type="hidden" name="kind" value={kind}/>
     <div className="field">
       <span id={`${kind}-file-l`}>{video?"סרטון · MP4, MOV או WebM עד 24 מ״ב":"תמונה · JPEG, PNG או WebP עד 10 מ״ב"}</span>
       <div className="file-pick">
-        <input id={`${kind}-file`} className="file-pick__input" type="file" name="file" required aria-labelledby={`${kind}-file-l`} onChange={e=>setFileName(e.target.files?.[0]?.name??"")} accept={video?"video/mp4,video/quicktime,video/webm":"image/jpeg,image/png,image/webp"}/>
+        <input id={`${kind}-file`} className="file-pick__input" type="file" name="file" required aria-labelledby={`${kind}-file-l`} onChange={e=>setFileName(e.target.files?.[0]?.name??"")} accept={video?"video/mp4,video/quicktime,video/webm":"image/*"}/>
         <label htmlFor={`${kind}-file`} className="btn btn--sm btn--quiet">בחירת קובץ</label>
         <span className="file-pick__name" dir="auto">{fileName||"לא נבחר קובץ"}</span>
       </div>
@@ -48,23 +55,68 @@ export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professi
 
 const imageLabel = (angle:string) => angles[angle] ?? "תמונת התקדמות ישנה";
 
-export function MediaItem({id,angle,owner,date}:{id:string;angle:string|null;owner:boolean;date:string}) {
-  const [url,setUrl]=useState("");
-  const [error,setError]=useState(false);
+/** A short-lived private address of one file, or null. */
+export async function privateFile(id:string):Promise<string|null> {
+  try {
+    const r=await fetch("/api/v1/media/"+id+"/download",{cache:"no-store"});
+    return r.ok?(await r.json()).url:null;
+  } catch { return null; }
+}
+
+/** Whether Or sees the file. It says what is true now, and one press changes it. */
+export function ShareSwitch({id,shared,what}:{id:string;shared:boolean;what:string}) {
+  const router=useRouter();
+  const [on,setOn]=useState(shared);
+  const [error,setError]=useState("");
+  const [pending,start]=useTransition();
   return <div className="stack-sm">
-    <div className="row"><b>{angle?imageLabel(angle):"סרטון טכניקה"} · {date}</b>
-      <button className="btn btn--sm" onClick={async()=>{
-        if(url) {setUrl("");return;}
-        setError(false);
-        try {
-          const r=await fetch("/api/v1/media/"+id+"/download",{cache:"no-store"});
-          if(!r.ok) throw Error();
-          setUrl((await r.json()).url);
-        } catch { setError(true); }
-      }}>{url?"סגירה":"צפייה"}</button>
-      {owner&&<form action={requestDeletion}><input type="hidden" name="id" value={id}/><button className="btn btn--sm">בקשת מחיקה</button></form>}
+    <button type="button" role="switch" aria-checked={on} aria-label={`שיתוף עם אור: ${what}`} className="switch" disabled={pending} onClick={()=>start(async()=>{
+      setError("");
+      const r=await attempt(()=>setSharing(id,!on));
+      if(r.ok) {setOn(!on);router.refresh();} else setError(r.message);
+    })}><span className="switch__track" aria-hidden="true"/><span>שיתוף עם אור</span></button>
+    <p className="meta" role="status">{on?"אור רואה את הקובץ הזה.":"רק אני רואה את הקובץ הזה."}</p>
+    {error&&<p role="alert">{error}</p>}
+  </div>;
+}
+
+export function DeleteMedia({id,what}:{id:string;what:string}) {
+  const router=useRouter();
+  const [asked,ask]=useState(false);
+  const [error,setError]=useState("");
+  const [pending,start]=useTransition();
+  if(!asked) return <button type="button" className="btn btn--sm btn--ghost" aria-label={`מחיקה: ${what}`} onClick={()=>ask(true)}>מחיקה</button>;
+  return <Ask title={`למחוק את ${what}?`} danger yes={pending?"מוחק…":"כן, למחוק"} no="להשאיר" busy={pending} onNo={()=>{ask(false);setError("");}} onYes={()=>start(async()=>{
+    setError("");
+    const r=await attempt(()=>requestDeletion(id));
+    if(r.ok) router.refresh(); else setError(r.message);
+  })}>
+    <p>הקובץ ייעלם מיד מכאן וגם אצל אור, ויועבר למחיקה. אי אפשר להחזיר אותו.</p>
+    {error&&<p role="alert">{error}</p>}
+  </Ask>;
+}
+
+export function MediaItem({id,angle,owner,date,shared=false,month}:{id:string;angle:string|null;owner:boolean;date:string;shared?:boolean;month?:string}) {
+  const [url,setUrl]=useState("");
+  const [open,setOpen]=useState(false);
+  const [error,setError]=useState(false);
+  const label=angle?imageLabel(angle):"סרטון טכניקה";
+  const what=angle?`${angles[angle]?"תמונת ":""}${label}${month?` של ${month}`:""}`:`הסרטון מ־${date}`;
+  return <div className="stack-sm">
+    <div className="row"><span><b>{label}</b> <span className="meta">{date}</span></span>
+      <button type="button" className="btn btn--sm" aria-expanded={open} aria-label={`${open?"סגירה":"צפייה"}: ${what}`} onClick={async()=>{
+        setUrl("");setError(false);
+        if(open) {setOpen(false);return;}
+        setOpen(true);
+        const address=await privateFile(id);
+        if(address) setUrl(address); else setError(true);
+      }}>{open?"סגירה":"צפייה"}</button>
     </div>
-    {url&&(angle?<img alt={imageLabel(angle)} src={url} referrerPolicy="no-referrer" onError={()=>setError(true)}/>:<video controls src={url} onError={()=>setError(true)}/>)}
-    {error&&<p role="alert">הקובץ אינו זמין כרגע.</p>}
+    {open&&<>
+      {url&&!error&&(angle?<img alt={what} src={url} referrerPolicy="no-referrer" onError={()=>setError(true)}/>:<video controls src={url} onError={()=>setError(true)}/>)}
+      {!url&&!error&&<p className="meta" role="status">טוען…</p>}
+      {error&&<p role="alert">הקובץ אינו זמין כרגע.</p>}
+      {owner&&<><ShareSwitch id={id} shared={shared} what={what}/><DeleteMedia id={id} what={what}/></>}
+    </>}
   </div>;
 }

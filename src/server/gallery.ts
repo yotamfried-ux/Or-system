@@ -1,7 +1,7 @@
 import "server-only";
 import {asUser} from "./trainee";
 
-export type GalleryQuery = Partial<Record<"measures"|"checks"|"months"|"videos"|"legacy"|"against",string>>;
+export type GalleryQuery = Partial<Record<"measures"|"checks"|"months"|"videos"|"legacy"|"against"|"part"|"tape"|"month",string>>;
 type Asset = {id:string; uploaded_at:Date|null; shared:boolean};
 type Photo = Asset & {month:string; angle:"front"|"side"|"back"};
 
@@ -45,6 +45,15 @@ export function galleryPage(id:string,filters:ReturnType<typeof galleryFilters>)
       order by uploaded_at desc,id limit 13 offset $2`,[id,legacy*12]);
     return {photos:sets.rows,more:sets.rows[0]?.more??false,videos:clips.rows,legacy:unclassified.rows};
   });
+}
+
+/** The owner's photos of one month, for its three slots. */
+export async function monthPhotos(id:string,month:string) {
+  const result=await asUser(db=>db.query<{id:string;angle:"front"|"side"|"back";shared:boolean}>(`
+    select id,photo_angle angle,share_with_coach shared from public.private_media
+    where relationship_id=$1 and state='ready' and kind='progress_photo' and photo_month=$2
+      and photo_angle in ('front','side','back')`,[id,month+"-01"]));
+  return result.rows;
 }
 
 // Measurement dates are calendar dates, not timestamps. Count only RLS-visible

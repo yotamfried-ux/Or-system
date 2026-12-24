@@ -195,7 +195,6 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 /* strong secondary: an outlined action that still reads as the next step, without competing with the page's single filled primary */
 .btn--strong { background: var(--surface); border: 2px solid var(--ink); color: var(--ink); }
 .btn--strong:hover { background: var(--surface-2); }
-.pg-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .pg-sum { min-height: 44px; display: flex; align-items: center; font-weight: 650; cursor: pointer; }
 .hf-q { border: 0; border-top: 1px solid var(--line); padding: 12px 0 0; margin: 0; display: grid; gap: 8px; } .hf-q legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .rp-h { font-size: 18px; margin-bottom: 10px; }
 
@@ -221,13 +220,13 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 /* "temporary image" label on placeholder photography (until Or's own photos arrive) */
 
 /* Line chart (trainee progress) */
-.lchart { margin: 0; }
+.lchart { margin: 0; max-width: 560px; }
 .lchart svg { display: block; width: 100%; height: auto; overflow: visible; direction: ltr; }
 .lchart__grid { stroke: var(--line); stroke-width: 1; }
 .lchart__tick { font-size: 14px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
 .lchart__label { font-size: 14px; fill: var(--ink-2); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
 .lchart__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
-.lchart__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lchart__time { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------------------------------------------------------------- press feedback (one system for every tappable control)
    Press: a quick squeeze plus a soft inner wash in the control's own text colour (light on dark buttons, dark on light
