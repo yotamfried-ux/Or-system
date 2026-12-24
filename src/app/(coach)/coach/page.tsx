@@ -80,7 +80,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
           {urgentOnly && <Link className="btn btn--quiet" href={href({alerts:1},"queue",false)}>לכל ההתראות</Link>}
           {pager("alerts",queue.total,"עמודי התראות","queue")}
           {queue.total === 0 ? (
-            <div className="empty"><Icon name="check" size={28} /><h3>{urgentOnly?"אין כרגע דיווחים דחופים":"אין כרגע משהו שמחכה לך"}</h3>{!urgentOnly && <p>דיווחי כאב, שאלונים ומסגרות שמסתיימות יופיעו כאן.</p>}</div>
+            <div className="empty"><Icon name="check" size={28} /><h3>{urgentOnly?"אין כרגע דיווחים דחופים":"אין כרגע משהו שמחכה לך"}</h3>{!urgentOnly && <p>דיווחי כאב, שאלונים, אימונים שהוזזו או בוטלו ומסגרות שמסתיימות יופיעו כאן.</p>}</div>
           ) : (
             <ol className="queue">
               {queue.items.map((q) => (
