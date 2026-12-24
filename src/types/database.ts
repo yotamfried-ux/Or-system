@@ -995,14 +995,14 @@ isOneToOne: false
                   ]
                 },"programs": {
                   Row: {
-                    "coach_id": string,"created_at": string,"id": string,"latest_version": number,"name": string,"updated_at": string
+                    "archived_at": string | null,"coach_id": string,"created_at": string,"id": string,"latest_version": number,"name": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "coach_id": string,"created_at"?: string,"id": string,"latest_version": number,"name": string,"updated_at"?: string
+                    "archived_at"?: string | null,"coach_id": string,"created_at"?: string,"id": string,"latest_version": number,"name": string,"updated_at"?: string
                   }
                   Update: {
-                    "coach_id"?: string,"created_at"?: string,"id"?: string,"latest_version"?: number,"name"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"coach_id"?: string,"created_at"?: string,"id"?: string,"latest_version"?: number,"name"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

@@ -81,3 +81,13 @@ export function ageOn(birthDate: string, today = localDate(new Date())): number 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || birthDate > today) return null;
   return Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4)) - (today.slice(5) < birthDate.slice(5) ? 1 : 0);
 }
+
+/** The instant a coach means by a date and an hour in Israel, or what is wrong with them. */
+export function localInstant(isoDate: string, hhmm: string): { at: string } | { problem: string } {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate) || !Number.isFinite(Date.parse(isoDate + "T00:00:00Z")) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm)) return { problem: "התאריך או השעה לא תקינים." };
+  const at = localDateTimeUtc(isoDate, hhmm);
+  if (localDate(at) === isoDate && formatTime(at) === hhmm) return { at: at.toISOString() };
+  if (addDaysIso(isoDate, 0) !== isoDate) return { problem: "התאריך לא קיים." };
+  // The hour the clocks skip in spring must not silently become another one.
+  return { problem: `ב-${formatShortDate(isoDate + "T12:00:00Z")} השעה ${hhmm} לא קיימת, כי השעון עובר לשעון קיץ. בחרי שעה אחרת.` };
+}

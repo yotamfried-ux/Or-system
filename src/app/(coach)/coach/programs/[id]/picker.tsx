@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { options, type Options } from "./options";
 
-export function usePicker(kind: "exercise"|"client", initial: Options | null) {
+export function usePicker(kind: "exercise"|"client"|"program", initial: Options | null) {
   const [request,setRequest] = useState({query:"",page:1,serial:initial ? 0 : 1});
   const [response,setResponse] = useState<{serial:number; data:Options|null}>({serial:0,data:initial});
   const {query,page,serial} = request;
@@ -22,7 +22,7 @@ export function usePicker(kind: "exercise"|"client", initial: Options | null) {
   const refresh = (query:string,page:number) => setRequest(r=>({query,page,serial:r.serial+1}));
   const loading = response.serial !== serial;
   const data = loading ? null : response.data;
-  const name = kind==="exercise" ? "תרגילים" : "לקוחות";
+  const name = {exercise:"תרגילים",client:"לקוחות",program:"תוכניות"}[kind];
   return {
     items:data?.items ?? [],
     input: {value:query,maxLength:160,onChange:(e: React.ChangeEvent<HTMLInputElement>)=>refresh(e.target.value,1)},
