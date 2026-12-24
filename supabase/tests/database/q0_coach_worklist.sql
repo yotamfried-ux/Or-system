@@ -20,6 +20,7 @@ insert into public.notifications(id,recipient_id,relationship_id,kind,dedupe_key
 create function pg_temp.actor(n text) returns void language sql as $$
  select set_config('request.jwt.claims', jsonb_build_object('sub', 'c1000000-0000-4000-8000-00000000000'||n, 'session_id', 'c1000000-0000-4000-8001-00000000000'||n)::text, true);
 $$;
+grant execute on function pg_temp.actor(text) to authenticated;
 set local role authenticated;
 select pg_temp.actor('1');
 select lives_ok($$select public.mark_notification_read_v1('c1000000-0000-4000-8003-000000000001')$$, 'handled');

@@ -1,0 +1,80 @@
+import { randomUUID } from "node:crypto";
+import { expect, test } from "./test";
+import { coachAndTrainee, extraRoster, login, rpc, sql, workoutToday } from "./fixtures";
+
+const read = (id: string) => sql(`select read_at is not null from notifications where id='${id}'`);
+
+test("handled can be undone at once and later, and what can wait comes back tomorrow", async ({ page }) => {
+  const { coach, relationshipId } = await coachAndTrainee();
+  const [other] = extraRoster(coach, 1);
+  const [a, b] = [randomUUID(), randomUUID()];
+  sql(`insert into notifications(id,recipient_id,relationship_id,kind,dedupe_key,urgency) values
+    ('${a}','${coach.id}','${relationshipId}','inactivity','i:${a}','attention'),('${b}','${coach.id}','${other.rel}','inactivity','i:${b}','attention')`);
+  await login(page, coach);
+  await page.goto("/coach");
+  const mine = page.locator(".queue > li:visible").filter({ hasText: "ללא פעילות" });
+  await expect(mine).toHaveCount(2);
+  const row = mine.filter({ hasText: other.name });
+  await row.getByRole("button", { name: /^טופל/ }).click();
+  await expect(mine).toHaveCount(1);
+  await expect.poll(() => read(b)).toBe("t");
+  await page.locator(".undo-bar").getByRole("button", { name: "ביטול" }).click();
+  await expect(mine).toHaveCount(2);
+  expect(read(b)).toBe("f");
+
+  await row.getByRole("button", { name: /^מחר/ }).click();
+  await expect(mine).toHaveCount(1);
+  await expect.poll(() => sql(`select snoozed_until>now() and read_at is null from notifications where id='${b}'`)).toBe("t");
+  await page.reload();
+  await expect(mine).toHaveCount(1);
+  await page.locator(".ct-done > summary").click();
+  await page.getByRole("button", { name: /החזרה לרשימה/ }).click();
+  await expect(mine).toHaveCount(2);
+  sql(`update notifications set snoozed_until=now()-interval '1 minute' where id='${b}'`);
+  await page.reload();
+  await expect(mine, "the next morning it is back by itself").toHaveCount(2);
+});
+
+test("a handled ending membership stays handled", async ({ page }) => {
+  const { coach } = await coachAndTrainee();
+  const [ending] = extraRoster(coach, 1);
+  const member = randomUUID();
+  sql(`insert into memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values('${member}','${ending.rel}','basic',current_date-85,current_date+5,3,'active');
+    insert into notifications(recipient_id,relationship_id,kind,dedupe_key,urgency) values('${coach.id}','${ending.rel}','membership_renewal_due','membership-due:${member}:'||(current_date+5),'normal')`);
+  await login(page, coach);
+  await page.goto("/coach");
+  const row = page.locator(".queue > li:visible").filter({ hasText: ending.name });
+  await row.getByRole("button", { name: /^טופל/ }).click();
+  await expect(row).toHaveCount(0);
+  await expect.poll(() => sql(`select count(*) from notifications where relationship_id='${ending.rel}' and read_at is not null`)).toBe("1");
+  await page.reload();
+  await expect(page.locator("#queue")).toBeVisible();
+  await expect(row).toHaveCount(0);
+});
+
+test("messages and finished workouts wait in the same list, after pain", async ({ page }) => {
+  const { coach, trainee, relationshipId } = await coachAndTrainee();
+  const w = await workoutToday(coach, relationshipId);
+  await rpc(trainee.client, "report_pain_v1", { p_relationship_id: relationshipId, p_calendar_workout_id: w.calendarId, p_notes: "כאב בברך", p_operation_id: randomUUID() });
+  await rpc(trainee.client, "send_message_v1", { p_relationship_id: relationshipId, p_client_message_id: randomUUID(), p_body: "אפשר להחליף תרגיל?" });
+  await login(page, coach);
+  await page.goto("/coach");
+  const rows = page.locator(".queue > li:visible");
+  await expect(rows.first()).toContainText("כאב בברך");
+  await expect(rows.nth(1)).toContainText("אפשר להחליף תרגיל?");
+
+  // Answer and close in one press, from the list.
+  await rows.first().getByRole("button", { name: /מענה לדיווח/ }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "שליחה וסימון כטופל" }).click();
+  await expect(sheet.getByText("כתבי תשובה")).toBeVisible();
+  await sheet.getByRole("textbox").fill("עצרי את התרגיל, נדבר הערב");
+  await sheet.getByRole("button", { name: "שליחה וסימון כטופל" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(rows.filter({ hasText: "כאב בברך" })).toHaveCount(0);
+  expect(sql(`select count(*) from chat_messages where relationship_id='${relationshipId}' and sender_id='${coach.id}' and body like 'עצרי%'`)).toBe("1");
+  expect(sql(`select count(*) from notifications where relationship_id='${relationshipId}' and kind='pain_reported' and read_at is null`)).toBe("0");
+
+  await rows.filter({ hasText: "אפשר להחליף" }).getByRole("link", { name: "לתשובה" }).click();
+  await expect(page).toHaveURL(new RegExp(`/coach/messages/${relationshipId}`));
+});

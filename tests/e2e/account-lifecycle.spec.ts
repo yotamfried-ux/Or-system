@@ -121,7 +121,10 @@ test("account settings: navigation, wrong current password, password change sign
   // Entry point in the coach navigation.
   const nav = page.getByRole("navigation", { name: "ניווט ראשי" }).first();
   if (await nav.getByRole("link", { name: "החשבון שלי" }).isVisible()) await nav.getByRole("link", { name: "החשבון שלי" }).click();
-  else await page.getByRole("link", { name: "החשבון שלי" }).first().click();
+  else {
+    await page.getByRole("link", { name: "תפריט" }).click();
+    await page.getByRole("link", { name: /החשבון שלי/ }).click();
+  }
   await page.waitForURL(/\/coach\/account/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("שלום");
   await expect(page.getByText(coach.email)).toBeVisible();

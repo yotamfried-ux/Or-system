@@ -60,7 +60,7 @@ test("weekly adherence numbers agree across DB, trainee home, coach list, after 
   // 5b. coach dashboard week (same fixture; this coach has no other trainees)
   await coachPage.goto("/coach");
   const week = coachPage.locator("#week");
-  await expect(coachPage.locator(".tiles")).toContainText("1/3");
+  await expect(coachPage.getByRole("navigation", { name: "תמונת מצב" })).toContainText("1/3");
   await expect(week.locator(".panel-title .meta")).toHaveText("1 בוצעו · 1 חלקי · 3 מתוכננים");
   await expect(week.locator(".wm tbody tr")).toHaveCount(1);
   await expect(week.locator(".wm tbody tr td.is-today")).toContainText("חלקי");

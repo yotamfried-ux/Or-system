@@ -8,7 +8,7 @@ import { addDaysIso } from "../../src/lib/dates";
 // (end conditions from docs/frontend/evaluation/task-corpus.json).
 const localIso = (offsetDays: number) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(Date.now() + offsetDays * 86400000));
 
-test("U16 coach opens a new pain report from Today, reads it, opens the chat and replies", async ({ page }) => {
+test("U16 coach reads a new pain report on Today and answers it there", async ({ page }) => {
   await instrument(page);
   const { coach, trainee, relationshipId } = await coachAndTrainee();
   const w = await workoutToday(coach, relationshipId);
@@ -16,20 +16,22 @@ test("U16 coach opens a new pain report from Today, reads it, opens the chat and
   await rpc(trainee.client, "report_pain_v1", { p_relationship_id: relationshipId, p_calendar_workout_id: w.calendarId, p_notes: note, p_operation_id: randomUUID() });
   await login(page, coach);
   const end = await begin(page);
-  await page.getByRole("link", { name: "לצפייה בדיווח" }).first().click();
-  await expect(page.getByRole("alert").getByText(note)).toBeVisible();           // pain report detail visible
-  await page.getByRole("link", { name: "פתיחת שיחה איתה" }).click();
-  await expect(page).toHaveURL(new RegExp(`/coach/messages/${relationshipId}`));  // chat with that trainee open
-  await end("U16", "coach", { source: "journeys.spec", note: "end = report detail seen + chat open (corpus); reply and mark-read are asserted after measurement" });
+  await page.getByRole("button", { name: /מענה לדיווח/ }).click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByText(note)).toBeVisible();                             // the whole report, where it is answered
   const reply = `תודה, בואי נעדכן ${randomUUID().slice(0, 4)}`;
-  await page.getByLabel(/הודעה ל/).fill(reply);
-  await page.getByRole("button", { name: "שליחה" }).click();
+  await sheet.getByRole("textbox").fill(reply);
+  await sheet.getByRole("button", { name: "שליחה בלבד" }).click();
+  await expect(sheet).toHaveCount(0);
+  await end("U16", "coach", { source: "journeys.spec", note: "end = report detail seen and answered from Today" });
+  expect(sql(`select count(*) from notifications where relationship_id='${relationshipId}' and kind='pain_reported' and read_at is null`), "sending alone leaves the report open").toBe("1");
+  await page.goto(`/coach/messages/${relationshipId}`);
   await expect(page.getByRole("list", { name: /שיחה עם/ }).getByText(reply)).toBeVisible();
   await expect(page.getByLabel(/הודעה ל/)).toHaveValue("");
   expect(sql(`select count(*) from chat_messages where relationship_id='${relationshipId}' and body='${reply}' and sender_id='${coach.id}'`)).toBe("1");
   // mark as read on the profile clears it from the queue
   await page.goto(`/coach/clients/${relationshipId}`);
-  await page.getByRole("button", { name: "סימון כנקרא" }).click();
+  await page.getByRole("button", { name: "סימון כטופל בלי הודעה" }).click();
   await expect(page.getByRole("heading", { name: /דיווח כאב פתוח/ })).toHaveCount(0);
   expect(sql(`select count(*) from notifications where relationship_id='${relationshipId}' and recipient_id='${coach.id}' and kind='pain_reported' and read_at is null`)).toBe("0");
 });

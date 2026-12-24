@@ -29,8 +29,10 @@ test("without a connection the coach's forms stay open with what was typed", asy
     await page.getByRole("button", { name: "שמירת פרטי קשר" }).click();
     await expect(main).toContainText(lost);
     await expect(page.locator("#cc-c")).toHaveValue("רמת השרון");
-    await page.getByRole("button", { name: "סימון כנקרא" }).click();
+    await page.locator(".cp-pain textarea").fill("נדבר היום");
+    await page.getByRole("button", { name: "שליחה וסימון כטופל" }).click();
     await expect(page.locator(".cp-pain").getByRole("alert")).toBeVisible();
+    await expect(page.locator(".cp-pain textarea")).toHaveValue("נדבר היום");
     await expect(page.locator(".cp-pain")).toContainText("כאב בכתף");
   });
 
