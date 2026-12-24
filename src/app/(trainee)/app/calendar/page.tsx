@@ -7,7 +7,7 @@ import { ItemActions } from "./item-actions";
 export const metadata = { title: "לוח שנה" };
 const stateLabel: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", cancelled: "בוטל" };
 const size = 25;
-type Row = { id: string; scheduled_at: Date; state: string; revision: number; label: string };
+type Row = { id: string; scheduled_at: Date; state: string; revision: number; label: string; grouped: boolean };
 type Params = { upcoming?: string; history?: string };
 const pageNumber = (v?: string) => typeof v === "string" && /^[1-9]\d{0,6}$/.test(v) ? Number(v) : 1;
 
@@ -34,7 +34,8 @@ export default async function TraineeCalendar({ searchParams }: { searchParams: 
         )
         select c.id, c.scheduled_at, c.state, c.revision::int,
           coalesce((select w->>'name' from jsonb_array_elements(v.workouts) w
-                    where w->>'key'=c.workout_key limit 1),'אימון '||c.workout_key) as label
+                    where w->>'key'=c.workout_key limit 1),'אימון '||c.workout_key) as label,
+          exists(select from group_session_participants g where g.calendar_workout_id=c.id and g.removed_at is null) as grouped
         from visible c left join program_assignments a on a.id=c.assignment_id
         left join program_versions v on v.program_id=a.program_id and v.version=a.program_version
         order by c.scheduled_at ${order}, c.id ${order}`,
@@ -49,13 +50,13 @@ export default async function TraineeCalendar({ searchParams }: { searchParams: 
     return (
       <li key={r.id} className="th-later__row">
         <span className="th-later__day"><b>{formatDate(r.scheduled_at, { weekday: "long" })}</b><span className="num">{formatDate(r.scheduled_at, { day: "numeric", month: "numeric", year: "numeric" })} · {formatTime(r.scheduled_at)}</span></span>
-        <span className="th-later__what">{r.label}<span className="meta"> · {stateLabel[r.state] ?? r.state}</span></span>
+        <span className="th-later__what">{r.label}<span className="meta"> · {r.state === "planned" && date < today ? stateLabel.missed : stateLabel[r.state] ?? r.state}{r.grouped && " · מפגש קבוצתי"}</span></span>
         <span className="row">
           {(finished || r.state === "in_progress" || (r.state === "planned" && date === today)) &&
             <Link className="btn btn--sm btn--quiet" prefetch={false} href={`/app/workout/${r.id}`}>
               {finished ? "לסיכום" : "לאימון"}<span className="sr-only"> {r.label} {formatDate(r.scheduled_at)} {formatTime(r.scheduled_at)}</span>
             </Link>}
-          {r.state === "planned" && date >= today &&
+          {r.state === "planned" && date >= today && !r.grouped &&
             <ItemActions key={r.revision} id={r.id} revision={r.revision} label={r.label} date={date} time={formatTime(r.scheduled_at)} />}
         </span>
       </li>

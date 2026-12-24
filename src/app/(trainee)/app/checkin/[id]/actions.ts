@@ -11,7 +11,7 @@ export async function submitCheckin(checkinId: string, a: CheckinAnswers): Promi
   const bad = !(a.weight_kg > 0) || (a.average_steps !== null && a.average_steps < 0) || (a.protein_grams !== null && a.protein_grams < 0)
     || scales.some((k) => ![1, 2, 3, 4, 5].includes(a[k])) || !a.worked.trim() || !a.challenge.trim() || a.worked.length > 2000 || a.challenge.length > 2000
     || (!a.pain && a.pain_notes?.trim()) || (a.pain_notes?.length ?? 0) > 2000;
-  if (bad) return { ok: false, code: "invalid_checkin_answers", message: "יש שדה חסר או לא תקין. בדקו את השדות המסומנים." };
+  if (bad) return { ok: false, code: "invalid_checkin_answers", message: "יש שדה חסר או לא תקין. בדקו את השדות ונסו שוב." };
   const answers: Record<string, unknown> = { ...a, worked: a.worked.trim(), challenge: a.challenge.trim(), pain_notes: a.pain ? (a.pain_notes?.trim() || null) : null };
   if (a.average_steps === null) delete answers.average_steps;
   if (a.protein_grams === null) delete answers.protein_grams;

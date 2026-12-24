@@ -2,6 +2,7 @@
 import { attempt } from "@/lib/attempt";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { guideTo } from "@/components/required-guide";
 import { recordMetrics } from "./actions";
 
 const circ: [string, string][] = [["waist", "מותן"], ["abdomen","בטן"], ["hips", "אגן"], ["chest", "חזה"], ["arm", "זרוע"], ["thigh", "ירך"]];
@@ -17,7 +18,10 @@ export function MetricsForm({ today, openCirc = false }: { today: string; openCi
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); setMsg(null);
       const c: Record<string, number> = {}; for (const [k] of circ) { const x = n(k); if (x !== null) c[k] = x; }
-      if(Object.values(c).some(x=>!Number.isFinite(x))){setMsg({ok:false,text:"נא להזין מספר תקין."});return;}
+      const limits: [string, number, number, string][] = [["weight", 0.01, 9999, "משקל בק״ג, למשל 62.5"], ["steps", 0, 1_000_000, "מספר שלם של צעדים"], ["bodyFat", 0, 100, "אחוז בין 0 ל-100"], ...circ.map(([k]): [string, number, number, string] => [k, 0.1, 9999, "מידה בס״מ, למשל 71.5"])];
+      const wrong = limits.find(([k, min, max]) => { const x = n(k); return x !== null && !(x >= min && x <= max && (k !== "steps" || Number.isInteger(x))); });
+      if (wrong) return guideTo(document.getElementById(`m-${wrong[0]}`), wrong[3]);
+      if (!v.note?.trim() && limits.every(([k]) => n(k) === null)) return guideTo(document.getElementById("m-weight"), "צריך למלא לפחות מדד אחד או תחושה כללית");
       start(async () => { const r = await attempt(() => recordMetrics({ date: v.date, weight: n("weight"), steps: n("steps"), bodyFat: n("bodyFat"), circumferences: c, note: v.note ?? "" }));
         setMsg({ ok: r.ok, text: r.ok ? "המדידה נשמרה." : r.message }); if (r.ok) { setV({ date: v.date }); router.refresh(); } }); }}>
       <div className="field" style={{ maxWidth: 220 }}><label htmlFor="m-date">תאריך המדידה</label><input id="m-date" type="date" className="input" value={v.date} max={today} onChange={(e) => setV({ ...v, date: e.target.value })} /></div>
