@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
-import { loadInbox } from "@/lib/chat";
+import { activeClients, loadInbox } from "@/lib/chat";
 import { formatShortDate } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { InboxLive } from "@/components/chat/inbox-live";
+import { BroadcastDialog } from "@/components/chat/broadcast";
 import "@/components/chat/chat.css";
 
 export const metadata = { title: "הודעות" };
@@ -13,11 +14,11 @@ export default async function CoachMessages({searchParams}:{searchParams:Promise
   const sp=await searchParams;
   const page=typeof sp.page==="string" && /^[1-9]\d{0,6}$/.test(sp.page) ? Number(sp.page) : 1;
   const q=(typeof sp.q==="string"?sp.q:"").trim().slice(0,100);
-  const {rows,more}=await loadInbox(s.userId,q,page);
+  const [{rows,more},people]=await Promise.all([loadInbox(s.userId,q,page),activeClients()]);
   const url=(n:number)=>"/coach/messages?"+new URLSearchParams({q,page:String(n)});
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <header className="page-head"><div><h1>הודעות</h1><p>שיחה אחת עם כל מתאמן/ת. ההודעות נשמרות בשרת ומגיעות לשני הצדדים.</p></div></header>
+      <header className="page-head"><div><h1>הודעות</h1><p>שיחה אחת עם כל מתאמן/ת. ההודעות נשמרות בשרת ומגיעות לשני הצדדים.</p></div><BroadcastDialog people={people} /></header>
       <form key={q} className="row" style={{flexWrap:"wrap"}} role="search" action="/coach/messages">
         <label htmlFor="chat-search">חיפוש לפי שם</label>
         <input id="chat-search" className="input" type="search" name="q" maxLength={100} defaultValue={q} style={{maxWidth:320,minWidth:0}}/>

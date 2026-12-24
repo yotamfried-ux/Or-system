@@ -1,17 +1,27 @@
 "use client";
 import { attempt as answered } from "@/lib/attempt";
 import { useOutcome } from "./outcome";
-import { formatShortDate } from "@/lib/dates";
+import { addDaysIso, addMonthsIso, formatShortDate } from "@/lib/dates";
+import { guideTo } from "@/components/required-guide";
+import { ConfirmDialog } from "@/components/coach/confirm-dialog";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   cancelMembership,
+  endCoaching,
   freezeMembership,
   liftBookingRestriction,
   renewMembership,
   restrictBookings,
+  revokeFreeze,
   updateCustomerContact,
 } from "./actions";
+
+export type FreezeInfo = {
+  maxDays: number | null; noticeDays: number | null; extendsTerm: boolean;
+  items: { id: string; startsOn: string; endsOn: string }[];
+};
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
 
 export function MembershipLifecycleControls({
   relationshipId,
@@ -20,6 +30,8 @@ export function MembershipLifecycleControls({
   status,
   cancellation,
   today,
+  term,
+  freeze,
 }: {
   relationshipId: string;
   membershipId: string;
@@ -27,6 +39,9 @@ export function MembershipLifecycleControls({
   status: string;
   cancellation: "requested" | "due" | null;
   today: string;
+  /** What renewing changes. `months` is null when the length is not known here. */
+  term: { endsOn: string; months: number | null; sessions: number | null };
+  freeze: FreezeInfo;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -51,18 +66,28 @@ export function MembershipLifecycleControls({
     });
   }
 
+  const renewed = term.months ? addMonthsIso(term.endsOn > today ? term.endsOn : today, term.months) : null;
+  function saveFreeze() {
+    const from = document.getElementById("fr-s")!, to = document.getElementById("fr-e")!;
+    if (freezeStart < today) return guideTo(from, "ההקפאה יכולה להתחיל מהיום והלאה");
+    if (freezeEnd <= freezeStart) return guideTo(to, "יום החזרה צריך להיות אחרי תחילת ההקפאה");
+    if (freeze.maxDays !== null && daysBetween(freezeStart, freezeEnd) > freeze.maxDays) return guideTo(to, `אפשר להקפיא עד ${freeze.maxDays} ימים בסך הכול`);
+    run(() => freezeMembership(relationshipId, membershipId, revision, ticket("freeze",freezeStart,freezeEnd), freezeStart, freezeEnd), "ההקפאה נשמרה.");
+  }
   return (
     <div className="stack" style={{ gap: 12, marginTop: 12 }}>
       {cancellation ? <p className="meta">התקבלה בקשת סיום. אפשר לסיים את המסגרת מתום התקופה.</p> :
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        <button
-          type="button"
-          className="btn btn--quiet"
-          disabled={pending}
-          onClick={() => run(() => renewMembership(relationshipId, membershipId, revision, ticket("renew")), "המסגרת חודשה.")}
-        >
-          חידוש מסגרת
-        </button>
+        <ConfirmDialog trigger="חידוש מסגרת" title="לחדש את המסגרת?" confirm="חידוש" busy="מחדשת…" disabled={pending}
+          run={() => renewMembership(relationshipId, membershipId, revision, ticket("renew"))} done={() => { setMsg("המסגרת חודשה."); router.refresh(); }}>
+          <dl className="cp-dl">
+            <div><dt>סיום היום</dt><dd><bdi className="num">{formatShortDate(term.endsOn)}</bdi></dd></div>
+            {renewed && <div><dt>סיום חדש</dt><dd><bdi className="num">{formatShortDate(renewed)}</bdi></dd></div>}
+          </dl>
+          {term.endsOn < today && <p>המסגרת כבר הסתיימה, ולכן התקופה החדשה מתחילה היום.</p>}
+          {term.sessions !== null && <p>יתרת המפגשים תתחיל מחדש מ־<bdi className="num">{term.sessions}</bdi>. מפגשים שנשארו מהתקופה הקודמת לא מצטרפים.</p>}
+          <p>החידוש לא רושם תשלום.</p>
+        </ConfirmDialog>
       </div>}
 
       {status === "active" && !cancellation && (
@@ -80,12 +105,27 @@ export function MembershipLifecycleControls({
             className="btn btn--ghost"
             disabled={pending}
             data-needs={!freezeStart?"fr-s":!freezeEnd?"fr-e":undefined}
-            onClick={() => run(() => freezeMembership(relationshipId, membershipId, revision, ticket("freeze",freezeStart,freezeEnd), freezeStart, freezeEnd), "ההקפאה נשמרה.")}
+            onClick={saveFreeze}
           >
             הקפאת מסגרת
           </button>
+          {freeze.maxDays !== null && <p className="meta" style={{ flexBasis: "100%" }}>לפי תנאי המסגרת אפשר להקפיא עד <bdi className="num">{freeze.maxDays}</bdi> ימים בסך הכול{freeze.noticeDays ? <>, בהודעה של <bdi className="num">{freeze.noticeDays}</bdi> ימים מראש</> : null}.</p>}
         </div>
       )}
+      {freeze.items.length > 0 && <ul className="stack" style={{ gap: 8, listStyle: "none", padding: 0, margin: 0 }} aria-label="הקפאות">
+        {freeze.items.map((x) => {
+          const end = freeze.extendsTerm ? addDaysIso(term.endsOn, -daysBetween(x.startsOn, x.endsOn)) : null;
+          return <li key={x.id} className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+            <span>הקפאה מ־<bdi className="num">{formatShortDate(x.startsOn)}</bdi>, חזרה ב־<bdi className="num">{formatShortDate(x.endsOn)}</bdi></span>
+            {x.startsOn <= today ? <span className="meta">כבר התחילה</span> : status === "active" &&
+              <ConfirmDialog trigger="ביטול ההקפאה" className="btn btn--sm btn--quiet" title="לבטל את ההקפאה?" confirm="ביטול ההקפאה" busy="מבטלת…" disabled={pending}
+                run={() => revokeFreeze(relationshipId, membershipId, revision, ticket("revoke", x.id), x.id)} done={() => { setMsg("ההקפאה בוטלה."); router.refresh(); }}>
+                <p>ההקפאה מ־<bdi className="num">{formatShortDate(x.startsOn)}</bdi> לא תתקיים, והימים שלה חוזרים למכסה.</p>
+                {end && <p>סיום המסגרת יחזור ל־<bdi className="num">{formatShortDate(end)}</bdi>.</p>}
+              </ConfirmDialog>}
+          </li>;
+        })}
+      </ul>}
 
       {cancellation==="due" && <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }}>
         <div className="field" style={{ minWidth: 220 }}>
@@ -198,6 +238,8 @@ export function BookingRestrictionControls({
   );
 }
 
+const contactInputs = { full_name: "cc-n", email: "cc-e", phone: "cc-p", city: "cc-c" };
+
 export function CustomerContactEditor({
   relationshipId,
   revision,
@@ -218,6 +260,7 @@ export function CustomerContactEditor({
     setMsg(null);
     startTransition(async () => {
       const res = await answered(() => updateCustomerContact(relationshipId, shownRevision, form));
+      if ("field" in res) return guideTo(document.getElementById(contactInputs[res.field])!, res.message);
       setMsg(res.ok ? "פרטי הקשר עודכנו." : res.message);
       if (res.ok) {setShownRevision(shownRevision+1); router.refresh();}
     });
@@ -225,12 +268,33 @@ export function CustomerContactEditor({
 
   return (
     <form onSubmit={save} className="row" style={{ flexWrap: "wrap", gap: 10, alignItems: "end" }}>
-      <div className="field"><label htmlFor="cc-n">שם מלא</label><input id="cc-n" className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
+      <div className="field"><label htmlFor="cc-n">שם מלא</label><input id="cc-n" required maxLength={200} className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
       <div className="field"><label htmlFor="cc-e">אימייל ליצירת קשר בלבד</label><input id="cc-e" type="email" className="input ltr" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
       <div className="field"><label htmlFor="cc-p">טלפון</label><input id="cc-p" type="tel" inputMode="tel" className="input ltr" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
       <div className="field"><label htmlFor="cc-c">עיר</label><input id="cc-c" className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
       <button type="submit" className="btn btn--quiet" disabled={pending}>שמירת פרטי קשר</button>
       {msg && <span className="meta" role="status">{msg}</span>}
     </form>
+  );
+}
+
+/** Says exactly what ending does and what it does not. It never decides about a package or money. */
+export function EndCoaching({ relationshipId, name, packageUntil, planned }: { relationshipId: string; name: string; packageUntil: string | null; planned: boolean }) {
+  const router = useRouter();
+  return (
+    <section className="panel stack" style={{ gap: 12 }} aria-labelledby="end-t">
+      <div className="panel-title"><h2 id="end-t">סיום ליווי</h2></div>
+      <p className="muted">סוגר את הגישה של <bdi>{name}</bdi> לאימונים ולשיחה. ההיסטוריה נשמרת.</p>
+      <div><ConfirmDialog trigger="סיום הליווי…" title={<>לסיים את הליווי של <bdi>{name}</bdi>?</>} confirm="סיום הליווי" busy="מסיימת…" danger agree="קראתי, ואני רוצה לסיים את הליווי"
+        run={() => endCoaching(relationshipId)} done={() => router.push("/coach/clients?ended=1")}>
+        <ul>
+          <li>הגישה שלה לתוכנית, לאימונים ולשיחה נסגרת מיד.</li>
+          <li>גם אצלך הכרטיס והשיחה נסגרים. השם יישאר ברשימה תחת ״לא פעילות״.</li>
+          <li>שום דבר לא נמחק. הזמנה חדשה לאותה כתובת מייל תפתח מחדש את הכרטיס עם כל ההיסטוריה.</li>
+          {planned && <li>יש לה אימונים שנקבעו ביומן. הם לא מתבטלים לבד, ואחרי הסיום אי אפשר לשנות אותם. אם צריך, כדאי לבטל אותם קודם.</li>}
+          {packageUntil && <li>המסגרת שלה בתוקף עד <bdi className="num">{formatShortDate(packageUntil)}</bdi>. הסיום כאן לא מבטל אותה, לא מחזיר כסף ולא משנה את מה שנחתם.</li>}
+        </ul>
+      </ConfirmDialog></div>
+    </section>
   );
 }

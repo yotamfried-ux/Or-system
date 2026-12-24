@@ -5,6 +5,8 @@ import { asUser } from "@/server/trainee";
 import { dayShort, formatShortDate } from "@/lib/dates";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { InviteDialog } from "./invite-dialog";
+import { PendingInvitations, type Invitation } from "./invitations";
+import { phoneQuery } from "@/lib/phone";
 import "./clients.css";
 
 export const metadata = { title: "הלקוחות שלי" };
@@ -30,7 +32,7 @@ const VALID_SORTS = new Set(["name", "last_activity", "remaining_sessions", "exp
 export default async function ClientsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; f?: string; invite?: string; page?: string; tier?: string; status?: string; exp?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; f?: string; invite?: string; ended?: string; page?: string; tier?: string; status?: string; exp?: string; sort?: string }>;
 }) {
   const s = await requireCoach();
   const sp = await searchParams;
@@ -46,14 +48,16 @@ export default async function ClientsPage({
     remaining_sessions:number|null;last_activity_at:string|null;restricted:boolean;attention:boolean;ending:boolean};
   type Roster = {total:number;offset:number;counts:Record<FilterKey,number>;rows:Member[]};
   const offset=Math.min(2000000000,Math.max(0,Math.trunc(Number(sp.page)||1)-1)*PAGE_SIZE);
-  const scope={quick:f,query:q||undefined,tier:tier||undefined,status:status||undefined,expiring_within_days:exp||undefined};
+  const scope={quick:f,query:phoneQuery(q)||undefined,tier:tier||undefined,status:status||undefined,expiring_within_days:exp||undefined};
   const listing=await asUser(async db=>{
     const result=await db.query<{roster:Roster}>("select or_private.roster_page($1,$2,$3,$4,$5) roster",
       [scope,sort,offset,PAGE_SIZE,s.caps.owner]);
     const roster=result.rows[0].roster;
     const detail=await clientRows(roster.rows.map(r=>({relationshipId:r.relationship_id,traineeId:r.trainee_id,
       name:r.name||"מתאמנת",active:r.active})),db);
-    return {...roster,detail};
+    const invitations=(await db.query<Invitation>(`select id,email,to_char(expires_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') "expiresAt",
+      expires_at<=now() expired,returned from or_private.my_invitations()`)).rows;
+    return {...roster,detail,invitations};
   }).catch(()=>null);
   if(!listing) return <p role="alert">טעינת הלקוחות נכשלה. בדקו את המסננים ונסו שוב. <Link href="/coach/clients">איפוס</Link></p>;
   const {counts,detail:pagedVisible,total:totalFiltered}=listing;
@@ -95,6 +99,9 @@ export default async function ClientsPage({
           <InviteDialog defaultOpen={sp.invite === "1"} />
         </div>
       </header>
+
+      {sp.ended === "1" && <p className="banner banner--ok" role="status"><Icon name="check" /><span>הליווי הסתיים. הכול נשמר, ואפשר למצוא את הלקוחה תחת <Link href="/coach/clients?f=inactive">לא פעילות</Link>.</span></p>}
+      <PendingInvitations items={listing.invitations} />
 
       <form key={JSON.stringify([scope,sort])} className="cl-search" role="search" action="/coach/clients">
         <div className="cl-search__field">

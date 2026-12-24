@@ -3,21 +3,36 @@ import {requireCoach} from "@/lib/session";
 import {asUser} from "@/server/trainee";
 import {revalidatePath} from "next/cache";
 
-export type ConsoleResult={ok:boolean;text:string};
-const refused=(text:string):ConsoleResult=>({ok:false,text});
+export type ConsoleResult={ok:boolean;text:string;field?:string};
+const refused=(text:string,field?:string):ConsoleResult=>({ok:false,text,field});
+
+/** What the plan form can say about its own fields before the database is asked. */
+function planProblem(field:(name:string)=>string,form:FormData):ConsoleResult|null {
+  if(form.has("code")&&!/^[a-z][a-z0-9_-]{1,63}$/.test(field("code"))) return refused("אותיות קטנות באנגלית, ספרות, - או _, למשל premium-3m. הראשונה אות.","code");
+  if(!/^\d{1,7}(\.\d{1,2})?$/.test(field("price"))||Number(field("price"))>1000000) return refused("סכום עד מיליון, עם עד שתי ספרות אחרי הנקודה","price");
+  if(!/^[A-Za-z]{3}$/.test(field("currency"))) return refused("קוד של שלוש אותיות, למשל ILS","currency");
+  if(field("sessions")&&!(/^\d+$/.test(field("sessions"))&&Number(field("sessions"))>=1&&Number(field("sessions"))<=1000)) return refused("מספר שלם בין 1 ל־1000","sessions");
+  if(field("end")&&field("end")<=field("start")) return refused("הסיום צריך להיות אחרי תחילת התוקף","end");
+  try {
+    const value=JSON.parse(field("entitlements"));
+    if(!value||typeof value!=="object"||Array.isArray(value)) throw SyntaxError();
+  } catch {return refused("יש להזין את הזכויות כאובייקט JSON תקין.","entitlements");}
+  return null;
+}
 
 export async function manageBusiness(_:ConsoleResult|null,form:FormData):Promise<ConsoleResult> {
   const s=await requireCoach();
   if(!s.caps.owner) return refused("נדרשת הרשאת בעלת העסק.");
   const field=(name:string)=>String(form.get(name)??"").trim();
   const action=field("action"),id=field("id"),reason=field("reason"),revision=field("revision")||null;
+  const problem=action==="draft"?planProblem(field,form):null;
+  if(problem) return problem;
   try {
     await asUser(async db=>{
       if(action==="draft"){
         const plan=field("plan");
         if(form.has("code")) await db.query("select public.create_plan_v1($1,$2,$3,$4)",[plan,field("code"),field("tier"),field("title")]);
         const price=field("price");
-        if(!/^\d{1,7}(\.\d{1,2})?$/.test(price)) throw Error("invalid_price");
         const draft={
           price_minor:Math.round(Number(price)*100),currency:field("currency").toUpperCase(),
           contract_months:Number(field("months")),session_count:field("sessions")?Number(field("sessions")):null,
@@ -41,9 +56,8 @@ export async function manageBusiness(_:ConsoleResult|null,form:FormData):Promise
     const err=e as {code?:string;message?:string};
     if(err.message==="step_up_required") return refused("יש לבצע אימות דו־שלבי עדכני.");
     if(err.code==="40001") return refused("הגרסה השתנתה. רעננו ובדקו את העדכון לפני שמירה.");
-    if(err.code==="23505") return refused("קוד המסלול או מזהה הבקשה כבר בשימוש.");
-    if(err.message==="sessions_not_applicable") return refused("מספר מפגשים מתאים למסלול אישי או קבוצתי בלבד.");
-    if(e instanceof SyntaxError) return refused("יש להזין את הזכויות כאובייקט JSON תקין.");
+    if(err.code==="23505") return refused("קוד המסלול או מזהה הבקשה כבר בשימוש.",form.has("code")?"code":undefined);
+    if(err.message==="sessions_not_applicable") return refused("מספר מפגשים מתאים למסלול אישי או קבוצתי בלבד.","sessions");
     return refused("לא התקבל אישור. בדקו הרשאות, שדות ותאריכי תוקף ורעננו לפני ניסיון נוסף.");
   }
 }

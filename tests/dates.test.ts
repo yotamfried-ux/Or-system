@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, localDate, localMidnightUtc, localRangeToUtc, tzOffsetMinutes, weekRange } from "../src/lib/dates";
+import { addMonthsIso, ageOn, localDate, localMidnightUtc, localRangeToUtc, tzOffsetMinutes, weekRange } from "../src/lib/dates";
 
 // Independent expectations: Israel is UTC+2 in winter and UTC+3 in summer; 2026 DST starts
 // Friday 27 March (02:00 → 03:00) and ends Sunday 25 October (02:00 → 01:00).
@@ -47,4 +47,11 @@ describe("age from a birth date", () => {
   it.each([["2002-08-15", "2026-08-14", 23], ["2002-08-15", "2026-08-15", 24], ["2002-08-15", "2026-12-24", 24],
     ["2004-02-29", "2027-02-28", 22], ["2004-02-29", "2027-03-01", 23], ["2027-01-01", "2026-12-24", null], ["0002-1", "2026-12-24", null]])(
     "%s on %s is %s", (birth, today, age) => expect(ageOn(birth, today)).toBe(age));
+});
+
+it("adds months like the database, also at the end of a month and over a year", () => {
+  expect(addMonthsIso("2026-12-24", 1)).toBe("2027-01-24");
+  expect(addMonthsIso("2027-01-31", 1)).toBe("2027-02-28");
+  expect(addMonthsIso("2027-08-31", 6)).toBe("2028-02-29");
+  expect(addMonthsIso("2026-11-30", 3)).toBe("2027-02-28");
 });

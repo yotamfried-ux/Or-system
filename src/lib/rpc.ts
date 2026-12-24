@@ -149,6 +149,16 @@ const messages: Record<string, string> = {
   lead_unavailable: "הפנייה לא נמצאה. רעננו את העמוד.",
   restriction_unavailable: "ההגבלה כבר הוסרה. רעננו את העמוד.",
   workout_session_not_found: gone, workout_item_not_found: gone, workout_set_not_found: gone, workout_bonus_not_found: gone, video_not_found: gone, landing_version_unavailable: gone, medical_clearance_unavailable: gone, relationship_not_found: gone, media_sharing_unavailable: gone,
+  invitation_missing: "ההזמנה לא נמצאה. רעננו את העמוד.",
+  invitation_accepted: "ההזמנה כבר נוצלה. הלקוחה נמצאת ברשימה.",
+  relationship_unavailable: "הליווי הזה כבר לא פעיל, או שאין אליו גישה. רעננו את העמוד.",
+  invalid_recipients: "צריך לבחור לפחות לקוחה אחת, ועד 60 בכל שליחה.",
+  recipient_unavailable: "אחת הלקוחות שנבחרו כבר לא בליווי פעיל, ולכן לא נשלחה אף הודעה. רעננו את העמוד ובחרו שוב.",
+  mention_unavailable: "האימון או התרגיל שצורפו כבר לא זמינים בשיחה הזו. הסירו אותם ונסו שוב.",
+  too_many_mentions: "אפשר לצרף עד 10 אימונים ותרגילים להודעה.",
+  invalid_message: "ההודעה ריקה או ארוכה מדי (עד 4000 תווים).",
+  message_id_already_used: "ההודעה הקודמת כבר נשלחה. רעננו את השיחה לפני שליחה נוספת.",
+  invalid_checkin_schedule: "בדקו את היום, התדירות והשעה של שאלון המעקב.",
   plan_not_offered: "המסלול לא זמין בתאריך שנבחר.",
 };
 

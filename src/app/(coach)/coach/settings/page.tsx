@@ -19,7 +19,7 @@ export const metadata = { title: "הגדרות" };
 const closeReason: Record<string, string> = { joined: "הצטרפה", not_relevant: "לא רלוונטי", no_response: "אין מענה", duplicate: "פנייה כפולה", other: "אחר" };
 const leadState: Record<string, string> = { new: "חדשה", contacted: "חזרתי אליה", closed: "נסגרה" };
 
-export default async function Settings({searchParams}:{searchParams:Promise<{catalog?:string;privacyQueue?:string;defaults?:string;followup?:string;website?:string;factor?:string;leads?:string;stage?:string;history?:string;booking?:string}>}) {
+export default async function Settings({searchParams}:{searchParams:Promise<{catalog?:string;privacyQueue?:string;website?:string;factor?:string;leads?:string;stage?:string;history?:string;booking?:string}>}) {
   const s = await requireCoach();
   const storeDb = await requestDb();
   const today = localDate(new Date());
@@ -58,8 +58,8 @@ export default async function Settings({searchParams}:{searchParams:Promise<{cat
       <header className="page-head"><div><h1>הגדרות</h1><p>הגדרות העסק: דף הנחיתה, הפניות שהגיעו ממנו ומדיניות ההזמנות.</p></div></header>
       <PolicyPreview/>
       <Link href="/coach/account" className="panel acct-link"><span><b>החשבון שלי</b><span className="meta">שם, אימייל, סיסמה, אימות דו-שלבי ומכשירים מחוברים</span></span><Icon name="arrow" /></Link>
-      <FollowupDefault status={(await searchParams).followup}/>
-      <Training status={(await searchParams).defaults}/>
+      <FollowupDefault/>
+      <Training/>
       {s.caps.owner && <>
         <details className="panel"><summary>נכסים לאתר ולמאגר המקצועי</summary>
           <h3>תמונת אתר</h3><Upload kind="landing-media"/>

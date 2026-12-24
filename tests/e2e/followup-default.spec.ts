@@ -30,7 +30,7 @@ test("one follow-up schedule covers every trainee, and a personal one replaces i
   await personal.locator("summary").click();
   await expect(personal.getByLabel("שעה בישראל")).toHaveValue("09:30");
   await reflow(page,"personal follow-up");
-  await personal.getByLabel("הפעלת שאלון חודשי").uncheck();
+  await personal.getByLabel("שליחת השאלונים").uncheck();
   await personal.getByRole("button",{name:"שמירת תזמון"}).click();
   await expect(personal.locator("summary")).toContainText("כבוי");
 });
