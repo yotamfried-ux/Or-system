@@ -5,7 +5,7 @@ import { sameOrigin } from "@/server/auth";
 import { putObject, removeObject } from "@/server/gcs";
 import { validUpload } from "@/server/file-validation.mjs";
 import { requestDb } from "@/lib/db/server";
-import { localDate } from "@/lib/dates";
+import { localDate, photoMonth } from "@/lib/dates";
 
 export async function POST(req:Request) {
   if(!sameOrigin(req)) return new Response(null,{status:403});
@@ -33,9 +33,12 @@ export async function POST(req:Request) {
   const db=await requestDb();
   const angle=String(form.get("angle"));
   if(!video && !["front","side","back"].includes(angle)) return new Response(null,{status:400});
+  // A photo taken in an earlier month can be added to that month.
+  const month=form.has("month")?photoMonth(form.get("month")):localDate(new Date()).slice(0,7);
+  if(!video && !month) return new Response(null,{status:400});
   const {data,error}=await db.rpc("reserve_private_media_v1",{
     p_media_id:id,p_relationship_id:s.relationshipId,p_kind:kind,p_share_with_coach:form.get("share")==="on",
-    ...(!video ? {p_photo_angle:angle,p_photo_month:localDate(new Date()).slice(0,7)+"-01"}:{}),
+    ...(!video ? {p_photo_angle:angle,p_photo_month:month+"-01"}:{}),
   });
   if(error||!data) {
     const status=error?.code==="PT429"?429:error?.code==="PT409"?409:403;

@@ -70,15 +70,6 @@ html:has(.shell) { scroll-padding-top: 96px; }
 .th-week .horizon { width: 100%; }
 
 /* Trainee progress: measurement reminders, charts, note column */
-.pg-due { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.pg-due__item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--r-panel); background: var(--surface); border: 1px solid var(--line); }
-.pg-due__item b { display: block; color: var(--ink); font-weight: 600; }
-.pg-due__text { display: grid; gap: 2px; }
-.pg-due__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex: none; }
-.pg-due__item.is-alert { border-color: var(--warn); background: var(--warn-soft); }
-.pg-due__item.is-alert .pg-due__icon { background: var(--surface); color: var(--warn); }
-.pg-due__item.is-ok .pg-due__icon { background: var(--ok-soft); color: var(--ok); }
-.pg-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .pg-note { max-width: 260px; color: var(--ink-2); white-space: pre-line; }
 
 /* Trainee account: plan options + quiet links (privacy moved to its own page) */
