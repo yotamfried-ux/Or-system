@@ -7,8 +7,13 @@ import { moved } from "./sections";
 export function OldAnchor() {
   const router = useRouter();
   useEffect(() => {
-    const key = location.hash.slice(1);
-    if (Object.hasOwn(moved, key)) router.replace(`/coach/settings/${moved[key]}#${key}`);
+    const look = () => {
+      const key = location.hash.slice(1);
+      if (Object.hasOwn(moved, key)) router.replace(`/coach/settings/${moved[key]}#${key}`);
+    };
+    look();
+    addEventListener("hashchange", look);
+    return () => removeEventListener("hashchange", look);
   }, [router]);
   return null;
 }
