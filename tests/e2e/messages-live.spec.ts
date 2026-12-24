@@ -12,8 +12,7 @@ test("a message reaches the coach, and the answer reaches the trainee, without r
     await expect(other.locator(".inbox__new")).toHaveCount(0);
     await page.goto("/app/messages");
     await page.locator("#chat-body").fill("היי");
-    await page.locator("#chat-body").press("Control+Enter");
-    if (await page.locator("#chat-body").inputValue()) await page.locator("form:has(#chat-body) button[type=submit]").click();
+    await page.locator("#chat-body").press("Enter");
     await expect(page.locator(".chat__msg p")).toHaveText(["היי"]);
 
     // The coach's open list and its tab show it, and opening the conversation clears the mark.
@@ -29,12 +28,12 @@ test("a message reaches the coach, and the answer reaches the trainee, without r
 
     // The trainee is on another screen: the tab says so. In the conversation the answer simply appears.
     await other.locator("#chat-body").fill("היי, קיבלתי");
-    await other.locator("form:has(#chat-body) button[type=submit]").click();
+    await other.locator(".chat__send").click();
     await expect(page.locator(".chat__msg p")).toHaveText(["היי", "היי, קיבלתי"]);
     await expect(page.locator(".nav-new:visible")).toHaveCount(0);
     await page.goto("/app/progress");
     await other.locator("#chat-body").fill("ועוד משהו");
-    await other.locator("form:has(#chat-body) button[type=submit]").click();
+    await other.locator(".chat__send").click();
     await expect(other.locator(".chat__msg p")).toHaveCount(3);
     await page.reload();
     await expect(page.locator(".nav-new:visible").first()).toBeVisible();
@@ -45,7 +44,9 @@ test("a message reaches the coach, and the answer reaches the trainee, without r
 
 test("only the two sides of a conversation can mark it read", async ({ page, baseURL }) => {
   const mine = await coachAndTrainee(), theirs = await coachAndTrainee();
-  const post = (id: string, origin = baseURL!) => page.request.post("/api/v1/messages", { headers: { origin }, data: { relationshipId: id } });
+  // The session cookie is marked secure, so a request outside the page has to carry it itself.
+  const post = async (id: string, origin = baseURL!) => page.request.post("/api/v1/messages", { data: { relationshipId: id },
+    headers: { origin, cookie: (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ") } });
   expect((await page.request.get("/api/v1/messages")).status()).toBe(401);
   await login(page, mine.trainee);
   expect((await post(theirs.relationshipId)).status()).toBe(403);

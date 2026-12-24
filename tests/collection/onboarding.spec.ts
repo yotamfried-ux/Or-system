@@ -1,7 +1,8 @@
+import {auditState,reflow} from "../accessibility/check";
 import {expect,test} from "@playwright/test";
 import sharp from "sharp";
 import {randomUUID} from "node:crypto";
-import {coachAndTrainee,sql} from "../e2e/fixtures";
+import {coachAndTrainee,login,onboard,sql} from "../e2e/fixtures";
 
 function notice(point:"onboarding"|"health"|"chat") {
   const id=randomUUID();
@@ -102,4 +103,61 @@ test("a trainee resumes a partial draft, acknowledges current notices and sees t
   await ack.click();
   await expect(page.locator("#chat-body")).toBeVisible();
   expect(acknowledged(chat)).toBe("1");
+});
+
+test("where the approved policy names the coach, the coach checks the certificate and the trainee is told the result",async({page,browser,baseURL},info)=>{
+  test.setTimeout(180000);
+  // The accounts join before the notices of the other test exist for them.
+  const {coach,trainee,relationshipId:rel}=await coachAndTrainee({onboarded:false});
+  for(const point of ["onboarding","health"]) sql(`insert into notice_receipts(profile_id,collection_point,content_version_id)
+    select '${trainee.id}','${point}',id from content_versions where kind='collection_notice' and tier='${point}' and approved_at is not null`);
+  await onboard(trainee,rel,"basic");
+  notice("health");
+  sql(`insert into or_private.medical_policies(version,certificate_max_age_months,renewal_interval_months,declaration_interval_months,basis,approved_at,validity_basis,coach_reviews)
+    values(99200,3,12,24,'synthetic test only',now(),'renewal',true) on conflict do nothing;
+    alter table health_declarations disable trigger user;
+    update health_declarations set clearance_required=true,content_version_id=or_private.active_content('health',null) where relationship_id='${rel}';
+    alter table health_declarations enable trigger user`);
+  const other=await (await browser.newContext({...info.project.use,baseURL})).newPage();
+  try {
+    await login(page,trainee);
+    await login(other,coach);
+    await other.goto("/coach/clients/"+rel);
+    await expect(other.locator("#certificate")).toHaveCount(0);
+    const today=sql("select or_private.today()");
+    const bytes=await sharp({create:{width:16,height:16,channels:3,background:"#eeeeee"}}).png().toBuffer();
+    async function hand() {
+      await page.goto("/app");
+      await page.getByRole("link",{name:"העלאת האישור"}).click();
+      const ack=page.getByRole("button",{name:/קראתי את ההודעה/});
+      await expect(ack.or(page.locator("#cl-issued"))).toBeVisible();
+      if(await ack.isVisible()) await ack.click();
+      await page.locator("#cl-issued").fill(today);
+      await expect(page.getByText("רק אור רואה אותו")).toBeVisible();
+      await auditState(page,"/app/account certificate upload");
+      await reflow(page,"/app/account certificate upload");
+      await page.locator("#cl-file").setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:bytes});
+      await page.getByRole("button",{name:"שליחת האישור לבדיקה"}).click();
+      await expect(page.getByText("אישור רפואי בבדיקה")).toBeVisible();
+      await other.reload();
+    }
+    await hand();
+    const panel=other.locator("#certificate");
+    await expect(panel.getByRole("link",{name:"צפייה באישור"})).toBeVisible();
+    await auditState(other,"/coach/clients certificate");
+    await reflow(other,"/coach/clients certificate");
+    await panel.getByRole("button",{name:"האישור לא מתאים"}).click();
+    await expect(panel).toContainText("האישור הוחזר");
+    await page.goto("/app/account");
+    await expect(page.getByText("האישור הקודם לא התאים")).toBeVisible();
+    await hand();
+    await panel.getByLabel("בתוקף עד").fill("2020-01-01");
+    await panel.getByRole("button",{name:"קבלת האישור"}).click();
+    await expect(panel).not.toContainText("האישור התקבל");
+    await panel.getByLabel("בתוקף עד").fill(sql("select or_private.today()+30"));
+    await panel.getByRole("button",{name:"קבלת האישור"}).click();
+    await expect(panel).toContainText("האישור התקבל");
+    await page.goto("/app");
+    await expect(page.locator(".th-clearance")).toHaveCount(0);
+  } finally { await other.context().close(); }
 });

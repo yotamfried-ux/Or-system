@@ -40,7 +40,7 @@ export default async function TraineeHome() {
   const clearanceWarning = (needsCertificate||healthState==="clearance_under_review") && (
     <div className="banner banner--urgent th-clearance" role="status"><Icon name="alert" /><div className="stack-sm">
       <p>{healthState==="clearance_under_review"?"האישור הרפואי התקבל וממתין לבדיקה.":healthState==="clearance_expired"?"תוקף האישור הרפואי פג.":"לפי הצהרת הבריאות נדרש אישור רפואי."} מתחילים להתאמן אחרי שהאישור נבדק.</p>
-      {canUpload ? <Link className="btn btn--primary btn--sm" href="/app/account#certificate"><Icon name="camera" size={18}/>העלאת האישור</Link>
+      {canUpload ? <Link className="btn btn--primary btn--sm" style={{justifySelf:"start"}} href="/app/account#certificate"><Icon name="camera" size={18}/>העלאת האישור</Link>
         : <Link href="/app/account#certificate">למצב האישור בחשבון</Link>}
     </div></div>
   );

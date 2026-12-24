@@ -1,7 +1,7 @@
 import { test, expect } from "./test";
 import {publicRoutes,transitions,factor} from "../accessibility/inventory";
 import {auditState,reflow} from "../accessibility/check";
-import {coachAndTrainee,login,sql} from "./fixtures";
+import {coachAndTrainee,sql} from "./fixtures";
 
 test.describe("Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA)", () => {
   for (const route of publicRoutes) {

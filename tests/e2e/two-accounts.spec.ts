@@ -1,6 +1,5 @@
-import { randomUUID } from "node:crypto";
 import { auditState, reflow } from "../accessibility/check";
-import { coachAndTrainee, login, rpc, sql, type Account } from "./fixtures";
+import { coachAndTrainee, login, sql, type Account } from "./fixtures";
 import { expect, test, type Page } from "./test";
 
 const signIn = async (page: Page, a: Account) => {
@@ -9,7 +8,7 @@ const signIn = async (page: Page, a: Account) => {
   await page.getByRole("button", { name: "כניסה", exact: true }).click();
 };
 
-test("the coach and a trainee stay signed in side by side in one browser", async ({ page }) => {
+test("the coach and a trainee stay signed in side by side in one browser", async ({ page }, info) => {
   const { coach, trainee, relationshipId } = await coachAndTrainee();
   await login(page, coach);
   await page.goto("/login?area=trainee");
@@ -19,7 +18,8 @@ test("the coach and a trainee stay signed in side by side in one browser", async
   // Every button of the coach area stays in the coach area, although the trainee signed in last.
   await page.goto("/coach");
   const nav = page.locator("nav:visible").filter({ has: page.getByRole("link", { name: "הודעות" }) }).first();
-  for (const link of ["הודעות", "היום שלי"]) {
+  const mobile = info.project.name === "mobile";
+  for (const link of mobile ? ["לקוחות", "לוח שנה", "הודעות", "עוד", "היום"] : ["לקוחות", "הודעות", "היום שלי"]) {
     await nav.getByRole("link", { name: link }).first().click();
     await page.waitForLoadState("networkidle");
     expect(new URL(page.url()).pathname, link).toMatch(/^\/coach(\/|$)/);
@@ -30,6 +30,14 @@ test("the coach and a trainee stay signed in side by side in one browser", async
   expect(new URL(page.url()).pathname).toBe(`/coach/clients/${relationshipId}`);
   await page.goto("/app/progress");
   expect(new URL(page.url()).pathname).toBe("/app/progress");
+
+  // Each area hears about its own messages only.
+  sql(`insert into notifications(recipient_id,relationship_id,kind,dedupe_key,urgency) values('${coach.id}','${relationshipId}','chat_message','side','normal')`);
+  await page.goto("/app");
+  await page.waitForResponse((r) => r.url().endsWith("/api/v1/messages") && r.ok()).catch(() => null);
+  await expect(page.locator(".nav-new:visible")).toHaveCount(0);
+  await page.goto("/coach");
+  await expect(page.locator(".nav-new:visible").first()).toBeVisible();
 
   // Leaving one account leaves the other alone.
   await page.goto("/coach/account");
@@ -54,12 +62,10 @@ test("one account never opens the other area", async ({ page }) => {
 });
 
 test("the name given while joining reaches the greeting and the account, and the menu sits by the logo", async ({ page }, info) => {
-  const { coach, trainee, relationshipId } = await coachAndTrainee({ onboarded: false });
-  sql(`update profiles set display_name='' where id='${trainee.id}'`);
-  await rpc(trainee.client, "save_onboarding_v1", { p_relationship_id: relationshipId, p_expected_revision: 0, p_complete: false, p_patch: { full_name: "יונתן ישראלי", preferred_address: "יוני" } });
+  const { trainee, relationshipId } = await coachAndTrainee();
+  sql(`update profiles set display_name=null where id='${trainee.id}'`);
+  sql(`update onboarding set full_name='יונתן ישראלי',preferred_address='יוני' where relationship_id='${relationshipId}'`);
   expect(sql(`select display_name from profiles where id='${trainee.id}'`)).toBe("יונתן ישראלי");
-  // The rest of the form is not what this test is about.
-  sql(`set session_replication_role=replica; update onboarding set completed_at=now(),tier='basic' where relationship_id='${relationshipId}'`);
   await login(page, trainee);
   await page.goto("/app");
   await expect(page.locator("h1")).toContainText("יוני");
@@ -77,5 +83,4 @@ test("the name given while joining reaches the greeting and the account, and the
   await page.getByLabel("שם מלא").fill("יונתן כהן");
   await page.locator("form").filter({ has: page.getByLabel("שם מלא") }).getByRole("button").first().click();
   await expect.poll(() => sql(`select display_name||'|'||(select full_name from onboarding where relationship_id='${relationshipId}') from profiles where id='${trainee.id}'`)).toBe("יונתן כהן|יונתן כהן");
-  expect(coach.id).not.toBe(randomUUID());
 });
