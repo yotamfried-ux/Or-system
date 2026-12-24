@@ -1,20 +1,21 @@
 import {randomUUID} from "node:crypto";
 import Link from "next/link";
-import {redirect} from "next/navigation";
 import {requireCoach} from "@/lib/session";
 import {requestDb} from "@/lib/db/server";
 import {asUser} from "@/server/trainee";
+import {KeepForm,type FormAnswer} from "@/components/keep-form";
 import {localDate,localMidnightUtc} from "@/lib/dates";
-import {days,fields,modes,readBooking,type BookingSettings} from "@/lib/booking-settings";
+import {days,fields,modes,BookingFieldError,readBooking,type BookingSettings} from "@/lib/booking-settings";
 
 type Version={id:string;version:number;state:string;revision:number;settings:BookingSettings;effective_from:string|null;change_reason?:string};
 export type BookingSnapshot={current:Version|null;versions:Version[];history:Version[];total:number};
 type Impact={future_reservations_created_before:number;active_memberships:number};
-function back(state:string):never {redirect("/coach/settings?booking="+state+"#bk-t");}
+const refused="הפעולה לא הושלמה. בדקי את הערכים ואת הגרסה העדכנית לפני ניסיון נוסף.";
+const changed="המדיניות או המספרים השתנו מאז שהעמוד נפתח. מה שהוקלד נשאר כאן. רענני לפני ניסיון נוסף.";
 
-async function submit(operation:"save"|"publish"|"restore",page:number,form:FormData) {
+async function submit(operation:"save"|"publish"|"restore",page:number,form:FormData):Promise<FormAnswer> {
   "use server";
-  if(!(await requireCoach()).caps.owner) return back("failed");
+  if(!(await requireCoach()).caps.owner) return {ok:false,text:"נדרשת הרשאת בעלת העסק."};
   try {
     await asUser(async db=>{
       await db.query("select pg_advisory_xact_lock(hashtextextended('setting:booking',0))");
@@ -26,8 +27,10 @@ async function submit(operation:"save"|"publish"|"restore",page:number,form:Form
       if(operation==="publish") {
         const reason=String(form.get("reason")??"").trim();
         const day=String(form.get("date")??"");
-        if(!draft||!form.has("confirm")||reason.length<3||reason.length>1000||
-           !/^\d{4}-\d\d-\d\d$/.test(day)||localDate(localMidnightUtc(day))!==day) throw Error("invalid_request");
+        if(!draft||!form.has("confirm")) throw Error("invalid_request");
+        if(!/^\d{4}-\d\d-\d\d$/.test(day)||localDate(localMidnightUtc(day))!==day||day<localDate(new Date()))
+          throw new BookingFieldError("invalid_date","date","התאריך צריך להיות היום או אחריו");
+        if(reason.length<3||reason.length>1000) throw new BookingFieldError("invalid_reason","reason","צריך לכתוב סיבה, לפחות 3 תווים");
         const preview=(await db.query<{v:Impact}>("select public.preview_business_setting_v1($1) v",[draft.id])).rows[0].v;
         if(String(preview.active_memberships)!==form.get("members") ||
           String(preview.future_reservations_created_before)!==form.get("reservations")) throw Error("stale_preview");
@@ -42,8 +45,12 @@ async function submit(operation:"save"|"publish"|"restore",page:number,form:Form
       await db.query("select public.save_business_setting_draft_v1($1,'booking',$2,$3)",
         [draft?.id??randomUUID(),draft?.revision??null,settings]);
     });
-  } catch {return back("failed");}
-  return back(operation==="publish"?"published":"saved");
+  } catch(error) {
+    if(error instanceof BookingFieldError) return {ok:false,text:error.text,field:error.field};
+    const {message,code}=error as {message?:string;code?:string};
+    return {ok:false,text:code==="40001"||/^stale_|draft_conflict/.test(message??"")?changed:refused};
+  }
+  return {ok:true,go:`/coach/settings?booking=${operation==="publish"?"published":"saved"}#bk-t`};
 }
 
 function Summary({settings}:{settings:BookingSettings}) {
@@ -77,13 +84,12 @@ export async function BookingEditor({snapshot,status,page}:{snapshot:BookingSnap
     <input type="hidden" name="revision" value={draft?.revision??""}/>
   </>;
   return <>
-    {status==="failed"&&<p role="alert">הפעולה לא הושלמה. בדקי את הערכים ואת הגרסה העדכנית לפני ניסיון נוסף.</p>}
     {status==="saved"&&<p role="status">הטיוטה נשמרה לבדיקה.</p>}
     {status==="published"&&<p role="status">הגרסה פורסמה למועד שנבחר.</p>}
-    <details key={draft?.id+"."+draft?.revision} open={status==="failed"}>
+    <details key={draft?.id+"."+draft?.revision}>
       <summary>עריכת טיוטת מדיניות הזמנות {draft&&"· גרסה "+draft.version}</summary>
       <p>שמירת טיוטה אינה משנה הזמנות קיימות. שדה מספרי ריק משאיר את הכלל ללא הגבלה.</p>
-      <form action={submit.bind(null,"save",page)} className="stack">
+      <KeepForm action={submit.bind(null,"save",page)} submit="שמירת טיוטה לבדיקה">
         {identity}
         {Object.entries(modes).map(([mode,title])=>{
           const row=values?.modes?.[mode];
@@ -114,23 +120,21 @@ export async function BookingEditor({snapshot,status,page}:{snapshot:BookingSnap
           <textarea className="textarea" name="dates" dir="ltr" maxLength={4500} defaultValue={values?.exception_dates?.join("\n")}/>
         </label>
         <label><input name="approval" type="checkbox" defaultChecked={values?.approval_required}/> חסימת שינוי עצמי של מועד עד לתיאום עם המאמנת</label>
-        <button className="btn btn--primary">שמירת טיוטה לבדיקה</button>
-      </form>
+      </KeepForm>
     </details>
     {draft&&<details open={status==="saved"}>
       <summary>בדיקת טיוטה לפני פרסום · גרסה {draft.version}</summary>
       <Summary settings={draft.settings}/>
       {!impact ? <p role="alert">לא ניתן לפרסם עד לטעינת השפעת השינוי.</p> : <>
         <p>נכון לעכשיו יש {impact.active_memberships} מנויים פעילים ו־{impact.future_reservations_created_before} אימונים עתידיים ששומרים על התנאים הקיימים.</p>
-        <form className="stack" action={submit.bind(null,"publish",page)}>
+        <KeepForm action={submit.bind(null,"publish",page)} submit="פרסום מדיניות ההזמנות">
           {identity}
           <input type="hidden" name="members" value={impact.active_memberships}/>
           <input type="hidden" name="reservations" value={impact.future_reservations_created_before}/>
           <label>תחילת תוקף לפי שעון ישראל, היום לפרסום מיידי<input className="input" name="date" type="date" min={today} required/></label>
           <label>סיבת השינוי<textarea className="input" name="reason" required minLength={3} maxLength={1000}/></label>
           <label><input type="checkbox" required name="confirm"/> בדקתי את הגרסה השמורה ואישרתי את תנאיה להזמנות חדשות.</label>
-          <button className="btn btn--primary">פרסום מדיניות ההזמנות</button>
-        </form>
+        </KeepForm>
       </>}
     </details>}
     <details open={page>1}>
@@ -139,10 +143,9 @@ export async function BookingEditor({snapshot,status,page}:{snapshot:BookingSnap
         <summary>גרסה {v.version} · {v.effective_from?"בתוקף מ־"+localDate(v.effective_from):"טיוטה"}</summary>
         {v.change_reason&&<p>{v.change_reason}</p>}
         <Summary settings={v.settings}/>
-        {v.state==="published"&&!draft&&<form action={submit.bind(null,"restore",page)}>
+        {v.state==="published"&&!draft&&<KeepForm action={submit.bind(null,"restore",page)} submit="שחזור כטיוטה חדשה" className="btn btn--quiet">
           {identity}<input type="hidden" name="source" value={v.id}/>
-          <button className="btn btn--quiet">שחזור כטיוטה חדשה</button>
-        </form>}
+        </KeepForm>}
       </details>)}
       {(page>1||snapshot.total>10)&&<nav aria-label="גרסאות מדיניות" className="row">
         {page>1&&<Link href={`/coach/settings?history=${page-1}#bk-t`}>הקודם</Link>}

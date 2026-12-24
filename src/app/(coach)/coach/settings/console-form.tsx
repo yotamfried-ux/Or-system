@@ -1,12 +1,18 @@
 "use client";
-import {startTransition,useActionState,type ReactNode} from "react";
+import {startTransition,useActionState,useEffect,useRef,type ReactNode} from "react";
 import {attemptState,noAnswer} from "@/lib/attempt";
+import {guideTo} from "@/components/required-guide";
 import {manageBusiness,type ConsoleResult} from "./console-actions";
 
 export function ConsoleForm({action,id,children,label}:{action:string;id:string;children:ReactNode;label:string}) {
   const [result,submit,pending]=useActionState<ConsoleResult|null,FormData>(attemptState<ConsoleResult|null>(manageBusiness,()=>({ok:false,text:noAnswer})),null);
+  const ref=useRef<HTMLFormElement>(null);
+  useEffect(()=>{
+    const field=result?.field&&ref.current?.elements.namedItem(result.field);
+    if(result&&field instanceof HTMLElement) guideTo(field,result.text);
+  },[result]);
   // Submitted by hand: a form with an action is emptied by React even when the server refuses it.
-  return <form className="stack" onSubmit={e=>{
+  return <form ref={ref} className="stack" onSubmit={e=>{
     e.preventDefault();
     const form=new FormData(e.currentTarget);
     startTransition(()=>submit(form));

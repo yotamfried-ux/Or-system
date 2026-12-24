@@ -18,7 +18,7 @@ import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { PainSeenButton } from "./pain-seen";
 import { StartMembership, ReplaceMembership } from "./start-membership";
-import { BookingRestrictionControls, CustomerContactEditor, MembershipLifecycleControls } from "./business-controls";
+import { BookingRestrictionControls, CustomerContactEditor, EndCoaching, type FreezeInfo, MembershipLifecycleControls } from "./business-controls";
 import { LedgerEntryActions, RecordPaymentForm } from "../../reports/finance-panel";
 import { OutcomeArea } from "./outcome";
 import { workoutSuggestions } from "@/lib/suggest-server";
@@ -67,7 +67,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
     </nav>;
   }
   const focus = sp.pain ? openPains.find((x) => x.id === sp.pain) : null;
-  const m = p.membership as null | { id:string;revision:number;cancellation_requested_on:string|null;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string };
+  const m = p.membership as null | { id:string;revision:number;cancellation_requested_on:string|null;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string; initial_months: number | null; initial_sessions: number | null; freeze_max_days?: number | null; freeze_notice_days?: number | null };
   const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean; tier:string; state:string; effective_from:string; effective_until:string|null }[]).filter((x) => x.available && x.tier!==m?.tier && ["published","retired"].includes(x.state) && x.effective_from<=localDate(new Date()) && (!x.effective_until || x.effective_until>localDate(new Date()))) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const today = localDate(new Date());
@@ -92,6 +92,11 @@ export default async function ClientProfilePage({ params, searchParams }: { para
     ? await asUser(async db=>(await db.query<{detail:OwnerDetail}>(
       "select or_private.customer_business_page($1,$2,$3) detail",[id,(payments-1)*20,(restrictions-1)*20])).rows[0].detail)
     : null;
+  const freezes = m && s.caps.owner && tab === "membership" ? await asUser(async (db) => (await db.query<{ extends: boolean; items: FreezeInfo["items"] }>(
+    `select coalesce((select p.freeze_extends_term from membership_policies p where p.id=ms.policy_id),false) "extends",
+      coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'startsOn',f.starts_on,'endsOn',f.ends_on) order by f.starts_on)
+        from membership_freezes f where f.membership_id=ms.id and f.cancelled_at is null and f.ends_on>$2),'[]') items
+     from memberships ms where ms.id=$1`, [m.id, today])).rows[0]) : null;
   const onboardingRes = s.caps.owner && tab === "overview"
     ? await db.from("onboarding").select("revision, full_name, email, phone, city, birth_date, age_years").eq("relationship_id", id).maybeSingle()
     : null;
@@ -241,6 +246,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 status={m.status}
                 cancellation={m.cancellation_requested_on ? (today>=m.ends_on?"due":"requested"):null}
                 today={today}
+                term={{ endsOn: m.ends_on, months: ["basic", "premium"].includes(m.tier) ? 1 : m.initial_months, sessions: m.initial_sessions }}
+                freeze={{ maxDays: m.freeze_max_days ?? null, noticeDays: m.freeze_notice_days ?? null, extendsTerm: !!freezes?.extends, items: freezes?.items ?? [] }}
               />
             )}
             {m?.status === "active" && s.caps.owner && <ReplaceMembership id={m.id} revision={m.revision} plans={plans} />}
@@ -290,6 +297,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               </section>
             </>
           )}
+          {p.client.active && <EndCoaching relationshipId={id} name={p.client.name} packageUntil={m?.status === "active" ? m.ends_on : null} planned={p.upcoming.length > 0} />}
         </div>
       )}
     </div>
