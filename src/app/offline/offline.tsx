@@ -37,7 +37,7 @@ export function Offline() {
         <p>אין חיבור, והאימון נפתח מהמכשיר. אפשר להמשיך לסמן. הסטים יישלחו כשהחיבור יחזור.</p><div className="row">{button}{still}</div></div></div>} />;
   return (
     <div className="panel stack" style={{ maxWidth: 560, marginInline: "auto", width: "100%" }}>
-      <h1 className="display" style={{ fontSize: 26 }}><Icon name="cloudOff" /> אין חיבור לאינטרנט</h1>
+      <h1 className="display" style={{ fontSize: 26, display: "flex", gap: 10, alignItems: "center" }}><Icon name="cloudOff" />אין חיבור לאינטרנט</h1>
       {kept ? <p>העמוד הזה ייפתח כשהחיבור יחזור. האימון שהתחיל שמור במכשיר, עם כל הסטים שסומנו, ואפשר להמשיך אותו גם עכשיו.</p>
         : <p>העמוד הזה ייפתח כשהחיבור יחזור. מה שכבר נשמר לא נמחק.</p>}
       {kept && <a className="btn btn--primary" style={{ justifySelf: "start" }} href={`/app/workout/${kept.workout.calendarWorkoutId}`}><Icon name="play" />חזרה לאימון</a>}
