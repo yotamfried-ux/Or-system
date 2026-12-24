@@ -4,7 +4,11 @@ import { useState, useTransition } from "react";
 import { scheduleWorkout } from "./actions";
 import { Icon } from "@/components/ui/icons";
 
-export type Option = { relationshipId: string; name: string; assignmentId: string; programName: string; workouts: { key: string; name: string }[] };
+export type Option = { relationshipId: string; name: string; assignmentId: string; programName: string; last?: { key: string; time: string } | null; workouts: { key: string; name: string }[] };
+
+/** The one after what was planned last. After the end it starts again. */
+const following = (o?: Option) => o?.workouts.length ? o.workouts[(o.workouts.findIndex((w) => w.key === o.last?.key) + 1) % o.workouts.length].key : "";
+const usual = (o?: Option) => o?.last?.time ?? "18:00";
 
 export function ScheduleForm({ options, defaultRel, defaultDate }: { options: Option[]; defaultRel?: string; defaultDate: string }) {
   const router = useRouter(); const [pending, start] = useTransition();
@@ -13,8 +17,8 @@ export function ScheduleForm({ options, defaultRel, defaultDate }: { options: Op
   );
   const opt = options.find(o => o.assignmentId === assignment);
   const [requestId,setRequestId] = useState(() => crypto.randomUUID());
-  const [key, setKey] = useState(opt?.workouts[0]?.key ?? "");
-  const [date, setDate] = useState(defaultDate); const [time, setTime] = useState("18:00"); const [weeks, setWeeks] = useState(1);
+  const [key, setKey] = useState(following(opt));
+  const [date, setDate] = useState(defaultDate); const [time, setTime] = useState(usual(opt)); const [weeks, setWeeks] = useState(1);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; duplicate?: boolean } | null>(null);
   if (!options.length) return <p className="muted">כדי לשבץ צריך מתאמנת פעילה עם תוכנית משויכת. משייכים מכרטיס המתאמנת, בלשונית אימונים.</p>;
   const book = (force = false) => { setMsg(null);
@@ -37,7 +41,8 @@ export function ScheduleForm({ options, defaultRel, defaultDate }: { options: Op
       <div className="field"><label htmlFor="sc-rel">מתאמנת ותוכנית</label>
         <select id="sc-rel" className="select" disabled={pending} required value={opt?.assignmentId ?? ""} onChange={(e) => {
           setAssignment(e.target.value);
-          setKey(options.find(o => o.assignmentId === e.target.value)?.workouts[0]?.key ?? "");
+          const next = options.find(o => o.assignmentId === e.target.value);
+          setKey(following(next)); setTime(usual(next));
           setMsg(null);
         }}>
           <option value="" disabled>בחירת מתאמנת ותוכנית</option>

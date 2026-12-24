@@ -1,13 +1,13 @@
 import { Icon } from "@/components/ui/icons";
 import { formatShortDate } from "@/lib/dates";
 import { CertificateList, type CertificateState } from "@/components/health/certificate";
+import { Fold } from "@/components/ui/fold";
 import type { Declaration } from "@/server/declaration";
 
 export function DeclarationPanel({ declaration: d, certificates }: { declaration: Declaration | null; certificates: CertificateState }) {
   return (
-    <section className="panel stack" id="health" style={{ scrollMarginTop: 96 }} aria-labelledby="hd-t">
-      <div className="panel-title"><h2 id="hd-t">הצהרת בריאות</h2>
-        {d?.shared && <span className="meta">נחתמה ב-<bdi className="num">{formatShortDate(d.signed_at)}</bdi></span>}</div>
+    <Fold id="health" title={<h2 className="fold__t">הצהרת בריאות</h2>} open={!!d?.shared && (d.positive || d.expired)}
+      value={!d ? "עוד לא נחתמה" : <>{!d.shared ? "התשובות סגורות" : d.expired ? "פגה" : d.positive ? "יש תשובת ״כן״" : "כל התשובות ״לא״"}{certificates.files.length > 0 ? " · צורף אישור" : certificates.needed ? " · חסר אישור" : ""}{d.shared && <> · נחתמה ב-<bdi className="num">{formatShortDate(d.signed_at)}</bdi></>}</>}>
       {!d ? <p className="muted">עוד לא נחתמה הצהרת בריאות.</p>
         : !d.shared ? <p className="muted">ההצהרה נחתמה לפני שהטופס ציין שהיא מוצגת לך, ולכן התשובות סגורות. אפשר לבקש לשתף אותה בלחיצה באזור החשבון.</p>
         : <>
@@ -22,6 +22,6 @@ export function DeclarationPanel({ declaration: d, certificates }: { declaration
         </>}
       {(certificates.needed || certificates.files.length > 0) && <div className="stack-sm"><h3>אישור רפואי</h3>
         {certificates.files.length > 0 ? <CertificateList files={certificates.files} /> : <p className="muted">עוד לא צורף אישור רפואי.</p>}</div>}
-    </section>
+    </Fold>
   );
 }

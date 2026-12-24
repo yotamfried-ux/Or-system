@@ -17,11 +17,12 @@ import { requestDb } from "@/lib/db/server";
 import { ageOn, formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
+import { Fold } from "@/components/ui/fold";
 import { PainSeenButton } from "./pain-seen";
 import { PainReply } from "@/components/coach/pain-reply";
 import { StartMembership, ReplaceMembership } from "./start-membership";
 import { BookingRestrictionControls, CustomerContactEditor, EndCoaching, type FreezeInfo, MembershipLifecycleControls } from "./business-controls";
-import { LedgerEntryActions, RecordPaymentForm } from "../../reports/finance-panel";
+import { LedgerEntryActions, PaymentFold, RecordPaymentForm } from "../../reports/finance-panel";
 import { OutcomeArea } from "./outcome";
 import { workoutSuggestions } from "@/lib/suggest-server";
 import { SuggestionCard } from "@/components/coach/suggestion-card";
@@ -108,13 +109,19 @@ export default async function ClientProfilePage({ params, searchParams }: { para
     : null;
   const obData = onboardingRes?.data;
   const age = obData?.birth_date ? ageOn(obData.birth_date) : obData?.age_years ?? null;
+  const next = p.upcoming[0], last = p.past.find((w) => recordHref(id, w.id, w.state));
+  const actions: [string, string][] = [["שיוך תוכנית", "training"], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>
       <nav aria-label="פירורי לחם" className="meta"><Link href="/coach/clients">הלקוחות שלי</Link> / <bdi>{p.client.name}</bdi></nav>
       <header className="page-head">
         <div><h1><bdi>{p.client.name}</bdi></h1><p>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi></> : "אין מסגרת פעילה"}{!p.client.active && " · לא פעילה"}</p></div>
-        <div className="row"><Link className="btn btn--quiet" href={`/coach/messages/${id}`}><Icon name="chat" />הודעה</Link><Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="calendar" />שיבוץ אימון</Link></div>
+        <div className="row"><Link className="btn btn--quiet" href={`/coach/messages/${id}`}><Icon name="chat" />הודעה</Link><Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="calendar" />שיבוץ אימון</Link>
+          {p.client.active && <details className="menu"><summary className="btn btn--quiet">עוד פעולות</summary><ul>
+            {/* Plain links, so that the browser itself finds the section and opens it. */}
+            {actions.map(([label, to]) => <li key={to}><a href={`/coach/clients/${id}?tab=${to}`}>{label}</a></li>)}
+          </ul></details>}</div>
       </header>
 
       {(openPains.length > 0 || pages.open>1) && (
@@ -138,11 +145,21 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         {tabs.map(([k, l]) => <Link key={k} href={`/coach/clients/${id}?tab=${k}`} aria-current={tab === k ? "page" : undefined}>{l}</Link>)}
       </nav>
 
+      {tab === "overview" && (
+        <section className="panel cp-now" aria-labelledby="now-t"><h2 id="now-t" className="sr-only">מה קורה עכשיו</h2>
+          <ul>
+            <li><span>האימון הבא</span>{next ? <Link href={`/coach/calendar?w=${localDate(new Date(next.scheduledAt))}`}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(next.scheduledAt)}</bdi></Link>
+              : p.assignments.length ? <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <Link href={`/coach/clients/${id}?tab=training`}>אין תוכנית, לשיוך</Link>}</li>
+            <li><span>אימון אחרון</span>{last ? <Link href={recordHref(id, last.id, last.state)!}><b>{workoutLabel(p, last.assignmentId, last.workoutKey)}</b> · {formatDate(last.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · {workoutState(last.state, last.scheduledAt)}</Link> : <em>עוד לא בוצע אימון</em>}</li>
+            <li><span>מסגרת</span><Link href={`/coach/clients/${id}?tab=membership`}>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi>{m.remaining_sessions !== null && <> · נותרו <bdi className="num">{m.remaining_sessions}</bdi> אימונים</>}</> : "עוד אין מסגרת"}</Link></li>
+            {obData?.phone && <li><span>טלפון</span><a href={`tel:${obData.phone.replace(/[^\d+]/g, "")}`}><bdi className="num" dir="ltr">{obData.phone}</bdi></a></li>}
+          </ul>
+        </section>
+      )}
       {showDeclaration && <DeclarationPanel declaration={declaration} certificates={certificates} />}
       {tab === "overview" && <SuggestionCard items={suggestions} relationshipId={id} />}
       {tab === "overview" && s.caps.owner && p.client.active && onboardingRes?.data && (
-        <section className="panel stack" style={{ gap: 10 }} aria-labelledby="cc-t">
-          <div className="panel-title"><h2 id="cc-t">פרטי קשר וניהול לקוחה</h2>{age !== null && <span className="meta">גיל <bdi className="num">{age}</bdi></span>}</div>
+        <Fold id="contact" title={<h2 className="fold__t">פרטי קשר</h2>} value={<>{[obData?.city, obData?.email].filter(Boolean).map((x) => <span key={x}><bdi>{x}</bdi> · </span>)}{age !== null ? <>גיל <bdi className="num">{age}</bdi></> : "עריכה"}</>}>
           <CustomerContactEditor
             relationshipId={id}
             revision={onboardingRes.data.revision ?? 0}
@@ -153,7 +170,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               city: obData?.city ?? "",
             }}
           />
-        </section>
+        </Fold>
       )}
       {tab === "overview" && (
         <div className="cp-grid">
@@ -177,7 +194,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
       {tab === "training" && (
         <div className="stack">
-          {record && <WorkoutRecordPanel record={record} close={`/coach/clients/${id}?tab=training`} />}
+          {record && <WorkoutRecordPanel key={record.id} client={{ id, name: p.client.name, active: p.client.active }} record={record} close={`/coach/clients/${id}?tab=training`} />}
           {isUuid(sp.workout) && !record && <p className="banner banner--info" role="status"><Icon name="info" />האימון לא נמצא אצל המתאמנת הזו.</p>}
           <section className="panel" aria-labelledby="as-t">
             <div className="panel-title"><h2 id="as-t">תוכנית משויכת</h2><Link className="meta" href="/coach/programs">לתוכניות</Link></div>
@@ -214,6 +231,11 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               </details>
             ))}
           </section>
+          <section className="panel stack"><h2>מגמות וקבצים משותפים</h2>
+            <MetricView title="לאורך זמן" series={Object.fromEntries(METRICS.map(m=>[m.key,seriesOf(p.metrics,m.key)]))}/>
+            {p.metrics.map(x=>x.note&&<p key={x.measured_on}><bdi className="num">{formatShortDate(x.measured_on)}</bdi> · {x.note}</p>)}
+            <Gallery id={id} query={sp}/>
+          </section>
           <section className="panel panel--flush" aria-labelledby="mt-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="mt-t">מדידות</h2></div>
             {historyNav("measures","מדידות","mt-t")}
@@ -222,18 +244,13 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 <tbody>{p.metrics.map((x) => { const c = (x.circumferences_cm as Record<string, number> | null) ?? {}; return <tr key={x.measured_on}><td><MeasurementDate row={x} counts={photoCounts} query={sp} coachFor={id}/></td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="חזה"><bdi className="num">{c.chest != null ? c.chest.toFixed(1) : "—"}</bdi></td><td data-label="מותן"><bdi className="num">{c.waist != null ? c.waist.toFixed(1) : "—"}</bdi></td><td data-label="בטן"><bdi className="num">{c.abdomen != null ? c.abdomen.toFixed(1) : "—"}</bdi></td><td data-label="אגן"><bdi className="num">{c.hips != null ? c.hips.toFixed(1) : "—"}</bdi></td><td data-label="ירך"><bdi className="num">{c.thigh != null ? c.thigh.toFixed(1) : "—"}</bdi></td><td data-label="זרוע"><bdi className="num">{c.arm != null ? c.arm.toFixed(1) : "—"}</bdi></td></tr>; })}</tbody></table>
             )}
           </section>
-          <section className="panel stack"><h2>מגמות וקבצים משותפים</h2>
-            <MetricView title="לאורך זמן" series={Object.fromEntries(METRICS.map(m=>[m.key,seriesOf(p.metrics,m.key)]))}/>
-            {p.metrics.map(x=>x.note&&<p key={x.measured_on}><bdi className="num">{formatShortDate(x.measured_on)}</bdi> · {x.note}</p>)}
-            <Gallery id={id} query={sp}/>
-          </section>
         </div>
       )}
 
       {tab === "membership" && (
         <div className="stack" style={{ gap: 16 }}>
           <section className="panel" aria-labelledby="ms-t">
-            <div className="panel-title"><h2 id="ms-t">מסגרת</h2></div>
+            <div className="panel-title" id="term"><h2 id="ms-t">מסגרת</h2></div>
             <OutcomeArea>
             {m ? (
               <dl className="cp-dl">
@@ -255,21 +272,22 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 freeze={{ maxDays: m.freeze_max_days ?? null, noticeDays: m.freeze_notice_days ?? null, extendsTerm: !!freezes?.extends, items: freezes?.items ?? [] }}
               />
             )}
-            {m?.status === "active" && s.caps.owner && <ReplaceMembership id={m.id} revision={m.revision} plans={plans} />}
+            {m?.status === "active" && s.caps.owner && plans.length > 0 && <Fold className="fold--line" title="מעבר למסלול אחר"><ReplaceMembership id={m.id} revision={m.revision} plans={plans} /></Fold>}
             </OutcomeArea>
           </section>
 
           {ownerDetail && (
             <>
-              <section className="panel stack" style={{ gap: 12 }} aria-labelledby="rst-t">
-                <div className="panel-title"><h2 id="rst-t">הגבלות הזמנה ושחרור</h2></div>
+              <Fold id="limit" title={<h2 id="rst-t" className="fold__t">הגבלות הזמנה</h2>} open={ownerDetail.restrictions.length > 0 || restrictions > 1}
+                value={ownerDetail.restrictions.length ? undefined : "אין"}>
                 <BookingRestrictionControls relationshipId={id} restrictions={ownerDetail.restrictions.slice(0,20)} />
                 {pager("restrictions",ownerDetail.restrictions.length>20)}
-              </section>
+              </Fold>
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="cpay-t">
-                <div className="panel-title"><h2 id="cpay-t">תשלומים ויתרות לקוחה</h2></div>
-                <RecordPaymentForm owner={s.userId} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null} />
+                <div className="panel-title"><h2 id="cpay-t">תשלומים</h2></div>
+                <PaymentFold owner={s.userId}><RecordPaymentForm owner={s.userId} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
+                  defaultAmount={m && m.currency === "ILS" ? String(m.price_minor / 100) : ""} membershipLabel={m ? `${tierLabel[m.tier] ?? m.tier}, ${formatShortDate(m.starts_on)}–${formatShortDate(m.ends_on)}` : undefined} /></PaymentFold>
                 {pager("payments",ownerDetail.payments.length>20)}
                 {ownerDetail.payments.length === 0 ? (
                   <p className="meta">אין תשלומים רשומים ללקוחה זו.</p>

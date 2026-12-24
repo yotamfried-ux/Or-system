@@ -1,6 +1,7 @@
 import { expect, test } from "./test";
 import { randomUUID } from "node:crypto";
 import { coachAndTrainee, login, rpc, sql, workoutToday } from "./fixtures";
+import { unfold } from "./coach-ui";
 
 const lost = "לא התקבל אישור";
 
@@ -24,6 +25,7 @@ test("without a connection the coach's forms stay open with what was typed", asy
   });
 
   await page.goto("/coach/clients/" + id);
+  await unfold(page, "פרטי קשר");
   await page.locator("#cc-c").fill("רמת השרון");
   await offline(async () => {
     await page.getByRole("button", { name: "שמירת פרטי קשר" }).click();

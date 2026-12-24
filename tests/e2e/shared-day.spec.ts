@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "./test";
 import { admin, coachAndTrainee, login, rpc, sql } from "./fixtures";
+import { unfold } from "./coach-ui";
 
 // One day, two people, two devices: what the trainee writes is what the coach reads, and the other way round.
 // Every sentence carries live markup and a formula, so a screen that ever renders input as code fails here.
@@ -44,6 +45,7 @@ test("trainee and coach share a day: chat both ways, corrected details, and type
 
     await office.goto(`/coach/clients/${id}`);
     await expect(office.locator("#cc-p")).toHaveCSS("direction", "ltr"); // +972… reads from the left
+    await unfold(office, "פרטי קשר");
     await office.locator("#cc-c").fill(city);
     await office.getByRole("button", { name: "שמירת פרטי קשר" }).click();
     await expect(office.getByText("פרטי הקשר עודכנו.")).toBeVisible();

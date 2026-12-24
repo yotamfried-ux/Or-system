@@ -2,6 +2,7 @@ import { expect, test, type Page } from "./test";
 import { randomUUID } from "node:crypto";
 import { reflow } from "../accessibility/check";
 import { coachAndTrainee, login, rpc, sql, workoutToday, type Account } from "./fixtures";
+import { unfold } from "./coach-ui";
 
 const own = (coach: Account) => sql(`insert into or_private.owner_grants(profile_id) values('${coach.id}') on conflict do nothing`);
 const day = (offset: number) => sql(`select or_private.today()+(${offset})`);
@@ -129,6 +130,7 @@ test("renewal shows the new end date first; freezes are checked, saved and undon
   const ends = () => sql(`select ends_on||' '||coalesce(remaining_sessions,0) from memberships where relationship_id='${id}'`);
   await login(page, coach);
   await page.goto(`/coach/clients/${id}?tab=membership`);
+  await unfold(page, "הקפאה");
   const panel = page.locator("section[aria-labelledby=ms-t]"), save = panel.getByRole("button", { name: "הקפאת מסגרת" });
   await expect(panel).toContainText("עד 10 ימים");
   await expect(panel).toContainText("2 ימים מראש");
@@ -181,6 +183,7 @@ test("contact details lead to the field that was refused and keep what was typed
   own(coach);
   await login(page, coach);
   await page.goto("/coach/clients/" + id);
+  await unfold(page, "פרטי קשר");
   const save = page.getByRole("button", { name: "שמירת פרטי קשר" });
   await page.locator("#cc-c").fill("רמת השרון");
   for (const [field, value, text] of [["#cc-p", "abc", "מספר עם ספרות"], ["#cc-e", "a@b", "כתובת האימייל"], ["#cc-p", "", "לא להשאיר אותו ריק"], ["#cc-n", "", "שדה חובה"]]) {

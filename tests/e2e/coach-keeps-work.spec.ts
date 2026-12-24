@@ -1,5 +1,6 @@
 import { test, expect } from "./test";
 import { coachAndTrainee, login, sql } from "./fixtures";
+import { addExercise, publish, unfold } from "./coach-ui";
 
 test("a program being built survives a refresh and a lost connection, and publishes the exact numbers", async ({ page }) => {
   const { coach } = await coachAndTrainee();
@@ -7,7 +8,9 @@ test("a program being built survives a refresh and a lost connection, and publis
   await login(page, coach);
   await page.goto("/coach/programs/new");
   await page.locator("#pname").fill("תוכנית סינתטית");
-  await page.locator(".pb-libl button").first().click();
+  await addExercise(page);
+  await page.locator(".pb-ex__h button").click();
+  await page.locator(".pb-more > summary").click();
   const rpe = page.getByRole("textbox", { name: /RPE/ }).first();
   await rpe.pressSequentially("8.5");
   await expect(rpe).toHaveValue("8.5");
@@ -15,20 +18,21 @@ test("a program being built survives a refresh and a lost connection, and publis
   // An added workout can be removed, and its letter is free again.
   await page.getByRole("button", { name: "הוספת אימון לתוכנית" }).click();
   await expect(page.getByRole("tab")).toHaveCount(2);
+  await unfold(page, "אימון B");
   await page.getByRole("button", { name: "הסרת האימון" }).click();
   await expect(page.getByRole("tab")).toHaveCount(1);
 
   await page.reload();
   await page.getByRole("button", { name: "המשך מהשינויים האלה" }).click();
   await expect(page.locator("#pname")).toHaveValue("תוכנית סינתטית");
-  await expect(rpe).toHaveValue("8.5");
+  await expect(page.locator(".pb-ex__line")).toContainText("RPE 8.5");
 
   await page.context().setOffline(true);
-  await page.getByRole("button", { name: "פרסום גרסה 1" }).click();
+  await publish(page, 1);
   await expect(page.locator("#pb-status").getByRole("alert")).toContainText("מה שהוקלד נשאר כאן");
-  await expect(rpe).toHaveValue("8.5");
+  await expect(page.locator(".pb-ex__line")).toContainText("RPE 8.5");
   await page.context().setOffline(false);
-  await page.getByRole("button", { name: "פרסום גרסה 1" }).click();
+  await publish(page, 1);
   await expect(page.locator("#pb-status").getByRole("status")).toContainText("גרסה 1 פורסמה");
   expect(sql(`select v.workouts->0->'groups'->0->'exercises'->0->'sets'->0->>'rpe' from program_versions v join programs p on p.id=v.program_id where p.coach_id='${coach.id}'`)).toBe("8.5");
 
@@ -44,9 +48,9 @@ test("publishing with an archived exercise names it", async ({ page }) => {
   await login(page, coach);
   await page.goto("/coach/programs/new");
   await page.locator("#pname").fill("עם תרגיל בארכיון");
-  await page.locator(".pb-libl button").first().click();
+  await addExercise(page);
   sql(`update public.exercises set archived_at=now() where coach_id='${coach.id}'`);
-  await page.getByRole("button", { name: "פרסום גרסה 1" }).click();
+  await publish(page, 1);
   await expect(page.locator("#pb-status").getByRole("alert")).toContainText("סקוואט סינתטי");
 });
 

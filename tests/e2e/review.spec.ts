@@ -2,6 +2,7 @@ import {test,expect} from "./test";
 import {randomUUID} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {coachAndTrainee,login,workoutToday,sql} from "./fixtures";
+import { askPublish, publish, unfold } from "./coach-ui";
 
 test("B. BASIC welcome opens once and walkthrough reopens from the account",async({page})=>{
   const {trainee,relationshipId}=await coachAndTrainee();
@@ -25,13 +26,13 @@ test("H. Deload draft requires explicit coach approval and keeps the prior versi
   const before=latest();
   await login(page,coach);
   await page.goto("/coach/programs/"+programId);
+  await unfold(page,"Deload");
   await page.getByRole("button",{name:"יצירת טיוטת Deload"}).click();
-  const publish=page.getByRole("button",{name:/פרסום גרסה/});
-  await publish.click();
+  await askPublish(page);
   await expect(page.getByRole("checkbox",{name:/מאשרת פרסום Deload/})).toBeFocused();
   expect(latest()).toEqual(before);
   await page.getByRole("checkbox",{name:/מאשרת פרסום Deload/}).check();
-  await publish.click();
+  await publish(page,before+1);
   await expect.poll(latest).toBe(before+1);
   expect(sql(`select count(*) from deload_approvals where program_id='${programId}' and version=${before+1}`)).toEqual("1");
   expect(sql(`select count(*) from program_versions where program_id='${programId}' and version=${before}`)).toEqual("1");
@@ -128,6 +129,7 @@ test("A/G. published offer, consultation, package request and coach approval",as
   await page.context().clearCookies();
   await login(page,coach);
   await page.goto("/coach/clients/"+relationshipId+"?tab=membership");
+  await unfold(page,"מעבר למסלול אחר");
   await page.getByLabel("מעבר למסלול חדש").selectOption(version);
   await page.getByRole("checkbox",{name:/מאשרת את החלפת המסגרת/}).check();
   await page.getByRole("button",{name:"אישור מעבר"}).click();

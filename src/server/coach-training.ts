@@ -66,6 +66,9 @@ export type RecordItem = {
   previous: { at: string; sets: { ordinal: number; weight: string | null; reps: number | null }[] } | null;
 };
 export type WorkoutRecord = {
+  id: string;
+  /** What still waits on Today about this workout. */
+  alerts: string[];
   title: string; at: string; state: string; version: number; group: string | null; finishedAt: string | null; items: RecordItem[];
   pains: { id: string; notes: string }[];
 };
@@ -81,6 +84,8 @@ export function workoutRecord(relationshipId: string, calendarId: string) {
       join public.program_assignments a on a.id=c.assignment_id left join public.workout_sessions s on s.calendar_workout_id=c.id
       where c.id=$1 and c.relationship_id=$2`, [calendarId, relationshipId]);
     if (!w) return null;
+    const alerts = !w.session ? [] : (await db.query<{ id: string }>(`select id from public.notifications where recipient_id=auth.uid() and relationship_id=$1
+      and kind in ('workout_completed','workout_partial') and dedupe_key=$2 and read_at is null`, [relationshipId, w.session])).rows.map((n) => n.id);
     const { rows: pains } = await db.query<{ id: string; notes: string }>(
       "select id,notes from public.pain_reports where calendar_workout_id=$1 and relationship_id=$2 order by created_at,id", [calendarId, relationshipId]);
     const items = !w.session ? [] : (await db.query<{ id: string; name: string; instead: string | null; bonus: boolean; type: string; sets: SetRow[] }>(`
@@ -95,7 +100,7 @@ export function workoutRecord(relationshipId: string, calendarId: string) {
       from public.workout_items i cross join lateral public.prior_exercise_performance_v1(i.session_id,i.id) p
       where i.session_id=$1 order by i.id,p.set_ordinal,(p.item_order=i.group_order) desc,p.item_order,p.exercise_order`, [w.session]);
     return {
-      title: w.title, at: w.at.toISOString(), state: w.state, version: w.version, group: w.group, finishedAt: w.finished?.toISOString() ?? null, pains,
+      id: calendarId, alerts, title: w.title, at: w.at.toISOString(), state: w.state, version: w.version, group: w.group, finishedAt: w.finished?.toISOString() ?? null, pains,
       items: items.map(({ type, ...i }) => {
         const past = before.filter((p) => p.id === i.id);
         return { ...i, groupType: type, sets: i.sets ?? [], previous: past.length ? { at: past[0].at.toISOString(), sets: past.map(({ ordinal, weight, reps }) => ({ ordinal, weight, reps })) } : null };

@@ -3,6 +3,7 @@ import { expect, test } from "./test";
 import { coachAndTrainee, laterTodayIso, login, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
 import { auditState, reflow } from "../accessibility/check";
 import { addDaysIso, localDate } from "../../src/lib/dates";
+import { askPublish, publish } from "./coach-ui";
 
 // The coach's side of training: what was done, versions, the calendar and group workouts.
 type Setup = Awaited<ReturnType<typeof workoutToday>>;
@@ -137,13 +138,12 @@ test("publishing for a trainee who has an earlier version asks before replacing 
   const s = await workoutToday(coach, relationshipId);
   await login(page, coach);
   await page.goto(`/coach/programs/${s.programId}`);
-  await page.getByLabel("שיוך אחרי פרסום").selectOption({ label: `לשייך ל${trainee.name}` });
-  await page.getByRole("button", { name: "פרסום גרסה 2" }).click();
+  await publish(page, 2, { label: `לשייך ל${trainee.name}` });
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("גרסה 2 תחליף את גרסה 1");
   await dialog.getByRole("button", { name: "חזרה לעריכה" }).click();
   expect(sql(`select latest_version from programs where id='${s.programId}'`)).toBe("1");
-  await page.getByRole("button", { name: "פרסום גרסה 2" }).click();
+  await publish(page, 2);
   await dialog.getByRole("button", { name: "פרסום והחלפה" }).click();
   await expect(page.getByRole("status").filter({ hasText: "גרסה 2 פורסמה" })).toContainText("אימון אחד עבר לגרסה החדשה");
   expect(sql(`select string_agg(program_version::text,',') from program_assignments where relationship_id='${relationshipId}' and ended_at is null`)).toBe("2");
@@ -339,11 +339,12 @@ test("letters in a number field and a lost connection while copying never break 
   const s = await workoutToday(coach, relationshipId);
   await login(page, coach);
   await page.goto(`/coach/programs/${s.programId}`);
+  await page.locator(".pb-ex__h button").first().click();
   const reps = page.getByRole("textbox", { name: /חזרות/ }).first();
   await reps.fill("");
   await reps.pressSequentially("אבx");
   await expect(reps).toHaveAttribute("aria-invalid", "true");
-  await page.getByRole("button", { name: "פרסום גרסה 2" }).click();
+  await askPublish(page);
   await expect(page.locator("#pb-status").getByRole("alert")).toContainText("לתקן את הנקודות שמסומנות");
   await expect(page.locator("main")).toContainText(/חזרות: מספר/);
   expect(sql(`select latest_version from programs where id='${s.programId}'`)).toBe("1");

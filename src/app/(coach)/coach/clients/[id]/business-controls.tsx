@@ -3,6 +3,7 @@ import { attempt as answered } from "@/lib/attempt";
 import { useOutcome } from "./outcome";
 import { addDaysIso, addMonthsIso, formatShortDate } from "@/lib/dates";
 import { guideTo } from "@/components/required-guide";
+import { Fold } from "@/components/ui/fold";
 import { ConfirmDialog } from "@/components/coach/confirm-dialog";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -91,7 +92,7 @@ export function MembershipLifecycleControls({
       </div>}
 
       {status === "active" && !cancellation && (
-        <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }}>
+        <Fold className="fold--line" title="הקפאה" value={freeze.items.length ? undefined : "אין הקפאה"}><div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }}>
           <div className="field">
             <label htmlFor="fr-s">הקפאה מ-</label>
             <input id="fr-s" required type="date" className="input" value={freezeStart} onChange={(e) => setFreezeStart(e.target.value)} />
@@ -110,7 +111,7 @@ export function MembershipLifecycleControls({
             הקפאת מסגרת
           </button>
           {freeze.maxDays !== null && <p className="meta" style={{ flexBasis: "100%" }}>לפי תנאי המסגרת אפשר להקפיא עד <bdi className="num">{freeze.maxDays}</bdi> ימים בסך הכול{freeze.noticeDays ? <>, בהודעה של <bdi className="num">{freeze.noticeDays}</bdi> ימים מראש</> : null}.</p>}
-        </div>
+        </div></Fold>
       )}
       {freeze.items.length > 0 && <ul className="stack" style={{ gap: 8, listStyle: "none", padding: 0, margin: 0 }} aria-label="הקפאות">
         {freeze.items.map((x) => {
@@ -282,7 +283,7 @@ export function CustomerContactEditor({
 export function EndCoaching({ relationshipId, name, packageUntil, planned }: { relationshipId: string; name: string; packageUntil: string | null; planned: boolean }) {
   const router = useRouter();
   return (
-    <section className="panel stack" style={{ gap: 12 }} aria-labelledby="end-t">
+    <section className="panel stack" id="end" style={{ gap: 12, scrollMarginTop: 96 }} aria-labelledby="end-t">
       <div className="panel-title"><h2 id="end-t">סיום ליווי</h2></div>
       <p className="muted">סוגר את הגישה של <bdi>{name}</bdi> לאימונים ולשיחה. ההיסטוריה נשמרת.</p>
       <div><ConfirmDialog trigger="סיום הליווי…" title={<>לסיים את הליווי של <bdi>{name}</bdi>?</>} confirm="סיום הליווי" busy="מסיימת…" danger agree="קראתי, ואני רוצה לסיים את הליווי"

@@ -30,7 +30,7 @@ export function ItemActions({ id, revision, label, date, time, series }: { id: s
               {scope !== "one" && <span className="hint">כולם יזוזו באותו מספר ימים, לשעה שנבחרה.</span>}</fieldset>}
             <div className="row"><div className="field"><label htmlFor={`mv-d-${id}`}>תאריך</label><input id={`mv-d-${id}`} type="date" className="input" value={d} onChange={(e) => setD(e.target.value)} /></div>
               <div className="field"><label htmlFor={`mv-t-${id}`}>שעה</label><input id={`mv-t-${id}`} type="time" className="input" value={t} step={300} onChange={(e) => setT(e.target.value)} /></div></div>
-            {asking && <p className="banner banner--warn" role="alert">{scope === "one" ? "לבטל את האימון הזה?" : scope === "following" ? "לבטל את האימון הזה ואת כל הבאים אחריו?" : "לבטל את כל האימונים שנשארו בסדרה?"}</p>}
+            {asking && <p className="banner banner--warn" role="alert"><span>{scope === "one" ? "לבטל את האימון הזה?" : scope === "following" ? "לבטל את האימון הזה ואת כל הבאים אחריו?" : "לבטל את כל האימונים שנשארו בסדרה?"} <bdi>{label}</bdi>, {Number(date.slice(8))}.{Number(date.slice(5, 7))} בשעה <bdi className="num">{time}</bdi>.</span></p>}
             {err && <p className="banner banner--urgent" role="alert">{err}</p>}
           </div>
           <div className="dialog-actions">

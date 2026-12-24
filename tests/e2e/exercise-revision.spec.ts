@@ -1,6 +1,7 @@
 import { test, expect } from "./test";
 import { randomUUID } from "node:crypto";
 import { createAccount, login, rpc, sql } from "./fixtures";
+import { askPublish, closeLibrary, openLibrary } from "./coach-ui";
 
 test("two independent editors cannot overwrite the same exercise", async ({page, browser}) => {
   const coach = await createAccount("revision", "בדיקת גרסאות", true);
@@ -57,11 +58,15 @@ test("catalog and assignment search reach late records without losing the draft"
   await expect(page.locator(".ex-coverage")).toContainText("חסר ציוד: 0");
   await page.goto("/coach/programs/new");
   await page.getByLabel("שם התוכנית").fill("טיוטת בדיקה");
+  await openLibrary(page);
   await expect(page.locator(".pb-libl li")).toHaveCount(30);
   await page.getByRole("button",{name:"עמוד הבא של תרגילים"}).click();
   await expect(page.locator(".pb-libl li").first()).toContainText("0031");
   await page.locator("#libq").fill("1001");
   await page.locator(".pb-libl button").filter({hasText:"1001"}).click();
+  await closeLibrary(page);
+  await expect(page.getByLabel("שם התוכנית")).toHaveValue("טיוטת בדיקה");
+  await askPublish(page);
   await page.locator("#clientq").fill("בטופס");
   await expect(page.locator("#assign option")).toHaveCount(2);
   await expect(page.locator("#assign option").last()).toHaveText("לשייך לשם בטופס");
@@ -70,7 +75,6 @@ test("catalog and assignment search reach late records without losing the draft"
   await page.locator("#clientq").fill("0001");
   await expect(page.locator("#assign option")).toHaveCount(3);
   await expect(page.locator("#assign option:checked")).toHaveText("לשייך לשם בטופס");
-  await expect(page.getByLabel("שם התוכנית")).toHaveValue("טיוטת בדיקה");
   await page.getByRole("button",{name:"פרסום גרסה 1"}).click();
   await expect.poll(()=>sql(`select p.display_name from program_assignments a join coach_trainees r on r.id=a.relationship_id
     join profiles p on p.id=r.trainee_id join program_versions v on v.program_id=a.program_id

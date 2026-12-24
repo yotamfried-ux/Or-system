@@ -12,7 +12,37 @@
 .pb-select { width: auto; min-height: 44px; }
 .pb-warn { display: flex; gap: 6px; align-items: center; color: var(--warn); font-weight: 600; font-size: 14px; }
 .pb-ex { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 8px; }
-.pb-ex__name { font-size: 17px; }
+.pb-ex__h { margin: 0; font-size: inherit; }
+.pb-ex__h button { width: 100%; min-height: 48px; display: grid; gap: 2px; padding: 4px 0; padding-inline-end: 28px; position: relative; border: 0; background: transparent; color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
+.pb-ex__h button::after { content: ""; position: absolute; inset-inline-end: 8px; top: calc(50% - 7px); width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.pb-ex.is-open .pb-ex__h button::after { rotate: 225deg; }
+.pb-ex__name { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.pb-ex__line { color: var(--ink-2); font-size: 15px; font-weight: 500; }
+.pb-group > .pb-ex:first-child { border-top: 0; padding-top: 0; }
+.pb-ex__tools { justify-content: flex-start; }
+.pb-all { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 560px; }
+.pb-all .pb-cell { display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.pb-count { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.pb-count > span { min-width: 72px; text-align: center; } .pb-count b { font-size: 20px; }
+.pb-more { grid-column: 1 / -1; } .pb-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.pb-more > div { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .pb-more .pb-cell:last-child { grid-column: 1 / -1; }
+.fold--flat > .fold__in { padding-bottom: 0; }
+.pb-lib h2 { font-size: 18px; margin-bottom: 8px; }
+.pb-acc { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.pb-bar { display: flex; gap: 8px; }
+@media (min-width: 1100px) { .pb-bar__add { display: none; } }
+/* The library waits for its width, so that a phone never shows it below the program. */
+@media (max-width: 1099px) { .pb-lib { display: none; } }
+@media (max-width: 1023px) {
+  /* On this page alone the two actions take the place of the bottom navigation. The way back is the link at the top. */
+  body:has(.pb-bar) .bottomnav { display: none; }
+  .pb-bar { position: fixed; z-index: 40; inset-inline: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+  .pb-bar .btn { flex: 1; }
+  html:has(.pb-bar) { scroll-padding-bottom: 96px; }
+}
+.pb-sheet { display: grid; align-content: start; gap: 8px; overflow-y: auto; }
+@media (max-width: 600px) { .pb-sheet { height: calc(100dvh - 48px); } }
+.pb-sheet .spread { position: sticky; top: calc(-1 * var(--s5)); z-index: 1; background: var(--surface); padding-block: 8px; }
 .pb-sets { display: grid; gap: 6px; }
 .pb-set { display: grid; grid-template-columns: 28px repeat(4, minmax(52px, 76px)) minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
 .pb-set--head { font-size: 12.5px; color: var(--ink-3); font-weight: 600; }

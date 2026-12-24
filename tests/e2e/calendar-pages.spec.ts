@@ -16,7 +16,7 @@ test("calendar pages the schedule and active assignments independently and retai
     select gen_random_uuid(),'${assignmentId}','${relationshipId}',now(),'Asia/Jerusalem','A','cancelled'
     from generate_series(1,101);`);
   await login(page,coach);
-  await page.goto("/coach/calendar?w=2026-99-99");
+  await page.goto("/coach/calendar?new=1&w=2026-99-99");
   const options=page.locator("#sc-rel option:not([disabled])");
   const items=page.locator(".cal-item");
   await expect(options).toHaveCount(25);

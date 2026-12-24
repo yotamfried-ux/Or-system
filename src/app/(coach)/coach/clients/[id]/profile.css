@@ -19,3 +19,11 @@
 .cp-dl { display: grid; gap: 12px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .cp-dl dt { color: var(--ink-3); font-size: 14px; } .cp-dl dd { margin: 0; font-weight: 650; font-size: 17px; }
 .cp-yes { color: var(--urgent); }
+.cp-now ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.cp-now li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 48px; border-top: 1px solid var(--line); }
+.cp-now li:first-child { border-top: 0; }
+.cp-now li > span { color: var(--ink-3); font-size: 14px; }
+.cp-now li > a { display: block; padding-block: 12px; color: var(--ink); text-decoration-color: var(--line-strong); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.cp-now li > em { font-style: normal; color: var(--ink-2); }
+@media (min-width: 1100px) { .cp-now ul { grid-template-columns: 1fr 1fr; gap: 0 32px; } .cp-now li:nth-child(2) { border-top: 0; } }
+.fold--line { border-top: 1px solid var(--line); margin-top: 12px; }

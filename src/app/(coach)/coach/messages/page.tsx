@@ -18,13 +18,13 @@ export default async function CoachMessages({searchParams}:{searchParams:Promise
   const url=(n:number)=>"/coach/messages?"+new URLSearchParams({q,page:String(n)});
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <header className="page-head"><div><h1>הודעות</h1><p>שיחה אחת עם כל מתאמן/ת. ההודעות נשמרות בשרת ומגיעות לשני הצדדים.</p></div><BroadcastDialog people={people} /></header>
-      <form key={q} className="row" style={{flexWrap:"wrap"}} role="search" action="/coach/messages">
+      <header className="page-head"><div><h1>הודעות</h1></div><BroadcastDialog people={people} /></header>
+      {(q || page > 1 || more || rows.length >= 10) && <form key={q} className="row" style={{flexWrap:"wrap"}} role="search" action="/coach/messages">
         <label htmlFor="chat-search">חיפוש לפי שם</label>
         <input id="chat-search" className="input" type="search" name="q" maxLength={100} defaultValue={q} style={{maxWidth:320,minWidth:0}}/>
         <button className="btn btn--quiet">חיפוש</button>
         {q&&<Link href="/coach/messages">כל השיחות</Link>}
-      </form>
+      </form>}
       <InboxLive newest={page===1&&!q?rows[0]?.messageId??undefined:undefined} />
       <section className="panel panel--flush" aria-label="שיחות">
         {rows.length === 0 ? <div className="empty"><Icon name="chat" size={28} /><h3>{q||page>1?"אין שיחות להצגה בעמוד זה":"אין עדיין מתאמנים/ות פעילים/ות"}</h3></div> : (
