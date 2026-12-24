@@ -8,6 +8,7 @@ test("a trainee's measurement sent before the code arrives is saved as typed", a
   const arrive = await slowCode(page);
   await page.goto("/app/progress", { waitUntil: "commit" });
   await page.fill("#m-weight", "71.5");
+  await page.getByText("הוספת צעדים, אחוז שומן או תחושה").click();
   await page.fill("#m-steps", "8123");
   await page.getByRole("button", { name: "שמירת המדידה" }).click();
   arrive();

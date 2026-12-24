@@ -32,7 +32,7 @@ test("coach and trainee can reach old measures and reports without losing unread
   await expect(page.getByText(/measure-21$/)).toBeVisible();
   await context.clearCookies();
   await login(page,trainee);
-  await page.goto("/app/progress");
+  await page.goto("/app/progress?part=results");
   const history=page.locator('[aria-labelledby="hist-t"] tbody tr');
   await expect(history).toHaveCount(60);
   await page.getByText("מדידות קודמות",{exact:true}).click();
