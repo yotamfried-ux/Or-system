@@ -1,5 +1,6 @@
 /* Or, 11 December 2026. Status colors remain semantic. */
 :root {
+  color-scheme: only light;
   --canvas: #F5F5F5; --surface: #fff; --surface-2: #efefef; --ink: #1A1A1A; --primary: #222222; --ink-2: #414141; --ink-3: #565656;
   --line: rgb(26 26 26 / 14%); --line-strong: rgb(26 26 26 / 35%);
   --hi: #D8E95E; --hi-2: #DCE8F8; --sky: #DCE8F8; --sky-2: #afbed0; --mid: #c6d0de; --mid-2: #51677e; --navy-2: #363636;

@@ -1,4 +1,5 @@
 "use client";
+import { guideTo } from "@/components/required-guide";
 import {Notice} from "@/components/collection/notice";
 import type {CollectionNotice} from "@/server/collection";
 import { useRouter } from "next/navigation";
@@ -21,6 +22,8 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
   const [hDone, setHDone] = useState(healthDone); const [tDone, setTDone] = useState(termsDone);
   const [sig, setSig] = useState(String(initial.full_name ?? "")); const [err, setErr] = useState<string | null>(null);
   const [saved,setSaved]=useState(false);
+  // A refused entry: the form leads to its field and says there what is wrong.
+  const [bad,setBad]=useState<{field:string;text:string}|null>(null);
   const [clearance,setClearance]=useState(clearanceState);
   const section=useRef<HTMLDivElement>(null);
   const previous=useRef(step);
@@ -30,6 +33,15 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
       previous.current=step;
     }
   },[step]);
+  useEffect(()=>{
+    if(!bad||pending||step!==1) return;
+    guideTo(document.getElementById(`ob-${bad.field}`),bad.text);
+    setBad(null);
+  },[bad,pending,step]);
+  const refused = (r: {message:string;field?:string}) => {
+    if(!r.field) {setErr(r.message);return;}
+    setStep(1);setBad({field:r.field,text:r.message});
+  };
   const set = (k: string, v: unknown) => {setSaved(false);setD(old=>({ ...old, [k]: v }));};
   const txt = (k: string, label: string, type = "text") => (
     <div className="field"><label htmlFor={`ob-${k}`}>{label}</label>
@@ -37,23 +49,23 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
   );
   const terms = termsByTier[String(d.tier)] ?? null;
   // Mirrors the server's completion check (save_onboarding_v1: onboarding_fields_required) so gaps surface on this step, not at the end.
-  const required: [string, string][] = [["full_name", "שם מלא"], ["birth_date", "תאריך לידה"], ["email", "אימייל"], ["phone", "טלפון"], ["city", "עיר"], ["preferred_address", "איך לפנות אליך"], ["tier", "מסלול"]];
+  const required = ["full_name", "birth_date", "email", "phone", "city", "preferred_address", "tier"];
   const saveDetails = (advance=true) => start(async () => { setErr(null);setSaved(false);
     const age=d.birth_date ? ageOn(String(d.birth_date)) : null;
-    if(d.birth_date && (age===null || age>130)) { setErr("תאריך הלידה לא תקין. כדאי לבדוק את השנה."); return; }
-    const missing = required.filter(([k]) => !String(d[k] ?? "").trim()).map(([, l]) => l);
-    if (advance && missing.length) { setErr(`חסר: ${missing.join(", ")}.`); return; }
+    if(d.birth_date && (age===null || age>130)) { setBad({field:"birth_date",text:"תאריך הלידה לא תקין. כדאי לבדוק את השנה."}); return; }
+    const missing = required.filter((k) => !String(d[k] ?? "").trim());
+    if (advance && missing.length) { setBad({field:missing[0],text:"שדה חובה"}); return; }
     const patch: Draft = { full_name:d.full_name, birth_date:d.birth_date||null, age_years:null, email: d.email, phone: d.phone, preferred_address: d.preferred_address, city: d.city, tier: d.tier || null };
     for(const [key,value] of Object.entries(patch)) {
       if(typeof value==="string") patch[key]=value.trim()||null;
     }
     const r = await saveOnboarding(rev, patch, false);
-    if (!r.ok) {setErr(r.message);return;}
+    if (!r.ok) {refused(r);return;}
     setRev(r.data.revision);
     if(!advance) {setSaved(true);return;}
     setSig(String(d.full_name ?? ""));setStep(2);
   });
-  const finish = () => start(async () => { setErr(null); const r = await saveOnboarding(rev, {}, true); if (!r.ok) { setErr(r.message); return; } router.push("/app"); router.refresh(); });
+  const finish = () => start(async () => { setErr(null); const r = await saveOnboarding(rev, {}, true); if (!r.ok) { refused(r); return; } router.push("/app"); router.refresh(); });
   return (
     <div ref={section} className="stack" style={{ gap: 16 }}>
       <ol className="ob-steps" aria-label="שלבי ההצטרפות">{["פרטים אישיים", "הצהרת בריאות", "תקנון וסיום"].map((l, i) => <li key={l} aria-current={step === i + 1 ? "step" : undefined} className={step > i + 1 ? "is-done" : ""}><span className="num">{i + 1}</span>{l}</li>)}</ol>

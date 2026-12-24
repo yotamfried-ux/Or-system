@@ -54,6 +54,8 @@ A press on any button either works or goes back to the first thing that is missi
 - Do not disable a button because something is not filled in yet. Give it `data-needs="<id of the field, form or button that comes first>"`, and keep the handler and the server refusing as before. `disabled` is for work in progress or a choice that does not exist.
 - Cover a new form in `tests/e2e/required-fields.spec.ts`.
 
+A value the server refuses is named at its own field (`guideTo`), not in a general message. Every reason the database raises has a Hebrew text in `src/lib/rpc.ts`; `tests/error-messages.test.ts` fails when one is missing.
+
 ## Mandatory Infrastructure Rules (All AI Agents)
 
 1. **Read `INFRASTRUCTURE.md` and `docs/infrastructure/manifest.json` first** before planning or implementing any task.
