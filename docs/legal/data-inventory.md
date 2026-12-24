@@ -15,7 +15,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `or_private.invitations` | Coach invitation tokens; the invited address is kept only in the `auth.email_outbox` message (kind `invite`) | email_digest (unsalted SHA-256 of email, pseudonymous) | trainee (prospective) | service only (definer RPCs); owner sees pending count only | pending O08 |
 | `or_private.audit_events` | Audit trail, no payloads | actor_id, relationship_id, subject_id; details (counts, key names, outcome) | system | service only (no grants) | pending O08 |
 | `or_private.rate_windows` | Rate-limit counters | actor_id | system | service only (definer) | pending O08 |
-| `public.notifications` | In-app notifications | recipient_id; kind reveals events (checkin_pain, pain_reported, health_clearance_required); no body text | trainee / coach | recipient, when the relationship is accessible (notification_read) | pending O08 |
+| `public.notifications` | In-app notifications | recipient_id; kind reveals events (checkin_pain, pain_reported, health_clearance_required, booking_moved, booking_cancelled; the key of the last two holds the workout id and its old and new times); no body text | trainee / coach | recipient, when the relationship is accessible (notification_read) | pending O08 |
 | `or_private.job_runs` | Job heartbeat | none (job name, outcome) | system | service only | pending O08 |
 | `public.onboarding` | Trainee intake form | full_name, birth_date, age_years, email, phone, preferred_address, city; free text motivation, daily_routine, previous_experience, exercise_preferences (verify health content); training_levels, goals, equipment | trainee | relationship members (read_onboarding); owner via RPC (full_name, email, phone) | pending O08 |
 | `public.content_versions` | Reviewed legal, health, terms and notice content | none (content); health questionnaire text | system | published notices: anon and authenticated; health and terms: trainee or coach per can_read_or_content; operator writes only | pending O08 |
@@ -97,6 +97,17 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | bucket `or-technique-videos` (private, 50 MB, mp4, quicktime, webm) | Technique videos; object name = `private_media.id` | personal video of trainee | same pattern; coach only if shared | pending O08 |
 | bucket `or-medical-documents` (private, 12 MB, pdf, jpeg, png) | Medical clearance documents; object name = `private_media.id` | **SENSITIVE-HEALTH** | trainee only; never shared to coach | pending O08 |
 | `or_private.export_jobs.file` | Temporary XLSX export (ZIP container) | customer names, plan, status, financial summary; excludes email, phone, health, media and chat | owner only, one-time download via claim_export_v1 (step-up); file set to null on claim, or on expiry (ready plus 10 minutes) by the next claim or purge_exports_v1; the job row remains | pending O08 |
+
+## Kept on the trainee's device
+
+Nothing here is sent anywhere. Removed at sign-out and when another trainee signs in on the device (`src/lib/device.ts`), except where noted.
+
+| Key | Purpose | Personal / sensitive fields | Kept until |
+|---|---|---|---|
+| localStorage `or.workout.open` | Opens the running workout again without a connection | account id, exercises, sets, weights of the running and the previous workout | the workout is finished, the sign-in would have ended (8 hours), any sign-in screen is opened |
+| localStorage `or.checkin.<account>.<check-in>` | Draft of a check-in | **SENSITIVE-HEALTH**: the answers typed so far | the check-in is sent |
+| localStorage `or.workout.queue.<session>` | Sets that did not reach the server yet | random ids, weights, repetitions; no name or account | the server confirms them; also kept after sign-out, so that sets are not lost |
+| cache `or-offline-*` (`public/workout-sw.js`) | The offline screen and its static files, the same for everyone | none | the next workout that is opened online replaces it |
 
 ## Public RPC contracts
 

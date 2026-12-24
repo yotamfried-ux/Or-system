@@ -6,7 +6,7 @@ declare
   w public.calendar_workouts;
   snapshot or_private.personal_reservations;
   receipt_id uuid;
-  origin text;
+  known_time text;
   membership public.memberships;
 begin
   select * into w from public.calendar_workouts c where c.id=workout
@@ -42,16 +42,16 @@ begin
     perform or_private.move_workout_v1(w.id,w.revision,replacement);
   end if;
   -- One open alert for a workout: a second change keeps the time the coach last knew, and a return to it cancels the alert.
-  select split_part(n.dedupe_key,':',4) into origin from public.notifications n
+  select split_part(n.dedupe_key,':',4) into known_time from public.notifications n
     where n.relationship_id=w.relationship_id and n.read_at is null and n.kind in ('booking_moved','booking_cancelled')
       and split_part(n.dedupe_key,':',2)=w.id::text order by n.created_at desc,n.id limit 1;
-  origin:=coalesce(origin,extract(epoch from w.scheduled_at)::bigint::text);
+  known_time:=coalesce(known_time,extract(epoch from w.scheduled_at)::bigint::text);
   update public.notifications n set read_at=clock_timestamp()
     where n.relationship_id=w.relationship_id and n.read_at is null and n.kind in ('booking_moved','booking_cancelled')
       and split_part(n.dedupe_key,':',2)=w.id::text;
-  if replacement is null or origin<>extract(epoch from replacement)::bigint::text then
+  if replacement is null or known_time<>extract(epoch from replacement)::bigint::text then
     perform or_private.notify(r.coach_id,r.id,case when replacement is null then 'booking_cancelled' else 'booking_moved' end,
-      concat_ws(':','booking',w.id,w.revision+1,origin,extract(epoch from replacement)::bigint),'attention')
+      concat_ws(':','booking',w.id,w.revision+1,known_time,extract(epoch from replacement)::bigint),'attention')
       from public.coach_trainees r where r.id=w.relationship_id;
   end if;
 end;
