@@ -2,7 +2,9 @@
 export function Wordmark({ size = 30, tone = "ink" }: { size?: number; tone?: "ink" | "light" }) {
   const h = Math.round(size * 1.9);
   return <span className="wordmark" style={{ display: "inline-flex", alignItems: "center" }}>
-    <img src={tone === "light" ? "/or/logo-light.webp" : "/or/logo-ink.webp"} width={Math.round(h * 1.748)} height={h} alt="Or Zandbank" style={{ display: "block", height: h, width: "auto" }} />
+    <img src={tone === "light" ? "/or/logo-light.webp" : "/or/logo-ink.webp"} width={Math.round(h * 1.748)} height={h} alt="Or Zandbank" style={{ display: "block", height: h, width: "auto",
+        // Some phone browsers darken every page but leave images as they are: the fine light edge keeps the dark logo readable there. It does not show on a light page.
+        filter: tone === "ink" ? "drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)" : undefined }} />
   </span>;
 }
 

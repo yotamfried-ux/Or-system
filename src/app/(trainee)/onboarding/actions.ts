@@ -36,6 +36,7 @@ export async function saveOnboarding(revision: number, input: Record<string, unk
   if (error) return msgs[error.message] ? { ok: false, code: error.message, message: msgs[error.message] }
     : { ...toActionError(error), ...(birthDate.has(error.message) && { field: "birth_date" }) };
   if (complete) revalidatePath("/app");
+  else revalidatePath("/onboarding"); // the terms can be read only once their plan is saved
   return { ok: true, data: { revision: Number((data as { revision?: number } | null)?.revision ?? revision + 1) } };
 }
 
