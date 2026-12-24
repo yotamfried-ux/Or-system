@@ -3,8 +3,8 @@
 type Point = { date: string; value: number };
 export type Series = { key: string; label: string; points: Point[] };
 
-const strokes = ["var(--ink)", "var(--mid-2)", "var(--link)", "var(--navy-2)", "var(--sky-2)"];
-const dashes = ["", "6 4", "2 4", "10 4 2 4", "1 3"];
+const strokes = ["var(--ink)", "var(--mid-2)", "var(--link)", "var(--navy-2)", "var(--sky-2)", "var(--mid-2)"];
+const dashes = ["", "6 4", "2 4", "10 4 2 4", "1 3", "14 3"];
 
 export function LineChart({ series, unit, title, height = 230 }: { series: Series[]; unit: string; title: string; height?: number }) {
   const live = series.filter((s) => s.points.length > 0);

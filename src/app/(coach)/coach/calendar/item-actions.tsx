@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -8,9 +9,13 @@ export function ItemActions({ id, revision, label, date, time }: { id: string; r
   const router = useRouter(); const [pending, start] = useTransition();
   const [open, setOpen] = useState(false); const [d, setD] = useState(date); const [t, setT] = useState(time);
   const [err, setErr] = useState<string | null>(null);
-  const run = (fn: () => Promise<{ ok: boolean; message?: string }>) => start(async () => { setErr(null); const r = await fn(); if (r.ok) { setOpen(false); router.refresh(); } else setErr(r.message ?? "הפעולה לא הושלמה."); });
+  const run = (fn: () => Promise<{ ok: boolean; message?: string }>) => start(async () => { setErr(null); const r = await attempt(() => fn()); if (r.ok) { setOpen(false); router.refresh(); } else setErr(r.message ?? "הפעולה לא הושלמה."); });
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root open={open} onOpenChange={(next) => {
+      // The trainee may have moved the workout since this page opened: start from where it is now.
+      if (next) { setD(date); setT(time); setErr(null); }
+      setOpen(next);
+    }}>
       <Dialog.Trigger asChild><button className="btn btn--sm btn--quiet">שינוי</button></Dialog.Trigger>
       <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl">

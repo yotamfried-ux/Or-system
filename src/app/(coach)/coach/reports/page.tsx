@@ -1,3 +1,4 @@
+import { METHOD_LABELS } from "@/lib/payment-methods";
 import "./reports.css";
 import { asUser } from "@/server/trainee";
 import Link from "next/link";
@@ -50,10 +51,6 @@ type FinancialReport = {
 };
 
 const VALID_TIERS = new Set(["basic", "premium", "personal", "group"]);
-const METHOD_LABELS: Record<string, string> = {
-  cash: "מזומן", bank_transfer: "העברה בנקאית", bit: "ביט", paybox: "פייבוקס",
-  check: "צ'ק", card_external: "כרטיס (חיצוני)", other: "אחר",
-};
 
 const MEMBERSHIP_STATUS: Record<string, string> = { active: "פעיל", frozen: "מוקפא", pending: "טרם התחיל", ended: "הסתיים", expired: "הסתיים", cancelled: "בוטל", changed: "הוחלף" };
 const BALANCE_STATUS: Record<string, string> = { unknown_renewal_price: "חסר מחיר חידוש", unknown_tier_change: "חסר מחיר אחרי מעבר מסלול" };

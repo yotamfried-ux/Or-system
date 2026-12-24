@@ -1,3 +1,4 @@
+import { isUuid } from "@/lib/uuid";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
@@ -13,7 +14,7 @@ export const metadata = { title: "שיחה" };
 export default async function CoachThread({ params,searchParams }: { searchParams:Promise<ThreadQuery>; params: Promise<{ id: string }> }) {
   const s = await requireCoach();
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   const c = await coachClientById(id);
   if (!c) notFound();
   const [messages, suggestions] = await Promise.all([searchParams.then(query => loadThread(id, s.userId, query)), workoutSuggestions(id, s.userId)]);

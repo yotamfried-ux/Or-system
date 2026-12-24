@@ -28,10 +28,6 @@ it("uses all twelve updated clauses for the E draft and the source confirmation"
 });
 it("keeps F instructions except superseded response hours and the unsupported download promise",()=>{
   const next=original.slice(section("ו"));
-  // The owner decided on 24.12.2026 that the application does not ask for a certificate: Or reads the declaration.
-  const certificate=next.findIndex(line=>line.startsWith("אם סומנה תשובה"));
-  expect(next[certificate]).toContain("אישור רפואי");
-  next.splice(certificate,1);
   const install=next.indexOf("5. הורדת האפליקציה והתחברות");
   expect(next[install+1]).toContain("יישלח אליך קישור");
   const hours=next.findIndex(line=>line.startsWith("שעות מענה בוואטסאפ"));

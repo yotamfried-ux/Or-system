@@ -1,4 +1,5 @@
 "use client";
+import { attemptState, noAnswer } from "@/lib/attempt";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { invite, type InviteState } from "./actions";
@@ -23,7 +24,7 @@ export function InviteDialog({ defaultOpen = false }: { defaultOpen?: boolean })
 // Mount inside the portal so closing the dialog discards the private link,
 // validation state and clipboard feedback before the next invitation.
 function InvitationForm() {
-  const [state, action, pending] = useActionState<InviteState, FormData>(invite, {});
+  const [state, action, pending] = useActionState<InviteState, FormData>(attemptState(invite, () => ({ error: noAnswer })), {});
   // A lead's address arrives in the fragment. The portal renders in the browser only.
   const [email, setEmail] = useState(() => typeof window === "undefined" ? "" : new URLSearchParams(window.location.hash.slice(1)).get("email") ?? "");
   const [copyState, setCopyState] = useState<"idle"|"copied"|"denied">("idle");

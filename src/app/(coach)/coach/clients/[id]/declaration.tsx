@@ -1,8 +1,9 @@
 import { Icon } from "@/components/ui/icons";
 import { formatShortDate } from "@/lib/dates";
+import { CertificateList, type CertificateState } from "@/components/health/certificate";
 import type { Declaration } from "@/server/declaration";
 
-export function DeclarationPanel({ declaration: d }: { declaration: Declaration | null }) {
+export function DeclarationPanel({ declaration: d, certificates }: { declaration: Declaration | null; certificates: CertificateState }) {
   return (
     <section className="panel stack" id="health" style={{ scrollMarginTop: 96 }} aria-labelledby="hd-t">
       <div className="panel-title"><h2 id="hd-t">הצהרת בריאות</h2>
@@ -19,6 +20,8 @@ export function DeclarationPanel({ declaration: d }: { declaration: Declaration 
           </details>
           <p className="meta">חתימה: <bdi>{d.signed_name}</bdi> · בתוקף עד <bdi className="num">{formatShortDate(d.expires_on)}</bdi></p>
         </>}
+      {(certificates.needed || certificates.files.length > 0) && <div className="stack-sm"><h3>אישור רפואי</h3>
+        {certificates.files.length > 0 ? <CertificateList files={certificates.files} /> : <p className="muted">עוד לא צורף אישור רפואי.</p>}</div>}
     </section>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { guideTo } from "@/components/required-guide";
 import { submitCheckin, type CheckinAnswers } from "./actions";
 import { Icon } from "@/components/ui/icons";
 
@@ -20,14 +22,18 @@ export function CheckinForm({ id, proteinMode,weekly,monthly }: { weekly:boolean
   return (
     <form className="stack ck-form" noValidate onSubmit={(e) => { e.preventDefault(); setMsg(null);
       const cm=Object.fromEntries(measurements.filter(([k])=>num(k)!==null).map(([k])=>[k,num(k)]));
-      if(Object.values(cm).some(x=>!x||!Number.isFinite(x)||x<0)){setMsg({ok:false,text:"יש לבדוק את ההיקפים."});return;}
+      const checks:[string,string,boolean][]=[...(monthly?measurements.map(([k]):[string,string,boolean]=>["ck-c-"+k,"מידה בס״מ, למשל 71.5",num(k)===null||num(k)!>0]):[]),
+        ["ck-w","משקל בק״ג, למשל 62.5",num("weight_kg")===null||num("weight_kg")!>0],["ck-s","מספר שלם של צעדים",num("average_steps")===null||(Number.isInteger(num("average_steps"))&&num("average_steps")!>=0)],
+        ["ck-p","כמות חלבון בגרמים",num("protein_grams")===null||num("protein_grams")!>=0]];
+      const wrong=checks.find(([,,ok])=>!ok);
+      if(wrong) return guideTo(document.getElementById(wrong[0]),wrong[1]);
       const a = { outlook:v.outlook??"", ...(weekly?{preparation:v.preparation??"",protein_goal:v.protein_goal??""}:{}), ...(monthly?{measurements:cm}:{}), weight_kg: num("weight_kg") ?? 0, average_steps: num("average_steps"), protein_grams: proteinMode === "hidden" ? null : num("protein_grams"),
         energy: Number(v.energy), sleep: Number(v.sleep), load: Number(v.load), recovery: Number(v.recovery), hunger: Number(v.hunger), fullness: Number(v.fullness), habits: Number(v.habits),
         pain, pain_notes: pain ? (v.pain_notes ?? "") : null, worked: v.worked ?? "", challenge: v.challenge ?? "" } as CheckinAnswers;
-      start(async () => { const r = await submitCheckin(id, a); if (r.ok) { setMsg({ ok: true, text: "השאלון נשלח לאור." }); router.refresh(); } else setMsg({ ok: false, text: r.message }); }); }}>
+      start(async () => { const r = await attempt(() => submitCheckin(id, a)); if (r.ok) { setMsg({ ok: true, text: "השאלון נשלח לאור." }); router.refresh(); } else setMsg({ ok: false, text: r.message }); }); }}>
       <p className="req-key"><b aria-hidden="true">*</b> שדה חובה</p>
       <fieldset className="panel stack"><legend className="ck-legend">מדדים</legend>
-        {monthly&&<div className="ck-row">{measurements.map(([k,label])=><label key={k} className="field">{label} בס״מ<input className="input" inputMode="decimal" value={v[k]??""} onChange={e=>setV({...v,[k]:e.target.value})}/></label>)}</div>}
+        {monthly&&<div className="ck-row">{measurements.map(([k,label])=><label key={k} className="field">{label} בס״מ<input id={"ck-c-"+k} className="input" inputMode="decimal" value={v[k]??""} onChange={e=>setV({...v,[k]:e.target.value})}/></label>)}</div>}
         <div className="ck-row">
           <div className="field"><label htmlFor="ck-w">משקל בוקר בצום (ק״ג)</label><input id="ck-w" className="input num" inputMode="decimal" required value={v.weight_kg ?? ""} onChange={(e) => setV({ ...v, weight_kg: e.target.value })} /></div>
           <div className="field"><label htmlFor="ck-s">ממוצע צעדים ביום <span className="meta">(רשות)</span></label><input id="ck-s" className="input num" inputMode="numeric" value={v.average_steps ?? ""} onChange={(e) => setV({ ...v, average_steps: e.target.value })} /></div>

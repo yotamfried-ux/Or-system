@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import {Notice} from "@/components/collection/notice";
 import type {CollectionNotice} from "@/server/collection";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { formatShortDate, formatTime } from "@/lib/dates";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useRestTimer } from "./use-rest-timer";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useWorkoutSync, type SyncState } from "./use-workout-sync";
 import type { LoadedWorkout, WorkoutItem, WorkoutSet, WorkoutChoices } from "@/lib/workout/load";
 import { Icon } from "@/components/ui/icons";
@@ -309,9 +310,10 @@ function FinishDialog({ disabled, done, total, onFinish }: { disabled: boolean; 
 
 function PainDialog({ calendarWorkoutId,notice }: { notice:CollectionNotice|null;calendarWorkoutId: string }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [opId] = useState(() => crypto.randomUUID());
+  // One id per text: sending the same report again never doubles it, and another report is a new one.
+  const report = useRef<{ id: string; notes: string } | null>(null);
   return (
-    <Dialog.Root onOpenChange={(o) => { if (!o && state !== "sending") setState(state === "sent" ? "sent" : "idle"); }}>
+    <Dialog.Root onOpenChange={(o) => { if (o && state !== "sending") { if (state === "sent") report.current = null; setState("idle"); } }}>
       <Dialog.Trigger asChild><button className="btn btn--danger btn--block"><Icon name="alert" />דיווח על כאב או אי-נוחות</button></Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
@@ -325,7 +327,9 @@ function PainDialog({ calendarWorkoutId,notice }: { notice:CollectionNotice|null
             <form className="stack" style={{ marginTop: 16 }} onSubmit={async (e) => {
               e.preventDefault(); setState("sending");
               const notes = String(new FormData(e.currentTarget).get("notes") ?? "");
-              const r = await reportPain(calendarWorkoutId, notes, opId);
+              if (report.current?.notes !== notes) report.current = { id: crypto.randomUUID(), notes };
+              const { id } = report.current;
+              const r = await attempt(() => reportPain(calendarWorkoutId, notes, id));
               setState(r.ok ? "sent" : "error");
             }}>
               <div className="field"><label htmlFor="pain-notes">מה מרגישים ואיפה?</label><textarea id="pain-notes" name="notes" className="textarea" required maxLength={2000} /></div>

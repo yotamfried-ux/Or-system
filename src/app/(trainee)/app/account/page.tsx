@@ -1,5 +1,7 @@
 import { activeHealth } from "@/lib/onboarding";
+import { certificateState } from "@/server/certificate";
 import {declarationShared} from "@/server/declaration";
+import {Certificate} from "@/components/health/certificate";
 import {ShareDeclaration} from "@/components/health/share";
 import {Collection} from "@/components/collection/field";
 import { PolicyPreview } from "@/components/policy";
@@ -43,6 +45,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     detail: [`${p.contract_months} חודשים`, p.session_count ? `${p.session_count} מפגשים` : null, p.response_cadence && !p.response_cadence.includes("[") ? p.response_cadence : null].filter(Boolean).join(" · ") }));
   const hs = (health.data as { state?: string; expires_on?: string; declaration_id?: string } | null);
   const canSign = !!(await activeHealth());
+  const certificate=s.relationshipId?await certificateState(s.relationshipId):null;
   const shared=hs?.declaration_id?await declarationShared(hs.declaration_id):false;
   return (
     <div className="acct" style={{ maxWidth: 960, marginInline: "auto" }}>
@@ -97,6 +100,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <section id="health" className="panel stack" style={{scrollMarginTop:96}} aria-labelledby="h-t"><div className="panel-title"><h2 id="h-t">הצהרת בריאות</h2></div>
         <p>מצב: <b>{hs?.state === "declaration_required" && !canSign ? "ההצהרה עוד לא מוכנה. נבקש ממך לחתום כשתהיה." : healthText[hs?.state ?? ""] ?? "לא ידוע"}</b>{hs?.expires_on ? <> · תוקף ההצהרה עד <bdi className="num">{formatShortDate(hs.expires_on)}</bdi></> : null}</p>
         {hs?.declaration_id&&(shared?<p className="muted">אור רואה את התשובות והפירוט.</p>:<ShareDeclaration id={hs.declaration_id}/>)}
+        {certificate&&(certificate.needed||certificate.files.length>0)&&<Certificate state={certificate}/>}
         {(hs?.state === "declaration_expired" || hs?.state === "declaration_required") && canSign && <Link className="btn btn--primary" style={{ justifySelf: "start" }} href="/app/account/health">לחתימה על הצהרה</Link>}
       </section>
 

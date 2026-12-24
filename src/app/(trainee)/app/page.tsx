@@ -1,3 +1,4 @@
+import { certificateState } from "@/server/certificate";
 import { missingDocuments } from "@/lib/onboarding";
 import { preferences } from "@/server/trainee";
 import { Guide } from "@/components/guide";
@@ -31,11 +32,18 @@ export default async function TraineeHome() {
     serviceAccess(),
   ]);
   if (due.health || due.terms) redirect("/onboarding");
-  if (!access?.entitled) return <ServicePending name={name} />;
+  const certificate = await certificateState(s.relationshipId);
+  const needsCertificate = certificate.needed && certificate.files.length === 0;
+  if (!access?.entitled) {
+    const past = must(await storeDb.from("memberships").select("id").eq("relationship_id", s.relationshipId).limit(1), true) as unknown[] | null;
+    return <ServicePending name={name} certificate={needsCertificate} ended={!!past?.length} />;
+  }
 
   const prefs=await preferences(s.relationshipId);
   const week = weekRange();
   const range = localRangeToUtc(week.start, week.end);
+  // A workout that is running stays on this page after midnight as well.
+  const runningR = await storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).eq("state", "in_progress").lt("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at", { ascending: false }).limit(1);
   const [calR, upcomingR, checkinsR, lastCoachR, metricsR] = await Promise.all([
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
@@ -43,9 +51,9 @@ export default async function TraineeHome() {
     storeDb.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
     measurementSchedule(s.relationshipId),
   ]);
-  for (const r of [calR, upcomingR, checkinsR, lastCoachR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  for (const r of [runningR, calR, upcomingR, checkinsR, lastCoachR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
   const dueMeasures = metricsR.filter((d) => d.due && !d.quiet);
-  const cal = calR.data, upcoming = upcomingR.data, checkins = checkinsR.data, lastCoach = lastCoachR.data;
+  const cal = calR.data, upcoming = [...(runningR.data ?? []), ...(upcomingR.data ?? [])].slice(0, 4), checkins = checkinsR.data, lastCoach = lastCoachR.data;
   const thisWeek = ((cal ?? []) as Cal[]).filter((c) => week.days.includes(localDate(c.scheduled_at)));
   const planned = thisWeek.filter((c) => c.state !== "cancelled").length;
   const done = thisWeek.filter((c) => c.state === "completed").length;
@@ -77,7 +85,7 @@ export default async function TraineeHome() {
           </svg>
           {next ? (
             <>
-              <span className={`chip ${isToday ? "chip--now" : "chip--schedule"}`} style={{ justifySelf: "start" }}><Sunrise size={16} />{isToday ? "האימון של היום" : `האימון הבא · ${formatDate(next.scheduled_at, { weekday: "long" })}`}</span>
+              <span className={`chip ${isToday ? "chip--now" : "chip--schedule"}`} style={{ justifySelf: "start" }}><Sunrise size={16} />{isToday ? "האימון של היום" : next.state === "in_progress" ? "אימון שהתחלת" : `האימון הבא · ${formatDate(next.scheduled_at, { weekday: "long" })}`}</span>
               <h2 id="next-t" className="display">{nextName}</h2>
               <p className="th-hero__meta"><Icon name="clock" size={18} />{!isToday && <span>{formatShortDate(next.scheduled_at)} ·</span>}<span className="num"><bdi>{formatTime(next.scheduled_at)}</bdi></span></p>
               {lastCoach?.[0] && <p className="th-note"><Icon name="chat" size={18} /><span><b>מאור:</b> {lastCoach[0].body}</span></p>}
@@ -125,11 +133,12 @@ export default async function TraineeHome() {
           <section className="panel" id="checkins" aria-labelledby="tk-t">
             <div className="panel-title"><h2 id="tk-t">מחכה לך</h2></div>
             <ul className="list">
+              {needsCertificate && <li className="th-task"><div><b>לצרף אישור רפואי</b><span className="meta">כי סומנה תשובה ״כן״ בהצהרת הבריאות</span></div><Link className="btn btn--sm btn--quiet" href="/app/account#health">לצירוף</Link></li>}
               {checkins?.map(checkin=>(
                 <li key={checkin.id} className="th-task"><div><b>שאלון מעקב {(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000===7?"שבועי":(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000>=28?"חודשי":""}</b><span className="meta">{checkin.status === "overdue" ? "המועד עבר — אפשר עדיין למלא" : `מתאריך ${formatShortDate(checkin.scheduled_date + "T12:00:00Z")}`}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${checkin.id}`}>למילוי</Link></li>
               ))}
               {dueMeasures.length > 0 && <li className="th-task"><div><b>הגיע הזמן למדוד {dueMeasures.map((d) => d.label).join(" ו")}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">למדידה</Link></li>}
-              {!checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
+              {!needsCertificate && !checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
             </ul>
           </section>
         </div>

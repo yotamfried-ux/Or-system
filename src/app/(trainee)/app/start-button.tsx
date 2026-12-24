@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { startWorkout } from "./actions";
@@ -13,7 +14,7 @@ export function StartWorkoutButton({ calendarWorkoutId, resume }: { calendarWork
     <div className="stack-sm" style={{ justifyItems: "start" }}>
       <button className="btn btn--primary" disabled={pending} onClick={() => start(async () => {
         setError(null);
-        const r = await startWorkout(calendarWorkoutId);
+        const r = await attempt(() => startWorkout(calendarWorkoutId));
         if (r.ok) router.push(`/app/workout/${calendarWorkoutId}`); else setError(r.message);
       })}>
         <Icon name="play" />{pending ? "פותחת את האימון…" : resume ? "חזרה לאימון" : "התחלת אימון"}

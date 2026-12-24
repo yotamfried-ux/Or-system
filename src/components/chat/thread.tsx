@@ -23,7 +23,8 @@ function dayLabel(key: string) {
 export function ChatThread({ notice=null,relationshipId, messages, otherName, path, earlier, later, browsing }: {notice?:CollectionNotice|null; earlier?:string;later?:string;browsing?:boolean; relationshipId: string; messages: Msg[]; otherName: string; path: string }) {
   const router = useRouter(); const [pending, start] = useTransition();
   const [draft, setDraft] = useState(""); const [err, setErr] = useState<string | null>(null);
-  const [msgId, setMsgId] = useState(() => crypto.randomUUID());
+  // The id belongs to one text. Sending the same text again never duplicates it; an edited text is another message.
+  const [attemptOf, setAttemptOf] = useState<{ id: string; text: string } | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const newest=messages.at(-1)?.id;
   useEffect(() => {
@@ -43,12 +44,15 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
   const send = () => {
     if (pending || !draft.trim()) return;
     setErr(null);
+    const text = draft.trim();
+    const sending = attemptOf?.text === text ? attemptOf : { id: crypto.randomUUID(), text };
+    setAttemptOf(sending);
     start(async () => {
       try {
-        const result = await sendMessage(relationshipId, msgId, draft);
+        const result = await sendMessage(relationshipId, sending.id, text);
         if (!result.ok) return setErr(result.message);
         setDraft("");
-        setMsgId(crypto.randomUUID());
+        setAttemptOf(null);
         if (browsing) router.replace(path);
         else router.refresh();
       } catch {

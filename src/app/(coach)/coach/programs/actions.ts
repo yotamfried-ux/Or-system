@@ -24,6 +24,11 @@ export async function publishProgram(programId: string, name: string, expectedVe
     const error=e as {code:string;message:string};
     if(error.message==="exercise_changed_review_again") return {ok:false,code:"conflict",message:"פרטי התרגילים השתנו. יש לשמור ולבדוק מחדש את הטיוטה."};
     if(error.message==="stale_revision"||error.message==="program_revision_conflict") return {ok:false,code:"conflict",message:"פורסמה גרסה חדשה בינתיים. רענני את העמוד."};
+    if(error.message==="exercise_not_found") {
+      const ids=[...new Set(JSON.stringify(workouts).match(/(?<="exercise_id":")[0-9a-f-]{36}/g)??[])];
+      const names=await asUser(async db=>(await db.query<{name:string}>("select name from public.exercises where id=any($1::uuid[]) and archived_at is not null order by name",[ids])).rows.map(r=>r.name)).catch(()=>[]);
+      if(names.length) return {ok:false,code:"exercise_archived",message:`התרגילים האלה הועברו לארכיון: ${names.join(", ")}. מחליפים או מסירים אותם, או מחזירים אותם מהארכיון, ומפרסמים שוב.`};
+    }
     return toActionError(error);
   }
   revalidatePath("/coach/programs");

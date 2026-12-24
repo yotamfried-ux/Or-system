@@ -1,3 +1,5 @@
+import { METHOD_LABELS } from "@/lib/payment-methods";
+import { isUuid } from "@/lib/uuid";
 import {MeasurementDate} from "@/components/measurement-date";
 import {measurementPhotoCounts} from "@/server/gallery";
 import { ExerciseLinksDialog } from "../../programs/exercise-links-dialog";
@@ -22,6 +24,7 @@ import { OutcomeArea } from "./outcome";
 import { workoutSuggestions } from "@/lib/suggest-server";
 import { SuggestionCard } from "@/components/coach/suggestion-card";
 import { DeclarationPanel } from "./declaration";
+import { certificateState } from "@/server/certificate";
 import { clientDeclaration } from "@/server/declaration";
 import "./profile.css";
 
@@ -34,7 +37,7 @@ const scoreLabel: Record<string, string> = { energy: "אנרגיה", sleep: "ש�
 export default async function ClientProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<GalleryQuery & ProfileQuery & { tab?: string; pain?: string; payments?:string; restrictions?:string }> }) {
   const s = await requireCoach();
   const { id } = await params; const sp = await searchParams;
-  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   const p = await loadClientProfile(id,sp);
   if (!p) notFound();
   const tab = (tabs.find(([k]) => k === sp.tab)?.[0] ?? (sp.pain ? "overview" : "overview")) as Tab;
@@ -70,6 +73,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const today = localDate(new Date());
   const showDeclaration = tab === "overview" && p.client.active;
   const declaration = showDeclaration ? await clientDeclaration(id) : null;
+  const certificates = showDeclaration ? await certificateState(id) : { needed: false, files: [] };
   const db = await requestDb();
   const pageNo=(n?:string)=>n && /^[1-9]\d{0,6}$/.test(n)?Number(n):1;
   const payments=pageNo(sp.payments), restrictions=pageNo(sp.restrictions);
@@ -123,7 +127,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         {tabs.map(([k, l]) => <Link key={k} href={`/coach/clients/${id}?tab=${k}`} aria-current={tab === k ? "page" : undefined}>{l}</Link>)}
       </nav>
 
-      {showDeclaration && <DeclarationPanel declaration={declaration} />}
+      {showDeclaration && <DeclarationPanel declaration={declaration} certificates={certificates} />}
       {tab === "overview" && <SuggestionCard items={suggestions} relationshipId={id} />}
       {tab === "overview" && s.caps.owner && p.client.active && onboardingRes?.data && (
         <section className="panel stack" style={{ gap: 10 }} aria-labelledby="cc-t">
@@ -270,7 +274,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                           <tr key={pay.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
                             <td className="num">{formatShortDate(pay.received_on)}</td>
                             <td className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: pay.currency || "ILS", minimumFractionDigits: 2 }).format(pay.amount_minor / 100)}</td>
-                            <td>{pay.method}</td>
+                            <td>{METHOD_LABELS[pay.method] ?? pay.method}</td>
                             <td className="num">{pay.external_reference}</td>
                             <td>
                               {pay.status==="reversed"? "בוטל" : <>

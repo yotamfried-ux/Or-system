@@ -1,10 +1,16 @@
 "use client";
-import {useActionState,type ReactNode} from "react";
-import {manageBusiness} from "./console-actions";
+import {startTransition,useActionState,type ReactNode} from "react";
+import {attemptState,noAnswer} from "@/lib/attempt";
+import {manageBusiness,type ConsoleResult} from "./console-actions";
 
 export function ConsoleForm({action,id,children,label}:{action:string;id:string;children:ReactNode;label:string}) {
-  const [message,submit,pending]=useActionState(manageBusiness,"");
-  return <form className="stack" action={submit}>
+  const [result,submit,pending]=useActionState<ConsoleResult|null,FormData>(attemptState<ConsoleResult|null>(manageBusiness,()=>({ok:false,text:noAnswer})),null);
+  // Submitted by hand: a form with an action is emptied by React even when the server refuses it.
+  return <form className="stack" onSubmit={e=>{
+    e.preventDefault();
+    const form=new FormData(e.currentTarget);
+    startTransition(()=>submit(form));
+  }}>
     <input type="hidden" name="action" value={action}/>
     <input type="hidden" name="id" value={id}/>
     <fieldset className="stack" style={{border:0,minWidth:0,padding:0}} disabled={pending}>
@@ -13,6 +19,6 @@ export function ConsoleForm({action,id,children,label}:{action:string;id:string;
       {action!=="draft"&&<label><input type="checkbox" required name="confirmed"/> בדקתי את הפרטים ואני מאשרת את הפעולה</label>}
       <button className="btn btn--quiet">{pending?"שומרת…":label}</button>
     </fieldset>
-    {message&&<p role="status">{message}</p>}
+    {result&&<p role={result.ok?"status":"alert"}>{result.text}</p>}
   </form>;
 }

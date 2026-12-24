@@ -5,6 +5,9 @@ export const cleanPhone = (text: string) => text.normalize("NFKC")
 /** Same rule as the phone columns in the database, plus enough digits to be a number someone can call. */
 export const validPhone = (text: string) => /^[+0-9() .-]{5,35}$/.test(text) && text.replace(/\D/g, "").length >= 7;
 
+/** A local number typed into a search (050…, 050-1…) also finds the same number saved with the country code. */
+export const phoneQuery = (text: string) => /^0[\d() -]{2,}$/.test(text.trim()) ? text.trim().replace(/\D/g, "").slice(1) : text;
+
 /** Digits for a wa.me link. A local Israeli number (050…) gets the country code; anything unclear gets no link. */
 export function waNumber(phone: string): string | null {
   const text = phone.trim(), digits = text.replace(/\D/g, "");

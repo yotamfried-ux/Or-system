@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -18,7 +19,7 @@ export function CancellationButton({ id, revision, pending: isPending, deadline 
           <Dialog.Description className="muted">{isPending ? "המסגרת תמשיך כרגיל." : "הבקשה נשמרת עם תאריך היום. מועד ההודעה המוקדמת והתנאים נקבעים לפי התקנון שנחתם. אור תיצור קשר לגבי ההמשך."}{deadline ? ` מועד אחרון לפי התקנון: ${formatShortDate(deadline)}.` : ""}</Dialog.Description>
           {err && <p className="banner banner--urgent" role="alert" style={{ marginTop: 12 }}>{err}</p>}
           <div className="dialog-actions">
-            <button className="btn btn--primary" disabled={busy} onClick={() => start(async () => { setErr(null); const r = await membershipRequest(id, revision, action, request.current ??= crypto.randomUUID())
+            <button className="btn btn--primary" disabled={busy} onClick={() => start(async () => { setErr(null); const r = await attempt(() => membershipRequest(id, revision, action, request.current ??= crypto.randomUUID()))
                 .catch(()=>({ok:false as const,message:"לא התקבל אישור. אפשר לנסות לשלוח שוב."})); if (r.ok) { setOpen(false); router.refresh(); } else setErr(r.message); })}>{busy ? "שולח…" : isPending ? "כן, להמשיך במסגרת" : "שליחת הבקשה"}</button>
             <Dialog.Close asChild><button className="btn btn--ghost">חזרה</button></Dialog.Close>
           </div>
@@ -34,7 +35,7 @@ export function PrivacyForm() {
   const [kind, setKind] = useState("access"); const [details, setDetails] = useState(""); const [confirm, setConfirm] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   return (
-    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!confirm) { setConfirm(true); return; } start(async () => { const r = await privacyRequest(kind, details); setMsg({ ok: r.ok, text: r.ok ? "הבקשה נשלחה. התשובה תגיע בתוך המועד הקבוע בחוק." : r.message }); setConfirm(false); if (r.ok) { setDetails(""); router.refresh(); } }); }}>
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!confirm) { setConfirm(true); return; } start(async () => { const r = await attempt(() => privacyRequest(kind, details)); setMsg({ ok: r.ok, text: r.ok ? "הבקשה נשלחה. התשובה תגיע בתוך המועד הקבוע בחוק." : r.message }); setConfirm(false); if (r.ok) { setDetails(""); router.refresh(); } }); }}>
       <div className="field"><label htmlFor="pr-kind">סוג הבקשה</label><select id="pr-kind" className="select" value={kind} onChange={(e) => { setKind(e.target.value); setConfirm(false); }}>{kindLabel.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
       <div className="field"><label htmlFor="pr-det">פרטים <span className="meta">(רשות)</span></label><textarea id="pr-det" className="textarea" maxLength={2000} value={details} onChange={(e) => setDetails(e.target.value)} /></div>
       {confirm && <p className="banner banner--info" role="status">לשלוח בקשת “{kindLabel.find(([k]) => k === kind)?.[1]}”? לחיצה נוספת תאשר.</p>}

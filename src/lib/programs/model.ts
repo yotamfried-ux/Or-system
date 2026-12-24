@@ -1,7 +1,8 @@
 // Program builder model + validation mirroring publish_program_v1 / validate_set_prescription
 // (supabase/migrations/20261130000300_training.sql). The server remains authoritative.
 export type GroupType = "regular" | "superset" | "drop_set" | "giant_set";
-export type SetRx = { reps: number | ""; rest_seconds: number | ""; rpe?: number | ""; rir?: number | ""; notes?: string };
+/** Numbers stay as typed while editing ("8." is on its way to 8.5) and become numbers on publishing. */
+export type SetRx = { reps: number | string; rest_seconds: number | string; rpe?: number | string; rir?: number | string; notes?: string };
 export type ExerciseRx = { uid: string; exercise_id: string; name: string; sets: SetRx[] };
 export type Group = { uid: string; type: GroupType; exercises: ExerciseRx[] };
 export type Workout = { uid: string; key: string; name: string; classification: string; groups: Group[] };
@@ -22,11 +23,14 @@ export function groupProblem(g: Group): string | null {
   return null;
 }
 
+const numeric = (v: number | string | undefined) => v === undefined || String(v).trim() === "" ? null : Number(String(v).replace(",", "."));
+
 export function setProblem(s: SetRx): string | null {
-  if (s.reps === "" || !Number.isInteger(s.reps) || s.reps < 1 || s.reps > 1000) return "חזרות: מספר שלם בין 1 ל-1000";
-  if (s.rest_seconds === "" || !Number.isInteger(s.rest_seconds) || s.rest_seconds < 0 || s.rest_seconds > 3600) return "מנוחה: 0 עד 3600 שניות";
-  if (s.rpe !== undefined && s.rpe !== "" && (s.rpe < 1 || s.rpe > 10)) return "RPE בין 1 ל-10";
-  if (s.rir !== undefined && s.rir !== "" && (!Number.isInteger(s.rir) || s.rir < 0 || s.rir > 20)) return "RIR בין 0 ל-20";
+  const reps = numeric(s.reps), rest = numeric(s.rest_seconds), rpe = numeric(s.rpe), rir = numeric(s.rir);
+  if (reps === null || !Number.isInteger(reps) || reps < 1 || reps > 1000) return "חזרות: מספר שלם בין 1 ל-1000";
+  if (rest === null || !Number.isInteger(rest) || rest < 0 || rest > 3600) return "מנוחה: 0 עד 3600 שניות";
+  if (rpe !== null && !(rpe >= 1 && rpe <= 10)) return "RPE בין 1 ל-10";
+  if (rir !== null && (!Number.isInteger(rir) || rir < 0 || rir > 20)) return "RIR בין 0 ל-20";
   if (s.notes && s.notes.length > 2000) return "הערה ארוכה מדי";
   return null;
 }
@@ -54,9 +58,10 @@ export function toPayload(workouts: Workout[]) {
   return workouts.map((w) => ({
     key: w.key, name: w.name.trim(), classification: w.classification,
     groups: w.groups.map((g) => ({ type: g.type, exercises: g.exercises.map((e) => ({ exercise_id: e.exercise_id, sets: e.sets.map((s) => {
-      const out: Record<string, unknown> = { reps: Number(s.reps), rest_seconds: Number(s.rest_seconds) };
-      if (s.rpe !== undefined && s.rpe !== "") out.rpe = Number(s.rpe);
-      if (s.rir !== undefined && s.rir !== "") out.rir = Number(s.rir);
+      const out: Record<string, unknown> = { reps: numeric(s.reps), rest_seconds: numeric(s.rest_seconds) };
+      const rpe = numeric(s.rpe), rir = numeric(s.rir);
+      if (rpe !== null) out.rpe = rpe;
+      if (rir !== null) out.rir = rir;
       if (s.notes?.trim()) out.notes = s.notes.trim();
       return out;
     }) })) })),

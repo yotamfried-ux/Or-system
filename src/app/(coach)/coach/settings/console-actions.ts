@@ -3,9 +3,12 @@ import {requireCoach} from "@/lib/session";
 import {asUser} from "@/server/trainee";
 import {revalidatePath} from "next/cache";
 
-export async function manageBusiness(_:string,form:FormData) {
+export type ConsoleResult={ok:boolean;text:string};
+const refused=(text:string):ConsoleResult=>({ok:false,text});
+
+export async function manageBusiness(_:ConsoleResult|null,form:FormData):Promise<ConsoleResult> {
   const s=await requireCoach();
-  if(!s.caps.owner) return "נדרשת הרשאת בעלת העסק.";
+  if(!s.caps.owner) return refused("נדרשת הרשאת בעלת העסק.");
   const field=(name:string)=>String(form.get(name)??"").trim();
   const action=field("action"),id=field("id"),reason=field("reason"),revision=field("revision")||null;
   try {
@@ -33,14 +36,14 @@ export async function manageBusiness(_:string,form:FormData) {
       else throw Error("invalid_action");
     });
     revalidatePath("/coach/settings");
-    return action==="draft"?"הטיוטה נשמרה. בדקו את הגרסה השמורה לפני פרסום.":"הפעולה נרשמה.";
+    return {ok:true,text:action==="draft"?"הטיוטה נשמרה. בדקו את הגרסה השמורה לפני פרסום.":"הפעולה נרשמה."};
   } catch(e) {
     const err=e as {code?:string;message?:string};
-    if(err.message==="step_up_required") return "יש לבצע אימות דו־שלבי עדכני.";
-    if(err.code==="40001") return "הגרסה השתנתה. רעננו ובדקו את העדכון לפני שמירה.";
-    if(err.code==="23505") return "קוד המסלול או מזהה הבקשה כבר בשימוש.";
-    if(err.message==="sessions_not_applicable") return "מספר מפגשים מתאים למסלול אישי או קבוצתי בלבד.";
-    if(e instanceof SyntaxError) return "יש להזין את הזכויות כאובייקט JSON תקין.";
-    return "לא התקבל אישור. בדקו הרשאות, שדות ותאריכי תוקף ורעננו לפני ניסיון נוסף.";
+    if(err.message==="step_up_required") return refused("יש לבצע אימות דו־שלבי עדכני.");
+    if(err.code==="40001") return refused("הגרסה השתנתה. רעננו ובדקו את העדכון לפני שמירה.");
+    if(err.code==="23505") return refused("קוד המסלול או מזהה הבקשה כבר בשימוש.");
+    if(err.message==="sessions_not_applicable") return refused("מספר מפגשים מתאים למסלול אישי או קבוצתי בלבד.");
+    if(e instanceof SyntaxError) return refused("יש להזין את הזכויות כאובייקט JSON תקין.");
+    return refused("לא התקבל אישור. בדקו הרשאות, שדות ותאריכי תוקף ורעננו לפני ניסיון נוסף.");
   }
 }

@@ -1,3 +1,4 @@
+import { isUuid } from "@/lib/uuid";
 import {Collection} from "@/components/collection/field";
 import { Upload } from "@/components/media";
 import Link from "next/link";
@@ -15,7 +16,7 @@ export const metadata = { title: "שאלון מעקב" };
 export default async function CheckinPage({ params }: { params: Promise<{ id: string }> }) {
   const s = await requireService();
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/.test(id) || !s.relationshipId) notFound();
+  if (!isUuid(id) || !s.relationshipId) notFound();
   const storeDb = await requestDb();
   const c = must(await storeDb.from("checkins").select("id, status, scheduled_date, period_start, overdue_at, submitted_at").eq("id", id).maybeSingle(), true);
   if (!c) notFound();

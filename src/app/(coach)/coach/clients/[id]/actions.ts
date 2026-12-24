@@ -1,4 +1,5 @@
 "use server";
+import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
 import { localRangeToUtc } from "@/lib/dates";
 import { randomUUID } from "node:crypto";
@@ -159,5 +160,17 @@ export async function updateCustomerContact(
   } catch (error) { return toActionError(error instanceof Error ? error : null); }
   revalidatePath(`/coach/clients/${relationshipId}`);
   revalidatePath("/coach/clients");
+  return { ok: true, data: null };
+}
+
+/** A personal schedule for the follow-up questionnaires, in place of the one for everyone. */
+export async function saveFollowup(id: string, form: FormData): Promise<ActionResult<null>> {
+  await requireCoach();
+  const date = String(form.get("date") ?? ""), hour = String(form.get("hour") ?? "");
+  if (!/^2[01]\d{2}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}/.test(hour)) return { ok: false, code: "invalid_followup", message: "בדקו את היום ואת השעה של שאלון המעקב." };
+  try {
+    await asUser((db) => db.query("select or_private.set_followup($1,$2,$3,$4,$5)", [id, date, hour, form.has("weekly"), form.has("enabled")]));
+  } catch (error) { return toActionError(error as { message: string; code?: string }); }
+  revalidatePath("/coach", "layout");
   return { ok: true, data: null };
 }

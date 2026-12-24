@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import { useState, useTransition } from "react";
 import { sendMessage } from "@/components/chat/actions";
 
@@ -13,7 +14,7 @@ export function UpgradeOptions({ relationshipId, options }: { relationshipId: st
         <li key={o.code} className={`acc-plan${sent === o.code ? " is-sent" : ""}`}>
           <span><b>{o.title}</b><span className="meta">{o.detail}</span></span>
           <button type="button" className="btn btn--sm btn--quiet" disabled={busy || sent !== null} aria-label={`בקשת מעבר ל${o.title}`}
-            onClick={() => start(async () => { setErr(null); const r = await sendMessage(relationshipId, crypto.randomUUID(), `היי אור, אשמח לעבור למסלול "${o.title}". אפשר לדבר על זה?`); if (r.ok) setSent(o.code); else setErr(r.message); })}>
+            onClick={() => start(async () => { setErr(null); const r = await attempt(() => sendMessage(relationshipId, crypto.randomUUID(), `היי אור, אשמח לעבור למסלול "${o.title}". אפשר לדבר על זה?`)); if (r.ok) setSent(o.code); else setErr(r.message); })}>
             {sent === o.code ? "נשלח" : "בקשת מעבר"}</button>
         </li>))}</ul>
       {sent && <p className="banner banner--ok" role="status">הבקשה נשלחה לאור בצ׳אט. אור תחזור אליך עם הפרטים, והשינוי ייכנס לתוקף רק אחרי אישור.</p>}
