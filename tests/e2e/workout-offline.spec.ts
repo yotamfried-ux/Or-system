@@ -1,5 +1,6 @@
 import type {BrowserContext} from "@playwright/test";
 import {expect,test,type Page} from "./test";
+import {auditState,reflow} from "../accessibility/check";
 import {coachAndTrainee,createAccount,login,rpc,sql,workoutToday} from "./fixtures";
 
 // Opening a running workout again without a connection (public/workout-sw.js, src/app/offline, src/lib/device.ts).
@@ -29,6 +30,9 @@ test("a running workout opens again without a connection, takes sets, and sends 
   await page.reload();
   await expect(page.getByText("אין חיבור, והאימון נפתח מהמכשיר")).toBeVisible();
   await expect(weight(page)).toHaveValue("22.5");
+  // Nothing covers the notice, and the screen is as accessible as the page it stands for.
+  expect(await page.evaluate(()=>document.querySelector(".wk .banner")!.getBoundingClientRect().top>=document.querySelector(".wk-top")!.getBoundingClientRect().bottom)).toBe(true);
+  await auditState(page,"/offline workout"); await reflow(page,"/offline workout");
   const second=page.getByLabel("משקל בקילוגרם, סט 2").first();
   await second.fill("25"); await second.blur();
   await page.reload();
@@ -37,6 +41,7 @@ test("a running workout opens again without a connection, takes sets, and sends 
   await page.goto("/app/calendar");
   await expect(page.getByRole("heading",{name:"אין חיבור לאינטרנט"})).toBeVisible();
   await expect(page.getByText("עם כל הסטים שסומנו")).toBeVisible();
+  await auditState(page,"/offline"); await reflow(page,"/offline");
   await page.getByRole("link",{name:"חזרה לאימון"}).click();
   await expect(second).toHaveValue("25");
   expect(page.url()).toContain(url);
