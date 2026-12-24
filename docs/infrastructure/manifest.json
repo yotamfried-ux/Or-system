@@ -10,7 +10,9 @@
     "staging": {
       "hosting": "Google Cloud Run (or-review-staging, us-central1)",
       "url": "https://or-review-staging-dtghxha5oq-uc.a.run.app",
-      "database": "Google Cloud SQL PostgreSQL 15 (or-review-pg / or_review_db)",
+      "database": "Google Cloud SQL PostgreSQL 15 (or-review-pg / or_demo_db, login or_demo_runtime)",
+      "purpose": "Demo site for usability review. Invented people only",
+      "operations": ".github/workflows/demo-site.yml",
       "auth": "First-party Cloud SQL session + Postgres RLS shim (migrating from Supabase Auth)",
       "storage": "Not provisioned for app uploads yet (GCS planned)"
     },
@@ -35,7 +37,7 @@
     {
       "name": "Google Cloud SQL",
       "status": "ACTIVE",
-      "resource": "or-review-pg (POSTGRES_15, or_review_db)"
+      "resource": "or-review-pg (POSTGRES_15, or_system_db and or_demo_db; or_review_db kept unused)"
     },
     {
       "name": "Google Secret Manager",
