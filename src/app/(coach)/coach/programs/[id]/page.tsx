@@ -9,11 +9,13 @@ import { must } from "@/lib/db/must";
 import { options } from "./options";
 import { fromStored, type GroupType, type SetRx } from "@/lib/programs/model";
 import { Builder } from "./builder";
+import { ManageProgram } from "./manage";
+import { VersionView } from "./version-view";
 import "./builder.css";
 
 export const metadata = { title: "בניית תוכנית" };
 
-export default async function ProgramBuilderPage({ params,searchParams }: { params: Promise<{ id: string }>;searchParams:Promise<{kind?:string;who?:string;draft?:string;review?:string}> }) {
+export default async function ProgramBuilderPage({ params,searchParams }: { params: Promise<{ id: string }>;searchParams:Promise<{kind?:string;who?:string;draft?:string;review?:string;version?:string}> }) {
   await requireCoach();
   const { id } = await params;
   const isNew = id === "new";
@@ -23,6 +25,7 @@ export default async function ProgramBuilderPage({ params,searchParams }: { para
     options("exercise","",1), options("client","",1), defaults()
   ]);
   let name = "", version = 0, workouts: ReturnType<typeof fromStored> = [];
+  let archived = false;
   let programId = isNew ? crypto.randomUUID() : id;
   let initialTemplate:{kind:string;who:string;revision:number}|null=null;
   if(isNew) {
@@ -57,16 +60,20 @@ export default async function ProgramBuilderPage({ params,searchParams }: { para
     }
   }
   if (!isNew) {
-    const p = must(await storeDb.from("programs").select("name, latest_version").eq("id", id).maybeSingle(), true);
+    const p = must(await storeDb.from("programs").select("name, latest_version, archived_at").eq("id", id).maybeSingle(), true);
     if (!p) notFound();
-    const v = must(await storeDb.from("program_versions").select("workouts").eq("program_id", id).eq("version", p.latest_version).maybeSingle(), true);
-    name = p.name; version = p.latest_version;
+    const {version:asked}=await searchParams;
+    const earlier=asked&&/^[1-9]\d{0,7}$/.test(asked)&&Number(asked)<p.latest_version?Number(asked):null;
+    const v = must(await storeDb.from("program_versions").select("name, workouts, published_at").eq("program_id", id).eq("version", earlier ?? p.latest_version).maybeSingle(), true);
+    name = p.name; version = p.latest_version; archived = p.archived_at !== null;
     let n = 0;
     workouts = fromStored((v?.workouts ?? []) as { key: string; name: string; classification: string; groups: { type: GroupType; exercises: { exercise_id: string; display_name?: string; sets: SetRx[] }[] }[] }[], () => `u${n++}`);
+    if (earlier && !v) notFound();
+    if (earlier && v) return <VersionView id={id} name={v.name} version={earlier} latest={version} publishedAt={v.published_at} workouts={workouts} archived={archived} />;
   }
 
   const {review}=await searchParams;
   const page=review&&/^[1-9]\d{0,7}$/.test(review)?Number(review):1;
   const suggestions=isNew?[]:await recommendations(programId,prefs.weeks,page);
-  return <Builder key={programId+"-"+initialTemplate?.revision} reviewPage={page} prefs={prefs} suggestions={suggestions} programId={programId} initialName={name} initialWorkouts={workouts} version={version} library={lib} clients={clients} template={initialTemplate} />;
+  return <Builder key={programId+"-"+initialTemplate?.revision} reviewPage={page} prefs={prefs} suggestions={suggestions} programId={programId} initialName={name} initialWorkouts={workouts} version={version} library={lib} clients={clients} template={initialTemplate}>{isNew ? null : <ManageProgram id={id} name={name} latest={version} archived={archived} />}</Builder>;
 }

@@ -197,6 +197,7 @@ export async function todayAgenda(client:PoolClient,page:number) {
     with events as materialized (
       select id,scheduled_at,relationship_id as rel,state,'individual' as kind,null::text as label
       from calendar_workouts where scheduled_at >= $1 and scheduled_at < $2 and state<>'cancelled'
+        and not exists(select 1 from group_session_participants gp where gp.calendar_workout_id=calendar_workouts.id and gp.removed_at is null)
       union all
       select id,scheduled_at,null,state,'group',label
       from group_sessions where scheduled_at >= $1 and scheduled_at < $2 and state='planned'
@@ -208,7 +209,7 @@ export async function todayAgenda(client:PoolClient,page:number) {
     from visible v left join coach_trainees t on t.id=v.rel left join profiles p on p.id=t.trainee_id
     order by v.scheduled_at,v.kind,v.id`,[r.from,r.to,dashboardSize,(page-1)*dashboardSize]);
   return {total:rows[0]?.total??0,items:rows.map(e=>({...e,at:e.at.toISOString(),href:e.rel?
-    "/coach/clients/"+e.rel+"?tab=training":"/coach/calendar?group="+e.id}))};
+    "/coach/clients/"+e.rel+"?tab=training"+(["in_progress","completed","partial"].includes(e.state)?"&workout="+e.id+"#record":""):"/coach/calendar?group="+e.id}))};
 }
 
 export async function weekSnapshot(clients?: Client[], sharedClient?: PoolClient, activeCount?: number) {

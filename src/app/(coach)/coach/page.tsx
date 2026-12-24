@@ -110,7 +110,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
               {agenda.items.map((e) => (
                 <li key={e.id} className={e.kind === "group" ? "is-group" : ""}>
                   <time className="num" dateTime={e.at}>{formatTime(e.at)}</time>
-                  <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : "אימון אישי"}{e.state === "completed" ? " · בוצע" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
+                  <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : "אימון אישי"}{e.state === "completed" ? " · בוצע · לפירוט" : e.state === "partial" ? " · בוצע חלקית · לפירוט" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
                 </li>
               ))}
             </ul>

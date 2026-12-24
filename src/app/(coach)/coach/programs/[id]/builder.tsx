@@ -9,6 +9,10 @@ import { clearDraft, readDraft, writeDraft, type LocalDraft } from "./local-draf
 import { usePicker } from "./picker";
 import type {Options, Choice} from "./options";
 import { publishProgram,saveTemplate } from "../actions";
+import { loadImpact } from "../assignment-actions";
+import { ImpactText, outcomeText } from "../assignment";
+import type { Impact } from "@/server/coach-training";
+import * as Dialog from "@radix-ui/react-dialog";
 
 type Lib = { id: string; name: string; category: string };
 const uid = () => crypto.randomUUID();
@@ -18,7 +22,8 @@ type Message = { kind: "ok" | "error"; text: string };
 // Publishing or saving a new program moves to its own address, which mounts this screen again. The confirmation goes along.
 let carried: { id: string; msg: Message; at: number } | null = null;
 
-export function Builder({ reviewPage, prefs, suggestions, programId, initialName, initialWorkouts, version, library, clients, template }: {
+export function Builder({ reviewPage, prefs, suggestions, programId, initialName, initialWorkouts, version, library, clients, template, children }: {
+  children?: React.ReactNode;
   reviewPage:number; prefs:Defaults; suggestions:{id:string;name:string;reasons:string[]}[]; programId: string; initialName: string; initialWorkouts: Workout[]; version: number; library: Options; clients: Options; template:{kind:string;who:string;revision:number}|null;
 }) {
   const [accessory,setAccessory]=useState(false);
@@ -47,6 +52,7 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
   const [msg, show] = useState<Message | null>(() => carried?.id === programId && Date.now() - carried.at < 10_000 ? carried.msg : null);
   const setMsg = (next: Message | null) => { carried = next && { id: programId, msg: next, at: Date.now() }; show(next); };
 
+  const [replacing, setReplacing] = useState<Impact | null>(null);
   const [pending, start] = useTransition();
   const w = workouts[active];
   const problems = useMemo(() => validate(name, workouts), [name, workouts]);
@@ -102,10 +108,20 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
     if((original || template) && !approved) return;
     if (problems.length) { setMsg({ kind: "error", text: "יש לתקן את הנקודות שמסומנות לפני פרסום." }); showProblem(); return; }
     start(async () => {
-      const r = await attempt(() => publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null, original ? {approved} : null, template ? {approved,revision:draftRevision} : null));
-      if (r.ok) { published(); setOriginal(null); setApproved(false); setMsg({ kind: "ok", text: `גרסה ${r.data.version} פורסמה${assignTo ? " ושויכה" : ""}. מתאמנות עם גרסה קודמת ממשיכות איתה עד שיוך חדש.` }); router.replace(`/coach/programs/${programId}`); router.refresh(); }
-      else setMsg({ kind: "error", text: r.message });
+      if (assignTo && version) {
+        // Ask before a trainee's current version is replaced.
+        const found = await attempt(() => loadImpact(assignTo, programId, null, workouts.map((x) => x.key)));
+        if (!found.ok) return setMsg({ kind: "error", text: found.message });
+        if (found.data.replaces.length) return setReplacing(found.data);
+      }
+      await publish([]);
     });
+  }
+  async function publish(replaces: string[]) {
+      const r = await attempt(() => publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null, original ? {approved} : null, template ? {approved,revision:draftRevision} : null, replaces));
+      setReplacing(null);
+      if (r.ok) { published(); setOriginal(null); setApproved(false); setMsg({ kind: "ok", text: [`גרסה ${r.data.version} פורסמה${assignTo ? " ושויכה" : ""}.`, r.data.assigned && outcomeText(r.data.assigned), version && "מתאמנות אחרות ממשיכות עם הגרסה שלהן עד שמעדכנים אותן."].filter(Boolean).join(" ") }); router.replace(`/coach/programs/${programId}`); router.refresh(); }
+      else setMsg({ kind: "error", text: r.message });
   }
 
   return (
@@ -138,6 +154,19 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
         </div>
       </header>
 
+      {children}
+      <Dialog.Root open={!!replacing} onOpenChange={(open) => { if (!open && !pending) setReplacing(null); }}>
+        <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
+          <Dialog.Content className="dialog stack" dir="rtl">
+            <Dialog.Title>פרסום והחלפת הגרסה הקודמת</Dialog.Title>
+            <Dialog.Description className="muted">מה ישתנה אחרי האישור:</Dialog.Description>
+            {replacing && <ImpactText impact={replacing} />}
+            <div className="dialog-actions">
+              <button type="button" className="btn btn--primary" disabled={pending} onClick={() => start(() => publish((replacing?.replaces ?? []).map((a) => a.id)))}>{pending ? "מפרסמת…" : "פרסום והחלפה"}</button>
+              <button type="button" className="btn btn--ghost" disabled={pending} onClick={() => setReplacing(null)}>חזרה לעריכה</button>
+            </div>
+          </Dialog.Content></Dialog.Portal>
+      </Dialog.Root>
       {version>0&&<section className="panel stack" aria-label="Deload">
         {(reviewPage>1||suggestions.length>20)&&<nav className="row" aria-label="עמודי המלצות">
           {reviewPage>1&&<button className="btn" onClick={()=>router.replace("?review="+(reviewPage-1),{scroll:false})}>הקודם</button>}

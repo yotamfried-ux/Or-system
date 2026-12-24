@@ -36,12 +36,12 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `public.exercises` | Coach exercise catalog | coach_id; name, instructions, notes (not personal; verify notes) | coach | coach owner; trainee when the exercise is in their program, bonus or session (can_read_exercise) | pending O08 |
 | `public.exercise_alternatives` | Exercise alternatives | none | coach | readable when both exercises are readable (alternatives_read) | pending O08 |
 | `public.exercise_videos` | Exercise video links and review | url (external link); reviewed_by (coach profile id) | coach | coach owner; trainee only when reviewed, not withdrawn and the exercise is readable | pending O08 |
-| `public.programs` | Program header | coach_id; name | coach | coach owner only (programs_read); trainee has no direct read | pending O08 |
+| `public.programs` | Program header | coach_id; name; archived_at | coach | coach owner only (programs_read); trainee has no direct read | pending O08 |
 | `public.program_versions` | Immutable program versions with recipe | workouts jsonb (exercises, sets, notes); not personal | coach | coach owner; trainee on assigned versions (can_read_program_version) | pending O08 |
 | `or_private.program_version_exercises` | Index of exercises per version | none | system | service only (revoked from authenticated) | pending O08 |
-| `public.program_assignments` | Program assigned to a trainee | relationship_id; assigned_at, ended_at | trainee | relationship members (program_assignments_read) | pending O08 |
+| `public.program_assignments` | Program assigned to a trainee | relationship_id; assigned_at, ended_at; replaced_by (the assignment of a newer version) | trainee | relationship members (program_assignments_read) | pending O08 |
 | `public.trainee_bonuses` | Trainee-specific extra prescriptions | relationship_id; prescription jsonb (training data) | trainee | relationship members, when the exercise is readable (trainee_bonuses_read) | pending O08 |
-| `public.calendar_workouts` | Scheduled workouts | relationship_id; scheduled_at, time_zone, state (training schedule); booking_policy_version_id | trainee | relationship members (calendar_read); owner via RPC (scheduled_at, state in recent sessions) | pending O08 |
+| `public.calendar_workouts` | Scheduled workouts | relationship_id; scheduled_at, time_zone, state (training schedule); booking_policy_version_id; series_id (links a weekly booking) | trainee | relationship members (calendar_read); owner via RPC (scheduled_at, state in recent sessions) | pending O08 |
 | `public.workout_sessions` | Workout session log | relationship_id; started_at, finished_at, state (training activity) | trainee | relationship members (workout_sessions_read); owner via RPC (finished_at, state) | pending O08 |
 | `public.workout_items` | Exercises performed in a session | display_name, instructions, exercise_id (training) | trainee | relationship members via session (workout_items_read) | pending O08 |
 | `public.workout_sets` | Set results | weight_kg, reps, rpe, rir, notes (free text; verify health content) | trainee | relationship members via session (workout_sets_read) | pending O08 |
@@ -154,9 +154,14 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `clone_program_v1` | training (program) | coach |
 | `assign_program_v1` | training (assignment) | coach |
 | `end_program_assignment_v1` | training (assignment) | coach |
+| `replace_program_assignment_v1` | training (assignment, newer version; returns planned workout names and times) | coach |
+| `set_program_archived_v1` | training (program) | coach |
 | `schedule_workout_v1` | training (schedule) | coach |
 | `move_workout_v1` | training (schedule) | trainee or coach |
 | `cancel_workout_v1` | training (schedule) | coach |
+| `schedule_series_v1` | training (schedule, weekly booking) | coach |
+| `move_series_v1` | training (schedule, weekly booking) | coach |
+| `cancel_series_v1` | training (schedule, weekly booking) | coach |
 | `trainee_cancel_workout_v1` | training (schedule) | trainee |
 | `open_workout_v1` | training (session) | trainee |
 | `sync_workout_v1` | training (set results: weight, reps) | trainee |

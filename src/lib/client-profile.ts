@@ -10,10 +10,12 @@ export type ClientProfile = Awaited<ReturnType<typeof loadClientProfile>>;
 
 export const profileSections = ["pains","open","programs","future","past","checks","measures"] as const;
 export type ProfileSection = (typeof profileSections)[number];
-export type ProfileQuery = Partial<Record<ProfileSection,string>> & {pain?:string;tab?:string;checkin?:string};
+export type ProfileQuery = Partial<Record<ProfileSection,string>> & {pain?:string;tab?:string;checkin?:string;workout?:string};
 const size=20;
 
 type Assignment = {id:string;programId:string;version:number;name:string;workouts:{key:string;name:string}[]};
+
+const mapW = (w: { id: string; scheduled_at: string; state: string; workout_key: string; assignment_id: string; revision: number }): ProfileWorkout => ({ id: w.id, scheduledAt: w.scheduled_at, state: w.state, workoutKey: w.workout_key, assignmentId: w.assignment_id, revision: w.revision });
 
 /** Everything the coach sees about one trainee, under RLS. Health declarations are NOT readable by the coach (backend policy: trainee-only). */
 export async function loadClientProfile(relationshipId: string, query:ProfileQuery={}) {
@@ -62,7 +64,11 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
       [relationshipId,focus,size+1,offset("open")])),
     storeDb.from("program_assignments").select("id, program_id, program_version, assigned_at").eq("relationship_id", relationshipId).is("ended_at", null).order("assigned_at", { ascending: false }).order("id").limit(size+1).offset(offset("programs")),
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, revision").eq("relationship_id", relationshipId).gte("scheduled_at", now).in("state", ["planned", "in_progress"]).order("scheduled_at").order("id").limit(size+1).offset(offset("future")),
-    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, revision").eq("relationship_id", relationshipId).lt("scheduled_at", now).order("scheduled_at", { ascending: false }).order("id").limit(size+1).offset(offset("past")),
+    // A workout done before its hour is history as well.
+    asUser(db=>db.query<Parameters<typeof mapW>[0]>(`
+      select id,to_char(scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as scheduled_at,state,workout_key,assignment_id,revision::int as revision
+      from calendar_workouts where relationship_id=$1 and (scheduled_at<$2 or state in ('completed','partial'))
+      order by calendar_workouts.scheduled_at desc,id limit $3 offset $4`,[relationshipId,now,size+1,offset("past")])),
     checkQuery.order("scheduled_at", { ascending: false }).order("id").limit(size+1).offset(offset("checks")),
     storeDb.from("progress_metrics").select("measured_on, updated_at, weight_kg, steps, body_fat_percent, note, circumferences_cm").eq("relationship_id", relationshipId).order("measured_on", { ascending: false }).limit(size+1).offset(offset("measures")),
     storeDb.rpc("membership_summary_v1", { p_relationship_id: relationshipId }),
@@ -79,7 +85,7 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
     .in("dedupe_key",keys),true)??[] : [];
   const active=page("programs",must(assigns,true)??[]);
   const next=page("future",must(upcoming,true)??[]);
-  const previous=page("past",must(past,true)??[]);
+  const previous=page("past",past.rows);
   const ids=[...new Set([...active.map(a=>a.id),...[...next,...previous].map(w=>w.assignment_id)])];
   const versions=ids.length ? await asUser(async db=>(await db.query<Assignment>(`
     select a.id,a.program_id as "programId",a.program_version as version,coalesce(p.name,'תוכנית') as name,
@@ -90,7 +96,6 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
     where a.relationship_id=$1 and a.id=any($2::uuid[])`,[relationshipId,ids])).rows) : [];
   // membership_summary_v1 raises when there is no membership; that is a state, not a failure
   if (membership.error && !/membership/.test(membership.error.message)) throw new DataError(membership.error.code ?? "unknown");
-  const mapW = (w: { id: string; scheduled_at: string; state: string; workout_key: string; assignment_id: string; revision: number }): ProfileWorkout => ({ id: w.id, scheduledAt: w.scheduled_at, state: w.state, workoutKey: w.workout_key, assignmentId: w.assignment_id, revision: w.revision });
   return {
     client,
     pages,more,versions,

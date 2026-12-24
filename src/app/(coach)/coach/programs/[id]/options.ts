@@ -5,15 +5,18 @@ import { searchTerm, searchText } from "@/server/exercise-catalog";
 
 export type Choice = {id: string; name: string; category: string};
 export type Options = {items: Choice[]; more: boolean};
-export async function options(kind: "exercise"|"client", query: string, page: number): Promise<Options> {
+export async function options(kind: "exercise"|"client"|"program", query: string, page: number): Promise<Options> {
   await requireCoach();
-  if ((kind !== "exercise" && kind !== "client") || typeof query !== "string" || query.length > 160 ||
+  if (!["exercise","client","program"].includes(kind) || typeof query !== "string" || query.length > 160 ||
       !Number.isSafeInteger(page) || page < 1 || page > 2147483647) throw Error("invalid search");
   const statement = kind === "exercise" ? `
     select e.id,e.name,e.category from public.exercises e
     where e.coach_id=auth.uid() and e.archived_at is null
       and ($1='%%' or ${searchText} ilike $1 escape '!')
-    order by e.name,e.id` : `
+    order by e.name,e.id` : kind === "program" ? `
+    select p.id,p.name,'גרסה '||p.latest_version as category from public.programs p
+    where p.coach_id=auth.uid() and p.archived_at is null and ($1='%%' or p.name ilike $1 escape '!')
+    order by p.updated_at desc,p.id` : `
     select r.id,coalesce(nullif(o.full_name,''),nullif(p.display_name,''),'מתאמנת') as name,'' as category
     from public.coach_trainees r join public.profiles p on p.id=r.trainee_id
     left join public.onboarding o on o.relationship_id=r.id

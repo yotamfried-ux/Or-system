@@ -15,15 +15,14 @@ export function ScheduleForm({ options, defaultRel, defaultDate }: { options: Op
   const [requestId,setRequestId] = useState(() => crypto.randomUUID());
   const [key, setKey] = useState(opt?.workouts[0]?.key ?? "");
   const [date, setDate] = useState(defaultDate); const [time, setTime] = useState("18:00"); const [weeks, setWeeks] = useState(1);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  if (!options.length) return <p className="muted">כדי לשבץ צריך מתאמנת פעילה עם תוכנית משויכת. אפשר לשייך תוכנית מתוך עורך התוכניות.</p>;
-  return (
-    <form className="cal-form" aria-label="שיבוץ אימון" onSubmit={(e) => { e.preventDefault(); setMsg(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; duplicate?: boolean } | null>(null);
+  if (!options.length) return <p className="muted">כדי לשבץ צריך מתאמנת פעילה עם תוכנית משויכת. משייכים מכרטיס המתאמנת, בלשונית אימונים.</p>;
+  const book = (force = false) => { setMsg(null);
       if (pending || !opt || !key) return;
       start(async () => {
         try {
-          const result = await scheduleWorkout({ requestId, assignmentId: opt.assignmentId, workoutKey: key, date, time, weeks });
-          if (!result.ok) return setMsg({ok:false,text:result.message});
+          const result = await scheduleWorkout({ requestId, assignmentId: opt.assignmentId, workoutKey: key, date, time, weeks, force });
+          if (!result.ok) return setMsg({ok:false,text:result.message,duplicate:result.code==="duplicate"});
           const name = opt.workouts.find(w => w.key === key)?.name;
           setMsg({ok:true,text:weeks === 1 ? `שובץ: ${name} ל${opt.name}.` : `שובצו ${weeks} אימונים: ${name} ל${opt.name}, פעם בשבוע באותו יום ובאותה שעה.`});
           setRequestId(crypto.randomUUID());
@@ -32,7 +31,9 @@ export function ScheduleForm({ options, defaultRel, defaultDate }: { options: Op
           setMsg({ok:false,text:"לא התקבל אישור מהשרת. אפשר לנסות שוב עם אותם פרטים."});
         }
       });
-    }}>
+  };
+  return (
+    <form className="cal-form" aria-label="שיבוץ אימון" onChange={() => { if (msg?.duplicate) setMsg(null); }} onSubmit={(e) => { e.preventDefault(); book(); }}>
       <div className="field"><label htmlFor="sc-rel">מתאמנת ותוכנית</label>
         <select id="sc-rel" className="select" disabled={pending} required value={opt?.assignmentId ?? ""} onChange={(e) => {
           setAssignment(e.target.value);
@@ -52,7 +53,8 @@ export function ScheduleForm({ options, defaultRel, defaultDate }: { options: Op
           {[2, 4, 6, 8, 12].map((n) => <option key={n} value={n}>כל שבוע, {n} שבועות</option>)}
         </select></div>
       <button className="btn btn--primary" disabled={pending}><Icon name="calendar" />{pending ? "משבצת…" : "שיבוץ"}</button>
-      {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"} cal-form__msg`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
+      {msg && <div className={`banner ${msg.ok ? "banner--ok" : msg.duplicate ? "banner--warn" : "banner--urgent"} cal-form__msg`} role={msg.ok ? "status" : "alert"}>{msg.duplicate ? <div className="stack-sm"><span>{msg.text}</span>
+        <span className="row"><button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => book(true)}>לשבץ בכל זאת</button><button type="button" className="btn btn--sm btn--ghost" onClick={() => setMsg(null)}>לא לשבץ</button></span></div> : msg.text}</div>}
     </form>
   );
 }
