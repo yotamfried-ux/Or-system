@@ -168,7 +168,7 @@ test("U15 invited trainee completes onboarding: details, health declaration (no)
   await loginAny(page, trainee);
   const end = await begin(page);
   await page.goto("/onboarding");
-  for(const [id,value] of Object.entries({age_years:"31",phone:"050-0000000",city:"חיפה",preferred_address:"את",motivation:"לחזור לשגרה",daily_routine:"עבודה ואימון בערב",previous_experience:"מעט",priorities:"שגרה",success_criteria:"התמדה",consistency:"זמן קבוע"})) {
+  for(const [id,value] of Object.entries({birth_date:"1995-06-15",phone:"050-0000000",city:"חיפה",preferred_address:"את",motivation:"לחזור לשגרה",daily_routine:"עבודה ואימון בערב",previous_experience:"מעט",priorities:"שגרה",success_criteria:"התמדה",consistency:"זמן קבוע"})) {
     await page.locator("#ob-"+id).fill(value);
   }
   for(const [id,value] of Object.entries({tier:"basic",wpw:"3",min:"45",loc:"gym"})) await page.locator("#ob-"+id).selectOption(value);

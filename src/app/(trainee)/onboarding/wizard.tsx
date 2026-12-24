@@ -10,7 +10,7 @@ import type { HealthContent, TermsContent } from "@/lib/onboarding";
 type Draft = Record<string, unknown>;
 import intake from "@/content/intake.json";
 import termsV2 from "@/content/terms-v2.json";
-import { localDate } from "@/lib/dates";
+import { ageOn, localDate } from "@/lib/dates";
 const {background:b,training:t,identity:a}=intake;
 const goals:[string,string][]=[["composition",b[5]],["weight",b[6]],["performance",b[7]],["habits",b[8]]];
 const levels:[string,string][]=[["beginner",t[2]],["returning",t[3]],["intermediate",t[4]],["advanced",t[5]]];
@@ -35,27 +35,22 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
   const set = (k: string, v: unknown) => {setSaved(false);setD(old=>({ ...old, [k]: v }));};
   const arr = (k: string) => (d[k] as string[] | undefined) ?? [];
   const toggle = (k: string, v: string) => set(k, arr(k).includes(v) ? arr(k).filter((x) => x !== v) : [...arr(k), v].slice(0, 4));
-  const txt = (k: string, label: string, opts: { area?: boolean; type?: string; required?: boolean; mode?: "numeric"; hint?: string } = {}) => (
+  const txt = (k: string, label: string, opts: { area?: boolean; type?: string; required?: boolean; hint?: string } = {}) => (
     <div className="field"><label htmlFor={`ob-${k}`}>{label}{opts.required === false && <span className="meta"> (רשות)</span>}</label>
       {opts.hint && <span className="hint" id={`ob-${k}-hint`}>{opts.hint}</span>}
       {opts.area ? <textarea id={`ob-${k}`} aria-describedby={opts.hint ? `ob-${k}-hint` : undefined} className="textarea" maxLength={4000} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} />
-        : <input id={`ob-${k}`} className="input" type={opts.type ?? "text"} inputMode={opts.mode} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} />}</div>
+        : <input id={`ob-${k}`} className="input" type={opts.type ?? "text"} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} />}</div>
   );
   const terms = termsByTier[String(d.tier)] ?? null;
   // Mirrors the server's completion check (save_onboarding_v1: onboarding_fields_required) so gaps surface on this step, not at the end.
-  const required: [string, string][] = [["full_name", "שם מלא"],  ["email", "אימייל"], ["phone", "טלפון"], ["city", "עיר"], ["preferred_address", "איך לפנות אליך"], ["tier", "מסלול"], ["motivation", "מה הביא אותך עכשיו"], ["daily_routine", "איך נראה שבוע רגיל"], ["previous_experience", "ניסיון קודם"], ["workouts_per_week", "אימונים בשבוע"], ["workout_minutes", "אורך אימון"], ["training_location", "איפה נוח להתאמן"]];
+  const required: [string, string][] = [["full_name", "שם מלא"], ["birth_date", "תאריך לידה"], ["email", "אימייל"], ["phone", "טלפון"], ["city", "עיר"], ["preferred_address", "איך לפנות אליך"], ["tier", "מסלול"], ["motivation", "מה הביא אותך עכשיו"], ["daily_routine", "איך נראה שבוע רגיל"], ["previous_experience", "ניסיון קודם"], ["workouts_per_week", "אימונים בשבוע"], ["workout_minutes", "אורך אימון"], ["training_location", "איפה נוח להתאמן"]];
   const saveDetails = (advance=true) => start(async () => { setErr(null);setSaved(false);
-    if(d.birth_date && d.age_years!==null && d.age_years!==undefined && String(d.age_years).trim()) {
-      setErr("יש להזין תאריך לידה או גיל, רק אחד מהשניים."); return;
-    }
-    if(!d.birth_date && d.age_years!=null && String(d.age_years)!=="" && (!/^\d{1,3}$/.test(String(d.age_years)) || Number(d.age_years)>130)) {
-      setErr("יש להזין גיל בשנים שלמות."); return;
-    }
+    const age=d.birth_date ? ageOn(String(d.birth_date)) : null;
+    if(d.birth_date && (age===null || age>130)) { setErr("תאריך הלידה לא תקין. כדאי לבדוק את השנה."); return; }
     const missing = required.filter(([k]) => !String(d[k] ?? "").trim()).map(([, l]) => l);
-    if(!d.birth_date && !String(d.age_years??"").trim()) missing.push("גיל או תאריך לידה");
     if (!arr("goal_choices").length) missing.push("מטרות"); if (!arr("training_levels").length) missing.push("ניסיון באימונים");
     if (advance && missing.length) { setErr(`חסר: ${missing.join(", ")}.`); return; }
-    const patch: Draft = { full_name:d.full_name, birth_date:d.birth_date||null, age_years:d.birth_date ? null : d.age_years === "" || d.age_years == null ? null : Number(d.age_years), email: d.email, phone: d.phone, preferred_address: d.preferred_address, city: d.city, tier: d.tier || null,
+    const patch: Draft = { full_name:d.full_name, birth_date:d.birth_date||null, age_years:null, email: d.email, phone: d.phone, preferred_address: d.preferred_address, city: d.city, tier: d.tier || null,
       motivation: d.motivation, daily_routine: d.daily_routine, previous_experience: d.previous_experience, training_levels: arr("training_levels"), workouts_per_week: Number(d.workouts_per_week) || null,
       workout_minutes: Number(d.workout_minutes) || null, training_location: d.training_location || null, equipment: String(d.equipment_text ?? (arr("equipment").join(", "))).split(",").map((x) => x.trim()).filter(Boolean), goal_choices:arr("goal_choices"), priorities:d.priorities, success_criteria:d.success_criteria, consistency:d.consistency, body_focus:d.body_focus,
       goals:[...new Set(arr("goal_choices").map(k=>k==="performance"?"strength":k==="habits"?"health":"body_composition"))], exercise_preferences: d.exercise_preferences ?? null };
@@ -78,8 +73,8 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
         <Notice notice={onboardingNotice}><form className="panel stack" onSubmit={(e) => { e.preventDefault(); saveDetails(); }}>
           <fieldset disabled={pending} className="stack ob-fields">
           <h2 className="ob-h" tabIndex={-1}>{a[0]}</h2>
-          <p>שדות רשות מסומנים. לתאריך לידה ולגיל מספיק למלא אחד מהם.</p>
-          <div className="ob-grid">{txt("full_name",a[1])}{txt("birth_date","תאריך לידה",{type:"date"})}{txt("age_years", "גיל (במקום תאריך לידה)", { mode: "numeric" })}{txt("email",a[4], { type: "email" })}{txt("phone",a[3], { type: "tel" })}{txt("city",a[5])}{txt("preferred_address", "איך לפנות אליך? (את / אתה / בשם)")}</div>
+          <p>שדות רשות מסומנים.</p>
+          <div className="ob-grid">{txt("full_name",a[1])}{txt("birth_date","תאריך לידה",{type:"date"})}{txt("email",a[4], { type: "email" })}{txt("phone",a[3], { type: "tel" })}{txt("city",a[5])}{txt("preferred_address", "איך לפנות אליך? (את / אתה / בשם)")}</div>
           <div className="field"><label htmlFor="ob-tier">{a[6]}</label><select id="ob-tier" className="select" value={String(d.tier ?? "")} disabled={!!assignedTier} onChange={(e) => {set("tier", e.target.value);setTDone(false);}}><option value="">בחירה</option>{tiers.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>{assignedTier && <span className="meta">המסלול נקבע עם אור.</span>}</div>
           <h2 className="ob-h">{b[0]}</h2>
           {(d.tier==="personal"||d.tier==="group")&&<p>{a[9]}</p>}

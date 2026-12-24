@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localDate, localMidnightUtc, localRangeToUtc, tzOffsetMinutes, weekRange } from "../src/lib/dates";
+import { ageOn, localDate, localMidnightUtc, localRangeToUtc, tzOffsetMinutes, weekRange } from "../src/lib/dates";
 
 // Independent expectations: Israel is UTC+2 in winter and UTC+3 in summer; 2026 DST starts
 // Friday 27 March (02:00 → 03:00) and ends Sunday 25 October (02:00 → 01:00).
@@ -41,4 +41,10 @@ describe("what people read", () => {
       .toEqual(["בוקר טוב", "בוקר טוב", "צהריים טובים", "ערב טוב", "לילה טוב", "לילה טוב"]);
   });
   it("writes a stored calendar date the same way everywhere", () => expect(formatShortDate("2027-06-02")).toBe("2.6.2027"));
+});
+
+describe("age from a birth date", () => {
+  it.each([["2002-08-15", "2026-08-14", 23], ["2002-08-15", "2026-08-15", 24], ["2002-08-15", "2026-12-24", 24],
+    ["2004-02-29", "2027-02-28", 22], ["2004-02-29", "2027-03-01", 23], ["2027-01-01", "2026-12-24", null], ["0002-1", "2026-12-24", null]])(
+    "%s on %s is %s", (birth, today, age) => expect(ageOn(birth, today)).toBe(age));
 });

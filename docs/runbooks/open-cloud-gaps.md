@@ -4,12 +4,12 @@ State read from the live project on 2026-12-22 at 19:31 UTC (`production-ops` �
 
 | # | Gap | State | What is left |
 |---|---|---|---|
-| 1 | Scheduled jobs | **Closed for five of six.** `engagement`, `membership`, `media_deletion`, `export_purge` and `retention` are enabled, and each has a success in `or_private.job_runs`. | `email_delivery` is paused on purpose. Its only run (10:13 UTC) failed. Resume it after gap 6. |
+| 1 | Scheduled jobs | **Closed for five of six.** `engagement`, `membership`, `media_deletion`, `export_purge` and `retention` are enabled, and each has a success in `or_private.job_runs`. | `production-ops` → `resume-mail` resumes `or-email-delivery`, runs it once, and pauses it again if that run fails. |
 | 2 | Point-in-time recovery | **Closed.** On, seven days of logs. | |
 | 3 | On-demand backup during deployment | **Closed.** Deployment 51006101889 created one before its migrations. | |
 | 4 | Restore drill | **Open.** A clone became ready in 19 minutes and was deleted (report). Its data was never compared with the source. | `production-ops` → `restore-drill`. Tried on 2026-12-22 (run 51150052709): it stopped before creating anything, because the deployment account lacks `cloudsql.instances.clone`, `.delete` and `.update`. Grant access as described below, then run it again. |
 | 5 | Deletion protection | **Closed.** On. | |
-| 6 | Email provider | **Open.** On 2026-12-23 `app.orzandbank.com` was verified at Resend and test messages from it were accepted. The queue is empty. The application does not send yet. | The owner saves `RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET` in Secret Manager. Then `production-ops` → `email`, one real message, a look at the queue in `status`, and `or-email-delivery` is resumed. |
+| 6 | Email provider | **Closed.** The application sends through Resend from `app.orzandbank.com` since 2026-12-23. The keys are in Secret Manager, and a real message was delivered and confirmed by the webhook. | Automatic retries and invitation reminders need `or-email-delivery` (gap 1). |
 | 7 | Alerts | **Partly closed.** Four policies are enabled (report). | Send one harmless test alert and confirm that the recipient got it and its recovery message. |
 | 8 | Runtime permissions | **Open.** The application's service account holds `roles/editor` (report), which is far more than it needs. | Replace it with narrow roles, one at a time, with a rollback. |
 | 9 | Old candidate addresses | **Closed.** Deployment 51173843808 closed all of them (`status` run 51180746636 shows one address). Each deployment closes any that a failed release leaves. | |

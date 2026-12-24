@@ -11,7 +11,7 @@ import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { loadClientProfile, workoutLabel, profileSections, type ProfileSection, type ProfileQuery } from "@/lib/client-profile";
 import { requestDb } from "@/lib/db/server";
-import { formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
+import { ageOn, formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { PainSeenButton } from "./pain-seen";
@@ -84,9 +84,10 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       "select or_private.customer_business_page($1,$2,$3) detail",[id,(payments-1)*20,(restrictions-1)*20])).rows[0].detail)
     : null;
   const onboardingRes = s.caps.owner && tab === "overview"
-    ? await db.from("onboarding").select("revision, full_name, email, phone, city").eq("relationship_id", id).maybeSingle()
+    ? await db.from("onboarding").select("revision, full_name, email, phone, city, birth_date, age_years").eq("relationship_id", id).maybeSingle()
     : null;
   const obData = onboardingRes?.data;
+  const age = obData?.birth_date ? ageOn(obData.birth_date) : obData?.age_years ?? null;
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -120,7 +121,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       {tab === "overview" && <SuggestionCard items={suggestions} relationshipId={id} />}
       {tab === "overview" && s.caps.owner && p.client.active && onboardingRes?.data && (
         <section className="panel stack" style={{ gap: 10 }} aria-labelledby="cc-t">
-          <div className="panel-title"><h2 id="cc-t">פרטי קשר וניהול לקוחה</h2></div>
+          <div className="panel-title"><h2 id="cc-t">פרטי קשר וניהול לקוחה</h2>{age !== null && <span className="meta">גיל <bdi className="num">{age}</bdi></span>}</div>
           <CustomerContactEditor
             relationshipId={id}
             revision={onboardingRes.data.revision ?? 0}

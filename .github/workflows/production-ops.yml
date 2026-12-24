@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "status | backup | enable-pitr | restore-drill | scheduler | address | email | indexing"
+        description: "status | backup | enable-pitr | restore-drill | scheduler | address | email | indexing | resume-mail"
         type: choice
-        options: [status, backup, enable-pitr, restore-drill, scheduler, address, email, indexing]
+        options: [status, backup, enable-pitr, restore-drill, scheduler, address, email, indexing, resume-mail]
         default: status
       confirm:
         description: "type PRODUCTION to run anything other than status"
@@ -90,6 +90,9 @@ jobs:
           enabled="$(gcloud services list --enabled --project="$GCP_PROJECT" --filter='config.name=cloudscheduler.googleapis.com' --format='value(config.name)' || true)"
           [[ -n "$enabled" ]] || gcloud services enable cloudscheduler.googleapis.com --project="$GCP_PROJECT" --quiet
           bash scripts/ops/setup-cloud-scheduler.sh --apply
+      - name: Resume mail delivery and prove one run
+        if: inputs.action == 'resume-mail'
+        run: bash scripts/ops/resume-mail.sh
       - name: Change the application address, mail or search visibility
         if: inputs.action == 'address' || inputs.action == 'email' || inputs.action == 'indexing'
         run: bash scripts/ops/runtime-settings.sh "$ACTION"
