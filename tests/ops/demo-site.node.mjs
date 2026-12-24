@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+
+const env = { PATH: process.env.PATH, GCP_PROJECT: "p", GCP_REGION: "r", CLOUDSQL_INSTANCE: "p:r:i", LIVE_SERVICE: "or-system",
+  DEMO_URL: "https://demo.example", LIVE_URL: "https://live.example" };
+const script = readFileSync("scripts/ops/demo-site.sh", "utf8");
+
+test("the demo script refuses to touch the live service", () => {
+  const result = spawnSync("bash", ["scripts/ops/demo-site.sh", "reset"], { encoding: "utf8", env: { ...env, DEMO_SERVICE: "or-system" } });
+  assert.equal(result.status, 2);
+});
+test("the demo login is kept out of the live database and only the demo database is dropped", () => {
+  assert.match(script, /^db=or_demo_db /m);
+  assert.match(script, /revoke connect on database or_system_db from public;/);
+  assert.deepEqual([...script.matchAll(/drop database[^;]*/g)].map(([s]) => s), ["drop database if exists $db with (force)"]);
+});
+test("invented people never get mail that bounces", () => {
+  const data = readFileSync("scripts/ops/demo-data.sql", "utf8");
+  assert.match(data, /current_database\(\) <> 'or_verify'/);
+  assert.match(data, /@resend\.dev/);
+});

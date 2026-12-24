@@ -16,7 +16,7 @@
 | Layer | Provider / Service | Resource / Details | Status |
 | :--- | :--- | :--- | :--- |
 | **Production** | Google Cloud Run | `or-system` (`us-central1`) — `https://or-system-127461815212.us-central1.run.app`, custom address `https://app.orzandbank.com` (mapped 2026-12-23; the bare `orzandbank.com` and `www` are redirected to it by `src/proxy.ts` once their DNS records point to Cloud Run), database `or_system_db` on `or-review-pg`. Deployed only by `.github/workflows/deploy.yml` from `main` | `ACTIVE` |
-| **Staging** | Google Cloud Run | `or-review-staging` (`us-central1`, maxScale 3) — `https://or-review-staging-dtghxha5oq-uc.a.run.app` | `ACTIVE` |
+| **Staging** | Google Cloud Run | `or-review-staging` (`us-central1`, maxScale 3) — `https://or-review-staging-dtghxha5oq-uc.a.run.app`. The demo site for usability review, database `or_demo_db`. Prepared only by `.github/workflows/demo-site.yml` | `ACTIVE` |
 | **Database** | Google Cloud SQL (PostgreSQL 15) | Instance `or-review-pg` (`us-central1-c`, `db-f1-micro`), DB `or_review_db` (48 tables restored) | `ACTIVE` |
 | **Auth & Session** | First-party Cloud SQL session + Postgres RLS shim | `or_session` HMAC-signed HTTP-only cookie + `auth.uid()`/`auth.role()`/`auth.jwt()` SQL shim (`src/lib/cloudsql-client.ts` on active review branch); transitional Supabase env vars remain during cutover | `MIGRATING` |
 | **Object Storage** | Google Cloud Storage | Five private application buckets with public access prevention and uniform access (read 2026-12-22, `docs/evidence/cloud-gaps-findings.md`), plus `run-sources-or-review-client-us-central1` for source deploys | `ACTIVE` (deploy) / `NOT_DEPLOYED` (app uploads) |
@@ -36,7 +36,7 @@
 
 ## 3. Environment Topology
 
-- **Staging (`or-review-staging`)**: Deployed on Cloud Run in `or-review-client` (`us-central1`), connected via Cloud SQL Auth Proxy annotation `or-review-client:us-central1:or-review-pg`. Synthetic demo data only (`REVIEW_DEPLOYMENT=on`).
+- **Staging (`or-review-staging`)**: the demo site. It runs the live image with its own database (`or_demo_db` on `or-review-pg`), its own login (`or_demo_runtime`, which cannot connect to `or_system_db`) and invented people only. `REVIEW_DEPLOYMENT` is unset, so it looks and behaves like production. Mail uses the live sender when the service may read the mail secrets. Photo storage, public registration and scheduled jobs are off. See [demo site](docs/runbooks/demo-site.md). The older `or_review_db` is kept unused.
 - **Production (`or-system`)**: Deployed on Cloud Run in `or-review-client` (`us-central1`) at `https://or-system-127461815212.us-central1.run.app`, connected to `or_system_db` via least-privilege `or_runtime` (`OR_SYSTEM_DATABASE_URL`). Automated CI/CD via GitHub Actions + WIF + Artifact Registry (`docs/handoff/cicd-release-workflow.md`).
 - **Local / CI Verification**: Node 24 + PostgreSQL 15+ (`npm test`, `npm run typecheck`, `npm run build`, `npm run check:inventory`). Do not point local runs at production or other projects' databases.
 
@@ -61,7 +61,7 @@
 
 - **CI Build & Unit/Type/Inventory Checks:** `npm ci && npm audit --audit-level=high && npm test && npm run check:inventory && npm run typecheck && npm run build` (see `cloudbuild.yaml`).
 - **Staging Smoke Check:** `curl -I https://or-review-staging-dtghxha5oq-uc.a.run.app` (HTTP 200 verified).
-- **Cloud Run Deploy (staging):** `gcloud run deploy or-review-staging --project=or-review-client --region=us-central1 --source=.` (only when authorized).
+- **Demo site (staging):** `Demo Site (operator)` workflow, `update` or `reset`.
 
 ---
 

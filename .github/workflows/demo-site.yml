@@ -1,0 +1,71 @@
+name: Demo Site (operator)
+
+# Prepares or-review-staging for usability review: the live image, a separate database and invented people only.
+# Runs only from main. coach_hash is a one-way hash of a long random password that never reaches GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "update (keeps the demo data) | reset (erases it and starts again)"
+        type: choice
+        options: [update, reset]
+        default: update
+      coach_hash:
+        description: "reset only: password hash for the demo coach (src/server/credentials.mjs)"
+        default: ""
+
+concurrency:
+  group: deploy-production-mutate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  demo:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GCP_PROJECT: or-review-client
+      GCP_REGION: us-central1
+      CLOUDSQL_INSTANCE: or-review-client:us-central1:or-review-pg
+      LIVE_SERVICE: or-system
+      LIVE_URL: https://or-system-127461815212.us-central1.run.app
+      DEMO_SERVICE: or-review-staging
+      DEMO_URL: https://or-review-staging-dtghxha5oq-uc.a.run.app
+      ACTION: ${{ inputs.action }}
+      COACH_HASH: ${{ inputs.coach_hash }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Build the invented data on a disposable database
+        if: inputs.action == 'reset'
+        run: |
+          set -euo pipefail
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null; }
+          npm ci --ignore-scripts --no-audit --no-fund >/dev/null
+          export PGPASSWORD="$(openssl rand -hex 24)" SESSION_SECRET="$(openssl rand -hex 32)" REVIEW_DEMO_PASSWORD="$(openssl rand -hex 24)" OR_EPHEMERAL=1
+          docker run -d --name demo-pg -p 127.0.0.1:5439:5432 -e POSTGRES_PASSWORD="$PGPASSWORD" -e POSTGRES_DB=or_verify postgres:15-bookworm >/dev/null
+          docker exec demo-pg bash -c 'apt-get update -qq && apt-get install -y -qq --no-install-recommends postgresql-15-pgtap' >/dev/null
+          for _ in $(seq 1 60); do pg_isready -q -h 127.0.0.1 -p 5439 && break; sleep 1; done
+          export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:5439/or_verify"
+          npm run -s db:reset >/dev/null
+          npm run -s review:seed
+          psql -Xq "$OR_REVIEW_DB_URL" -f scripts/ops/demo-data.sql >/dev/null
+          docker exec demo-pg pg_dump -U postgres --no-owner --no-comments or_verify > "$RUNNER_TEMP/demo.sql"
+          docker rm -f demo-pg >/dev/null
+          echo "DEMO_DUMP=$RUNNER_TEMP/demo.sql" >> "$GITHUB_ENV"
+      - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
+      - name: Serve the demo
+        run: bash scripts/ops/demo-site.sh "$ACTION"

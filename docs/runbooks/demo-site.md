@@ -1,0 +1,14 @@
+# Demo site
+
+`https://or-review-staging-dtghxha5oq-uc.a.run.app` runs the live version with invented people. Use it to try the coach's and the trainee's side without touching real customers.
+
+Run `Demo Site (operator)` (`.github/workflows/demo-site.yml`) from `main`:
+
+- `update` serves the current live version and keeps everything entered in the demo. Run it after a deployment.
+- `reset` erases the demo and rebuilds it. It needs `coach_hash`, made with `passwordHash` in `src/server/credentials.mjs` from a long random password. Give the password to the reviewer privately. It never reaches GitHub.
+
+The coach signs in as `delivered+coach@resend.dev` and has the owner's permissions. To see the trainee's side, the coach invites an address the reviewer owns. The link opens the real joining flow.
+
+**Different from the live site:** no photo upload, no public registration, no automatic reminders. The invented people's addresses belong to the mail provider's test mailbox, so mail to them never bounces.
+
+**Separation:** the demo has its own database and login. `reset` also makes `or_system_db` reachable only for logins that could already open it, and stops if the demo login still can. The two databases share one small instance, so the demo is limited to one application instance and six connections.
