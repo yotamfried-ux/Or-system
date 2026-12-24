@@ -13,6 +13,10 @@ const uid = () => crypto.randomUUID();
 import { prescribed, reducedVolume, type Defaults } from "@/lib/programs/training";
 const num = (v: string): number | "" => (v.trim() === "" ? "" : Number(v));
 
+type Message = { kind: "ok" | "error"; text: string };
+// Publishing or saving a new program moves to its own address, which mounts this screen again. The confirmation goes along.
+let carried: { id: string; msg: Message; at: number } | null = null;
+
 export function Builder({ reviewPage, prefs, suggestions, programId, initialName, initialWorkouts, version, library, clients, template }: {
   reviewPage:number; prefs:Defaults; suggestions:{id:string;name:string;reasons:string[]}[]; programId: string; initialName: string; initialWorkouts: Workout[]; version: number; library: Options; clients: Options; template:{kind:string;who:string;revision:number}|null;
 }) {
@@ -31,7 +35,8 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
   const [selected,setSelected] = useState<Choice|null>(null);
   const assignTo = selected?.id;
   const choices = selected && !customers.items.some(c=>c.id===selected.id) ? [selected,...customers.items] : customers.items;
-  const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [msg, show] = useState<Message | null>(() => carried?.id === programId && Date.now() - carried.at < 10_000 ? carried.msg : null);
+  const setMsg = (next: Message | null) => { carried = next && { id: programId, msg: next, at: Date.now() }; show(next); };
 
   const [pending, start] = useTransition();
   const w = workouts[active];
