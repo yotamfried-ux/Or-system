@@ -29,7 +29,7 @@ test("owner-only preview, photo visibility, stale confirmation, rollback preserv
   await page.getByRole("button",{name:"כניסה"}).click();
   await page.waitForURL(/\/coach/);
   const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aBOgAAAAASUVORK5CYII=","base64");
-  await page.goto("/coach/settings");
+  await page.goto("/coach/settings/business");
   await page.getByText("נכסים לאתר ולמאגר המקצועי",{exact:true}).click();
   const input=page.locator("#landing-media-file");
   await input.setInputFiles({name:"test.png",mimeType:"image/png",buffer:png});
@@ -40,7 +40,7 @@ test("owner-only preview, photo visibility, stale confirmation, rollback preserv
   const {object}=await upload.json();
   const media="/api/v1/landing/media/"+object.slice(8);
   async function save(text:string,asset:string) {
-    await page.goto("/coach/settings");
+    await page.goto("/coach/settings/business");
     await page.getByText("עריכת דף הנחיתה",{exact:true}).click();
     await page.locator('[name="hero.title"]').fill(text);
     await page.locator('[name="contact.area"]').fill("אזור לבדיקה");

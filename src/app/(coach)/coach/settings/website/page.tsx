@@ -52,11 +52,12 @@ export default async function Website({searchParams}:{searchParams:Promise<{vers
       const code=(error as {code?:string}).code;
       redirect(path+"?result="+(code==="40001"?"stale":code==="22023"?"invalid":"unknown"));
     }
-    for(const route of ["/","/online","/coach/settings",path]) revalidatePath(route);
+    for(const route of ["/","/online",path]) revalidatePath(route);
+    revalidatePath("/coach/settings", "layout");
     redirect(path+"?result="+action);
   }
   return <div className="stack" style={{maxWidth:900,width:"100%",marginInline:"auto",overflowWrap:"anywhere",gap:20}}>
-    <Link href="/coach/settings#lp-t">חזרה לעריכת דף הנחיתה</Link>
+    <Link href="/coach/settings/business#lp-t">חזרה לעריכת דף הנחיתה</Link>
     <header className="page-head"><div><h1>סקירת דף הנחיתה</h1>
       <p>{live?"באתר מוצגת גרסה "+live:"הדף לא מפורסם"} · טיוטה שמורה {draft}</p>
     </div></header>

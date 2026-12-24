@@ -226,7 +226,7 @@ test("a questionnaire every two weeks, for one person and for everyone, with the
   await personal.locator("summary").click();
   await expect(personal.getByLabel("תדירות")).toHaveValue("fortnightly");
 
-  await page.goto("/coach/settings");
+  await page.goto("/coach/settings/training");
   const all = page.locator("#followup");
   await all.getByLabel("תדירות").selectOption("fortnightly");
   await all.getByLabel("מועד ראשון").fill("1999-01-01");

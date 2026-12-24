@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export type IconName =
   | "home" | "users" | "list" | "calendar" | "chat" | "chart" | "settings" | "alert" | "check" | "play" | "search" | "plus" | "download"
   | "clock" | "up" | "down" | "video" | "swap" | "file" | "heart" | "more" | "camera" | "send" | "pause" | "reset" | "x" | "user" | "lock"
-  | "arrow" | "back" | "cloud" | "cloudOff" | "edit" | "trash" | "star" | "eye" | "link" | "dumbbell" | "info" | "logout" | "globe" | "inbox" | "fingerprint" | "menu" | "minus";
+  | "arrow" | "back" | "cloud" | "cloudOff" | "edit" | "trash" | "star" | "eye" | "link" | "dumbbell" | "info" | "logout" | "globe" | "inbox" | "fingerprint" | "menu" | "minus" | "card" | "shield";
 
 const paths: Record<IconName, ReactNode> = {
   home: <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />,
@@ -28,6 +28,8 @@ const paths: Record<IconName, ReactNode> = {
   swap: <path d="M7 7.5h12l-3.5-3.5M17 16.5H5l3.5 3.5" />,
   file: <><path d="M7 3.5h7l4.5 4.5V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z" /><path d="M13.5 3.5V8.5h5" /></>,
   heart: <path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10z" />,
+  card: <><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h3" /></>,
+  shield: <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.3 7 9 4.1-1.7 7-4.8 7-9V6z" />,
   minus: <path d="M5 12h14" />,
   menu: <path d="M4.5 7h15M4.5 12h15M4.5 17h15" />,
   more: <path d="M5.5 12h.01M12 12h.01M18.5 12h.01" />,

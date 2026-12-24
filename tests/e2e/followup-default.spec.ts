@@ -10,7 +10,7 @@ test("one follow-up schedule covers every trainee, and a personal one replaces i
     values('${id}','basic',current_date-2,current_date+90,3);
     update onboarding set birth_date=(or_private.today()-interval '24 years')::date,age_years=null where relationship_id='${id}'`);
   await login(page,coach);
-  await page.goto("/coach/settings");
+  await page.goto("/coach/settings/training");
   const panel=page.locator("#followup");
   await expect(panel).toContainText("כבוי");
   await panel.getByLabel("שעה בישראל").fill("09:30");

@@ -34,7 +34,7 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
   const rel = typeof sp.rel==="string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sp.rel) ? sp.rel : "";
   const roster = pageNumber(sp.roster), events = pageNumber(sp.events);
   const href = (next:CalendarParams) => "/coach/calendar?"+new URLSearchParams({
-    w:week.start,q,rel,roster:String(roster),events:String(events),...next,
+    w:week.start,q,rel,roster:String(roster),events:String(events),...(sp.new==="1"?{new:"1"}:{}),...next,
   });
   // The form is open when it was asked for. Everything it needs is in the address, so "back" closes it and keeps the week.
   const booking = sp.new==="1" || !!q || !!rel || roster>1;
@@ -105,7 +105,7 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
       {group&&<GroupPanel group={group} close={href({})}/>}
       {isUuid(sp.group)&&!group&&<p className="banner banner--info" role="status"><Icon name="info"/>האימון הקבוצתי לא נמצא.</p>}
       {booking&&<section className="panel" aria-labelledby="sc-t" id="new">
-        <div className="panel-title"><h2 id="sc-t">שיבוץ אימון</h2><Link className="meta" href={href({q:"",rel:"",roster:"1"})}>סגירה</Link></div>
+        <div className="panel-title"><h2 id="sc-t">שיבוץ אימון</h2><Link className="meta" href={href({q:"",rel:"",roster:"1",new:""})}>סגירה</Link></div>
         <form role="search" className="row" style={{flexWrap:"wrap",marginBottom:12}} key={q} action="/coach/calendar">
           <input type="hidden" name="w" value={week.start}/>
           <input type="hidden" name="new" value="1"/>

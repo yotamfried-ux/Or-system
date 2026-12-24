@@ -63,8 +63,8 @@ async function edit(form:FormData):Promise<FormAnswer> {
  content.photos=photos;
  const result=await db.rpc("save_landing_draft_v1",{p_expected_revision:revision,p_content:content as never});
  if(result.error) return refuse(result.error.code==="40001"?"stale":"invalid");
- revalidatePath("/coach/settings");
- return {ok:true,go:"/coach/settings?website=saved#lp-t"};
+ revalidatePath("/coach/settings", "layout");
+ return {ok:true,go:"/coach/settings/business?website=saved#lp-t"};
 }
 const statusCopy:Record<string,string>={invalid:"פרטי הטיוטה אינם תקינים. בדקי כותרת, פרטי קשר ותמונות.",saved:"הטיוטה נשמרה. לפרסום יש לאשר בנפרד.",stale:"הטיוטה השתנתה. יש לרענן לפני העריכה.",denied:"נדרשת הרשאת בעלת העסק."};
 export function LandingEditor({snapshot,status}:{snapshot:Snapshot;status?:string}) {

@@ -93,3 +93,9 @@
   .ct-today .panel-title { padding-bottom: 8px; margin-bottom: 8px; }
   .ct-today .queue > li { padding: 12px; gap: 8px; }
 }
+.ct-first ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.ct-first a { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none; }
+.ct-first a:hover { text-decoration: underline; }
+.ct-first a > .meta { margin-inline-start: auto; }
+.ct-first a > span:first-child { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; flex: none; }
+.ct-first .is-done { background: var(--hi); border-color: var(--ink) !important; }

@@ -3,19 +3,19 @@ import { reflow } from "../accessibility/check";
 import { coachAndTrainee, login, sql } from "./fixtures";
 
 // Only refused values are sent from the shared settings (catalog, booking policy, landing page), so other tests are not affected.
-async function owner(page: Page) {
+async function owner(page: Page, section: string) {
   const { coach } = await coachAndTrainee();
   sql(`insert into or_private.owner_grants(profile_id) values('${coach.id}') on conflict do nothing`);
   await login(page, coach);
   sql(`update auth.sessions set aal='aal2',factor_at=now() where user_id='${coach.id}'`);
-  await page.goto("/coach/settings");
+  await page.goto(`/coach/settings/${section}`);
   return coach;
 }
 const guide = (page: Page) => page.locator("[data-required-guide]");
 
 test("a refused landing page draft marks the field and keeps the text", async ({ page }) => {
   test.setTimeout(90000);
-  await owner(page);
+  await owner(page, "business");
   const rows = () => sql("select md5(string_agg(d::text,'')) from public.landing_drafts d"), before = rows();
   const s = page.locator("section[aria-labelledby=lp-t]");
   await s.locator("summary", { hasText: "עריכת דף הנחיתה" }).click();
@@ -43,7 +43,7 @@ test("a refused landing page draft marks the field and keeps the text", async ({
 
 test("a refused booking policy marks the field and keeps the values", async ({ page }) => {
   test.setTimeout(90000);
-  await owner(page);
+  await owner(page, "booking");
   const before = sql("select count(*) from business_setting_versions");
   const s = page.locator("section[aria-labelledby=bk-t]");
   await s.locator("summary", { hasText: "עריכת טיוטת" }).click();
@@ -68,7 +68,7 @@ test("a refused booking policy marks the field and keeps the values", async ({ p
 
 test("a refused plan draft marks the field and keeps the values", async ({ page }) => {
   test.setTimeout(90000);
-  await owner(page);
+  await owner(page, "prices");
   const plans = () => sql("select count(*) from plan_versions"), before = plans();
   await page.locator("#catalog summary", { hasText: "יצירת מסלול" }).click();
   const f = page.locator("#catalog form").first();
@@ -91,7 +91,7 @@ test("a refused plan draft marks the field and keeps the values", async ({ page 
 });
 
 test("refused training defaults mark the field and keep the values; a good value is saved", async ({ page }) => {
-  await owner(page);
+  await owner(page, "training");
   const s = page.locator("#training"), save = s.getByRole("button", { name: "שמירת ברירות מחדל" });
   const max = await s.locator("[name=rep_max]").inputValue();
   await s.locator("[name=rep_min]").fill(String(Number(max) + 1));

@@ -225,10 +225,10 @@ test("the calendar warns about a double booking, and a weekly series moves and c
 test("the calendar says why a client is missing, and names the hour that summer time skips", async ({ page }) => {
   const { coach, relationshipId } = await coachAndTrainee();
   await login(page, coach);
-  await page.goto("/coach/calendar");
+  await page.goto("/coach/calendar?new=1");
   await expect(page.getByText("בלי תוכנית פעילה, ולכן לא ברשימה")).toContainText("מתאמנת בדיקה");
   await workoutToday(coach, relationshipId);
-  await page.goto("/coach/calendar");
+  await page.goto("/coach/calendar?new=1");
   await expect(page.getByText("בלי תוכנית פעילה")).toHaveCount(0);
   const form = page.getByRole("form", { name: "שיבוץ אימון" });
   await form.getByLabel("תאריך").fill("2027-03-26");

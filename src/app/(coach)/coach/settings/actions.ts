@@ -20,7 +20,7 @@ export async function setLeadStatus(id:string,changed:string|null,status:"new"|"
   try {
     await asUser(db=>db.query("select or_private.change_lead($1,$2,$3,$4)",
       [id,changed,status,status==="closed"?reason?.trim():null]));
-    revalidatePath("/coach/settings");
+    revalidatePath("/coach/settings", "layout");
     return {ok:true,data:null};
   } catch(error) {
     return toActionError(error as {code?:string;message?:string});
@@ -58,7 +58,7 @@ export async function saveAndPublishBusinessSetting(
   } catch (error) {
     return toActionError(error instanceof Error ? error : null);
   }
-  revalidatePath("/coach/settings");
+  revalidatePath("/coach/settings", "layout");
   return { ok: true, data: id };
 }
 
@@ -71,7 +71,7 @@ export async function updatePiControls(localMeasurement: boolean, researchExport
     p_research_export: researchExport,
   });
   if (error) return toActionError(error);
-  revalidatePath("/coach/settings");
+  revalidatePath("/coach/settings", "layout");
   return { ok: true, data: null };
 }
 
@@ -83,7 +83,7 @@ export async function buildPiReport(windowStart: string): Promise<ActionResult<u
     const data=await asUser(async db=>(await db.query(
       "select or_private.pi_owner_build($1::date) as result",[windowStart]
     )).rows[0].result);
-    revalidatePath("/coach/settings");
+    revalidatePath("/coach/settings", "layout");
     return {ok:true,data};
   } catch(error) {
     return toActionError(error as {code?:string;message?:string});

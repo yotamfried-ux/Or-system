@@ -39,7 +39,7 @@ function Draft({v,today}:{v?:Plan;today:string}) {
   </details>;
 }
 function pager(page:number,total:number,key:string) {
-  const href=(n:number)=>"/coach/settings?"+key+"="+n+"#"+key;
+  const href=(n:number)=>"/coach/settings/"+(key==="catalog"?"prices":"privacy")+"?"+key+"="+n+"#"+key;
   return <nav className="row" aria-label={key==="catalog"?"גרסאות מסלולים":"פניות פרטיות"}>
     {page>1&&<Link href={href(page-1)}>הקודם</Link>}
     <span>עמוד {page} · {total} רשומות</span>

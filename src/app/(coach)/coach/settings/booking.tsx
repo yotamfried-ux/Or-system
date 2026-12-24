@@ -50,7 +50,7 @@ async function submit(operation:"save"|"publish"|"restore",page:number,form:Form
     const {message,code}=error as {message?:string;code?:string};
     return {ok:false,text:code==="40001"||/^stale_|draft_conflict/.test(message??"")?changed:refused};
   }
-  return {ok:true,go:`/coach/settings?booking=${operation==="publish"?"published":"saved"}#bk-t`};
+  return {ok:true,go:`/coach/settings/booking?booking=${operation==="publish"?"published":"saved"}#bk-t`};
 }
 
 function Summary({settings}:{settings:BookingSettings}) {
@@ -148,9 +148,9 @@ export async function BookingEditor({snapshot,status,page}:{snapshot:BookingSnap
         </KeepForm>}
       </details>)}
       {(page>1||snapshot.total>10)&&<nav aria-label="גרסאות מדיניות" className="row">
-        {page>1&&<Link href={`/coach/settings?history=${page-1}#bk-t`}>הקודם</Link>}
+        {page>1&&<Link href={`/coach/settings/booking?history=${page-1}#bk-t`}>הקודם</Link>}
         <span>עמוד {page}</span>
-        {page*10<snapshot.total&&<Link href={`/coach/settings?history=${page+1}#bk-t`}>הבא</Link>}
+        {page*10<snapshot.total&&<Link href={`/coach/settings/booking?history=${page+1}#bk-t`}>הבא</Link>}
       </nav>}
     </details>
   </>;

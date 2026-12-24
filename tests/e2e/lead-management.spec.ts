@@ -20,7 +20,7 @@ test("a lead from the landing page reaches the owner, who marks it contacted and
   await page.getByLabel("סיסמה").fill(owner.password);
   await page.getByRole("button", { name: "כניסה" }).click();
   await page.waitForURL(/\/coach/);
-  await page.goto("/coach/settings");
+  await page.goto("/coach/settings/leads");
   const row = page.getByRole("row").filter({ hasText: name });
   await expect(row).toBeVisible();
   await expect(row).toContainText("חדשה");
@@ -29,7 +29,7 @@ test("a lead from the landing page reaches the owner, who marks it contacted and
   // A reason entered in that window would be discarded by the revision key.
   let release!: () => void;
   const hold = new Promise<void>(resolve => { release = resolve; });
-  await page.route("**/coach/settings", async route => {
+  await page.route("**/coach/settings/leads", async route => {
     if (route.request().method() === "POST") await hold;
     await route.continue();
   });
@@ -64,7 +64,7 @@ test("owner sees counts over the entire lead list and a stale editor cannot clos
   await page.getByLabel("סיסמה").fill(owner.password);
   await page.getByRole("button",{name:"כניסה"}).click();
   await page.waitForURL(/\/coach/);
-  await page.goto("/coach/settings");
+  await page.goto("/coach/settings/leads");
   const panel=page.locator('[aria-labelledby="ld-t"]');
   await expect(panel).toContainText(total+" חדשות");
   await panel.getByRole("link",{name:"חדשה ("+total+")",exact:true}).click();
@@ -128,7 +128,7 @@ test("a lead who left an email is invited without typing the address again", asy
   sql(`insert into public.landing_leads(id,name,contact_kind,contact,notice_version,source_hash)
     values ('${id}','Lead ${id.slice(0, 6)}','email','${email}',1,'${"0".repeat(64)}')`);
   await login(page, coach);
-  await page.goto("/coach/settings");
+  await page.goto("/coach/settings/leads");
   await page.getByRole("row").filter({ hasText: email }).getByRole("link", { name: /שליחת הזמנה/ }).click();
   await expect(page.getByLabel("אימייל של המתאמנת")).toHaveValue(email);
   expect(page.url()).not.toContain("?email");

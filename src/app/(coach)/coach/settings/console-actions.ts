@@ -50,7 +50,7 @@ export async function manageBusiness(_:ConsoleResult|null,form:FormData):Promise
       else if(action==="release") await db.query("select public.release_legal_hold_v1($1,$2)",[id,reason]);
       else throw Error("invalid_action");
     });
-    revalidatePath("/coach/settings");
+    revalidatePath("/coach/settings", "layout");
     return {ok:true,text:action==="draft"?"הטיוטה נשמרה. בדקו את הגרסה השמורה לפני פרסום.":"הפעולה נרשמה."};
   } catch(e) {
     const err=e as {code?:string;message?:string};

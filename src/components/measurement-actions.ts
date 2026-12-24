@@ -14,7 +14,7 @@ export async function saveCadence(plan:string|null,rel:string|null,prev:Cadence,
     const {rows}=await asUser(db=>db.query<{v:Cadence}>(
       "select or_private.cadence_version($1,$2,$3,$4,$5) v",
       [plan,rel,revision,form.get("weight")||null,form.get("circ")||null]));
-    revalidatePath(rel?"/coach/clients/"+rel:"/coach/settings");
+    if(rel) revalidatePath("/coach/clients/"+rel); else revalidatePath("/coach/settings","layout");
     return {...rows[0].v,error:false,message:"תדירות המדידות נשמרה."};
   } catch(e) {
     return {...prev,error:true,message:(e as {code?:string}).code==="40001"
