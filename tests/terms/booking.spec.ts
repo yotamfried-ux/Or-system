@@ -48,7 +48,7 @@ test("signed personal late cancellation charges once across two tabs and competi
   sql(`insert into membership_business_days(day,is_business_day)
     select d::date,extract(isodow from d) not in (5,6)
     from generate_series(or_private.today(),or_private.today()+210,interval '1 day') d on conflict do nothing`);
-  const date=sql(`select or_private.business_deadline(ends_on,14) from memberships where id='${member}'`).split("-").reverse().join(".");
+  const date=sql(`select or_private.business_deadline(ends_on,14) from memberships where id='${member}'`).split("-").reverse().map(Number).join(".");
   await page.goto("/app/account");
   const service=page.locator("#service");
   await expect(service).toContainText("14 ימי עסקים");

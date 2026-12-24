@@ -46,3 +46,9 @@
   .cl-table td.cl-detail[data-label]::before { content: attr(data-label); display: block; font-size: 12.5px; color: var(--ink-3); font-weight: 500; }
   .cl-table td:nth-child(3)[data-label]::before { display: inline; content: attr(data-label) ": "; }
 }
+.cl-inv > summary { font-weight: 700; cursor: pointer; min-height: 28px; }
+.cl-inv__list { list-style: none; margin: 12px 0 0; padding: 0; }
+.cl-inv__list > li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--line); }
+.cl-inv__list > li > span:first-child { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.cl-inv__list > li > .banner { flex-basis: 100%; }
+.cl-inv__back { color: var(--urgent); font-weight: 600; }

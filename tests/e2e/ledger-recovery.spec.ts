@@ -33,7 +33,7 @@ test("a confirmed choice survives search and lost payment and refund responses r
   await page.goto("/coach/reports?from="+yesterday);
   const choice=page.locator("#pay-client");
   const search=page.locator("#pay-client-q");
-  const submit=page.getByRole("button",{name:"רישום תשלום ידני"});
+  const submit=page.getByRole("button",{name:/^רישום .*(₪|תשלום)/});
   await expect(choice).toHaveValue("");
   await submit.click(); // without a customer nothing is recorded: the press leads to the choice
   await expect(choice).toBeFocused();
@@ -92,7 +92,7 @@ test("a payment can be recorded without a reference",async({page,baseURL})=>{
   await page.locator("#pay-client-q").press("Enter");
   await page.locator("#pay-client").selectOption(rel);
   await page.locator("#pay-amount").fill("250");
-  await page.getByRole("button",{name:"רישום תשלום ידני"}).click();
+  await page.getByRole("button",{name:/^רישום .*(₪|תשלום)/}).click();
   await expect(page.getByText("התשלום נרשם ביומן הכספי.")).toBeVisible();
   expect(sql(`select amount_minor,external_reference is null from payment_records where relationship_id='${rel}'`)).toBe("25000|t");
   await page.goto(`/coach/clients/${rel}?tab=membership`);

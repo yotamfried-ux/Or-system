@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
-import { attentionQueue, coachClientCounts, coachClientPage, todayAgenda, weekSnapshot } from "@/lib/coach";
+import { attentionQueue, handledToday, openEnds, type QueueItem, coachClientCounts, coachClientPage, todayAgenda, weekSnapshot } from "@/lib/coach";
 import { formatDate, formatTime, greeting } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
-import { Ring } from "@/components/ui/brand";
-import { HandledButton } from "./handled-button";
+import { UndoProvider } from "@/components/ui/undo-bar";
+import { HandledList, WorkRow } from "./work-list";
 import "./today.css";
 import { clientRows } from "@/lib/clients";
 import { WeekMatrix } from "./week-matrix";
@@ -21,6 +21,15 @@ const timeAgo = (iso?: string) => {
 };
 
 const PAGE_SIZE = 25;
+/** Rows shown before "עוד", and how many of them may be finished workouts. Pain is never folded away. */
+const OPEN_ROWS = 5, OPEN_WORKOUTS = 3;
+
+function fold(items: QueueItem[]) {
+  const open: QueueItem[] = [], folded: QueueItem[] = [];
+  let workouts = 0;
+  for (const q of items) (q.urgent || (open.length < OPEN_ROWS && (q.kind !== "workout" || ++workouts <= OPEN_WORKOUTS)) ? open : folded).push(q);
+  return { open, folded };
+}
 
 export default async function CoachToday({ searchParams }: { searchParams?: Promise<{ page?: string; alerts?:string; today?:string; urgent?:string }> }) {
   const s = await requireCoach();
@@ -29,7 +38,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
   const urgentOnly=sp.urgent==="1";
   const rawPage=pageNumber(sp.page);
   const alerts=pageNumber(sp.alerts),today=pageNumber(sp.today);
-  const { queue, agenda, snap, rows, page, totalPages, totalActive } = await asUser(async (db) => {
+  const { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends } = await asUser(async (db) => {
     const counts = await coachClientCounts(db);
     const totalActive = counts.active;
     const totalPages = Math.max(1, Math.ceil(totalActive / PAGE_SIZE));
@@ -39,9 +48,14 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
     const agenda = await todayAgenda(db, today);
     const snap = await weekSnapshot(undefined, db, totalActive);
     const rows = await clientRows(pageClients, db);
-    return { queue, agenda, snap, rows, page, totalPages, totalActive };
+    const handled = await handledToday(db);
+    const ends = await openEnds(db, s.caps.owner);
+    return { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends };
   });
   const urgent=queue.urgent;
+  const {open,folded}=fold(queue.items);
+  const row=(q:QueueItem)=><WorkRow key={q.key} q={q} when={timeAgo(q.when)}/>;
+  const next=agenda.items.find(e=>new Date(e.at)>new Date());
   function href(next:Partial<Record<"alerts"|"today"|"page",number>>,anchor:string,onlyUrgent=urgentOnly) {
     const pages={page,alerts,today,...next};
     const params=new URLSearchParams();
@@ -63,41 +77,46 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
     <div className="stack ct-today">
       <header className="page-head">
         <div><p className="meta">{formatDate(new Date())}</p><h1>{greeting()}{s.displayName ? `, ${s.displayName.split(" ")[0]}` : ""}</h1></div>
-        <div className="row"><Link className="btn btn--quiet" href="/coach/clients?invite=1"><Icon name="plus" />הזמנת מתאמנת</Link><Link className="btn btn--primary" href="/coach/calendar?new=1"><Icon name="calendar" />שיבוץ אימון</Link></div>
+        <div className="ct-start"><Link className="btn btn--quiet" href="/coach/calendar?new=1"><Icon name="calendar" />שיבוץ אימון</Link><Link className="btn btn--quiet" href="/coach/clients?invite=1"><Icon name="plus" />הזמנת מתאמנת</Link></div>
       </header>
 
-      {/* Stat tiles lead to the data behind them (Or's feedback): urgent → individual pain alerts, sessions → today in the agenda, week → the matrix, active → the full client list. */}
-      <section className="tiles" aria-label="תמונת מצב">
-        <Link className={`tile ${urgent > 0 ? "tile--urgent" : ""}`} href={href({alerts:1},"queue",true)}><span>{urgent > 0 && <Icon name="alert" size={16} />} דחוף לטיפול</span><b>{urgent}</b></Link>
-        <Link className="tile tile--sky" href="#agenda"><span>מפגשים היום</span><b>{agenda.total}</b></Link>
-        <a className="tile tile--mid ct-ringtile" href="#week"><span>אימונים שבוצעו השבוע</span><Ring value={snap.completed} max={Math.max(1, snap.planned)} size={48} stroke={3} tone="ink" label={<b className="num" style={{ fontSize: 12 }}><bdi>{snap.completed}/{snap.planned}</bdi></b>} /></a>
-        <Link className="tile tile--sky" href="/coach/clients?f=all"><span>מתאמנים/ות פעילים/ות</span><b>{snap.active}</b></Link>
-      </section>
+      {/* Each number leads to the records behind it: today's sessions, the week table, the client list. */}
+      <nav className="ct-line" aria-label="תמונת מצב">
+        <a href="#agenda"><b className="num">{agenda.total}</b> מפגשים היום</a>
+        <a href="#week"><b className="num"><bdi>{snap.completed}/{snap.planned}</bdi></b> אימונים השבוע</a>
+        <Link href="/coach/clients?f=all"><b className="num">{snap.active}</b> מתאמנים פעילים</Link>
+      </nav>
 
+      {ends.start && (
+        <section className="panel ct-first" aria-labelledby="first-t"><h2 id="first-t">צעדים ראשונים</h2>
+          <ul>{([...(s.caps.owner ? [["/coach/settings/business", "פרטי העסק", ends.start.business]] : []), ["/coach/programs/new", "תוכנית ראשונה", ends.start.program],
+            ["/coach/clients?invite=1", "הזמנת מתאמנת", ends.start.invited], ["/coach/calendar?new=1#new", "שיבוץ ראשון", false]] as [string, string, boolean][]).map(([to, label, done]) =>
+            <li key={to}><Link href={to}><span className={done ? "is-done" : ""} aria-hidden="true">{done && <Icon name="check" size={16} />}</span>{label}<span className="meta">{done ? "בוצע" : "לביצוע"}</span></Link></li>)}</ul>
+        </section>
+      )}
       <div className="ct-grid">
         <section className="panel" id="queue" aria-labelledby="q-t">
-          <div className="panel-title"><h2 id="q-t">{urgentOnly?"דיווחים דחופים":"דורש את תשומת ליבך"}</h2><span className="meta">לפי דחיפות · {queue.total}</span></div>
-          {urgentOnly && <Link className="btn btn--quiet" href={href({alerts:1},"queue",false)}>לכל ההתראות</Link>}
+          <div className="panel-title"><h2 id="q-t">{urgentOnly?"דיווחים דחופים":"מה מחכה לך"}</h2><span className="meta"><bdi className="num">{queue.total}</bdi></span></div>
+          {urgentOnly ? <Link className="btn btn--sm btn--quiet" href={href({alerts:1},"queue",false)}>לכל ההתראות</Link>
+            : urgent > 1 && queue.total > urgent && <Link className="btn btn--sm btn--quiet" href={href({alerts:1},"queue",true)}>רק דחופים · {urgent}</Link>}
           {pager("alerts",queue.total,"עמודי התראות","queue")}
+          <UndoProvider>
           {queue.total === 0 ? (
-            <div className="empty"><Icon name="check" size={28} /><h3>{urgentOnly?"אין כרגע דיווחים דחופים":"אין כרגע משהו שמחכה לך"}</h3>{!urgentOnly && <p>דיווחי כאב, שאלונים ומסגרות שמסתיימות יופיעו כאן.</p>}</div>
-          ) : (
-            <ol className="queue">
-              {queue.items.map((q) => (
-                <li key={q.key} className={q.urgent ? "is-urgent" : ""}>
-                  <span className="queue__n" aria-hidden="true" />
-                  <div>
-                    <div className="queue__who">{q.who}{q.urgent&&<b><Icon name="alert" size={14}/>דחוף</b>}</div>
-                    <div className="queue__what">{q.what}</div>
-                    {q.when && <div className="queue__when">{timeAgo(q.when)}</div>}
-                  </div>
-                  <div className="queue__act row">
-                    <Link className={`btn btn--sm ${q.urgent ? "btn--strong" : "btn--quiet"}`} href={q.href}>{q.action}</Link>
-                    {q.notificationIds.length > 0 && !q.urgent && <HandledButton ids={q.notificationIds} />}
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <div className="empty"><Icon name="check" size={28} /><h3>{urgentOnly?"אין כרגע דיווחים דחופים":"אין כרגע משהו שמחכה לך"}</h3>
+              {!urgentOnly && <p>{next ? <>המפגש הבא: <Link href={next.href}><bdi>{next.title}</bdi>, <bdi className="num">{formatTime(next.at)}</bdi></Link></> : "הודעות, דיווחי כאב, שאלונים, אימונים שהסתיימו או השתנו ומסגרות שמסתיימות יופיעו כאן."}</p>}</div>
+          ) : (<>
+            <ol className="queue">{open.map(row)}</ol>
+            {folded.length > 0 && <details className="ct-more"><summary>עוד <bdi className="num">{folded.length}</bdi>{folded.every((q)=>q.kind==="workout") && " אימונים שהסתיימו"}</summary><ol className="queue">{folded.map(row)}</ol></details>}
+          </>)}
+          {!urgentOnly && <HandledList items={handled} />}
+          </UndoProvider>
+          {!urgentOnly && (ends.leads > 0 || ends.expired > 0 || ends.unplanned > 0) && (
+            <ul className="ct-also" aria-label="כדאי להשלים">
+              {ends.leads > 0 && <li><Link href="/coach/settings/leads?stage=new"><Icon name="inbox" size={18} />{ends.leads === 1 ? "פנייה חדשה מהאתר" : <><bdi className="num">{ends.leads}</bdi> פניות חדשות מהאתר</>}</Link></li>}
+              {ends.names.map((c) => <li key={c.id}><Link href={`/coach/clients/${c.id}?tab=training#as-t`}><Icon name="list" size={18} /><span>אין תוכנית אימון ל<bdi>{c.name}</bdi></span></Link></li>)}
+              {ends.unplanned > ends.names.length && <li><Link href="/coach/clients"><Icon name="users" size={18} /><span>ועוד <bdi className="num">{ends.unplanned - ends.names.length}</bdi> בלי תוכנית</span></Link></li>}
+              {ends.expired > 0 && <li><Link href="/coach/clients?invitations=1#invitations"><Icon name="clock" size={18} />{ends.expired === 1 ? "הזמנה אחת פגה בלי שנענתה" : <><bdi className="num">{ends.expired}</bdi> הזמנות פגו בלי שנענו</>}</Link></li>}
+            </ul>
           )}
         </section>
 
@@ -110,7 +129,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
               {agenda.items.map((e) => (
                 <li key={e.id} className={e.kind === "group" ? "is-group" : ""}>
                   <time className="num" dateTime={e.at}>{formatTime(e.at)}</time>
-                  <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : "אימון אישי"}{e.state === "completed" ? " · בוצע" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
+                  <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : "אימון אישי"}{e.state === "completed" ? " · בוצע · לפירוט" : e.state === "partial" ? " · בוצע חלקית · לפירוט" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
                 </li>
               ))}
             </ul>

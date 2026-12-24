@@ -15,3 +15,11 @@
 .ck-scale__opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .ck-scale__opts .choice span { width: 100%; min-width: 0; justify-content: center; }
 .ck-check { gap: 12px; }
+
+/* What was sent */
+.ck-sent { display: grid; gap: 0 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin: 0; }
+.ck-sent > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ck-sent dt { color: var(--ink-2); }
+.ck-sent dd { margin: 0; font-weight: 650; white-space: nowrap; }
+.ck-sent__q { font-weight: 650; }
+.ck-sent__a { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

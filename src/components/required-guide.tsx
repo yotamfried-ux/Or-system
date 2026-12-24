@@ -35,6 +35,10 @@ function problem(e: Control) {
   const v = e.validity, limit = (k: string) => e.getAttribute(k) ?? "";
   if (v.badInput) return "הערך לא תקין";
   if (v.typeMismatch) return e.matches("[type=email]") ? "כתובת האימייל לא נראית תקינה" : "הערך לא תקין";
+  if (e.type === "date" && (v.rangeUnderflow || v.rangeOverflow)) {
+    const day = (k: string) => limit(k).split("-").map(Number).reverse().join(".");
+    return v.rangeOverflow ? `התאריך צריך להיות עד ${day("max")}` : `התאריך צריך להיות ${day("min")} או אחריו`;
+  }
   if (v.rangeUnderflow) return `הערך צריך להיות ${limit("min")} או יותר`;
   if (v.rangeOverflow) return `הערך צריך להיות ${limit("max")} או פחות`;
   if (v.tooShort) return `צריך לפחות ${limit("minlength")} תווים`;

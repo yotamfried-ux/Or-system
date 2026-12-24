@@ -6,6 +6,12 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requestDb } from "@/lib/db/server";
 import { toActionError, type ActionResult } from "@/lib/rpc";
+import type { FormAnswer } from "@/components/keep-form";
+import { followupEntry } from "@/lib/followup-entry";
+import { contactProblem, type ContactField } from "@/lib/contact-details";
+import { cleanPhone } from "@/lib/phone";
+
+type ContactProblem = { ok: false; code: string; message: string; field: ContactField };
 
 /** Marks one pain report's coach notification as read (the backend's only "handled" state for pain reports). */
 export async function markPainSeen(relationshipId: string, notificationId: string): Promise<ActionResult<null>> {
@@ -85,6 +91,28 @@ export async function freezeMembership(
   return { ok: true, data: null };
 }
 
+export async function revokeFreeze(relationshipId: string, membershipId: string, revision: number, requestId: string, freezeId: string): Promise<ActionResult<null>> {
+  const db = await requestDb();
+  const { error } = await db.rpc("change_membership_v1", {
+    p_membership_id: membershipId, p_request_id: requestId, p_expected_revision: revision, p_action: "revoke_freeze", p_payload: { freeze_id: freezeId },
+  });
+  if (error) return toActionError(error);
+  revalidatePath(`/coach/clients/${relationshipId}`);
+  revalidatePath("/coach/clients");
+  return { ok: true, data: null };
+}
+
+/** Closes the coaching relationship for both sides. Nothing is deleted; a new invitation opens it again. */
+export async function endCoaching(relationshipId: string): Promise<ActionResult<null>> {
+  await requireCoach();
+  const db = await requestDb();
+  const { error } = await db.rpc("close_relationship_v1", { p_relationship_id: relationshipId });
+  if (error) return toActionError(error);
+  revalidatePath("/coach", "layout");
+  revalidatePath("/app", "layout");
+  return { ok: true, data: null };
+}
+
 export async function cancelMembership(
   relationshipId: string,
   membershipId: string,
@@ -153,24 +181,32 @@ export async function updateCustomerContact(
   relationshipId: string,
   expectedRevision: number,
   data: { full_name: string; email: string; phone: string; city: string },
-): Promise<ActionResult<null>> {
+): Promise<ActionResult<null> | ContactProblem> {
+  data = { ...data, phone: cleanPhone(data.phone) };
+  const problem = contactProblem(data);
+  if (problem) return { ok: false, code: "invalid_contact", ...problem };
   try {
     await asUser(db=>db.query("select or_private.edit_contact($1,$2,$3,$4,$5,$6)",
       [relationshipId,expectedRevision,data.full_name,data.email,data.phone,data.city]));
-  } catch (error) { return toActionError(error instanceof Error ? error : null); }
+  } catch (error) {
+    // The joining form was completed, so these details may be replaced but not emptied.
+    const empty = (["email", "phone", "city"] as const).find(key => !data[key].trim());
+    if (empty && (error as Error).message === "invalid_contact") return { ok: false, code: "invalid_contact", field: empty, message: "אפשר להחליף את הפרט הזה, אבל לא להשאיר אותו ריק" };
+    return toActionError(error instanceof Error ? error : null);
+  }
   revalidatePath(`/coach/clients/${relationshipId}`);
   revalidatePath("/coach/clients");
   return { ok: true, data: null };
 }
 
 /** A personal schedule for the follow-up questionnaires, in place of the one for everyone. */
-export async function saveFollowup(id: string, form: FormData): Promise<ActionResult<null>> {
+export async function saveFollowup(id: string, form: FormData): Promise<FormAnswer> {
   await requireCoach();
-  const date = String(form.get("date") ?? ""), hour = String(form.get("hour") ?? "");
-  if (!/^2[01]\d{2}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}/.test(hour)) return { ok: false, code: "invalid_followup", message: "בדקו את היום ואת השעה של שאלון המעקב." };
+  const entry = followupEntry(form);
+  if ("field" in entry) return entry;
   try {
-    await asUser((db) => db.query("select or_private.set_followup($1,$2,$3,$4,$5)", [id, date, hour, form.has("weekly"), form.has("enabled")]));
-  } catch (error) { return toActionError(error as { message: string; code?: string }); }
+    await asUser((db) => db.query("select or_private.set_followup_cadence($1,$2,$3,$4,$5)", [id, entry.date, entry.hour, entry.cadence, entry.enabled]));
+  } catch (error) { return { ok: false, text: toActionError(error as { message: string; code?: string }).message }; }
   revalidatePath("/coach", "layout");
-  return { ok: true, data: null };
+  return { ok: true, text: "התזמון נשמר." };
 }

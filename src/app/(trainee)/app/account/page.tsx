@@ -1,3 +1,5 @@
+import { currentFreeze } from "@/server/trainee";
+import { FreezeNote } from "../freeze-note";
 import { activeHealth } from "@/lib/onboarding";
 import { certificateState } from "@/server/certificate";
 import {declarationShared} from "@/server/declaration";
@@ -15,7 +17,8 @@ import { ContactForm, RemoveFactorForm } from "@/components/account/forms";
 import { QuickSection } from "@/components/account/quick";
 import { callName } from "@/lib/call-name";
 import { requestDb } from "@/lib/db/server";
-import { formatShortDate } from "@/lib/dates";
+import { formatShortDate, localDate } from "@/lib/dates";
+import { waLink } from "@/content/business";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { CancellationButton } from "./forms";
@@ -30,15 +33,17 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const storeDb = await requestDb();
   const { account, quick: keys } = await requestIdentity();
-  const [mem, landing, health, factor, others, quick, access, contact] = await Promise.all([
+  const [mem, landing, health, factor, others, quick, access, contact, freeze] = await Promise.all([
     s.relationshipId ? storeDb.rpc("membership_summary_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
     storeDb.rpc("landing_page_v1"),
     s.relationshipId ? storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
     account.factorState(), account.otherSessions(), keys.count(), serviceAccess(),
     s.relationshipId ? storeDb.from("onboarding").select("phone, city, tier, completed_at, preferred_address").eq("relationship_id", s.relationshipId).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    s.relationshipId ? currentFreeze(s.relationshipId) : null,
   ]);
   const c = (contact.data ?? null) as { phone: string | null; city: string | null; tier:string|null; completed_at:string|null; preferred_address:string|null } | null;
   const m = (mem.error ? null : mem.data) as null | { id: string; tier: string; status: string; starts_on: string; ends_on: string; revision: number; remaining_days: number; remaining_sessions: number | null; cancellation_requested_on?: string | null; cancellation_deadline: string | null; notice_deadline: string | null; service_policy?: string; freeze_max_days: number | null; freeze_notice_days: number | null };
+  const running = m?.status === "active" && localDate(new Date()) < m.ends_on;
   const pendingCancel = !!(m && (m as { cancellation_requested_on?: string | null }).cancellation_requested_on);
   const lp = (landing.error ? null : landing.data) as null | { published?: boolean; plans?: { code: string; tier: string; title: string; contract_months: number; session_count?: number; response_cadence?: string }[] };
   const options: UpgradeOption[] = (lp?.published ? lp.plans ?? [] : []).filter((p) => p.tier !== m?.tier).map((p) => ({ code: p.code, title: p.title,
@@ -74,8 +79,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <Guide start="help" tier={m?.tier??(c?.completed_at?c.tier:null)} name={callName(c?.preferred_address,s.displayName)}/>
       <section id="service" className="panel stack" aria-labelledby="m-t"><div className="panel-title"><h2 id="m-t">המסגרת שלי</h2></div>
         {m ? <>
-          <p><b>{tierLabel[m.tier] ?? m.tier}</b> · <bdi className="num">{formatShortDate(m.starts_on)}–{formatShortDate(m.ends_on)}</bdi> · נותרו <bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</p>
-          {m.service_policy==="v2" && m.status==="active" && <>
+          <p><b>{tierLabel[m.tier] ?? m.tier}</b> · <bdi className="num">{formatShortDate(m.starts_on)}–{formatShortDate(m.ends_on)}</bdi> · {!running ? "הסתיימה" : <>נותרו <bdi className="num">{m.remaining_days}</bdi> ימים</>}{running && m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</p>
+          {freeze && <FreezeNote freeze={freeze} />}
+          {!running && <p>כדי לחדש, כותבים לאור <a href={waLink({ text: "היי אור, אשמח לחדש את המסגרת שלי" })} rel="noopener" target="_blank">בוואטסאפ</a>.</p>}
+          {m.service_policy==="v2" && running && <>
             {m.freeze_max_days!==null && m.freeze_notice_days!==null &&
               <p>לפי ההסכם החתום אפשר לבקש מאור הקפאה של עד {m.freeze_max_days} ימים במצטבר לחבילה.</p>}
             <p>בקשת סיום יש להגיש 14 ימי עסקים לפני החידוש.
@@ -106,7 +113,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
 
       <nav id="privacy" className="panel acc-links" aria-label="פרטיות ועוד בחשבון">
         <Link href="/app/account/privacy"><span><b>פרטיות והסכמות</b><span className="meta">הסכמות, בקשות עיון ומחיקה, מדיניות ותקנון</span></span><Icon name="arrow" size={18} /></Link>
-        {m?.status==="active" && <div className="acc-cancel"><span className="meta">רוצים לסיים את המסגרת?</span><CancellationButton key={m.id+":"+m.revision} id={m.id} revision={m.revision} pending={pendingCancel} deadline={m.notice_deadline} /></div>}
+        {m && running && <div className="acc-cancel"><span className="meta">רוצים לסיים את המסגרת?</span><CancellationButton key={m.id+":"+m.revision} id={m.id} revision={m.revision} pending={pendingCancel} deadline={m.notice_deadline} /></div>}
       </nav>
     </div>
   );

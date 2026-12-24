@@ -195,7 +195,6 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 /* strong secondary: an outlined action that still reads as the next step, without competing with the page's single filled primary */
 .btn--strong { background: var(--surface); border: 2px solid var(--ink); color: var(--ink); }
 .btn--strong:hover { background: var(--surface-2); }
-.pg-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .pg-sum { min-height: 44px; display: flex; align-items: center; font-weight: 650; cursor: pointer; }
 .hf-q { border: 0; border-top: 1px solid var(--line); padding: 12px 0 0; margin: 0; display: grid; gap: 8px; } .hf-q legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .rp-h { font-size: 18px; margin-bottom: 10px; }
 
@@ -221,13 +220,13 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 /* "temporary image" label on placeholder photography (until Or's own photos arrive) */
 
 /* Line chart (trainee progress) */
-.lchart { margin: 0; }
+.lchart { margin: 0; max-width: 560px; }
 .lchart svg { display: block; width: 100%; height: auto; overflow: visible; direction: ltr; }
 .lchart__grid { stroke: var(--line); stroke-width: 1; }
 .lchart__tick { font-size: 14px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
 .lchart__label { font-size: 14px; fill: var(--ink-2); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
 .lchart__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
-.lchart__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lchart__time { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------------------------------------------------------------- press feedback (one system for every tappable control)
    Press: a quick squeeze plus a soft inner wash in the control's own text colour (light on dark buttons, dark on light
@@ -323,3 +322,41 @@ input[type="password"]::-ms-clear {
 .cert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cert-list > li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--line, #ddd); border-radius: 12px; }
 .cert-list > li > span:first-child { display: grid; gap: 2px; }
+
+/* A dialog that rises from the bottom of a phone, where the thumb is. */
+@media (max-width: 600px) { .dialog--sheet { inset-inline: 0; top: auto; bottom: 0; transform: none; max-width: none; max-height: calc(100dvh - 48px); border-radius: var(--r-panel) var(--r-panel) 0 0; padding-bottom: calc(var(--s5) + env(safe-area-inset-bottom)); } }
+.dialog--sheet h2 { display: flex; align-items: center; gap: 8px; }
+.pain-reply__notes { font-size: 17px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.pain-reply .field label { color: var(--ink); }
+
+/* What was just done, and the way back. Above the bottom bar. */
+.undo-bar { position: fixed; z-index: 45; inset-inline: 12px; bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom) + 12px); max-width: 480px; margin-inline: auto; display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 18px; background: var(--primary); color: #fff; box-shadow: var(--shadow); font-weight: 600; }
+.undo-bar > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.undo-bar__x { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: 999px; }
+
+/* A closed section: its name, its present value, and one press to open. */
+.fold { scroll-margin-top: 96px; }
+.fold.panel { padding-block: 4px; }
+.fold > summary { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; min-height: 48px; padding-block: 8px; cursor: pointer; list-style: none; color: var(--ink); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-inline: auto 6px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate var(--t-state) var(--ease); }
+.fold[open] > summary::after { rotate: 225deg; }
+.fold__t { font-weight: 700; font-size: 17px; }
+.fold__v { color: var(--ink-2); font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+.fold__in { padding-block: 4px 12px; }
+@media (prefers-reduced-motion: reduce) { .fold > summary::after { transition: none; } }
+
+/* Less used actions behind one labelled button. */
+.menu { position: relative; }
+.menu > summary { list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > ul { position: absolute; z-index: 30; inset-inline-end: 0; top: calc(100% + 6px); min-width: 220px; margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.menu a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 10px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.menu a:hover { background: var(--sky); }
+
+.pay-methods { display: flex; flex-wrap: wrap; gap: 8px; }
+.pay-methods label { position: relative; display: inline-flex; cursor: pointer; }
+.pay-methods input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pay-methods span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 600; }
+.pay-methods input:checked + span { background: var(--hi); border-color: var(--ink); }
+.pay-methods input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }

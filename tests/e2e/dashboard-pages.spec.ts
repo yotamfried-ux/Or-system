@@ -70,13 +70,13 @@ test("each dashboard KPI opens the records counted and ordinary alerts stay dist
               ('${coach.id}','${other.rel}','inactivity','inactivity:'||gen_random_uuid(),'attention');`);
   await login(page,coach);
   await page.goto("/coach");
-  const tiles=page.locator("section.tiles");
-  const urgent=tiles.getByRole("link",{name:/דחוף לטיפול/});
-  await expect(urgent.locator("b")).toHaveText("2");
+  const tiles=page.getByRole("navigation",{name:"תמונת מצב"});
+  const urgent=page.getByRole("link",{name:"רק דחופים · 2"});
   const items=page.locator(".queue > li");
   expect.soft(await items.count(),"two pain reports, score, one renewal, inactivity").toBe(5);
   expect.soft(await items.filter({hasText:"ללא פעילות"}).count()).toBe(1);
   expect.soft(await items.filter({hasText:"חידוש"}).count()).toBe(1);
+  await expect(items.first(),"pain comes first").toContainText("urgent-");
   await urgent.click();
   await page.waitForURL(url=>url.pathname!=="/coach" || !!url.search);
   await expect(items,"KPI count must equal its filtered queue").toHaveCount(2);
@@ -86,7 +86,7 @@ test("each dashboard KPI opens the records counted and ordinary alerts stay dist
   await tiles.getByRole("link",{name:/מפגשים היום/}).click();
   await expect(page).toHaveURL(/#agenda$/);
   await expect(page.locator("#agenda li")).toHaveCount(1);
-  await tiles.getByRole("link",{name:/אימונים שבוצעו השבוע/}).click();
+  await tiles.getByRole("link",{name:/אימונים השבוע/}).click();
   await expect(page).toHaveURL(/#week$/);
   await expect(page.locator(".wm tbody tr")).toHaveCount(2);
   await tiles.locator('a[href$="f=all"]').click();

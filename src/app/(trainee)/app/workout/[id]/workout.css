@@ -1,6 +1,7 @@
 .wk { margin: -20px -16px 0; }
 .wk-top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--canvas) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-@media (min-width: 900px) { .wk-top { top: 69px; } .wk { margin-top: -20px; } }
+@media (min-width: 900px) { .wk-top { top: 69px; } .wk { margin-top: -20px; }
+  .wk-offline .wk-top { top: 0; } } /* without the site's own bar above it */
 .wk-top__inner { max-width: 780px; margin-inline: auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .wk-top__progress { flex: 1 1 220px; display: grid; gap: 6px; }
 .wk-body { max-width: 780px; margin-inline: auto; padding: 16px 16px 8px; display: grid; gap: 14px; }
@@ -16,6 +17,7 @@
 .wk-set + .wk-set { margin-top: 4px; }
 .wk-set.is-current { background: var(--hi); }
 .wk-set__n { font-weight: 700; text-align: center; color: var(--ink-2); }
+.wk-ask { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border-radius: var(--r-row); border: 1px solid var(--ink); background: var(--surface); color: var(--ink); font-size: 15px; }
 .wk-set__hint { grid-column: 2 / -1; font-size: 14px; }
 .wk-input { width: 100%; min-height: 50px; border-radius: var(--r-field); border: 1.5px solid var(--line-strong); background: #fff; text-align: center; font-size: 19px; font-weight: 650; color: var(--ink); }
 .wk-input::placeholder { color: var(--ink-3); font-weight: 500; }

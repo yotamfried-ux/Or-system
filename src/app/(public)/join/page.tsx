@@ -2,6 +2,7 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import { Wordmark } from "@/components/ui/brand";
 import { getSession } from "@/lib/session";
+import { waLink } from "@/content/business";
 import { requestDb } from "@/lib/db/server";
 
 export const metadata = {title:"הצטרפות בהזמנה",robots:{index:false}};
@@ -22,12 +23,14 @@ export default async function Join({searchParams}:{searchParams:Promise<{token?:
   }
   return <main id="main" className="panel stack" style={{maxWidth:480,width:"calc(100% - 32px)",margin:"10vh auto",padding:24}}>
     <Wordmark size={36}/><h1>הצטרפות בהזמנה</h1>
-    {state==="pending"?<p role="status">אם הכתובת תואמת להזמנה חדשה, בקשת האימות תישלח אליה בדוא״ל.</p>:
+    {state==="pending"?<p role="status">אם הכתובת תואמת להזמנה חדשה, בקשת האימות תישלח אליה בדוא״ל. אם שום דבר לא מגיע בתוך כמה דקות, אפשר לבקש מאור הזמנה חדשה.</p>:
       valid?<form className="stack" action={accept}>
         {session?<p>אישור ההזמנה לחשבון <bdi>{session.email}</bdi></p>:<label className="field">כתובת הדוא״ל שהוזמנה
           <input className="input" name="email" type="email" dir="ltr" autoComplete="email" required maxLength={254}/></label>}
         <button className="btn btn--primary">{session?"אישור הזמנה":"בקשת קישור לאימות הכתובת"}</button>
-      </form>:<p role="alert">אין הזמנה זמינה לחשבון הזה. יש לבדוק את הקישור ואת הכתובת שהוזמנה.</p>}
+      </form>:<>
+        <p role="alert">אי אפשר להצטרף עם הקישור הזה. ייתכן שהוא כבר נוצל, שפג תוקפו או שהוא נשלח לכתובת אחרת. כדאי לפתוח שוב את המייל האחרון מאור, ואם זה לא עוזר, לבקש ממנה הזמנה חדשה.</p>
+        <a className="btn btn--primary" href={waLink({text:"היי אור, הקישור שבהזמנה לא עובד לי. אפשר לקבל הזמנה חדשה?"})} rel="noopener" target="_blank">בקשת הזמנה חדשה בוואטסאפ</a></>}
     {!session&&<Link className="btn" href={valid?"/login?area=trainee&next="+encodeURIComponent("/join?token="+token):"/login?area=trainee"}>כניסה לחשבון קיים</Link>}
   </main>;
 }

@@ -1,5 +1,7 @@
 "use client";
 import { attempt } from "@/lib/attempt";
+import { FreshCode } from "@/components/coach/fresh-code";
+import { Fold } from "@/components/ui/fold";
 import { useLedgerOperation } from "./use-ledger-operation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -35,18 +37,31 @@ function ReceiptRecovery({operation,onReset}:{operation:ReturnType<typeof useLed
   </div>;
 }
 
+/** Closed until it is asked for, and open by itself while an earlier record waits for an answer. */
+export function PaymentFold({ owner, children }: { owner: string; children: React.ReactNode }) {
+  const { recovery } = useLedgerOperation(owner, "payment");
+  return <Fold key={recovery ? "open" : "closed"} id="pay" className="fold--line" title="רישום תשלום" open={!!recovery}>{children}</Fold>;
+}
+
 export function RecordPaymentForm({
-  owner, fixedName,
+  owner, fixedName, confirmed,
   clients,
   defaultDate,
   fixedRelationshipId,
   fixedMembershipId,
+  defaultAmount = "",
+  membershipLabel,
 }: {
   owner:string; fixedName?:string;
+  /** A fresh code was given in the last 15 minutes. */
+  confirmed: boolean;
   clients?: ClientOption[];
   defaultDate: string;
   fixedRelationshipId?: string;
   fixedMembershipId?: string | null;
+  /** The price of the membership, to be confirmed or changed. */
+  defaultAmount?: string;
+  membershipLabel?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -62,7 +77,7 @@ export function RecordPaymentForm({
   const [changed,setChanged]=useState(false);
   const operation=useLedgerOperation(owner,"payment");
   useEffect(()=>()=>controller.current?.abort(),[]);
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(defaultAmount);
   const [method, setMethod] = useState("bit");
   const [extRef, setExtRef] = useState("");
   const [receivedOn, setReceivedOn] = useState(defaultDate);
@@ -113,7 +128,9 @@ export function RecordPaymentForm({
       const res=await operation.run(payload,idempotencyKey=>recordPaymentAction({...payload,idempotencyKey}));
       if (!res) return;
       if (!res.ok) {
-        setMsg({ ok: false, text: res.message });
+        // The fifteen minutes ended while the form was open: ask again, and keep what was filled in.
+        if (res.code === "step_up_required") router.refresh();
+        else setMsg({ ok: false, text: res.message });
         return;
       }
       setSelected(null);
@@ -125,6 +142,7 @@ export function RecordPaymentForm({
     });
   }
 
+  if (!confirmed && !operation.recovery) return <FreshCode why="לפני רישום תשלום צריך קוד מהאפליקציה." />;
   return (
     <form onSubmit={submit} className="stack" style={{ gap: 12 }}>
       <fieldset disabled={pending} className="form-grid" style={{ border:0, minWidth:0, padding:0 }}>
@@ -181,10 +199,8 @@ export function RecordPaymentForm({
           <input id="pay-amount" type="number" step="0.01" min="0.01" className="input" value={amount} onChange={(e) => setAmount(e.target.value)} required placeholder="450" />
         </div>
         <div className="field">
-          <label htmlFor="pay-method">אמצעי תשלום</label>
-          <select id="pay-method" className="input" value={method} onChange={(e) => setMethod(e.target.value)}>
-            {METHODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
+          <label id="pay-method-l">אמצעי תשלום</label>
+          <div className="pay-methods" role="radiogroup" aria-labelledby="pay-method-l">{METHODS.map(([k, l]) => <label key={k}><input type="radio" name="pay-method" value={k} checked={method === k} onChange={() => setMethod(k)} /><span>{l}</span></label>)}</div>
         </div>
         <div className="field">
           <label htmlFor="pay-ref">אסמכתא / קבלה חיצונית (רשות)</label>
@@ -199,11 +215,11 @@ export function RecordPaymentForm({
           <input id="pay-note" type="text" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="תשלום ידני" />
         </div>
       </fieldset>
-      {relationshipId && <p aria-live="polite">התשלום יירשם עבור <bdi>{fixedName ?? selectedClient?.name}</bdi> · {selectedClient?.plan_title} {membershipId ? <>מסגרת <bdi>{membershipId.slice(-8)}</bdi></> : "ללא שיוך למסגרת"}</p>}
+      {relationshipId && <p aria-live="polite">התשלום יירשם עבור <bdi>{fixedName ?? selectedClient?.name}</bdi> · {selectedClient?.plan_title} {!membershipId ? "ללא שיוך למסגרת" : membershipLabel ? <>מסגרת <bdi>{membershipLabel}</bdi></> : "משויך למסגרת הפעילה"}</p>}
       <ReceiptRecovery operation={operation} onReset={()=>{setSelected(null);setAmount("");setExtRef("");setNote("");setMsg(null);}}/>
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
         <button type="submit" className="btn btn--primary" disabled={pending || searching || operation.locked}>
-          {pending ? "שומרת…" : "רישום תשלום ידני"}
+          {pending ? "שומרת…" : Number(amount) > 0 ? `רישום ${Number(amount).toLocaleString("he-IL")} ₪ · ${METHODS.find(([k]) => k === method)![1]}` : "רישום תשלום"}
         </button>
         {msg && <span className={msg.ok ? "meta" : "banner banner--urgent"} role="status">{msg.text}</span>}
       </div>

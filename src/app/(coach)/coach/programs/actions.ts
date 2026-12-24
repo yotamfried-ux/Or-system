@@ -5,12 +5,14 @@ import { requestDb } from "@/lib/db/server";
 import { asUser } from "@/server/trainee";
 import { requireCoach } from "@/lib/session";
 import { toActionError, type ActionResult } from "@/lib/rpc";
+import type { Outcome } from "./assignment-actions";
 
 // R10–R12: publish an immutable version (expected version guards concurrent edits), then optionally assign it.
-export async function publishProgram(programId: string, name: string, expectedVersion: number, workouts: unknown, assignTo: string | null, deload:{approved:boolean}|null=null, template:{approved:boolean;revision:number}|null=null): Promise<ActionResult<{ version: number }>> {
+export async function publishProgram(programId: string, name: string, expectedVersion: number, workouts: unknown, assignTo: string | null, deload:{approved:boolean}|null=null, template:{approved:boolean;revision:number}|null=null, replaces:string[]=[]): Promise<ActionResult<{ version: number; assigned: Outcome|null }>> {
   await requireCoach();
   if((deload && deload.approved!==true) || (template && template.approved!==true)) return {ok:false,code:"approval",message:"נדרש אישור המאמנת."};
   const version=expectedVersion+1;
+  let assigned:Outcome|null=null;
   try {
     await asUser(async db=>{
       if(template){
@@ -18,7 +20,7 @@ export async function publishProgram(programId: string, name: string, expectedVe
         await db.query("select or_private.publish_training_draft($1,$2,$3)",[programId,template.revision,template.approved]);
       } else await db.query("select public.publish_program_v1($1,$2,$3,$4)",[programId,name,expectedVersion,JSON.stringify(workouts)]);
       if(deload) await db.query("select or_private.approve_deload($1,$2)",[programId,version]);
-      if(assignTo) await db.query("select public.assign_program_v1($1,$2,$3,$4)",[randomUUID(),assignTo,programId,version]);
+      if(assignTo) assigned=(await db.query<{r:Outcome}>("select public.replace_program_assignment_v1($1,$2,$3,$4,$5::uuid[]) r",[randomUUID(),assignTo,programId,version,replaces])).rows[0].r;
     });
   } catch(e) {
     const error=e as {code:string;message:string};
@@ -32,7 +34,7 @@ export async function publishProgram(programId: string, name: string, expectedVe
     return toActionError(error);
   }
   revalidatePath("/coach/programs");
-  return { ok: true, data: { version } };
+  return { ok: true, data: { version, assigned } };
 }
 
 export async function cloneProgram(sourceId: string, sourceVersion: number, name: string): Promise<ActionResult<{ id: string }>> {

@@ -121,7 +121,10 @@ test("account settings: navigation, wrong current password, password change sign
   // Entry point in the coach navigation.
   const nav = page.getByRole("navigation", { name: "ניווט ראשי" }).first();
   if (await nav.getByRole("link", { name: "החשבון שלי" }).isVisible()) await nav.getByRole("link", { name: "החשבון שלי" }).click();
-  else await page.getByRole("link", { name: "החשבון שלי" }).first().click();
+  else {
+    await page.getByRole("link", { name: "תפריט" }).click();
+    await page.getByRole("link", { name: /החשבון שלי/ }).click();
+  }
   await page.waitForURL(/\/coach\/account/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("שלום");
   await expect(page.getByText(coach.email)).toBeVisible();
@@ -225,6 +228,19 @@ test("authenticator: private enrolment for the owner, then step-up verification;
   await page.locator("#factor").getByRole("button", { name: "אימות", exact: true }).click();
   await expect(page.getByText("האימות בתוקף עד 15 דקות")).toBeVisible();
   expect(sql(`select count(*) from auth.sessions where user_id=${q(owner.id)} and aal='aal2' and revoked_at is null`)).not.toBe("0");
+  // Fifteen minutes later a payment asks for the code first, in place, and only then shows its fields.
+  const later = () => sql(`update auth.sessions set factor_at=now()-interval '20 minutes' where user_id=${q(owner.id)} and aal='aal2'`);
+  later();
+  await page.goto("/coach/reports");
+  const pay = page.locator("section[aria-labelledby=pay-add-t]"), code = pay.getByLabel("קוד מאפליקציית האימות");
+  await expect(pay.locator("#pay-amount")).toHaveCount(0);
+  await code.fill("12");
+  await pay.getByRole("button", { name: "אימות והמשך" }).click();
+  await expect(code).toBeFocused();
+  sql(`update auth.owner_counters set last_counter=last_counter-2 where profile_id=${q(owner.id)}`);
+  await code.fill(totp(seed));
+  await pay.getByRole("button", { name: "אימות והמשך" }).click();
+  await expect(pay.locator("#pay-amount")).toBeVisible();
   // The old shared environment seed authorises nothing: only this account's enrolled factor exists.
   expect(sql(`select count(*) from auth.totp_factors where user_id=${q(owner.id)} and confirmed_at is not null`)).toBe("1");
 });

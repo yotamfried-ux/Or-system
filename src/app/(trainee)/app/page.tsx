@@ -1,6 +1,9 @@
 import { certificateState } from "@/server/certificate";
 import { missingDocuments } from "@/lib/onboarding";
-import { preferences } from "@/server/trainee";
+import { currentFreeze, preferences, proteinLog } from "@/server/trainee";
+import { Collection } from "@/components/collection/field";
+import { FreezeNote } from "./freeze-note";
+import { Protein } from "./protein";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
 import { DataError, must } from "@/lib/db/must";
@@ -13,6 +16,7 @@ import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekDial } from "@/components/ui/week-dial";
 import { callName } from "@/lib/call-name";
+import { waLink } from "@/content/business";
 import { StartWorkoutButton } from "./start-button";
 import {measurementSchedule} from "@/server/measurement-schedule";
 
@@ -44,14 +48,17 @@ export default async function TraineeHome() {
   const range = localRangeToUtc(week.start, week.end);
   // A workout that is running stays on this page after midnight as well.
   const runningR = await storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).eq("state", "in_progress").lt("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at", { ascending: false }).limit(1);
-  const [calR, upcomingR, checkinsR, lastCoachR, metricsR] = await Promise.all([
+  const [calR, upcomingR, checkinsR, lastCoachR, metricsR, freeze, protein, sentR] = await Promise.all([
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
     storeDb.from("checkins").select("id, status, scheduled_date, period_start, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(12),
     storeDb.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", s.relationshipId).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
     measurementSchedule(s.relationshipId),
+    currentFreeze(s.relationshipId),
+    proteinLog(s.relationshipId),
+    storeDb.from("checkins").select("id, scheduled_date").eq("relationship_id", s.relationshipId).eq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
   ]);
-  for (const r of [runningR, calR, upcomingR, checkinsR, lastCoachR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  for (const r of [runningR, calR, upcomingR, checkinsR, lastCoachR, sentR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
   const dueMeasures = metricsR.filter((d) => d.due && !d.quiet);
   const cal = calR.data, upcoming = [...(runningR.data ?? []), ...(upcomingR.data ?? [])].slice(0, 4), checkins = checkinsR.data, lastCoach = lastCoachR.data;
   const thisWeek = ((cal ?? []) as Cal[]).filter((c) => week.days.includes(localDate(c.scheduled_at)));
@@ -72,6 +79,7 @@ export default async function TraineeHome() {
         <div><p className="meta">{formatDate(new Date())}</p><h1>היי {name}</h1></div>
       </header>
 
+      {freeze && <FreezeNote freeze={freeze} />}
 
       <div className="th-grid">
         <div className="stack">
@@ -139,8 +147,14 @@ export default async function TraineeHome() {
               ))}
               {dueMeasures.length > 0 && <li className="th-task"><div><b>הגיע הזמן למדוד {dueMeasures.map((d) => d.label).join(" ו")}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">למדידה</Link></li>}
               {!needsCertificate && !checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
+              {sentR.data?.[0] && <li className="th-task"><div><b>השאלון האחרון ששלחת</b><span className="meta">מתאריך {formatShortDate(sentR.data[0].scheduled_date + "T12:00:00Z")}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${sentR.data[0].id}`}>לתשובות</Link></li>}
             </ul>
           </section>
+
+          {protein && <section className="panel" id="protein" aria-labelledby="pr-t">
+            <div className="panel-title"><h2 id="pr-t">יומן חלבון</h2>{protein.goal !== null && <span className="meta">היעד היומי: <bdi className="num">{protein.goal}</bdi> גרם</span>}</div>
+            <Collection point="measurement"><Protein relationshipId={s.relationshipId} log={protein} /></Collection>
+          </section>}
         </div>
       </div>
     </div>
@@ -171,7 +185,8 @@ function NoRelationship() {
   return (
     <div className="panel empty">
       <h3>החשבון עוד לא מחובר לאור</h3>
-      <p>אם התקבלה הזמנה במייל, הקישור שבה מחבר את החשבון. אחרת, אפשר לפנות לאור.</p>
+      <p>אם התקבלה הזמנה במייל, הקישור שבה מחבר את החשבון. אם הקישור כבר לא עובד, אפשר לבקש מאור הזמנה חדשה.</p>
+      <a className="btn btn--primary" href={waLink({ text: "היי אור, החשבון שלי באפליקציה עוד לא מחובר אלייך. אפשר לקבל הזמנה חדשה?" })} rel="noopener" target="_blank"><Icon name="chat" size={18} />לכתוב לאור בוואטסאפ</a>
     </div>
   );
 }

@@ -11,7 +11,7 @@ test("isolated owner reviews a plan, sets reminders, publishes and retires the v
   const owner=await synthetic(code+"@e2e.or.test",randomUUID(),true,true);
   await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
   await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
-  await page.goto("/coach/settings");
+  await page.goto("/coach/settings/prices");
   const catalog=page.locator("#catalog");
   await catalog.getByText("יצירת מסלול",{exact:true}).click();
   const form=catalog.locator("form").filter({has:page.locator("input[name=code]")});
@@ -56,7 +56,7 @@ test("owner profile and quiet hours persist, competing editors cannot replace th
   await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
   await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
   const second=await page.context().newPage();
-  await Promise.all([page.goto("/coach/settings"),second.goto("/coach/settings")]);
+  await Promise.all([page.goto("/coach/settings/business"),second.goto("/coach/settings/business")]);
   await second.locator("#bp-name").fill("טיוטה ישנה");
   await page.locator("#bp-name").fill(name);
   await page.locator("#bp-phone").fill("");
@@ -66,12 +66,14 @@ test("owner profile and quiet hours persist, competing editors cannot replace th
   await second.getByRole("button",{name:"שמירה ופרסום פרופיל"}).click();
   await expect(second.getByText(/הנתונים השתנו בינתיים/)).toBeVisible();
   await second.close();
+  await page.reload();
+  await expect(page.locator("#bp-name")).toHaveValue(name);
+  await page.goto("/coach/settings/alerts");
   await page.locator("#nt-s").fill("23:15");
   await page.locator("#nt-e").fill("09:15");
   await page.getByRole("button",{name:"שמירת העדפות התראה"}).click();
   await expect(page.getByText("העדפות ההתראות נשמרו.")).toBeVisible();
   await page.reload();
-  await expect(page.locator("#bp-name")).toHaveValue(name);
   await expect(page.locator("#nt-s")).toHaveValue("23:15");
   await expect(page.locator("#nt-e")).toHaveValue("09:15");
   expect(sql("select (or_private.effective_setting('profile',now())).settings->>'business_name'")).toBe(name);
@@ -90,7 +92,7 @@ test("booking review preserves windows, rejects stale publication and restores a
   const settings={modes:{group:{availability:{"0":[["09:00","12:00"]]},min_interval_minutes:30}},
     exception_dates:["2031-01-03"],approval_required:true,no_show:{auto_restrict_after:3}};
   await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:draft,p_expected_revision:null,p_settings:settings});
-  await page.goto("/coach/settings");
+  await page.goto("/coach/settings/booking");
   const panel=page.locator('[aria-labelledby="bk-t"]');
   await panel.getByText("עריכת טיוטת מדיניות הזמנות",{exact:false}).click();
   await expect(panel.locator('[name="group.day0"]')).toHaveValue("09:00-12:00");
@@ -109,7 +111,9 @@ test("booking review preserves windows, rejects stale publication and restores a
   await publish();
   await expect(panel.getByRole("alert")).toBeVisible();
   expect(sql(`select state from business_setting_versions where id='${draft}'`)).toBe("draft");
-  await panel.getByText("בדיקת טיוטה לפני פרסום",{exact:false}).click();
+  // The refusal keeps the form open with the typed reason, shows the newer draft and asks to confirm it again.
+  await expect(panel.locator('[name="confirm"]')).not.toBeChecked();
+  await expect(panel.locator('[name="reason"]')).toHaveValue("אישור סינתטי לבדיקה");
   await publish();
   await expect(panel.getByRole("status")).toContainText("הגרסה פורסמה");
   await panel.getByText("היסטוריית מדיניות ההזמנות",{exact:true}).click();

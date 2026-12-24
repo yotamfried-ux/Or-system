@@ -1,4 +1,5 @@
 import {test,expect,type Page} from "./test";
+import {sections as settingsSections} from "../../src/app/(coach)/coach/settings/sections";
 import {coachRoutes,traineeRoutes,onboarding,preview} from "../accessibility/inventory";
 import {auditState,reflow} from "../accessibility/check";
 import {randomUUID} from "node:crypto";
@@ -54,7 +55,7 @@ for(const role of ["coach","trainee"] as const) test("signed accessibility "+rol
   await login(page,role==="coach"?coach:trainee);
   const customer="/coach/clients/"+id;
   const routes=role==="coach"?[
-    ...coachRoutes.map(path=>path.replace("[id]",path.startsWith("/coach/programs/")?workout.programId:id)),
+    ...coachRoutes.flatMap(path=>path.endsWith("[section]")?settingsSections.map(x=>path.replace("[section]",x.key)):path.replace("[id]",path.startsWith("/coach/programs/")?workout.programId:id)),
     customer+"?tab=tracking",customer+"?tab=training",customer+"?tab=membership",
     "/coach/programs/new","/coach/clients?invite=1"]:
     traineeRoutes.map(path=>path.replace("[id]",path.startsWith("/app/checkin/")?check:workout.calendarId));

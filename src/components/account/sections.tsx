@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icons";
-import { signOutAction } from "@/app/(auth)/actions";
+import { SignOutForm } from "@/components/device/keep";
 import { signOutOthers } from "@/server/account-actions";
 import { ChangePasswordForm, EmailChangeForm, NameForm } from "./forms";
 import "./account.css";
@@ -63,7 +63,7 @@ export function DevicesSection({ others, signedOut }: { others: number; signedOu
         <p>{others === 0 ? "החשבון מחובר רק במכשיר הזה." : <>החשבון מחובר גם ב-<bdi className="num">{others}</bdi> {others === 1 ? "מכשיר נוסף" : "מכשירים נוספים"}.</>}</p>
         <div className="row">
           {others > 0 && <form action={signOutOthers}><button className="btn btn--quiet" type="submit">ניתוק כל המכשירים האחרים</button></form>}
-          <form action={signOutAction}><button className="btn btn--ghost" type="submit"><Icon name="logout" />יציאה מהחשבון</button></form>
+          <SignOutForm><button className="btn btn--ghost" type="submit"><Icon name="logout" />יציאה מהחשבון</button></SignOutForm>
         </div>
       </div>
     </section>

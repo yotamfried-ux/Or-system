@@ -9,9 +9,9 @@ test("owner sees the exact previously sent aggregate and receipt, regular coach 
   expect(body.rows).toEqual([{metric_id:"paid_conversion",eligible_distinct:60,numerator:25,denominator:60}]);
   const account=await createAccount("pi","בדיקת דוחות",true);
   await login(page,account);
-  await page.goto("/coach/settings");
+  await page.goto("/coach/settings/privacy");
   const panel=page.locator('section[aria-labelledby="pi-t"]');
-  await expect(page.getByRole("heading",{name:"הגדרות",exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"פרטיות ומשפטי",exact:true})).toBeVisible();
   await expect(panel).toHaveCount(0);
   sql(`insert into or_private.owner_grants(profile_id) values('${account.id}')`);
   try {

@@ -1,6 +1,6 @@
 "use client";
 import { attemptState, noAnswer } from "@/lib/attempt";
-import { useActionState, useMemo } from "react";
+import { startTransition, useActionState, useMemo, type FormEvent } from "react";
 import qrcode from "qrcode-generator";
 import { NewPasswordPair, PasswordField } from "@/components/auth/password-field";
 import { Icon } from "@/components/ui/icons";
@@ -11,6 +11,12 @@ const dropped = (): FormState => ({ error: noAnswer, field: "form" });
 function FormError({ state }: { state: FormState }) {
   return state.field === "form" && state.error ? <p className="banner banner--urgent" role="alert"><Icon name="alert" size={18} />{state.error}</p> : null;
 }
+/** Submitted by hand: React empties a form with an action even when the server refuses it. */
+const keep = (action: (form: FormData) => void) => (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  const form = new FormData(e.currentTarget);
+  startTransition(() => action(form));
+};
 const err = (s: FormState, f: string) => (s.field === f ? s.error : undefined);
 
 export function ChangePasswordForm({ temporary = false }: { temporary?: boolean }) {
@@ -30,7 +36,7 @@ export function EmailChangeForm({ current, available }: { current: string; avail
   if (!available) return <p className="muted">שינוי כתובת האימייל יתאפשר כששליחת האימיילים מהמערכת תופעל, כי הכתובת החדשה צריכה לאשר את עצמה בקישור. עד אז אפשר לבקש את השינוי מהצוות הטכני.</p>;
   if (state.ok) return <p className="banner banner--ok" role="status"><Icon name="check" size={18} />{state.ok}</p>;
   return (
-    <form action={action} className="stack acct-form" noValidate>
+    <form action={action} onSubmit={keep(action)} className="stack acct-form" noValidate>
       <div className="field">
         <label htmlFor="ac-email">כתובת אימייל חדשה</label>
         <input id="ac-email" name="email" type="email" className="input ltr" autoComplete="email" required placeholder={current}
@@ -100,7 +106,7 @@ function Saved({ text }: { text?: string }) {
 export function NameForm({ current }: { current: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(attemptState(saveName, dropped), {});
   return (
-    <form action={action} className="stack-sm acct-form" noValidate>
+    <form action={action} onSubmit={keep(action)} className="stack-sm acct-form" noValidate>
       <div className="field">
         <label htmlFor="ac-name">שם מלא</label>
         <div className="acct-inline">
@@ -110,6 +116,7 @@ export function NameForm({ current }: { current: string }) {
         </div>
         {err(state, "name") && <p id="ac-name-e" className="error" role="alert"><Icon name="alert" size={16} />{err(state, "name")}</p>}
       </div>
+      <FormError state={state} />
       <Saved text={state.ok} />
     </form>
   );
@@ -118,7 +125,7 @@ export function NameForm({ current }: { current: string }) {
 export function ContactForm({ phone, city }: { phone: string; city: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(attemptState(saveContact, dropped), {});
   return (
-    <form action={action} className="stack acct-form" noValidate>
+    <form action={action} onSubmit={keep(action)} className="stack acct-form" noValidate>
       <div className="acct-pair">
         <div className="field">
           <label htmlFor="ac-phone">טלפון</label>

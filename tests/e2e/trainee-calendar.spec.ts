@@ -30,7 +30,7 @@ test("trainee calendar reaches tied rows years outside the former five-week wind
 test("the coach's scheduling fields never overlap",async({page})=>{
   const {coach}=await coachAndTrainee();
   await login(page,coach);
-  await page.goto("/coach/calendar");
+  await page.goto("/coach/calendar?new=1");
   for(const width of [900,1024,1280,1400,1440]) {
     await page.setViewportSize({width,height:900});
     const outside=await page.locator(".cal-form .field").evaluateAll(fields=>fields.filter(f=>{

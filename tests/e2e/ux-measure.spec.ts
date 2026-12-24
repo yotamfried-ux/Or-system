@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { begin, instrument } from "./ux";
 import { coachAndTrainee, login, rpc, sql, workoutToday } from "./fixtures";
+import { addExercise, publish } from "./coach-ui";
 
 // UX efficiency measurement (frozen corpus docs/frontend/evaluation/task-corpus.json).
 // Counts real input events in the browser between task start and the authoritative
@@ -43,7 +44,7 @@ test("U17 invite a new trainee", async ({ page }) => {
   const q = `select count(*) from or_private.invitations where coach_id='${coach.id}'`;
   const before = Number(sql(q)); // the fixture already created one invitation for the existing trainee
   const end = await begin(page);
-  await page.getByRole("link", { name: "הזמנת מתאמנת" }).click();
+  await page.getByRole("link", { name: "הזמנת מתאמנת", exact: true }).click();
   await page.getByLabel("אימייל של המתאמנת").pressSequentially(email);
   await page.getByRole("button", { name: "שליחת הזמנה" }).click();
   await expect(page.getByText("ההזמנה נוצרה")).toBeVisible();
@@ -60,10 +61,8 @@ test("U18 build, publish and assign a one-exercise program", async ({ page }) =>
   await page.goto("/coach/programs"); // first navigation: rail link (counted as a click on mobile via "עוד")
   await page.getByRole("link", { name: "תוכנית חדשה" }).click();
   await page.getByLabel("שם התוכנית").pressSequentially("תוכנית מדידה");
-  await page.getByRole("button", { name: /לחיצת כתפיים בדיקה/ }).click();
-  await page.getByLabel("שיוך אחרי פרסום").click();
-  await page.getByLabel("שיוך אחרי פרסום").selectOption(relationshipId);
-  await page.getByRole("button", { name: /פרסום גרסה 1/ }).click();
+  await addExercise(page, "לחיצת כתפיים בדיקה");
+  await publish(page, 1, relationshipId);
   await expect(page.getByText(/גרסה 1 פורסמה ושויכה/)).toBeVisible();
   expect(sql(`select count(*) from program_assignments where relationship_id='${relationshipId}'`)).toBe("1");
   await end("U18", "coach", { note: "default 3×10 sets accepted; first navigation to /coach/programs is counted as 1 nav (rail link)" });

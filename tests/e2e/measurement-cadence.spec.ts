@@ -33,20 +33,24 @@ test("coach intervals persist independently and trainee entries reschedule notif
   await context.clearCookies();
   await login(page,trainee);
   await page.goto("/app/progress");
-  const reminders=page.getByRole("region",{name:"תזכורות מדידה"});
+  const reminders=page.getByRole("region",{name:"מה למדוד היום"});
   await expect(reminders).toContainText("פעם בשבועיים");
   await expect(reminders).toContainText("הגיע הזמן למדוד היקפים");
   await expect(reminders).toContainText("הגיע הזמן למדוד משקל");
   await page.getByText("מדריך ומעקב לקיחת מדדים ותמונות התקדמות",{exact:true}).click();
   await expect(page.getByText(/זרוע \(אופציונלי/)).toBeVisible();
-  await page.getByLabel("יד קבועה").selectOption("left");
-  await page.getByLabel("רגל קבועה").selectOption("right");
-  await page.getByRole("button",{name:"שמירת צד קבוע"}).click();
-  await expect(page.getByText(/יד שמאל · רגל ימין/)).toBeVisible();
+  // The guide names the interval of the reminders, not the two that the written guide offers.
+  await expect(page.getByText(/כל כמה זמן מודדים.*היקפים פעם בשבועיים/)).toBeVisible();
+  await expect(page.getByText(/אחת לשבועיים או אחת לחודש/)).toHaveCount(0);
   await page.getByLabel("משקל (ק״ג)",{exact:true}).fill("64.5");
-  await page.getByLabel("מותן",{exact:true}).fill("71.5");
   await page.getByRole("button",{name:"שמירת המדידה"}).click();
   await expect(reminders).toContainText("משקל: הכול מעודכן");
+  await reminders.getByRole("link",{name:"מדידת היקפים"}).click();
+  await page.getByRole("button",{name:"דילוג"}).click();
+  await page.getByLabel("מותן (ס״מ)").fill("71.5");
+  await page.getByRole("button",{name:"הבא",exact:true}).click();
+  for(let i=0;i<4;i++) await page.getByRole("button",{name:"דילוג"}).click();
+  await page.getByRole("button",{name:"שמירת ההיקפים"}).click();
   await expect(reminders).toContainText("היקפים: הכול מעודכן");
   expect(sql(`select string_agg(kind||':'||(due_on-last_on),',' order by kind)
     from or_private.measurement_schedule(now(),'${id}') where last_on=or_private.today()`))

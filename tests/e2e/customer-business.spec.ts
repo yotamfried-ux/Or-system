@@ -1,6 +1,7 @@
 import {test,expect} from "./test";
 import {randomUUID} from "node:crypto";
 import {admin,rpc,sql,coachAndTrainee,login} from "./fixtures";
+import { unfold } from "./coach-ui";
 
 test("customer contact corrections preserve login and a stale editor cannot overwrite them",async({page})=>{
   const {coach,trainee,relationshipId:id}=await coachAndTrainee();
@@ -10,7 +11,9 @@ test("customer contact corrections preserve login and a stale editor cannot over
   const path="/coach/clients/"+id;
   await Promise.all([page.goto(path),other.goto(path)]);
   const contact=randomUUID()+"@example.invalid";
+  await unfold(other,"פרטי קשר");
   await other.locator("#cc-c").fill("ירושלים");
+  await unfold(page,"פרטי קשר");
   await page.locator("#cc-e").fill(contact);
   await page.getByRole("button",{name:"שמירת פרטי קשר"}).click();
   await expect(page.getByText("פרטי הקשר עודכנו.")).toBeVisible();
@@ -30,6 +33,7 @@ test("Israel summer booking restriction, lifting and payment pagination",async({
   sql(`insert into public.payment_records(id,relationship_id,amount_minor,currency,method,received_on,recorded_by,request)
     select gen_random_uuid(),'${id}',1250,'ILS','cash',current_date-n,'${coach.id}',jsonb_build_object('n',n) from generate_series(1,21) n`);
   await page.goto("/coach/clients/"+id+"?tab=membership");
+  await unfold(page,"הגבלות הזמנה");
   await page.locator("#rst-r").fill("הגבלת בדיקה");
   await page.locator("#rst-e").fill("2030-07-10");
   await page.getByLabel("הרשמה לקבוצה",{exact:true}).check();
@@ -39,6 +43,7 @@ test("Israel summer booking restriction, lifting and payment pagination",async({
   await page.getByRole("button",{name:"שחרור הגבלה"}).click();
   await expect(page.getByText("אין הגבלות הזמנה פעילות.")).toBeVisible();
   await page.reload();
+  await unfold(page,"הגבלות הזמנה");
   await expect(page.getByText("אין הגבלות הזמנה פעילות.")).toBeVisible();
   const rows=page.locator("section[aria-labelledby=cpay-t] tbody tr");
   await expect(rows).toHaveCount(20);

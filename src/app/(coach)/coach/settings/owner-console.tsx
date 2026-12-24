@@ -1,3 +1,4 @@
+import { FreshCode } from "@/components/coach/fresh-code";
 import Link from "next/link";
 import {asUser} from "@/server/trainee";
 import {MeasurementConfig} from "@/components/measurement-config";
@@ -39,7 +40,7 @@ function Draft({v,today}:{v?:Plan;today:string}) {
   </details>;
 }
 function pager(page:number,total:number,key:string) {
-  const href=(n:number)=>"/coach/settings?"+key+"="+n+"#"+key;
+  const href=(n:number)=>"/coach/settings/"+(key==="catalog"?"prices":"privacy")+"?"+key+"="+n+"#"+key;
   return <nav className="row" aria-label={key==="catalog"?"גרסאות מסלולים":"פניות פרטיות"}>
     {page>1&&<Link href={href(page-1)}>הקודם</Link>}
     <span>עמוד {page} · {total} רשומות</span>
@@ -81,7 +82,7 @@ export async function PrivacyQueue({current}:{current?:string}) {
   const page=pageOf(current);
   const data=await asUser(async db=>(await db.query<{v:Page<Request>}>("select or_private.privacy_page($1) v",[(page-1)*10])).rows[0].v)
     .catch((err:{message?:string})=>err.message==="step_up_required"?"mfa" as const:null);
-  if(data==="mfa") return <Link href="/coach/account">לצפייה בפניות פרטיות נדרש אימות דו־שלבי עדכני</Link>;
+  if(data==="mfa") return <section id="privacyQueue" className="panel stack"><h2>פניות פרטיות וזכויות</h2><FreshCode why="לפני צפייה בפניות פרטיות צריך קוד מהאפליקציה."/></section>;
   if(!data) return <p role="alert">לא ניתן לטעון את בקשות הפרטיות.</p>;
   return <section id="privacyQueue" className="panel stack">
     <h2>פניות פרטיות וזכויות</h2>

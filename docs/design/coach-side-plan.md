@@ -177,3 +177,8 @@ Not changed here: how often a fresh code is required, medical text, retention, p
 ## Kept on purpose
 
 Invitation in 3 taps, the low-score path in 1 tap, the client tabs, the browser draft in the editor, the week table, the black and lime card for pain, and the explanation behind each suggestion.
+
+## Built differently from the plan (24.12.2026)
+
+- **12, waiting:** no `loading.tsx` pages. With them an unknown or someone else's client would answer 200 instead of 404, which `tests/e2e` checks. The menu shows at once that a page is on its way.
+- **11, leads:** their own settings page, one press from the home list and from the menu.

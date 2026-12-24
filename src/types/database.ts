@@ -175,14 +175,14 @@ isOneToOne: false
                   ]
                 },"checkins": {
                   Row: {
-                    "average_steps": number | null,"challenge": string | null,"outlook": string | null,"protein_goal": string | null,"preparation": string | null,"completed_workouts": number | null,"id": string,"overdue_at": string | null,"pain": boolean | null,"pain_notes": string | null,"partial_workouts": number | null,"period_start": string,"planned_workouts": number | null,"previous_weight_kg": number | null,"protein_grams": number | null,"relationship_id": string,"schedule_id": string,"scheduled_at": string,"scheduled_date": string,"scores": Json | null,"status": string,"submitted_at": string | null,"technique_media_id": string | null,"timezone": string,"weight_kg": number | null,"worked": string | null
+                    "average_steps": number | null,"challenge": string | null,"outlook": string | null,"protein_goal": string | null,"preparation": string | null,"completed_workouts": number | null,"id": string,"measurements": Json | null,"overdue_at": string | null,"pain": boolean | null,"pain_notes": string | null,"partial_workouts": number | null,"period_start": string,"planned_workouts": number | null,"previous_weight_kg": number | null,"protein_grams": number | null,"relationship_id": string,"schedule_id": string,"scheduled_at": string,"scheduled_date": string,"scores": Json | null,"status": string,"submitted_at": string | null,"technique_media_id": string | null,"timezone": string,"weight_kg": number | null,"worked": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "average_steps"?: number | null,"challenge"?: string | null,"outlook"?: string | null,"protein_goal"?: string | null,"preparation"?: string | null,"completed_workouts"?: number | null,"id"?: string,"overdue_at"?: string | null,"pain"?: boolean | null,"pain_notes"?: string | null,"partial_workouts"?: number | null,"period_start": string,"planned_workouts"?: number | null,"previous_weight_kg"?: number | null,"protein_grams"?: number | null,"relationship_id": string,"schedule_id": string,"scheduled_at": string,"scheduled_date": string,"scores"?: Json | null,"status"?: string,"submitted_at"?: string | null,"technique_media_id"?: string | null,"timezone": string,"weight_kg"?: number | null,"worked"?: string | null
+                    "average_steps"?: number | null,"challenge"?: string | null,"outlook"?: string | null,"protein_goal"?: string | null,"preparation"?: string | null,"completed_workouts"?: number | null,"id"?: string,"measurements"?: Json | null,"overdue_at"?: string | null,"pain"?: boolean | null,"pain_notes"?: string | null,"partial_workouts"?: number | null,"period_start": string,"planned_workouts"?: number | null,"previous_weight_kg"?: number | null,"protein_grams"?: number | null,"relationship_id": string,"schedule_id": string,"scheduled_at": string,"scheduled_date": string,"scores"?: Json | null,"status"?: string,"submitted_at"?: string | null,"technique_media_id"?: string | null,"timezone": string,"weight_kg"?: number | null,"worked"?: string | null
                   }
                   Update: {
-                    "average_steps"?: number | null,"challenge"?: string | null,"outlook"?: string | null,"protein_goal"?: string | null,"preparation"?: string | null,"completed_workouts"?: number | null,"id"?: string,"overdue_at"?: string | null,"pain"?: boolean | null,"pain_notes"?: string | null,"partial_workouts"?: number | null,"period_start"?: string,"planned_workouts"?: number | null,"previous_weight_kg"?: number | null,"protein_grams"?: number | null,"relationship_id"?: string,"schedule_id"?: string,"scheduled_at"?: string,"scheduled_date"?: string,"scores"?: Json | null,"status"?: string,"submitted_at"?: string | null,"technique_media_id"?: string | null,"timezone"?: string,"weight_kg"?: number | null,"worked"?: string | null
+                    "average_steps"?: number | null,"challenge"?: string | null,"outlook"?: string | null,"protein_goal"?: string | null,"preparation"?: string | null,"completed_workouts"?: number | null,"id"?: string,"measurements"?: Json | null,"overdue_at"?: string | null,"pain"?: boolean | null,"pain_notes"?: string | null,"partial_workouts"?: number | null,"period_start"?: string,"planned_workouts"?: number | null,"previous_weight_kg"?: number | null,"protein_grams"?: number | null,"relationship_id"?: string,"schedule_id"?: string,"scheduled_at"?: string,"scheduled_date"?: string,"scores"?: Json | null,"status"?: string,"submitted_at"?: string | null,"technique_media_id"?: string | null,"timezone"?: string,"weight_kg"?: number | null,"worked"?: string | null
                   }
                   Relationships: [
                     {
@@ -995,14 +995,14 @@ isOneToOne: false
                   ]
                 },"programs": {
                   Row: {
-                    "coach_id": string,"created_at": string,"id": string,"latest_version": number,"name": string,"updated_at": string
+                    "archived_at": string | null,"coach_id": string,"created_at": string,"id": string,"latest_version": number,"name": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "coach_id": string,"created_at"?: string,"id": string,"latest_version": number,"name": string,"updated_at"?: string
+                    "archived_at"?: string | null,"coach_id": string,"created_at"?: string,"id": string,"latest_version": number,"name": string,"updated_at"?: string
                   }
                   Update: {
-                    "coach_id"?: string,"created_at"?: string,"id"?: string,"latest_version"?: number,"name"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"coach_id"?: string,"created_at"?: string,"id"?: string,"latest_version"?: number,"name"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

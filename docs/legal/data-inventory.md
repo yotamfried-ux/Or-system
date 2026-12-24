@@ -12,10 +12,10 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 |---|---|---|---|---|---|
 | `public.profiles` | Account role and display name | display_name; role | trainee / coach | own profile; counterpart of an active relationship (profile_read); owner via RPC (display_name) | pending O08 |
 | `public.coach_trainees` | Coach-trainee relationship | coach_id, trainee_id, closed_at | trainee | relationship members (relationship_read); owner via RPC (customer list) | pending O08 |
-| `or_private.invitations` | Coach invitation tokens; the invited address is kept only in the `auth.email_outbox` message (kind `invite`) | email_digest (unsalted SHA-256 of email, pseudonymous) | trainee (prospective) | service only (definer RPCs); owner sees pending count only | pending O08 |
+| `or_private.invitations` | Coach invitation tokens; the invited address is kept only in the `auth.email_outbox` message (kind `invite`) | email_digest (unsalted SHA-256 of email, pseudonymous) | trainee (prospective) | service only (definer RPCs); owner sees the pending count; the inviting coach lists, renews and cancels her own unused invitations (`or_private.my_invitations`, `cancel_invitation`) with the address taken from the mailed message; `or_private.invitee_known` tells her only about herself and her own active clients | pending O08 |
 | `or_private.audit_events` | Audit trail, no payloads | actor_id, relationship_id, subject_id; details (counts, key names, outcome) | system | service only (no grants) | pending O08 |
 | `or_private.rate_windows` | Rate-limit counters | actor_id | system | service only (definer) | pending O08 |
-| `public.notifications` | In-app notifications | recipient_id; kind reveals events (checkin_pain, pain_reported, health_clearance_required); no body text | trainee / coach | recipient, when the relationship is accessible (notification_read) | pending O08 |
+| `public.notifications` | In-app notifications | recipient_id; kind reveals events (checkin_pain, pain_reported, health_clearance_required, booking_moved, booking_cancelled; the key of the last two holds the workout id and its old and new times); no body text | trainee / coach | recipient, when the relationship is accessible (notification_read) | pending O08 |
 | `or_private.job_runs` | Job heartbeat | none (job name, outcome) | system | service only | pending O08 |
 | `public.onboarding` | Trainee intake form | full_name, birth_date, age_years, email, phone, preferred_address, city; free text motivation, daily_routine, previous_experience, exercise_preferences (verify health content); training_levels, goals, equipment | trainee | relationship members (read_onboarding); owner via RPC (full_name, email, phone) | pending O08 |
 | `public.content_versions` | Reviewed legal, health, terms and notice content | none (content); health questionnaire text | system | published notices: anon and authenticated; health and terms: trainee or coach per can_read_or_content; operator writes only | pending O08 |
@@ -36,12 +36,12 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `public.exercises` | Coach exercise catalog | coach_id; name, instructions, notes (not personal; verify notes) | coach | coach owner; trainee when the exercise is in their program, bonus or session (can_read_exercise) | pending O08 |
 | `public.exercise_alternatives` | Exercise alternatives | none | coach | readable when both exercises are readable (alternatives_read) | pending O08 |
 | `public.exercise_videos` | Exercise video links and review | url (external link); reviewed_by (coach profile id) | coach | coach owner; trainee only when reviewed, not withdrawn and the exercise is readable | pending O08 |
-| `public.programs` | Program header | coach_id; name | coach | coach owner only (programs_read); trainee has no direct read | pending O08 |
+| `public.programs` | Program header | coach_id; name; archived_at | coach | coach owner only (programs_read); trainee has no direct read | pending O08 |
 | `public.program_versions` | Immutable program versions with recipe | workouts jsonb (exercises, sets, notes); not personal | coach | coach owner; trainee on assigned versions (can_read_program_version) | pending O08 |
 | `or_private.program_version_exercises` | Index of exercises per version | none | system | service only (revoked from authenticated) | pending O08 |
-| `public.program_assignments` | Program assigned to a trainee | relationship_id; assigned_at, ended_at | trainee | relationship members (program_assignments_read) | pending O08 |
+| `public.program_assignments` | Program assigned to a trainee | relationship_id; assigned_at, ended_at; replaced_by (the assignment of a newer version) | trainee | relationship members (program_assignments_read) | pending O08 |
 | `public.trainee_bonuses` | Trainee-specific extra prescriptions | relationship_id; prescription jsonb (training data) | trainee | relationship members, when the exercise is readable (trainee_bonuses_read) | pending O08 |
-| `public.calendar_workouts` | Scheduled workouts | relationship_id; scheduled_at, time_zone, state (training schedule); booking_policy_version_id | trainee | relationship members (calendar_read); owner via RPC (scheduled_at, state in recent sessions) | pending O08 |
+| `public.calendar_workouts` | Scheduled workouts | relationship_id; scheduled_at, time_zone, state (training schedule); booking_policy_version_id; series_id (links a weekly booking) | trainee | relationship members (calendar_read); owner via RPC (scheduled_at, state in recent sessions) | pending O08 |
 | `public.workout_sessions` | Workout session log | relationship_id; started_at, finished_at, state (training activity) | trainee | relationship members (workout_sessions_read); owner via RPC (finished_at, state) | pending O08 |
 | `public.workout_items` | Exercises performed in a session | display_name, instructions, exercise_id (training) | trainee | relationship members via session (workout_items_read) | pending O08 |
 | `public.workout_sets` | Set results | weight_kg, reps, rpe, rir, notes (free text; verify health content) | trainee | relationship members via session (workout_sets_read) | pending O08 |
@@ -97,6 +97,17 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | bucket `or-technique-videos` (private, 50 MB, mp4, quicktime, webm) | Technique videos; object name = `private_media.id` | personal video of trainee | same pattern; coach only if shared | pending O08 |
 | bucket `or-medical-documents` (private, 12 MB, pdf, jpeg, png) | Medical clearance documents; object name = `private_media.id` | **SENSITIVE-HEALTH** | trainee only; never shared to coach | pending O08 |
 | `or_private.export_jobs.file` | Temporary XLSX export (ZIP container) | customer names, plan, status, financial summary; excludes email, phone, health, media and chat | owner only, one-time download via claim_export_v1 (step-up); file set to null on claim, or on expiry (ready plus 10 minutes) by the next claim or purge_exports_v1; the job row remains | pending O08 |
+
+## Kept on the trainee's device
+
+Nothing here is sent anywhere. Removed at sign-out and when another trainee signs in on the device (`src/lib/device.ts`), except where noted.
+
+| Key | Purpose | Personal / sensitive fields | Kept until |
+|---|---|---|---|
+| localStorage `or.workout.open` | Opens the running workout again without a connection | account id, exercises, sets, weights of the running and the previous workout | the workout is finished, the sign-in would have ended (8 hours), any sign-in screen is opened |
+| localStorage `or.checkin.<account>.<check-in>` | Draft of a check-in | **SENSITIVE-HEALTH**: the answers typed so far | the check-in is sent |
+| localStorage `or.workout.queue.<session>` | Sets that did not reach the server yet | random ids, weights, repetitions; no name or account | the server confirms them; also kept after sign-out, so that sets are not lost |
+| cache `or-offline-*` (`public/workout-sw.js`) | The offline screen and its static files, the same for everyone | none | the next workout that is opened online replaces it |
 
 ## Public RPC contracts
 
@@ -154,9 +165,14 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `clone_program_v1` | training (program) | coach |
 | `assign_program_v1` | training (assignment) | coach |
 | `end_program_assignment_v1` | training (assignment) | coach |
+| `replace_program_assignment_v1` | training (assignment, newer version; returns planned workout names and times) | coach |
+| `set_program_archived_v1` | training (program) | coach |
 | `schedule_workout_v1` | training (schedule) | coach |
 | `move_workout_v1` | training (schedule) | trainee or coach |
 | `cancel_workout_v1` | training (schedule) | coach |
+| `schedule_series_v1` | training (schedule, weekly booking) | coach |
+| `move_series_v1` | training (schedule, weekly booking) | coach |
+| `cancel_series_v1` | training (schedule, weekly booking) | coach |
 | `trainee_cancel_workout_v1` | training (schedule) | trainee |
 | `open_workout_v1` | training (session) | trainee |
 | `sync_workout_v1` | training (set results: weight, reps) | trainee |
@@ -260,6 +276,9 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 - `public.declaration_details` contains private limitations and conditional notes, keyed to the signed declaration. Only the declaring trainee can read or insert the table. The trainee's own coach reads `details` through `or_private.client_declaration` once the declaration is shared. No analytics projection.
 - `or_private.shared_declarations` (25.12.2026): which signed declarations are open to the coach, and since when. A row is added when the trainee signs a form that says Or reads the answers, or shares an earlier declaration from the account page. Deleted with the declaration (cascade).
 - `or_private.certificates` (25.12.2026): **SENSITIVE-HEALTH**. A medical certificate the trainee attaches to a declaration with a "yes": the file (picture or PDF, up to 10 MB, five per declaration), its issue date and when it was added. Kept in the database, not in file storage, so each environment holds only its own. Read by the trainee and the trainee's own coach through `or_private.certificate_state` and `or_private.certificate_file`; removed by the trainee, or with the declaration (cascade). No owner, export or analytics projection. Retention pending O08.
+- `or_private.amend_measurement` and `or_private.remove_measurement` (26.12.2026): the trainee corrects or deletes one day of `public.progress_metrics`. A deletion removes the row at once, for the coach too, and is refused while a legal hold is open. The audit records that it happened, never the values or the date. A check-in that was already sent keeps the numbers it was sent with.
+- `or_private.set_measurement_side` (26.12.2026): changes the fixed arm or leg in `public.trainee_preferences`. No new data.
+- Progress photos (26.12.2026): the trainee can add a photo to an earlier month and change `share_with_coach` after the upload. HEIC pictures are converted to JPEG in the browser; the original is not sent.
 - `public.trainee_preferences` stores walkthrough state and measurement sides for the relationship. Trainee write, related read. Onboarding priority, goals, success and exercise preferences and check-in answers follow existing relationship access. GCS receipts contain MIME, size, checksum and generation. Private media deletion retains the approval gate. No real collection before L24.
 
 ### Coach program preferences

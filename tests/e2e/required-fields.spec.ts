@@ -2,6 +2,7 @@ import {type Locator,type Page} from "@playwright/test";
 import {expect,test} from "./test";
 import {coachAndTrainee,login,sql} from "./fixtures";
 import {reflow} from "../accessibility/check";
+import { askPublish, closeLibrary, unfold } from "./coach-ui";
 
 // One rule on every screen: a press never fails silently. The page goes back to the first missing field with a small note.
 const guide=(page:Page)=>page.locator("[data-required-guide]");
@@ -103,12 +104,14 @@ test("the coach's screens lead to what is missing, inside dialogs too",async({pa
   await expect(dialog).toBeVisible();
   await page.goto("/coach/programs/new");
   await page.locator("#pname").fill("");
-  await page.getByRole("button",{name:/פרסום גרסה/}).click();
+  await askPublish(page);
   await ledTo(page,page.locator("#pname"),"שם התוכנית");
   await page.locator("#pname").fill("תוכנית");
-  await page.getByRole("button",{name:/פרסום גרסה/}).click();
+  await askPublish(page);
   await ledTo(page,page.locator("#libq"),"צריך להוסיף תרגיל");
+  await closeLibrary(page);
   await page.goto("/coach/clients/"+id+"?tab=membership");
   const limit=page.getByRole("button",{name:"הגבלת הזמנה"});
+  await unfold(page,"הגבלות הזמנה");
   await expect(limit).toBeVisible(); { await limit.click(); await ledTo(page,page.locator("#rst-r"),"סיבת הגבלת הזמנות"); }
 });

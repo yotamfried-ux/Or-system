@@ -76,8 +76,30 @@ export function addDaysIso(isoDate: string, days: number): string {
   const d = new Date(isoDate + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10);
 }
 
+/** Adds whole months to an ISO date, ending on the last day of a shorter month like the database does. */
+export function addMonthsIso(isoDate: string, months: number): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m + months, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(0, 10);
+}
+
 /** Full years on the given local date. Born on 29 February: a year older on 1 March in other years. */
 export function ageOn(birthDate: string, today = localDate(new Date())): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || birthDate > today) return null;
   return Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4)) - (today.slice(5) < birthDate.slice(5) ? 1 : 0);
+}
+
+/** The month a progress photo may belong to: "YYYY-MM", from 2020 to this month. null for anything else. */
+export function photoMonth(value: unknown, today = localDate(new Date())): string | null {
+  return typeof value === "string" && /^20[2-9]\d-(0[1-9]|1[0-2])$/.test(value) && value <= today.slice(0, 7) ? value : null;
+}
+
+/** The instant a coach means by a date and an hour in Israel, or what is wrong with them. */
+export function localInstant(isoDate: string, hhmm: string): { at: string } | { problem: string } {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate) || !Number.isFinite(Date.parse(isoDate + "T00:00:00Z")) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm)) return { problem: "התאריך או השעה לא תקינים." };
+  const at = localDateTimeUtc(isoDate, hhmm);
+  if (localDate(at) === isoDate && formatTime(at) === hhmm) return { at: at.toISOString() };
+  if (addDaysIso(isoDate, 0) !== isoDate) return { problem: "התאריך לא קיים." };
+  // The hour the clocks skip in spring must not silently become another one.
+  return { problem: `ב-${formatShortDate(isoDate + "T12:00:00Z")} השעה ${hhmm} לא קיימת, כי השעון עובר לשעון קיץ. בחרי שעה אחרת.` };
 }

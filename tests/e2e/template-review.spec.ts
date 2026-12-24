@@ -3,6 +3,7 @@ import {coachAndTrainee,login,rpc,sql} from "./fixtures";
 import {Client} from "pg";
 import {db} from "../../scripts/verify/fixture.mjs";
 import {categories} from "../../src/lib/programs/training";
+import { publish as publishAs } from "./coach-ui";
 
 test("ten proposals remain unpublished, require a saved review and publish the exact reviewed version",async({page})=>{
   test.setTimeout(180000);
@@ -12,7 +13,7 @@ test("ten proposals remain unpublished, require a saved review and publish the e
   await login(page,coach);
   const save=page.getByRole("button",{name:"שמירת טיוטה לבדיקה"});
   const approve=page.getByLabel(/בדקתי את התרגילים/);
-  const publish=page.getByRole("button",{name:"פרסום גרסה 1"});
+  const publish=page.getByRole("button",{name:"פרסום",exact:true});
   expect(categories).toHaveLength(10);
   for(const kind of categories) {
     await page.goto("/coach/programs/new?"+new URLSearchParams({kind,who:"אישה"}));
@@ -53,14 +54,13 @@ test("ten proposals remain unpublished, require a saved review and publish the e
   const exercise=draft()[0].groups[0].exercises[0].exercise_id;
   sql(`update public.exercises set name='תרגיל מעודכן' where id='${exercise}'`);
   await approve.check();
-  await publish.click();
+  await publishAs(page,1);
   await expect(page.locator("#pb-status").getByRole("alert")).toContainText("פרטי התרגילים השתנו");
   expect(sql(`select count(*) from public.programs where id='${id}'`)).toBe("0");
   await save.click();
   await expect(page.locator(".pb-ex__name").first()).toHaveText("תרגיל מעודכן");
-  await page.getByLabel("שיוך אחרי פרסום").selectOption(relationshipId);
   await approve.check();
-  await publish.click();
+  await publishAs(page,1,relationshipId);
   await expect(page).toHaveURL(new RegExp("/coach/programs/"+id+"$"));
   expect(sql(`select count(*) from or_private.training_drafts d join public.program_versions v on v.program_id=d.id
     join public.template_tags t using(program_id) join public.program_assignments a using(program_id)

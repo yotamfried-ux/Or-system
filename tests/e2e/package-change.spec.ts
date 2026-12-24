@@ -1,6 +1,7 @@
 import { expect, test } from "./test";
 import { createHmac, randomUUID } from "node:crypto";
 import { coachAndTrainee, login, sql } from "./fixtures";
+import { unfold } from "./coach-ui";
 
 // Journey G: owner opens a membership, the trainee asks to move up, the owner approves the plan change (step-up session required).
 test("trainee asks for a package change and the owner approves it", async ({ page, browser, baseURL }) => {
@@ -42,6 +43,7 @@ test("trainee asks for a package change and the owner approves it", async ({ pag
   await expect.poll(() => sql(`select count(*) from public.chat_messages where relationship_id='${relationshipId}' and sender_id='${trainee.id}'`)).not.toBe("0");
 
   await op.goto(`/coach/clients/${relationshipId}?tab=membership`);
+  await unfold(op, "מעבר למסלול אחר");
   await op.getByLabel("מעבר למסלול חדש").selectOption({ index: 1 });
   await op.getByRole("checkbox", { name: /בדקתי את הבקשה/ }).check();
   await op.getByRole("button", { name: "אישור מעבר" }).click();

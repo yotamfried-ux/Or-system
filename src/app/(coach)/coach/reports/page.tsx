@@ -207,6 +207,9 @@ export default async function Reports({
             <Link className="btn btn--ghost" href={`/coach/reports?from=${addDaysIso(today, -29)}&to=${today}&tier=${tier}&compare=${compare ? "1" : "0"}`}>30 יום</Link>
             <Link className="btn btn--ghost" href={`/coach/reports?from=${addDaysIso(today, -89)}&to=${today}&tier=${tier}&compare=${compare ? "1" : "0"}`}>90 יום</Link></div>
           </form>
+          <nav className="rp-jump" aria-label="חלקי הדוח">
+            {[...(fin ? [["#pay-add-t", "רישום תשלום"], ["#out-t", "יתרות פתוחות"], ["#pays-t", "תשלומים"]] : []), ["#export", "ייצוא"]].map(([to, label]) => <a key={to} href={to}>{label}</a>)}
+          </nav>
 
           {(bizRes?.error || finRes?.error || prevFinRes?.error || custRes?.error) && (
             <p className="banner banner--urgent" role="alert">חלק מנתוני הדוח לא נטענו. בדקי את טווח התאריכים ונסי שוב.</p>
@@ -274,7 +277,7 @@ export default async function Reports({
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="pay-add-t">
                 <div className="panel-title"><h2 id="pay-add-t">רישום תשלום חיצוני ידני</h2></div>
-                <RecordPaymentForm owner={s.userId} clients={clientOptions} defaultDate={today} />
+                <RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} clients={clientOptions} defaultDate={today} />
               </section>
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="out-t">

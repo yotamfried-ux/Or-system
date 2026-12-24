@@ -27,3 +27,6 @@
   vertical-align: top;
   overflow-wrap: anywhere;
 }
+.rp-jump { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.rp-jump a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.report-page [id] { scroll-margin-top: 80px; }
