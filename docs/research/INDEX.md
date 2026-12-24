@@ -13,6 +13,7 @@
 | Reverse engineering | Observe → Model → Test → Explain; לא פולשני; השערות מול ראיות | [Universal skill](https://github.com/emiluzelac/universal-reverse-engineering) · [מחקר V3](v3-reference-products.md) |
 | Anti-slop tools | ביקורת עיצוב Operate, ליטוש, lint, design system | [תהליך](../design/anti-slop-workflow.md) |
 | V1/V2/V3 | עיצוב Figma ואבות טיפוס מקומיים, מגבלות | [Figma V1](https://www.figma.com/design/6q5VANaMje3bBBSWcn91Mx) · [V2](../design/v2-preview-validation.md) · [V3](v3-reference-products.md) |
+| צד המאמנת: מדידות, פסיכולוגיה, הנדסה ועיצוב (24.12.2026) | תור עבודה אחד, סיום במקום, טפסים לפי בקשה, עורך תוכנית לנייד | [מחקר](coach-side-intuitive.md) · [תוכנית](../design/coach-side-plan.md) |
 
 ## מקורות חיצוניים מרכזיים ליישום
 - [Nielsen heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) · [visual principles](https://www.nngroup.com/articles/principles-visual-design/) · [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/): היררכיה, סטטוסים, הפחתת עומס.
