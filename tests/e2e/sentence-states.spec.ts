@@ -24,7 +24,8 @@ test("health and questionnaire notices stay whole sentences",async({page})=>{
   await reflow(page,"clearance required");
   sql(`set session_replication_role=replica; update health_declarations set expires_on=or_private.today() where relationship_id='${id}'`);
   await page.goto("/app");
-  await expect(page.locator(".banner").filter({hasText:"אינה בתוקף"})).toBeVisible();
+  await page.waitForURL("**/onboarding");
+  await expect(page.getByRole("heading",{name:"נשאר רק לחתום"})).toBeVisible();
   await reflow(page,"declaration expired");
 });
 

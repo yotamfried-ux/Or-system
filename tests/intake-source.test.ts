@@ -37,6 +37,15 @@ it("keeps F instructions except superseded response hours and the unsupported do
   expect(intake.next).toEqual(next);
   expect(intake.next.join(" ")).not.toMatch(/יישלח אליך קישור|09:00/);
 });
+it("publishes the health declaration and the terms exactly as the owner sent them",()=>{
+  const sent=source("health-and-terms-2026-12-24").slice(1);
+  expect(sent).toEqual([
+    "הצהרת בריאות",intake.health[1],...intake.questions.map(q=>"כן / [ ] לא — "+q),intake.details+" ____________",
+    "חלק ה': "+terms.published_title,...terms.sections.flatMap(s=>s.split("\n")),
+    "אישור וחתימה",terms.agreement,"שם מלא (חתימה): ____________","תאריך: ____________",
+  ]);
+  expect(terms.sections[7]).toContain(terms.disclaimer);
+});
 for(const tier of ["basic","premium"] as const) it(tier+" uses the full V2 welcome",()=>{
   const i=messages.findIndex(x=>x.includes("נוסח הודעת פתיחה")&&x.endsWith(tier.toUpperCase()));
   expect(i).toBeGreaterThan(0);

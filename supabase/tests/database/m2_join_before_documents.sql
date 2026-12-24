@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public,extensions,or_private;
-select plan(8);
+select plan(16);
 insert into auth.users(id,email) values
  ('2a000000-0000-4000-8000-000000000001','join.coach@example.test'),
  ('2a000000-0000-4000-8000-000000000002','join.first@example.test'),
@@ -39,5 +39,22 @@ set local role authenticated;
 select throws_ok('execute finish','22023','onboarding_consents_required','published terms are required at once');
 select lives_ok($$select accept_terms_v1('2a000000-0002-4000-8000-000000000002','2a000000-0003-4000-8000-000000000002','Second')$$,'the terms are accepted');
 select lives_ok('execute finish','joining finishes after both are signed');
+
+-- Someone who joined before the documents existed.
+select is(or_private.my_missing_documents('2a000000-0002-4000-8000-000000000002'),'{"health":false,"terms":false}'::jsonb,'nothing is missing after both signatures');
+select throws_ok($$select or_private.my_missing_documents('2a000000-0002-4000-8000-000000000001')$$,'42501','relationship_unavailable','another trainee''s state is private');
+select throws_ok($$select or_private.missing_documents('2a000000-0002-4000-8000-000000000001')$$,'42501',null,'the internal check is not callable');
+select set_config('request.jwt.claims','{"sub":"2a000000-0000-4000-8000-000000000002","session_id":"2a000000-0001-4000-8000-000000000002","role":"authenticated"}',true);
+select is(or_private.my_missing_documents('2a000000-0002-4000-8000-000000000001'),'{"health":true,"terms":true}'::jsonb,'both are asked from someone who joined earlier');
+reset role;
+create temp table started(relationship_id uuid);
+create trigger start_check before insert on started for each row execute function or_private.check_workout_health();
+select throws_ok($$insert into started values('2a000000-0002-4000-8000-000000000001')$$,'PT409','documents_required','a new workout waits for the signatures');
+select lives_ok($$insert into started values('2a000000-0002-4000-8000-000000000002')$$,'a workout starts after both are signed');
+insert into public.content_versions(kind,tier,version,content,approved_at) values
+ ('terms','basic',2,'{"text":"Later fixture","disclaimer":"Synthetic fixture"}',now());
+select is(or_private.missing_documents('2a000000-0002-4000-8000-000000000002')->>'terms','false','a later version does not void a signed agreement');
+update public.health_declarations set expires_on=or_private.today() where relationship_id='2a000000-0002-4000-8000-000000000002';
+select is(or_private.missing_documents('2a000000-0002-4000-8000-000000000002')->>'health','true','an expired declaration is asked for again');
 select * from finish();
 rollback;
