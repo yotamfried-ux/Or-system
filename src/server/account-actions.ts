@@ -1,6 +1,7 @@
 "use server";
 // Shared "החשבון שלי" actions for every role. Authorization comes from the server session only; the area an action
 // returns to is derived from the account's database role, never from the submitted form.
+import { cleanPhone, validPhone } from "@/lib/phone";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { FIRST_PASSWORD_PATH, getAnySession, type SessionContext } from "@/lib/session";
@@ -112,8 +113,8 @@ export async function saveName(_: FormState, form: FormData): Promise<FormState>
 export async function saveContact(_: FormState, form: FormData): Promise<FormState> {
   const s = await accountSession();
   if (s.role !== "trainee" || !s.relationshipId) return { error: "אין פרטי קשר לעדכון בחשבון הזה.", field: "form" };
-  const phone = str(form, "phone").trim(), city = str(form, "city").trim();
-  if (!/^[+0-9() .-]{5,35}$/.test(phone) || !/[0-9]/.test(phone)) return { error: "נא להזין מספר טלפון תקין, למשל 050-1234567.", field: "phone" };
+  const phone = cleanPhone(str(form, "phone")), city = str(form, "city").trim();
+  if (!validPhone(phone)) return { error: "נא להזין מספר טלפון תקין, למשל 050-1234567.", field: "phone" };
   if (city.length < 1 || city.length > 200) return { error: "נא להזין עיר מגורים.", field: "city" };
   const db = await requestDb();
   const { data: ob } = await db.from("onboarding").select("revision").eq("relationship_id", s.relationshipId).maybeSingle();

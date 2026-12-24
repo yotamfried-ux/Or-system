@@ -49,6 +49,33 @@ test("joining: every missing answer is shown in turn, and the form goes on when 
   expect(sql(`select completed_at is null from onboarding where relationship_id='${relationshipId}'`)).toBe("t");
 });
 
+test("joining: an entry that is refused is named at its own field, not in a general message",async({page})=>{
+  const {trainee,relationshipId}=await coachAndTrainee({onboarded:false});
+  await login(page,trainee);
+  await page.goto("/onboarding");
+  // The three steps are equal and in one row, whatever their labels.
+  const steps=await page.locator(".ob-steps li").evaluateAll(all=>all.map(e=>{const b=e.getBoundingClientRect();return [b.top,b.width,b.height].map(Math.round).join()}));
+  expect(steps).toHaveLength(3);
+  expect(new Set(steps).size).toBe(1);
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content","only light");
+  const save=page.getByRole("button",{name:"שמירה והמשך"}).first();
+  const child=new Date().getFullYear()-4;
+  for(const [id,value] of Object.entries({birth_date:`${child}-01-15`,phone:"12",city:"חיפה",preferred_address:"בשם"})) await page.locator("#ob-"+id).fill(value);
+  await page.locator("#ob-tier").selectOption("basic");
+  await save.click();
+  await ledTo(page,page.locator("#ob-phone"),"מספר הטלפון לא תקין");
+  // As a phone's autofill gives it: an invisible direction mark and a typographic dash.
+  await page.locator("#ob-phone").fill("\u200e050\u20111234567");
+  await save.click();
+  await ledTo(page,page.locator("#ob-birth_date"),"מגיל 18");
+  await expect(page.locator(".banner--urgent")).toHaveCount(0);
+  await page.locator("#ob-birth_date").fill("1995-06-15");
+  await expect(page.locator("[data-gap-note]")).toHaveCount(0);
+  await save.click();
+  await expect(page.locator("fieldset.hf-q").first()).toBeVisible();
+  expect(sql(`select phone from onboarding where relationship_id='${relationshipId}'`)).toBe("050-1234567");
+});
+
 test("follow-up form, sign-in and the public form lead to what is missing",async({page})=>{
   await page.goto("/login");
   await page.getByRole("button",{name:"כניסה",exact:true}).click();

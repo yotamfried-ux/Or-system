@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   robots: hiddenRobots(),
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "only light" };
 
 // Hebrew-first: the document is RTL; LTR fragments (numbers, emails, English
 // names) are isolated where they appear.
