@@ -322,3 +322,14 @@ input[type="password"]::-ms-clear {
 .cert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cert-list > li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--line, #ddd); border-radius: 12px; }
 .cert-list > li > span:first-child { display: grid; gap: 2px; }
+
+/* A dialog that rises from the bottom of a phone, where the thumb is. */
+@media (max-width: 600px) { .dialog--sheet { inset-inline: 0; top: auto; bottom: 0; transform: none; max-width: none; max-height: calc(100dvh - 48px); border-radius: var(--r-panel) var(--r-panel) 0 0; padding-bottom: calc(var(--s5) + env(safe-area-inset-bottom)); } }
+.dialog--sheet h2 { display: flex; align-items: center; gap: 8px; }
+.pain-reply__notes { font-size: 17px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.pain-reply .field label { color: var(--ink); }
+
+/* What was just done, and the way back. Above the bottom bar. */
+.undo-bar { position: fixed; z-index: 45; inset-inline: 12px; bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom) + 12px); max-width: 480px; margin-inline: auto; display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 18px; background: var(--primary); color: #fff; box-shadow: var(--shadow); font-weight: 600; }
+.undo-bar > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.undo-bar__x { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: 999px; }

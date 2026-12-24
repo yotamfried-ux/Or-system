@@ -10,13 +10,13 @@ import { InviteResult } from "./invite-dialog";
 
 export type Invitation = { id: string; email: string | null; expiresAt: string; expired: boolean; returned: boolean };
 
-export function PendingInvitations({ items }: { items: Invitation[] }) {
+export function PendingInvitations({ items, open = false }: { items: Invitation[]; open?: boolean }) {
   // Kept here: sending again replaces the row that was pressed.
   const router = useRouter();
   const [again, setAgain] = useState<InviteState>({});
   if (!items.length) return null;
   return (<>
-    <details className="panel cl-inv" id="invitations">
+    <details className="panel cl-inv" id="invitations" open={open}>
       <summary>הזמנות שממתינות · <bdi className="num">{items.length}</bdi></summary>
       <ul className="cl-inv__list">{items.map((x) => <Row key={x.id} x={x} sent={setAgain} />)}</ul>
     </details>

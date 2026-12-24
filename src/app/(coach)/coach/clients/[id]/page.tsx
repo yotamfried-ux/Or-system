@@ -18,6 +18,7 @@ import { ageOn, formatDate, formatShortDate, formatTime, localDate } from "@/lib
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { PainSeenButton } from "./pain-seen";
+import { PainReply } from "@/components/coach/pain-reply";
 import { StartMembership, ReplaceMembership } from "./start-membership";
 import { BookingRestrictionControls, CustomerContactEditor, EndCoaching, type FreezeInfo, MembershipLifecycleControls } from "./business-controls";
 import { LedgerEntryActions, RecordPaymentForm } from "../../reports/finance-panel";
@@ -126,7 +127,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               <div key={x.id} className={`cp-pain__item ${focus?.id === x.id ? "is-focus" : ""}`} id={`pain-${x.id}`}>
                 <p className="cp-pain__notes">“{x.notes}”</p>
                 <p className="meta">{formatDate(x.createdAt)} · <bdi className="num">{formatTime(x.createdAt)}</bdi>{x.calendarWorkoutId && <> · <Link href={`/coach/clients/${id}?tab=training&workout=${x.calendarWorkoutId}#record`}>במהלך אימון</Link></>}</p>
-                <div className="row"><Link className="btn btn--sm btn--strong" href={`/coach/messages/${id}`}><Icon name="chat" size={16} />פתיחת שיחה איתה</Link><PainSeenButton relationshipId={id} notificationId={x.notificationId!} /></div>
+                <PainReply pain={{ relationshipId: id, notificationId: x.notificationId!, who: p.client.name, notes: x.notes }} />
               </div>
             ))}
           </div>

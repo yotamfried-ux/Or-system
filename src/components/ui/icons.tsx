@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export type IconName =
   | "home" | "users" | "list" | "calendar" | "chat" | "chart" | "settings" | "alert" | "check" | "play" | "search" | "plus" | "download"
   | "clock" | "up" | "down" | "video" | "swap" | "file" | "heart" | "more" | "camera" | "send" | "pause" | "reset" | "x" | "user" | "lock"
-  | "arrow" | "back" | "cloud" | "cloudOff" | "edit" | "trash" | "star" | "eye" | "link" | "dumbbell" | "info" | "logout" | "globe" | "inbox" | "fingerprint";
+  | "arrow" | "back" | "cloud" | "cloudOff" | "edit" | "trash" | "star" | "eye" | "link" | "dumbbell" | "info" | "logout" | "globe" | "inbox" | "fingerprint" | "menu";
 
 const paths: Record<IconName, ReactNode> = {
   home: <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />,
@@ -13,7 +13,7 @@ const paths: Record<IconName, ReactNode> = {
   calendar: <><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></>,
   chat: <path d="M5 5.5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16.5H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" />,
   chart: <path d="M4.5 19.5h15M7 16v-4M11.5 16V8M16 16v-6.5" />,
-  settings: <><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6" /></>,
+  settings: <><circle cx="12" cy="12" r="3" /><path d="M10.4 3.5h3.2l.5 2.3 1.9 1.1 2.3-.7 1.6 2.8-1.8 1.6v2.8l1.8 1.6-1.6 2.8-2.3-.7-1.9 1.1-.5 2.3h-3.2l-.5-2.3L8 17.1l-2.3.7L4.1 15l1.8-1.6v-2.8L4.1 9l1.6-2.8 2.3.7 1.9-1.1z" /></>,
   alert: <><path d="M12 4 21 19.5H3z" /><path d="M12 10v4.2M12 16.8h.01" /></>,
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8h.01" /></>,
   check: <path d="m5 12.5 4.2 4.2L19 7" />,
@@ -28,6 +28,7 @@ const paths: Record<IconName, ReactNode> = {
   swap: <path d="M7 7.5h12l-3.5-3.5M17 16.5H5l3.5 3.5" />,
   file: <><path d="M7 3.5h7l4.5 4.5V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z" /><path d="M13.5 3.5V8.5h5" /></>,
   heart: <path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10z" />,
+  menu: <path d="M4.5 7h15M4.5 12h15M4.5 17h15" />,
   more: <path d="M5.5 12h.01M12 12h.01M18.5 12h.01" />,
   camera: <><path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v10H4z" /><circle cx="12" cy="13" r="3.2" /></>,
   send: <path d="M20 4 9.5 14.5M20 4l-6.5 16-4-5.5L4 10.5z" />,

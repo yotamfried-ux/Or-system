@@ -105,3 +105,5 @@ html:has(.shell) { scroll-padding-top: 96px; }
 .th-protein .btn { grid-column: 1 / -1; }
 .th-protein__days summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .th-protein__days li { padding: 10px 0; }
+.morepanel a > span { display: grid; padding-block: 8px; }
+.morepanel small { font-weight: 500; }

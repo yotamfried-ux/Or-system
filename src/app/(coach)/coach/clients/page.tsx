@@ -32,7 +32,7 @@ const VALID_SORTS = new Set(["name", "last_activity", "remaining_sessions", "exp
 export default async function ClientsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; f?: string; invite?: string; ended?: string; page?: string; tier?: string; status?: string; exp?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; f?: string; invite?: string; ended?: string; invitations?: string; page?: string; tier?: string; status?: string; exp?: string; sort?: string }>;
 }) {
   const s = await requireCoach();
   const sp = await searchParams;
@@ -101,7 +101,7 @@ export default async function ClientsPage({
       </header>
 
       {sp.ended === "1" && <p className="banner banner--ok" role="status"><Icon name="check" /><span>הליווי הסתיים. הכול נשמר, ואפשר למצוא את הלקוחה תחת <Link href="/coach/clients?f=inactive">לא פעילות</Link>.</span></p>}
-      <PendingInvitations items={listing.invitations} />
+      <PendingInvitations items={listing.invitations} open={sp.invitations === "1"} />
 
       <form key={JSON.stringify([scope,sort])} className="cl-search" role="search" action="/coach/clients">
         <div className="cl-search__field">
