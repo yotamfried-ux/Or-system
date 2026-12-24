@@ -1,6 +1,6 @@
 # Open gaps
 
-Everything still open in OR-system, updated 2026-12-24. Live commit when written: `f7a4e5c` (`production-ops` → `status` on 2026-12-24 confirmed it, and that `or-email-delivery` is `PAUSED`). The rows of the cloud table were otherwise last read on 2026-12-22 (run 51149837323) after the work in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again. The legal side is out of scope here.
+Everything still open in OR-system, updated 2026-12-24. Live commit when written: `f7a4e5c` (`production-ops` → `status` on 2026-12-24 confirmed it, and that `or-email-delivery` is `PAUSED`). The rows of the cloud table were otherwise last read on 2026-12-22 (run 51149837323) after the work in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again. Policies that nobody has written yet are listed under [policies not written yet](#policies-not-written-yet).
 
 **With cloud permissions, work on 1, 4, 7, 8 and 10, in that order.** The [ready prompt](../handoff/cloud-gaps-agent-prompt.md) has the steps and what counts as proof. The other open items need a person and are listed below the cloud table.
 
@@ -47,6 +47,40 @@ The client's intake document (parts ד and ו) says three things about certifica
 | M5 | Does a certificate have to be renewed during the two years of the declaration? | It is not asked for again until a new declaration is signed. |
 | M6 | What happens when something changes in the middle, such as an injury, a pregnancy or a new medicine? | The trainee reports pain or writes in the chat. A new declaration is not requested. |
 | M7 | How long are certificates kept after the coaching ends, and who may ask for them? | They are kept with the declaration. The general retention decision is O08. |
+
+## Policies not written yet
+
+The code can enforce a policy only after a person has decided it. Until then the system does what the third column says and invents nothing. **Partly** means that the client's terms of 2026-12-24 answer a part. The O numbers are the [owner's checklist](../legal/or-owner-actions.md), where the legal side of each decision is described. A draft in the [draft package](../legal/draft-package.md) is not a policy.
+
+| # | Policy | What the system does now | What has to be decided or written | Checklist |
+|---|---|---|---|---|
+| P1 | Privacy policy | `/privacy` says that the text is being prepared. A structure is drafted. | The legal name and contact of the business, the purposes, the recipients, the final text and its approval. | O01, O07, O10 |
+| P2 | Terms of use of the site | `/terms` says that the text is being prepared. The coaching terms that trainees sign are complete and in use. | A text for site visitors, approved. | O01, O03, O16 |
+| P3 | Notices where data is collected | Text exists only where it was approved and published in the settings. | One approved sentence for each kind of data: why it is asked, whether it is required, who sees it. | O07 |
+| P4 | How long data is kept | Nothing about a trainee is deleted by age. Every row of the [data inventory](../legal/data-inventory.md) says "pending O08". | A period for each kind: contact details, training history, measurements, photos, health declarations, certificates, messages, payments, audit records. Also the backups and what a legal hold stops. | O08 |
+| P5 | After coaching ends | Access closes and the history stays. | What the trainee may still see, for how long, and when the data is deleted. | O08 |
+| P6 | Privacy requests | A trainee can send a request, and the coach sees it. | Who answers, within how many days, how identity is checked, and what may be refused. | O07, O08, O15 |
+| P7 | Who may see sensitive data | Only the coach sees health answers, certificates and photos that were shared with her. There is no role for an assistant. | Whether an assistant or a substitute may ever have access, and to what. | O07, O09 |
+| P8 | Medical procedure | See M1 to M7 above. | The seven answers there, with a professional where needed. | O04 |
+| P9 | Pain and injury reports | The report reaches the coach at once with a call to stop and to seek help in an emergency. | How fast the coach reacts, when training stops, who approves a return, and what is written down. | O04 |
+| P10 | Minimum age | Joining is blocked under 18, unless a guardian's consent is recorded. No screen records one. | Whether minors are ever accepted, and how a parent agrees. | O05 |
+| P11 | Refunds | **Partly.** The terms allow a refund only in exceptional cases, at the coach's discretion. A refund is recorded by hand. | What counts as exceptional, how an amount is worked out, how a trainee asks, and a check against consumer law. | O03, O14 |
+| P12 | Ending early | **Partly.** The terms ask for 14 business days before renewal. The system does not offer an earlier end. | What happens to paid sessions, who may end during a package, and what "does not keep the terms" means in practice. | O03 |
+| P13 | Changing package in the middle | Follows the signed terms. The balance after a change is shown as unknown. | How money already paid and unused sessions move to the new package. | O03, O14 |
+| P14 | Freezing | **Partly.** Up to 7 days in three months and 14 in six, at the coach's discretion. | Whether a freeze can be split or repeated, and who may ask for it afterwards. | O03 |
+| P15 | Group sessions | The database has groups. | Smallest and largest group, waiting list, late cancellation, and what happens when too few come. The 48-hour rule of the terms speaks of personal training. | O03 |
+| P16 | When the coach is away | Answers are promised within 48 hours on working days. | Who replaces her in a holiday, an illness or reserve duty, and what trainees are told. | O15 |
+| P17 | Nutrition | The menu generator is off. Protein is only recorded. | How far the nutrition support in PREMIUM goes and who is qualified to give it. | O06 |
+| P18 | Marketing and publishing results | No marketing is sent. Nothing is published from the application. | Whether there will be any, the form of consent for a photo or a quote, and how consent is withdrawn. The site has a place for quotes from trainees, and it stays empty until real ones are approved. | O12, O13 |
+| P19 | Measuring use | No outside analytics. | Whether to measure, what, and who receives it. | O12, O17 |
+| P20 | Payment provider, receipts and tax | Payments are recorded by hand. | The provider, who issues receipts, and what the trainee gets. | O14 |
+| P21 | Accessibility statement | `/accessibility` describes what was done and what is still being checked. | A named contact, whether the duty applies in full, and an approved statement. | O11 |
+| P22 | Security incident | A [runbook](incident-and-restore.md) for the technical side. | Who decides, who informs the authority and the trainees, and the contact details. | O09, O15 |
+| P23 | Suppliers | Google Cloud and Resend are in use. | The agreements with them in the name of the business, and the countries where data is kept. | O10 |
+| P24 | Who owns the accounts | Written up in the [transfer guide](../handoff/client-infrastructure-transfer.md). | When the accounts move to the client, and what access the developer keeps. | O10, O15 |
+| P25 | Complaints | A trainee can write in the chat or on WhatsApp. | Where a complaint goes, how fast it is answered, and what is recorded. | O15 |
+
+**First, before real trainees join:** P1, P3, P4, P6 and P8.
 
 ## Owner decisions, closed on purpose
 

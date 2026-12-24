@@ -47,8 +47,6 @@ export async function recordPaymentAction(input: {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.receivedOn)) {
     return { ok: false, code: "invalid_date", message: "תאריך קבלה לא תקין." };
   }
-  const ref = input.externalReference.trim();
-  if (!ref) return { ok: false, code: "missing_reference", message: "יש להזין אסמכתא / מספר קבלה." };
 
   const id = input.idempotencyKey;
   if (!UUID_RE.test(id)) return {ok:false,code:"invalid_operation",message:"מזהה הפעולה לא תקין."};
@@ -60,7 +58,7 @@ export async function recordPaymentAction(input: {
     p_amount_minor: amountMinor,
     p_currency: (input.currency || "ILS").toUpperCase(),
     p_method: input.method,
-    p_external_reference: ref,
+    p_external_reference: input.externalReference.trim(), // optional: the database stores an empty one as none
     p_received_on: input.receivedOn,
     p_note: input.note?.trim() || undefined,
   });
