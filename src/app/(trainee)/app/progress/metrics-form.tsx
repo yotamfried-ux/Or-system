@@ -1,35 +1,48 @@
 "use client";
 import { attempt } from "@/lib/attempt";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { Ask } from "@/components/ask";
 import { guideTo } from "@/components/required-guide";
+import { dateText, doubt, parsed, refused, withUnit, type Known, type MetricKey } from "@/lib/measurements";
 import { recordMetrics } from "./actions";
 
-const circ: [string, string][] = [["waist", "מותן"], ["abdomen","בטן"], ["hips", "אגן"], ["chest", "חזה"], ["arm", "זרוע"], ["thigh", "ירך"]];
+const keys = ["weight", "steps", "bodyFat"] as const;
 
-export function MetricsForm({ today, openCirc = false }: { today: string; openCirc?: boolean }) {
+/** Weight alone is one field and one press. Everything else of a daily measurement waits behind one line. */
+export function MetricsForm({ today, last }: { today: string; last: Partial<Record<MetricKey, Known>> }) {
   const router = useRouter(); const [pending, start] = useTransition();
   const [v, setV] = useState<Record<string, string>>({ date: today });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const n = (k: string) => (v[k] ?? "").trim() === "" ? null : Number(v[k].replace(",", "."));
-  const field = (k: string, label: string, mode: "decimal" | "numeric" = "decimal") => (
-    <div className="field" key={k}><label htmlFor={`m-${k}`}>{label}</label><input id={`m-${k}`} className="input num" inputMode={mode} value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></div>
+  const [doubts, setDoubts] = useState<{ key: MetricKey; text: string }[]>([]);
+  useEffect(() => { if (location.hash === "#m-weight") document.getElementById("m-weight")?.focus(); }, []);
+  const n = (k: MetricKey) => parsed(v[k], k);
+  const set = (k: string, value: string) => { setV({ ...v, [k]: value }); setDoubts([]); };
+  const field = (k: MetricKey, label: string) => (
+    <div className="field"><label htmlFor={`m-${k}`}>{label}</label><input id={`m-${k}`} className="input num" inputMode={k === "steps" ? "numeric" : "decimal"} autoComplete="off" value={v[k] ?? ""} onChange={(e) => set(k, e.target.value)} aria-describedby={last[k] ? `m-${k}-h` : undefined} />
+      {last[k] && <span className="hint" id={`m-${k}-h`}>{last[k].date === v.date ? `בתאריך הזה כבר נרשם ${withUnit(k, last[k].value)}. ערך חדש יחליף אותו.` : `בפעם הקודמת: ${withUnit(k, last[k].value)}, ב־${dateText(last[k].date)}`}</span>}</div>
   );
+  const save = () => { setDoubts([]); start(async () => {
+    const r = await attempt(() => recordMetrics({ date: v.date, weight: n("weight"), steps: n("steps"), bodyFat: n("bodyFat"), circumferences: {}, note: v.note ?? "" }));
+    setMsg({ ok: r.ok, text: r.ok ? "המדידה נשמרה." : r.message }); if (r.ok) { setV({ date: v.date }); router.refresh(); }
+  }); };
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); setMsg(null);
-      const c: Record<string, number> = {}; for (const [k] of circ) { const x = n(k); if (x !== null) c[k] = x; }
-      const limits: [string, number, number, string][] = [["weight", 0.01, 9999, "משקל בק״ג, למשל 62.5"], ["steps", 0, 1_000_000, "מספר שלם של צעדים"], ["bodyFat", 0, 100, "אחוז בין 0 ל-100"], ...circ.map(([k]): [string, number, number, string] => [k, 0.1, 9999, "מידה בס״מ, למשל 71.5"])];
-      const wrong = limits.find(([k, min, max]) => { const x = n(k); return x !== null && !(x >= min && x <= max && (k !== "steps" || Number.isInteger(x))); });
-      if (wrong) return guideTo(document.getElementById(`m-${wrong[0]}`), wrong[3]);
-      if (!v.note?.trim() && limits.every(([k]) => n(k) === null)) return guideTo(document.getElementById("m-weight"), "צריך למלא לפחות מדד אחד או תחושה כללית");
-      start(async () => { const r = await attempt(() => recordMetrics({ date: v.date, weight: n("weight"), steps: n("steps"), bodyFat: n("bodyFat"), circumferences: c, note: v.note ?? "" }));
-        setMsg({ ok: r.ok, text: r.ok ? "המדידה נשמרה." : r.message }); if (r.ok) { setV({ date: v.date }); router.refresh(); } }); }}>
-      <div className="field" style={{ maxWidth: 220 }}><label htmlFor="m-date">תאריך המדידה</label><input id="m-date" type="date" className="input" value={v.date} max={today} onChange={(e) => setV({ ...v, date: e.target.value })} /></div>
-      <div className="pg-grid">{field("weight", "משקל (ק״ג)")}{field("steps", "צעדים", "numeric")}{field("bodyFat", "אחוז שומן (רשות)")}</div>
-      <details open={openCirc}><summary className="pg-sum">היקפים בס״מ{openCirc ? " · הגיע הזמן למדידה לפי התדירות שנקבעה" : " (רשות)"}</summary><div className="pg-grid" style={{ marginTop: 10 }}>{circ.map(([k, l]) => field(k, l))}</div></details>
-      <div className="field"><label htmlFor="m-note">תחושה כללית</label><textarea id="m-note" className="textarea" maxLength={1000} rows={3} placeholder="איך הגוף מרגיש השבוע? שינה, אנרגיה, כאבים, מצב רוח — כל מה שחשוב שאור תדע." value={v.note ?? ""} onChange={(e) => setV({ ...v, note: e.target.value })} /><span className="hint">רשות. נשמר עם המדידה ומוצג רק לך ולאור.</span></div>
-      {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
-      <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending}>{pending ? "שומר…" : "שמירת המדידה"}</button>
+      for (const k of keys) { const why = refused(k, n(k)); if (why) return guideTo(document.getElementById(`m-${k}`), why); }
+      if (!v.note?.trim() && keys.every((k) => n(k) === null)) return guideTo(document.getElementById("m-weight"), "צריך למלא לפחות מדד אחד או תחושה כללית");
+      const found = keys.flatMap((k) => { const x = n(k), text = x === null ? null : doubt(k, x, last[k]); return text ? [{ key: k, text }] : []; });
+      if (found.length) return setDoubts(found);
+      save(); }}>
+      <div className="pg-two">{field("weight", "משקל (ק״ג)")}
+        <div className="field"><label htmlFor="m-date">תאריך המדידה</label><input id="m-date" type="date" className="input" required value={v.date} max={today} onChange={(e) => set("date", e.target.value)} /></div></div>
+      <details className="pg-more"><summary>הוספת צעדים, אחוז שומן או תחושה (רשות)</summary><div className="stack">
+        <div className="pg-two">{field("steps", "צעדים")}{field("bodyFat", "אחוז שומן")}</div>
+        <div className="field"><label htmlFor="m-note">תחושה כללית</label><textarea id="m-note" className="textarea" maxLength={1000} rows={3} placeholder="איך הגוף מרגיש השבוע? שינה, אנרגיה, כאבים, מצב רוח, כל מה שחשוב שאור תדע." value={v.note ?? ""} onChange={(e) => set("note", e.target.value)} /><span className="hint">נשמר עם המדידה ומוצג רק לך ולאור.</span></div>
+      </div></details>
+      {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}><span>{msg.text}{msg.ok && <> <Link href="/app/progress?part=results">לתוצאות</Link></>}</span></p>}
+      {doubts.length > 0 ? <Ask title="לשמור את המספר הזה?" yes="כן, לשמור" no="תיקון" onYes={save} onNo={() => { setDoubts([]); document.getElementById(`m-${doubts[0].key}`)?.focus(); }}>{doubts.map((d) => <p key={d.key}>{d.text}</p>)}</Ask>
+        : <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending}>{pending ? "שומר…" : "שמירת המדידה"}</button>}
     </form>
   );
 }

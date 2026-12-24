@@ -1,127 +1,167 @@
 import {MeasurementDate} from "@/components/measurement-date";
-import {measurementPhotoCounts} from "@/server/gallery";
+import {measurementPhotoCounts,monthPhotos} from "@/server/gallery";
 import {Collection} from "@/components/collection/field";
 import Link from "next/link";
 import { Upload } from "@/components/media";
 import { Gallery, type GalleryQuery } from "@/components/gallery";
 import { preferences } from "@/server/trainee";
-import { setSides } from "@/components/guide-actions";
 import measurements from "@/content/measurements.json";
 import { requireService } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { must } from "@/lib/db/must";
-import { formatShortDate, localDate } from "@/lib/dates";
+import { localDate, photoMonth } from "@/lib/dates";
+import { dateText, METRICS, neighbours, numberText, seriesOf, TAPE } from "@/lib/measurements";
 import {measurementSchedule} from "@/server/measurement-schedule";
-import { LineChart } from "@/components/ui/line-chart";
+import { MetricView } from "@/components/ui/metric-view";
 import { Icon } from "@/components/ui/icons";
 import { MetricsForm } from "./metrics-form";
+import { Tape } from "./tape";
+import { RowActions, type HistoryRow } from "./row-actions";
+import { PhotoSlots } from "./photo-slots";
+import { Act } from "./act";
+import "./progress.css";
 
 export const metadata = { title: "התקדמות" };
-const circLabel: Record<string, string> = { waist: "מותן", abdomen:"בטן", hips: "אגן", chest: "חזה", arm: "זרוע", thigh: "ירך" };
-const short = (d: string) => formatShortDate(d + "T12:00:00Z");
+const parts = [["measure", "מדידה"], ["results", "תוצאות"], ["photos", "תמונות"]] as const;
+const angles = [["front", "חזית"], ["side", "פרופיל"], ["back", "גב"]] as const;
+const columns = "measured_on, updated_at, weight_kg, steps, body_fat_percent, circumferences_cm, note";
+
+/** Older links carry only what they filter, so they still open the part they belong to. */
+function partOf(q: GalleryQuery) {
+  const asked = parts.find(([key]) => key === q.part)?.[0];
+  return asked ?? (q.measures ? "results" : q.against || q.months || q.legacy || q.videos || q.month ? "photos" : "measure");
+}
 
 export default async function TraineeProgress({searchParams}:{searchParams:Promise<GalleryQuery>}) {
   const s = await requireService();
   if (!s.relationshipId) return <div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3></div>;
   const storeDb = await requestDb();
-  const today = localDate(new Date());
+  const today = localDate(new Date()), thisMonth = today.slice(0, 7);
   const query=await searchParams;
-  const page=typeof query.measures==="string" && /^[1-9]\d{0,6}$/.test(query.measures) ? Number(query.measures) : 1;
-  function url(n:number) {
-    const params=new URLSearchParams({measures:String(n)});
-    for(const key of ["months","legacy","videos","against"] as const) {
-      const value=query[key];
-      if(typeof value==="string" && value.length<=10) params.set(key,value);
-    }
-    return "/app/progress?"+params+"#hist-t";
-  }
-  const [resultR, weightsR, prefs, due] = await Promise.all([
-    storeDb.from("progress_metrics").select("measured_on, updated_at, weight_kg, steps, body_fat_percent, circumferences_cm, note").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(61).offset((page-1)*60),
-    storeDb.from("progress_metrics").select("weight_kg")
-      .eq("relationship_id",s.relationshipId).not("weight_kg","is",null)
-      .order("measured_on",{ascending:false}).limit(2),
-    preferences(s.relationshipId),
+  const part = partOf(query);
+  const [recentR, due, taken, prefs] = await Promise.all([
+    storeDb.from("progress_metrics").select(columns).eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(400),
     measurementSchedule(s.relationshipId),
+    monthPhotos(s.relationshipId, thisMonth),
+    preferences(s.relationshipId),
   ]);
-  const result = must(resultR, true) ?? [];
-  const rows=result.slice(0,60);
-  const photoCounts=await measurementPhotoCounts(s.relationshipId,rows);
-  const recentWeights = must(weightsR,true)??[];
-  const w = rows.filter((r) => r.weight_kg !== null);
-  const delta = w.length >= 2 ? Number(w[0].weight_kg) - Number(w[w.length - 1].weight_kg) : null;
-  const circOf = (r: (typeof rows)[number]) => (r.circumferences_cm ?? {}) as Record<string, number>;
-  const circKeys = Object.keys(circLabel).filter((k) => rows.some((r) => circOf(r)[k] !== undefined));
-  const weightSeries = [{ key: "weight", label: "משקל", points: w.map((r) => ({ date: r.measured_on, value: Number(r.weight_kg) })) }];
-  const circSeries = circKeys.map((k) => ({ key: k, label: circLabel[k], points: rows.filter((r) => circOf(r)[k] !== undefined).map((r) => ({ date: r.measured_on, value: Number(circOf(r)[k]) })) }));
-  const circDue = due.find((d) => d.kind === "circumferences")?.due ?? false;
+  const recent = must(recentR);
+  const missing = angles.filter(([a]) => !taken.some((p) => p.angle === a)).map(([, label]) => label);
 
   return (
-    <div className="stack" style={{ gap: 20, maxWidth: 920, marginInline: "auto", width: "100%" }}>
-      <header className="page-head"><div><h1>התקדמות</h1><p>תדירות המדידות מוצגת בתזכורות כאן למטה. המדידות נשמרות אצלך ואצל אור בלבד.</p></div></header>
+    <div className="pg">
+      <header className="page-head"><div><h1>התקדמות</h1><p>המדידות והתמונות נשמרות אצלך. אור רואה את המדידות, ורק תמונות שבחרת לשתף.</p></div></header>
+      <Today due={due} missing={missing} month={thisMonth} />
+      <nav className="tabs" aria-label="חלקי מסך ההתקדמות">
+        {parts.map(([key, label]) => <Link key={key} href={`/app/progress?part=${key}`} aria-current={part === key ? "page" : undefined}>{label}</Link>)}
+      </nav>
+      {part === "measure" ? <Measure owner={s.relationshipId} recent={recent} today={today} tape={query.tape === "1"} prefs={prefs} due={due} name={s.displayName ?? ""} />
+        : part === "results" ? <Results id={s.relationshipId} recent={recent} today={today} query={query} />
+        : <Photos id={s.relationshipId} today={today} taken={taken} premium={prefs?.tier === "premium"} query={query} />}
+    </div>
+  );
+}
 
-      <section className="pg-due" aria-label="תזכורות מדידה">
-        {!due.length && <p>תזכורות זמינות במסגרת פעילה שאינה מוקפאת.</p>}
-        {due.map((d) => (
-          <div key={d.kind} className={`pg-due__item ${d.due ? "is-alert" : "is-ok"}`} role={d.due ? "note" : undefined}>
-            <span className="pg-due__icon" aria-hidden="true"><Icon name={d.due ? "clock" : "check"} size={18} /></span>
-            <span className="pg-due__text">
-              <b>{d.due ? `הגיע הזמן למדוד ${d.label}` : `${d.label}: הכול מעודכן`}</b>
-              <span className="meta">{d.cadence} · {d.last ? <>מדידה אחרונה <bdi className="num">{short(d.last)}</bdi>{!d.due && <> · הבאה ב־<bdi className="num">{short(d.dueOn)}</bdi></>}</> : "עוד לא נמדד"}</span>
-            </span>
-          </div>
-        ))}
+type Due = Awaited<ReturnType<typeof measurementSchedule>>;
+
+/** What to do now, with one button. The order is the reminders' order: weight, circumferences, then the month's photos. */
+function Today({ due, missing, month }: { due: Due; missing: string[]; month: string }) {
+  const weight = due.find((d) => d.kind === "weight"), circ = due.find((d) => d.kind === "circumferences");
+  const next = !due.length || weight?.due ? { label: "הזנת משקל", href: "/app/progress?part=measure#m-weight", targets: ["m-weight"] }
+    : circ?.due ? { label: "מדידת היקפים", href: "/app/progress?part=measure&tape=1#tape", targets: ["tape-value", "tape-start"] }
+    : missing.length ? { label: "הוספת תמונות", href: `/app/progress?part=photos#photos-${month}`, targets: [] }
+    : { label: "צפייה בתוצאות", href: "/app/progress?part=results", targets: [] };
+  return (
+    <section className="panel pg-today" aria-labelledby="today-t">
+      <h2 id="today-t">מה למדוד היום</h2>
+      {!due.length && <p>תזכורות מדידה מופיעות כשיש מסלול פעיל שאינו מוקפא. אפשר למדוד גם בלעדיהן.</p>}
+      {due.length > 0 && <ul className="pg-today__list">
+        {due.map((d) => <li key={d.kind} className={d.due ? "is-due" : "is-ok"}><Icon name={d.due ? "clock" : "check"} size={22} />
+          <div><b>{d.due ? `הגיע הזמן למדוד ${d.label}` : `${d.label}: הכול מעודכן`}</b>
+            <span className="meta">{d.cadence} · {d.last ? `מדידה אחרונה ${dateText(d.last)}${d.due ? "" : ` · הבאה ב־${dateText(d.dueOn)}`}` : "עוד לא נמדד"}</span></div></li>)}
+        <li className={missing.length ? "is-due" : "is-ok"}><Icon name={missing.length ? "camera" : "check"} size={22} />
+          <div><b>{missing.length ? "תמונות החודש" : "תמונות החודש: הכול נשמר"}</b><span className="meta">{missing.length === 3 ? "עוד לא צולמו · חזית, פרופיל וגב" : missing.length ? `חסר: ${missing.join(", ")}` : "חזית, פרופיל וגב"}</span></div></li>
+      </ul>}
+      <div><Act href={next.href} targets={next.targets}>{next.label}</Act></div>
+    </section>
+  );
+}
+
+function Measure({ owner, recent, today, tape, prefs, due, name }: { owner: string; recent: HistoryRow[]; today: string; tape: boolean; prefs: Awaited<ReturnType<typeof preferences>> | undefined; due: Due; name: string }) {
+  const last = neighbours(recent, "9999-12-31");
+  // The guide's own sentence offers two intervals. The reminders follow the one Or set, so the guide shows that one.
+  const rhythm = due.length ? `כל כמה זמן מודדים: ${due.map((d) => `${d.label} ${d.cadence}`).join(", ")}. אלה התדירויות שלפיהן מגיעות התזכורות.` : "כל כמה זמן מודדים: לפי התזכורות שמופיעות בראש המסך.";
+  return (
+    <Collection point="measurement">
+      <section className="panel" aria-labelledby="new-t"><div className="panel-title"><h2 id="new-t">משקל</h2></div><MetricsForm today={today} last={last} /></section>
+      <section className="panel" id="tape" aria-labelledby="tape-t"><div className="panel-title"><h2 id="tape-t">היקפים, צעד אחר צעד</h2></div>
+        <Tape owner={owner} today={today} last={last} sides={{ arm: prefs?.arm ?? null, leg: prefs?.leg ?? null }} start={tape} /></section>
+      <section className="panel">
+        <details className="pg-more"><summary>{measurements.guide[0]}</summary><div>
+          {measurements.guide.slice(1).map(line=><p key={line} style={{marginBlock:10}}>{/^\d/.test(line)?<b>{line}</b>:line.startsWith("כל כמה זמן מודדים")?rhythm:line}</p>)}
+          <p className="meta">{name} · תחילת ליווי {prefs?.starts_on?dateText(prefs.starts_on):"טרם נקבע"}</p>
+        </div></details>
       </section>
+    </Collection>
+  );
+}
 
-      <section className="panel stack">
-        <details><summary>{measurements.guide[0]}</summary>
-          {measurements.guide.slice(1).map(line=><p key={line} style={{marginBlock:10}}>{/^\d/.test(line)?<b>{line}</b>:line}</p>)}
-        </details>
-        <p>{s.displayName} · תחילת ליווי {prefs?.starts_on?short(prefs.starts_on):"טרם נקבע"}</p>
-        {prefs?.arm && prefs?.leg ? <p>צד קבוע למדידה · יד {prefs.arm==="right"?"ימין":"שמאל"} · רגל {prefs.leg==="right"?"ימין":"שמאל"}</p> :
-          <form action={setSides} className="form-grid">
-            {["arm","leg"].map(key=><label key={key} className="field">{key==="arm"?"יד קבועה":"רגל קבועה"}<select name={key} className="select" required><option value="">בחירה</option><option value="right">ימין</option><option value="left">שמאל</option></select></label>)}
-            <button className="btn">שמירת צד קבוע</button>
-          </form>}
-        {recentWeights.length>1&&<p>שינוי מהשקילה הקודמת · <bdi>{(Number(recentWeights[0].weight_kg)-Number(recentWeights[1].weight_kg)).toFixed(2)}</bdi> ק״ג</p>}
+async function Results({ id, recent, today, query }: { id: string; recent: HistoryRow[]; today: string; query: GalleryQuery }) {
+  const page=typeof query.measures==="string" && /^[1-9]\d{0,6}$/.test(query.measures) ? Number(query.measures) : 1;
+  const from=(page-1)*60;
+  // One more than the page: it says whether there is another page, and what the last row is compared with.
+  const result=from+61<=recent.length||recent.length<400 ? recent.slice(from,from+61)
+    : must(await (await requestDb()).from("progress_metrics").select(columns).eq("relationship_id",id).order("measured_on",{ascending:false}).limit(61).offset(from));
+  const rows=result.slice(0,60);
+  const photoCounts=await measurementPhotoCounts(id,rows);
+  const url=(n:number)=>`/app/progress?part=results&measures=${n}#hist-t`;
+  const series=Object.fromEntries(METRICS.map(m=>[m.key,seriesOf(recent,m.key)]));
+  return (
+    <>
+      <section className="panel" aria-labelledby="res-t"><div className="panel-title"><h2 id="res-t">איך זה משתנה</h2></div>
+        {Object.values(series).some(x=>x.length) ? <MetricView series={series} title="לאורך זמן" /> : <div className="stack"><p className="muted">עוד אין מדידות. המדידה הראשונה היא נקודת ההתחלה שלך.</p><Link className="btn btn--quiet" style={{justifySelf:"start"}} href="/app/progress?part=measure">למדידה הראשונה</Link></div>}
       </section>
-      <section className="panel" aria-labelledby="new-t"><div className="panel-title"><h2 id="new-t">מדידה חדשה</h2></div><Collection point="measurement"><MetricsForm today={today} openCirc={circDue} /></Collection></section>
-
-      {(page>1||result.length>60)&&<p className="meta">הגרפים וההיסטוריה מציגים את המדידות בעמוד {page}, עד 60 רשומות בעמוד.</p>}
-      {(w.length > 0 || circSeries.length > 0) && (
-        <div className="pg-charts">
-          <section className="panel" aria-labelledby="cw-t">
-            <div className="panel-title"><h2 id="cw-t">משקל לאורך זמן</h2>{delta !== null && <span className="meta"><bdi className="num">{delta > 0 ? "+" : ""}{delta.toFixed(1)}</bdi> ק״ג מאז <bdi className="num">{short(w[w.length - 1].measured_on)}</bdi></span>}</div>
-            {w.length ? <LineChart series={weightSeries} unit="ק״ג" title="משקל לאורך זמן" /> : <p className="muted">עוד אין מדידות משקל.</p>}
-            {w.length === 1 && <p className="meta" style={{ marginTop: 8 }}>הגרף יתמלא אחרי המדידה הבאה.</p>}
-          </section>
-          <section className="panel" aria-labelledby="cc-t">
-            <div className="panel-title"><h2 id="cc-t">היקפים לאורך זמן</h2><span className="meta">ס״מ</span></div>
-            {circSeries.length ? <LineChart series={circSeries} unit="ס״מ" title="היקפים לאורך זמן" /> : <p className="muted">עוד אין מדידות היקפים. מודדים פעם בחודש באותה שעה ביום.</p>}
-          </section>
-        </div>
-      )}
-
       <section className="panel panel--flush" aria-labelledby="hist-t">
-        <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="hist-t">היסטוריה</h2></div>
+        <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="hist-t">כל המדידות</h2></div>
         {(page>1||result.length>60)&&<nav className="row" style={{padding:16,flexWrap:"wrap"}} aria-label="עמודי מדידות">
           {page>1&&<Link href={url(page-1)}>מדידות חדשות יותר</Link>}
           <span>עמוד {page}</span>
           {result.length>60&&<Link href={url(page+1)}>מדידות קודמות</Link>}
           {page>2&&<Link href={url(1)}>לעמוד הראשון</Link>}
         </nav>}
-        {rows.length === 0 ? <p className="muted" style={{ padding: 16 }}>{page>1?"אין מדידות בעמוד זה.":"עוד אין מדידות. המדידה הראשונה היא נקודת ההתחלה שלך."}</p> : (
+        {rows.length === 0 ? <p className="muted" style={{ padding: 16 }}>{page>1?"אין מדידות בעמוד זה.":"כאן תופיע כל מדידה, עם אפשרות לתקן אותה."}</p> : (
           <table className="dtable dtable--compact"><caption className="sr-only">מדידות לפי תאריך</caption>
-            <thead><tr><th scope="col">תאריך</th><th scope="col">משקל</th><th scope="col">צעדים</th><th scope="col">היקפים</th><th scope="col">תחושה כללית</th></tr></thead>
+            <thead><tr><th scope="col">תאריך</th><th scope="col">משקל</th><th scope="col">צעדים</th><th scope="col">היקפים (ס״מ)</th><th scope="col">תחושה כללית</th><th scope="col">תיקון</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.measured_on}><td><MeasurementDate row={r} counts={photoCounts} query={query}/></td><td data-label="משקל">{r.weight_kg !== null ? <><bdi className="num">{r.weight_kg}</bdi> ק״ג</> : "—"}</td><td data-label="צעדים"><bdi className="num">{r.steps ?? "—"}</bdi></td>
-              <td data-label="היקפים">{Object.entries(circOf(r)).map(([k, x]) => `${circLabel[k] ?? k} ${Number(x).toFixed(1)}`).join(" · ") || "—"}</td>
-              <td data-label="תחושה כללית" className="pg-note">{r.note || "—"}</td></tr>)}</tbody></table>
+              <td data-label="היקפים (ס״מ)">{TAPE.flatMap((m) => { const x = (r.circumferences_cm as Record<string, number> | null)?.[m.key]; return x === undefined ? [] : `${m.label} ${numberText(x)}`; }).join(" · ") || "—"}</td>
+              <td data-label="תחושה כללית" className="pg-note">{r.note || "—"}</td>
+              <td className="pg-acts"><RowActions key={r.updated_at} row={r} near={neighbours(result, r.measured_on)} today={today} /></td></tr>)}</tbody></table>
         )}
       </section>
-      <section className="panel" aria-labelledby="ph-t"><div className="panel-title"><h2 id="ph-t">תמונות התקדמות</h2></div>
-        <p>סט חודשי · חזית, פרופיל וגב. העלאה נוספת לאותה זווית מחליפה את התמונה לחודש זה.</p>
-        <Collection point="progress_media"><Upload kind="progress_photo"/></Collection></section>
-      {prefs?.tier==="premium"&&<section className="panel stack"><h2>סרטוני טכניקה · עד שלושה בשבוע</h2><Collection point="progress_media"><Upload kind="technique_video"/></Collection></section>}
-      <section className="panel stack"><h2>הקבצים שלי</h2><Gallery id={s.relationshipId} owner query={query}/></section>
-    </div>
+    </>
+  );
+}
+
+async function Photos({ id, today, taken, premium, query }: { id: string; today: string; taken: Awaited<ReturnType<typeof monthPhotos>>; premium: boolean; query: GalleryQuery }) {
+  const now=today.slice(0,7), month=photoMonth(query.month,today)??now;
+  const photos=month===now?taken:await monthPhotos(id,month);
+  const beside=(n:number)=>{const [y,m]=month.split("-").map(Number);return photoMonth(new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7),today);};
+  const label=month.split("-").reverse().join(".");
+  const [before,after]=[beside(-1),beside(1)];
+  return (
+    <>
+      <section className="panel stack" id={"photos-"+month} aria-label={`סט חודשי ${label}`}>
+        <h2>תמונות {month===now?"החודש":`של ${label}`}</h2>
+        <nav className="pg-month" aria-label="חודש הצילום">
+          {before?<Link href={`/app/progress?part=photos&month=${before}`}>לחודש הקודם</Link>:<span/>}
+          <b>{label}</b>
+          {after?<Link href={`/app/progress?part=photos&month=${after}`}>לחודש הבא</Link>:<span/>}
+        </nav>
+        <p>{measurements.spots.photos}</p>
+        <Collection point="progress_media"><PhotoSlots key={month} month={month} photos={Object.fromEntries(photos.map(p=>[p.angle,p]))}/></Collection>
+      </section>
+      <section className="panel stack"><h2>השוואה וכל התמונות</h2><Gallery id={id} owner query={query} above={month}/></section>
+      {premium&&<section className="panel stack"><h2>סרטוני טכניקה · עד שלושה בשבוע</h2><Collection point="progress_media"><Upload kind="technique_video"/></Collection></section>}
+    </>
   );
 }
