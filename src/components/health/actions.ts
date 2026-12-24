@@ -5,7 +5,7 @@ import { asUser } from "@/server/trainee";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 
 /** Signs the active health declaration (R: answers are booleans for every question; full-name signature). Idempotent per request id. */
-export async function submitHealth(contentVersionId: string, answers: Record<string, boolean>, signedName: string, requestId: string, limitations:string, details:string): Promise<ActionResult<{ clearanceRequired: boolean }>> {
+export async function submitHealth(contentVersionId: string, answers: Record<string, boolean>, signedName: string, requestId: string, details:string): Promise<ActionResult<{ clearanceRequired: boolean }>> {
   const s = await requireTrainee();
   if (!s.relationshipId) return { ok: false, code: "relationship_unavailable", message: "החשבון לא מחובר לאור." };
   if (!signedName.trim() || signedName.trim().length > 200) return { ok: false, code: "signature_required", message: "יש לחתום בשם המלא." };
@@ -15,7 +15,7 @@ export async function submitHealth(contentVersionId: string, answers: Record<str
       const {rows}=await db.query("select id,clearance_required from public.submit_health_v1($1,$2,$3,$4,$5)",
         [s.relationshipId,contentVersionId,signedName.trim(),JSON.stringify(answers),requestId]);
       await db.query("select or_private.declaration_notes($1,$2,$3)",
-        [rows[0].id,limitations.trim()||null,details.trim()||null]);
+        [rows[0].id,null,details.trim()||null]);
       return Boolean(rows[0].clearance_required);
     });
     revalidatePath("/app"); revalidatePath("/app/account"); revalidatePath("/onboarding");

@@ -1,4 +1,4 @@
-import { activeHealth } from "@/lib/onboarding";
+import { missingDocuments } from "@/lib/onboarding";
 import { preferences } from "@/server/trainee";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
@@ -24,14 +24,14 @@ export default async function TraineeHome() {
   const storeDb = await requestDb();
   const ob = must(await storeDb.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
   if (!ob?.completed_at) redirect("/onboarding");
-  const [access, health] = await Promise.all([
+  const [due, access, health] = await Promise.all([
+    missingDocuments(s.relationshipId),
     serviceAccess(),
     storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
   ]);
+  if (due.health || due.terms) redirect("/onboarding");
   if (health.error) throw new DataError(health.error.code ?? "unknown");
   const healthState = (health.data as { state?: string } | null)?.state;
-  // Without an approved text there is nothing to sign, so nobody is sent to an empty page.
-  const canSign = !!(await activeHealth());
   const clearanceWarning = (healthState==="clearance_required"||healthState==="clearance_expired"||healthState==="clearance_under_review") && (
     <p className="banner banner--urgent" role="status"><Icon name="alert" /><span>
       {healthState==="clearance_under_review"?"האישור הרפואי ממתין לבדיקה.":healthState==="clearance_expired"?"תוקף האישור הרפואי פג.":"נדרש אישור רפואי."}
@@ -72,9 +72,6 @@ export default async function TraineeHome() {
       </header>
 
       {clearanceWarning}
-      {(healthState === "declaration_expired" || healthState === "declaration_required") && canSign && (
-        <p className="banner banner--urgent" role="status"><Icon name="alert" /><span>{healthState === "declaration_required" ? "עוד לא נחתמה הצהרת בריאות." : "הצהרת הבריאות שלך אינה בתוקף."} <Link href="/app/account/health">לחתימה על ההצהרה</Link></span></p>
-      )}
 
       <div className="th-grid">
         <div className="stack">

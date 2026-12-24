@@ -5,7 +5,7 @@ import { requireTrainee, serviceAccess } from "@/lib/session";
 import { Icon } from "@/components/ui/icons";
 import { requestDb } from "@/lib/db/server";
 import { must } from "@/lib/db/must";
-import { activeHealth, activeTerms } from "@/lib/onboarding";
+import { activeHealth, activeTerms, missingDocuments } from "@/lib/onboarding";
 import { Wordmark } from "@/components/ui/brand";
 import { Wizard } from "./wizard";
 import "./onboarding.css";
@@ -18,7 +18,9 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   if (!s.relationshipId) return <div className="ob"><div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3><p>צריך לפתוח את קישור ההזמנה שהתקבל מאור.</p></div></div>;
   const storeDb = await requestDb();
   const ob = must(await storeDb.from("onboarding").select("*").eq("relationship_id", s.relationshipId).maybeSingle(), true) as Record<string, unknown> | null;
-  if (ob?.completed_at) redirect("/app");
+  // Someone who already joined returns here only to sign documents that were published later.
+  const due = ob?.completed_at ? await missingDocuments(s.relationshipId) : null;
+  if (due && !due.health && !due.terms) redirect("/app");
   const [mem, health, decl, consents, status] = await Promise.all([
     storeDb.from("memberships").select("tier").eq("relationship_id", s.relationshipId).eq("status", "active").maybeSingle(),
     activeHealth(),
@@ -32,9 +34,9 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   const d = decl.data?.[0];
   const hs=status.data as {state?:string;declaration_id?:string}|null;
   const clearanceState=d?.clearance_required?(hs?.declaration_id===d.id?hs.state??"clearance_required":"clearance_required"):null;
-  const healthDone = !!(d && health && d.content_version_id === health.id && d.expires_on > today);
+  const healthDone = due ? !due.health : !!(d && health && d.content_version_id === health.id && d.expires_on > today);
   const tier = assignedTier ?? (ob?.tier as string | undefined) ?? null;
-  const termsDone = !!(tier && termsByTier[tier] && (consents.data ?? []).some((c) => c.content_version_id === termsByTier[tier]!.id));
+  const termsDone = due ? !due.terms : !!(tier && termsByTier[tier] && (consents.data ?? []).some((c) => c.content_version_id === termsByTier[tier]!.id));
   const { data: u } = await storeDb.auth.getUser();
   const access = await serviceAccess();
   const selfRegistered = access?.origin === "self_registration" && !access.entitled;
@@ -43,10 +45,12 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
     <div className="ob">
       <Wordmark size={30} />
       {welcome && <p className="banner banner--ok ob-welcome" role="status"><Icon name="check" size={18} />כתובת האימייל אושרה והחשבון נפתח. נשאר רק להכיר.</p>}
-      <header><h1 className="display ob-title">נעים להכיר</h1><p className="muted">{selfRegistered
+      <header><h1 className="display ob-title">{due ? "נשאר רק לחתום" : "נעים להכיר"}</h1><p className="muted">{due
+        ? "הצהרת הבריאות והתקנון הם תנאי להמשך הליווי. ממלאים, חותמים וממשיכים מיד לאימונים."
+        : selfRegistered
         ? "שלושה שלבים קצרים. אחר כך אור עוברת על הפרטים וחוזרת אלייך לגבי המסלול המתאים. אפשר לשמור טיוטה ולחזור להמשך."
         : "שלושה שלבים קצרים, ואז אור בונה לך תוכנית אישית. אפשר לשמור טיוטה ולחזור להמשך."}</p></header>
-      <Wizard onboardingNotice={await pendingNotice("onboarding")} healthNotice={await pendingNotice("health")} initial={initial} revision={Number(ob?.revision ?? 0)} assignedTier={assignedTier} health={health} healthDone={healthDone} clearanceState={clearanceState} termsByTier={termsByTier} termsDone={termsDone} />
+      <Wizard signOnly={!!due} onboardingNotice={await pendingNotice("onboarding")} healthNotice={await pendingNotice("health")} initial={initial} revision={Number(ob?.revision ?? 0)} assignedTier={assignedTier} health={health} healthDone={healthDone} clearanceState={clearanceState} termsByTier={termsByTier} termsDone={termsDone} />
     </div>
   );
 }

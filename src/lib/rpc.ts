@@ -38,6 +38,7 @@ const messages: Record<string, string> = {
   invalid_landing_content: "יש שדה עם תוכן לא תקין. בדקו שאין סימני < או > ושאורך הטקסט מתאים.",
   landing_incomplete: "כדי לפרסם צריך לפחות כותרת ראשית.",
   onboarding_consents_required: "כדי לסיים צריך לחתום על הצהרת הבריאות ולאשר את התקנון.",
+  documents_required: "לפני האימון צריך לחתום על הצהרת הבריאות ולאשר את התקנון. שניהם מחכים בעמוד הבית.",
   health_review_required: "לפני פתיחת אימון חדש יש לבדוק בחשבון את מצב הצהרת הבריאות והאישור הרפואי.",
   plan_required: "יש לבחור מסלול מהקטלוג.",
   // Reasons a person can act on. tests/error-messages.test.ts fails when the database gains one that is missing here.

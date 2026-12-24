@@ -63,7 +63,7 @@ insert into or_private.medical_policies(version,certificate_max_age_months,renew
 insert into public.content_versions(id,kind,version,content,approved_at)
  values('30000000-0000-4000-8080-000000000001','health',99001,'{"questions":[{"id":"q","text":"synthetic"}]}',now());
 set local role authenticated;
-select throws_ok($$select open_workout_v1('30000000-0000-4000-8007-000000000001')$$,'PT409','health_review_required','missing declaration blocks a new workout under opt-in policy');
+select throws_ok($$select open_workout_v1('30000000-0000-4000-8007-000000000001')$$,'PT409','documents_required','a published declaration that is not signed blocks a new workout');
 select is((select count(*) from workout_sessions),0::bigint,'no session created on refusal');
 select lives_ok($$select submit_health_v1('30000000-0000-4000-8002-000000000001','30000000-0000-4000-8080-000000000001','Synthetic Test','{"q":false}',gen_random_uuid())$$,'current declaration submitted');
 select is((select (open_workout_v1('30000000-0000-4000-8007-000000000001')).state),'active','trainee can open a planned workout');

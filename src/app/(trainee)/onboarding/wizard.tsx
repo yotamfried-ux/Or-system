@@ -10,14 +10,13 @@ import type { HealthContent, TermsContent } from "@/lib/onboarding";
 
 type Draft = Record<string, unknown>;
 import intake from "@/content/intake.json";
-import termsV2 from "@/content/terms-v2.json";
-import { ageOn, localDate } from "@/lib/dates";
+import { ageOn, formatShortDate, localDate } from "@/lib/dates";
 // Only part א of the client's intake document is asked here. Or covers background and preferences (ב, ג) by phone.
 const {identity:a}=intake;
 const tiers:[string,string][]=[["basic",a[7]],["premium",a[8]],["personal","PRIVATE · אימונים אישיים"],["group","SHARED · אימונים קבוצתיים"]];
-export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, assignedTier, health, healthDone, clearanceState, termsByTier, termsDone }: { onboardingNotice:CollectionNotice|null;healthNotice:CollectionNotice|null;initial: Draft; revision: number; assignedTier: string | null; health: HealthContent | null; healthDone: boolean; clearanceState:string|null; termsByTier: Record<string, TermsContent | null>; termsDone: boolean }) {
+export function Wizard({ signOnly, onboardingNotice,healthNotice,initial, revision: rev0, assignedTier, health, healthDone, clearanceState, termsByTier, termsDone }: { signOnly: boolean; onboardingNotice:CollectionNotice|null;healthNotice:CollectionNotice|null;initial: Draft; revision: number; assignedTier: string | null; health: HealthContent | null; healthDone: boolean; clearanceState:string|null; termsByTier: Record<string, TermsContent | null>; termsDone: boolean }) {
   const router = useRouter(); const [pending, start] = useTransition();
-  const [step, setStep] = useState<1 | 2 | 3>(1); const [rev, setRev] = useState(rev0);
+  const [step, setStep] = useState<1 | 2 | 3>(!signOnly ? 1 : healthDone ? 3 : 2); const [rev, setRev] = useState(rev0);
   const [d, setD] = useState<Draft>({ ...initial, tier: assignedTier ?? initial.tier ?? "" });
   const [hDone, setHDone] = useState(healthDone); const [tDone, setTDone] = useState(termsDone);
   const [sig, setSig] = useState(String(initial.full_name ?? "")); const [err, setErr] = useState<string | null>(null);
@@ -65,7 +64,7 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
     if(!advance) {setSaved(true);return;}
     setSig(String(d.full_name ?? ""));setStep(2);
   });
-  const finish = () => start(async () => { setErr(null); const r = await saveOnboarding(rev, {}, true); if (!r.ok) { refused(r); return; } router.push("/app"); router.refresh(); });
+  const finish = () => start(async () => { setErr(null); if (!signOnly) { const r = await saveOnboarding(rev, {}, true); if (!r.ok) { refused(r); return; } } router.push("/app"); router.refresh(); });
   return (
     <div ref={section} className="stack" style={{ gap: 16 }}>
       <ol className="ob-steps" aria-label="שלבי ההצטרפות">{["פרטים אישיים", "הצהרת בריאות", "תקנון וסיום"].map((l, i) => <li key={l} aria-current={step === i + 1 ? "step" : undefined} className={step > i + 1 && (i !== 1 || hDone) ? "is-done" : ""}><span className="num">{i + 1}</span>{l}</li>)}</ol>
@@ -89,7 +88,7 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
         <section id="ob-health" className="panel stack" aria-labelledby="hf-t"><h2 tabIndex={-1} id="hf-t" className="ob-h">הצהרת בריאות</h2>
           {hDone ? <p className="banner banner--ok" role="status">יש הצהרת בריאות בתוקף.</p> : health ? <Notice notice={healthNotice}><HealthForm content={health} defaultName={sig} onDone={(required) => {setClearance(required?"clearance_required":null);setHDone(true);}} /></Notice> : <p className="banner banner--info">הצהרת הבריאות עוד לא מוכנה, ואפשר להמשיך בלעדיה. כשהיא תהיה מוכנה, נבקש ממך לחתום עליה.</p>}
           {hDone&&<ClearanceNotice state={clearance}/>}
-          <div className="row"><button className="btn btn--primary" data-needs={hDone || !health ? undefined : "ob-health"} onClick={() => setStep(3)}>המשך לתקנון</button><button className="btn btn--quiet" onClick={() => setStep(1)}>חזרה לפרטים</button></div>
+          <div className="row"><button className="btn btn--primary" data-needs={hDone || !health ? undefined : "ob-health"} onClick={() => setStep(3)}>המשך לתקנון</button>{!signOnly && <button className="btn btn--quiet" onClick={() => setStep(1)}>חזרה לפרטים</button>}</div>
         </section>
       )}
       {step === 3 && (
@@ -97,8 +96,8 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
           {!terms ? <p className="banner banner--info">התקנון של המסלול הזה עוד לא מוכן, ואפשר לסיים בלעדיו. כשהוא יהיה מוכן, נבקש ממך לאשר אותו.</p> : <>
             <h3 style={{ fontSize: 17 }}>{terms.title.replace(/\s*\(V2\)/, "")}</h3><div className="ob-terms" role="region" aria-label="נוסח התקנון" tabIndex={0}>{terms.text}</div>{terms.disclaimer && <p className="meta">{terms.disclaimer}</p>}
             {tDone ? <p className="banner banner--ok" role="status">התקנון אושר.</p> : <form className="stack" onSubmit={(e) => { e.preventDefault(); start(async () => { setErr(null); const r = await acceptTerms(terms.id, sig); if (r.ok) setTDone(true); else setErr(r.message); }); }}>
-              <label><input type="checkbox" required disabled={pending}/> {terms.title.includes("V2")?termsV2.agreement:"קראתי את התקנון המוצג ואני מסכימ/ה לתנאיו."}</label>
-              <span>תאריך חתימה · {localDate(new Date())}</span>
+              <label><input type="checkbox" required disabled={pending}/> {terms.agreement ?? "קראתי את התקנון המוצג ואני מסכימ/ה לתנאיו."}</label>
+              <span>תאריך חתימה · <bdi>{formatShortDate(new Date())}</bdi></span>
               <div className="field"><label htmlFor="tr-sig">חתימה: שם מלא</label><input id="tr-sig" maxLength={200} disabled={pending} className="input" value={sig} onChange={(e) => setSig(e.target.value)} required /></div>
               <button className="btn btn--quiet" style={{ justifySelf: "start" }} disabled={pending}>קראתי ומאשר/ת את התקנון</button></form>}
           </>}

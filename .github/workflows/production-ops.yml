@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "status | backup | enable-pitr | restore-drill | scheduler | address | email | indexing | resume-mail"
+        description: "status | backup | enable-pitr | restore-drill | scheduler | address | email | indexing | resume-mail | publish-documents"
         type: choice
-        options: [status, backup, enable-pitr, restore-drill, scheduler, address, email, indexing, resume-mail]
+        options: [status, backup, enable-pitr, restore-drill, scheduler, address, email, indexing, resume-mail, publish-documents]
         default: status
       confirm:
         description: "type PRODUCTION to run anything other than status"
@@ -96,6 +96,19 @@ jobs:
       - name: Change the application address, mail or search visibility
         if: inputs.action == 'address' || inputs.action == 'email' || inputs.action == 'indexing'
         run: bash scripts/ops/runtime-settings.sh "$ACTION"
+      - name: Publish the health declaration and the terms
+        if: inputs.action == 'publish-documents'
+        run: |
+          set -euo pipefail
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null; }
+          proxy="$RUNNER_TEMP/publish-sql-proxy"
+          curl -fsSL https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.3/cloud-sql-proxy.linux.amd64 -o "$proxy"
+          chmod +x "$proxy"
+          admin="$(gcloud secrets versions access latest --secret=OR_SYSTEM_ADMIN_URL --project="$GCP_PROJECT")"
+          "$proxy" "$CLOUDSQL_INSTANCE" --port 5433 >/dev/null 2>&1 &
+          trap 'kill %1' EXIT
+          for _ in $(seq 1 30); do pg_isready -q -h 127.0.0.1 -p 5433 && break; sleep 1; done
+          psql -Xq "${admin%%\?*}?host=127.0.0.1&port=5433" -f scripts/ops/publish-documents.sql
       - name: Report current state
         if: ${{ !cancelled() }}
         run: |
