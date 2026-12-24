@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icons";
 import { Wordmark } from "@/components/ui/brand";
 import { signOutAction } from "@/app/(auth)/actions";
 import { ChangePasswordForm, FactorEnrol } from "@/components/account/forms";
+import { QuickSection } from "@/components/account/quick";
 import { AccountHeader, DevicesSection, PasswordSection, ProfileSection } from "@/components/account/sections";
 import { verifyFactor } from "./actions";
 
@@ -17,14 +18,14 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const s = await requireCoach({ passwordChange: true });
   if (s.mustChangePassword) return <FirstPassword name={s.displayName} />;
   const sp = await searchParams;
-  const { account } = await requestIdentity();
-  const [factor, others] = await Promise.all([account.factorState(), account.otherSessions()]);
+  const { account, quick: keys } = await requestIdentity();
+  const [factor, others, quick] = await Promise.all([account.factorState(), account.otherSessions(), keys.count()]);
   return (
     <div className="acct">
-      <AccountHeader name={s.displayName}>הפרטים האישיים, הסיסמה ואבטחת הכניסה לחשבון. הגדרות העסק ודף הנחיתה נמצאות ב<Link href="/coach/settings">הגדרות</Link>.</AccountHeader>
+      <AccountHeader name={s.displayName?.split(" ")[0] ?? null}>הפרטים האישיים, הסיסמה ואבטחת הכניסה לחשבון. הגדרות העסק ודף הנחיתה נמצאות ב<Link href="/coach/settings">הגדרות</Link>.</AccountHeader>
 
       <nav className="acct-toc" aria-label="בעמוד הזה">
-        <a href="#profile">פרטים</a><a href="#password">סיסמה</a>{s.caps.owner && <a href="#factor">אימות דו-שלבי</a>}<a href="#devices">מכשירים</a>
+        <a href="#profile">פרטים</a><a href="#password">סיסמה</a>{s.caps.owner && <a href="#factor">אימות דו-שלבי</a>}<a href="#quick">כניסה מהירה</a><a href="#devices">מכשירים</a>
       </nav>
 
       <ProfileSection emailChanged={sp.email === "changed"} name={s.displayName} email={s.email} role={s.caps.owner ? "מאמנת · בעלת העסק" : "מאמנת"} emailDelivery={emailConfigured()}
@@ -58,6 +59,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           </div>
         </section>
       )}
+
+      <QuickSection active={quick > 0} />
 
       <DevicesSection others={others} signedOut={sp.devices === "signedout"} />
     </div>

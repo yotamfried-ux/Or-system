@@ -11,7 +11,7 @@ export function AccountHeader({ name, kicker = "החשבון שלי", children }
     <header className="page-head acct-head">
       <div>
         <p className="acct-kicker"><Icon name="user" size={16} />{kicker}</p>
-        <h1>שלום{name ? `, ${name.split(" ")[0]}` : ""}</h1>
+        <h1>שלום{name ? `, ${name}` : ""}</h1>
         <p>{children}</p>
       </div>
     </header>

@@ -26,3 +26,17 @@ test("trainee calendar reaches tied rows years outside the former five-week wind
     await expect(rows).toHaveCount(25);
   }
 });
+
+test("the coach's scheduling fields never overlap",async({page})=>{
+  const {coach}=await coachAndTrainee();
+  await login(page,coach);
+  await page.goto("/coach/calendar");
+  for(const width of [900,1024,1280,1400,1440]) {
+    await page.setViewportSize({width,height:900});
+    const outside=await page.locator(".cal-form .field").evaluateAll(fields=>fields.filter(f=>{
+      const box=f.getBoundingClientRect();
+      return [...f.querySelectorAll("input,select")].some(i=>{const r=i.getBoundingClientRect();return r.left<box.left-1||r.right>box.right+1;});
+    }).length);
+    expect(outside,`fields wider than their column at ${width}px`).toBe(0);
+  }
+});

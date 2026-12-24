@@ -35,3 +35,5 @@
 .inbox__time { font-size: 12.5px; color: var(--ink-3); flex: none; }
 .inbox__last { color: var(--ink-2); font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inbox__me { color: var(--ink-3); }
+.inbox__new { margin-inline-start: 8px; }
+.inbox__row.is-new .inbox__last { color: var(--ink); font-weight: 600; }

@@ -5,6 +5,7 @@
 Run `Demo Site (operator)` (`.github/workflows/demo-site.yml`) from `main`:
 
 - `update` serves the current live version and keeps everything entered in the demo. Run it after a deployment.
+- `clean` backs up the instance, then removes the invented people with everything of theirs (`scripts/ops/demo-clean.sql`). The coach, everyone who joined for real, the exercise library, the plans, the documents and the landing page stay. After it, `reset` brings the invented people back.
 - `reset` erases the demo and rebuilds it. It needs `coach_hash`, made with `passwordHash` in `src/server/credentials.mjs` from a long random password. Give the password to the reviewer privately. It never reaches GitHub.
 
 The coach signs in as `delivered+coach@resend.dev` and has the owner's permissions. To see the trainee's side, the coach invites an address the reviewer owns. The link opens the real joining flow.

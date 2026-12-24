@@ -11,6 +11,7 @@ import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidn
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekDial } from "@/components/ui/week-dial";
+import { callName } from "@/lib/call-name";
 import { StartWorkoutButton } from "./start-button";
 import {measurementSchedule} from "@/server/measurement-schedule";
 
@@ -22,23 +23,15 @@ export default async function TraineeHome() {
   const s = await requireTrainee();
   if (!s.relationshipId) return <NoRelationship />;
   const storeDb = await requestDb();
-  const ob = must(await storeDb.from("onboarding").select("completed_at").eq("relationship_id", s.relationshipId).maybeSingle(), true);
+  const ob = must(await storeDb.from("onboarding").select("completed_at, preferred_address").eq("relationship_id", s.relationshipId).maybeSingle(), true);
   if (!ob?.completed_at) redirect("/onboarding");
-  const [due, access, health] = await Promise.all([
+  const name = callName(ob.preferred_address, s.displayName);
+  const [due, access] = await Promise.all([
     missingDocuments(s.relationshipId),
     serviceAccess(),
-    storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }),
   ]);
   if (due.health || due.terms) redirect("/onboarding");
-  if (health.error) throw new DataError(health.error.code ?? "unknown");
-  const healthState = (health.data as { state?: string } | null)?.state;
-  const clearanceWarning = (healthState==="clearance_required"||healthState==="clearance_expired"||healthState==="clearance_under_review") && (
-    <p className="banner banner--urgent" role="status"><Icon name="alert" /><span>
-      {healthState==="clearance_under_review"?"האישור הרפואי ממתין לבדיקה.":healthState==="clearance_expired"?"תוקף האישור הרפואי פג.":"נדרש אישור רפואי."}
-      {" יש להמתין לאישור לפני תחילת האימונים. "}<Link href="/app/account#h-t">למצב האישור בחשבון</Link>
-    </span></p>
-  );
-  if (!access?.entitled) return <>{clearanceWarning}<ServicePending name={firstName(s.displayName)} /></>;
+  if (!access?.entitled) return <ServicePending name={name} />;
 
   const prefs=await preferences(s.relationshipId);
   const week = weekRange();
@@ -66,12 +59,11 @@ export default async function TraineeHome() {
 
   return (
     <div className="stack" style={{ gap: 20 }}>
-      {prefs && !prefs.tour_seen && <Guide tier={prefs.tier} name={firstName(s.displayName)} start={prefs.welcome_seen?"tour":"welcome"}/>}
+      {prefs && !prefs.tour_seen && <Guide tier={prefs.tier} name={name} start={prefs.welcome_seen?"tour":"welcome"}/>}
       <header className="page-head">
-        <div><p className="meta">{formatDate(new Date())}</p><h1>היי {firstName(s.displayName)}</h1></div>
+        <div><p className="meta">{formatDate(new Date())}</p><h1>היי {name}</h1></div>
       </header>
 
-      {clearanceWarning}
 
       <div className="th-grid">
         <div className="stack">
@@ -157,8 +149,6 @@ function dayState(items: Cal[], d: string, today: string) {
   if (d < today) return { key: "missed", label: "לא בוצע" };
   return { key: "planned", label: "מתוכנן" };
 }
-
-function firstName(n: string | null) { return n?.split(" ")[0] ?? ""; }
 
 async function workoutName(c: Cal) {
   const storeDb = await requestDb();

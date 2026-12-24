@@ -235,7 +235,10 @@ test("role isolation and session expiry: visitors and trainees cannot reach coac
   const trainee = await createAccount("trainee", "מתאמנת בידוד");
   await login(page, trainee);
   await page.goto("/coach/account");
-  await page.waitForURL(/\/app/);
+  // A coach may sign in beside the trainee, whose own account is one press away.
+  await page.waitForURL(/\/login\?area=coach/);
+  await page.locator("main").getByRole("link",{name:"לאזור האישי"}).click();
+  await page.waitForURL(/\/app|\/onboarding|\/join/);
   // A non-owner coach sees no authenticator section.
   await page.context().clearCookies();
   const coach = await createAccount("coach", "מאמנת לא בעלים", true);

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The demo site: the live image with its own database and invented people only. Production data is never read.
 #   demo-site.sh reset   rebuild the demo database from DEMO_DUMP and serve the live image (erases earlier demo work)
+#   demo-site.sh clean   remove the invented people, keeping the coach and everyone who joined for real
 #   demo-site.sh update  serve the live image and apply new migrations, keeping what was entered
 # Never prints a password, a connection string or a key.
 set -euo pipefail
@@ -91,7 +92,17 @@ update)
   psql -Xq -v ON_ERROR_STOP=1 "$(at "$db")" -f "$work/plan.sql"
   gcloud run services update "$DEMO_SERVICE" "${scope[@]}" --image="$image" --update-env-vars="RELEASE_SHA=$release" > "$work/out" 2>&1 ||
     { grep -E "ERROR|ermission" "$work/out" | head -5; fail "The demo service was not updated."; };;
-*) echo "Use reset or update" >&2; exit 2;;
+clean)
+  # The backup covers the whole instance. Without permission to take one now, the latest automatic one must be recent.
+  instance="${CLOUDSQL_INSTANCE##*:}"
+  gcloud sql backups create --instance="$instance" --project="$GCP_PROJECT" --description="before demo clean-up" --quiet >/dev/null 2>&1 ||
+    echo "::warning::No permission for an on-demand backup. Relying on the latest automated one."
+  latest="$(gcloud sql backups list --instance="$instance" --project="$GCP_PROJECT" --filter='status=SUCCESSFUL' --sort-by=~endTime --limit=1 --format='value(endTime)')"
+  age=$(( ( $(date +%s) - $(date -d "${latest:-1970-01-01}" +%s) ) / 3600 ))
+  [[ "$age" -ge 0 && "$age" -lt 26 ]] || fail "No backup from the last 26 hours. Nothing was removed."
+  echo "Backup: $latest"
+  psql -Xq -v ON_ERROR_STOP=1 "$(at "$db")" -f scripts/ops/demo-clean.sql;;
+*) echo "Use reset, clean or update" >&2; exit 2;;
 esac
 for _ in $(seq 1 12); do
   [[ "$(curl --max-time 20 -fsS "$DEMO_URL/api/v1/health?ready=1" | jq -r 'select(.database=="ok") | .releaseSha')" == "$release" ]] &&

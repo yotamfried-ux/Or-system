@@ -1,7 +1,7 @@
 import { test, expect } from "./test";
 import {publicRoutes,transitions,factor} from "../accessibility/inventory";
 import {auditState,reflow} from "../accessibility/check";
-import {coachAndTrainee,login} from "./fixtures";
+import {coachAndTrainee,sql} from "./fixtures";
 
 test.describe("Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA)", () => {
   for (const route of publicRoutes) {
@@ -63,18 +63,11 @@ test.describe("Accessibility & RTL Qualification (SI 5568 / WCAG 2.2 AA)", () =>
   });
 
   test("factor challenge requires a pending login and labels invalid input",async({page,context})=>{
-    const {totp}=await import("../../scripts/review-seed-totp.mjs");
     // The owner uses step-up. Only an enrolled trainee gets a sign-in challenge.
     const {trainee:user}=await coachAndTrainee();
-    await login(page,user);
-    await page.goto("/app/account#factor");
-    const section=page.locator("#factor");
-    await section.getByLabel("סיסמה נוכחית",{exact:true}).fill(user.password);
-    await section.getByRole("button",{name:"חיבור אפליקציית אימות"}).click();
-    const seed=(await section.locator(".acct-seed").innerText()).replaceAll(" ","");
-    await section.getByLabel("קוד מהאפליקציה").fill(totp(seed));
-    await section.getByRole("button",{name:"אישור והפעלה"}).click();
-    await page.waitForURL(/factor=enrolled/);
+    // Trainees are no longer offered an authenticator. Whoever connected one before is still asked for it.
+    const {newSeed,sealSeed}=await import("../../src/server/factor.mjs");
+    sql(`insert into auth.totp_factors(user_id,secret_box,confirmed_at) values('${user.id}','${sealSeed(newSeed(),user.id)}',now())`);
     await context.clearCookies();
     await page.goto("/login");
     await page.getByLabel("אימייל").fill(user.email);

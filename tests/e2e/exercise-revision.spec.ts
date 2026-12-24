@@ -47,7 +47,9 @@ test("catalog and assignment search reach late records without losing the draft"
     select gen_random_uuid(),'${coach.id}',id,true from auth.users where email like 'pages-%-${coach.id}@example.invalid';
     insert into public.onboarding(relationship_id,full_name)
       select r.id,'שם בטופס' from public.coach_trainees r join public.profiles p on p.id=r.trainee_id
-      where r.coach_id='${coach.id}' and p.display_name='Client 0501'`);
+      where r.coach_id='${coach.id}' and p.display_name='Client 0501';
+    -- The form's name becomes the account's. Put another one back, so that a search by either is still covered.
+    update public.profiles p set display_name='Client 0501' from auth.users u where p.id=u.id and u.email='pages-501-${coach.id}@example.invalid'`);
   await login(page,coach);
   await page.goto("/coach/programs/exercises?page=9999");
   await expect(page.locator(".ex-item")).toHaveCount(11);

@@ -1,6 +1,6 @@
 import { activeHealth } from "@/lib/onboarding";
-import {clearanceContext} from "@/server/clearance";
-import {ClearanceUpload} from "@/components/health/clearance";
+import {declarationShared} from "@/server/declaration";
+import {ShareDeclaration} from "@/components/health/share";
 import {Collection} from "@/components/collection/field";
 import { PolicyPreview } from "@/components/policy";
 import { Guide } from "@/components/guide";
@@ -9,7 +9,9 @@ import { requireTrainee, serviceAccess } from "@/lib/session";
 import { requestIdentity } from "@/server/auth";
 import { emailConfigured } from "@/server/email";
 import { AccountHeader, DevicesSection, PasswordSection, ProfileSection } from "@/components/account/sections";
-import { ContactForm, FactorEnrol, RemoveFactorForm } from "@/components/account/forms";
+import { ContactForm, RemoveFactorForm } from "@/components/account/forms";
+import { QuickSection } from "@/components/account/quick";
+import { callName } from "@/lib/call-name";
 import { requestDb } from "@/lib/db/server";
 import { formatShortDate } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
@@ -19,35 +21,34 @@ import { UpgradeOptions, type UpgradeOption } from "./upgrade";
 
 export const metadata = { title: "החשבון שלי" };
 type SP = { password?: string; factor?: string; devices?: string; email?: string };
-const healthText: Record<string, string> = { current: "בתוקף", declaration_required: "עוד לא נחתמה", declaration_expired: "פג תוקף — נדרש חידוש", clearance_required: "נדרש אישור רפואי", clearance_under_review: "אישור רפואי בבדיקה", clearance_expired: "האישור הרפואי פג" };
+const healthText: Record<string, string> = { current: "בתוקף", declaration_required: "עוד לא נחתמה", declaration_expired: "פג תוקף — נדרש חידוש", clearance_required: "בתוקף", clearance_under_review: "בתוקף", clearance_expired: "בתוקף" };
 
 export default async function Account({ searchParams }: { searchParams: Promise<SP> }) {
   const s = await requireTrainee();
   const sp = await searchParams;
   const storeDb = await requestDb();
-  const { account } = await requestIdentity();
-  const [mem, landing, health, factor, others, access, contact] = await Promise.all([
+  const { account, quick: keys } = await requestIdentity();
+  const [mem, landing, health, factor, others, quick, access, contact] = await Promise.all([
     s.relationshipId ? storeDb.rpc("membership_summary_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
     storeDb.rpc("landing_page_v1"),
     s.relationshipId ? storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
-    account.factorState(), account.otherSessions(), serviceAccess(),
-    s.relationshipId ? storeDb.from("onboarding").select("phone, city, tier, completed_at").eq("relationship_id", s.relationshipId).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    account.factorState(), account.otherSessions(), keys.count(), serviceAccess(),
+    s.relationshipId ? storeDb.from("onboarding").select("phone, city, tier, completed_at, preferred_address").eq("relationship_id", s.relationshipId).maybeSingle() : Promise.resolve({ data: null, error: null }),
   ]);
-  const c = (contact.data ?? null) as { phone: string | null; city: string | null; tier:string|null; completed_at:string|null } | null;
+  const c = (contact.data ?? null) as { phone: string | null; city: string | null; tier:string|null; completed_at:string|null; preferred_address:string|null } | null;
   const m = (mem.error ? null : mem.data) as null | { id: string; tier: string; status: string; starts_on: string; ends_on: string; revision: number; remaining_days: number; remaining_sessions: number | null; cancellation_requested_on?: string | null; cancellation_deadline: string | null; notice_deadline: string | null; service_policy?: string; freeze_max_days: number | null; freeze_notice_days: number | null };
   const pendingCancel = !!(m && (m as { cancellation_requested_on?: string | null }).cancellation_requested_on);
   const lp = (landing.error ? null : landing.data) as null | { published?: boolean; plans?: { code: string; tier: string; title: string; contract_months: number; session_count?: number; response_cadence?: string }[] };
   const options: UpgradeOption[] = (lp?.published ? lp.plans ?? [] : []).filter((p) => p.tier !== m?.tier).map((p) => ({ code: p.code, title: p.title,
     detail: [`${p.contract_months} חודשים`, p.session_count ? `${p.session_count} מפגשים` : null, p.response_cadence && !p.response_cadence.includes("[") ? p.response_cadence : null].filter(Boolean).join(" · ") }));
-  const hs = (health.data as { state?: string; expires_on?: string } | null);
+  const hs = (health.data as { state?: string; expires_on?: string; declaration_id?: string } | null);
   const canSign = !!(await activeHealth());
-  const needsClearance=hs?.state==="clearance_required"||hs?.state==="clearance_expired";
-  const upload=needsClearance&&s.relationshipId?await clearanceContext(s.relationshipId):null;
+  const shared=hs?.declaration_id?await declarationShared(hs.declaration_id):false;
   return (
     <div className="acct" style={{ maxWidth: 960, marginInline: "auto" }}>
-      <AccountHeader name={s.displayName}>הפרטים האישיים, הסיסמה, אבטחת הכניסה והמסגרת שלך אצל אור. כאן אפשר גם לבדוק את מצב הצהרת הבריאות. התשובות ותמונות ההתקדמות נשמרות בנפרד.</AccountHeader>
+      <AccountHeader name={callName(c?.preferred_address,s.displayName)}>הפרטים האישיים, הסיסמה והמסגרת שלך אצל אור. כאן אפשר גם לבדוק את מצב הצהרת הבריאות. התשובות ותמונות ההתקדמות נשמרות בנפרד.</AccountHeader>
       <nav className="acct-toc" aria-label="בעמוד הזה">
-        <a href="#profile">פרטים</a><a href="#password">סיסמה</a><a href="#factor">אימות דו-שלבי</a><a href="#devices">מכשירים</a><a href="#service">המסגרת שלי</a><a href="#privacy">פרטיות</a>
+        <a href="#profile">פרטים</a><a href="#password">סיסמה</a><a href="#quick">כניסה מהירה</a><a href="#devices">מכשירים</a><a href="#service">המסגרת שלי</a><a href="#privacy">פרטיות</a>
       </nav>
 
       <ProfileSection emailChanged={sp.email === "changed"} name={s.displayName} email={s.email} role="מתאמנ/ת" emailDelivery={emailConfigured()} note="השם מופיע לאור בהודעות ובכרטיס שלך. טלפון ועיר משמשים אותה ליצירת קשר.">
@@ -55,24 +56,19 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       </ProfileSection>
       <PasswordSection changed={sp.password === "changed"} />
 
-      <section id="factor" className="panel acct-sec" aria-labelledby="fa-t">
-        <div className="acct-sec__head"><h2 id="fa-t">אימות דו-שלבי</h2><p>רשות. עם אפליקציית אימות, כניסה לחשבון דורשת גם קוד מהטלפון, כך שסיסמה לבדה לא מספיקה.</p></div>
-        <div className="stack">
-          {sp.factor === "enrolled" && <p className="banner banner--ok" role="status"><Icon name="check" size={18} />אפליקציית האימות מחוברת. מהכניסה הבאה יתבקש גם קוד.</p>}
-          {sp.factor === "removed" && <p className="banner banner--ok" role="status"><Icon name="check" size={18} />אפליקציית האימות נותקה.</p>}
-          <p className="acct-state" data-on={factor.enrolled || undefined}><span aria-hidden="true" className="acct-state__dot" />{factor.enrolled ? "מחובר: כל כניסה דורשת קוד" : "לא מחובר: כניסה עם סיסמה בלבד"}</p>
-          {factor.enrolled
-            ? <details className="acct-more"><summary>ניתוק אפליקציית האימות</summary><RemoveFactorForm /></details>
-            : <FactorEnrol replacing={false} purpose="signin" />}
-          <p className="meta">הטלפון אבד? אפשר לכתוב לאור, והצוות הטכני ינתק את האפליקציה אחרי אימות זהות.</p>
-        </div>
-      </section>
+      <QuickSection active={quick > 0} />
+
+      {factor.enrolled && <section id="factor" className="panel acct-sec" aria-labelledby="fa-t">
+        <div className="acct-sec__head"><h2 id="fa-t">קוד מאפליקציית אימות</h2><p>בחשבון שלך חוברה בעבר אפליקציית אימות, ולכן כל כניסה עם סיסמה דורשת גם קוד. אפשר לנתק אותה ולהיכנס עם סיסמה בלבד.</p></div>
+        <RemoveFactorForm />
+      </section>}
+      {sp.factor === "removed" && <p className="banner banner--ok" role="status"><Icon name="check" size={18} />אפליקציית האימות נותקה. מעכשיו נכנסים עם סיסמה בלבד.</p>}
 
       <DevicesSection others={others} signedOut={sp.devices === "signedout"} />
 
       <PolicyPreview/>
 
-      <Guide start="help" tier={m?.tier??(c?.completed_at?c.tier:null)} name={s.displayName?.split(" ")[0]??""}/>
+      <Guide start="help" tier={m?.tier??(c?.completed_at?c.tier:null)} name={callName(c?.preferred_address,s.displayName)}/>
       <section id="service" className="panel stack" aria-labelledby="m-t"><div className="panel-title"><h2 id="m-t">המסגרת שלי</h2></div>
         {m ? <>
           <p><b>{tierLabel[m.tier] ?? m.tier}</b> · <bdi className="num">{formatShortDate(m.starts_on)}–{formatShortDate(m.ends_on)}</bdi> · נותרו <bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</p>
@@ -98,10 +94,9 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <UpgradeOptions relationshipId={s.relationshipId} options={options} />
       </section>}
 
-      <section className="panel stack" aria-labelledby="h-t"><div className="panel-title"><h2 id="h-t">הצהרת בריאות</h2></div>
+      <section id="health" className="panel stack" style={{scrollMarginTop:96}} aria-labelledby="h-t"><div className="panel-title"><h2 id="h-t">הצהרת בריאות</h2></div>
         <p>מצב: <b>{hs?.state === "declaration_required" && !canSign ? "ההצהרה עוד לא מוכנה. נבקש ממך לחתום כשתהיה." : healthText[hs?.state ?? ""] ?? "לא ידוע"}</b>{hs?.expires_on ? <> · תוקף ההצהרה עד <bdi className="num">{formatShortDate(hs.expires_on)}</bdi></> : null}</p>
-        {needsClearance&&(upload?<Collection point="health"><ClearanceUpload context={upload}/></Collection>:
-          <p>נדרש אישור רפואי לפני תחילת האימונים. העלאה דרך החשבון אינה זמינה כרגע. אפשר לתאם עם אור דרך מאובטחת להגשה בלי לשלוח את המסמך בצ׳אט.</p>)}
+        {hs?.declaration_id&&(shared?<p className="muted">אור רואה את התשובות והפירוט.</p>:<ShareDeclaration id={hs.declaration_id}/>)}
         {(hs?.state === "declaration_expired" || hs?.state === "declaration_required") && canSign && <Link className="btn btn--primary" style={{ justifySelf: "start" }} href="/app/account/health">לחתימה על הצהרה</Link>}
       </section>
 

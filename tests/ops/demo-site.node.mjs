@@ -16,6 +16,12 @@ test("the demo login is kept out of the live database and only the demo database
   assert.match(script, /revoke connect on database or_system_db from public;/);
   assert.deepEqual([...script.matchAll(/drop database[^;]*/g)].map(([s]) => s), ["drop database if exists $db with (force)"]);
 });
+test("the clean-up needs a recent backup and runs only on the demo database", () => {
+  const clean = script.slice(script.indexOf("\nclean)"), script.indexOf("*) echo"));
+  assert.ok(clean.indexOf("Nothing was removed.") > 0 && clean.indexOf("Nothing was removed.") < clean.indexOf("demo-clean.sql"));
+  assert.match(clean, /\$\(at "\$db"\)/);
+  assert.match(readFileSync("scripts/ops/demo-clean.sql", "utf8"), /not in \('or_demo_db','or_verify'\)/);
+});
 test("invented people never get mail that bounces", () => {
   const data = readFileSync("scripts/ops/demo-data.sql", "utf8");
   assert.match(data, /current_database\(\) <> 'or_verify'/);

@@ -48,12 +48,12 @@ function Qr({ text }: { text: string }) {
   return <div className="acct-qr" role="img" aria-label="קוד QR לסריקה באפליקציית האימות" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
-export function FactorEnrol({ replacing, purpose = "owner" }: { replacing: boolean; purpose?: "owner" | "signin" }) {
+export function FactorEnrol({ replacing }: { replacing: boolean }) {
   const [start, startAction, starting] = useActionState<EnrolState, FormData>(beginFactor, {});
   const [conf, confAction, confirming] = useActionState<FormState, FormData>(confirmFactor, {});
   if (!start.seed) return (
     <form action={startAction} className="stack acct-form" noValidate>
-      <p>{replacing ? "בהחלפה, הקודים מהאפליקציה הקודמת מפסיקים לעבוד מיד, והאפליקציה החדשה פעילה אחרי אישור הקוד הראשון." : purpose === "signin" ? "אחרי החיבור, בכל כניסה לחשבון תתבקשו גם לקוד מהאפליקציה. מאשרים את הסיסמה הנוכחית, ומיד יוצג קוד QR לסריקה." : "כדי להתחיל, מאשרים את הסיסמה הנוכחית. מיד אחר כך יוצג קוד QR לסריקה."}</p>
+      <p>{replacing ? "בהחלפה, הקודים מהאפליקציה הקודמת מפסיקים לעבוד מיד, והאפליקציה החדשה פעילה אחרי אישור הקוד הראשון." : "כדי להתחיל, מאשרים את הסיסמה הנוכחית. מיד אחר כך יוצג קוד QR לסריקה."}</p>
       <PasswordField name="current" label="סיסמה נוכחית" autoComplete="current-password" error={err(start, "current")} />
       {start.error && start.field !== "current" && <p className="banner banner--warn" role="alert"><Icon name="alert" size={18} />{start.error}</p>}
       <button className="btn btn--primary acct-submit" type="submit" disabled={starting} aria-busy={starting}>{starting ? "מכינה…" : replacing ? "החלפת אפליקציית אימות" : "חיבור אפליקציית אימות"}</button>

@@ -14,6 +14,7 @@ import pg from "pg";
 import { chromium } from "playwright";
 import { db } from "../../scripts/verify/fixture.mjs";
 import { passwordHash } from "../../src/server/credentials.mjs";
+import { newSeed, sealSeed } from "../../src/server/factor.mjs";
 
 const app = process.env.OR_TEST_APP_URL;
 const sql = (s, ...args) => execFileSync(process.env.OR_TEST_PSQL ?? "psql",
@@ -251,14 +252,12 @@ test("registration gate, validation, verification, routing, entitlement and acco
     await second.goto(`${app}/app`);
     assert.equal(path(second), "/login", "other device revoked");
 
-    // Optional trainee authenticator: enrol, then sign-in needs the code.
-    await page.goto(`${app}/app/account#factor`);
-    await page.locator("#factor input[name=current]").fill(next);
-    await page.locator("#factor button[type=submit]").first().click();
-    const seed = (await page.locator(".acct-seed").textContent()).replace(/\s/g, "");
-    await page.fill("#ac-otp", totp(seed));
-    await page.getByRole("button", { name: "אישור והפעלה" }).click();
-    await page.getByText("אפליקציית האימות מחוברת").waitFor();
+    // The account offers a quick sign-in, not an authenticator. One connected before still guards the sign-in.
+    await page.goto(`${app}/app/account`);
+    await page.locator("#quick").waitFor();
+    assert.equal(await page.locator("#factor").count(), 0, "no authenticator is offered to a trainee");
+    const uid = sql("select id from auth.users where lower(email)=:'a0'", email), seed = newSeed();
+    sql("insert into auth.totp_factors(user_id,secret_box,confirmed_at) values(:'a0',:'a1',now()) returning 1", uid, sealSeed(seed, uid));
     const third = await (await browser.newContext()).newPage();
     await signIn(third, email, next);
     assert.equal(path(third), "/login/code", "password alone is not enough after enrolment");

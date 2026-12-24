@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export type IconName =
   | "home" | "users" | "list" | "calendar" | "chat" | "chart" | "settings" | "alert" | "check" | "play" | "search" | "plus" | "download"
   | "clock" | "up" | "down" | "video" | "swap" | "file" | "heart" | "more" | "camera" | "send" | "pause" | "reset" | "x" | "user" | "lock"
-  | "arrow" | "back" | "cloud" | "cloudOff" | "edit" | "trash" | "star" | "eye" | "link" | "dumbbell" | "info" | "logout" | "globe" | "inbox";
+  | "arrow" | "back" | "cloud" | "cloudOff" | "edit" | "trash" | "star" | "eye" | "link" | "dumbbell" | "info" | "logout" | "globe" | "inbox" | "fingerprint";
 
 const paths: Record<IconName, ReactNode> = {
   home: <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />,
@@ -47,6 +47,7 @@ const paths: Record<IconName, ReactNode> = {
   dumbbell: <path d="M6.5 8v8M3.5 10v4M17.5 8v8M20.5 10v4M6.5 12h11" />,
   logout: <path d="M10 5H5.5v14H10M14 8l4 4-4 4M18 12H9" />,
   globe: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z" /></>,
+  fingerprint: <path d="M12 11.2c.9 0 1.5.7 1.5 1.6 0 2.7-.5 5-1.5 7M8.7 18.6c.8-1.8 1.3-3.7 1.3-5.8a2 2 0 0 1 2-2M15.6 18.8c.7-1.9 1-3.9 1-6a4.6 4.6 0 0 0-9.2 0c0 1.3-.3 2.6-.8 3.8M4.6 13.6c.1-4.2 3.2-7.3 7.4-7.3s7.4 3.2 7.4 7.2M7 4.9a10 10 0 0 1 10 0" />,
   inbox: <path d="M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20M4 13.5 6.5 5h11l2.5 8.5V19H4z" />,
 };
 

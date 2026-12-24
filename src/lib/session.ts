@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { requestIdentity } from "@/server/auth";
+import { requestIdentity, type Area } from "@/server/auth";
 import { redirect } from "next/navigation";
 import { withRequestContext } from "@/lib/cloudsql-client";
 
@@ -17,8 +17,8 @@ export type SessionContext = {
 
 // One authoritative read per request. Role and owner capability come from the
 // database (profiles + my_capabilities_v1), never from client state.
-const sessionAny = cache(async (): Promise<SessionContext | null> => {
-  const identity=await requestIdentity();
+const sessionAny = cache(async (area?: Area): Promise<SessionContext | null> => {
+  const identity=await requestIdentity(area);
   const {data:{user}}=await identity.auth.getUser();
   if(!user) return null;
   return withRequestContext(
@@ -71,20 +71,25 @@ export const getSession = cache(async (): Promise<SessionContext | null> => {
 
 export const FIRST_PASSWORD_PATH = "/coach/account?first=1";
 
+/** Where to sign in to an area. It is named only while the browser is still signed in to the other one: otherwise the
+ *  sign-in page would send the visitor straight back to the account that is connected. */
+export async function loginPath(area: Area) {
+  const { auth } = await requestIdentity();
+  return (await auth.live()).length ? `/login?area=${area}` : "/login";
+}
+
 /** `passwordChange`: only the coach layout, the account page and its change-password action may run while the
  *  temporary password is still in use; everything else is sent to the password form. */
 export async function requireCoach(opts?: { passwordChange?: boolean }) {
   const s = await sessionAny();
-  if (!s) redirect("/login");
-  if (s.role !== "coach") redirect(s.mustChangePassword ? "/login" : "/app");
+  if (!s) return redirect(await loginPath("coach"));
   if (s.mustChangePassword && !opts?.passwordChange) redirect(FIRST_PASSWORD_PATH);
   return s;
 }
 
 export async function requireTrainee() {
   const s = await sessionAny();
-  if (!s) redirect("/login");
-  if (s.role === "coach") redirect("/coach");
+  if (!s) return redirect(await loginPath("trainee"));
   if (s.mustChangePassword) redirect("/login");
   return s;
 }

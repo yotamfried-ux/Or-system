@@ -7,7 +7,7 @@ There is one first-party authentication system for both the coach (Or) and train
 | Piece | Where | Notes |
 |---|---|---|
 | Users, sessions | `auth.users`, `auth.sessions` | Password hashes use scrypt (`s1.<salt>.<hash>`, `src/server/credentials.mjs`). Sessions carry `aal` (`aal1`, `aal2`, `mfa_pending`) and `not_after` |
-| Session cookie | `or_session` (HMAC-signed, httpOnly) | `signSessionCookie` / `verifySessionCookie` in `src/server/auth.ts` |
+| Session cookies | `or_coach` for the coach area, `or_session` for the trainee area (HMAC-signed, httpOnly) | `signSessionCookie` / `verifySessionCookie` in `src/server/auth.ts`. One browser can hold one account of each kind. `src/proxy.ts` names the area of each page in `x-or-area`; API routes and actions use the page they were called from. The database role decides access, never the cookie name |
 | Server identity | DB role `or_identity` | Can call only the narrow `auth.*` functions it is granted. It cannot read `public.profiles`, so role decisions go through security-definer functions |
 | Role | `public.profiles.role` (`coach` / `trainee`) + `or_private.owner_grants` | The single source of truth. Nothing is granted by comparing email addresses |
 | Email links | `signed(purpose, id)` HMAC token in the URL fragment (`#code=`) | Only the sha256 digest is stored. The browser POSTs the code to a same-origin route, so it never appears in access logs |
@@ -16,7 +16,7 @@ There is one first-party authentication system for both the coach (Or) and train
 
 ## Sign-in and routing
 
-1. `/login` → `signIn` checks the password. An expired temporary password is refused, and the user is told so only after the password verifies.
+1. `/login` → `signIn` checks the password. With `?area=coach` or `?area=trainee` the form opens beside an account of the other kind, which stays connected; signing out ends one account only. An expired temporary password is refused, and the user is told so only after the password verifies.
 2. If the account has a confirmed factor (trainee) → an `mfa_pending` session (300 s) plus the `or_mfa` cookie → `/login/code` → `auth.complete_factor_login`, which has replay protection through `auth.owner_counters`.
 3. `routeSignedIn(next)` reads the session's role from the database and sends the user to `safeNext(next, role)` or `homePath(role)`.
    - `safeNext` accepts only same-origin paths inside the role's own area: coach `/coach…`, trainee `/app…`, `/onboarding`, `/join`.
@@ -55,7 +55,8 @@ The shared components live in `src/components/account/`. The actions are in `src
 |---|---|
 | Password change | Current password re-verified with a throttle. Other sessions are revoked, the current session is rotated, and a security email is sent |
 | Email change | `auth.email_changes`; a link to the new address (30 min). The change applies only after confirmation |
-| Authenticator | Owner: `aal2` step-up for sensitive actions. Trainee: optional sign-in factor, removable after password confirmation |
+| Authenticator | Owner: `aal2` step-up for sensitive actions. Not offered to trainees. A trainee who connected one earlier is still asked for it and can remove it |
+| Quick sign-in | Optional passkey of the device itself (fingerprint, face or screen lock): `src/server/passkeys.ts`, `auth.passkeys`, `auth.passkey_challenges`. Turning it on asks for the password once. The password always keeps working. A passkey opens an `aal1` session, so it does not replace the owner's step-up |
 | Devices | Sign out others; sign out |
 
 ## Temporary first password (operator)

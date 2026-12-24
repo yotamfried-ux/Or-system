@@ -15,9 +15,9 @@ export default function EmailChange() {
     fetch("/auth/email/confirm",{method:"POST",body:code,redirect:"error",cache:"no-store"})
       .then(async r=>{
         if(!r.ok) return fail();
-        const {signedIn,email}=await r.json() as {signedIn:boolean;email:string};
+        const {signedIn,email,role}=await r.json() as {signedIn:boolean;email:string;role:"coach"|"trainee"};
         // Signed in on this device: back to the account. Otherwise only the password is left to type.
-        location.replace(signedIn?"/auth/account?email=changed":`/login?email=changed#email=${encodeURIComponent(email)}`);
+        location.replace(signedIn?`/auth/account?email=changed&area=${role}`:`/login?email=changed&area=${role}#email=${encodeURIComponent(email)}`);
       }).catch(fail);
   },[]);
   return <main id="main"><p role="status">מאשרים את הכתובת החדשה…</p><noscript>כדי להמשיך יש לאפשר JavaScript בדפדפן.</noscript></main>;

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAnySession, homeFor } from "@/lib/session";
 import { registrationGate } from "@/server/registration";
+import { requestIdentity } from "@/server/auth";
 import { LoginForm } from "./form";
+import { QuickLogin } from "./quick";
 import { reviewTools } from "@/lib/review";
 import { demoLogin } from "@/app/review/actions";
 import { Icon } from "@/components/ui/icons";
@@ -19,11 +21,15 @@ const notices: Record<string, [string, string]> = {
   code: ["warn", "עבר יותר מדי זמן מאז הזנת הסיסמה. נכנסים שוב, ואז מזינים את הקוד מהאפליקציה."],
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; link?: string; activated?: string; email?: string; signedout?: string; code?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; link?: string; activated?: string; email?: string; signedout?: string; code?: string; area?: string }> }) {
   // A signed-in visitor goes straight to the area the database role allows (temporary password: its change form).
   const s = await getAnySession();
   if (s) redirect(homeFor(s));
   const sp = await searchParams;
+  // Asked for one area while the browser is signed in to the other: the form opens and says who stays connected.
+  const area = sp.area === "coach" || sp.area === "trainee" ? sp.area : null;
+  const connected = area ? await getAnySession(area === "coach" ? "trainee" : "coach") : null;
+  const quick = (await requestIdentity()).quick.offered();
   const gate = await registrationGate();
   const key = sp.activated ? "activated" : sp.reset === "done" ? "reset" : sp.link === "expired" ? "link"
     : sp.email === "changed" ? "emailChanged" : sp.email === "expired" ? "emailExpired" : sp.signedout === "password" ? "password" : sp.code === "expired" ? "code" : null;
@@ -44,7 +50,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
         </div>
       )}
+      {connected && (
+        <p className="banner banner--info" role="status"><Icon name="info" size={18} /><span>
+          {area === "coach" ? "כדי להיכנס לאזור המאמנת, יש להזין את פרטי חשבון המאמנת. " : "כדי להיכנס לאזור האישי, יש להזין את פרטי חשבון המתאמן. "}
+          החשבון של <bdi>{connected.displayName ?? connected.email}</bdi> נשאר מחובר. <Link href={homeFor(connected)}>{area === "coach" ? "לאזור האישי" : "לאזור המאמנת"}</Link>
+        </span></p>
+      )}
       {notice && <p className={`banner banner--${notice[0]}`} role="status"><Icon name={notice[0] === "ok" ? "check" : "info"} size={18} />{notice[1]}</p>}
+      {quick && <QuickLogin next={sp.next ?? ""} />}
       <LoginForm next={sp.next ?? ""} />
       <div className="auth-alt">
         {gate.open
