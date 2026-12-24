@@ -46,6 +46,14 @@ Client-requested changes must not unintentionally reduce previously achieved UI/
 
 - Baseline and recovered principles: `docs/specification/V1.md` §29. Before shipping a frontend change, capture before/after at 320/375/390/430/768/1024/1440/1920, rerun the landing E2E, axe-wide and Lighthouse, and record any trade-off with the explicit requirement that forced it.
 
+## Forms never fail silently (owner requirement, 24.12.2026)
+
+A press on any button either works or goes back to the first thing that is missing, with a small note beside it; the next press leads to the next one. Required fields carry a small star. Keep it quiet: no bars, counters or bold warnings. `src/components/required-guide.tsx` does this for the whole application:
+
+- Mark required fields with `required` (also in a `noValidate` form), and a group of tick boxes with `<fieldset data-require-one>`.
+- Do not disable a button because something is not filled in yet. Give it `data-needs="<id of the field, form or button that comes first>"`, and keep the handler and the server refusing as before. `disabled` is for work in progress or a choice that does not exist.
+- Cover a new form in `tests/e2e/required-fields.spec.ts`.
+
 ## Mandatory Infrastructure Rules (All AI Agents)
 
 1. **Read `INFRASTRUCTURE.md` and `docs/infrastructure/manifest.json` first** before planning or implementing any task.

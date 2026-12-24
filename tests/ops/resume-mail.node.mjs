@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-function run({ provider = "resend", code = 0 }) {
+function run({ provider = "resend", code = 0, denied = false }) {
   const dir = mkdtempSync(join(tmpdir(), "resume-mail-"));
   try {
     writeFileSync(join(dir, "calls"), "");
@@ -13,6 +13,7 @@ function run({ provider = "resend", code = 0 }) {
 echo "$1 $2 $3" >> "${dir}/calls"
 case "$1 $2 $3" in
   "run services describe") echo '{"spec":{"template":{"spec":{"containers":[{"env":[{"name":"EMAIL_PROVIDER","value":"${provider}"}]}]}}}}';;
+  "scheduler jobs resume") if ${denied}; then echo 'ERROR: PERMISSION_DENIED: The principal canary@example.com lacks IAM permission "cloudscheduler.jobs.enable"' >&2; exit 1; fi;;
   "scheduler jobs describe")
     if grep -q "jobs run" "${dir}/calls"; then echo '{"state":"ENABLED","lastAttemptTime":"2","status":{"code":${code}},"httpTarget":{"headers":{"Authorization":"canary"}}}'
     else echo '{"state":"PAUSED","lastAttemptTime":"1","status":{"code":-1}}'; fi;;
@@ -40,4 +41,10 @@ test("nothing changes while the application does not send", () => {
   const off = run({ provider: "disabled" });
   assert.equal(off.status, 1);
   assert.doesNotMatch(off.calls, /scheduler/);
+});
+test("a refused resume names the missing permission and nothing else", () => {
+  const refused = run({ denied: true });
+  assert.equal(refused.status, 1);
+  assert.match(refused.out, /not resumed\. PERMISSION_DENIED cloudscheduler\.jobs\.enable/);
+  assert.doesNotMatch(refused.calls, /jobs run/);
 });

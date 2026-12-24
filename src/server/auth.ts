@@ -1,5 +1,6 @@
 import {appOrigin,appOrigins} from "./app-origin";
 import "server-only";
+import { cache } from "react";
 import { matchedCounter } from "./otp.mjs";
 import { cookies, headers } from "next/headers";
 import { randomUUID, createHash } from "node:crypto";
@@ -31,17 +32,20 @@ export function sameOrigin(request:Request) {
   return !!appOrigin() && !!origin && appOrigins().includes(origin);
 }
 
+// Read once per page render. React keeps nothing between requests, and nothing at all in server actions and route
+// handlers, so a revoked session stops at the next request and an action sees its own changes.
+const sessionUser = cache((id:string)=>withRequestContext(identity,async db=>{
+  const r = await db.query<{id:string;email:string;factor_at:Date|null;must_change_password:boolean}>(`
+    select u.id,u.email,case when s.aal='aal2' then s.factor_at end as factor_at,u.password_change_required as must_change_password from auth.sessions s join auth.users u on u.id=s.user_id
+    where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal in ('aal1','aal2') and ${validUser} and ${liveCredential}`,[id]);
+  return r.rows[0] ? {...r.rows[0],session_id:id} : null;
+}));
+
 export async function requestIdentity() {
   const store = await cookies();
   async function user() {
     const id = verifySessionCookie(store.get("or_session")?.value)?.sessionId;
-    if (!id) return null;
-    return withRequestContext(identity,async db=>{
-      const r = await db.query<{id:string;email:string;factor_at:Date|null;must_change_password:boolean}>(`
-        select u.id,u.email,case when s.aal='aal2' then s.factor_at end as factor_at,u.password_change_required as must_change_password from auth.sessions s join auth.users u on u.id=s.user_id
-        where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal in ('aal1','aal2') and ${validUser} and ${liveCredential}`,[id]);
-      return r.rows[0] ? {...r.rows[0],session_id:id} : null;
-    });
+    return id ? sessionUser(id) : null;
   }
   // A signed-in account that still has its operator-issued temporary password gets no data access until it
   // chooses its own password (only the account page's password form works; see requireCoach).

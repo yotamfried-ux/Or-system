@@ -12,6 +12,7 @@ import { getSession } from "@/lib/session";
 import { connection } from "next/server";
 import { headers } from "next/headers";
 import { EarlyInput } from "@/components/early-input";
+import { RequiredGuide } from "@/components/required-guide";
 
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
@@ -52,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a className="skip" href="#main">דילוג לתוכן</a>
         {review && <ReviewBar role={reviewRole} />}
         {children}
+        <RequiredGuide />
       </body>
     </html>
   );

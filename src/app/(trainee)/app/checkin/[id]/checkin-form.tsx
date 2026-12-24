@@ -25,6 +25,7 @@ export function CheckinForm({ id, proteinMode,weekly,monthly }: { weekly:boolean
         energy: Number(v.energy), sleep: Number(v.sleep), load: Number(v.load), recovery: Number(v.recovery), hunger: Number(v.hunger), fullness: Number(v.fullness), habits: Number(v.habits),
         pain, pain_notes: pain ? (v.pain_notes ?? "") : null, worked: v.worked ?? "", challenge: v.challenge ?? "" } as CheckinAnswers;
       start(async () => { const r = await submitCheckin(id, a); if (r.ok) { setMsg({ ok: true, text: "השאלון נשלח לאור." }); router.refresh(); } else setMsg({ ok: false, text: r.message }); }); }}>
+      <p className="req-key"><b aria-hidden="true">*</b> שדה חובה</p>
       <fieldset className="panel stack"><legend className="ck-legend">מדדים</legend>
         {monthly&&<div className="ck-row">{measurements.map(([k,label])=><label key={k} className="field">{label} בס״מ<input className="input" inputMode="decimal" value={v[k]??""} onChange={e=>setV({...v,[k]:e.target.value})}/></label>)}</div>}
         <div className="ck-row">
@@ -37,7 +38,7 @@ export function CheckinForm({ id, proteinMode,weekly,monthly }: { weekly:boolean
         {scales.map(([k, label, lo, hi]) => (
           <div key={k} className="ck-scale" role="radiogroup" aria-labelledby={`sl-${k}`}>
             <span id={`sl-${k}`} className="ck-scale__l">{label}</span>
-            <div className="ck-scale__opts">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="choice"><input type="radio" name={k} value={n} checked={v[k] === String(n)} onChange={() => setV({ ...v, [k]: String(n) })} /><span className="num">{n}</span></label>)}</div>
+            <div className="ck-scale__opts">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="choice"><input type="radio" required name={k} value={n} checked={v[k] === String(n)} onChange={() => setV({ ...v, [k]: String(n) })} /><span className="num">{n}</span></label>)}</div>
             <span className="ck-scale__ends meta"><span>1 = {lo}</span><span>5 = {hi}</span></span>
           </div>
         ))}

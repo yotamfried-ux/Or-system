@@ -27,6 +27,7 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
 :where(.v5-root) *, :where(.v5-root) :before, :where(.v5-root) :after { box-sizing: border-box; }
 :where(.v5-root) h1, :where(.v5-root) h2, :where(.v5-root) h3, :where(.v5-root) h4 { margin: 0; line-height: 1.15; text-wrap: balance; }
 :where(.v5-root) p { margin: 0; }
+:where(.v5-root) picture { display: contents; }
 :where(.v5-root) img, :where(.v5-root) svg { max-width: 100%; display: block; }
 :where(.v5-root) button, :where(.v5-root) input, :where(.v5-root) textarea { font: inherit; color: inherit; }
 :where(.v5-root) button { cursor: pointer; }

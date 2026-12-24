@@ -7,7 +7,7 @@ export function NameForm({ current }: { current: string }) {
   const router = useRouter(); const [pending, start] = useTransition(); const [v, setV] = useState(current); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   return (
     <form className="row" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await setDisplayName(v); setMsg({ ok: r.ok, t: r.ok ? "נשמר." : r.message }); if (r.ok) router.refresh(); }); }}>
-      <div className="field"><label htmlFor="st-name">שם תצוגה</label><input id="st-name" className="input" value={v} onChange={(e) => setV(e.target.value)} maxLength={120} /></div>
+      <div className="field"><label htmlFor="st-name">שם תצוגה</label><input id="st-name" required className="input" value={v} onChange={(e) => setV(e.target.value)} maxLength={120} /></div>
       <button className="btn btn--quiet" style={{ alignSelf: "end" }} disabled={pending}>{pending ? "שומרת…" : "שמירה"}</button>
       {msg && <span role={msg.ok ? "status" : "alert"} className="meta" style={{ alignSelf: "end", color: msg.ok ? "var(--ok)" : "var(--urgent)" }}>{msg.t}</span>}
     </form>
@@ -27,7 +27,7 @@ export function LeadActions({ id, changed, status }: { id:string; changed:string
       {status === "new" && <button className="btn btn--sm btn--quiet" disabled={pending} onClick={() => go("contacted")}>סימון שחזרתי</button>}
       {status !== "closed" && <><label className="sr-only" htmlFor={`lr-${id}`}>סיבת סגירה</label><select id={`lr-${id}`} disabled={pending} className="select" style={{ minHeight: 40, maxWidth: 180 }} value={reason} onChange={(e) => setReason(e.target.value)}>
           <option value="">סיבת סגירה</option><option value="joined">הצטרפה</option><option value="not_relevant">לא רלוונטי</option><option value="no_response">אין מענה</option><option value="duplicate">פנייה כפולה</option><option value="other">אחר</option></select>
-        <button className="btn btn--sm btn--quiet" disabled={pending || !reason} onClick={() => go("closed")}>סגירה</button></>}
+        <button className="btn btn--sm btn--quiet" disabled={pending} data-needs={reason ? undefined : `lr-${id}`} onClick={() => go("closed")}>סגירה</button></>}
       {status === "closed" && <button className="btn btn--sm btn--ghost" disabled={pending} onClick={() => go("new")}>פתיחה מחדש</button>}
       {err && <span role="alert" className="meta" style={{ color: "var(--urgent)" }}>{err}</span>}
     </div>

@@ -160,7 +160,7 @@ export function ExportPanel({
 
   return (
     <div className="stack" style={{ gap: 14 }}>
-      <fieldset disabled={busy||st.k==="confirm"||retry} className="stack" style={{border:0,minWidth:0,padding:0}}>
+      <fieldset id="ex-form" disabled={busy||st.k==="confirm"||retry} className="stack" style={{border:0,minWidth:0,padding:0}}>
       <legend className="sr-only">הגדרות ייצוא</legend>
       <div className="row" role="group" aria-label="סוג ייצוא" style={{ gap: 8 }}>
         <button
@@ -223,7 +223,7 @@ export function ExportPanel({
               <input id="ex-exp" type="number" min="1" max="365" className="input" value={custExpiring} onChange={(e) => setCustExpiring(e.target.value)} placeholder="למשל 14" style={{ width: 110 }} />
             </div>
           </div>
-          <fieldset className="ex-cols">
+          <fieldset className="ex-cols" data-require-one="">
             <legend>עמודות בקובץ המתאמנות</legend>
             {CUSTOMER_COLUMNS.map(([k, l]) => (
               <label key={k} className="ex-col">
@@ -239,7 +239,7 @@ export function ExportPanel({
             טווח תאריכים: <strong className="num">{formatShortDate(from)}</strong> עד <strong className="num">{formatShortDate(to)}</strong>
             {tier ? ` · מסלול: ${tier}` : " · כל המסלולים"}
           </p>
-          <fieldset className="ex-cols">
+          <fieldset className="ex-cols" data-require-one="">
             <legend>גיליונות בדוח הכספי</legend>
             {FINANCIAL_SHEETS.map(([k, l]) => (
               <label key={k} className="ex-col">
@@ -252,7 +252,7 @@ export function ExportPanel({
       )}
 
       <label htmlFor="ex-part">מספר חלק להורדה</label>
-      <input id="ex-part" type="number" min={1} max={999999} className="input" value={part} onChange={e=>setPart(e.target.value)} />
+      <input id="ex-part" required step={1} type="number" min={1} max={999999} className="input" value={part} onChange={e=>setPart(e.target.value)} />
       <p className="meta">עד 500 רשומות בכל גיליון פירוט. התחילי בחלק 1 כדי לראות כמה חלקים זמינים. כל חלק נבדק בנפרד, ונתונים עשויים להשתנות בין הורדות. סיכום כספי מתייחס לתקופה כולה ואין לחבר סיכומים מחלקים שונים.</p>
       </fieldset>
       {st.k === "confirm" ? (
@@ -265,7 +265,7 @@ export function ExportPanel({
         </div>
       ) : (
         <div className="row" style={{ alignItems: "center", gap: 10 }}>
-          <button type="button" className="btn btn--primary" disabled={!canSubmit || busy || retry} onClick={requestConfirm}>
+          <button type="button" className="btn btn--primary" disabled={busy || retry} data-needs={canSubmit ? undefined : "ex-form"} onClick={requestConfirm}>
             <Icon name="download" />
             <span>{busy ? st.text : kind === "financial" ? "הכנת דוח כספי (XLSX)" : "הכנת רשימת מתאמנות (XLSX)"}</span>
           </button>

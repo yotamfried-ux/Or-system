@@ -48,7 +48,7 @@ export function ExerciseEditor({ ex }: { ex?: Ex }) {
       }
     });
   }
-  const f = (k: keyof typeof v, label: string, area = false, ltr = false) => <div className="field"><label htmlFor={`ex-${k}-${ex?.id ?? "new"}`}>{label}</label>{area ? <textarea id={`ex-${k}-${ex?.id ?? "new"}`} className="textarea" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} /> : <input id={`ex-${k}-${ex?.id ?? "new"}`} className="input" dir={ltr ? "ltr" : undefined} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} />}</div>;
+  const f = (k: keyof typeof v, label: string, area = false, ltr = false) => <div className="field"><label htmlFor={`ex-${k}-${ex?.id ?? "new"}`}>{label}</label>{area ? <textarea id={`ex-${k}-${ex?.id ?? "new"}`} className="textarea" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} /> : <input id={`ex-${k}-${ex?.id ?? "new"}`} required={k === "name" || k === "category"} className="input" dir={ltr ? "ltr" : undefined} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} />}</div>;
   return (
     <Dialog.Root open={open} onOpenChange={toggle}>
       <Dialog.Trigger asChild>{ex ? <button className="btn btn--sm btn--quiet" aria-label={`עריכת ${ex.name}`}><Icon name="edit" size={16} />עריכה</button> : <button className="btn btn--primary"><Icon name="plus" />תרגיל חדש</button>}</Dialog.Trigger>

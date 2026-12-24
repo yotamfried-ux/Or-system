@@ -21,13 +21,14 @@ export function HealthForm({ content, defaultName, onDone }: { content: HealthCo
       start(async () => { const r = await submitHealth(content.id, answers as Record<string, boolean>, name, req, limitations, positive?details:"");
         if (r.ok) { setMsg({ ok: true, text: r.data.clearanceRequired ? "ההצהרה נחתמה. לפי התשובות נדרש אישור רפואי לפני תחילת האימונים. אפשר לבדוק את מצבו בחשבון." : "ההצהרה נחתמה." }); onDone?.(r.data.clearanceRequired); }
         else setMsg({ ok: false, text: r.message }); }); }}>
+      <p className="req-key"><b aria-hidden="true">*</b> שדה חובה</p>
       <label className="field">{intake.limitations} (רשות)<textarea disabled={locked} className="textarea" value={limitations} maxLength={4000} onChange={e=>setLimitations(e.target.value)}/></label>
       <p className="meta">{content.title}</p>
       {content.questions.map((q, i) => (
         <fieldset disabled={locked} key={q.id} className="hf-q"><legend><span className="num">{i + 1}.</span> {q.text}</legend>
           <div className="choices">
-            <label className="choice"><input type="radio" name={q.id} checked={answers[q.id] === false} onChange={() => setAnswers({ ...answers, [q.id]: false })} /><span>לא</span></label>
-            <label className="choice"><input type="radio" name={q.id} checked={answers[q.id] === true} onChange={() => setAnswers({ ...answers, [q.id]: true })} /><span>כן</span></label>
+            <label className="choice"><input type="radio" required name={q.id} checked={answers[q.id] === false} onChange={() => setAnswers({ ...answers, [q.id]: false })} /><span>לא</span></label>
+            <label className="choice"><input type="radio" required name={q.id} checked={answers[q.id] === true} onChange={() => setAnswers({ ...answers, [q.id]: true })} /><span>כן</span></label>
           </div>
         </fieldset>
       ))}

@@ -38,8 +38,8 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
   const txt = (k: string, label: string, opts: { area?: boolean; type?: string; required?: boolean; hint?: string } = {}) => (
     <div className="field"><label htmlFor={`ob-${k}`}>{label}{opts.required === false && <span className="meta"> (רשות)</span>}</label>
       {opts.hint && <span className="hint" id={`ob-${k}-hint`}>{opts.hint}</span>}
-      {opts.area ? <textarea id={`ob-${k}`} aria-describedby={opts.hint ? `ob-${k}-hint` : undefined} className="textarea" maxLength={4000} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} />
-        : <input id={`ob-${k}`} className="input" type={opts.type ?? "text"} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} />}</div>
+      {opts.area ? <textarea id={`ob-${k}`} required={opts.required !== false} aria-describedby={opts.hint ? `ob-${k}-hint` : undefined} className="textarea" maxLength={4000} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} />
+        : <input id={`ob-${k}`} required={opts.required !== false} className="input" type={opts.type ?? "text"} max={opts.type === "date" ? localDate(new Date()) : undefined} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} />}</div>
   );
   const terms = termsByTier[String(d.tier)] ?? null;
   // Mirrors the server's completion check (save_onboarding_v1: onboarding_fields_required) so gaps surface on this step, not at the end.
@@ -73,21 +73,21 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
         <Notice notice={onboardingNotice}><form className="panel stack" onSubmit={(e) => { e.preventDefault(); saveDetails(); }}>
           <fieldset disabled={pending} className="stack ob-fields">
           <h2 className="ob-h" tabIndex={-1}>{a[0]}</h2>
-          <p>שדות רשות מסומנים.</p>
+          <p className="req-key"><b aria-hidden="true">*</b> שדה חובה</p>
           <div className="ob-grid">{txt("full_name",a[1])}{txt("birth_date","תאריך לידה",{type:"date"})}{txt("email",a[4], { type: "email" })}{txt("phone",a[3], { type: "tel" })}{txt("city",a[5])}{txt("preferred_address", "איך לפנות אליך? (את / אתה / בשם)")}</div>
-          <div className="field"><label htmlFor="ob-tier">{a[6]}</label><select id="ob-tier" className="select" value={String(d.tier ?? "")} disabled={!!assignedTier} onChange={(e) => {set("tier", e.target.value);setTDone(false);}}><option value="">בחירה</option>{tiers.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>{assignedTier && <span className="meta">המסלול נקבע עם אור.</span>}</div>
+          <div className="field"><label htmlFor="ob-tier">{a[6]}</label><select id="ob-tier" required className="select" value={String(d.tier ?? "")} disabled={!!assignedTier} onChange={(e) => {set("tier", e.target.value);setTDone(false);}}><option value="">בחירה</option>{tiers.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>{assignedTier && <span className="meta">המסלול נקבע עם אור.</span>}</div>
           <h2 className="ob-h">{b[0]}</h2>
           {(d.tier==="personal"||d.tier==="group")&&<p>{a[9]}</p>}
           {txt("motivation",b[1],{area:true})}{txt("daily_routine",b[2],{area:true})}{txt("previous_experience",b[3],{area:true})}
-          <fieldset className="hf-q"><legend>{b[4]}</legend><div className="choices">{goals.map(([k, l]) => <label key={k} className="choice"><input type="checkbox" checked={arr("goal_choices").includes(k)} onChange={() => toggle("goal_choices", k)} /><span>{l}</span></label>)}</div></fieldset>
+          <fieldset className="hf-q" data-require-one=""><legend>{b[4]}</legend><div className="choices">{goals.map(([k, l]) => <label key={k} className="choice"><input type="checkbox" checked={arr("goal_choices").includes(k)} onChange={() => toggle("goal_choices", k)} /><span>{l}</span></label>)}</div></fieldset>
           {txt("priorities",b[9].replaceAll("_",""),{area:true,required:false})}{txt("success_criteria",b[10],{area:true,required:false})}
           {txt("consistency",b[11],{area:true,required:false})}
           <h2 className="ob-h">{t[0]}</h2>
-          <fieldset className="hf-q"><legend>{t[1]}</legend><div className="choices">{levels.map(([k, l]) => <label key={k} className="choice"><input type="checkbox" checked={arr("training_levels").includes(k)} onChange={() => toggle("training_levels", k)} /><span>{l}</span></label>)}</div></fieldset>
+          <fieldset className="hf-q" data-require-one=""><legend>{t[1]}</legend><div className="choices">{levels.map(([k, l]) => <label key={k} className="choice"><input type="checkbox" checked={arr("training_levels").includes(k)} onChange={() => toggle("training_levels", k)} /><span>{l}</span></label>)}</div></fieldset>
           <div className="ob-grid">
-            <div className="field"><label htmlFor="ob-wpw">{t[6]}</label><select id="ob-wpw" className="select" value={String(d.workouts_per_week ?? "")} onChange={(e) => set("workouts_per_week", e.target.value)}><option value="">בחירה</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n===5?"5+":n}</option>)}</select></div>
-            <div className="field"><label htmlFor="ob-min">{t[12]}</label><select id="ob-min" className="select" value={String(d.workout_minutes ?? "")} onChange={(e) => set("workout_minutes", e.target.value)}><option value="">בחירה</option>{[30, 45, 60, 75].map((n) => <option key={n} value={n}>{n} דקות</option>)}</select></div>
-            <div className="field"><label htmlFor="ob-loc">{t[17]}</label><select id="ob-loc" className="select" value={String(d.training_location ?? "")} onChange={(e) => set("training_location", e.target.value)}><option value="">בחירה</option>{locations.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+            <div className="field"><label htmlFor="ob-wpw">{t[6]}</label><select id="ob-wpw" required className="select" value={String(d.workouts_per_week ?? "")} onChange={(e) => set("workouts_per_week", e.target.value)}><option value="">בחירה</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n===5?"5+":n}</option>)}</select></div>
+            <div className="field"><label htmlFor="ob-min">{t[12]}</label><select id="ob-min" required className="select" value={String(d.workout_minutes ?? "")} onChange={(e) => set("workout_minutes", e.target.value)}><option value="">בחירה</option>{[30, 45, 60, 75].map((n) => <option key={n} value={n}>{n} דקות</option>)}</select></div>
+            <div className="field"><label htmlFor="ob-loc">{t[17]}</label><select id="ob-loc" required className="select" value={String(d.training_location ?? "")} onChange={(e) => set("training_location", e.target.value)}><option value="">בחירה</option>{locations.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
           </div>
           {txt("equipment_text",t[22].replaceAll("_",""),{area:true,required:false})}
           {txt("exercise_preferences",t[23],{area:true,required:false})}{txt("body_focus",t[24],{area:true,required:false})}
@@ -100,14 +100,14 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
         </form></Notice>
       )}
       {step === 2 && (
-        <section className="panel stack" aria-labelledby="hf-t"><h2 tabIndex={-1} id="hf-t" className="ob-h">הצהרת בריאות</h2>
+        <section id="ob-health" className="panel stack" aria-labelledby="hf-t"><h2 tabIndex={-1} id="hf-t" className="ob-h">הצהרת בריאות</h2>
           {hDone ? <p className="banner banner--ok" role="status">יש הצהרת בריאות בתוקף.</p> : health ? <Notice notice={healthNotice}><HealthForm content={health} defaultName={sig} onDone={(required) => {setClearance(required?"clearance_required":null);setHDone(true);}} /></Notice> : <p className="banner banner--info">אין כרגע נוסח הצהרה מאושר. אי אפשר להשלים את ההצטרפות עד לאישור הנוסח.</p>}
           {hDone&&<ClearanceNotice state={clearance}/>}
-          <div className="row"><button className="btn btn--primary" disabled={!hDone} onClick={() => setStep(3)}>המשך לתקנון</button><button className="btn btn--quiet" onClick={() => setStep(1)}>חזרה לפרטים</button></div>
+          <div className="row"><button className="btn btn--primary" disabled={!hDone && !health} data-needs={hDone ? undefined : "ob-health"} onClick={() => setStep(3)}>המשך לתקנון</button><button className="btn btn--quiet" onClick={() => setStep(1)}>חזרה לפרטים</button></div>
         </section>
       )}
       {step === 3 && (
-        <section className="panel stack" aria-labelledby="tr-t"><h2 tabIndex={-1} id="tr-t" className="ob-h">תקנון</h2>
+        <section id="ob-terms" className="panel stack" aria-labelledby="tr-t"><h2 tabIndex={-1} id="tr-t" className="ob-h">תקנון</h2>
           {!terms ? <p className="banner banner--info">אין תקנון מאושר למסלול שנבחר.</p> : <>
             <h3 style={{ fontSize: 17 }}>{terms.title.replace(/\s*\(V2\)/, "")}</h3><div className="ob-terms" role="region" aria-label="נוסח התקנון" tabIndex={0}>{terms.text}</div>{terms.disclaimer && <p className="meta">{terms.disclaimer}</p>}
             {tDone ? <p className="banner banner--ok" role="status">התקנון אושר.</p> : <form className="stack" onSubmit={(e) => { e.preventDefault(); start(async () => { setErr(null); const r = await acceptTerms(terms.id, sig); if (r.ok) setTDone(true); else setErr(r.message); }); }}>
@@ -120,7 +120,7 @@ export function Wizard({ onboardingNotice,healthNotice,initial, revision: rev0, 
           <details className="stack"><summary>{intake.next[0]}</summary>
             {intake.next.slice(1).map((line,i)=><p key={i} style={{marginBlock:10}}>{/^\d/.test(line)?<b>{line}</b>:line}</p>)}
           </details>
-          <div className="row"><button className="btn btn--primary" disabled={!tDone || pending} onClick={finish}>{pending ? "מסיים…" : "סיום והתחלה"}</button><button className="btn btn--quiet" onClick={() => setStep(2)}>חזרה</button></div>
+          <div className="row"><button className="btn btn--primary" disabled={pending || (!tDone && !terms)} data-needs={tDone ? undefined : "ob-terms"} onClick={finish}>{pending ? "מסיים…" : "סיום והתחלה"}</button><button className="btn btn--quiet" onClick={() => setStep(2)}>חזרה</button></div>
         </section>
       )}
     </div>

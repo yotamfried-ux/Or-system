@@ -22,7 +22,7 @@ export function ItemActions({ id, revision, label, date, time }: { id: string; r
             {err && <p className="banner banner--urgent" role="alert">{err}</p>}
           </div>
           <div className="dialog-actions">
-            <button className="btn btn--primary" disabled={pending} onClick={() => run(() => moveWorkout(id, revision, d, t))}>{pending ? "שומרת…" : "הזזה למועד החדש"}</button>
+            <button className="btn btn--primary" disabled={pending} data-needs={!d?`mv-d-${id}`:!t?`mv-t-${id}`:undefined} onClick={() => run(() => moveWorkout(id, revision, d, t))}>{pending ? "שומרת…" : "הזזה למועד החדש"}</button>
             <button className="btn btn--danger" disabled={pending} onClick={() => run(() => cancelWorkout(id, revision))}>ביטול האימון</button>
             <Dialog.Close asChild><button className="btn btn--ghost">סגירה</button></Dialog.Close>
           </div>

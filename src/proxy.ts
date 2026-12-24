@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { bareDomainTarget } from "@/server/app-origin";
 export async function proxy(request: NextRequest) {
   // PostgreSQL text cannot hold a zero byte: a crafted URL is a bad request, not a server error.
   if (/%00/.test(request.nextUrl.pathname + request.nextUrl.search)) return new NextResponse(null, { status: 400 });
+  const moved = bareDomainTarget(request.headers.get("host"), request.nextUrl.pathname + request.nextUrl.search);
+  if (moved) return NextResponse.redirect(moved, 307);
   const nonce = btoa(crypto.randomUUID());
   const dev = process.env.NODE_ENV !== "production";
   const csp = [
@@ -31,5 +34,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api/|_next/static|_next/image|fonts/|exercises/|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api/|_next/static|_next/image|fonts/|exercises/|or/|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)"],
 };

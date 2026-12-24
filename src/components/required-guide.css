@@ -1,0 +1,15 @@
+/* A small star beside every required field. */
+.field:has(:is(input:not([type=checkbox], [type=radio]), select, textarea):required) > :is(label, .label):not(.sr-only, [for$="-q"])::after,
+label:has(> input[type=checkbox]:required)::after,
+fieldset:is([data-require-one], :has(input[type=radio]:required):not(:has([role=radiogroup]))) > legend:not(.sr-only)::after,
+[role=radiogroup]:has(input:required) > [id]::after { content: "\00a0*"; content: "\00a0*" / ""; color: var(--urgent, #b3261e); font-weight: 600; }
+/* The text of these comes right before the field inside the same label, so the star goes first. */
+label:has(> :is(input:not([type=checkbox], [type=radio]), select, textarea):required) { display: block; }
+label:has(> :is(input:not([type=checkbox], [type=radio]), select, textarea):required) > :is(input, select, textarea) { display: block; margin-top: 6px; }
+label:has(> :is(input:not([type=checkbox], [type=radio]), select, textarea):required)::before { content: "*\00a0"; content: "*\00a0" / ""; color: var(--urgent, #b3261e); font-weight: 600; }
+.req-key { color: var(--ink-3); font-size: 13.5px; }
+.req-key b { color: var(--urgent, #b3261e); }
+
+/* The field the page went back to. */
+[data-gap-note]::after { content: attr(data-gap-note); content: attr(data-gap-note) / ""; display: block; flex-basis: 100%; grid-column: 1 / -1; margin-top: 4px; color: var(--urgent, #b3261e); font-size: 13.5px; font-weight: 500; line-height: 1.4; }
+:is(.input, .select, .textarea)[data-gap] { border-color: var(--urgent, #b3261e); }

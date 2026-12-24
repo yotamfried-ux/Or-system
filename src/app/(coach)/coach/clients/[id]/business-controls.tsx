@@ -66,16 +66,17 @@ export function MembershipLifecycleControls({
         <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }}>
           <div className="field">
             <label htmlFor="fr-s">הקפאה מ-</label>
-            <input id="fr-s" type="date" className="input" value={freezeStart} onChange={(e) => setFreezeStart(e.target.value)} />
+            <input id="fr-s" required type="date" className="input" value={freezeStart} onChange={(e) => setFreezeStart(e.target.value)} />
           </div>
           <div className="field">
             <label htmlFor="fr-e">יום החזרה לאימונים</label>
-            <input id="fr-e" type="date" className="input" value={freezeEnd} onChange={(e) => setFreezeEnd(e.target.value)} />
+            <input id="fr-e" required type="date" className="input" value={freezeEnd} onChange={(e) => setFreezeEnd(e.target.value)} />
           </div>
           <button
             type="button"
             className="btn btn--ghost"
             disabled={pending}
+            data-needs={!freezeStart?"fr-s":!freezeEnd?"fr-e":undefined}
             onClick={() => run(() => freezeMembership(relationshipId, membershipId, revision, ticket("freeze",freezeStart,freezeEnd), freezeStart, freezeEnd), "ההקפאה נשמרה.")}
           >
             הקפאת מסגרת
@@ -91,7 +92,8 @@ export function MembershipLifecycleControls({
         <button
           type="button"
           className="btn btn--ghost"
-          disabled={pending || !cancelReason.trim()}
+          disabled={pending}
+          data-needs={cancelReason.trim() ? undefined : "can-r"}
           onClick={() => run(() => cancelMembership(relationshipId, membershipId, revision, ticket("cancel",cancelReason), cancelReason), "המסגרת בוטלה.")}
         >
           סיום / ביטול מסגרת
@@ -183,7 +185,9 @@ export function BookingRestrictionControls({
           <label htmlFor="rst-e">תוקף עד (אופציונלי)</label>
           <input id="rst-e" type="date" className="input" value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
         </div>
+        <fieldset data-require-one="" className="row" style={{border:0,padding:0,margin:0,gap:10,flexWrap:"wrap"}}><legend className="sr-only">על מה חלה ההגבלה</legend>
         {Object.entries(labels).map(([action,label])=><label key={action} className="ex-col"><input type="checkbox" checked={actions.includes(action)} onChange={()=>toggleAction(action)} /><span>{label}</span></label>)}
+        </fieldset>
         <button type="submit" className="btn btn--quiet" disabled={pending}>הגבלת הזמנה</button>
       </form>
       {msg && <p className="meta" role="status">{msg}</p>}

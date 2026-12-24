@@ -20,8 +20,11 @@ test("coach publishes a program, assigns it, then publishes an approved Deload v
   await page.goto(`/coach/programs/${sql(`select id from public.programs where name='${title}'`)}`);
   await page.getByRole("button", { name: "יצירת טיוטת Deload" }).click();
   const publish = page.getByRole("button", { name: "פרסום גרסה 2" });
-  await expect(publish).toBeDisabled(); // cannot publish a Deload without explicit approval
-  await page.getByLabel("בדקתי את הטיוטה ואני מאשרת פרסום Deload").check();
+  const approval = page.getByLabel("בדקתי את הטיוטה ואני מאשרת פרסום Deload");
+  await publish.click(); // cannot publish a Deload without explicit approval: the press leads to it
+  await expect(approval).toBeFocused();
+  expect(sql(`select count(*) from public.program_versions v join public.programs p on p.id=v.program_id where p.name='${title}'`)).toBe("1");
+  await approval.check();
   await publish.click();
   await expect.poll(() => sql(`select count(*) from public.program_versions v join public.programs p on p.id=v.program_id where p.name='${title}'`)).toBe("2");
 });

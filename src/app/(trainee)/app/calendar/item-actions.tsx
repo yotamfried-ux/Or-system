@@ -41,7 +41,7 @@ export function ItemActions({ id, revision, label, date, time }: { id: string; r
               </button>
               <button className="btn btn--quiet" disabled={pending} onClick={()=>{ask(null);setErr(null);}}>חזרה ללא שינוי</button>
             </> : <>
-              <button className="btn btn--primary" disabled={pending} onClick={()=>run("move")}>{pending ? "שומר…" : "הזזה למועד החדש"}</button>
+              <button className="btn btn--primary" disabled={pending} data-needs={!d?`mv-d-${id}`:!t?`mv-t-${id}`:undefined} onClick={()=>run("move")}>{pending ? "שומר…" : "הזזה למועד החדש"}</button>
               <button className="btn btn--danger" disabled={pending} onClick={()=>run("cancel")}>ביטול האימון</button>
             </>}
             <Dialog.Close asChild><button disabled={pending} className="btn btn--ghost">סגירה</button></Dialog.Close>

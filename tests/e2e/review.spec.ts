@@ -27,7 +27,8 @@ test("H. Deload draft requires explicit coach approval and keeps the prior versi
   await page.goto("/coach/programs/"+programId);
   await page.getByRole("button",{name:"יצירת טיוטת Deload"}).click();
   const publish=page.getByRole("button",{name:/פרסום גרסה/});
-  await expect(publish).toBeDisabled();
+  await publish.click();
+  await expect(page.getByRole("checkbox",{name:/מאשרת פרסום Deload/})).toBeFocused();
   expect(latest()).toEqual(before);
   await page.getByRole("checkbox",{name:/מאשרת פרסום Deload/}).check();
   await publish.click();

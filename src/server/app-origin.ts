@@ -13,6 +13,14 @@ export function currentLink(link:string,env:Record<string,string|undefined>=proc
   const [origin,previous]=appOrigins(env);
   return previous&&link.startsWith(previous+"/") ? origin+link.slice(previous.length) : link;
 }
+/** People type the registered domain without "app.". The target is always the configured origin: the Host header only
+ *  tells whether the request came to its parent domain (with or without www). Null for every other address. */
+export function bareDomainTarget(host:string|null,path:string,env:Record<string,string|undefined>=process.env):string|null {
+  const origin=appOrigin(env);
+  const parent=host?.toLowerCase().replace(/:\d+$/,"").replace(/^www\./,"");
+  if(!origin||!parent?.includes(".")||!new URL(origin).hostname.endsWith("."+parent)) return null;
+  return origin+"/"+path.replace(/^[/\\]+/,"");
+}
 function parse(value:string|undefined):string|null {
   const raw=value?.trim();
   if(!raw) return null;

@@ -41,7 +41,9 @@ test("a lead from the landing page reaches the owner, who marks it contacted and
   }
   await expect(row).toContainText("חזרתי אליה");
   await expect.poll(() => sql(`select status from public.landing_leads where name='${name}'`)).toBe("contacted");
-  await expect(row.getByRole("button", { name: "סגירה" })).toBeDisabled();
+  await row.getByRole("button", { name: "סגירה" }).click(); // without a reason nothing is sent: the press leads to the reason
+  await expect(row.getByLabel("סיבת סגירה")).toBeFocused();
+  expect(sql(`select status from public.landing_leads where name='${name}'`)).toBe("contacted");
   await row.getByLabel("סיבת סגירה").selectOption("no_response");
   await row.getByRole("button", { name: "סגירה" }).click();
   await expect.poll(() => sql(`select status from public.landing_leads where name='${name}'`)).toBe("closed");
