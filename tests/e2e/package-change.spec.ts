@@ -24,6 +24,10 @@ test("trainee asks for a package change and the owner approves it", async ({ pag
   const planOf = () => sql(`select plan_version_id from public.memberships where relationship_id='${relationshipId}' and status='active'`);
   const first = planOf();
 
+  // The form gives way to the package it opened; the confirmation has to stay.
+  await expect(op.getByRole("button", { name: /פתיחת.*מסגרת/ })).toHaveCount(0);
+  await expect(op.getByText("המסגרת נפתחה.")).toBeVisible();
+
   await login(page, trainee);
   await page.goto("/app/account");
   // The upgrade buttons are built from the published landing plans; when the live landing content has no other tier, the same request goes through the chat.
@@ -43,5 +47,14 @@ test("trainee asks for a package change and the owner approves it", async ({ pag
   await op.getByRole("button", { name: "אישור מעבר" }).click();
   await expect(op.getByText("המסלול עודכן.")).toBeVisible();
   expect(planOf()).not.toBe(first);
+
+  // Ending a package that ran out: its controls disappear with it, and the confirmation stays.
+  sql(`set session_replication_role=replica; update public.memberships set starts_on=current_date-100,ends_on=current_date-1,cancellation_requested_on=current_date-20 where relationship_id='${relationshipId}' and status='active'`);
+  await op.reload();
+  await op.getByLabel("סיבת סיום מסגרת").fill("סיום תקופה");
+  const end = op.getByRole("button", { name: "סיום / ביטול מסגרת" });
+  await end.click();
+  await expect(end).toHaveCount(0);
+  await expect(op.getByText("המסגרת בוטלה.")).toBeVisible();
   await ownerCtx.close();
 });
