@@ -13,7 +13,9 @@ test("coach publishes a program, assigns it, then publishes an approved Deload v
   await page.getByRole("button", { name: "סט", exact: true }).first().click();
   await page.getByLabel("שיוך אחרי פרסום").selectOption({ label: `לשייך ל${trainee.name}` });
   await page.getByRole("button", { name: "פרסום גרסה 1" }).click();
-  await expect(page.getByRole("status")).toBeVisible();
+  await page.waitForURL(/\/coach\/programs\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("button", { name: "פרסום גרסה 2" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("גרסה 1 פורסמה"); // still there after the move to the program's own address
   await expect.poll(() => sql(`select count(*) from public.program_versions v join public.programs p on p.id=v.program_id where p.name='${title}'`)).toBe("1");
   expect(sql(`select count(*) from public.program_assignments a join public.programs p on p.id=a.program_id where p.name='${title}'`)).not.toBe("0");
 
