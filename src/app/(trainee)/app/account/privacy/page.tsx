@@ -3,11 +3,11 @@ import Link from "next/link";
 import { requireTrainee } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { formatShortDate } from "@/lib/dates";
-import { PrivacyForm } from "../forms";
+import { PrivacyForm, WithdrawRequest } from "../forms";
 
 export const metadata = { title: "פרטיות והסכמות" };
 const purposeLabel: Record<string, string> = { service_operation: "תפעול השירות", service_notifications: "הודעות שירות", local_measurement: "מדידה מקומית לשיפור המוצר", marketing_email: "דיוור באימייל", marketing_sms: "הודעות SMS שיווקיות", marketing_whatsapp: "הודעות וואטסאפ שיווקיות", product_research: "מחקר מוצר", testimonial_media: "שימוש בתמונות להמלצות" };
-const reqState: Record<string, string> = { submitted: "התקבלה", in_review: "בטיפול", approved: "אושרה", rejected: "נדחתה", completed: "הושלמה", withdrawn: "בוטלה" };
+const reqState: Record<string, string> = { submitted: "התקבלה", in_review: "בטיפול", approved: "אושרה", rejected: "נדחתה", fulfilled: "הושלמה", withdrawn: "בוטלה" };
 const reqKind: Record<string, string> = { access: "עיון", export: "עותק", correction: "תיקון", deletion: "מחיקה", restriction: "הגבלה", objection: "התנגדות" };
 
 /** Consents, privacy requests and legal links live here, off the main account page (Or's feedback), still one tap away. */
@@ -26,7 +26,8 @@ export default async function PrivacyAndConsents() {
           <ul className="list">{cs.map(c=><Choice key={c.purpose} value={c} label={purposeLabel[c.purpose]??c.purpose}/>)}</ul>}
       </section>
       <section className="panel stack" aria-labelledby="p-t"><div className="panel-title"><h2 id="p-t">בקשות פרטיות</h2><span className="row" style={{ gap: 12 }}><Link className="meta" href="/privacy">מדיניות הפרטיות</Link><Link className="meta" href="/terms">תקנון</Link></span></div>
-        {rs.length > 0 && <ul className="list">{rs.map((r) => <li key={r.id} className="spread" style={{ padding: "8px 0" }}><span>בקשת {reqKind[r.kind] ?? r.kind}</span><span className="meta">{reqState[r.state] ?? r.state}{(r.submitted_at ?? r.created_at) ? ` · ${formatShortDate((r.submitted_at ?? r.created_at)!)}` : ""}</span></li>)}</ul>}
+        {rs.length > 0 && <ul className="list">{rs.map((r) => <li key={r.id} className="spread" style={{ padding: "8px 0", flexWrap: "wrap" }}><span>בקשת {reqKind[r.kind] ?? r.kind}</span><span className="meta">{reqState[r.state] ?? r.state}{(r.submitted_at ?? r.created_at) ? ` · ${formatShortDate((r.submitted_at ?? r.created_at)!)}` : ""}</span>
+          {(r.state === "submitted" || r.state === "in_review") && <WithdrawRequest id={r.id} label={`בקשת ${reqKind[r.kind] ?? r.kind}`} />}</li>)}</ul>}
         <PrivacyForm />
       </section>
     </div>

@@ -4,7 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { formatShortDate } from "@/lib/dates";
-import { membershipRequest, privacyRequest } from "./actions";
+import { membershipRequest, privacyRequest, withdrawPrivacyRequest } from "./actions";
 
 export function CancellationButton({ id, revision, pending: isPending, deadline }: { id: string; revision: number; pending: boolean; deadline: string | null }) {
   const router = useRouter(); const [busy, start] = useTransition(); const [err, setErr] = useState<string | null>(null); const [open, setOpen] = useState(false);
@@ -42,5 +42,25 @@ export function PrivacyForm() {
       {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
       <div className="row"><button className="btn btn--primary" disabled={busy}>{busy ? "שולח…" : confirm ? "אישור ושליחה" : "שליחת בקשה"}</button>{confirm && <button type="button" className="btn btn--quiet" onClick={() => setConfirm(false)}>ביטול</button>}</div>
     </form>
+  );
+}
+
+export function WithdrawRequest({ id, label }: { id: string; label: string }) {
+  const router = useRouter(); const [busy, start] = useTransition();
+  const [ask, setAsk] = useState(false); const [err, setErr] = useState<string | null>(null);
+  const withdraw = () => start(async () => {
+    setErr(null);
+    const r = await attempt(() => withdrawPrivacyRequest(id));
+    if (!r.ok) setErr(r.message);
+    if (r.ok || r.code === "decided") router.refresh();
+  });
+  return (
+    <div className="stack-sm priv-withdraw">
+      {ask ? <>
+        <p role="status">לבטל את {label}? אפשר לשלוח בקשה חדשה בכל זמן.</p>
+        <div className="row"><button className="btn btn--sm btn--primary" autoFocus disabled={busy} onClick={withdraw}>{busy ? "מבטלים…" : "כן, לבטל"}</button><button className="btn btn--sm btn--quiet" disabled={busy} onClick={() => { setAsk(false); setErr(null); }}>להשאיר</button></div>
+      </> : <button className="btn btn--sm btn--quiet" onClick={() => setAsk(true)}>ביטול הבקשה<span className="sr-only">: {label}</span></button>}
+      {err && <p className="banner banner--urgent" role="alert">{err}</p>}
+    </div>
   );
 }
