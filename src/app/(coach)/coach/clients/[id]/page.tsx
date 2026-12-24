@@ -146,7 +146,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       </nav>
 
       {tab === "overview" && (
-        <section className="panel cp-now" aria-labelledby="now-t"><h2 id="now-t" className="sr-only">מה קורה עכשיו</h2>
+        <section className="panel cp-now" aria-label="מה קורה עכשיו">
           <ul>
             <li><span>האימון הבא</span>{next ? <Link href={`/coach/calendar?w=${localDate(new Date(next.scheduledAt))}`}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(next.scheduledAt)}</bdi></Link>
               : p.assignments.length ? <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <Link href={`/coach/clients/${id}?tab=training`}>אין תוכנית, לשיוך</Link>}</li>

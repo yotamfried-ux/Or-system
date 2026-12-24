@@ -169,7 +169,7 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
         </div>
       </header>
 
-      {children && <Fold title={"שיוך, גרסאות וארכיון"}>{children}</Fold>}
+      {children}
       <Dialog.Root open={asking} onOpenChange={(next) => { if (!pending) setAsking(next); }}>
         <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
           <Dialog.Content className="dialog dialog--sheet stack" dir="rtl" aria-describedby={undefined}>

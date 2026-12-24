@@ -1,7 +1,9 @@
-import { expect, test } from "./test";
+import { expect, test, type Page } from "./test";
 import { randomUUID } from "node:crypto";
-import { reflow } from "../accessibility/check";
+import { auditState, reflow } from "../accessibility/check";
 import { coachAndTrainee, extraRoster, login, rpc, sql, workoutToday } from "./fixtures";
+
+const review = async (page: Page, label: string) => { await auditState(page, label); await reflow(page, label); };
 
 test("links in a message open safely and nothing in a message becomes markup", async ({ page }) => {
   const { coach, trainee, relationshipId: id } = await coachAndTrainee();
@@ -17,7 +19,7 @@ test("links in a message open safely and nothing in a message becomes markup", a
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(bubble.locator("img")).toHaveCount(0);
   await expect(bubble).toContainText('<img src=x onerror="window.hacked=1">');
-  await reflow(page, "a message with a link");
+  await review(page, "a message with a link");
 });
 
 test("a workout and an exercise are chosen in the conversation and open for both sides", async ({ page, browser }) => {
@@ -32,6 +34,7 @@ test("a workout and an exercise are chosen in the conversation and open for both
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("checkbox")).toHaveCount(3);
   await expect(dialog).not.toContainText("תרגיל שלא בתוכנית");
+  // Layout only: the contrast check also measures the dimmed page behind the window.
   await reflow(page, "choose a workout or an exercise");
   await dialog.getByRole("searchbox").fill("סקוואט");
   await dialog.getByRole("checkbox", { name: "סקוואט בדיקה" }).check();
@@ -53,7 +56,7 @@ test("a workout and an exercise are chosen in the conversation and open for both
   await expect(sent).toHaveCount(1);
   await expect(attached).toHaveCount(0);
   await expect(sent.getByRole("link", { name: /אימון בדיקה A/ })).toHaveAttribute("href", `/coach/clients/${id}?tab=training`);
-  await reflow(page, "a message with a workout");
+  await review(page, "a message with a workout");
 
   const ctx = await browser.newContext({ ...test.info().project.use });
   const client = await ctx.newPage();
@@ -62,7 +65,7 @@ test("a workout and an exercise are chosen in the conversation and open for both
   const got = client.locator(".chat__msg");
   await got.getByRole("button", { name: "סקוואט בדיקה" }).click();
   await expect(client.getByRole("dialog")).toContainText("סקוואט בדיקה");
-  await reflow(client, "an exercise from a message");
+  await review(client, "an exercise from a message");
   await client.getByRole("button", { name: "סגירה" }).click();
   await got.getByRole("link", { name: /אימון בדיקה A/ }).click();
   await client.waitForURL("**/app/workout/" + work.calendarId);
@@ -100,11 +103,11 @@ test("one message to several clients is confirmed first and arrives privately, o
   await dialog.getByRole("searchbox").fill("אין שם כזה");
   await expect(dialog).toContainText("לא נמצאה לקוחה בשם הזה");
   await expect(dialog).toContainText("נבחרו 2");
-  await reflow(page, "choose recipients");
+  await review(page, "choose recipients");
   await dialog.getByRole("button", { name: "המשך לאישור" }).click();
   await expect(dialog.getByRole("list", { name: "מי תקבל" }).getByRole("listitem")).toHaveText(names.slice(0, 2));
   await expect(dialog).toContainText("לא תראה מי עוד קיבלה");
-  await reflow(page, "confirm recipients");
+  await review(page, "confirm recipients");
   const count = () => sql(`select count(*)||' '||count(distinct relationship_id) from chat_messages where sender_id='${coach.id}'`);
   expect(count()).toBe("0 0");
   // The answer is lost after the server saved: the same press again must not send a second time.
@@ -117,7 +120,7 @@ test("one message to several clients is confirmed first and arrives privately, o
   expect(count()).toBe("2 2");
   await dialog.getByRole("button", { name: "שליחה" }).click();
   await expect(page.getByRole("status").filter({ hasText: "ההודעה נשלחה" })).toContainText("2");
-  await reflow(page, "sent to several");
+  await review(page, "sent to several");
   expect(count()).toBe("2 2");
   expect(sql(`select count(*) from notifications n join coach_trainees r on r.trainee_id=n.recipient_id where r.coach_id='${coach.id}' and n.kind='chat_message'`)).toBe("2");
 });

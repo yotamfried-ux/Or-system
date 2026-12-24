@@ -237,7 +237,7 @@ export async function handledToday(client: PoolClient): Promise<(HandledItem & {
 
 /** What no single alert says: new people from the site, invitations that ran out, and paying clients with nothing to train by. */
 export async function openEnds(client: PoolClient, owner: boolean) {
-  const {rows:[r]}=await client.query<{expired:number;unplanned:number;names:{id:string;name:string}[]|null;booked:boolean;program:boolean;invited:boolean;business:boolean}>(`
+  const {rows:[r]}=await client.query<{expired:number;unplanned:number;names:{id:string;name:string}[]|null;booked:boolean;program:boolean;invited:boolean}>(`
     with bare as (
       select t.id,coalesce(p.display_name,'מתאמנת') as name from coach_trainees t left join profiles p on p.id=t.trainee_id
       where t.active and exists(select from memberships m where m.relationship_id=t.id and m.status='active' and m.starts_on<=$1::date+7)
@@ -246,14 +246,14 @@ export async function openEnds(client: PoolClient, owner: boolean) {
     select exists(select from calendar_workouts c join coach_trainees t on t.id=c.relationship_id where t.coach_id=auth.uid()) as booked,
       exists(select from programs p where p.coach_id=auth.uid()) as program,
       exists(select from coach_trainees t where t.coach_id=auth.uid()) or exists(select from or_private.my_invitations()) as invited,
-      (or_private.effective_setting('profile',now())).id is not null as business,
       (select count(*)::int from or_private.my_invitations() i where i.expires_at<=now() and i.expires_at>now()-interval '30 days') as expired,
       (select count(*)::int from bare) as unplanned,
       (select jsonb_agg(x) from (select id,name from bare order by name,id limit 3) x) as names`,[localDate(new Date())]);
   const leads=owner?(await client.query<{n:number}>("select (landing_leads_v1('new',0,1)->>'total')::int as n")).rows[0].n:0;
+  const business=owner&&!r.booked&&(await client.query<{done:boolean}>("select or_private.setting_page('profile',0)->>'current' is not null as done")).rows[0].done;
   return {leads,expired:r.expired,unplanned:r.unplanned,names:r.names??[],
     /** The first steps, until the first workout is planned. */
-    start:r.booked?null:{business:r.business,program:r.program,invited:r.invited}};
+    start:r.booked?null:{business,program:r.program,invited:r.invited}};
 }
 
 export async function todayAgenda(client:PoolClient,page:number) {

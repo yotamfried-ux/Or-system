@@ -43,6 +43,7 @@ test("Israel summer booking restriction, lifting and payment pagination",async({
   await page.getByRole("button",{name:"שחרור הגבלה"}).click();
   await expect(page.getByText("אין הגבלות הזמנה פעילות.")).toBeVisible();
   await page.reload();
+  await unfold(page,"הגבלות הזמנה");
   await expect(page.getByText("אין הגבלות הזמנה פעילות.")).toBeVisible();
   const rows=page.locator("section[aria-labelledby=cpay-t] tbody tr");
   await expect(rows).toHaveCount(20);

@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { attemptState, noAnswer } from "@/lib/attempt";
 import { guideTo } from "@/components/required-guide";
 
-/** `field` is the name of the control that has to be corrected; `go` is the address that shows the result. */
-export type FormAnswer = { ok: true; text?: string; go?: string } | { ok: false; text: string; field?: string } | null;
+/** `field` is the name of the control that has to be corrected; `refresh` shows what changed on the server meanwhile. */
+export type FormAnswer = { ok: true; text?: string } | { ok: false; text: string; field?: string; refresh?: boolean } | null;
 
 /** A form that keeps everything typed when the server refuses it, and leads to the field that has to change. */
 export function KeepForm({ action, children, submit, busy = "שומרת…", className = "btn btn--primary" }: {
@@ -17,7 +17,7 @@ export function KeepForm({ action, children, submit, busy = "שומרת…", cla
     attemptState<FormAnswer>((_, form) => action(form), () => ({ ok: false, text: noAnswer })), null);
   useEffect(() => {
     if (!answer) return;
-    if (answer.ok) { if (answer.go) router.replace(answer.go); router.refresh(); return; }
+    if (answer.ok || answer.refresh) return router.refresh();
     const field = answer.field ? ref.current?.elements.namedItem(answer.field) : null;
     if (field instanceof HTMLElement) guideTo(field, answer.text);
   }, [answer, router]);

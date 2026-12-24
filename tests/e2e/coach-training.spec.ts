@@ -3,7 +3,7 @@ import { expect, test } from "./test";
 import { coachAndTrainee, laterTodayIso, login, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
 import { auditState, reflow } from "../accessibility/check";
 import { addDaysIso, localDate } from "../../src/lib/dates";
-import { askPublish, publish } from "./coach-ui";
+import { askPublish, publish, unfold } from "./coach-ui";
 
 // The coach's side of training: what was done, versions, the calendar and group workouts.
 type Setup = Awaited<ReturnType<typeof workoutToday>>;
@@ -155,6 +155,7 @@ test("a program is archived and restored, and an earlier version is read-only", 
   await rpc(coach.client, "publish_program_v1", { p_id: s.programId, p_name: "תוכנית בדיקה", p_expected_version: 1, p_workouts: recipe(s, ["A"]) });
   await login(page, coach);
   await page.goto(`/coach/programs/${s.programId}`);
+  await unfold(page, "שיוך, גרסאות");
   await page.getByText("גרסאות קודמות").click();
   await page.getByRole("link", { name: /^צפייה/ }).click();
   await expect(page.getByText("לצפייה בלבד")).toBeVisible();
@@ -165,6 +166,7 @@ test("a program is archived and restored, and an earlier version is read-only", 
   await page.screenshot({ path: test.info().outputPath("version.png"), fullPage: true });
 
   await page.goto(`/coach/programs/${s.programId}`);
+  await unfold(page, "שיוך, גרסאות");
   await page.getByRole("button", { name: /^העברה לארכיון/ }).click();
   await expect(page.getByText("התוכנית בארכיון.")).toBeVisible();
   await page.goto("/coach/programs");
@@ -182,7 +184,7 @@ test("the calendar warns about a double booking, and a weekly series moves and c
   const { coach, relationshipId } = await coachAndTrainee();
   const s = await workoutToday(coach, relationshipId);
   await login(page, coach);
-  await page.goto(`/coach/calendar?w=${day(7)}`);
+  await page.goto(`/coach/calendar?w=${day(7)}&new=1`);
   const form = page.getByRole("form", { name: "שיבוץ אימון" });
   const fill = async (time: string, weeks: string) => { await form.getByLabel("תאריך").fill(day(7)); await form.getByLabel("שעה").fill(time); await form.getByLabel("חזרה").selectOption(weeks); await form.getByRole("button", { name: "שיבוץ", exact: true }).click(); };
   await fill("10:00", "4");

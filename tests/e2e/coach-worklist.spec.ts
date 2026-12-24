@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "./test";
-import { coachAndTrainee, extraRoster, login, rpc, sql, workoutToday } from "./fixtures";
+import { admin, coachAndTrainee, extraRoster, login, rpc, sql, workoutToday } from "./fixtures";
 
 const read = (id: string) => sql(`select read_at is not null from notifications where id='${id}'`);
 
@@ -77,4 +77,37 @@ test("messages and finished workouts wait in the same list, after pain", async (
 
   await rows.filter({ hasText: "אפשר להחליף" }).getByRole("link", { name: "לתשובה" }).click();
   await expect(page).toHaveURL(new RegExp(`/coach/messages/${relationshipId}`));
+});
+
+test("the first steps lead a new coach on, and leave after the first planned workout", async ({ page }) => {
+  const { coach, relationshipId } = await coachAndTrainee();
+  await rpc(admin, "grant_owner_v1", { p_profile_id: coach.id });
+  await login(page, coach);
+  await page.goto("/coach");
+  const first = page.getByRole("region", { name: "צעדים ראשונים" });
+  await expect(first.getByRole("link")).toHaveCount(4);
+  await expect(first.getByRole("link", { name: /הזמנת מתאמנת/ })).toContainText("בוצע");
+  await expect(first.getByRole("link", { name: /תוכנית ראשונה/ })).toContainText("לביצוע");
+  await workoutToday(coach, relationshipId);
+  await page.reload();
+  await expect(page.locator("#queue")).toBeVisible();
+  await expect(first).toHaveCount(0);
+});
+
+test("the settings are one short list, and an old address still arrives", async ({ page }) => {
+  const { coach } = await coachAndTrainee();
+  await login(page, coach);
+  const rows = page.getByRole("navigation", { name: "נושאי ההגדרות" }).getByRole("link");
+  await page.goto("/coach/settings");
+  await expect(rows, "training, privacy and the account for a coach who does not own the business").toHaveCount(3);
+  expect((await page.goto("/coach/settings/prices"))!.status()).toBe(404);
+  await rpc(admin, "grant_owner_v1", { p_profile_id: coach.id });
+  await page.goto("/coach/settings");
+  await expect(rows).toHaveCount(8);
+  await expect(rows.filter({ hasText: "התראות" })).toContainText(/\d\d:\d\d–\d\d:\d\d/);
+  await page.goto("/coach/settings#nt-t");
+  await page.waitForURL("**/coach/settings/alerts#nt-t");
+  await expect(page.getByRole("heading", { name: "העדפות התראה ושעות שקט" })).toBeVisible();
+  await page.goto("/coach/settings?stage=new");
+  await page.waitForURL("**/coach/settings/leads?stage=new");
 });

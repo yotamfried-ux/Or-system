@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { asUser } from "@/server/trainee";
 import { formatShortDate } from "@/lib/dates";
+import { Fold } from "@/components/ui/fold";
 import { Icon } from "@/components/ui/icons";
 import { ArchiveButton, AssignDialog, EndAssignment } from "../assignment";
 
@@ -18,7 +19,8 @@ export async function ManageProgram({ id, name, latest, archived }: { id: string
     versions: (await db.query<{ version: number; published_at: Date }>(
       "select version,published_at from public.program_versions where program_id=$1 order by version desc limit 100", [id])).rows,
   }));
-  return <section className="panel stack-sm" aria-label="שיוך וגרסאות">
+  // Open by itself only when someone still follows an earlier version.
+  return <Fold title="שיוך, גרסאות וארכיון" open={people.some((x) => x.version < latest)}><section className="stack-sm" aria-label="שיוך וגרסאות">
     {archived && <p className="banner banner--info" role="note"><Icon name="info" /><span>התוכנית בארכיון. מתאמנות שמשויכות אליה ממשיכות כרגיל. כדי לפרסם גרסה או לשייך, מחזירים אותה.</span></p>}
     <details className="as-manage" open={people.length > 0 && people.length < 5}>
       <summary><Icon name="users" size={18} />{people.length ? `מתאמנות בתוכנית: ${Math.min(people.length, shown)}${people.length > shown ? "+" : ""}` : "עוד אין מתאמנות בתוכנית"}</summary>
@@ -39,5 +41,5 @@ export async function ManageProgram({ id, name, latest, archived }: { id: string
       {!archived && <AssignDialog program={{ id, name }} label="שיוך למתאמנת" />}
       <ArchiveButton id={id} name={name} archived={archived} />
     </div>
-  </section>;
+  </section></Fold>;
 }

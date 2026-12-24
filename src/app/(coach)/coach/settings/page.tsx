@@ -17,13 +17,13 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const old = Object.keys(from).find((k) => typeof sp[k] === "string");
   if (old) redirect(`/coach/settings/${from[old]}?${new URLSearchParams(Object.entries(sp).filter((x): x is [string, string] => typeof x[1] === "string"))}`);
   const now = s.caps.owner ? await asUser(async (db) => (await db.query<Now>(`
-    select (or_private.effective_setting('booking',now())).version as version,
-      (or_private.effective_setting('notifications',now())).settings->'quiet_hours' as quiet,
-      (or_private.effective_setting('profile',now())).settings->>'business_name' as business,
+    select (or_private.setting_page('booking',0)->'current'->>'version')::int as version,
+      or_private.setting_page('notifications',0)->'current'->'settings'->'quiet_hours' as quiet,
+      or_private.setting_page('profile',0)->'current'->'settings'->>'business_name' as business,
       (landing_leads_v1('new',0,1)->>'total')::int as leads`)).rows[0]).catch(() => null) : null;
   const value: Partial<Record<Section["key"], React.ReactNode>> = now ? {
     booking: now.version ? <>גרסה <bdi className="num">{now.version}</bdi> בתוקף</> : "כללי ברירת המחדל",
-    alerts: <>שעות שקט <bdi className="num">{now.quiet?.start ?? "21:00"}–{now.quiet?.end ?? "08:00"}</bdi></>,
+    alerts: <>שעות שקט <bdi className="num">{now.quiet?.start ?? "22:00"}–{now.quiet?.end ?? "08:00"}</bdi></>,
     business: now.business && <bdi>{now.business}</bdi>,
     leads: now.leads ? <b>{now.leads === 1 ? "פנייה חדשה" : `${now.leads} פניות חדשות`}</b> : "אין פניות חדשות",
   } : {};

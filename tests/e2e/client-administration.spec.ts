@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "./test";
 import { randomUUID } from "node:crypto";
-import { reflow } from "../accessibility/check";
+import { auditState, reflow } from "../accessibility/check";
 import { coachAndTrainee, login, rpc, sql, workoutToday, type Account } from "./fixtures";
 import { unfold } from "./coach-ui";
 
+const review = async (page: Page, label: string) => { await auditState(page, label); await reflow(page, label); };
 const own = (coach: Account) => sql(`insert into or_private.owner_grants(profile_id) values('${coach.id}') on conflict do nothing`);
 const day = (offset: number) => sql(`select or_private.today()+(${offset})`);
 const short = (iso: string) => iso.slice(8).replace(/^0/, "") + "." + iso.slice(5, 7).replace(/^0/, "");
@@ -52,7 +53,7 @@ test("invitations: warning for a known address, list, send again and cancel", as
   await list.locator("summary").click();
   await expect(list).toContainText(other.trainee.email);
   await expect(list).toContainText("המייל לא הגיע");
-  await reflow(page, "pending invitations");
+  await review(page, "pending invitations");
   await list.getByRole("button", { name: /שליחה שוב/ }).click();
   await expect(page.locator("#inv-link")).toBeVisible();
   const second = await page.locator("#inv-link").inputValue();
@@ -62,7 +63,7 @@ test("invitations: warning for a known address, list, send again and cancel", as
   if (await list.getAttribute("open") === null) await list.locator("summary").click();
   await list.getByRole("button", { name: /ביטול/ }).click();
   await expect(page.getByRole("dialog")).toContainText("יפסיק לעבוד מיד");
-  await reflow(page, "cancel an invitation");
+  await review(page, "cancel an invitation");
   await page.getByRole("button", { name: "ביטול ההזמנה" }).click();
   await expect(list).toHaveCount(0);
 
@@ -84,7 +85,7 @@ test("ending the coaching says what happens, closes both sides, keeps history, a
   await page.getByRole("button", { name: "סיום הליווי…" }).click();
   const dialog = page.getByRole("dialog");
   for (const text of ["נסגרת מיד", "שום דבר לא נמחק", "אימונים שנקבעו ביומן", "לא מחזיר כסף", short(day(90))]) await expect(dialog).toContainText(text);
-  await reflow(page, "end coaching");
+  await review(page, "end coaching");
   // Nothing happens before the sentence is ticked, or after stepping back.
   await dialog.getByRole("button", { name: "סיום הליווי", exact: true }).click();
   await guided(page, "צריך לסמן");
@@ -96,7 +97,7 @@ test("ending the coaching says what happens, closes both sides, keeps history, a
   await dialog.getByRole("button", { name: "סיום הליווי", exact: true }).click();
   await page.waitForURL(/ended=1/);
   await expect(page.getByRole("status").filter({ hasText: "הליווי הסתיים" })).toBeVisible();
-  await reflow(page, "coaching ended");
+  await review(page, "coaching ended");
   expect(sql(`select r.active||' '||m.status||' '||(select count(*) from chat_messages c where c.relationship_id=r.id)||' '||(select count(*) from calendar_workouts c where c.relationship_id=r.id)
     from coach_trainees r join memberships m on m.relationship_id=r.id where r.id='${id}'`)).toBe("false active 1 1");
   await page.getByRole("link", { name: "לא פעילות" }).first().click();
@@ -155,11 +156,11 @@ test("renewal shows the new end date first; freezes are checked, saved and undon
   await expect(panel.getByText("ההקפאה נשמרה.")).toBeVisible();
   expect(ends()).toBe(day(90) + " 5");
   await expect(panel.getByRole("listitem")).toContainText(short(day(20)));
-  await reflow(page, "membership with a freeze");
+  await review(page, "membership with a freeze");
   await panel.getByRole("button", { name: "ביטול ההקפאה" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("יחזור ל־" + short(day(80)));
-  await reflow(page, "undo a freeze");
+  await review(page, "undo a freeze");
   await dialog.getByRole("button", { name: "ביטול ההקפאה" }).click();
   await expect(panel.getByText("ההקפאה בוטלה.")).toBeVisible();
   await expect(panel.getByRole("listitem")).toHaveCount(0);
@@ -169,7 +170,7 @@ test("renewal shows the new end date first; freezes are checked, saved and undon
   await panel.getByRole("button", { name: "חידוש מסגרת" }).click();
   await expect(dialog).toContainText(short(next));
   await expect(dialog).toContainText("תתחיל מחדש");
-  await reflow(page, "renewal");
+  await review(page, "renewal");
   await dialog.getByRole("button", { name: "חזרה" }).click();
   expect(ends()).toBe(before);
   await panel.getByRole("button", { name: "חידוש מסגרת" }).click();
@@ -220,7 +221,7 @@ test("a questionnaire every two weeks, for one person and for everyone, with the
   await personal.getByLabel("מועד ראשון").fill(day(1));
   await personal.getByRole("button", { name: "שמירת תזמון" }).click();
   await expect(personal.getByRole("status")).toHaveText("התזמון נשמר.");
-  await reflow(page, "two-week questionnaire");
+  await review(page, "two-week questionnaire");
   expect(sql(`select cadence||' '||also_monthly||' '||enabled from checkin_schedules where relationship_id='${id}'`)).toBe("fortnightly false true");
   await page.reload();
   await personal.locator("summary").click();
