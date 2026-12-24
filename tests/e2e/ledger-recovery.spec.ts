@@ -79,3 +79,21 @@ test("a confirmed choice survives search and lost payment and refund responses r
   expect(sql(ledger)).toBe("1|12345");
   expect(sql(refunds)).toBe("1|2345");
 });
+
+test("a payment can be recorded without a reference",async({page,baseURL})=>{
+  const owner=await synthetic(randomUUID()+"@e2e.or.test",randomUUID(),true,true);
+  await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
+  const customer=await createAccount("noref","תשלום בלי אסמכתא");
+  const {token}=await rpc<{token:string}>(owner.client,"create_invitation_v1",{p_email:customer.email});
+  const rel=await rpc<string>(customer.client,"accept_invitation_v1",{p_token:token});
+  await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
+  await page.goto("/coach/reports");
+  await page.locator("#pay-client-q").fill(customer.name);
+  await page.locator("#pay-client-q").press("Enter");
+  await page.locator("#pay-client").selectOption(rel);
+  await page.locator("#pay-amount").fill("250");
+  await page.getByRole("button",{name:"רישום תשלום ידני"}).click();
+  await expect(page.getByText("התשלום נרשם ביומן הכספי.")).toBeVisible();
+  expect(sql(`select amount_minor,external_reference is null from payment_records where relationship_id='${rel}'`)).toBe("25000|t");
+  await expect(page.getByRole("row").filter({hasText:"250"}).first()).toContainText("לא נרשמה");
+});

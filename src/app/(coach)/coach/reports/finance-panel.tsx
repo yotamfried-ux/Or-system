@@ -187,15 +187,15 @@ export function RecordPaymentForm({
           </select>
         </div>
         <div className="field">
-          <label htmlFor="pay-ref">אסמכתא / קבלה חיצונית</label>
-          <input id="pay-ref" type="text" className="input" value={extRef} onChange={(e) => setExtRef(e.target.value)} required placeholder="מס' אישור / קבלה" />
+          <label htmlFor="pay-ref">אסמכתא / קבלה חיצונית (רשות)</label>
+          <input id="pay-ref" type="text" className="input" value={extRef} onChange={(e) => setExtRef(e.target.value)} maxLength={120} placeholder="מס' אישור / קבלה" />
         </div>
         <div className="field">
           <label htmlFor="pay-date">תאריך קבלה</label>
           <input id="pay-date" type="date" className="input" value={receivedOn} onChange={(e) => setReceivedOn(e.target.value)} required />
         </div>
         <div className="field">
-          <label htmlFor="pay-note">הערה (אופציונלי)</label>
+          <label htmlFor="pay-note">הערה (רשות)</label>
           <input id="pay-note" type="text" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="תשלום ידני" />
         </div>
       </fieldset>

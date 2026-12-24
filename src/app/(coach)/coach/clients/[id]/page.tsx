@@ -275,7 +275,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                             <td className="num">{formatShortDate(pay.received_on)}</td>
                             <td className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: pay.currency || "ILS", minimumFractionDigits: 2 }).format(pay.amount_minor / 100)}</td>
                             <td>{METHOD_LABELS[pay.method] ?? pay.method}</td>
-                            <td className="num">{pay.external_reference}</td>
+                            <td className="num">{pay.external_reference ?? "לא נרשמה"}</td>
                             <td>
                               {pay.status==="reversed"? "בוטל" : <>
                               {pay.refunded_minor>0&&<span>הוחזרו {(pay.refunded_minor/100).toFixed(2)} {pay.currency}</span>}

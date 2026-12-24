@@ -45,7 +45,7 @@ type FinancialReport = {
     balances_unknown_tier_change: number;
   };
   by_plan: { plan_code: string; currency: string; received_gross_minor: number; refunded_minor: number; net_received_minor: number }[];
-  payments: { customer_name: string; id: string; relationship_id: string; membership_id: string | null; received_on: string; amount_minor: number; currency: string; method: string; external_reference: string }[];
+  payments: { customer_name: string; id: string; relationship_id: string; membership_id: string | null; received_on: string; amount_minor: number; currency: string; method: string; external_reference: string | null }[];
   refunds: { id: string; payment_id: string; refunded_on: string; amount_minor: number; currency: string }[];
   outstanding: { relationship_id: string; customer_name: string | null; membership_id: string; tier: string; membership_status: string; currency: string; contracted_minor: number; paid_minor: number; refunded_minor: number; outstanding_minor: number; credit_minor: number; balance_status: string }[];
 };
@@ -331,7 +331,7 @@ export default async function Reports({
                             </td>
                             <td className="num">{fmtMoney(pay.amount_minor, pay.currency)}</td>
                             <td>{METHOD_LABELS[pay.method] ?? pay.method}</td>
-                            <td className="num">{pay.external_reference}</td>
+                            <td className="num">{pay.external_reference ?? "לא נרשמה"}</td>
                             <td>
                               <LedgerEntryActions owner={s.userId}
                                 kind="payment"
