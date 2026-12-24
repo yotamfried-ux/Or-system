@@ -1,5 +1,6 @@
 import {randomUUID} from "node:crypto";
 import Link from "next/link";
+import {redirect} from "next/navigation";
 import {requireCoach} from "@/lib/session";
 import {requestDb} from "@/lib/db/server";
 import {asUser} from "@/server/trainee";
@@ -48,9 +49,11 @@ async function submit(operation:"save"|"publish"|"restore",page:number,form:Form
   } catch(error) {
     if(error instanceof BookingFieldError) return {ok:false,text:error.text,field:error.field};
     const {message,code}=error as {message?:string;code?:string};
-    return {ok:false,text:code==="40001"||/^stale_|draft_conflict/.test(message??"")?changed:refused};
+    if(code!=="40001"&&!/^stale_|draft_conflict/.test(message??"")) return {ok:false,text:refused};
+    // Publishing starts from what is stored, so the newer draft can be shown at once. An edit would overwrite it.
+    return operation==="publish"?{ok:false,refresh:true,text:"הטיוטה או המספרים השתנו בינתיים. העמוד מציג עכשיו את הגרסה העדכנית. בדקי אותה ואשרי שוב."}:{ok:false,text:changed};
   }
-  return {ok:true,go:`/coach/settings?booking=${operation==="publish"?"published":"saved"}#bk-t`};
+  return redirect(`/coach/settings?booking=${operation==="publish"?"published":"saved"}#bk-t`);
 }
 
 function Summary({settings}:{settings:BookingSettings}) {
@@ -133,7 +136,8 @@ export async function BookingEditor({snapshot,status,page}:{snapshot:BookingSnap
           <input type="hidden" name="reservations" value={impact.future_reservations_created_before}/>
           <label>תחילת תוקף לפי שעון ישראל, היום לפרסום מיידי<input className="input" name="date" type="date" min={today} required/></label>
           <label>סיבת השינוי<textarea className="input" name="reason" required minLength={3} maxLength={1000}/></label>
-          <label><input type="checkbox" required name="confirm"/> בדקתי את הגרסה השמורה ואישרתי את תנאיה להזמנות חדשות.</label>
+          {/* A changed draft has to be confirmed again. */}
+          <label key={[draft.revision,impact.active_memberships,impact.future_reservations_created_before].join()}><input type="checkbox" required name="confirm"/> בדקתי את הגרסה השמורה ואישרתי את תנאיה להזמנות חדשות.</label>
         </KeepForm>
       </>}
     </details>}

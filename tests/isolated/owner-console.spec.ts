@@ -109,7 +109,9 @@ test("booking review preserves windows, rejects stale publication and restores a
   await publish();
   await expect(panel.getByRole("alert")).toBeVisible();
   expect(sql(`select state from business_setting_versions where id='${draft}'`)).toBe("draft");
-  await panel.getByText("בדיקת טיוטה לפני פרסום",{exact:false}).click();
+  // The refusal keeps the form open with the typed reason, shows the newer draft and asks to confirm it again.
+  await expect(panel.locator('[name="confirm"]')).not.toBeChecked();
+  await expect(panel.locator('[name="reason"]')).toHaveValue("אישור סינתטי לבדיקה");
   await publish();
   await expect(panel.getByRole("status")).toContainText("הגרסה פורסמה");
   await panel.getByText("היסטוריית מדיניות ההזמנות",{exact:true}).click();
