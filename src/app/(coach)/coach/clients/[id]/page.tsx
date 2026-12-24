@@ -176,7 +176,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
             <div className="panel-title"><h2 id="as-t">תוכנית משויכת</h2><Link className="meta" href="/coach/programs">לתוכניות</Link></div>
             {p.client.active && <ExerciseLinksDialog name={p.client.name} target={{kind:"bonus",id}}/>}
             {historyNav("programs","תוכניות","as-t")}
-            {p.assignments.length === 0 ? <p className="muted">אין תוכנית משויכת.</p> : <ul className="as-people">{p.assignments.map((a) => <li key={a.id}><span><Link href={`/coach/programs/${a.programId}`}><b>{a.name}</b></Link> <span className="meta">· גרסה <bdi className="num">{a.version}</bdi> · {a.workouts.map((w) => w.name).join(" / ")}</span></span>{p.client.active && <EndAssignment id={a.id} program={a.name} client={p.client.name} />}</li>)}</ul>}
+            {p.assignments.length === 0 ? <p className="muted">אין תוכנית משויכת.</p> : <ul className="as-people">{p.assignments.map((a) => <li key={a.id}><span><Link href={`/coach/programs/${a.programId}`}><b>{a.name}</b></Link> <span className="meta">גרסה <bdi className="num">{a.version}</bdi> · {a.workouts.map((w) => w.name).join(" / ")}</span></span>{p.client.active && <EndAssignment id={a.id} program={a.name} client={p.client.name} />}</li>)}</ul>}
             {p.client.active && <p><AssignDialog client={{ id, name: p.client.name }} label="שיוך תוכנית" /></p>}
           </section>
           <section className="panel panel--flush" aria-labelledby="up-t">

@@ -7,3 +7,4 @@
 .wr-sets .is-open { background: var(--surface-2); }
 .wr-note { display: block; }
 .wr-pain { white-space: pre-wrap; overflow-wrap: anywhere; }
+#record { scroll-margin-block-start: 96px; }

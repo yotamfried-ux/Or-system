@@ -1,6 +1,7 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { attempt } from "@/lib/attempt";
 import { formatDate, formatTime } from "@/lib/dates";
@@ -42,20 +43,21 @@ export function outcomeText(outcome: Outcome) {
 export function AssignDialog({ client, program, label, className = "btn btn--sm btn--quiet" }: {
   client?: { id: string; name: string }; program?: { id: string; name: string; version?: number }; label: string; className?: string;
 }) {
-  const [open, setOpen] = useState(false);
-  return <Dialog.Root open={open} onOpenChange={setOpen}>
+  const [open, setOpen] = useState(false), changed = useRef(false), router = useRouter();
+  const change = (next: boolean) => { setOpen(next); if (!next && changed.current) { changed.current = false; router.refresh(); } };
+  return <Dialog.Root open={open} onOpenChange={change}>
     <Dialog.Trigger asChild><button type="button" className={className}>{label}</button></Dialog.Trigger>
     <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
       <Dialog.Content className="dialog stack" dir="rtl">
         <Dialog.Title>{program ? `שיוך ${program.name}` : "שיוך תוכנית"}{client ? ` · ${client.name}` : ""}</Dialog.Title>
         <Dialog.Description className="muted">{program ? client ? "מה ישתנה אחרי האישור:" : "בוחרים למי לשייך את התוכנית." : "בוחרים תוכנית שכבר פורסמה."}</Dialog.Description>
-        <Assign client={client} program={program} close={() => setOpen(false)} />
+        <Assign client={client} program={program} assigned={() => { changed.current = true; }} close={() => change(false)} />
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>;
 }
 
-function Assign({ client, program, close }: { client?: { id: string; name: string }; program?: { id: string; name: string; version?: number }; close: () => void }) {
+function Assign({ client, program, assigned, close }: { assigned: () => void; client?: { id: string; name: string }; program?: { id: string; name: string; version?: number }; close: () => void }) {
   const kind = program ? "client" : "program";
   const picker = usePicker(kind, null);
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -85,7 +87,7 @@ function Assign({ client, program, close }: { client?: { id: string; name: strin
     setProblem("");
     start(async () => {
       const r = await attempt(() => assignProgram(request.current, relationshipId, programId, impact.version, impact.replaces.map((a) => a.id)));
-      if (r.ok) setDone(r.data);
+      if (r.ok) { assigned(); setDone(r.data); }
       else if (r.code === "assignment_changed") { again(); setProblem(r.message); }
       else setProblem(r.message);
     });

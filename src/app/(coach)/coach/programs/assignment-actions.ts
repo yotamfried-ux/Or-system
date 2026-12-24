@@ -19,13 +19,13 @@ export async function loadImpact(relationshipId: string, programId: string, vers
   } catch (error) { return toActionError(error as { code?: string; message?: string }); }
 }
 
-/** `replaces` are the assignments the coach saw and confirmed; the database refuses when they are no longer the active ones. */
+/** `replaces` are the assignments the coach saw and confirmed; the database refuses when they are no longer the active ones.
+ *  The page is refreshed when the dialog closes: refreshing now would take away the dialog that tells what happened. */
 export async function assignProgram(requestId: string, relationshipId: string, programId: string, version: number, replaces: string[]): Promise<ActionResult<Outcome>> {
   await requireCoach();
   if (![requestId, relationshipId, programId, ...replaces].every(isUuid)) return gone;
   try {
     const { rows } = await asUser((db) => db.query<{ r: Outcome }>("select public.replace_program_assignment_v1($1,$2,$3,$4,$5::uuid[]) r", [requestId, relationshipId, programId, version, replaces]));
-    refresh();
     return { ok: true, data: rows[0].r };
   } catch (error) { return toActionError(error as { code?: string; message?: string }); }
 }
