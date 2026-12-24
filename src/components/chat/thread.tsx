@@ -96,6 +96,7 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
         <textarea id="chat-body" className="chat__input" rows={1} readOnly={pending} maxLength={4000} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="כתיבת הודעה"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
         <button className="chat__send" disabled={pending || !draft.trim()} aria-label={pending ? "שולחים…" : "שליחה"}><Icon name="send" /></button>
+        {draft.length >= 4000 && <p role="status" className="chat__limit meta">הגעת לאורך המרבי, 4,000 תווים. אפשר להמשיך בהודעה נוספת.</p>}
         {err && <p role="alert" className="chat__err">{err} הטיוטה נשמרה כאן. אפשר לנסות שוב.</p>}
       </form>
       <p className="chat__hint meta">Enter לשליחה · Shift+Enter לשורה חדשה</p></Notice>

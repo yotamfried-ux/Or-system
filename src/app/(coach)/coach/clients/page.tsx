@@ -6,6 +6,7 @@ import { dayShort, formatShortDate } from "@/lib/dates";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { InviteDialog } from "./invite-dialog";
 import { PendingInvitations, type Invitation } from "./invitations";
+import { phoneQuery } from "@/lib/phone";
 import "./clients.css";
 
 export const metadata = { title: "הלקוחות שלי" };
@@ -47,7 +48,7 @@ export default async function ClientsPage({
     remaining_sessions:number|null;last_activity_at:string|null;restricted:boolean;attention:boolean;ending:boolean};
   type Roster = {total:number;offset:number;counts:Record<FilterKey,number>;rows:Member[]};
   const offset=Math.min(2000000000,Math.max(0,Math.trunc(Number(sp.page)||1)-1)*PAGE_SIZE);
-  const scope={quick:f,query:q||undefined,tier:tier||undefined,status:status||undefined,expiring_within_days:exp||undefined};
+  const scope={quick:f,query:phoneQuery(q)||undefined,tier:tier||undefined,status:status||undefined,expiring_within_days:exp||undefined};
   const listing=await asUser(async db=>{
     const result=await db.query<{roster:Roster}>("select or_private.roster_page($1,$2,$3,$4,$5) roster",
       [scope,sort,offset,PAGE_SIZE,s.caps.owner]);
