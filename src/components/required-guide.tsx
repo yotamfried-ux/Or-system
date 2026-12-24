@@ -194,5 +194,5 @@ export function RequiredGuide() {
     };
   }, []);
 
-  return <p className="sr-only" role="status" data-required-guide="">{say}</p>;
+  return <p className="sr-only" aria-live="polite" data-required-guide="">{say}</p>;
 }
