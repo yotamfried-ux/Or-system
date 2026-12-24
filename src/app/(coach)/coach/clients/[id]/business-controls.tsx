@@ -1,4 +1,5 @@
 "use client";
+import { useOutcome } from "./outcome";
 import { formatShortDate } from "@/lib/dates";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -32,6 +33,7 @@ export function MembershipLifecycleControls({
   const [freezeEnd, setFreezeEnd] = useState(today);
   const [cancelReason, setCancelReason] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const announce = useOutcome();
 
   const attempt=useRef<{fingerprint:string;id:string}|null>(null);
   function ticket(action:string,...fields:string[]) {
@@ -39,12 +41,12 @@ export function MembershipLifecycleControls({
     if(attempt.current?.fingerprint!==fingerprint) attempt.current={fingerprint,id:crypto.randomUUID()};
     return attempt.current.id;
   }
-  function run(fn: () => Promise<{ ok: boolean; message?: string }>, okText: string) {
+  function run(fn: () => Promise<{ ok: boolean; message?: string }>, okText: string, done: (text: string) => void = setMsg) {
     setMsg(null);
     startTransition(async () => {
       const res = await fn().catch(()=>({ok:false,message:"לא התקבל אישור. אפשר לנסות שוב עם אותם פרטים."}));
-      setMsg(res.ok ? okText : (res.message ?? "הפעולה נכשלה."));
-      if (res.ok) router.refresh();
+      if (res.ok) { done(okText); router.refresh(); }
+      else setMsg(res.message ?? "הפעולה נכשלה.");
     });
   }
 
@@ -94,7 +96,7 @@ export function MembershipLifecycleControls({
           className="btn btn--ghost"
           disabled={pending}
           data-needs={cancelReason.trim() ? undefined : "can-r"}
-          onClick={() => run(() => cancelMembership(relationshipId, membershipId, revision, ticket("cancel",cancelReason), cancelReason), "המסגרת בוטלה.")}
+          onClick={() => run(() => cancelMembership(relationshipId, membershipId, revision, ticket("cancel",cancelReason), cancelReason), "המסגרת בוטלה.", announce)}
         >
           סיום / ביטול מסגרת
         </button>

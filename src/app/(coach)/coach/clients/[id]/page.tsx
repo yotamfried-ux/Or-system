@@ -18,6 +18,7 @@ import { PainSeenButton } from "./pain-seen";
 import { StartMembership, ReplaceMembership } from "./start-membership";
 import { BookingRestrictionControls, CustomerContactEditor, MembershipLifecycleControls } from "./business-controls";
 import { LedgerEntryActions, RecordPaymentForm } from "../../reports/finance-panel";
+import { OutcomeArea } from "./outcome";
 import { workoutSuggestions } from "@/lib/suggest-server";
 import { SuggestionCard } from "@/components/coach/suggestion-card";
 import "./profile.css";
@@ -218,6 +219,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         <div className="stack" style={{ gap: 16 }}>
           <section className="panel" aria-labelledby="ms-t">
             <div className="panel-title"><h2 id="ms-t">מסגרת</h2></div>
+            <OutcomeArea>
             {m ? (
               <dl className="cp-dl">
                 <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
@@ -237,6 +239,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               />
             )}
             {m?.status === "active" && s.caps.owner && <ReplaceMembership id={m.id} revision={m.revision} plans={plans} />}
+            </OutcomeArea>
           </section>
 
           {ownerDetail && (
