@@ -158,7 +158,7 @@ test("a frozen membership says so, and until when",async({page})=>{
   const until=new Intl.DateTimeFormat("he-IL",{timeZone:TZ,day:"numeric",month:"numeric",year:"numeric"}).format(new Date(sql("select (current_date+6)::text")+"T12:00:00Z"));
   for(const path of ["/app","/app/account"]) {
     await page.goto(path);
-    const note=page.getByRole("status").filter({hasText:"המסגרת מוקפאת"});
+    const note=page.locator(".banner").filter({hasText:"המסגרת מוקפאת"});
     await expect(note).toContainText(until);
     await auditState(page,path+" frozen"); await reflow(page,path+" frozen");
   }
