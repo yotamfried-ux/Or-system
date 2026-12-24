@@ -16,6 +16,7 @@
 .wk-set + .wk-set { margin-top: 4px; }
 .wk-set.is-current { background: var(--hi); }
 .wk-set__n { font-weight: 700; text-align: center; color: var(--ink-2); }
+.wk-ask { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px; border-radius: var(--r-row); border: 1px solid var(--ink); background: var(--surface); color: var(--ink); font-size: 15px; }
 .wk-set__hint { grid-column: 2 / -1; font-size: 14px; }
 .wk-input { width: 100%; min-height: 50px; border-radius: var(--r-field); border: 1.5px solid var(--line-strong); background: #fff; text-align: center; font-size: 19px; font-weight: 650; color: var(--ink); }
 .wk-input::placeholder { color: var(--ink-3); font-weight: 500; }

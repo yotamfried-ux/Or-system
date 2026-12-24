@@ -1,6 +1,6 @@
 // These paths are consumed by the browser suite. The unit test discovers
 // unclassified pages before a new route can silently bypass that suite.
-export const publicRoutes=["/","/online","/join","/accessibility","/login","/privacy","/terms","/reset","/register","/register/check","/reset/update"];
+export const publicRoutes=["/","/online","/join","/accessibility","/login","/privacy","/terms","/reset","/register","/register/check","/reset/update","/offline"];
 export const coachRoutes=["/coach","/coach/account","/coach/calendar","/coach/clients","/coach/clients/[id]",
   "/coach/messages","/coach/messages/[id]","/coach/more","/coach/programs","/coach/programs/[id]",
   "/coach/programs/exercises","/coach/reports","/coach/settings","/coach/settings/website"];

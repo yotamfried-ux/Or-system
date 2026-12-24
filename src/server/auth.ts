@@ -42,8 +42,8 @@ export function sameOrigin(request:Request) {
 // Read once per page render. React keeps nothing between requests, and nothing at all in server actions and route
 // handlers, so a revoked session stops at the next request and an action sees its own changes.
 const sessionUser = cache((id:string)=>withRequestContext(identity,async db=>{
-  const r = await db.query<{id:string;email:string;role:Area;factor_at:Date|null;must_change_password:boolean}>(`
-    select u.id,u.email,auth.account_role(u.id) as role,case when s.aal='aal2' then s.factor_at end as factor_at,u.password_change_required as must_change_password from auth.sessions s join auth.users u on u.id=s.user_id
+  const r = await db.query<{id:string;email:string;role:Area;factor_at:Date|null;must_change_password:boolean;not_after:Date}>(`
+    select s.not_after,u.id,u.email,auth.account_role(u.id) as role,case when s.aal='aal2' then s.factor_at end as factor_at,u.password_change_required as must_change_password from auth.sessions s join auth.users u on u.id=s.user_id
     where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal in ('aal1','aal2') and ${validUser} and ${liveCredential}`,[id]);
   return r.rows[0] ? {...r.rows[0],session_id:id} : null;
 }));

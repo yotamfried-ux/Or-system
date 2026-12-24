@@ -14,6 +14,7 @@ export async function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https://storage.googleapis.com`,
     "font-src 'self'",
+    "worker-src 'self'",
     `connect-src 'self'${dev ? " ws:" : ""}`,
     "media-src 'self' blob: https://storage.googleapis.com",
     "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
