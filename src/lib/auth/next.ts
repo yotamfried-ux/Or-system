@@ -9,6 +9,11 @@ const areas: Record<Role, RegExp> = {
   trainee: /^\/(?:app|onboarding|join)(?:[/?#]|$)/,
 };
 
+/** The area a page address belongs to, or null for pages that are not of one role. */
+export function areaOf(path: string): Role | null {
+  return areas.coach.test(path) ? "coach" : areas.trainee.test(path) ? "trainee" : null;
+}
+
 export function homePath(role: Role) {
   return role === "coach" ? "/coach" : "/app";
 }

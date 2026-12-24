@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "update (keeps the demo data) | reset (erases it and starts again)"
+        description: "update (keeps the demo data) | clean (removes the invented people only) | reset (erases everything and starts again)"
         type: choice
-        options: [update, reset]
+        options: [update, clean, reset]
         default: update
       coach_hash:
         description: "reset only: password hash for the demo coach (src/server/credentials.mjs)"

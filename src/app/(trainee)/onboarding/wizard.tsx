@@ -10,7 +10,8 @@ import type { HealthContent, TermsContent } from "@/lib/onboarding";
 
 type Draft = Record<string, unknown>;
 import intake from "@/content/intake.json";
-import { ageOn, formatShortDate, localDate } from "@/lib/dates";
+import { BirthDate } from "@/components/birth-date/birth-date";
+import { ageOn, formatShortDate } from "@/lib/dates";
 // Only part א of the client's intake document is asked here. Or covers background and preferences (ב, ג) by phone.
 const {identity:a}=intake;
 const tiers:[string,string][]=[["basic",a[7]],["premium",a[8]],["personal","PRIVATE · אימונים אישיים"],["group","SHARED · אימונים קבוצתיים"]];
@@ -42,16 +43,16 @@ export function Wizard({ signOnly, onboardingNotice,healthNotice,initial, revisi
     setStep(1);setBad({field:r.field,text:r.message});
   };
   const set = (k: string, v: unknown) => {setSaved(false);setD(old=>({ ...old, [k]: v }));};
-  const txt = (k: string, label: string, type = "text") => (
+  const txt = (k: string, label: string, type = "text", hint = "") => (
     <div className="field"><label htmlFor={`ob-${k}`}>{label}</label>
-      <input id={`ob-${k}`} required className="input" type={type} max={type === "date" ? localDate(new Date()) : undefined} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} /></div>
+      <input id={`ob-${k}`} required className="input" type={type} aria-describedby={hint ? `ob-${k}-hint` : undefined} value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value)} />{hint && <span id={`ob-${k}-hint`} className="hint">{hint}</span>}</div>
   );
   const terms = termsByTier[String(d.tier)] ?? null;
   // Mirrors the server's completion check (save_onboarding_v1: onboarding_fields_required) so gaps surface on this step, not at the end.
   const required = ["full_name", "birth_date", "email", "phone", "city", "preferred_address", "tier"];
   const saveDetails = (advance=true) => start(async () => { setErr(null);setSaved(false);
     const age=d.birth_date ? ageOn(String(d.birth_date)) : null;
-    if(d.birth_date && (age===null || age>130)) { setBad({field:"birth_date",text:"תאריך הלידה לא תקין. כדאי לבדוק את השנה."}); return; }
+    if(d.birth_date && (age===null || age>130)) { setBad({field:"birth_date",text:"תאריך הלידה לא תקין. כדאי לבדוק את היום, החודש והשנה."}); return; }
     const missing = required.filter((k) => !String(d[k] ?? "").trim());
     if (advance && missing.length) { setBad({field:missing[0],text:"שדה חובה"}); return; }
     const patch: Draft = { full_name:d.full_name, birth_date:d.birth_date||null, age_years:null, email: d.email, phone: d.phone, preferred_address: d.preferred_address, city: d.city, tier: d.tier || null };
@@ -74,7 +75,7 @@ export function Wizard({ signOnly, onboardingNotice,healthNotice,initial, revisi
           <fieldset disabled={pending} className="stack ob-fields">
           <h2 className="ob-h" tabIndex={-1}>{a[0].replace(/^.*: /, "")}</h2>
           <p className="req-key"><b aria-hidden="true">*</b> שדה חובה</p>
-          <div className="ob-grid">{txt("full_name",a[1])}{txt("birth_date","תאריך לידה", "date")}{txt("email",a[4], "email")}{txt("phone",a[3], "tel")}{txt("city",a[5])}{txt("preferred_address", "איך לפנות אליך? (את / אתה / בשם)")}</div>
+          <div className="ob-grid">{txt("full_name",a[1])}<BirthDate id="ob-birth_date" required value={String(d.birth_date??"")} onChange={v=>set("birth_date",v)}/>{txt("email",a[4], "email")}{txt("phone",a[3], "tel")}{txt("city",a[5])}{txt("preferred_address", "איך לקרוא לך?", "text", "השם שבו אור והאפליקציה יפנו אליך")}</div>
           <div className="field"><label htmlFor="ob-tier">{a[6]}</label><select id="ob-tier" required className="select" value={String(d.tier ?? "")} disabled={!!assignedTier} onChange={(e) => {set("tier", e.target.value);setTDone(false);}}><option value="">בחירה</option>{tiers.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>{assignedTier && <span className="meta">המסלול נקבע עם אור.</span>}</div>
           </fieldset>
           <div className="row" style={{flexWrap:"wrap"}}>

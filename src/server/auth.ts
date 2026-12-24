@@ -1,15 +1,17 @@
 import {appOrigin,appOrigins} from "./app-origin";
+import {areaOf} from "@/lib/auth/next";
 import "server-only";
 import { cache } from "react";
 import { matchedCounter } from "./otp.mjs";
 import { cookies, headers } from "next/headers";
 import { randomUUID, createHash } from "node:crypto";
 import { withRequestContext, type RequestContext } from "@/lib/cloudsql-client";
-import { signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/lib/auth/session";
+import { SESSION_COOKIE_NAME, signSessionCookie, verifySessionCookie, sessionCookieOptions } from "@/lib/auth/session";
 import { verifyPassword as legacyPassword } from "@/lib/auth/password";
 import { isValidPassword } from "@/lib/auth/password-policy";
 import { boundedCredentialWork, mac, needsRehash, passwordHash, verifyPassword, verified, signed,provesInvitation} from "./credentials.mjs";
 import { stageAuthEmail, stageEmailChange, stageRegistration, deliverAuthEmailById, deliverEmailChange, deliverRegistration, deliverExistingAccountNotice, deliverSecurityNotice } from "./email";
+import { countPasskeys, creationOptions, passkeyOwner, removePasskeys, savePasskey, signInOptions } from "./passkeys";
 import { newSeed, openSeed, otpauthUri, sealSeed } from "./factor.mjs";
 import { clientAddress } from "./http";
 
@@ -22,6 +24,11 @@ const options = (maxAge:number) => ({
 const validUser = "u.email_confirmed_at is not null and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now())";
 // An operator-issued temporary password that expired unused signs nothing in and keeps no session alive.
 const liveCredential = "not (u.password_change_required and u.password_expires_at is not null and u.password_expires_at<=now())";
+/** One browser can hold a coach account and a trainee account together: each role has its own cookie. */
+export type Area = "coach" | "trainee";
+const slots:Record<Area,string> = { coach:"or_coach", trainee:SESSION_COOKIE_NAME };
+const other = (role:Area):Area => role==="coach"?"trainee":"coach";
+const isArea = (v:unknown):v is Area => v==="coach"||v==="trainee";
 const sha256 = (v:string) => createHash("sha256").update(v).digest("hex");
 export type RegisterResult = "sent" | "delivery_failed" | "unavailable";
 const unavailable = { error:{message:"unavailable"} };
@@ -35,17 +42,43 @@ export function sameOrigin(request:Request) {
 // Read once per page render. React keeps nothing between requests, and nothing at all in server actions and route
 // handlers, so a revoked session stops at the next request and an action sees its own changes.
 const sessionUser = cache((id:string)=>withRequestContext(identity,async db=>{
-  const r = await db.query<{id:string;email:string;factor_at:Date|null;must_change_password:boolean}>(`
-    select u.id,u.email,case when s.aal='aal2' then s.factor_at end as factor_at,u.password_change_required as must_change_password from auth.sessions s join auth.users u on u.id=s.user_id
+  const r = await db.query<{id:string;email:string;role:Area;factor_at:Date|null;must_change_password:boolean}>(`
+    select u.id,u.email,auth.account_role(u.id) as role,case when s.aal='aal2' then s.factor_at end as factor_at,u.password_change_required as must_change_password from auth.sessions s join auth.users u on u.id=s.user_id
     where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal in ('aal1','aal2') and ${validUser} and ${liveCredential}`,[id]);
   return r.rows[0] ? {...r.rows[0],session_id:id} : null;
 }));
 
-export async function requestIdentity() {
+/** The area this request works in. Pages are named by src/proxy.ts; an API call is named by the page that made it.
+ *  This only selects which of the visitor's own signed cookies is read. It grants nothing. */
+async function requestArea():Promise<{area:Area|null;exact:boolean}> {
+  const h=await headers();
+  const named=h.get("x-or-area");
+  if(isArea(named)) return {area:named,exact:true};
+  const from=h.get("referer");
+  const path=from&&URL.canParse(from)?new URL(from).pathname:"";
+  return {area:areaOf(path),exact:false};
+}
+
+/** `wanted`: the area to act for, when the caller already knows it better than the address does. */
+export async function requestIdentity(wanted?:Area) {
   const store = await cookies();
+  async function live() {
+    const ids=[slots.coach,slots.trainee].map(name=>verifySessionCookie(store.get(name)?.value)?.sessionId);
+    return (await Promise.all(ids.map(id=>id?sessionUser(id):null))).filter(u=>u!==null);
+  }
+  // Inside an area only an account of that role counts as signed in; elsewhere, whichever is connected.
   async function user() {
-    const id = verifySessionCookie(store.get("or_session")?.value)?.sessionId;
-    return id ? sessionUser(id) : null;
+    const {area,exact}=wanted?{area:wanted,exact:true}:await requestArea();
+    const all=await live();
+    return all.find(u=>u.role===area) ?? (exact?null:all[0]) ?? null;
+  }
+  const revoke=(id:string)=>withRequestContext(identity,db=>db.query("update auth.sessions set revoked_at=now(),not_after=now() where id=$1",[id]));
+  /** Keep a new session in its role's cookie. A session of the other role found there moves to its own cookie. */
+  async function keep(role:Area,id:string,expires:Date) {
+    const held=verifySessionCookie(store.get(slots[role])?.value);
+    if(held && (await sessionUser(held.sessionId))?.role===other(role))
+      store.set(slots[other(role)],store.get(slots[role])!.value,sessionCookieOptions(held.expiresAt));
+    store.set(slots[role],signSessionCookie(id,expires),sessionCookieOptions(expires));
   }
   // A signed-in account that still has its operator-issued temporary password gets no data access until it
   // chooses its own password (only the account page's password form works; see requireCoach).
@@ -86,38 +119,45 @@ export async function requestIdentity() {
     const expiry=await withRequestContext(identity,async db=>(await db.query<{expires:Date|null}>(
       "select auth.rotate_owner_session($1,$2,$3) as expires",[u.session_id,id,step])).rows[0]?.expires);
     if(!expiry) return false;
-    store.set("or_session",signSessionCookie(id,expiry),sessionCookieOptions(expiry));
+    await keep(u.role,id,expiry);
     return true;
   }
-  async function signOut() {
-    const id=verifySessionCookie(store.get("or_session")?.value)?.sessionId;
-    if(id) await withRequestContext(identity,db=>db.query("update auth.sessions set revoked_at=now(),not_after=now() where id=$1",[id]));
-    store.set("or_session","",options(0));
+  /** Sign this browser out of one role: the one given, or the account this request works as. The other stays. */
+  async function signOut(role?:Area) {
+    role??=(await user())?.role;
+    for(const name of [slots.coach,slots.trainee]) {
+      const held=verifySessionCookie(store.get(name)?.value)?.sessionId;
+      const account=held?await sessionUser(held):null;
+      if(account && account.role!==role) continue;
+      if(held) await revoke(held);
+      store.set(name,"",options(0));
+    }
     store.set("or_recovery","",options(0));
     store.set("or_mfa","",options(0));
     return ok;
   }
   /** Sign this browser in to an account that has just proved itself, so it is not asked again. An authenticator still
    *  has its say, unless this browser already passed it. Null when the account may not sign in. */
-  async function beginSession(uid:string, factorPassed=false):Promise<{factor:boolean}|null> {
+  async function beginSession(uid:string, factorPassed=false):Promise<{factor:boolean;role:Area}|null> {
     const id=randomUUID();
-    const row=await withRequestContext(identity,async db=>(await db.query<{aal:string}>(
+    const row=await withRequestContext(identity,async db=>(await db.query<{aal:string;role:Area}>(
       `insert into auth.sessions(id,user_id,aal,not_after,created_at,updated_at)
        select $1,u.id,k.aal,now()+case when k.aal='aal1' then $3 else 300 end*interval '1 second',now(),now()
        from auth.users u cross join lateral (select case when not $4 and auth.requires_login_factor(u.id) then 'mfa_pending' else 'aal1' end as aal) k
-       where u.id=$2 and ${validUser} returning aal`,[id,uid,lifetime,factorPassed])).rows[0]);
+       where u.id=$2 and ${validUser} returning aal,auth.account_role(user_id) as role`,[id,uid,lifetime,factorPassed])).rows[0]);
     if(!row) return null;
-    await signOut();
+    await signOut(row.role);
     const factor=row.aal==="mfa_pending";
     const expires=new Date(Date.now()+(factor?300:lifetime)*1000);
-    store.set(factor?"or_mfa":"or_session",signSessionCookie(id,expires),sessionCookieOptions(expires));
-    return {factor};
+    if(factor) store.set("or_mfa",signSessionCookie(id,expires),sessionCookieOptions(expires));
+    else await keep(row.role,id,expires);
+    return {factor,role:row.role};
   }
-  async function signInWithPassword({email,password}:{email:string;password:string}):Promise<{error:null|{message:string};factor?:boolean}> {
+  async function signInWithPassword({email,password}:{email:string;password:string}):Promise<{error:null|{message:string};factor?:boolean;role?:Area}> {
     email=email.trim().toLowerCase();
     if (!email || email.length>254 || !password || password.length>1024 || !await allowed(email,"login")) return unavailable;
-    const credential = await withRequestContext(identity,async db=>(await db.query<{id:string;password_hash:string|null;temp_expired:boolean;factor:boolean}>(
-      `select u.id,u.password_hash,not (${liveCredential}) as temp_expired,auth.requires_login_factor(u.id) as factor
+    const credential = await withRequestContext(identity,async db=>(await db.query<{id:string;password_hash:string|null;temp_expired:boolean;factor:boolean;role:Area}>(
+      `select u.id,u.password_hash,auth.account_role(u.id) as role,not (${liveCredential}) as temp_expired,auth.requires_login_factor(u.id) as factor
        from auth.users u
        where lower(u.email)=$1 and ${validUser}`,[email])).rows[0]);
     // credential_busy (bounded derivation work, see credentials.mjs) is answered like any other failed sign-in.
@@ -142,11 +182,12 @@ export async function requestIdentity() {
       return true;
     });
     if(!created) return unavailable;
-    await signOut();
+    const {role}=credential;
+    await signOut(role);
     const expires=new Date(Date.now()+ttl*1000);
-    if (pending) { store.set("or_mfa",signSessionCookie(id,expires),sessionCookieOptions(expires)); return {error:null,factor:true}; }
-    store.set("or_session",signSessionCookie(id,expires),sessionCookieOptions(expires));
-    return ok;
+    if (pending) { store.set("or_mfa",signSessionCookie(id,expires),sessionCookieOptions(expires)); return {error:null,factor:true,role}; }
+    await keep(role,id,expires);
+    return {error:null,role};
   }
   /** Second sign-in step for a trainee who enrolled an authenticator. */
   async function completeFactorLogin(code:string) {
@@ -164,7 +205,8 @@ export async function requestIdentity() {
       "select auth.complete_factor_login($1,$2,$3,$4) as expires",[pendingId,id,step,lifetime])).rows[0]?.expires);
     if(!expiry) return "wrong" as const;
     store.set("or_mfa","",options(0));
-    store.set("or_session",signSessionCookie(id,expiry),sessionCookieOptions(expiry));
+    await signOut("trainee"); // only trainees enrol a sign-in authenticator (auth.requires_login_factor)
+    await keep("trainee",id,expiry);
     return "ok" as const;
   }
   function factorPending() { return !!verifySessionCookie(store.get("or_mfa")?.value); }
@@ -211,9 +253,8 @@ export async function requestIdentity() {
     const uid=await withRequestContext(identity,async db=>(await db.query<{uid:string|null}>(
       "select auth.complete_registration($1,$2,$3,$4) as uid",[id,sha256(code),sid,lifetime])).rows[0]?.uid);
     if(!uid) return false;
-    await signOut();
-    const expires=new Date(Date.now()+lifetime*1000);
-    store.set("or_session",signSessionCookie(sid,expires),sessionCookieOptions(expires));
+    await signOut("trainee");
+    await keep("trainee",sid,new Date(Date.now()+lifetime*1000));
     return true;
   }
   // The approved delivery worker can sign a pending request UUID with the
@@ -278,7 +319,7 @@ export async function requestIdentity() {
     return ok;
   }
   /** Set the password from a one-use link and continue signed in: the link and the new password were just proved. */
-  async function updateUser({password}:{password:string}):Promise<{error:null|{message:string};session?:{factor:boolean}|null}> {
+  async function updateUser({password}:{password:string}):Promise<{error:null|{message:string};session?:{factor:boolean;role:Area}|null}> {
     const token=store.get("or_recovery")?.value;
     const id=verified("recovery",token);
     if(!id || !isValidPassword(password)) return unavailable;
@@ -300,7 +341,7 @@ export async function requestIdentity() {
       return uid as string;
     });
     if(!changed) return unavailable;
-    await signOut();
+    store.set("or_recovery","",options(0));
     return {error:null,session:await beginSession(changed)};
   }
   // ---- authenticated account management -------------------------------------------------------------------
@@ -341,8 +382,7 @@ export async function requestIdentity() {
       return true;
     });
     if(!ok) return "failed" as const;
-    const expires=new Date(Date.now()+lifetime*1000);
-    store.set("or_session",signSessionCookie(id,expires),sessionCookieOptions(expires));
+    await keep(u.role,id,new Date(Date.now()+lifetime*1000));
     await deliverSecurityNotice(u.email,"password_changed").catch(()=>false);
     return "ok" as const;
   }
@@ -418,16 +458,16 @@ export async function requestIdentity() {
   }
   /** Confirm the new address. The browser that was signed in to this account stays signed in. Any other one signs in
    *  with the password: a mistyped address belongs to a stranger, and one press must not open the account to them. */
-  async function applyEmailChange(code:string):Promise<{signedIn:boolean;email:string}|null> {
+  async function applyEmailChange(code:string):Promise<{signedIn:boolean;email:string;role:Area}|null> {
     const id=verified("email-change",code);
     if(!id) return null;
-    const before=await user();
-    const changed=await withRequestContext(identity,async db=>(await db.query<{uid:string|null}>(
-      "select auth.apply_email_change($1,$2) as uid",[id,createHash("sha256").update(code).digest("hex")])).rows[0]?.uid);
-    if(!changed) return null;
-    await signOut();
-    const signedIn=before?.id===changed && !!await beginSession(changed,true);
-    return {signedIn,email:(await credential(changed))?.email??""};
+    const before=await live();
+    const changed=await withRequestContext(identity,async db=>(await db.query<{uid:string|null;role:Area}>(
+      "select c.uid,auth.account_role(c.uid) as role from auth.apply_email_change($1,$2) as c(uid)",[id,createHash("sha256").update(code).digest("hex")])).rows[0]);
+    if(!changed?.uid) return null;
+    await signOut(changed.role);
+    const signedIn=before.some(u=>u.id===changed.uid) && !!await beginSession(changed.uid,true);
+    return {signedIn,email:(await credential(changed.uid))?.email??"",role:changed.role};
   }
   /** Remove the sign-in authenticator (trainee accounts only; the owner's is reset by the operator). */
   async function removeFactor(password:string) {
@@ -440,7 +480,42 @@ export async function requestIdentity() {
     await deliverSecurityNotice(u.email,"factor_removed").catch(()=>false);
     return "ok" as const;
   }
-  return {context,contextFor, account:{changePassword,signOutOthers,otherSessions,factorState,beginFactor,confirmFactor,cancelFactor,removeFactor,requestEmailChange,applyEmailChange},
+  // ---- quick sign-in with the device's fingerprint, face or lock (src/server/passkeys.ts) ------------------
+  /** Whether this browser has a key, so that the sign-in page offers it only where it works. Holds no identity. */
+  const QUICK="or_quick";
+  const quick={
+    offered:()=>store.get(QUICK)?.value==="1",
+    count:async()=>{const u=await user();return u?countPasskeys(u.id):0;},
+    /** Adding a way in needs the password once, like every other change to how the account is opened. */
+    async begin(password:string) {
+      const u=await user();
+      if(!u) return {error:"signed_out" as const};
+      const check=await checkPassword(u.id,password);
+      if(check!=="ok") return {error:check};
+      const options=await creationOptions(u);
+      return options?{options}:{error:"unavailable" as const};
+    },
+    async add(response:Parameters<typeof savePasskey>[1]) {
+      const u=await user();
+      if(!u || !await savePasskey(u,response)) return false;
+      store.set(QUICK,"1",options(365*86400));
+      await deliverSecurityNotice(u.email,"passkey_added").catch(()=>false);
+      return true;
+    },
+    async remove() {
+      const u=await user();
+      if(u) await removePasskeys(u.id);
+      store.set(QUICK,"",options(0));
+    },
+    challenge:async()=>await allowed("any","passkey",600,60)?signInOptions():null,
+    /** The device checked the person before it signed, so nothing more is asked. */
+    async signIn(response:Parameters<typeof passkeyOwner>[0]) {
+      if(!await allowed("any","passkey-login",600,60)) return null;
+      const uid=await passkeyOwner(response);
+      return uid?beginSession(uid,true):null;
+    },
+  };
+  return {context,contextFor,quick, account:{changePassword,signOutOthers,otherSessions,factorState,beginFactor,confirmFactor,cancelFactor,removeFactor,requestEmailChange,applyEmailChange},
     registration:{register,resendRegistration,completeRegistration},
-    auth:{stepUp,recoveryKind,getUser:async()=>({data:{user:await user()}}),activate,openInvitation,signOut,signInWithPassword,completeFactorLogin,factorPending,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
+    auth:{stepUp,recoveryKind,live,getUser:async()=>({data:{user:await user()}}),activate,openInvitation,signOut,signInWithPassword,completeFactorLogin,factorPending,resetPasswordForEmail,exchangeCodeForSession,updateUser}};
 }

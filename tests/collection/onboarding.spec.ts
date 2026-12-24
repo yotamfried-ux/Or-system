@@ -75,8 +75,9 @@ test("a trainee resumes a partial draft, acknowledges current notices and sees t
   // Synthetic policy exists only in this dedicated local test database.
   sql(`insert into or_private.medical_policies(version,certificate_max_age_months,renewal_interval_months,declaration_interval_months,basis,approved_at,validity_basis)
     values(99103,3,12,24,'synthetic test only',now(),'renewal') on conflict do nothing`);
-  await page.goto("/app/account#h-t");
-  const submit=page.getByRole("button",{name:"הגשת אישור לבדיקה"});
+  await page.goto("/app");
+  await page.getByRole("link",{name:"העלאת האישור"}).click();
+  const submit=page.getByRole("button",{name:"שליחת האישור לבדיקה"});
   await expect(submit).toBeVisible();
   const form=page.locator("form").filter({has:submit});
   const today=sql("select or_private.today()");
@@ -92,7 +93,7 @@ test("a trainee resumes a partial draft, acknowledges current notices and sees t
     and c.review_state='pending' and c.issued_on='${today}' and m.state='ready' and m.kind='medical_document'
     and not m.share_with_coach and m.bucket_id='or-medical-documents'`)).toBe("1");
   await page.goto("/app");
-  await expect(page.getByText(/האישור הרפואי ממתין לבדיקה/)).toBeVisible();
+  await expect(page.getByText(/האישור הרפואי התקבל וממתין לבדיקה/)).toBeVisible();
   await page.getByRole("link",{name:"למצב האישור בחשבון"}).click();
   await expect(page.getByText("אישור רפואי בבדיקה")).toBeVisible();
   const chat=notice("chat");

@@ -37,7 +37,7 @@ case "$1" in
    echo "Mail worker tests passed 1/1"
    node --conditions=react-server --test tests/integration/worker-exit.mjs
    npm run -s review:seed >/dev/null
-   node --test tests/integration/landing-concurrency.mjs
+   node --test tests/integration/landing-concurrency.mjs tests/integration/demo-clean.mjs
    node scripts/verify/with-app.mjs bash scripts/verify/temporary-outage.sh "$cluster"
    ;;
  schema)

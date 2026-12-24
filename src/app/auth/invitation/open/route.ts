@@ -13,7 +13,7 @@ export async function POST(request:Request) {
   if(!next) return new Response(null,{status:400,headers});
   if(next==="password") return new Response("/reset/update",{headers});
   const join="/join?token="+token;
-  const {data:{user}}=await auth.getUser();
-  return new Response(user?.email.toLowerCase()===email.trim().toLowerCase()?join:
-    `/login?next=${encodeURIComponent(join)}#email=${encodeURIComponent(email)}`,{headers});
+  const signedIn=(await auth.live()).some(u=>u.role==="trainee"&&u.email.toLowerCase()===email.trim().toLowerCase());
+  return new Response(signedIn?join:
+    `/login?area=trainee&next=${encodeURIComponent(join)}#email=${encodeURIComponent(email)}`,{headers});
 }

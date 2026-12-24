@@ -21,6 +21,8 @@ import { LedgerEntryActions, RecordPaymentForm } from "../../reports/finance-pan
 import { OutcomeArea } from "./outcome";
 import { workoutSuggestions } from "@/lib/suggest-server";
 import { SuggestionCard } from "@/components/coach/suggestion-card";
+import { CertificateReview } from "./certificate";
+import { certificateForReview } from "@/server/clearance";
 import "./profile.css";
 
 export const metadata = { title: "פרופיל מתאמן/ת" };
@@ -66,6 +68,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean; tier:string; state:string; effective_from:string; effective_until:string|null }[]).filter((x) => x.available && x.tier!==m?.tier && ["published","retired"].includes(x.state) && x.effective_from<=localDate(new Date()) && (!x.effective_until || x.effective_until>localDate(new Date()))) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const today = localDate(new Date());
+  const certificate = tab === "overview" && p.client.active ? await certificateForReview(id) : null;
   const db = await requestDb();
   const pageNo=(n?:string)=>n && /^[1-9]\d{0,6}$/.test(n)?Number(n):1;
   const payments=pageNo(sp.payments), restrictions=pageNo(sp.restrictions);
@@ -119,6 +122,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         {tabs.map(([k, l]) => <Link key={k} href={`/coach/clients/${id}?tab=${k}`} aria-current={tab === k ? "page" : undefined}>{l}</Link>)}
       </nav>
 
+      {certificate && <CertificateReview key={certificate.id + certificate.state} relationshipId={id} certificate={certificate} today={today} />}
       {tab === "overview" && <SuggestionCard items={suggestions} relationshipId={id} />}
       {tab === "overview" && s.caps.owner && p.client.active && onboardingRes?.data && (
         <section className="panel stack" style={{ gap: 10 }} aria-labelledby="cc-t">

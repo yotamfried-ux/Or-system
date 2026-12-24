@@ -2,6 +2,7 @@
 // Shared "החשבון שלי" actions for every role. Authorization comes from the server session only; the area an action
 // returns to is derived from the account's database role, never from the submitted form.
 import { cleanPhone, validPhone } from "@/lib/phone";
+import type { PublicKeyCredentialCreationOptionsJSON, RegistrationResponseJSON } from "@simplewebauthn/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { FIRST_PASSWORD_PATH, getAnySession, type SessionContext } from "@/lib/session";
@@ -23,8 +24,8 @@ async function accountSession(opts?: { passwordChange?: boolean }): Promise<Sess
   return s;
 }
 const base = (s: SessionContext) => (s.role === "coach" ? "/coach/account" : "/app/account");
-/** Sign-in authenticator: the owner (step-up for sensitive actions) and trainees (second sign-in step). */
-const factorAllowed = (s: SessionContext) => (s.role === "coach" ? s.caps.owner : true);
+/** The authenticator serves the owner's step-up for sensitive actions. Trainees sign in with a password alone. */
+const factorAllowed = (s: SessionContext) => s.role === "coach" && s.caps.owner;
 
 export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
   const s = await accountSession({ passwordChange: true });
@@ -84,7 +85,7 @@ export async function removeFactor(_: FormState, form: FormData): Promise<FormSt
   if (r === "wrong" || r === "throttled_or_invalid") return { error: reauthError[r], field: "current" };
   if (r === "signed_out") redirect("/login");
   if (r !== "ok") return { error: "לא ניתן לנתק כרגע. אפשר לנסות שוב.", field: "form" };
-  redirect(`${base(s)}?factor=removed#factor`);
+  redirect(`${base(s)}?factor=removed#quick`);
 }
 
 export async function requestEmailChange(_: FormState, form: FormData): Promise<FormState> {
@@ -123,4 +124,27 @@ export async function saveContact(_: FormState, form: FormData): Promise<FormSta
   if (error) return { error: error.message === "stale_onboarding_revision" ? "הפרטים עודכנו ממקום אחר. כדאי לרענן את העמוד." : "הפרטים לא נשמרו. כדאי לבדוק את השדות ולנסות שוב.", field: "form" };
   revalidatePath("/app/account");
   return { ok: "פרטי הקשר נשמרו." };
+}
+
+// ---- quick sign-in with the device's fingerprint, face or lock ------------------------------------------------
+export async function beginQuick(password: string): Promise<FormState & { options?: PublicKeyCredentialCreationOptionsJSON }> {
+  await accountSession();
+  const r = await (await requestIdentity()).quick.begin(String(password));
+  if (r.options) return { options: r.options };
+  if (r.error === "signed_out") redirect("/login");
+  if (r.error === "unavailable") return { error: "אי אפשר להפעיל כניסה מהירה כרגע.", field: "form" };
+  return { error: reauthError[r.error as keyof typeof reauthError] ?? "אי אפשר להפעיל כניסה מהירה כרגע.", field: "current" };
+}
+
+export async function addQuick(response: RegistrationResponseJSON): Promise<FormState> {
+  await accountSession();
+  return await (await requestIdentity()).quick.add(response) ? { ok: "הכניסה המהירה הופעלה. בפעם הבאה אפשר להיכנס בלי סיסמה." }
+    : { error: "החיבור לא אושר. אפשר לנסות שוב, או להמשיך להיכנס עם הסיסמה.", field: "form" };
+}
+
+export async function removeQuick(): Promise<void> {
+  const s = await accountSession();
+  await (await requestIdentity()).quick.remove();
+  revalidatePath(base(s));
+  redirect(`${base(s)}#quick`);
 }

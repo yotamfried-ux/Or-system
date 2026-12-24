@@ -3,6 +3,7 @@ import { requireCoach } from "@/lib/session";
 import { loadInbox } from "@/lib/chat";
 import { formatShortDate } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
+import { InboxLive } from "@/components/chat/inbox-live";
 import "@/components/chat/chat.css";
 
 export const metadata = { title: "הודעות" };
@@ -23,15 +24,16 @@ export default async function CoachMessages({searchParams}:{searchParams:Promise
         <button className="btn btn--quiet">חיפוש</button>
         {q&&<Link href="/coach/messages">כל השיחות</Link>}
       </form>
+      <InboxLive newest={page===1&&!q?rows[0]?.messageId??undefined:undefined} />
       <section className="panel panel--flush" aria-label="שיחות">
         {rows.length === 0 ? <div className="empty"><Icon name="chat" size={28} /><h3>{q||page>1?"אין שיחות להצגה בעמוד זה":"אין עדיין מתאמנים/ות פעילים/ות"}</h3></div> : (
           <ul className="inbox">
             {rows.map((c) => (
               <li key={c.relationshipId}>
-                <Link href={`/coach/messages/${c.relationshipId}`} className="inbox__row">
+                <Link href={`/coach/messages/${c.relationshipId}`} className={`inbox__row ${c.unread ? "is-new" : ""}`}>
                   <span className="inbox__avatar" aria-hidden="true">{c.name.trim().charAt(0)}</span>
                   <span className="inbox__main">
-                    <span className="inbox__top"><b><bdi>{c.name}</bdi></b>{c.createdAt && <span className="inbox__time num">{formatShortDate(c.createdAt)}</span>}</span>
+                    <span className="inbox__top"><b><bdi>{c.name}</bdi>{c.unread && <span className="chip chip--now inbox__new">חדש</span>}</b>{c.createdAt && <span className="inbox__time num">{formatShortDate(c.createdAt)}</span>}</span>
                     <span className="inbox__last">{c.createdAt ? <>{c.mine && <span className="inbox__me">אני: </span>}{c.body}</> : "אין הודעות עדיין"}</span>
                   </span>
                 </Link>

@@ -47,3 +47,6 @@
 @keyframes auth-spin { to { transform: rotate(360deg); } }
 @keyframes auth-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .auth-error, .auth-mail { animation: none; } .auth-spin { animation-duration: 2s; } }
+.auth-quick .btn { min-height: 52px; font-size: 16px; }
+.auth-or { display: flex; align-items: center; gap: 12px; color: var(--ink-3); font-size: 14px; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { sendMessage } from "./actions";
+import { markRead, useLiveMessages } from "./live";
 import { Icon } from "@/components/ui/icons";
 import "./chat.css";
 
@@ -31,6 +32,14 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
     const thread = list.current;
     if (thread) thread.scrollTop = thread.scrollHeight;
   }, [newest]);
+  useLiveMessages(newest, browsing);
+  // Whatever is on the reader's screen has been read. A page left open in the background is read on return.
+  useEffect(() => {
+    const read = () => { if (!document.hidden) void markRead(relationshipId); };
+    read();
+    document.addEventListener("visibilitychange", read);
+    return () => document.removeEventListener("visibilitychange", read);
+  }, [newest, relationshipId]);
   const send = () => {
     if (pending || !draft.trim()) return;
     setErr(null);

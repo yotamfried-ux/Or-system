@@ -28,6 +28,6 @@ export default async function Join({searchParams}:{searchParams:Promise<{token?:
           <input className="input" name="email" type="email" dir="ltr" autoComplete="email" required maxLength={254}/></label>}
         <button className="btn btn--primary">{session?"אישור הזמנה":"בקשת קישור לאימות הכתובת"}</button>
       </form>:<p role="alert">אין הזמנה זמינה לחשבון הזה. יש לבדוק את הקישור ואת הכתובת שהוזמנה.</p>}
-    {!session&&<Link className="btn" href={valid?"/login?next="+encodeURIComponent("/join?token="+token):"/login"}>כניסה לחשבון קיים</Link>}
+    {!session&&<Link className="btn" href={valid?"/login?area=trainee&next="+encodeURIComponent("/join?token="+token):"/login?area=trainee"}>כניסה לחשבון קיים</Link>}
   </main>;
 }

@@ -161,3 +161,14 @@ export async function updateCustomerContact(
   revalidatePath("/coach/clients");
   return { ok: true, data: null };
 }
+
+/** The coach's decision on a medical certificate, where the approved policy names the coach as the reviewer. */
+export async function decideCertificate(relationshipId: string, id: string, approved: boolean, validUntil: string | null): Promise<ActionResult<null>> {
+  try {
+    await asUser((db) => db.query("select or_private.decide_certificate($1,$2,$3)", [id, approved, validUntil]));
+  } catch (error) {
+    return toActionError(error as { message: string; code?: string });
+  }
+  revalidatePath(`/coach/clients/${relationshipId}`);
+  return { ok: true, data: null };
+}

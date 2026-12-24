@@ -786,9 +786,10 @@ export async function deliverExistingAccountNotice(email: string): Promise<boole
   }).catch(() => false);
 }
 
-const securityText: Record<"password_changed" | "factor_removed", [string, string]> = {
+const securityText: Record<"password_changed" | "factor_removed" | "passkey_added", [string, string]> = {
   password_changed: ["הסיסמה לחשבון שלך שונתה", "הסיסמה לחשבון שלך אצל אור שונתה עכשיו, וכל המכשירים האחרים נותקו."],
   factor_removed: ["אפליקציית האימות נותקה מהחשבון", "אפליקציית האימות נותקה מהחשבון שלך אצל אור. מעכשיו הכניסה היא עם סיסמה בלבד."],
+  passkey_added: ["הופעלה כניסה מהירה לחשבון", "לחשבון שלך אצל אור נוספה כניסה מהירה ממכשיר, עם טביעת אצבע, זיהוי פנים או נעילת מסך. אפשר לבטל אותה בעמוד \"החשבון שלי\"."],
 };
 
 /** Best-effort account-security notice to the account's address. Never contains a link that grants access. */

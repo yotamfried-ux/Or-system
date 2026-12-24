@@ -1,12 +1,13 @@
 "use server";
+import type { AuthenticationResponseJSON } from "@simplewebauthn/server";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { MAX_PASSWORD_LENGTH, PASSWORD_RULE_MESSAGE, isValidPassword } from "@/lib/auth/password-policy";
 import { requestDb } from "@/lib/db/server";
-import { requestIdentity } from "@/server/auth";
+import { requestIdentity, type Area } from "@/server/auth";
 import { registrationGate } from "@/server/registration";
-import { FIRST_PASSWORD_PATH, getAnySession } from "@/lib/session";
+import { FIRST_PASSWORD_PATH, getAnySession, loginPath } from "@/lib/session";
 import { safeNext } from "@/lib/auth/next";
 
 export type AuthState = { error?: string; sent?: boolean; email?: string };
@@ -14,9 +15,10 @@ export type AuthState = { error?: string; sent?: boolean; email?: string };
 const credentials = z.object({ email: z.string().trim().email(), password: z.string().min(1) });
 
 export async function signOutAction() {
-  const storeDb = await requestDb();
-  await storeDb.auth.signOut();
-  redirect("/login");
+  const { auth } = await requestIdentity();
+  const role = (await auth.getUser()).data.user?.role;
+  await auth.signOut();
+  redirect(role ? await loginPath(role) : "/login");
 }
 
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
@@ -30,25 +32,35 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   if (result.error) return { error: "האימייל או הסיסמה אינם נכונים. אפשר לנסות שוב או לאפס סיסמה.", email: parsed.data.email };
   const next = String(form.get("next") ?? "");
   if (result.factor) redirect(next ? `/login/code?next=${encodeURIComponent(next)}` : "/login/code");
-  return routeSignedIn(next);
+  return routeSignedIn(next, result.role!);
 }
 
 /** Destination after sign-in, from the database role (never from the submitted form). */
-async function routeSignedIn(next: string): Promise<never> {
-  const s = await getAnySession();
+async function routeSignedIn(next: string, role: Area): Promise<never> {
+  const s = await getAnySession(role);
   if (!s) redirect("/login");
   // Temporary (operator-issued) password: the coach account page asks for a new password first.
   if (s.mustChangePassword) redirect(FIRST_PASSWORD_PATH);
   redirect(safeNext(next, s.role));
 }
 
+export async function quickOptions() {
+  return (await requestIdentity()).quick.challenge();
+}
+
+export async function quickSignIn(response: AuthenticationResponseJSON, next: string): Promise<AuthState> {
+  const session = await (await requestIdentity()).quick.signIn(response);
+  if (!session) return { error: "הכניסה המהירה לא אושרה. אפשר להיכנס עם הסיסמה." };
+  return routeSignedIn(String(next ?? ""), session.role);
+}
+
 export async function signInCode(_: AuthState, form: FormData): Promise<AuthState> {
   const { auth } = await requestIdentity();
   const r = await auth.completeFactorLogin(String(form.get("otp") ?? "").trim());
-  if (r === "expired") redirect("/login?code=expired");
+  if (r === "expired") redirect("/login?code=expired&area=trainee");
   if (r === "throttled") return { error: "יותר מדי ניסיונות. אפשר לנסות שוב בעוד כמה דקות." };
   if (r === "wrong") return { error: "הקוד לא אומת. כדאי להמתין לקוד הבא באפליקציה ולנסות שוב." };
-  return routeSignedIn(String(form.get("next") ?? ""));
+  return routeSignedIn(String(form.get("next") ?? ""), "trainee");
 }
 
 // ---- self-service registration ------------------------------------------------------------------------------
@@ -117,5 +129,5 @@ export async function updatePassword(_: PasswordState, form: FormData): Promise<
   if (error) return { error: "הקישור פג או כבר נוצל, ולכן הסיסמה לא נשמרה. אפשר לבקש קישור חדש בעמוד \"שכחתי סיסמה\".", field: "form" };
   if (!session) redirect(kind === "activation" ? "/login?activated=1" : "/login?reset=done");
   if (session.factor) redirect("/login/code");
-  return routeSignedIn(kind === "activation" ? "/onboarding?welcome=1" : "");
+  return routeSignedIn(kind === "activation" ? "/onboarding?welcome=1" : "", session.role);
 }
