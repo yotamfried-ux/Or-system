@@ -102,6 +102,9 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 | D12 | May two different programs be active for the same trainee? | Yes. Only a new version of the same program replaces the old one. |
 | D13 | Is a payment without a reference acceptable for the books? | Yes, the reference is optional (approved by the owner on 2026-12-24). An accountant should confirm. |
 | D14 | What stays on a phone after sign-out? | Sets that were not sent yet: ids and numbers only, so that a workout is not lost. Everything else is removed. |
+| D15 | May coaching be ended while a package is still running? | Yes, after a dialog that says what happens. Nothing is cancelled or refunded by itself (see P11 and P12). |
+| D16 | What happens to workouts that were already scheduled when coaching ends? | They stay on the calendar, and the dialog warns about them. |
+| D17 | Is the two-week questionnaire right as built? | It replaces the monthly one, without measurements or photos. PREMIUM stays weekly and monthly. |
 
 ## Not built yet
 
@@ -110,7 +113,8 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 | B1 | Deleting a trainee's data after a request, including photo files | Needs the periods of P4 and an approved way to carry it out. A request is recorded and shown today. |
 | B2 | A recurring group session, and renaming a group | Needs the rules of P15. Sessions are created one by one. |
 | B3 | iPhone photo format (HEIC) on a real device | Needs a physical iPhone, together with gap 14. |
-| B4 | A try-out of the new coach screens with the coach herself | Five tasks on her own phone, listed in the [coach side plan](../design/coach-side-plan.md). |
+| B4 | A check with real screen readers (VoiceOver, TalkBack) | Needs physical devices. Automated accessibility checks pass. |
+| B5 | A try-out of the new coach screens with the coach herself | Five tasks on her own phone, listed in the [coach side plan](../design/coach-side-plan.md). |
 
 ## Owner decisions, closed on purpose
 
