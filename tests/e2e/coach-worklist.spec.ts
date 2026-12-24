@@ -56,7 +56,7 @@ test("messages and finished workouts wait in the same list, after pain", async (
   const { coach, trainee, relationshipId } = await coachAndTrainee();
   const w = await workoutToday(coach, relationshipId);
   await rpc(trainee.client, "report_pain_v1", { p_relationship_id: relationshipId, p_calendar_workout_id: w.calendarId, p_notes: "כאב בברך", p_operation_id: randomUUID() });
-  await rpc(trainee.client, "send_message_v1", { p_relationship_id: relationshipId, p_client_message_id: randomUUID(), p_body: "אפשר להחליף תרגיל?" });
+  await rpc(trainee.client, "send_chat_message_v1", { p_relationship_id: relationshipId, p_client_message_id: randomUUID(), p_body: "אפשר להחליף תרגיל?", p_mentions: [] });
   await login(page, coach);
   await page.goto("/coach");
   const rows = page.locator(".queue > li:visible");

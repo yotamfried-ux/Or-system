@@ -16,12 +16,18 @@ export function WorkRow({ q, when }: { q: QueueItem; when: string }) {
   const [gone, setGone] = useState(false), [error, setError] = useState("");
   const [pending, start] = useTransition();
   const ids = q.notificationIds;
+  /** The row may still be mounted, only hidden: it has to come back too. */
+  const restore = async () => {
+    const r = await reopen(ids);
+    if (r.ok) setGone(false);
+    return r;
+  };
   const act = (run: () => Promise<ActionResult<null>>, text: string) => {
     setGone(true); setError("");
     start(async () => {
       const r = await attempt(run);
       if (!r.ok) { setGone(false); setError(r.message); return; }
-      undo({ text, undo: () => reopen(ids) });
+      undo({ text, undo: restore });
       router.refresh();
     });
   };
@@ -34,7 +40,7 @@ export function WorkRow({ q, when }: { q: QueueItem; when: string }) {
       </div>
       <div className="queue__act row">
         {q.pain && <PainDialog pain={{ relationshipId: q.relationshipId, notificationId: ids[0], who: q.who, when, ...q.pain }}
-          onClosed={() => { setGone(true); undo({ text: `הדיווח של ${q.who} סומן כטופל`, undo: () => reopen(ids) }); }} />}
+          onClosed={() => { setGone(true); undo({ text: `הדיווח של ${q.who} סומן כטופל`, undo: restore }); }} />}
         <Link className={`btn btn--sm ${q.urgent && !q.pain ? "btn--strong" : "btn--quiet"}`} href={q.href}>{q.action}</Link>
         {ids.length > 0 && !q.urgent && <>
           <button type="button" className="btn btn--sm btn--ghost" disabled={pending} aria-label={`טופל${ids.length > 1 ? ` (${ids.length})` : ""}: ${q.who}`}

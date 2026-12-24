@@ -286,7 +286,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="cpay-t">
                 <div className="panel-title"><h2 id="cpay-t">תשלומים</h2></div>
-                <PaymentFold owner={s.userId}><RecordPaymentForm owner={s.userId} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
+                <PaymentFold owner={s.userId}><RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
                   defaultAmount={m && m.currency === "ILS" ? String(m.price_minor / 100) : ""} membershipLabel={m ? `${tierLabel[m.tier] ?? m.tier}, ${formatShortDate(m.starts_on)}–${formatShortDate(m.ends_on)}` : undefined} /></PaymentFold>
                 {pager("payments",ownerDetail.payments.length>20)}
                 {ownerDetail.payments.length === 0 ? (

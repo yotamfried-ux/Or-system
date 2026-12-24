@@ -1,5 +1,6 @@
 "use client";
 import { attempt } from "@/lib/attempt";
+import { FreshCode } from "@/components/coach/fresh-code";
 import { Fold } from "@/components/ui/fold";
 import { useLedgerOperation } from "./use-ledger-operation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -43,7 +44,7 @@ export function PaymentFold({ owner, children }: { owner: string; children: Reac
 }
 
 export function RecordPaymentForm({
-  owner, fixedName,
+  owner, fixedName, confirmed,
   clients,
   defaultDate,
   fixedRelationshipId,
@@ -52,6 +53,8 @@ export function RecordPaymentForm({
   membershipLabel,
 }: {
   owner:string; fixedName?:string;
+  /** A fresh code was given in the last 15 minutes. */
+  confirmed: boolean;
   clients?: ClientOption[];
   defaultDate: string;
   fixedRelationshipId?: string;
@@ -125,7 +128,9 @@ export function RecordPaymentForm({
       const res=await operation.run(payload,idempotencyKey=>recordPaymentAction({...payload,idempotencyKey}));
       if (!res) return;
       if (!res.ok) {
-        setMsg({ ok: false, text: res.message });
+        // The fifteen minutes ended while the form was open: ask again, and keep what was filled in.
+        if (res.code === "step_up_required") router.refresh();
+        else setMsg({ ok: false, text: res.message });
         return;
       }
       setSelected(null);
@@ -137,6 +142,7 @@ export function RecordPaymentForm({
     });
   }
 
+  if (!confirmed && !operation.recovery) return <FreshCode why="לפני רישום תשלום צריך קוד מהאפליקציה." />;
   return (
     <form onSubmit={submit} className="stack" style={{ gap: 12 }}>
       <fieldset disabled={pending} className="form-grid" style={{ border:0, minWidth:0, padding:0 }}>

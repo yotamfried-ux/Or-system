@@ -43,20 +43,20 @@ export function useLedgerOperation(owner:string,kind:"payment"|"refund",paymentI
       const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))).join(".");
       if(previous && previous.digest!==digest) {
         setRecovery("check");
-        return {ok:false as const,message:"פרטי הפעולה השתנו. בדקו את הרישום הקודם לפני יצירת פעולה חדשה."};
+        return {ok:false as const,code:"unconfirmed",message:"פרטי הפעולה השתנו. בדקו את הרישום הקודם לפני יצירת פעולה חדשה."};
       }
       sessionStorage.setItem(key,JSON.stringify({id,digest}));
       const result=await write(id);
       if(!result.ok && !/^(invalid_|missing_|22|23|42501|step_up_required|owner_required|duplicate_external_receipt|refund_exceeds_payment)/.test(result.code)) {
         setRecovery("check");
-        return {ok:false as const,message:uncertain};
+        return {ok:false as const,code:"unconfirmed",message:uncertain};
       }
       sessionStorage.removeItem(key);
       setRecovery(null);
       return result;
     } catch {
       setRecovery("check");
-      return {ok:false as const,message:uncertain};
+      return {ok:false as const,code:"unconfirmed",message:uncertain};
     } finally { busy.current=false; }
   }
   function reset() {
