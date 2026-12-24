@@ -82,6 +82,36 @@ The code can enforce a policy only after a person has decided it. Until then the
 
 **First, before real trainees join:** P1, P3, P4, P6 and P8.
 
+## Choices the application made, for the coach to confirm
+
+Built and working. Each has a sensible default that nobody has approved yet, so a "no" means a small change.
+
+| # | Question | What the application does now |
+|---|---|---|
+| D1 | Which finished workouts should wait on the coach's home page? | Every completed or partial workout, for 14 days. Review after two weeks of real use. |
+| D2 | Is a message that was read but not answered still work to do? | No. Reading it takes it off the list. |
+| D3 | When should the application ask "is this weight right?" | More than twice the last workout and at least 20 kg above it, more than three times the other sets of today, or above 300 kg. It asks once and never blocks. |
+| D4 | Which measurements look unusual? | Limits that catch typing mistakes. They are not medical limits and are not shown as such. |
+| D5 | How often are circumferences measured? | As set for each package in the price list. The wording that trainees see needs approval. |
+| D6 | May a trainee take a wrong measurement out for good? | Yes. That it happened is recorded, not what was measured. |
+| D7 | Who sees a new photo at first? | Only the trainee, until sharing is switched on. |
+| D8 | Should the coach see how hard each set really was (RPE), or a trainee's note on a set? | Not collected. |
+| D9 | Must circumferences say which side was measured? | The trainee picks one side that stays fixed. It is a preference and is not kept with each measurement. |
+| D10 | How many trainees fit in a group session? | Up to 40, a technical limit. The rules themselves are P15. |
+| D11 | Does the 24-hour booking limit for personal training hold for the coach as well? | Yes, it stops her too. |
+| D12 | May two different programs be active for the same trainee? | Yes. Only a new version of the same program replaces the old one. |
+| D13 | Is a payment without a reference acceptable for the books? | Yes, the reference is optional (approved by the owner on 2026-12-24). An accountant should confirm. |
+| D14 | What stays on a phone after sign-out? | Sets that were not sent yet: ids and numbers only, so that a workout is not lost. Everything else is removed. |
+
+## Not built yet
+
+| # | What is missing | Why it waits |
+|---|---|---|
+| B1 | Deleting a trainee's data after a request, including photo files | Needs the periods of P4 and an approved way to carry it out. A request is recorded and shown today. |
+| B2 | A recurring group session, and renaming a group | Needs the rules of P15. Sessions are created one by one. |
+| B3 | iPhone photo format (HEIC) on a real device | Needs a physical iPhone, together with gap 14. |
+| B4 | A try-out of the new coach screens with the coach herself | Five tasks on her own phone, listed in the [coach side plan](../design/coach-side-plan.md). |
+
 ## Owner decisions, closed on purpose
 
 - **Payments:** recorded by hand until a payment provider is chosen.
