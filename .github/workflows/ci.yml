@@ -181,7 +181,7 @@ jobs:
             npm run db:reset
             printf "alter role or_runtime password '\''%s'\'';\n" "$runtime_password" | psql -X -v ON_ERROR_STOP=1 -d or_verify
             npx vitest run -c vitest.database.config.ts
-            OR_TEST_APP_URL=http://127.0.0.1:3100 node scripts/verify/with-app.mjs node --test tests/integration/owner-exports.mjs tests/integration/first-password.mjs tests/security/isolation-suite.mjs tests/security/http-authz.mjs
+            OR_TEST_APP_URL=http://127.0.0.1:3100 node scripts/verify/with-app.mjs node --test --test-concurrency=1 tests/integration/owner-exports.mjs tests/integration/first-password.mjs tests/security/isolation-suite.mjs tests/security/http-authz.mjs
             RESEND_WEBHOOK_SECRET="whsec_$(openssl rand -base64 24)" OR_TEST_APP_URL=http://127.0.0.1:3100 \
               node scripts/verify/with-app.mjs node --test tests/integration/resend-webhook.mjs
             PUBLIC_REGISTRATION=on EMAIL_PROVIDER=test_loopback OR_EPHEMERAL=1 EMAIL_FROM="Momentus CI <no-reply@example.test>" \

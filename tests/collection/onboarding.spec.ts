@@ -41,7 +41,7 @@ test("a trainee resumes a partial draft, acknowledges current notices and sees t
   await page.reload();
   await expect(page.locator("#ob-city")).toHaveValue("חיפה");
   expect(sql(`select completed_at is null from onboarding where relationship_id='${rel}'`)).toBe("t");
-  for(const [id,value] of Object.entries({age_years:"30",phone:"0501234567",preferred_address:"בשם",motivation:"סיבה",daily_routine:"שגרה",previous_experience:"רקע",body_focus:"יעדים"}))
+  for(const [id,value] of Object.entries({birth_date:"1995-06-15",phone:"0501234567",preferred_address:"בשם",motivation:"סיבה",daily_routine:"שגרה",previous_experience:"רקע",body_focus:"יעדים"}))
     await page.locator("#ob-"+id).fill(value);
   for(const [id,v] of Object.entries({tier:"basic",wpw:"5",min:"75",loc:"hybrid"}))
     await page.locator("#ob-"+id).selectOption(v);

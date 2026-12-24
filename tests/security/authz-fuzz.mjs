@@ -39,6 +39,7 @@ const ALLOWED = new Map(Object.entries({
   "or_private.set_display_name": "updates the caller's own profile only",
   "public.record_ux_event_v1": "caller-scoped measurement; refused while measurement is off", "or_private.record_ux_event": "same as public wrapper",
   "public.configure_inactivity_v1": "writes the calling coach's own setting row", "or_private.configure_inactivity": "same as public wrapper",
+  "or_private.set_followup_default": "writes the calling coach's own plan-wide schedule rows; takes no object id",
   "or_private.has_live_session": "boolean about the caller's own session", "or_private.is_coach": "boolean about the caller's own role",
   "or_private.catalog_active": "boolean: whether the business catalogue is active (no personal data)",
   "or_private.validate_landing_content": "pure validation of the supplied text",

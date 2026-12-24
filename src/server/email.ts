@@ -606,6 +606,25 @@ export async function deliverInvitation(input:{id:string;token:string;email:stri
   });
 }
 
+/** One reminder for a mailed invitation that was not used. The key makes sure there is never a second one. */
+export async function stageInvitationReminders(limit = 20): Promise<number> {
+  const due = await withRequestContext(identity, async (db) =>
+    (await db.query<{ id: string; recipient_email: string; link: string | null }>(
+      "select id, recipient_email, link from auth.due_invitation_reminders($1)", [limit])).rows);
+  let staged = 0;
+  for (const row of due) {
+    if (!row.link) continue;
+    if (await enqueueTransactionalEmail({
+      idempotencyKey: `invitation-reminder:${row.id}`,
+      kind: "invite",
+      recipientEmail: row.recipient_email,
+      subject: "המקום שלך אצל אור עדיין מחכה",
+      bodyText: `היי,\n\nלפני כמה ימים אור הזמינה אותך להתאמן איתה, והמקום עדיין שמור לך. נשאר לבחור סיסמה, וממשיכים ישר לשאלון ההיכרות.\n\nהצטרפות לאימונים: ${row.link}\n\nההזמנה תקפה לעוד ימים ספורים ומתאימה רק לכתובת הזאת. לא נשלח תזכורת נוספת.\nלא מתאים לך? אפשר להתעלם מההודעה.\n`,
+    })) staged++;
+  }
+  return staged;
+}
+
 /** Drains pending auth emails (outbox + any un-enqueued tokens) up to `limit`. */
 export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
   const deadline = Date.now() + 35_000;
@@ -647,6 +666,8 @@ export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
       bodyText: msg.text,
     });
   }
+
+  await stageInvitationReminders(limit);
 
   // Claim one at a time so the scheduler never abandons a batch when
   // its request budget runs out. Leave time for the last send and heartbeat.

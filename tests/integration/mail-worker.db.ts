@@ -91,5 +91,15 @@ test("disposable concurrent mail delivery, stale claims, final crash, throttle a
     expect(await state()).toBe("delivered");
     await processResendWebhookEvent(randomUUID(),event("email.complained"));
     expect(await state()).toBe("complained");
+    // An invitation nobody used gets one reminder with the same link, even when two workers look at once.
+    const {stageInvitationReminders}=await import("../../src/server/email");
+    const invitation=randomUUID(),link="https://app.example/auth/invitation#code=a&token=b&email=c";
+    await db.query("insert into or_private.invitations(id,coach_id,email_digest,token_digest,expires_at,created_at) values ($1::uuid,$2,sha256($1::text::bytea),sha256($1::text::bytea),now()+interval '3 days',now()-interval '4 days')",[invitation,user]);
+    await db.query("insert into auth.email_outbox(idempotency_key,kind,recipient_email,subject,body_text,status,delivery_status) values ($1,'invite','invited@example.invalid','s',$2,'sent','delivered')",["invitation:"+invitation,"x: "+link+"\n\ny"]);
+    expect((await Promise.all([stageInvitationReminders(),stageInvitationReminders()])).reduce((a,b)=>a+b)).toBe(1);
+    expect(await stageInvitationReminders()).toBe(0);
+    const reminder=(await db.query("select recipient_email,body_text from auth.email_outbox where idempotency_key=$1",["invitation-reminder:"+invitation])).rows[0];
+    expect(reminder.recipient_email).toBe("invited@example.invalid");
+    expect(reminder.body_text).toContain(link+"\n");
   } finally {await db.end();await pool.end();}
 });

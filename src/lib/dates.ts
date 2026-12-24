@@ -75,3 +75,9 @@ export function localDateTimeUtc(isoDate: string, hhmm: string, tz = TZ): Date {
 export function addDaysIso(isoDate: string, days: number): string {
   const d = new Date(isoDate + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10);
 }
+
+/** Full years on the given local date. Born on 29 February: a year older on 1 March in other years. */
+export function ageOn(birthDate: string, today = localDate(new Date())): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || birthDate > today) return null;
+  return Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4)) - (today.slice(5) < birthDate.slice(5) ? 1 : 0);
+}
