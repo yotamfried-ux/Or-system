@@ -1,3 +1,4 @@
+import { isUuid } from "@/lib/uuid";
 import {asUser} from "@/server/trainee";
 import { outline } from "@/lib/programs/training";
 import { defaults, recommendations } from "@/server/training";
@@ -16,7 +17,7 @@ export default async function ProgramBuilderPage({ params,searchParams }: { para
   await requireCoach();
   const { id } = await params;
   const isNew = id === "new";
-  if (!isNew && !/^[0-9a-f-]{36}$/.test(id)) notFound();
+  if (!isNew && !isUuid(id)) notFound();
   const storeDb = await requestDb();
   const [lib, clients, prefs] = await Promise.all([
     options("exercise","",1), options("client","",1), defaults()
@@ -27,7 +28,7 @@ export default async function ProgramBuilderPage({ params,searchParams }: { para
   if(isNew) {
     const {kind,who,draft}=await searchParams;
     if(draft) {
-      if(!/^[a-f0-9-]{36}$/.test(draft)) notFound();
+      if(!isUuid(draft)) notFound();
       const {rows}=await asUser(db=>db.query<{v:{name:string;audience:string;category:string;revision:number;workouts:Parameters<typeof fromStored>[0]}|null}>(
         "select or_private.training_draft_page($1,0) v",[draft]));
       const saved=rows[0].v;

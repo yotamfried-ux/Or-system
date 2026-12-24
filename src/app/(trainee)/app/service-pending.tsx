@@ -7,7 +7,7 @@ import "./service-pending.css";
 
 /** A registered, onboarded trainee whose coaching service has not been started by Or yet. Nothing paid is shown or
  *  unlocked here; the page explains exactly what happens next. Entitlement is decided by the database. */
-export function ServicePending({ name }: { name: string }) {
+export function ServicePending({ name, certificate }: { name: string; certificate: boolean }) {
   const steps: [string, string, "done" | "now" | "next"][] = [
     ["החשבון נפתח", "כתובת האימייל אושרה והחשבון שלך פעיל.", "done"],
     ["שאלון ההיכרות", "הפרטים והחתימות נשמרו אצל אור.", "done"],
@@ -22,6 +22,7 @@ export function ServicePending({ name }: { name: string }) {
         <h2 id="sp-t" className="display">החשבון מוכן. השירות עוד לא הופעל</h2>
         <p>שאלון ההיכרות התקבל. אור תעבור עליו ותחזור אלייך לגבי המסלול. רק אחרי שהמסלול מופעל, התוכנית האישית והאימונים נפתחים כאן. שום חיוב לא מתבצע דרך האפליקציה.</p>
       </section>
+      {certificate && <p className="banner banner--info"><Icon name="info" size={18} /><span>בהצהרת הבריאות סומנה תשובה ״כן״, ולכן צריך לצרף אישור רפואי. <Link href="/app/account#health">לצירוף האישור</Link></span></p>}
       <section className="panel" aria-labelledby="sp-steps">
         <div className="panel-title"><h2 id="sp-steps">איפה זה עומד</h2></div>
         <ol className="sp-steps">

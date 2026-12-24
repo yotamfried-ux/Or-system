@@ -28,11 +28,25 @@ Everything still open in OR-system, updated 2026-12-24. Live commit when written
 | 11 | Follow-up questionnaires for everyone | Coach | Save "שאלוני מעקב לכולן" once in the settings. Until then they are not sent automatically. |
 | 12 | Exercise demonstrations | Coach | Review the 18 that were assembled from other drawings. They are listed in [exercise demos](../content/exercise-demos.md). |
 | 13 | Two-step sign-in | Coach | Confirm that it is on for the coach account. |
-| 18 | Medical certificate after a "yes" | Owner | Decided 24.12.2026: the application does not ask the trainee for a certificate and does not take one. The coach reads the signed declaration on the client page, is alerted to a "yes" on the home page, and decides herself. The signed declaration still carries the client's own sentence that a certificate must be attached; whether to change that wording is open. The older upload endpoint stays closed: no medical policy is approved. |
+| 18 | Medical certificate after a "yes" | Client | Built as the client's document asks: the trainee attaches a certificate from the last three months, and the coach reads the declaration and the certificate on the client page. What happens around it is not in the document; see [the procedures that are missing](#procedures-missing-from-the-clients-document). |
 | 14 | Real iPhone | Owner | Go through joining, a workout, a check-in and messages on a physical iPhone. Only emulation was tested. |
 | 15 | Mail key | Resend account owner | Replace the Resend key if it was ever sent in a chat, store the new one in Secret Manager, deploy, send one test message, then revoke the old key. Remove copies kept outside Secret Manager. |
 | 16 | Protection of `main` | Repository admin | Require a pull request and the CI checks before merging. Confirm that `auto-merge.yml` still works. |
 | 17 | Old draft pull requests | Owner | Decide whether to close #73 and #74. |
+
+## Procedures missing from the client's document
+
+The client's intake document (parts ד and ו) says three things about certificates: a "yes" needs one, it must be from the last three months, and it must approve physical activity. The declaration is valid for two years. The rest is not written anywhere. The application therefore decides nothing on its own: it shows the coach what was filled in and attached, and blocks nobody. Each row needs an answer from the client, and possibly from a lawyer.
+
+| # | Question without an answer | What the application does until then |
+|---|---|---|
+| M1 | May a trainee start or go on training before the certificate arrives? Part ו speaks of "the required approvals" before the start without naming them. | Training is open. The trainee sees an open task, and the coach sees that no certificate was attached. |
+| M2 | Who checks the certificate, and against what? | The coach can open it. No approval is recorded. |
+| M3 | What happens when a certificate is unsuitable, unclear or limits the activity? | The coach writes to the trainee in the chat. |
+| M4 | What happens when a trainee does not attach one, and after how long? | The task stays open. No reminder is sent. |
+| M5 | Does a certificate have to be renewed during the two years of the declaration? | It is not asked for again until a new declaration is signed. |
+| M6 | What happens when something changes in the middle, such as an injury, a pregnancy or a new medicine? | The trainee reports pain or writes in the chat. A new declaration is not requested. |
+| M7 | How long are certificates kept after the coaching ends, and who may ask for them? | They are kept with the declaration. The general retention decision is O08. |
 
 ## Owner decisions, closed on purpose
 

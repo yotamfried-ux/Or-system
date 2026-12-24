@@ -1,3 +1,4 @@
+import { certificateState } from "@/server/certificate";
 import { missingDocuments } from "@/lib/onboarding";
 import { preferences } from "@/server/trainee";
 import { Guide } from "@/components/guide";
@@ -31,7 +32,9 @@ export default async function TraineeHome() {
     serviceAccess(),
   ]);
   if (due.health || due.terms) redirect("/onboarding");
-  if (!access?.entitled) return <ServicePending name={name} />;
+  const certificate = await certificateState(s.relationshipId);
+  const needsCertificate = certificate.needed && certificate.files.length === 0;
+  if (!access?.entitled) return <ServicePending name={name} certificate={needsCertificate} />;
 
   const prefs=await preferences(s.relationshipId);
   const week = weekRange();
@@ -125,11 +128,12 @@ export default async function TraineeHome() {
           <section className="panel" id="checkins" aria-labelledby="tk-t">
             <div className="panel-title"><h2 id="tk-t">מחכה לך</h2></div>
             <ul className="list">
+              {needsCertificate && <li className="th-task"><div><b>לצרף אישור רפואי</b><span className="meta">כי סומנה תשובה ״כן״ בהצהרת הבריאות</span></div><Link className="btn btn--sm btn--quiet" href="/app/account#health">לצירוף</Link></li>}
               {checkins?.map(checkin=>(
                 <li key={checkin.id} className="th-task"><div><b>שאלון מעקב {(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000===7?"שבועי":(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000>=28?"חודשי":""}</b><span className="meta">{checkin.status === "overdue" ? "המועד עבר — אפשר עדיין למלא" : `מתאריך ${formatShortDate(checkin.scheduled_date + "T12:00:00Z")}`}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${checkin.id}`}>למילוי</Link></li>
               ))}
               {dueMeasures.length > 0 && <li className="th-task"><div><b>הגיע הזמן למדוד {dueMeasures.map((d) => d.label).join(" ו")}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">למדידה</Link></li>}
-              {!checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
+              {!needsCertificate && !checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
             </ul>
           </section>
         </div>

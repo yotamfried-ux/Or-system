@@ -125,7 +125,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
                / case when n.kind in ('pain_reported','checkin_pain') then 1 else 50 end as batch
       from notifications n join coach_trainees t on t.id=n.relationship_id
       where n.read_at is null and n.recipient_id=t.coach_id and t.active
-        and n.kind in ('pain_reported','checkin_pain','checkin_low_score','checkin_overdue','self_signup_ready','inactivity','health_declared')
+        and n.kind in ('pain_reported','checkin_pain','checkin_low_score','checkin_overdue','self_signup_ready','inactivity','health_declared','certificate_attached')
         and (not $4::boolean or n.kind in ('pain_reported','checkin_pain'))
     ), candidates as materialized (
       select kind, relationship_id, max(created_at) as created_at,
@@ -133,7 +133,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
              (array_agg(dedupe_key order by created_at desc,id))[1] as dedupe,
              null::date as ends,null::integer as remaining,
              case kind when 'pain_reported' then 0 when 'checkin_pain' then 0
-                       when 'checkin_low_score' then 1 when 'health_declared' then 1 when 'self_signup_ready' then 3 else 4 end as priority
+                       when 'checkin_low_score' then 1 when 'health_declared' then 1 when 'certificate_attached' then 1 when 'self_signup_ready' then 3 else 4 end as priority
       from ranked group by kind,relationship_id,batch
       union all
       select 'ending',m.relationship_id,null,
@@ -172,6 +172,8 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
         href:profile+"?tab=tracking&checkin="+encodeURIComponent(subject)+"#cks-t",action:"לשאלון"};
       case "health_declared": return {...base,kind:"health_clearance",what:"סומנה תשובה ״כן״ בהצהרת הבריאות",
         href:profile+"#health",action:"לצפייה בהצהרה"};
+      case "certificate_attached": return {...base,kind:"health_clearance",what:"צורף אישור רפואי",
+        href:profile+"#health",action:"לצפייה באישור"};
       case "self_signup_ready": return {...base,kind:"new_signup",what:"נרשמה בעצמה והשלימה את שאלון ההיכרות · ממתינה לבחירת מסלול",
         href:profile+"?tab=membership",action:"לבחירת מסלול"};
       case "inactivity": return {...base,kind:"inactivity",what:"ללא פעילות בתקופת המעקב",

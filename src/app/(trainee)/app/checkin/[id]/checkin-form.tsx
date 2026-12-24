@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { submitCheckin, type CheckinAnswers } from "./actions";
@@ -24,7 +25,7 @@ export function CheckinForm({ id, proteinMode,weekly,monthly }: { weekly:boolean
       const a = { outlook:v.outlook??"", ...(weekly?{preparation:v.preparation??"",protein_goal:v.protein_goal??""}:{}), ...(monthly?{measurements:cm}:{}), weight_kg: num("weight_kg") ?? 0, average_steps: num("average_steps"), protein_grams: proteinMode === "hidden" ? null : num("protein_grams"),
         energy: Number(v.energy), sleep: Number(v.sleep), load: Number(v.load), recovery: Number(v.recovery), hunger: Number(v.hunger), fullness: Number(v.fullness), habits: Number(v.habits),
         pain, pain_notes: pain ? (v.pain_notes ?? "") : null, worked: v.worked ?? "", challenge: v.challenge ?? "" } as CheckinAnswers;
-      start(async () => { const r = await submitCheckin(id, a); if (r.ok) { setMsg({ ok: true, text: "השאלון נשלח לאור." }); router.refresh(); } else setMsg({ ok: false, text: r.message }); }); }}>
+      start(async () => { const r = await attempt(() => submitCheckin(id, a)); if (r.ok) { setMsg({ ok: true, text: "השאלון נשלח לאור." }); router.refresh(); } else setMsg({ ok: false, text: r.message }); }); }}>
       <p className="req-key"><b aria-hidden="true">*</b> שדה חובה</p>
       <fieldset className="panel stack"><legend className="ck-legend">מדדים</legend>
         {monthly&&<div className="ck-row">{measurements.map(([k,label])=><label key={k} className="field">{label} בס״מ<input className="input" inputMode="decimal" value={v[k]??""} onChange={e=>setV({...v,[k]:e.target.value})}/></label>)}</div>}

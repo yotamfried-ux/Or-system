@@ -5,6 +5,7 @@ import { requireTrainee, serviceAccess } from "@/lib/session";
 import { Icon } from "@/components/ui/icons";
 import { requestDb } from "@/lib/db/server";
 import { must } from "@/lib/db/must";
+import { certificateState } from "@/server/certificate";
 import { activeHealth, activeTerms, missingDocuments } from "@/lib/onboarding";
 import { Wordmark } from "@/components/ui/brand";
 import { Wizard } from "./wizard";
@@ -47,7 +48,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
         : selfRegistered
         ? "שלושה שלבים קצרים. אחר כך אור עוברת על הפרטים וחוזרת אלייך לגבי המסלול המתאים. אפשר לשמור טיוטה ולחזור להמשך."
         : "שלושה שלבים קצרים, ואז אור בונה לך תוכנית אישית. אפשר לשמור טיוטה ולחזור להמשך."}</p></header>
-      <Wizard signOnly={!!due} onboardingNotice={await pendingNotice("onboarding")} healthNotice={await pendingNotice("health")} initial={initial} revision={Number(ob?.revision ?? 0)} assignedTier={assignedTier} health={health} healthDone={healthDone} termsByTier={termsByTier} termsDone={termsDone} />
+      <Wizard signOnly={!!due} onboardingNotice={await pendingNotice("onboarding")} healthNotice={await pendingNotice("health")} initial={initial} revision={Number(ob?.revision ?? 0)} assignedTier={assignedTier} health={health} healthDone={healthDone} certificate={await certificateState(s.relationshipId)} termsByTier={termsByTier} termsDone={termsDone} />
     </div>
   );
 }

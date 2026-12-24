@@ -2,7 +2,7 @@ begin;
 set local timezone='Asia/Jerusalem';
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(28);
+select plan(45);
 insert into auth.users(id,email) select ('97000000-0000-4000-8000-00000000000'||n)::uuid,'n0.'||n||'@example.test' from generate_series(1,4) n;
 insert into auth.sessions(id,user_id) select ('97000000-0001-4000-8000-00000000000'||n)::uuid,('97000000-0000-4000-8000-00000000000'||n)::uuid from generate_series(1,4) n;
 \set coach '97000000-0000-4000-8000-000000000001'
@@ -90,5 +90,34 @@ select is((select count(*) from public.notifications where relationship_id=:'rel
 set local request.jwt.claims=:'c2';
 select throws_ok(format('select or_private.client_declaration(%L)',:'rel'),'42501','relationship_unavailable','another coach cannot read it');
 reset role;
+
+-- The certificate attached to it.
+\set png '\\x89504e470d0a1a0a0000000000000000'
+\set cert '97000000-0005-4000-8000-000000000001'
+select or_private.today() as today,(or_private.today()-interval '3 months')::date-3 as stale \gset
+set local role authenticated;
+set local request.jwt.claims=:'t1';
+select is(or_private.certificate_state(:'rel'),'{"needed":true,"files":[]}'::jsonb,'a yes needs a certificate');
+select throws_ok(format('select or_private.attach_certificate(%L,%L,%L,%L,%L)',:'rel',:'cert',:'today'::date+1,'image/png',:'png'),'22023','certificate_date','not issued in the future');
+select throws_ok(format('select or_private.attach_certificate(%L,%L,%L,%L,%L)',:'rel',:'cert',:'stale'::date,'image/png',:'png'),'22023','certificate_date','not older than three months');
+select lives_ok(format('select or_private.attach_certificate(%L,%L,%L,%L,%L)',:'rel',:'cert',:'today','image/png',:'png'),'its trainee attaches it');
+select lives_ok(format('select or_private.attach_certificate(%L,%L,%L,%L,%L)',:'rel',:'cert',:'today','image/png',:'png'),'sending it again changes nothing');
+select throws_ok(format('select or_private.attach_certificate(%L,%L,%L,%L,%L)',:'rel',:'cert',:'today'::date-1,'image/png',:'png'),'22023','invalid_certificate','an id belongs to one file');
+select is(jsonb_array_length(or_private.certificate_state(:'rel')->'files'),1,'one file is kept');
+select throws_ok('select * from or_private.certificates','42501',null,'the table is closed');
+set local request.jwt.claims=:'t2';
+select is((select count(*) from or_private.certificate_file(:'cert')),0::bigint,'another trainee gets no file');
+select throws_ok(format('select or_private.certificate_state(%L)',:'rel'),'42501','relationship_unavailable','nor its state');
+select throws_ok(format('select or_private.remove_certificate(%L)',:'cert'),'42501','relationship_unavailable','nor removes it');
+set local request.jwt.claims=:'c2';
+select is((select count(*) from or_private.certificate_file(:'cert')),0::bigint,'another coach gets no file');
+set local request.jwt.claims=:'c1';
+select is((select file from or_private.certificate_file(:'cert')),:'png'::bytea,'the coach opens the exact file');
+select throws_ok(format('select or_private.remove_certificate(%L)',:'cert'),'42501','relationship_unavailable','the coach does not remove it');
+select is((select count(*) from public.notifications where relationship_id=:'rel' and kind='certificate_attached' and read_at is null),1::bigint,'the coach is told');
+set local request.jwt.claims=:'t1';
+select lives_ok(format('select or_private.remove_certificate(%L)',:'cert'),'its trainee takes out a wrong file');
+reset role;
+select is((select count(*) from public.notifications where relationship_id=:'rel' and kind='certificate_attached' and read_at is null),0::bigint,'and the alert goes with it');
 select * from finish();
 rollback;

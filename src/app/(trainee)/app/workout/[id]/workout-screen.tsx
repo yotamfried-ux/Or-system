@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import {Notice} from "@/components/collection/notice";
 import type {CollectionNotice} from "@/server/collection";
 import Link from "next/link";
@@ -325,7 +326,7 @@ function PainDialog({ calendarWorkoutId,notice }: { notice:CollectionNotice|null
             <form className="stack" style={{ marginTop: 16 }} onSubmit={async (e) => {
               e.preventDefault(); setState("sending");
               const notes = String(new FormData(e.currentTarget).get("notes") ?? "");
-              const r = await reportPain(calendarWorkoutId, notes, opId);
+              const r = await attempt(() => reportPain(calendarWorkoutId, notes, opId));
               setState(r.ok ? "sent" : "error");
             }}>
               <div className="field"><label htmlFor="pain-notes">מה מרגישים ואיפה?</label><textarea id="pain-notes" name="notes" className="textarea" required maxLength={2000} /></div>

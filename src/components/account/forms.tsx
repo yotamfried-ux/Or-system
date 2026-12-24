@@ -1,9 +1,12 @@
 "use client";
+import { attemptState, noAnswer } from "@/lib/attempt";
 import { useActionState, useMemo } from "react";
 import qrcode from "qrcode-generator";
 import { NewPasswordPair, PasswordField } from "@/components/auth/password-field";
 import { Icon } from "@/components/ui/icons";
 import { beginFactor, cancelFactor, changePassword, confirmFactor, removeFactor, requestEmailChange, saveContact, saveName, type EnrolState, type FormState } from "@/server/account-actions";
+
+const dropped = (): FormState => ({ error: noAnswer, field: "form" });
 
 function FormError({ state }: { state: FormState }) {
   return state.field === "form" && state.error ? <p className="banner banner--urgent" role="alert"><Icon name="alert" size={18} />{state.error}</p> : null;
@@ -11,7 +14,7 @@ function FormError({ state }: { state: FormState }) {
 const err = (s: FormState, f: string) => (s.field === f ? s.error : undefined);
 
 export function ChangePasswordForm({ temporary = false }: { temporary?: boolean }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(changePassword, {});
+  const [state, action, pending] = useActionState<FormState, FormData>(attemptState(changePassword, dropped), {});
   return (
     <form action={action} className="stack acct-form" noValidate>
       <PasswordField name="current" label={temporary ? "הסיסמה הזמנית" : "סיסמה נוכחית"} autoComplete="current-password" error={err(state, "current")} />
@@ -23,7 +26,7 @@ export function ChangePasswordForm({ temporary = false }: { temporary?: boolean 
 }
 
 export function EmailChangeForm({ current, available }: { current: string; available: boolean }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(requestEmailChange, {});
+  const [state, action, pending] = useActionState<FormState, FormData>(attemptState(requestEmailChange, dropped), {});
   if (!available) return <p className="muted">שינוי כתובת האימייל יתאפשר כששליחת האימיילים מהמערכת תופעל, כי הכתובת החדשה צריכה לאשר את עצמה בקישור. עד אז אפשר לבקש את השינוי מהצוות הטכני.</p>;
   if (state.ok) return <p className="banner banner--ok" role="status"><Icon name="check" size={18} />{state.ok}</p>;
   return (
@@ -49,8 +52,8 @@ function Qr({ text }: { text: string }) {
 }
 
 export function FactorEnrol({ replacing }: { replacing: boolean }) {
-  const [start, startAction, starting] = useActionState<EnrolState, FormData>(beginFactor, {});
-  const [conf, confAction, confirming] = useActionState<FormState, FormData>(confirmFactor, {});
+  const [start, startAction, starting] = useActionState<EnrolState, FormData>(attemptState(beginFactor, dropped), {});
+  const [conf, confAction, confirming] = useActionState<FormState, FormData>(attemptState(confirmFactor, dropped), {});
   if (!start.seed) return (
     <form action={startAction} className="stack acct-form" noValidate>
       <p>{replacing ? "בהחלפה, הקודים מהאפליקציה הקודמת מפסיקים לעבוד מיד, והאפליקציה החדשה פעילה אחרי אישור הקוד הראשון." : "כדי להתחיל, מאשרים את הסיסמה הנוכחית. מיד אחר כך יוצג קוד QR לסריקה."}</p>
@@ -95,7 +98,7 @@ function Saved({ text }: { text?: string }) {
 }
 
 export function NameForm({ current }: { current: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(saveName, {});
+  const [state, action, pending] = useActionState<FormState, FormData>(attemptState(saveName, dropped), {});
   return (
     <form action={action} className="stack-sm acct-form" noValidate>
       <div className="field">
@@ -113,7 +116,7 @@ export function NameForm({ current }: { current: string }) {
 }
 
 export function ContactForm({ phone, city }: { phone: string; city: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(saveContact, {});
+  const [state, action, pending] = useActionState<FormState, FormData>(attemptState(saveContact, dropped), {});
   return (
     <form action={action} className="stack acct-form" noValidate>
       <div className="acct-pair">
@@ -138,7 +141,7 @@ export function ContactForm({ phone, city }: { phone: string; city: string }) {
 }
 
 export function RemoveFactorForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(removeFactor, {});
+  const [state, action, pending] = useActionState<FormState, FormData>(attemptState(removeFactor, dropped), {});
   return (
     <form action={action} className="stack acct-form" noValidate>
       <p>אחרי הניתוק, הכניסה לחשבון תהיה עם סיסמה בלבד. אפשר לחבר אפליקציה מחדש בכל רגע.</p>

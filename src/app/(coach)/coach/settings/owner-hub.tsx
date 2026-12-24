@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buildPiReport, saveAndPublishBusinessSetting, updatePiControls } from "./actions";
@@ -37,13 +38,13 @@ export function BusinessProfileForm({ snap }: { snap: BusinessSettingSnap }) {
     e.preventDefault();
     setMsg(null);
     startTransition(async () => {
-      const res = await saveAndPublishBusinessSetting(
+      const res = await attempt(() => saveAndPublishBusinessSetting(
         "profile",
         { business_name: name.trim(), ...(phone.trim() && {contact_phone:phone.trim()}),
           ...(email.trim() && {contact_email:email.trim()}), locale:"he-IL", time_zone:"Asia/Jerusalem" },
         "עדכון פרופיל עסקי ושפה",
         base.currentId, base.draft?.id, base.draft?.revision,
-      );
+      ));
       setMsg(res.ok ? "פרופיל העסק פורסם ונשמר." : res.message);
       if (res.ok) { published(res.data); router.refresh(); }
     });
@@ -79,13 +80,13 @@ export function NotificationPrefsForm({ snap }: { snap: BusinessSettingSnap }) {
     e.preventDefault();
     setMsg(null);
     startTransition(async () => {
-      const res = await saveAndPublishBusinessSetting(
+      const res = await attempt(() => saveAndPublishBusinessSetting(
         "notifications",
         { quiet_hours:{ start: quietStart, end: quietEnd },
           ...(typeof lead === "number" && {reminder_lead_minutes:lead}) },
         "עדכון העדפות התראה ושעות שקט",
         base.currentId, base.draft?.id, base.draft?.revision,
-      );
+      ));
       setMsg(res.ok ? "העדפות ההתראות נשמרו." : res.message);
       if (res.ok) { published(res.data); router.refresh(); }
     });
@@ -156,7 +157,7 @@ export function ProductIntelligencePanel({
   function saveControls() {
     setMsg(null);
     startTransition(async () => {
-      const res = await updatePiControls(localM, researchE);
+      const res = await attempt(() => updatePiControls(localM, researchE));
       setMsg(res.ok ? "ההגדרות נשמרו." : res.message);
       if (res.ok) router.refresh();
     });
@@ -165,7 +166,7 @@ export function ProductIntelligencePanel({
   function runAggregateBuild() {
     setMsg(null);
     startTransition(async () => {
-      const res = await buildPiReport(closedMonth);
+      const res = await attempt(() => buildPiReport(closedMonth));
       setMsg(res.ok ? "מצב הדוח כעת — "+(stateLabel[(res.data as {state:string}).state]??"לא ידוע") : res.message);
       if (res.ok) router.refresh();
     });

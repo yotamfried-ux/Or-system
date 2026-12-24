@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import {auditState,reflow} from "../accessibility/check";
 import {expect,test} from "@playwright/test";
 import {randomUUID} from "node:crypto";
@@ -53,12 +54,14 @@ test("a trainee resumes a partial draft, acknowledges current notices, and the c
   const questions=page.locator("fieldset.hf-q");
   for(let i=0;i<await questions.count();i++) await questions.nth(i).getByRole("radio",{name:i?"לא":"כן",exact:true}).check();
   const sign=page.getByRole("button",{name:"חתימה על ההצהרה"});
-  await expect(page.getByText("אור רואה את התשובות ואת הפירוט")).toBeVisible();
+  await expect(page.getByText("אור רואה את התשובות, את הפירוט ואת האישור הרפואי")).toBeVisible();
   await sign.click();
   await expect(page.locator("textarea:invalid")).toHaveCount(1);
   await page.locator("textarea:invalid").fill("פירוט סינתטי");
   await sign.click();
   await expect(page.getByText("יש הצהרת בריאות בתוקף")).toBeVisible();
+  // The certificate is offered right away, and joining goes on without it.
+  await expect(page.getByRole("form",{name:"צירוף אישור רפואי"})).toBeVisible();
   await page.reload();
   await expect(page.locator("#ob-tier")).toHaveValue("basic");
   await page.getByRole("button",{name:"שמירה והמשך"}).click();
@@ -70,11 +73,8 @@ test("a trainee resumes a partial draft, acknowledges current notices, and the c
   expect(sql(`select count(*) from health_declarations h join declaration_details d on d.declaration_id=h.id where relationship_id='${rel}' and h.clearance_required and d.details='פירוט סינתטי'`)).toBe("1");
   expect(sql(`select count(*) from medical_clearances where relationship_id='${rel}'`)).toBe("0");
   expect(sql(`select count(*) from consents where relationship_id='${rel}'`)).toBe("1");
-  // The trainee is not asked for a certificate, anywhere outside the declaration's own text.
-  for(const path of ["/app","/app/account"]) {
-    await page.goto(path);
-    await expect(page.locator("main")).not.toContainText("אישור רפואי");
-  }
+  await expect(page.getByText("לצרף אישור רפואי")).toBeVisible();
+  await page.goto("/app/account");
   await expect(page.locator("#health")).toContainText("אור רואה את התשובות והפירוט");
   const other=await (await browser.newContext({...info.project.use,baseURL})).newPage();
   try {
@@ -86,6 +86,40 @@ test("a trainee resumes a partial draft, acknowledges current notices, and the c
     await expect(panel).toContainText("סומנה תשובה ״כן״ בלפחות שאלה אחת");
     await expect(panel).toContainText("פירוט סינתטי");
     await expect(panel.locator(".cp-yes")).toHaveCount(1);
+    await expect(panel).toContainText("עוד לא צורף אישור רפואי");
+    // The certificate: an old date is explained, a real one reaches Or, and a wrong file can be taken out.
+    const bytes=await sharp({create:{width:64,height:48,channels:3,background:"#eeeeee"}}).png().toBuffer();
+    const form=page.getByRole("form",{name:"צירוף אישור רפואי"});
+    await form.getByLabel("תאריך הנפקת האישור").fill("2020-01-01");
+    await page.locator("#ce-file").setInputFiles({name:"synthetic.png",mimeType:"image/png",buffer:bytes});
+    await auditState(page,"/app/account certificate");
+    await reflow(page,"/app/account certificate");
+    if(process.env.SHOTS) await page.locator("#health").screenshot({path:process.env.SHOTS+"/trainee-"+info.project.name+".png"});
+    await form.getByRole("button",{name:"צירוף האישור"}).click();
+    await expect(page.locator("#health").getByRole("alert")).toContainText("3 החודשים האחרונים");
+    await form.getByLabel("תאריך הנפקת האישור").fill(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem"}).format(new Date()));
+    await page.context().setOffline(true);
+    await form.getByRole("button",{name:"צירוף האישור"}).click();
+    await expect(page.locator("#health").getByRole("alert")).toContainText("הפרטים נשארו כאן");
+    await page.context().setOffline(false);
+    await form.getByRole("button",{name:"צירוף האישור"}).click();
+    await expect(page.locator("#health").getByRole("status")).toContainText("אור רואה אותו");
+    await page.goto("/app");
+    await expect(page.getByText("לצרף אישור רפואי")).toHaveCount(0);
+    await other.goto("/coach");
+    await expect(other.getByText("צורף אישור רפואי")).toBeVisible();
+    await other.getByRole("link",{name:"לצפייה באישור"}).click();
+    if(process.env.SHOTS) await panel.screenshot({path:process.env.SHOTS+"/coach-"+info.project.name+".png"});
+    const link=panel.getByRole("link",{name:"צפייה במסמך"});
+    const got=await other.evaluate(async url=>{
+      const r=await fetch(url);
+      return {status:r.status,cache:r.headers.get("cache-control"),bytes:[...new Uint8Array(await r.arrayBuffer())]};
+    },(await link.getAttribute("href"))!);
+    expect({status:got.status,cache:got.cache}).toEqual({status:200,cache:"private, no-store"});
+    expect(Buffer.compare(Buffer.from(got.bytes),bytes)).toBe(0);
+    const [opened]=await Promise.all([other.waitForEvent("popup"),link.click()]);
+    await expect(opened.locator("img")).toBeVisible();
+    await opened.close();
     await auditState(other,"/coach/clients declaration");
     await reflow(other,"/coach/clients declaration");
   } finally { await other.context().close(); }

@@ -1,9 +1,11 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/icons";
 import { guideTo } from "@/components/required-guide";
 import { classifications, groupLabels, groupProblem, groupRule, setProblem, toPayload, validate, type ExerciseRx, type Group, type GroupType, type SetRx, type Workout } from "@/lib/programs/model";
+import { clearDraft, readDraft, writeDraft, type LocalDraft } from "./local-draft";
 import { usePicker } from "./picker";
 import type {Options, Choice} from "./options";
 import { publishProgram,saveTemplate } from "../actions";
@@ -11,7 +13,6 @@ import { publishProgram,saveTemplate } from "../actions";
 type Lib = { id: string; name: string; category: string };
 const uid = () => crypto.randomUUID();
 import { prescribed, reducedVolume, type Defaults } from "@/lib/programs/training";
-const num = (v: string): number | "" => (v.trim() === "" ? "" : Number(v));
 
 type Message = { kind: "ok" | "error"; text: string };
 // Publishing or saving a new program moves to its own address, which mounts this screen again. The confirmation goes along.
@@ -28,7 +29,15 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
   const [workouts, changeWorkouts] = useState<Workout[]>(initialWorkouts.length ? initialWorkouts : [{ uid: uid(), key: "A", name: "אימון A", classification: "full_body", groups: [] }]);
   const [draftRevision,setDraftRevision]=useState(template?.revision??0);
   const [reviewable,setReviewable]=useState(Boolean(template?.revision));
-  function setWorkouts(value: React.SetStateAction<Workout[]>) { setApproved(false); setReviewable(false); changeWorkouts(value); }
+  // What was not published stays in this browser, so a refresh or a closed tab does not lose it.
+  const draftKey = version ? programId : template ? "template-" + template.kind : "new";
+  const [changed, setChanged] = useState(false);
+  const [found, setFound] = useState<LocalDraft | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the browser's storage can be read only after mounting
+  useEffect(() => { setFound(readDraft(draftKey, version)); }, [draftKey, version]);
+  useEffect(() => { if (changed) writeDraft(draftKey, { version, name, workouts }); }, [changed, draftKey, version, name, workouts]);
+  const published = () => { clearDraft(draftKey); setChanged(false); setFound(null); };
+  function setWorkouts(value: React.SetStateAction<Workout[]>) { setChanged(true); setFound(null); setApproved(false); setReviewable(false); changeWorkouts(value); }
   const [active, setActive] = useState(0);
   const exercises = usePicker("exercise",library);
   const customers = usePicker("client",clients);
@@ -64,6 +73,7 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
       try {
         const r=await saveTemplate(programId,draftRevision,name.trim(),toPayload(workouts),template.who,template.kind);
         if(!r.ok){setMsg({kind:"error",text:r.message});return;}
+        published();
         setApproved(false);
         setDraftRevision(r.data.revision);
         setReviewable(false);
@@ -92,8 +102,8 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
     if((original || template) && !approved) return;
     if (problems.length) { setMsg({ kind: "error", text: "יש לתקן את הנקודות שמסומנות לפני פרסום." }); showProblem(); return; }
     start(async () => {
-      const r = await publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null, original ? {approved} : null, template ? {approved,revision:draftRevision} : null);
-      if (r.ok) { setOriginal(null); setApproved(false); setMsg({ kind: "ok", text: `גרסה ${r.data.version} פורסמה${assignTo ? " ושויכה" : ""}. מתאמנות עם גרסה קודמת ממשיכות איתה עד שיוך חדש.` }); router.replace(`/coach/programs/${programId}`); router.refresh(); }
+      const r = await attempt(() => publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null, original ? {approved} : null, template ? {approved,revision:draftRevision} : null));
+      if (r.ok) { published(); setOriginal(null); setApproved(false); setMsg({ kind: "ok", text: `גרסה ${r.data.version} פורסמה${assignTo ? " ושויכה" : ""}. מתאמנות עם גרסה קודמת ממשיכות איתה עד שיוך חדש.` }); router.replace(`/coach/programs/${programId}`); router.refresh(); }
       else setMsg({ kind: "error", text: r.message });
     });
   }
@@ -106,7 +116,7 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
           <p className="meta">{version ? <>גרסה מפורסמת אחרונה: <bdi className="num">{version}</bdi> · פרסום יוצר גרסה <bdi className="num">{version + 1}</bdi></> : template?"תוכנית חדשה · טיוטה לבדיקה":"תוכנית חדשה · טיוטה במכשיר עד הפרסום"}</p>
           <h1 className="sr-only">{isNewTitle(name)}</h1>
           <label className="sr-only" htmlFor="pname">שם התוכנית</label>
-          <input id="pname" className="pb-title" value={name} onChange={(e) => { setApproved(false); setReviewable(false); setName(e.target.value); setMsg(null); }} placeholder="שם התוכנית" maxLength={160} />
+          <input id="pname" className="pb-title" value={name} onChange={(e) => { setChanged(true); setFound(null); setApproved(false); setReviewable(false); setName(e.target.value); setMsg(null); }} placeholder="שם התוכנית" maxLength={160} />
         </div>
         <div className="row">
           <div className="stack-sm pb-clients">
@@ -141,6 +151,10 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
           <button className="btn btn--quiet" onClick={()=>{setWorkouts(original);setActive(0);setOriginal(null);}}>חזרה לתוכנית לפני ההפחתה</button>
         </>}
       </section>}
+      {found && <div className="banner banner--info" role="status"><Icon name="info" /><div className="stack-sm">
+        <span>נשמרו במכשיר הזה שינויים שלא פורסמו{found.name.trim() ? <> ב״<bdi>{found.name.trim()}</bdi>״</> : null}.</span>
+        <span className="row"><button type="button" className="btn btn--sm btn--quiet" onClick={() => { const d = found; setActive(0); setName(d.name); setWorkouts(d.workouts); }}>המשך מהשינויים האלה</button>
+          <button type="button" className="btn btn--sm btn--ghost" onClick={published}>מחיקה</button></span></div></div>}
       <div id="pb-status" aria-live="polite">
         {msg && <p className={`banner ${msg.kind === "ok" ? "banner--ok" : "banner--urgent"}`} role={msg.kind === "ok" ? "status" : "alert"}><Icon name={msg.kind === "ok" ? "check" : "alert"} />{msg.text}</p>}
       </div>
@@ -150,7 +164,7 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
           <div className="tabs" role="tablist" aria-label="אימונים בתוכנית">
             {workouts.map((x, i) => <button key={x.uid} role="tab" aria-selected={i === active} onClick={() => setActive(i)}>{"אימון\u00a0"}<bdi>{x.key}</bdi></button>)}
           </div>
-          <button className="btn btn--sm btn--quiet" style={{ justifySelf: "start" }} onClick={() => { const key = String.fromCharCode(65 + workouts.length); setWorkouts((a) => [...a, { uid: uid(), key, name: `אימון ${key}`, classification: "full_body", groups: [] }]); setActive(workouts.length); }}><Icon name="plus" size={16} /> הוספת אימון לתוכנית</button>
+          <button className="btn btn--sm btn--quiet" style={{ justifySelf: "start" }} onClick={() => { const key = nextKey(workouts); setWorkouts((a) => [...a, { uid: uid(), key, name: `אימון ${key}`, classification: "full_body", groups: [] }]); setActive(workouts.length); }}><Icon name="plus" size={16} /> הוספת אימון לתוכנית</button>
 
           {w && (
             <div className="panel stack" role="tabpanel">
@@ -160,6 +174,10 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
                 <div className="field"><label htmlFor="wkey">מזהה</label><input id="wkey" className="input ltr" value={w.key} onChange={(e) => patchWorkout((x) => ({ ...x, key: e.target.value.toUpperCase() }))} maxLength={16} /></div>
               </div>
 
+              {workouts.length > 1 && <button type="button" className="btn btn--sm btn--ghost" style={{ justifySelf: "start" }} onClick={() => {
+                if (w.groups.length && !window.confirm(`להסיר את אימון ${w.key} עם כל התרגילים שבו?`)) return;
+                setWorkouts((all) => all.filter((_, i) => i !== active)); setActive(Math.max(0, active - 1)); setMsg(null);
+              }}><Icon name="trash" size={16} />הסרת האימון</button>}
               {w.groups.length === 0 && <div className="empty"><Icon name="dumbbell" size={28} /><h3>עדיין אין תרגילים</h3><p>בחרי תרגיל מהמאגר כדי להתחיל.</p></div>}
 
               {w.groups.map((g, gi) => {
@@ -198,7 +216,7 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
                             const field = (k: keyof SetRx, label: string, mode: "numeric" | "decimal" | "text" = "numeric") => (
                               <label className="pb-cell" role="cell"><span className="sr-only">{label}<span className="pb-cell__set">, סט {si + 1}</span></span>
                                 <input className="input num" inputMode={mode === "text" ? undefined : mode} value={(s[k] as string | number | undefined) ?? ""} aria-invalid={sp && (k === "reps" || k === "rest_seconds") ? true : undefined}
-                                  onChange={(ev) => patchExercise(gi, ei, (x) => ({ ...x, sets: x.sets.map((y, j) => (j === si ? { ...y, [k]: mode === "text" ? ev.target.value : num(ev.target.value) } : y)) }))} />
+                                  onChange={(ev) => patchExercise(gi, ei, (x) => ({ ...x, sets: x.sets.map((y, j) => (j === si ? { ...y, [k]: ev.target.value } : y)) }))} />
                               </label>
                             );
                             return (
@@ -237,4 +255,6 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
   );
 }
 
+/** The first free letter: after a removal the number of workouts no longer says which one that is. */
+const nextKey = (all: Workout[]) => Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)).find((k) => !all.some((x) => x.key === k)) ?? `W${all.length + 1}`;
 const isNewTitle = (name: string) => (name.trim() ? `עריכת תוכנית: ${name.trim()}` : "תוכנית חדשה");

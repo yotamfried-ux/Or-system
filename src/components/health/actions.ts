@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { requireTrainee } from "@/lib/session";
+import { isUuid } from "@/lib/uuid";
 import { asUser } from "@/server/trainee";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 
@@ -35,5 +36,14 @@ export async function shareDeclaration(id: string): Promise<ActionResult<null>> 
   try { await asUser((db) => db.query("select or_private.share_declaration($1)", [id])); }
   catch (error) { return toActionError(error as { message: string; code?: string }); }
   revalidatePath("/app/account");
+  return { ok: true, data: null };
+}
+
+export async function removeCertificate(id: string): Promise<ActionResult<null>> {
+  await requireTrainee();
+  if (!isUuid(id)) return toActionError(null);
+  try { await asUser((db) => db.query("select or_private.remove_certificate($1)", [id])); }
+  catch (error) { return toActionError(error as { message: string; code?: string }); }
+  revalidatePath("/app"); revalidatePath("/app/account"); revalidatePath("/onboarding");
   return { ok: true, data: null };
 }

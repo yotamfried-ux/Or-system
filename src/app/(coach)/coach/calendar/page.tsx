@@ -57,7 +57,7 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
           and ($3='' or strpos(lower(p.display_name),lower($3))>0)
         order by preferred desc,name,t.id,a.assigned_at desc,a.id limit 26 offset $4
       )
-      select s.rel as "relationshipId",s.name,s.id as "assignmentId",p.name as "programName",
+      select s.rel as "relationshipId",s.name,s.id as "assignmentId",p.name||' · גרסה '||s.program_version as "programName",
              coalesce((select jsonb_agg(jsonb_build_object('key',w->>'key','name',w->>'name') order by n)
                        from jsonb_array_elements(v.workouts) with ordinality t(w,n)),'[]') as workouts
       from visible s join programs p on p.id=s.program_id

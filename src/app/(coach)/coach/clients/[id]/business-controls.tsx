@@ -1,4 +1,5 @@
 "use client";
+import { attempt as answered } from "@/lib/attempt";
 import { useOutcome } from "./outcome";
 import { formatShortDate } from "@/lib/dates";
 import { useRef, useState, useTransition } from "react";
@@ -142,7 +143,7 @@ export function BookingRestrictionControls({
   function lift(id: string) {
     setMsg(null);
     startTransition(async () => {
-      const res = await liftBookingRestriction(id, relationshipId, liftReason);
+      const res = await answered(() => liftBookingRestriction(id, relationshipId, liftReason));
       setMsg(res.ok ? "ההגבלה הוסרה." : res.message);
       if (res.ok) router.refresh();
     });
@@ -216,7 +217,7 @@ export function CustomerContactEditor({
     e.preventDefault();
     setMsg(null);
     startTransition(async () => {
-      const res = await updateCustomerContact(relationshipId, shownRevision, form);
+      const res = await answered(() => updateCustomerContact(relationshipId, shownRevision, form));
       setMsg(res.ok ? "פרטי הקשר עודכנו." : res.message);
       if (res.ok) {setShownRevision(shownRevision+1); router.refresh();}
     });

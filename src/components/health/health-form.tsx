@@ -1,11 +1,12 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import { useState, useTransition } from "react";
 import { submitHealth } from "./actions";
 import {formatShortDate} from "@/lib/dates";
 import intake from "@/content/intake.json";
 import type { HealthContent } from "@/lib/onboarding";
 
-export function HealthForm({ content, defaultName, onDone }: { content: HealthContent; defaultName: string; onDone?: () => void }) {
+export function HealthForm({ content, defaultName, onDone }: { content: HealthContent; defaultName: string; onDone?: (positive: boolean) => void }) {
   const [pending, start] = useTransition();
   const [answers, setAnswers] = useState<Record<string, boolean | undefined>>({});
   const [name, setName] = useState(defaultName); const [req] = useState(() => crypto.randomUUID());
@@ -17,12 +18,12 @@ export function HealthForm({ content, defaultName, onDone }: { content: HealthCo
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); setMsg(null);
       if (missing) { setMsg({ ok: false, text: `נשארו ${missing} שאלות בלי תשובה.` }); return; }
-      start(async () => { const r = await submitHealth(content.id, answers as Record<string, boolean>, name, req, positive?details:"");
-        if (r.ok) { setMsg({ ok: true, text: "ההצהרה נחתמה, ואור רואה אותה." }); onDone?.(); }
+      start(async () => { const r = await attempt(() => submitHealth(content.id, answers as Record<string, boolean>, name, req, positive?details:""));
+        if (r.ok) { setMsg({ ok: true, text: "ההצהרה נחתמה, ואור רואה אותה." }); onDone?.(positive); }
         else setMsg({ ok: false, text: r.message }); }); }}>
       <p className="req-key"><b aria-hidden="true">*</b> שדה חובה</p>
       {content.instructions&&<p>{content.instructions}</p>}
-      <p>אור רואה את התשובות ואת הפירוט, ואם צריך משהו נוסף היא תכתוב לך.</p>
+      <p>אור רואה את התשובות, את הפירוט ואת האישור הרפואי אם צורף.</p>
       {content.questions.map((q, i) => (
         <fieldset disabled={locked} key={q.id} className="hf-q"><legend><span className="num">{i + 1}.</span> {q.text}</legend>
           <div className="choices">

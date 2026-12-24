@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { startMembership, changePlan } from "./actions";
@@ -16,7 +17,7 @@ export function StartMembership({ relationshipId, plans, today }: { relationship
   const p = plans.find((x) => x.id === plan);
   if (!plans.length) return <p className="muted">אין מסלולים מפורסמים בקטלוג.</p>;
   return (
-    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!confirm) { setConfirm(true); return; } start(async () => { const r = await startMembership(relationshipId, plan, from); setError(r.ok ? "" : r.message); setConfirm(false); if (r.ok) { announce("המסגרת נפתחה."); router.refresh(); } }); }}>
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!confirm) { setConfirm(true); return; } start(async () => { const r = await attempt(() => startMembership(relationshipId, plan, from)); setError(r.ok ? "" : r.message); setConfirm(false); if (r.ok) { announce("המסגרת נפתחה."); router.refresh(); } }); }}>
       <div className="field"><label htmlFor="sm-plan">מסלול</label>
         <select id="sm-plan" required className="select" value={plan} onChange={(e) => { setPlan(e.target.value); setConfirm(false); }}>{plans.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></div>
       <div className="field"><label htmlFor="sm-from">תאריך התחלה</label><input id="sm-from" required type="date" className="input" value={from} onChange={(e) => { setFrom(e.target.value); setConfirm(false); }} /></div>
@@ -35,7 +36,7 @@ export function ReplaceMembership({id,revision,plans}:{id:string;revision:number
   return <form className="stack" onSubmit={event=>{
     event.preventDefault();
     start(async()=>{
-      const result=await changePlan(id,revision,plan);
+      const result=await attempt(() => changePlan(id,revision,plan));
       setMsg(result.ok?"המסלול עודכן.":result.message);
       if(result.ok){setPlan("");router.refresh();}
     });

@@ -1,4 +1,5 @@
 "use client";
+import { attempt } from "@/lib/attempt";
 import { useLedgerOperation } from "./use-ledger-operation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -253,7 +254,7 @@ export function LedgerEntryActions({
     e.preventDefault();
     setErr(null);
     startTransition(async () => {
-      const res = await reverseLedgerEntryAction({ kind, id, relationshipId, reason });
+      const res = await attempt(() => reverseLedgerEntryAction({ kind, id, relationshipId, reason }));
       if (!res.ok) { setErr(res.message); return; }
       setMode("idle");
       setReason("");
