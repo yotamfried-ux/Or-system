@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { sendMessage } from "./actions";
+import { MentionList, MentionPicker, type Mention } from "./mentions";
+import { MessageText } from "./message-text";
 import { markRead, useLiveMessages } from "./live";
 import { Icon } from "@/components/ui/icons";
 import "./chat.css";
 
-type Msg = { id: string; body: string; createdAt: string; mine: boolean };
+type Msg = { id: string; body: string; createdAt: string; mine: boolean; mentions?: Mention[] };
 const TZ = "Asia/Jerusalem";
 const hm = (iso: string) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const dayKey = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
@@ -22,8 +24,9 @@ function dayLabel(key: string) {
 /** Messenger-style thread (Or: "יותר כמו וואטסאפ"): day separators, bubbles with the time inside, grouped runs, a pinned composer. */
 export function ChatThread({ notice=null,relationshipId, messages, otherName, path, earlier, later, browsing }: {notice?:CollectionNotice|null; earlier?:string;later?:string;browsing?:boolean; relationshipId: string; messages: Msg[]; otherName: string; path: string }) {
   const router = useRouter(); const [pending, start] = useTransition();
+  const [chosen, setChosen] = useState<Mention[]>([]);
   const [draft, setDraft] = useState(""); const [err, setErr] = useState<string | null>(null);
-  // The id belongs to one text. Sending the same text again never duplicates it; an edited text is another message.
+  // The id belongs to one text with its attachments. Sending the same message again never duplicates it; an edited text is another message.
   const [attemptOf, setAttemptOf] = useState<{ id: string; text: string } | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const newest=messages.at(-1)?.id;
@@ -45,13 +48,14 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
     if (pending || !draft.trim()) return;
     setErr(null);
     const text = draft.trim();
-    const sending = attemptOf?.text === text ? attemptOf : { id: crypto.randomUUID(), text };
+    const refs = chosen.map(({ kind, id }) => ({ kind, id })), whole = JSON.stringify([text, refs]);
+    const sending = attemptOf?.text === whole ? attemptOf : { id: crypto.randomUUID(), text: whole };
     setAttemptOf(sending);
     start(async () => {
       try {
-        const result = await sendMessage(relationshipId, sending.id, text);
+        const result = await sendMessage(relationshipId, sending.id, text, refs);
         if (!result.ok) return setErr(result.message);
-        setDraft("");
+        setDraft(""); setChosen([]);
         setAttemptOf(null);
         if (browsing) router.replace(path);
         else router.refresh();
@@ -60,6 +64,7 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
       }
     });
   };
+  const workoutHref = (id: string) => path.startsWith("/app") ? `/app/workout/${id}` : `/coach/clients/${relationshipId}?tab=training`;
   return (
     <div className="chat">
       <ol ref={list} className="chat__list" aria-label={`שיחה עם ${otherName}`} aria-live="polite">
@@ -73,7 +78,7 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
               {newDay && <li className="chat__day" aria-hidden="true"><span>{dayLabel(dayKey(m.createdAt))}</span></li>}
               <li className={`chat__msg ${m.mine ? "is-mine" : ""} ${run ? "is-run" : ""}`}>
                 <span className="sr-only">{m.mine ? "אני" : otherName}, {dayLabel(dayKey(m.createdAt))}:</span>
-                <p>{m.body}</p><time dateTime={m.createdAt} className="num">{hm(m.createdAt)}</time>
+                <p><MessageText body={m.body} /></p>{!!m.mentions?.length && <MentionList items={m.mentions} workoutHref={workoutHref} />}<time dateTime={m.createdAt} className="num">{hm(m.createdAt)}</time>
               </li>
             </Fragment>
           );
@@ -84,6 +89,9 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
         </li>}
       </ol>
       <Notice notice={notice}><form className="chat__form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+        {chosen.length > 0 && <ul className="chat__chosen" aria-label="מצורף להודעה">{chosen.map((x) => <li key={x.kind + x.id}>
+          <button type="button" className="chat__ref" disabled={pending} onClick={() => setChosen(chosen.filter((c) => c !== x))}><span>{x.title}</span><Icon name="x" size={16} /><span className="sr-only">הסרה</span></button></li>)}</ul>}
+        <MentionPicker relationshipId={relationshipId} chosen={chosen} onChange={setChosen} disabled={pending} />
         <label htmlFor="chat-body" className="sr-only">הודעה ל{otherName}</label>
         <textarea id="chat-body" className="chat__input" rows={1} readOnly={pending} maxLength={4000} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="כתיבת הודעה"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
