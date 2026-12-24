@@ -29,7 +29,8 @@
 .cal-people li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
 .cal-people li > span { display: grid; min-width: 0; overflow-wrap: anywhere; } .cal-people a:not(.btn) { color: var(--ink); font-weight: 650; }
 #group { scroll-margin-block-start: 96px; }
-.cal-day__h { align-items: center; }
+.cal-day { min-width: 0; }
+.cal-day__h { align-items: center; flex-wrap: wrap; }
 .cal-day__add { margin-inline-start: auto; }
 .cal-past { justify-self: start; }
 .cal-past[aria-pressed="true"] { background: var(--hi-2); border-color: var(--ink); }

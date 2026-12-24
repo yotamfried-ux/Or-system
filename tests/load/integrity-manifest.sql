@@ -28,6 +28,16 @@ select format(
       then to_jsonb(t)-'validity_basis'-'enforce_workout_start' else to_jsonb(t) end)::text$x$
     when tablename='pi_reports' then
     $x$(case when to_jsonb(t)->>'claim_id' is null then to_jsonb(t)-'claim_id' else to_jsonb(t) end)::text$x$
+    when tablename='invitations' then
+    $x$(case when to_jsonb(t)->>'cancelled_at' is null then to_jsonb(t)-'cancelled_at' else to_jsonb(t) end)::text$x$
+    when tablename='calendar_workouts' then
+    $x$(case when to_jsonb(t)->>'series_id' is null then to_jsonb(t)-'series_id' else to_jsonb(t) end)::text$x$
+    when tablename='programs' then
+    $x$(case when to_jsonb(t)->>'archived_at' is null then to_jsonb(t)-'archived_at' else to_jsonb(t) end)::text$x$
+    when tablename='program_assignments' then
+    $x$(case when to_jsonb(t)->>'replaced_by' is null then to_jsonb(t)-'replaced_by' else to_jsonb(t) end)::text$x$
+    when tablename='notifications' then
+    $x$(case when to_jsonb(t)->>'snoozed_until' is null then to_jsonb(t)-'snoozed_until' else to_jsonb(t) end)::text$x$
     else 'to_jsonb(t)::text' end,schemaname,tablename)
 from pg_tables where schemaname in ('auth','public','storage','scale_test','or_private')
 order by schemaname collate "C",tablename collate "C"

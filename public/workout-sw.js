@@ -33,7 +33,7 @@ async function keep(loaded) {
 }
 
 self.addEventListener("message", (event) => {
-  if (!Array.isArray(event.data?.keep)) return;
+  if (event.origin !== self.location.origin || !Array.isArray(event.data?.keep)) return;
   // One at a time. A failed attempt leaves the earlier screen in place.
   turn = turn.then(() => keep(event.data.keep)).catch(() => {});
   event.waitUntil(turn);

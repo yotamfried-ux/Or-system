@@ -49,7 +49,7 @@ async function submit(operation:"save"|"publish"|"restore",page:number,form:Form
   } catch(error) {
     if(error instanceof BookingFieldError) return {ok:false,text:error.text,field:error.field};
     const {message,code}=error as {message?:string;code?:string};
-    if(code!=="40001"&&!/^stale_|draft_conflict/.test(message??"")) return {ok:false,text:refused};
+    if(code!=="40001"&&!message?.startsWith("stale_")&&!message?.includes("draft_conflict")) return {ok:false,text:refused};
     // Publishing starts from what is stored, so the newer draft can be shown at once. An edit would overwrite it.
     return operation==="publish"?{ok:false,refresh:true,text:"הטיוטה או המספרים השתנו בינתיים. העמוד מציג עכשיו את הגרסה העדכנית. בדקי אותה ואשרי שוב."}:{ok:false,text:changed};
   }
