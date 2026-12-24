@@ -342,7 +342,11 @@ test("letters in a number field and a lost connection while copying never break 
   const reps = page.getByRole("textbox", { name: /חזרות/ }).first();
   await reps.fill("");
   await reps.pressSequentially("אבx");
-  await expect(reps).toHaveValue("");
+  await expect(reps).toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("button", { name: "פרסום גרסה 2" }).click();
+  await expect(page.locator("#pb-status").getByRole("alert")).toContainText("לתקן את הנקודות שמסומנות");
+  await expect(page.locator("main")).toContainText(/חזרות: מספר/);
+  expect(sql(`select latest_version from programs where id='${s.programId}'`)).toBe("1");
   await expect(page.getByText("NaN")).toHaveCount(0);
   await page.goto("/coach/programs");
   await page.context().setOffline(true);
