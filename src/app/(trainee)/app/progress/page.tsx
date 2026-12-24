@@ -35,16 +35,20 @@ export default async function TraineeProgress({searchParams}:{searchParams:Promi
     }
     return "/app/progress?"+params+"#hist-t";
   }
-  const result = must(await storeDb.from("progress_metrics").select("measured_on, updated_at, weight_kg, steps, body_fat_percent, circumferences_cm, note").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(61).offset((page-1)*60), true) ?? [];
+  const [resultR, weightsR, prefs, due] = await Promise.all([
+    storeDb.from("progress_metrics").select("measured_on, updated_at, weight_kg, steps, body_fat_percent, circumferences_cm, note").eq("relationship_id", s.relationshipId).order("measured_on", { ascending: false }).limit(61).offset((page-1)*60),
+    storeDb.from("progress_metrics").select("weight_kg")
+      .eq("relationship_id",s.relationshipId).not("weight_kg","is",null)
+      .order("measured_on",{ascending:false}).limit(2),
+    preferences(s.relationshipId),
+    measurementSchedule(s.relationshipId),
+  ]);
+  const result = must(resultR, true) ?? [];
   const rows=result.slice(0,60);
   const photoCounts=await measurementPhotoCounts(s.relationshipId,rows);
-  const recentWeights = must(await storeDb.from("progress_metrics").select("weight_kg")
-    .eq("relationship_id",s.relationshipId).not("weight_kg","is",null)
-    .order("measured_on",{ascending:false}).limit(2),true)??[];
-  const prefs=await preferences(s.relationshipId);
+  const recentWeights = must(weightsR,true)??[];
   const w = rows.filter((r) => r.weight_kg !== null);
   const delta = w.length >= 2 ? Number(w[0].weight_kg) - Number(w[w.length - 1].weight_kg) : null;
-  const due = await measurementSchedule(s.relationshipId);
   const circOf = (r: (typeof rows)[number]) => (r.circumferences_cm ?? {}) as Record<string, number>;
   const circKeys = Object.keys(circLabel).filter((k) => rows.some((r) => circOf(r)[k] !== undefined));
   const weightSeries = [{ key: "weight", label: "משקל", points: w.map((r) => ({ date: r.measured_on, value: Number(r.weight_kg) })) }];

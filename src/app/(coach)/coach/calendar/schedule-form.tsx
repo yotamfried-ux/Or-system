@@ -43,7 +43,7 @@ export function ScheduleForm({ options, defaultRel, defaultDate }: { options: Op
           {options.map(o => <option key={o.assignmentId} value={o.assignmentId}>{o.name} · {o.programName}</option>)}
         </select></div>
       <div className="field"><div className="cal-form__lh"><label htmlFor="sc-key">אימון</label>{opt && <span className="meta" id="sc-key-h">מתוך {opt.programName}</span>}</div>
-        <select id="sc-key" disabled={pending} className="select" value={key} onChange={(e) => setKey(e.target.value)} aria-describedby={opt ? "sc-key-h" : undefined}>{opt?.workouts.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}</select></div>
+        <select id="sc-key" required disabled={pending} className="select" value={key} onChange={(e) => setKey(e.target.value)} aria-describedby={opt ? "sc-key-h" : undefined}>{opt?.workouts.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}</select></div>
       <div className="field"><label htmlFor="sc-date">תאריך</label><input id="sc-date" type="date" className="input" disabled={pending} value={date} onChange={(e) => setDate(e.target.value)} required /></div>
       <div className="field"><label htmlFor="sc-time">שעה</label><input id="sc-time" type="time" className="input" disabled={pending} value={time} onChange={(e) => setTime(e.target.value)} required step={300} /></div>
       <div className="field"><label htmlFor="sc-rep">חזרה</label>
@@ -51,7 +51,7 @@ export function ScheduleForm({ options, defaultRel, defaultDate }: { options: Op
           <option value={1}>פעם אחת</option>
           {[2, 4, 6, 8, 12].map((n) => <option key={n} value={n}>כל שבוע, {n} שבועות</option>)}
         </select></div>
-      <button className="btn btn--primary" disabled={pending || !opt || !key}><Icon name="calendar" />{pending ? "משבצת…" : "שיבוץ"}</button>
+      <button className="btn btn--primary" disabled={pending}><Icon name="calendar" />{pending ? "משבצת…" : "שיבוץ"}</button>
       {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"} cal-form__msg`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
     </form>
   );

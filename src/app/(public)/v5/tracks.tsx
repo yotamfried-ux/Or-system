@@ -73,7 +73,7 @@ export function Tracks({cards}:{cards:Card[]}) {
         {online&&<article className="v5-svc-card v5-svc-card--online" data-card="online">
           <span className="v5-svc-popular">הכי נבחר ★</span>
           <div className="v5-svc-media-box v5-photo-reveal">
-            <img src="/or/lp/v5/online.webp" alt="פינת אימון ביתית: מזרן, משקולות יד, קטלבל וטאבלט עם תוכנית האימון" />
+            <img loading="lazy" src="/or/lp/v5/online.webp" alt="פינת אימון ביתית: מזרן, משקולות יד, קטלבל וטאבלט עם תוכנית האימון" />
           </div>
           <div className="v5-svc-card-inner-pad">
             <div>
@@ -102,7 +102,7 @@ export function Tracks({cards}:{cards:Card[]}) {
           <div className="v5-svc-flip__inner">
             <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.private} inert={flip.private}>
               <div className="v5-svc-media-box v5-photo-reveal">
-                <img src="/or/lp/v5/private.webp" alt="עמדת אימון אישי: מתקן סקוואט עם מוט, ספסל, משקולות יד ומחברת מאמנת" />
+                <img loading="lazy" src="/or/lp/v5/private.webp" alt="עמדת אימון אישי: מתקן סקוואט עם מוט, ספסל, משקולות יד ומחברת מאמנת" />
               </div>
               <div className="v5-svc-card-inner-pad">
                 <div>
@@ -151,7 +151,7 @@ export function Tracks({cards}:{cards:Card[]}) {
           <div className="v5-svc-flip__inner">
             <div className="v5-svc-face v5-svc-face--front" aria-hidden={flip.shared} inert={flip.shared}>
               <div className="v5-svc-media-box v5-photo-reveal">
-                <img src="/or/lp/v5/shared.webp" alt="שלוש עמדות אימון כוח מסודרות בסטודיו לאימון בקבוצה קטנה" style={{objectPosition: 'center 62%'}} />
+                <img loading="lazy" src="/or/lp/v5/shared.webp" alt="שלוש עמדות אימון כוח מסודרות בסטודיו לאימון בקבוצה קטנה" style={{objectPosition: 'center 62%'}} />
               </div>
               <div className="v5-svc-card-inner-pad">
                 <div>

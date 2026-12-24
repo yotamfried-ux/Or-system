@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod/mini"; // this file is sent to the browser
 
 // Offline-first workout command queue (R15, N05, api-contracts "Versioned writes
 // and offline training"). A command is persisted locally BEFORE the UI reports a
@@ -25,9 +25,9 @@ export interface QueueStorage { load(sessionId: string): QueuedOp[]; save(sessio
 
 const commandSchema = z.discriminatedUnion("type", [
   z.strictObject({
-    type: z.literal("set"), item_id: z.uuid(), ordinal: z.int().positive(),
-    completed: z.boolean().optional(), weight_kg: z.number().nullish(), reps: z.int().nullish(),
-  }).refine(c => c.completed !== undefined || c.weight_kg !== undefined || c.reps !== undefined),
+    type: z.literal("set"), item_id: z.uuid(), ordinal: z.int().check(z.positive()),
+    completed: z.optional(z.boolean()), weight_kg: z.nullish(z.number()), reps: z.nullish(z.int()),
+  }).check(z.refine(c => c.completed !== undefined || c.weight_kg !== undefined || c.reps !== undefined)),
   ...(["swap", "bonus"] as const).map(type => z.strictObject({type:z.literal(type),item_id:z.uuid(),exercise_id:z.uuid()})),
   z.strictObject({ type:z.literal("finish"), outcome:z.enum(["partial","completed"]) }),
 ]);
@@ -42,7 +42,7 @@ function localQueueStorage(): QueueStorage {
       if (previous === null) return [];
       const ops = z.array(z.strictObject({
         opId:z.uuid(), sessionId:z.literal(sessionId), command:commandSchema,
-        baseRevision:z.int().nonnegative().nullable(), createdAt:z.int().nonnegative(), attempts:z.int().nonnegative(),
+        baseRevision:z.nullable(z.int().check(z.nonnegative())), createdAt:z.int().check(z.nonnegative()), attempts:z.int().check(z.nonnegative()),
       })).parse(JSON.parse(previous));
       if (new Set(ops.map(op => op.opId)).size !== ops.length) throw new Error("duplicate_operation");
       return ops;

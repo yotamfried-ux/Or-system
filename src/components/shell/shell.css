@@ -7,6 +7,12 @@
 .bottomnav a[aria-current="page"] { color: var(--ink); }
 .bottomnav a[aria-current="page"]::before { content: ""; position: absolute; top: 0; inset-inline: 22%; height: 4px; border-radius: 0 0 4px 4px; background: var(--hi); }
 .bottomnav a[aria-current="page"] svg { color: var(--ink); }
+/* The tapped destination, until its page arrives. Out of the layout, so nothing moves. */
+.bottomnav a, .rail a.navlink, .tnav nav a { position: relative; }
+.nav-pending { position: absolute; inset-inline: 22%; bottom: 4px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; pointer-events: none; }
+.nav-pending.is-pending { opacity: 1; animation: nav-pending .7s ease-in-out infinite alternate; }
+@keyframes nav-pending { from { transform: scaleX(.35); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .nav-pending.is-pending { animation: none; } }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: var(--canvas); position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--line); }
 .topbar__title { font-weight: 700; font-size: 17px; }
 .rail { display: none; }

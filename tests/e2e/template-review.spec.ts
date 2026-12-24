@@ -18,7 +18,8 @@ test("ten proposals remain unpublished, require a saved review and publish the e
     await page.goto("/coach/programs/new?"+new URLSearchParams({kind,who:"אישה"}));
     await expect(page.locator(".pb-ex").first()).toBeVisible();
     await expect(approve).toBeDisabled();
-    await expect(publish).toBeDisabled();
+    await publish.click(); // nothing is published before the draft is saved and approved
+    await expect(save).toBeFocused();
     await save.click();
     await expect(approve).toBeEnabled();
     await expect(page).toHaveURL(/draft=/);
@@ -44,7 +45,8 @@ test("ten proposals remain unpublished, require a saved review and publish the e
   await approve.check();
   await page.getByLabel("שם התוכנית").fill("הצעה מעודכנת");
   await expect(approve).not.toBeChecked();
-  await expect(publish).toBeDisabled();
+  await publish.click();
+  await expect(save).toBeFocused();
   await save.click();
   await expect(approve).toBeEnabled();
   await expect(page.getByText(/טיוטה מוצעת · גרסה 2/)).toBeVisible();

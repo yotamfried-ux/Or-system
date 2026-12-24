@@ -55,19 +55,14 @@ describe("withRequestContext", () => {
 
     const calls = mockQuery.mock.calls.map((call: unknown[]) => [call[0], call[1]]);
     expect(calls).toEqual([
-      ["BEGIN", undefined],
-      ["SET LOCAL ROLE authenticated", undefined],
+      ["BEGIN; SET LOCAL ROLE authenticated", undefined],
       [
-        "select set_config('request.jwt.claim.sub', $1, true)",
-        ["11111111-1111-4111-8111-111111111111"],
-      ],
-      [
-        "select set_config('request.jwt.claim.role', $1, true)",
-        ["authenticated"],
-      ],
-      [
-        "select set_config('request.jwt.claims', $1, true)",
-        [JSON.stringify({ sub: "11111111-1111-4111-8111-111111111111", email: "a@b.test" })],
+        "select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claim.role', $2, true), set_config('request.jwt.claims', $3, true)",
+        [
+          "11111111-1111-4111-8111-111111111111",
+          "authenticated",
+          JSON.stringify({ sub: "11111111-1111-4111-8111-111111111111", email: "a@b.test" }),
+        ],
       ],
       ["select 1", undefined],
       ["COMMIT", undefined],
@@ -87,7 +82,7 @@ describe("withRequestContext", () => {
     ).rejects.toBe(originalError);
 
     const sqlStatements = mockQuery.mock.calls.map((call: unknown[]) => call[0]);
-    expect(sqlStatements).toContain("BEGIN");
+    expect(sqlStatements).toContain("BEGIN; SET LOCAL ROLE anon");
     expect(sqlStatements).toContain("ROLLBACK");
     expect(sqlStatements).not.toContain("COMMIT");
     expect(mockRelease).toHaveBeenCalledTimes(1);

@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {appOrigin,appOrigins,currentLink} from "../src/server/app-origin";
+import {appOrigin,appOrigins,bareDomainTarget,currentLink} from "../src/server/app-origin";
 
 describe("server links and cookie origin",()=>{
   it("uses the deployed origin and keeps verification ports distinct",()=>{
@@ -21,5 +21,11 @@ describe("server links and cookie origin",()=>{
     expect(currentLink("https://old.example.net/api/v1/demos/a.mp4",moved)).toBe("https://app.example.com/api/v1/demos/a.mp4");
     for(const link of ["https://old.example.net.evil.test/a","https://video.example.org/a"]) expect(currentLink(link,moved)).toBe(link);
     expect(currentLink("https://old.example.net/a",{APP_ORIGIN:"https://app.example.com"})).toBe("https://old.example.net/a");
+  });
+  it("sends the bare domain to the application, and leaves every other address alone",()=>{
+    const env={APP_ORIGIN:"https://app.example.com"};
+    for(const host of ["example.com","www.example.com","EXAMPLE.com:443"]) expect(bareDomainTarget(host,"/join?a=1",env)).toBe("https://app.example.com/join?a=1");
+    expect(bareDomainTarget("example.com","//evil.test/a",env)).toBe("https://app.example.com/evil.test/a");
+    for(const host of ["app.example.com","or-system.run.app","evil.test","notexample.com","com","",null]) expect(bareDomainTarget(host,"/",env)).toBeNull();
   });
 });

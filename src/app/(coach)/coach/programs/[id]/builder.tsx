@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/icons";
+import { guideTo } from "@/components/required-guide";
 import { classifications, groupLabels, groupProblem, groupRule, setProblem, toPayload, validate, type ExerciseRx, type Group, type GroupType, type SetRx, type Workout } from "@/lib/programs/model";
 import { usePicker } from "./picker";
 import type {Options, Choice} from "./options";
@@ -53,7 +54,7 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
 
   function storeDraft(){
     if(!template||pending) return;
-    if(problems.length){setMsg({kind:"error",text:"השלימי את התרגילים והסטים לפני שמירה לבדיקה."});return;}
+    if(problems.length){setMsg({kind:"error",text:"השלימי את התרגילים והסטים לפני שמירה לבדיקה."});showProblem();return;}
     start(async()=>{
       try {
         const r=await saveTemplate(programId,draftRevision,name.trim(),toPayload(workouts),template.who,template.kind);
@@ -66,10 +67,25 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
       } catch {setMsg({kind:"error",text:"לא התקבל אישור שמירה. בדקי את רשימת הטיוטות."});}
     });
   }
+  /** Opens the first workout that is not ready and leads to the exact place. */
+  function showProblem() {
+    if(!name.trim()) return guideTo(document.getElementById("pname"),"שדה חובה","שם התוכנית");
+    const index=workouts.findIndex(x=>validate("-",[x]).length);
+    const bad=workouts[index];
+    if(!bad) return guideTo(document.getElementById("wkey"),"המזהה מופיע פעמיים","מזהה האימון");
+    setActive(index);
+    const why=validate("-",[bad])[0];
+    setTimeout(()=>{
+      if(!bad.name.trim()) guideTo(document.getElementById("wname"),"שדה חובה","שם האימון");
+      else if(!bad.groups.length) guideTo(document.getElementById("libq"),"צריך להוסיף תרגיל",`אימון ${bad.key}`);
+      else guideTo(document.querySelector<HTMLElement>("[role=tabpanel] input[aria-invalid=true]")
+        ?? document.querySelector<HTMLElement>("[role=tabpanel] .pb-group:has(.pb-warn) select") ?? document.getElementById("wkey"),"צריך לתקן",why.replace(/\.$/,""));
+    },50);
+  }
   function save() {
     if(template&&!reviewable) return;
     if((original || template) && !approved) return;
-    if (problems.length) { setMsg({ kind: "error", text: "יש לתקן את הנקודות שמסומנות לפני פרסום." }); return; }
+    if (problems.length) { setMsg({ kind: "error", text: "יש לתקן את הנקודות שמסומנות לפני פרסום." }); showProblem(); return; }
     start(async () => {
       const r = await publishProgram(programId, name.trim(), version, toPayload(workouts), assignTo || null, original ? {approved} : null, template ? {approved,revision:draftRevision} : null);
       if (r.ok) { setOriginal(null); setApproved(false); setMsg({ kind: "ok", text: `גרסה ${r.data.version} פורסמה${assignTo ? " ושויכה" : ""}. מתאמנות עם גרסה קודמת ממשיכות איתה עד שיוך חדש.` }); router.replace(`/coach/programs/${programId}`); router.refresh(); }
@@ -100,10 +116,10 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
           </div>
           {template&&<div className="stack-sm">
             <p>טיוטה מוצעת · {draftRevision?"גרסה "+draftRevision:"טרם נשמרה"} · נדרשת בדיקת מאמנת</p>
-            <button className="btn btn--quiet" onClick={storeDraft} disabled={pending}>שמירת טיוטה לבדיקה</button>
+            <button id="pb-draft" className="btn btn--quiet" onClick={storeDraft} disabled={pending}>שמירת טיוטה לבדיקה</button>
           </div>}
-          {template && <label><input type="checkbox" disabled={!reviewable||pending} checked={approved} onChange={e=>setApproved(e.target.checked)} /> בדקתי את התרגילים והעומסים בטיוטה ואני מאשרת פרסום</label>}
-          <button className="btn btn--primary" onClick={save} disabled={pending|| ((!!original || !!template)&&!approved)} aria-describedby="pb-status">{pending ? "מפרסמת…" : `פרסום גרסה ${version + 1}`}</button>
+          {template && <label><input id="pb-approve" type="checkbox" disabled={!reviewable||pending} checked={approved} onChange={e=>setApproved(e.target.checked)} /> בדקתי את התרגילים והעומסים בטיוטה ואני מאשרת פרסום</label>}
+          <button className="btn btn--primary" onClick={save} disabled={pending} data-needs={(original || template)&&!approved ? template&&!reviewable ? "pb-draft" : "pb-approve" : undefined} aria-describedby="pb-status">{pending ? "מפרסמת…" : `פרסום גרסה ${version + 1}`}</button>
         </div>
       </header>
 
@@ -116,7 +132,7 @@ export function Builder({ reviewPage, prefs, suggestions, programId, initialName
         {suggestions.slice(0,20).map(s=><p key={s.id}>כדאי לשקול שבוע Deload עבור {s.name} · {s.reasons.join(" · ")}</p>)}
         {!original?<button className="btn btn--quiet" onClick={()=>{setOriginal(workouts);setApproved(false);setWorkouts(reducedVolume(workouts));}}>יצירת טיוטת Deload</button>:<>
           <p>טיוטה מקומית לעריכה · סט אחד פחות בכל תרגיל, עד למינימום המותר. בדקי את העומס ובחרי למי לשייך את הגרסה.</p>
-          <label><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/> בדקתי את הטיוטה ואני מאשרת פרסום Deload</label>
+          <label><input id="pb-approve" type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/> בדקתי את הטיוטה ואני מאשרת פרסום Deload</label>
           <button className="btn btn--quiet" onClick={()=>{setWorkouts(original);setActive(0);setOriginal(null);}}>חזרה לתוכנית לפני ההפחתה</button>
         </>}
       </section>}

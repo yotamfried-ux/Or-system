@@ -2,7 +2,7 @@
 # Custom domain for the application.
 #   domain-setup.sh records   print the DNS records the domain owner has to add (these are public values)
 #   domain-setup.sh connect   after the records exist: prove ownership and map the address
-# Needs ROOT_DOMAIN, HOST (a subdomain of it), GCP_PROJECT, GCP_REGION, CLOUD_RUN_SERVICE and SITE_TOKEN (an access
+# Needs ROOT_DOMAIN, HOST (the domain itself or a subdomain of it), GCP_PROJECT, GCP_REGION, CLOUD_RUN_SERVICE and SITE_TOKEN (an access
 # token with the siteverification scope). The mail records are shown in the owner's Resend account: the stored key can
 # only send. Never prints a key, a token or an API error body.
 set -uo pipefail
@@ -11,7 +11,7 @@ action="${1:-}"
 [[ "$action" == records || "$action" == connect ]] || { echo "Use records or connect" >&2; exit 2; }
 label='[a-z0-9]([a-z0-9-]*[a-z0-9])?'
 [[ "${ROOT_DOMAIN:-}" =~ ^$label(\.$label)+$ ]] || { echo "Invalid domain" >&2; exit 2; }
-[[ "${HOST:-}" =~ ^$label(\.$label)+$ && "$HOST" == *".$ROOT_DOMAIN" ]] || { echo "HOST must be a subdomain of the domain" >&2; exit 2; }
+[[ "${HOST:-}" =~ ^$label(\.$label)+$ && ( "$HOST" == "$ROOT_DOMAIN" || "$HOST" == *".$ROOT_DOMAIN" ) ]] || { echo "HOST must be the domain or a subdomain of it" >&2; exit 2; }
 
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
@@ -57,7 +57,13 @@ address() {
 }
 
 if [[ "$action" == records ]]; then
-  echo "CNAME | ${HOST%".$ROOT_DOMAIN"} | ghs.googlehosted.com"
+  if [[ "$HOST" == "$ROOT_DOMAIN" ]]; then
+    # A registered domain cannot be a CNAME: these are the fixed Cloud Run addresses, and "connect" prints them again.
+    for n in 32 34 36 38; do echo "A | @ | 216.239.$n.21"; done
+    for n in 32 34 36 38; do echo "AAAA | @ | 2001:4860:4802:$n::15"; done
+  else
+    echo "CNAME | ${HOST%".$ROOT_DOMAIN"} | ghs.googlehosted.com"
+  fi
   ownership_code
 else
   address

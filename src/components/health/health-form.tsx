@@ -26,8 +26,8 @@ export function HealthForm({ content, defaultName, onDone }: { content: HealthCo
       {content.questions.map((q, i) => (
         <fieldset disabled={locked} key={q.id} className="hf-q"><legend><span className="num">{i + 1}.</span> {q.text}</legend>
           <div className="choices">
-            <label className="choice"><input type="radio" name={q.id} checked={answers[q.id] === false} onChange={() => setAnswers({ ...answers, [q.id]: false })} /><span>לא</span></label>
-            <label className="choice"><input type="radio" name={q.id} checked={answers[q.id] === true} onChange={() => setAnswers({ ...answers, [q.id]: true })} /><span>כן</span></label>
+            <label className="choice"><input type="radio" required name={q.id} checked={answers[q.id] === false} onChange={() => setAnswers({ ...answers, [q.id]: false })} /><span>לא</span></label>
+            <label className="choice"><input type="radio" required name={q.id} checked={answers[q.id] === true} onChange={() => setAnswers({ ...answers, [q.id]: true })} /><span>כן</span></label>
           </div>
         </fieldset>
       ))}

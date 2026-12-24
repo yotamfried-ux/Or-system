@@ -42,6 +42,16 @@ test("records prints the address records and changes nothing", () => {
   assert.doesNotMatch(calls, /domain-mappings/);
 });
 
+test("the registered domain itself gets addresses instead of a CNAME, and can be mapped", () => {
+  const bare = { HOST: "example.com" };
+  const { status, stdout } = run("records", "new", bare);
+  assert.equal(status, 0);
+  assert.match(stdout, /^A \| @ \| 216\.239\.32\.21$/m);
+  assert.match(stdout, /^AAAA \| @ \| 2001:4860:4802:32::15$/m);
+  assert.doesNotMatch(stdout, /CNAME/);
+  assert.match(run("connect", "new", bare).calls, /domain-mappings create --service=or-system --domain=example\.com/);
+});
+
 test("a refusal names its reason and fails the run", () => {
   const google = run("records", "no-api"), map = run("connect", "denied");
   assert.equal(google.status, 1);
@@ -63,7 +73,7 @@ test("connect maps the address only after ownership is proved, and never takes o
 });
 
 test("a malformed or foreign address is refused before any request", () => {
-  for (const extra of [{ HOST: "app.other.org" }, { HOST: "example.com" }, { ROOT_DOMAIN: "example.com; id" }, { HOST: "$(id).example.com" }]) {
+  for (const extra of [{ HOST: "app.other.org" }, { HOST: "notexample.com" }, { ROOT_DOMAIN: "example.com; id" }, { HOST: "$(id).example.com" }]) {
     const { status, calls } = run("records", "new", extra);
     assert.equal(status, 2);
     assert.equal(calls, "");

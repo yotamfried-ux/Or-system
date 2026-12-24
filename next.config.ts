@@ -28,6 +28,7 @@ const config: NextConfig = {
       { source: "/api/:path*", headers: apiCsp },
       // The proxy skips these files, so a repeat view costs no request for a week.
       { source: "/exercises/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+      { source: "/or/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
       // Mail clients load the header of our messages from their own origin.
       { source: "/or/mail-header.png", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
     ];

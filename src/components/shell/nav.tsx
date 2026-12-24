@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icons";
 
@@ -12,13 +12,19 @@ function isCurrent(path: string, item: NavItem) {
   return base === "/coach" ? path === base : path === base || path.startsWith(base + "/");
 }
 
+/** Marks the tapped destination at once, while its page is still on the way. */
+function Pending() {
+  const { pending } = useLinkStatus();
+  return <span className={pending ? "nav-pending is-pending" : "nav-pending"} aria-hidden="true" />;
+}
+
 export function NavLinks({ items, className }: { items: NavItem[]; className: string }) {
   const path = usePathname();
   return (
     <>
       {items.map((n) => (
         <Link key={n.href} href={n.href} className={className} aria-current={isCurrent(path, n) ? "page" : undefined}>
-          <Icon name={n.icon} /><span>{n.label}</span>
+          <Icon name={n.icon} /><span>{n.label}</span><Pending />
         </Link>
       ))}
     </>
@@ -31,7 +37,7 @@ export function BottomNav({ items, label }: { items: NavItem[]; label: string })
     <nav className="bottomnav" aria-label={label}>
       {items.map((n) => (
         <Link key={n.href} href={n.href} aria-current={isCurrent(path, n) ? "page" : undefined}>
-          <Icon name={n.icon} size={22} /><span>{n.short ?? n.label}</span>
+          <Icon name={n.icon} size={22} /><span>{n.short ?? n.label}</span><Pending />
         </Link>
       ))}
     </nav>

@@ -113,7 +113,7 @@ function Editor({target}:{target:Target}) {
         <label className="field">חזרות בכל סט<input type="number" className="input" name="reps" required min={1} max={1000}/></label>
         <label className="field">מנוחה בשניות<input type="number" className="input" name="rest" required min={0} max={3600}/></label>
       </div>}
-      <button className="btn btn--primary" type="submit" disabled={busy || !choice}>{kind==="bonus"?"הוספת בונוס":"הוספת חלופה"}</button>
+      <button className="btn btn--primary" type="submit" disabled={busy}>{kind==="bonus"?"הוספת בונוס":"הוספת חלופה"}</button>
     </form>
   </>;
 }

@@ -201,7 +201,7 @@ export function RecordPaymentForm({
       {relationshipId && <p aria-live="polite">התשלום יירשם עבור <bdi>{fixedName ?? selectedClient?.name}</bdi> · {selectedClient?.plan_title} {membershipId ? <>מסגרת <bdi>{membershipId.slice(-8)}</bdi></> : "ללא שיוך למסגרת"}</p>}
       <ReceiptRecovery operation={operation} onReset={()=>{setSelected(null);setAmount("");setExtRef("");setNote("");setMsg(null);}}/>
       <div className="row" style={{ alignItems: "center", gap: 12 }}>
-        <button type="submit" className="btn btn--primary" disabled={pending || searching || operation.locked || !relationshipId}>
+        <button type="submit" className="btn btn--primary" disabled={pending || searching || operation.locked}>
           {pending ? "שומרת…" : "רישום תשלום ידני"}
         </button>
         {msg && <span className={msg.ok ? "meta" : "banner banner--urgent"} role="status">{msg.text}</span>}

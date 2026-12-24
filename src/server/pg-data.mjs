@@ -9,18 +9,26 @@ const failure = e => ({data:null,count:null,error:{
   message:/^[a-z_]{1,80}$/.test(e.message) ? e.message : "database_error"
 }});
 
+// Function signatures by database role, so a screen does not ask the catalog again for each call.
+const signatures=new Map();
+
 export function pgData(transaction) {
   async function rpc(name, args={}) {
     try {
-      return await transaction(async db=>{
+      return await transaction(async (db,role)=>{
         const keys=Object.keys(args).filter(k=>args[k]!==undefined);
-        const meta=await db.query(`select p.proretset, p.proargnames, p.proargtypes::oid[] as types
-          from pg_catalog.pg_proc p where p.pronamespace='public'::regnamespace
-          and p.proname=$1 and p.prokind='f' and has_function_privilege(p.oid,'EXECUTE')
-          and $2::text[] <@ coalesce(p.proargnames[1:p.pronargs],array[]::text[])
-          and coalesce(p.proargnames[1:p.pronargs-p.pronargdefaults],array[]::text[]) <@ $2::text[]`,[name,keys]);
-        if(meta.rowCount!==1) throw Error("rpc_unavailable");
-        const {proretset,proargnames,types}=meta.rows[0];
+        const known=role+" "+name+"("+keys.join(",")+")";
+        let signature=signatures.get(known);
+        if(!signature) {
+          const meta=await db.query(`select p.proretset, p.proargnames, p.proargtypes::oid[] as types
+            from pg_catalog.pg_proc p where p.pronamespace='public'::regnamespace
+            and p.proname=$1 and p.prokind='f' and has_function_privilege(p.oid,'EXECUTE')
+            and $2::text[] <@ coalesce(p.proargnames[1:p.pronargs],array[]::text[])
+            and coalesce(p.proargnames[1:p.pronargs-p.pronargdefaults],array[]::text[]) <@ $2::text[]`,[name,keys]);
+          if(meta.rowCount!==1) throw Error("rpc_unavailable");
+          signature=meta.rows[0];
+        }
+        const {proretset,proargnames,types}=signature;
         const params=keys.map(k=>{
           const v=args[k];
           return v!==null && [114,3802].includes(Number(types[proargnames.indexOf(k)])) ? JSON.stringify(v) : v;
@@ -28,9 +36,12 @@ export function pgData(transaction) {
         const call='public.'+ident(name)+'('+keys.map((k,i)=>ident(k)+' => $'+(i+1)).join(',')+')';
         // JSON conversion in PostgreSQL preserves DATE and numeric values,
         // composite records, scalar and set-returning function semantics.
+        // A refused or failed call looks the function up again next time.
+        signatures.delete(known);
         const r=await db.query(proretset ?
           'select coalesce(json_agg(x),\'[]\') as result from '+call+' x' :
           'select to_json('+call+') as result',params);
+        signatures.set(known,signature);
         return {data:r.rows[0].result,error:null};
       });
     } catch(e) { return failure(e); }

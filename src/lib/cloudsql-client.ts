@@ -32,7 +32,7 @@ pool.on("error", disconnected);
  */
 export async function withRequestContext<T>(
   ctx: RequestContext,
-  fn: (client: PoolClient) => Promise<T>,
+  fn: (client: PoolClient, role: RequestContext["role"]) => Promise<T>,
 ): Promise<T> {
   const client = await pool.connect();
   let discard = false;
@@ -44,29 +44,21 @@ export async function withRequestContext<T>(
   client.on("error", onDisconnect);
 
   try {
-    await client.query("BEGIN");
     // Only hard-coded role names reach SET ROLE. GUCs alone do not enforce RLS.
+    // Two round trips instead of five: every screen opens several of these.
     switch (ctx.role) {
-      case "anon": await client.query("SET LOCAL ROLE anon"); break;
-      case "authenticated": await client.query("SET LOCAL ROLE authenticated"); break;
-      case "service_role": await client.query("SET LOCAL ROLE service_role"); break;
-      case "or_identity": await client.query("SET LOCAL ROLE or_identity"); break;
+      case "anon": await client.query("BEGIN; SET LOCAL ROLE anon"); break;
+      case "authenticated": await client.query("BEGIN; SET LOCAL ROLE authenticated"); break;
+      case "service_role": await client.query("BEGIN; SET LOCAL ROLE service_role"); break;
+      case "or_identity": await client.query("BEGIN; SET LOCAL ROLE or_identity"); break;
       default: throw new Error("invalid database role");
     }
     await client.query(
-      "select set_config('request.jwt.claim.sub', $1, true)",
-      [ctx.uid ?? ""],
-    );
-    await client.query(
-      "select set_config('request.jwt.claim.role', $1, true)",
-      [ctx.role],
-    );
-    await client.query(
-      "select set_config('request.jwt.claims', $1, true)",
-      [JSON.stringify(ctx.claims ?? {})],
+      "select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claim.role', $2, true), set_config('request.jwt.claims', $3, true)",
+      [ctx.uid ?? "", ctx.role, JSON.stringify(ctx.claims ?? {})],
     );
 
-    const result = await fn(client);
+    const result = await fn(client, ctx.role);
     await client.query("COMMIT");
     return result;
   } catch (err) {
