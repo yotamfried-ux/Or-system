@@ -44,7 +44,7 @@ test("U17 invite a new trainee", async ({ page }) => {
   const q = `select count(*) from or_private.invitations where coach_id='${coach.id}'`;
   const before = Number(sql(q)); // the fixture already created one invitation for the existing trainee
   const end = await begin(page);
-  await page.getByRole("link", { name: "הזמנת מתאמנת" }).click();
+  await page.getByRole("link", { name: "הזמנת מתאמנת", exact: true }).click();
   await page.getByLabel("אימייל של המתאמנת").pressSequentially(email);
   await page.getByRole("button", { name: "שליחת הזמנה" }).click();
   await expect(page.getByText("ההזמנה נוצרה")).toBeVisible();
