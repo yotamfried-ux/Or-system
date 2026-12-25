@@ -6,7 +6,7 @@ const failed = "הקובץ לא ירד. בודקים את החיבור ומנס�
 const TEXT: Record<string, string> = {
   owner_required: "הייצוא זמין רק לבעלת העסק.", rate_limited: "ירדו הרבה קבצים בזמן קצר. אפשר לנסות שוב בעוד כמה דקות.",
   export_in_progress: "קובץ אחר עוד בהכנה. אפשר לנסות שוב בעוד רגע.", export_too_large: "יש יותר מדי שורות לקובץ אחד. אפשר לבחור תקופה קצרה יותר.",
-  login_required: "ההתחברות פגה. צריך להתחבר שוב.", stale_preview: "הנתונים השתנו בזמן ההכנה. אפשר לנסות שוב.",
+  login_required: "ההתחברות פגה. צריך להתחבר שוב.", stale_preview: "הנתונים השתנו בזמן ההכנה. אפשר לנסות שוב.", invalid_part: "הרשימה התקצרה בזמן ההורדה. אפשר לנסות שוב.",
 };
 class Refused extends Error { constructor(readonly code: string) { super(code); } }
 async function post(url: string, body: unknown) {
