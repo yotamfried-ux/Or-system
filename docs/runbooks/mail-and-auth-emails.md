@@ -37,6 +37,7 @@ The `email_delivery` job also queues and sends two more kinds, with no schedule 
 - `or_private.mail_items` allows each workout time, questionnaire and measurement once per person, so a job that runs twice changes nothing.
 - A change leaves five minutes after the coach's last change to that trainee, as one message. A change that was undone, a new booking and the trainee's own change are not told.
 - Nothing is queued or claimed in the quiet hours (22:00 to 08:00 in Israel, unless other hours were published).
+  One exception: a workout change goes out at night, after the usual five minutes, when the workout begins (old or new time) by two hours after the quiet hours end (10:00). That message holds all of the person's waiting changes. A workout without a clock time never counts.
 - An address with a complaint, or with a bounce and no later delivery, gets neither kind. A trainee who turned reminders off gets no `reminder`, and still gets `workout_change`.
 - Reminders carry `List-Unsubscribe` with one-click `POST /api/v1/mail/reminders`. The link in the text opens `/reminders`. Both hold a code signed with `SESSION_SECRET`: rotating it ends the links in older messages, and the account page still works.
 - The previous application version claims through `auth.claim_email_batch`, which leaves these kinds alone. The current one uses `auth.claim_mail`, and sends account messages first.

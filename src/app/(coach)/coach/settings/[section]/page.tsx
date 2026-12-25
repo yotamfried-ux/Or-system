@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import {asUser} from "@/server/trainee";
-import {Catalog,PrivacyQueue} from "../owner-console";
+import {PrivacyQueue} from "../owner-console";
+import {PricesSection} from "../prices";
 import {BookingEditor,type BookingSnapshot} from "../booking";
 import { Training } from "../training";
 import { RemindersSection } from "../reminders";
@@ -14,7 +15,7 @@ import { LeadActions } from "../forms";
 import { ProductIntelligencePanel } from "../owner-hub";
 import { renamed, sections, type Section } from "../sections";
 
-type Query = {catalog?:string;privacyQueue?:string;leads?:string;stage?:string;history?:string;booking?:string};
+type Query = {privacyQueue?:string;leads?:string;stage?:string;history?:string;booking?:string};
 type Props = {params:Promise<{section:string}>;searchParams:Promise<Query>};
 const closeReason: Record<string, string> = { joined: "הצטרפה", not_relevant: "לא רלוונטי", no_response: "אין מענה", duplicate: "פנייה כפולה", other: "אחר" };
 const leadState: Record<string, string> = { new: "חדשה", contacted: "חזרתי אליה", closed: "נסגרה" };
@@ -39,7 +40,7 @@ export default async function SettingsSection({params,searchParams}:Props) {
       {section.key==="tracking" && <TrackingSection/>}
       {section.key==="training" && <Training/>}
       {section.key==="moves" && <Booking sp={sp}/>}
-      {section.key==="prices" && <Catalog today={localDate(new Date())} current={sp.catalog}/>}
+      {section.key==="prices" && <PricesSection/>}
       {section.key==="leads" && <Leads sp={sp}/>}
       {section.key==="privacy" && <Privacy sp={sp}/>}
     </div>

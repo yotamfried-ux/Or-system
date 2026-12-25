@@ -20,7 +20,13 @@ import { Fold } from "@/components/ui/fold";
 import { PainSeenButton } from "./pain-seen";
 import { PainReply } from "@/components/coach/pain-reply";
 import { StartMembership, ReplaceMembership } from "./start-membership";
+import { offered, type Offer } from "@/lib/price";
 import { BookingRestrictionControls, CustomerContactEditor, EndCoaching, type FreezeInfo, MembershipLifecycleControls } from "./business-controls";
+import "../../reports/reports.css";
+import { Charges } from "../../reports/payments";
+import { UndoProvider } from "@/components/ui/undo-bar";
+import type { ChargesPage } from "@/lib/charges";
+import { money } from "@/lib/price";
 import { LedgerEntryActions, PaymentFold, RecordPaymentForm } from "../../reports/finance-panel";
 import { OutcomeArea } from "./outcome";
 import { workoutSuggestions } from "@/lib/suggest-server";
@@ -74,7 +80,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   }
   const focus = sp.pain ? openPains.find((x) => x.id === sp.pain) : null;
   const m = p.membership as null | { id:string;revision:number;cancellation_requested_on:string|null;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string; initial_months: number | null; initial_sessions: number | null; freeze_max_days?: number | null; freeze_notice_days?: number | null };
-  const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean; tier:string; state:string; effective_from:string; effective_until:string|null }[]).filter((x) => x.available && x.tier!==m?.tier && ["published","retired"].includes(x.state) && x.effective_from<=localDate(new Date()) && (!x.effective_until || x.effective_until>localDate(new Date()))) : [];
+  const offers = tab === "membership" && s.caps.owner ? await asUser(async (db) => (await db.query<{ v: Offer[] }>("select or_private.plan_offers() v")).rows[0].v) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const today = localDate(new Date());
   const showDeclaration = tab === "overview" && p.client.active;
@@ -94,12 +100,17 @@ export default async function ClientProfilePage({ params, searchParams }: { para
     payments: {id:string;received_on:string;amount_minor:number;currency:string;method:string;external_reference:string;refunded_minor:number;status:string}[];
     restrictions: {id:string;actions:string[];reason:string;starts_at:string;ends_at:string|null}[];
   };
+  const charges = s.caps.owner && tab === "membership" ? await asUser(async (c) => (await c.query<{ v: ChargesPage }>("select or_private.charges_page($1) v", [id])).rows[0].v) : null;
   const ownerDetail = s.caps.owner && tab==="membership" && p.client.active
     ? await asUser(async db=>(await db.query<{detail:OwnerDetail}>(
       "select or_private.customer_business_page($1,$2,$3) detail",[id,(payments-1)*20,(restrictions-1)*20])).rows[0].detail)
     : null;
-  const freezes = m && s.caps.owner && tab === "membership" ? await asUser(async (db) => (await db.query<{ extends: boolean; items: FreezeInfo["items"] }>(
-    `select coalesce((select p.freeze_extends_term from membership_policies p where p.id=ms.policy_id),false) "extends",
+  const freezes = m && s.caps.owner && tab === "membership" ? await asUser(async (db) => (await db.query<{ extends: boolean; items: FreezeInfo["items"]; monthly: boolean; priced: boolean; renewal: number | null }>(
+    `select ms.price_basis='month' and ms.price_minor is not null monthly,
+      coalesce(ms.price_minor>0 or (ms.price_minor=0 and ms.price_basis is not null),false) priced,
+      case when ms.price_basis='month' and ms.price_minor is not null then coalesce(ms.renewal_price_minor,ms.price_minor)
+        when ms.renewal_price_months=case when ms.tier in ('basic','premium') then 1 else ms.initial_months end then ms.renewal_price_minor
+        when ms.tier not in ('basic','premium') and (ms.price_minor>0 or ms.price_basis is not null) then ms.price_minor end::float8 renewal, coalesce((select p.freeze_extends_term from membership_policies p where p.id=ms.policy_id),false) "extends",
       coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'startsOn',f.starts_on,'endsOn',f.ends_on) order by f.starts_on)
         from membership_freezes f where f.membership_id=ms.id and f.cancelled_at is null and f.ends_on>$2),'[]') items
      from memberships ms where ms.id=$1`, [m.id, today])).rows[0]) : null;
@@ -255,9 +266,9 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
                 <div><dt>תקופה</dt><dd><bdi className="num">{formatShortDate(m.starts_on)}–{formatShortDate(m.ends_on)}</bdi></dd></div>
                 <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
-                <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", minimumFractionDigits: 2 }).format(m.price_minor / 100)}</bdi></dd></div>
+                <div><dt>מחיר שנקבע</dt><dd>{(freezes ? freezes.priced : m.price_minor > 0) ? <bdi className="num">{money(m.price_minor, m.currency || "ILS")}{freezes?.monthly && " לחודש"}</bdi> : "עוד לא נקבע מחיר"}</dd></div>
               </dl>
-            ) : s.caps.owner ? <StartMembership relationshipId={id} plans={plans} today={today} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
+            ) : s.caps.owner ? <StartMembership relationshipId={id} offers={offers} today={today} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
             {m && ["active","expired"].includes(m.status) && s.caps.owner && (
               <MembershipLifecycleControls
                 relationshipId={id}
@@ -267,10 +278,11 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 cancellation={m.cancellation_requested_on ? (today>=m.ends_on?"due":"requested"):null}
                 today={today}
                 term={{ endsOn: m.ends_on, months: ["basic", "premium"].includes(m.tier) ? 1 : m.initial_months, sessions: m.initial_sessions }}
+                price={freezes?.renewal != null ? money(freezes.renewal, m.currency) + (freezes.monthly ? " לחודש" : "") : null}
                 freeze={{ maxDays: m.freeze_max_days ?? null, noticeDays: m.freeze_notice_days ?? null, extendsTerm: !!freezes?.extends, items: freezes?.items ?? [] }}
               />
             )}
-            {m?.status === "active" && s.caps.owner && plans.length > 0 && <Fold className="fold--line" title="מעבר למסלול אחר"><ReplaceMembership id={m.id} revision={m.revision} plans={plans} /></Fold>}
+            {m?.status === "active" && s.caps.owner && offered(offers, today).some((x) => x.tier !== m.tier) && <Fold className="fold--line" title="מעבר למסלול אחר"><ReplaceMembership id={m.id} revision={m.revision} plans={offered(offers, today).filter((x) => x.tier !== m.tier)} /></Fold>}
             </OutcomeArea>
           </section>
 
@@ -284,37 +296,26 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="cpay-t">
                 <div className="panel-title"><h2 id="cpay-t">תשלומים</h2></div>
-                <PaymentFold owner={s.userId}><RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
-                  defaultAmount={m && m.currency === "ILS" ? String(m.price_minor / 100) : ""} membershipLabel={m ? `${tierLabel[m.tier] ?? m.tier}, ${formatShortDate(m.starts_on)}–${formatShortDate(m.ends_on)}` : undefined} /></PaymentFold>
-                {pager("payments",ownerDetail.payments.length>20)}
+                {charges && <UndoProvider><Charges page={charges} confirmed={s.caps.step_up} named={false} level="h3" /></UndoProvider>}
+                <h3 className="ch-got">מה שהתקבל</h3>
                 {ownerDetail.payments.length === 0 ? (
-                  <p className="meta">אין תשלומים רשומים ללקוחה זו.</p>
+                  <p className="muted">עוד לא נרשמו תשלומים.</p>
                 ) : (
-                  <div style={{ overflowX: "auto" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-                      <thead>
-                        <tr style={{ textAlign: "right", borderBottom: "1px solid var(--line, #ddd)" }}>
-                          <th>תאריך</th><th>סכום</th><th>אמצעי</th><th>אסמכתא</th><th>פעולות</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {ownerDetail.payments.slice(0,20).map((pay) => (
-                          <tr key={pay.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
-                            <td className="num">{formatShortDate(pay.received_on)}</td>
-                            <td className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: pay.currency || "ILS", minimumFractionDigits: 2 }).format(pay.amount_minor / 100)}</td>
-                            <td>{METHOD_LABELS[pay.method] ?? pay.method}</td>
-                            <td className="num">{pay.external_reference ?? "לא נרשמה"}</td>
-                            <td>
-                              {pay.status==="reversed"? "בוטל" : <>
-                              {pay.refunded_minor>0&&<span>הוחזרו {(pay.refunded_minor/100).toFixed(2)} {pay.currency}</span>}
-                              <LedgerEntryActions owner={s.userId} kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={(pay.amount_minor-pay.refunded_minor) / 100} /></>}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <ul className="rp-money">
+                    {ownerDetail.payments.slice(0,20).map((pay) => (
+                      <li key={pay.id}><span className="num rp-money__d">{formatShortDate(pay.received_on)}</span>
+                        <span className="rp-money__m"><b>{METHOD_LABELS[pay.method] ?? pay.method}</b>
+                          {pay.status === "reversed" ? <span>הרישום בוטל</span> : pay.refunded_minor > 0 && <span>הוחזרו {money(pay.refunded_minor, pay.currency)}</span>}
+                          {pay.external_reference && <span className="meta">אסמכתה {pay.external_reference}</span>}</span>
+                        <b className="num rp-money__v">{pay.status === "reversed" ? <s><bdi>{money(pay.amount_minor, pay.currency)}</bdi></s> : <bdi>{money(pay.amount_minor, pay.currency)}</bdi>}</b>
+                        {pay.status !== "reversed" && <div className="rp-money__a"><LedgerEntryActions owner={s.userId} confirmed={s.caps.step_up} kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={(pay.amount_minor-pay.refunded_minor) / 100} /></div>}
+                      </li>
+                    ))}
+                  </ul>
                 )}
+                {pager("payments",ownerDetail.payments.length>20)}
+                <PaymentFold owner={s.userId} title="רישום תשלום אחר"><RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
+                  defaultAmount={m && m.currency === "ILS" && m.price_minor > 0 ? String(m.price_minor / 100) : ""} membershipLabel={m ? `${tierLabel[m.tier] ?? m.tier}, ${formatShortDate(m.starts_on)}–${formatShortDate(m.ends_on)}` : undefined} /></PaymentFold>
               </section>
             </>
           )}

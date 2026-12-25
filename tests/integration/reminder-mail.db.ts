@@ -61,6 +61,9 @@ test("a reminder is written when it is sent, once under parallel runs, and again
     expect((await rows())[1].status).toBe("cancelled");
     expect(seen).toHaveLength(2);
   } finally {
+    // The system has one coach, and the suites after this one count on it.
+    await db.query("rollback");
+    await db.query("update profiles set role='trainee' where id=$1", [coach]);
     await db.query("update auth.email_outbox set status='cancelled' where user_id=$1 and status in ('queued','failed')", [trainee]);
     vi.unstubAllEnvs();
     await pool?.end?.();

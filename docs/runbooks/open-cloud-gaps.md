@@ -8,7 +8,7 @@ Everything still open in OR-system, updated 2026-12-24. Live commit when written
 
 | # | Gap | State | What is left |
 |---|---|---|---|
-| 1 | Scheduled jobs | **Closed for five of six.** `engagement`, `membership`, `media_deletion`, `export_purge` and `retention` are enabled, and each has a success in `or_private.job_runs`. | `or-email-delivery` is still paused: the deployment account lacks `cloudscheduler.jobs.enable` (run 51554200548, 2026-12-24). A project owner runs `gcloud scheduler jobs resume or-email-delivery --project=or-review-client --location=us-central1` once in Cloud Shell; then `production-ops` → `status` must show it `ENABLED` and `email_delivery` succeeded. Mail itself is sent at once by the application; this job only repeats failed messages and sends invitation reminders. |
+| 1 | Scheduled jobs | **Closed for five of six.** `engagement`, `membership`, `media_deletion`, `export_purge` and `retention` are enabled, and each has a success in `or_private.job_runs`. | `or-email-delivery` is still paused: the deployment account lacks `cloudscheduler.jobs.enable` (run 51554200548, 2026-12-24). A project owner runs `gcloud scheduler jobs resume or-email-delivery --project=or-review-client --location=us-central1` once in Cloud Shell; then `production-ops` → `status` must show it `ENABLED` and `email_delivery` succeeded. Mail itself is sent at once by the application; this job repeats failed messages, and it alone sends the reminders before a workout, the notices about a moved or cancelled one, and the mails about questionnaires and measurements. |
 | 2 | Point-in-time recovery | **Closed.** On, seven days of logs. | |
 | 3 | On-demand backup during deployment | **Closed.** Deployment 51006101889 created one before its migrations. | |
 | 4 | Restore drill | **Open.** A clone became ready in 19 minutes and was deleted (report). Its data was never compared with the source. | `production-ops` → `restore-drill`. Tried on 2026-12-22 (run 51150052709): it stopped before creating anything, because the deployment account lacks `cloudsql.instances.clone`, `.delete` and `.update`. Grant access as described below, then run it again. |
@@ -79,7 +79,7 @@ The code can enforce a policy only after a person has decided it. Until then the
 | P23 | Suppliers | Google Cloud and Resend are in use. | The agreements with them in the name of the business, and the countries where data is kept. | O10 |
 | P24 | Who owns the accounts | Written up in the [transfer guide](../handoff/client-infrastructure-transfer.md). | When the accounts move to the client, and what access the developer keeps. | O10, O15 |
 | P25 | Complaints | A trainee can write in the chat or on WhatsApp. | Where a complaint goes, how fast it is answered, and what is recorded. | O15 |
-| P26 | A price that changes around the day of joining | An agreed price is kept with the membership and never changes by itself. | A trainee was invited at one price, and the coach raised or lowered it before the trainee joined: which price counts, until when an offer holds, whether a trainee who joined shortly before a reduction gets anything back, and how the trainee is told. | O03, O14 |
+| P26 | A price that changes around the day of joining | An invitation names no price. The price is the one in force on the first day of the membership. It is copied to the membership and stays on renewal, so a later change of the price list does not touch it. If the price changes between the invitation and the first day, the new price counts, and nobody is warned. | A trainee was invited at one price, and the coach raised or lowered it before the trainee joined: which price counts, until when an offer holds, whether a trainee who joined shortly before a reduction gets anything back, and how the trainee is told. | O03, O14 |
 
 **First, before real trainees join:** P1, P3, P4, P6 and P8.
 
@@ -93,7 +93,7 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 | D2 | Is a message that was read but not answered still work to do? | No. Reading it takes it off the list. |
 | D3 | When should the application ask "is this weight right?" | More than twice the last workout and at least 20 kg above it, more than three times the other sets of today, or above 300 kg. It asks once and never blocks. |
 | D4 | Which measurements look unusual? | Limits that catch typing mistakes. They are not medical limits and are not shown as such. |
-| D5 | How often are circumferences measured? | As set for each package in the price list. The wording that trainees see needs approval. |
+| D5 | How often are weight, circumferences and photos asked for? | Weight every week, the others every month, until the coach chooses otherwise for everyone or for one trainee. |
 | D6 | May a trainee take a wrong measurement out for good? | Yes. That it happened is recorded, not what was measured. |
 | D7 | Who sees a new photo at first? | Only the trainee, until sharing is switched on. |
 | D8 | Should the coach see how hard each set really was (RPE), or a trainee's note on a set? | Not collected. |
@@ -106,6 +106,9 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 | D15 | May coaching be ended while a package is still running? | Yes, after a dialog that says what happens. Nothing is cancelled or refunded by itself (see P11 and P12). |
 | D16 | What happens to workouts that were already scheduled when coaching ends? | They stay on the calendar, and the dialog warns about them. |
 | D17 | Is the two-week questionnaire right as built? | It replaces the monthly one, without measurements or photos. PREMIUM stays weekly and monthly. |
+| D18 | A trainee turned reminders off. Which mails still arrive? | A workout that the coach moved or cancelled. Reminders, questionnaires and measurements stop. |
+| D19 | Memberships from before payments were followed: were they paid? | Not guessed. Each shows once as "לא ידוע אם שולם", outside the debts, until the coach answers. |
+| D20 | When does a trainee appear under "כדאי לפנות אליהם"? | By fixed rules that the screen explains under "למה הם מופיעים כאן?". To be reviewed after two weeks of real use. |
 
 ## Not built yet
 

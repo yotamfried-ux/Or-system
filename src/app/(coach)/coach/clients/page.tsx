@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ClientsExport } from "@/components/coach/export-button";
 import { requireCoach } from "@/lib/session";
 import { clientRows, followUpCadence, tierLabel, type ClientRow } from "@/lib/clients";
 import { asUser } from "@/server/trainee";
@@ -82,12 +83,7 @@ export default async function ClientsPage({
     const qs = p.toString();
     return qs ? `/coach/clients?${qs}` : "/coach/clients";
   };
-  const exportParams = new URLSearchParams({custQuick:f,custSort:sort});
-  if (q) exportParams.set("custQuery", q);
-  if (tier) exportParams.set("custTier", tier);
-  if (status) exportParams.set("custStatus", status);
-  if (exp) exportParams.set("custExpiring", String(exp));
-  const exportHref = `/coach/reports${exportParams.toString() ? `?${exportParams.toString()}` : ""}#export`;
+  const exportFilters = { quick: f, sort, ...(q ? { query: scope.query ?? q } : {}), ...(tier ? { tier } : {}), ...(status ? { status } : {}), ...(exp ? { expiring_within_days: exp } : {}) };
   const hasAnyFilter = Boolean(q || tier || status || exp || sp.sort || f !== "all");
   const count = (k: FilterKey) => counts[k];
   return (
@@ -95,7 +91,7 @@ export default async function ClientsPage({
       <header className="page-head">
         <div><h1>הלקוחות שלי</h1><p>רשימה אחת לכל המתאמנים והמתאמנות, עם מה שחשוב עכשיו.</p></div>
         <div className="row">
-          {s.caps.owner && <Link className="btn btn--quiet" href={exportHref}><Icon name="download" />ייצוא לאקסל</Link>}
+          {s.caps.owner && <ClientsExport key={JSON.stringify(exportFilters)} filters={exportFilters} />}
           <InviteDialog defaultOpen={sp.invite === "1"} />
         </div>
       </header>

@@ -3,43 +3,41 @@ import {randomUUID} from "node:crypto";
 import {admin,rpc,sql} from "../e2e/fixtures";
 import {synthetic} from "../../scripts/verify/fixture.mjs";
 
-test("isolated owner reviews a plan, publishes and retires the version",async({page,baseURL})=>{
+test("a price reaches the public page on its day without publishing",async({page,baseURL})=>{
   expect(process.env.ISOLATED_CATALOG_TEST).toBe("1");
   expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
-  const code="p"+randomUUID().slice(0,8);
-  const title="מסלול בדיקה "+code;
-  const owner=await synthetic(code+"@e2e.or.test",randomUUID(),true,true);
+  const plan=randomUUID(), name="מסלול "+plan.slice(0,8);
+  const owner=await synthetic("price"+plan.slice(0,8)+"@e2e.or.test",randomUUID(),true,true);
   await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
   await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
   await page.goto("/coach/settings/prices");
   const catalog=page.locator("#catalog");
-  await catalog.getByText("יצירת מסלול",{exact:true}).click();
-  const form=catalog.locator("form").filter({has:page.locator("input[name=code]")});
-  await form.locator("[name=code]").fill(code);
-  await form.locator("[name=title]").fill(title);
-  await form.locator("[name=price]").fill("123.45");
-  await form.getByRole("button").click();
-  const draft=catalog.getByText(title+" · גרסה 1 · טיוטה",{exact:true});
-  await expect(draft).toBeVisible();
-  await page.reload();
-  await draft.click();
-  const publish=catalog.locator("details").filter({has:page.getByText(title+" · גרסה 1 · טיוטה",{exact:true})}).locator("form").filter({has:page.locator("input[value=publish]")});
-  await publish.locator("textarea").fill("בדיקה בסביבה מבודדת");
-  await publish.getByRole("button").click();
-  await expect(publish.locator("[name=confirmed]:invalid")).toHaveCount(1);
-  const version=()=>sql(`select state||'/'||price_minor from public.plan_versions v join public.plans p on p.id=v.plan_id where p.code='${code}'`);
-  expect(version()).toBe("draft/12345");
-  await publish.locator("[name=confirmed]").check();
-  await publish.getByRole("button").click();
-  await expect.poll(version).toBe("published/12345");
-  await page.reload();
-  const published=catalog.getByText(title+" · גרסה 1 · פורסם",{exact:true});
-  await published.click();
-  const retire=catalog.locator("details").filter({has:page.getByText(title+" · גרסה 1 · פורסם",{exact:true})}).locator("form").filter({has:page.locator("input[value=retire]")});
-  await retire.locator("[name=end]").fill(sql("select (now() at time zone 'Asia/Jerusalem')::date + 2"));
-  await retire.locator("[name=confirmed]").check();
-  await retire.getByRole("button").click();
-  await expect.poll(version).toBe("retired/12345");
+  await catalog.locator("summary",{hasText:"הוספת מסלול"}).click();
+  const add=catalog.locator("details[open]");
+  await add.getByLabel("שם המסלול").fill(name);
+  await add.getByLabel("מחיר בשקלים").fill("321");
+  await add.getByLabel("המחיר הוא").selectOption("month");
+  await add.getByRole("button",{name:"הוספת המסלול"}).click();
+  const row=catalog.locator("details").filter({has:page.locator("summary",{hasText:name})});
+  await expect(row.locator("summary")).toContainText("321");
+  const live=sql("select live_version_id from landing_state");
+  const code=sql(`select p.code from plans p join plan_versions v on v.plan_id=p.id where v.title='${name}'`);
+  const version=randomUUID();
+  sql(`insert into landing_versions(id,version,content,content_sha256,draft_revision,published_by) select '${version}',coalesce(max(version),0)+1,
+    coalesce((select content from landing_versions where id=${live?`'${live}'`:"null"}),'{}')||'{"sections":["services","plans","contact"],"plans":[{"code":"${code}","show_price":true}]}',repeat('0',64),0,'${owner.id}' from landing_versions`);
+  sql(`insert into landing_state(id,live_version_id) values(1,'${version}') on conflict(id) do update set live_version_id='${version}'`);
+  try {
+    await page.goto("/");
+    await expect(page.getByText("321").locator("xpath=..")).toContainText("לחודש");
+    await page.goto("/coach/settings/prices");
+    await row.locator("summary").click();
+    await row.getByLabel("מחיר בשקלים").fill("654");
+    await row.getByRole("button",{name:"שמירת השינוי"}).click();
+    await expect(row.locator("summary")).toContainText("654");
+    await page.goto("/");
+    await expect(page.getByText("654")).toBeVisible();
+    expect(sql("select live_version_id from landing_state")).toBe(version);
+  } finally {sql(`update landing_state set live_version_id=${live?`'${live}'`:"null"} where id=1`);}
 });
 
 test("quiet hours still hold measurement reminders at night, and competing editors cannot replace a new version",async()=>{

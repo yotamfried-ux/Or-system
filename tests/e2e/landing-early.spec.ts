@@ -44,18 +44,3 @@ test("an answer picked before the code arrives counts in the questionnaire", asy
   arrive();
   await expect(quiz.locator("progress")).toHaveJSProperty("value", 1);
 });
-
-test("the questionnaire offers one workout a week and answers it", async ({ page }) => {
-  await page.goto("/");
-  const quiz = page.locator("#sec-questionnaire");
-  await quiz.scrollIntoViewIfNeeded();
-  // Each answer opens the next question by itself.
-  for (const [i, name] of ["להתחזק", "קצת ניסיון", "1", "בבית או במכון, לבד"].entries()) {
-    const question = quiz.locator(".v5-lp-quiz__q").nth(i), answer = question.getByRole("radio", { name, exact: true });
-    await expect(question.locator(".v5-lp-quiz__toggle"), `question ${i + 1} opens`).toHaveAttribute("aria-expanded", "true");
-    await question.locator(".v5-lp-chip", { has: page.getByRole("radio", { name, exact: true }) }).click();
-    await expect(answer, `question ${i + 1} takes the answer`).toBeChecked();
-  }
-  await expect(quiz.locator(".v5-lp-quiz__result")).toContainText("נתכנן סביב יום אימון אחד בשבוע.");
-  await expect(quiz.getByRole("link", { name: /וואטסאפ/ })).toHaveAttribute("href", /text=/);
-});

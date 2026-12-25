@@ -1,6 +1,6 @@
 import "server-only";
-import { formatDate, formatTime, localDate } from "@/lib/dates";
-import { withRequestContext } from "@/lib/cloudsql-client";
+import { formatDate, formatTime, localDate } from "../lib/dates";
+import { withRequestContext } from "../lib/cloudsql-client";
 import { signed, verified } from "./credentials.mjs";
 
 const identity = { uid: null, role: "or_identity" } as const;

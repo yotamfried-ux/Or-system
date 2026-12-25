@@ -66,6 +66,11 @@ export function Day({ w, current, only, library, usual, act }: { w: Workout; cur
 }
 
 const said = (sets: SetRx[], write: (s: SetRx) => unknown) => sets.map((s) => String(write(s) ?? "")).join(", ");
+/** What fits in the cell. A long list becomes its lowest and highest; the whole list is in the button's name and one tap away. */
+const short = (value: string) => {
+  const n = value.match(/\d+/g)?.map(Number) ?? [];
+  return value.length <= 10 || !n.length ? value : `${Math.min(...n)}–${Math.max(...n)}`;
+};
 
 function Exercise({ e, drop, info, act, handle }: { e: ExerciseRx; drop: boolean; info?: Choice; act: Actions; handle?: (thumb: React.ReactNode) => React.ReactNode }) {
   const s = e.sets[0], same = isUniform(e.sets), by = measureOf(s), wrong = e.sets.map(wrongField).find(Boolean)?.[0];
@@ -77,7 +82,7 @@ function Exercise({ e, drop, info, act, handle }: { e: ExerciseRx; drop: boolean
   const unit = by === "seconds" ? "שניות" : "חזרות", thumb = <Thumb of={info} />;
   const extra = [info?.archived && "התרגיל בארכיון", drop && "דרופ-סט, מורידים משקל בין הסטים",
     ...(same || !amounts && !rests ? [s.rpe !== undefined && String(s.rpe).trim() && `RPE ${s.rpe}`, s.rir !== undefined && String(s.rir).trim() && `להשאיר ${s.rir} חזרות ברזרבה`, s.notes?.trim()] : ["יש הבדלים בין הסטים"])].filter(Boolean).join(" · ");
-  const open = (label: string, value: string, bad: boolean) => <button type="button" className={bad ? "is-bad" : ""} onClick={() => act.more(e.uid)} aria-label={`${label} בכל סט, ${e.name}: ${value}`}><span>{label}</span><b dir="ltr">{value}</b></button>;
+  const open = (label: string, value: string, bad: boolean) => <button type="button" className={bad ? "is-bad" : ""} onClick={() => act.more(e.uid)} aria-label={`${label} בכל סט, ${e.name}: ${value}`}><span>{label}</span><b dir="ltr">{short(value)}</b></button>;
   return <div className="pp-ex" id={`ex-${e.uid}`}>
     <div className="pp-ex__t">{handle ? handle(thumb) : thumb}<b><bdi>{e.name}</bdi></b>
       <button type="button" className="pp-icb pp-dots" data-k={`m-${e.uid}`} aria-label={`עוד אפשרויות, ${e.name}`} onClick={() => act.menu(e.uid)}><Icon name="more" size={22} /></button></div>

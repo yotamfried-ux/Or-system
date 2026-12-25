@@ -1,0 +1,12 @@
+.price-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 16px; align-items: end; }
+.price-row > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+.price-row > summary > .fold__v { grid-column: 1; }
+.price-row > summary::after { grid-area: 1 / 2 / span 2; align-self: center; }
+.price-grid .field > span { font-weight: 600; font-size: 15px; }
+.price-grid .field > :is(input, select, textarea) { width: 100%; min-width: 0; }
+.price-wide { grid-column: 1 / -1; }
+.price-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.price-reach { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.price-next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 14px; border-radius: 12px; background: var(--sky); }
+.price-next p { display: grid; gap: 2px; margin: 0; }
+.price-grid textarea.input { padding-block: 10px; line-height: 1.5; }
