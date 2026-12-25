@@ -141,9 +141,9 @@ jobs:
             echo "### $VIEWPORT · $GITHUB_SHA · synthetic storage"
             jq -c '.stats, {runnerErrors:(.errors|length)}' "$report"
             # No screenshots, request bodies, snapshots, identities or stack traces in public output.
-            # Symptoms are fixed phrases and CSS class names only.
+            # Symptoms are fixed phrases, names of accessibility rules and CSS class names only.
             jq -c 'def symptoms: (.message // "") | gsub("\u001b\\[[0-9;]*m";"") |
-                [scan("covered by [A-Za-z0-9_ -]{1,120}|Timeout:? +[0-9]+ ?ms|not (?:visible|stable|focused)|Target crashed|[Pp]age crashed|has been closed|Test timeout|did not change its state|strict mode violation|intercepts pointer events|outside of the viewport|is inert|detached from the DOM|nth\\([0-9]\\)|Received: +(?:true|false|[0-9.]+)")] | unique;
+                [scan("covered by [A-Za-z0-9_ -]{1,120}|Timeout:? +[0-9]+ ?ms|not (?:visible|stable|focused)|Target crashed|[Pp]age crashed|has been closed|Test timeout|did not change its state|strict mode violation|intercepts pointer events|outside of the viewport|is inert|detached from the DOM|\"[a-z]+(?:-[a-z]+)*\",[\\s+-]*\"(?:minor|moderate|serious|critical)\"|nth\\([0-9]\\)|Received: +(?:true|false|[0-9.]+)")] | unique;
               .. | objects | select(has("tests") and has("file") and has("line")) |
               . as $spec | .tests[] | select(.status!="expected") |
               {file:$spec.file,line:$spec.line,status,results:[.results[] |
