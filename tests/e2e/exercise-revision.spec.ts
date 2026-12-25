@@ -55,6 +55,12 @@ test("only missing instructions or a missing demonstration are marked, and a vid
   await row("בלי הדגמה").locator("summary").click();
   await page.getByRole("button", { name: "עריכת בלי הדגמה" }).click();
   const dialog = page.getByRole("dialog"), pick = dialog.getByLabel("העלאת סרטון");
+  if (!process.env.TEST_STORE) {
+    // Where videos cannot be kept, as on the live site today, only a link is offered.
+    await expect(dialog.getByLabel(/קישור לסרטון/)).toBeVisible();
+    await expect(pick).toHaveCount(0);
+    return;
+  }
   await pick.setInputFiles({ name: "long.mp4", mimeType: "video/mp4", buffer: Buffer.alloc(25 * 1024 * 1024) });
   await expect(dialog.getByRole("alert")).toContainText("עד 24 מ״ב");
   await pick.setInputFiles({ name: "row.mp4", mimeType: "video/mp4", buffer: Buffer.from("not a video at all, only text") });
