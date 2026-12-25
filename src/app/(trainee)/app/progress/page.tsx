@@ -66,21 +66,24 @@ type Due = Awaited<ReturnType<typeof measurementSchedule>>;
 
 /** What to do now, with one button. The order is the reminders' order: weight, circumferences, then the month's photos. */
 function Today({ due, missing, month }: { due: Due; missing: string[]; month: string }) {
-  const weight = due.find((d) => d.kind === "weight"), circ = due.find((d) => d.kind === "circumferences");
+  const weight = due.find((d) => d.kind === "weight"), circ = due.find((d) => d.kind === "circumferences"), photos = due.find((d) => d.kind === "photos");
+  // The set of three may be started on one day and finished on another: a set that was started is finished first.
+  const wanted = photos?.due || (missing.length > 0 && missing.length < 3);
   const next = !due.length || weight?.due ? { label: "הזנת משקל", href: "/app/progress?part=measure#m-weight", targets: ["m-weight"] }
     : circ?.due ? { label: "מדידת היקפים", href: "/app/progress?part=measure&tape=1#tape", targets: ["tape-value", "tape-start"] }
-    : missing.length ? { label: "הוספת תמונות", href: `/app/progress?part=photos#photos-${month}`, targets: [] }
+    : wanted ? { label: "הוספת תמונות", href: `/app/progress?part=photos#photos-${month}`, targets: [] }
     : { label: "צפייה בתוצאות", href: "/app/progress?part=results", targets: [] };
   return (
     <section className="panel pg-today" aria-labelledby="today-t">
       <h2 id="today-t">מה למדוד היום</h2>
       {!due.length && <p>תזכורות מדידה מופיעות כשיש מסלול פעיל שאינו מוקפא. אפשר למדוד גם בלעדיהן.</p>}
       {due.length > 0 && <ul className="pg-today__list">
-        {due.map((d) => <li key={d.kind} className={d.due ? "is-due" : "is-ok"}><Icon name={d.due ? "clock" : "check"} size={22} />
+        {[weight, circ].map((d) => d && <li key={d.kind} className={d.due ? "is-due" : "is-ok"}><Icon name={d.due ? "clock" : "check"} size={22} />
           <div><b>{d.due ? `הגיע הזמן למדוד ${d.label}` : `${d.label}: הכול מעודכן`}</b>
             <span className="meta">{d.cadence} · {d.last ? `מדידה אחרונה ${dateText(d.last)}${d.due ? "" : ` · הבאה ב־${dateText(d.dueOn)}`}` : "עוד לא נמדד"}</span></div></li>)}
-        <li className={missing.length ? "is-due" : "is-ok"}><Icon name={missing.length ? "camera" : "check"} size={22} />
-          <div><b>{missing.length ? "תמונות החודש" : "תמונות החודש: הכול נשמר"}</b><span className="meta">{missing.length === 3 ? "עוד לא צולמו · חזית, פרופיל וגב" : missing.length ? `חסר: ${missing.join(", ")}` : "חזית, פרופיל וגב"}</span></div></li>
+        {(photos || wanted) && <li className={wanted ? "is-due" : "is-ok"}><Icon name={wanted ? "camera" : "check"} size={22} />
+          <div><b>{wanted ? "הגיע הזמן לתמונות" : "תמונות: הכול מעודכן"}</b><span className="meta">{[photos?.cadence, missing.length > 0 && missing.length < 3 ? `חסר: ${missing.join(", ")}`
+            : !photos?.last ? "עוד לא צולמו · חזית, פרופיל וגב" : `צילום אחרון ${dateText(photos.last)}${photos.due ? "" : ` · הבא ב־${dateText(photos.dueOn)}`}`].filter(Boolean).join(" · ")}</span></div></li>}
       </ul>}
       <div><Act href={next.href} targets={next.targets}>{next.label}</Act></div>
     </section>

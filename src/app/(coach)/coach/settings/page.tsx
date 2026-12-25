@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
 import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
+import { remindersNow } from "./reminders";
+import { trackingNow } from "./tracking";
 import { OldAnchor } from "./old-anchor";
 import { sections, type Section } from "./sections";
 
@@ -21,12 +23,13 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       or_private.setting_page('notifications',0)->'current'->'settings'->'quiet_hours' as quiet,
       or_private.setting_page('profile',0)->'current'->'settings'->>'business_name' as business,
       (landing_leads_v1('new',0,1)->>'total')::int as leads`)).rows[0]).catch(() => null) : null;
-  const value: Partial<Record<Section["key"], React.ReactNode>> = now ? {
+  const mine = await asUser(async (db) => ({ reminders: await remindersNow(db), tracking: await trackingNow(db) })).catch(() => ({}));
+  const value: Partial<Record<Section["key"], React.ReactNode>> = { ...mine, ...(now ? {
     booking: now.version ? <>גרסה <bdi className="num">{now.version}</bdi> בתוקף</> : "כללי ברירת המחדל",
     alerts: <>שעות שקט <bdi className="num">{now.quiet?.start ?? "22:00"}–{now.quiet?.end ?? "08:00"}</bdi></>,
     business: now.business && <bdi>{now.business}</bdi>,
     leads: now.leads ? <b>{now.leads === 1 ? "פנייה חדשה" : `${now.leads} פניות חדשות`}</b> : "אין פניות חדשות",
-  } : {};
+  } : {}) };
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 720, marginInline: "auto", width: "100%" }}>
       <OldAnchor />

@@ -1,4 +1,5 @@
 import {test,expect} from "./test";
+import {reflow} from "../accessibility/check";
 import {coachAndTrainee,login,sql} from "./fixtures";
 
 test("coach intervals persist independently and trainee entries reschedule notifications",async({page,context})=>{
@@ -12,24 +13,37 @@ test("coach intervals persist independently and trainee entries reschedule notif
   const profile="/coach/clients/"+id+"?tab=tracking";
   await login(page,coach);
   const stale=await context.newPage();
+  const kind=(tab:typeof page,name:string)=>tab.locator("#measuring").getByRole("group",{name});
   for(const tab of [page,stale]) {
     await tab.goto(profile);
-    await tab.getByText("תדירות מדידות אישית",{exact:true}).click();
-    await expect(tab.getByLabel("ימים בין שקילות")).toHaveValue("");
+    await expect(kind(tab,"שקילה").getByRole("radio",{name:/כמו לכולם \(פעם בשבוע\)/})).toBeChecked();
   }
-  await page.getByLabel("ימים בין מדידות היקפים").fill("14");
-  await page.getByRole("button",{name:"שמירת תדירות מדידות"}).click();
-  await expect(page.getByText("תדירות המדידות נשמרה.")).toBeVisible();
-  await stale.getByLabel("ימים בין שקילות").fill("4");
-  await stale.getByRole("button",{name:"שמירת תדירות מדידות"}).click();
-  await expect(stale.getByText(/התדירות השתנתה בינתיים/)).toBeVisible();
+  await kind(page,"היקפים").getByText("פעם בשבועיים",{exact:true}).click();
+  await expect(page.locator(".undo-bar")).toContainText("נשמר");
+  await kind(stale,"שקילה").getByText("פעם בחודש",{exact:true}).click();
+  await expect(stale.locator("#measuring").getByRole("alert")).toContainText("הנתונים השתנו בינתיים");
+  await expect(kind(stale,"שקילה").getByRole("radio",{name:/כמו לכולם/})).toBeChecked();
   await stale.close();
+  // Any number of days, weeks or months. What cannot be accepted leads back to its field.
+  await kind(page,"תמונות התקדמות").getByText("אחר",{exact:true}).click();
+  const every=page.getByLabel("תמונות התקדמות: כל כמה");
+  await page.getByLabel("תמונות התקדמות: יחידה").selectOption("month");
+  await every.fill("13");
+  await page.locator("#measuring").getByRole("button",{name:"שמירה"}).click();
+  await expect(every).toBeFocused();
+  await expect(page.locator("[data-gap-note]")).toContainText("מספר בין 1 ל־12");
+  await every.fill("2");
+  await page.locator("#measuring").getByRole("button",{name:"שמירה"}).click();
+  await expect(page.locator("#measuring")).toContainText("תמונות פעם בחודשיים");
+  await kind(page,"שקילה").getByText("פעם בחודש",{exact:true}).click();
+  await expect(page.locator("#measuring")).toContainText("משקל פעם בחודש");
+  await page.locator(".undo-bar").getByRole("button",{name:"ביטול"}).click();
+  await expect(kind(page,"שקילה").getByRole("radio",{name:/כמו לכולם/})).toBeChecked();
+  await reflow(page,"measurement rhythm");
   await page.reload();
-  await page.getByText("תדירות מדידות אישית",{exact:true}).click();
-  await expect(page.getByLabel("ימים בין מדידות היקפים")).toHaveValue("14");
-  await expect(page.getByLabel("ימים בין שקילות")).toHaveValue("");
-  expect(sql(`select count(*) from or_private.measurement_cadence where relationship_id='${id}'
-    and revision=1 and circumference_days=14 and weight_days is null and actor='${coach.id}'`)).toBe("1");
+  await expect(kind(page,"היקפים").getByRole("radio",{name:"פעם בשבועיים",exact:true})).toBeChecked();
+  expect(sql(`select rhythm from or_private.measurement_rhythm where relationship_id='${id}' order by revision desc limit 1`))
+    .toBe('{"photos": {"unit": "month", "every": 2}, "circumferences": {"unit": "week", "every": 2}}');
   await context.clearCookies();
   await login(page,trainee);
   await page.goto("/app/progress");

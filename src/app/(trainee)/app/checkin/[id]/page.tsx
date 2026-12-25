@@ -26,7 +26,8 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
   const days=(Date.parse(c.scheduled_date)-Date.parse(c.period_start))/86400000;
   const weekly=days===7;
   const monthly=days>=28;
-  if(weekly && c.status!=="submitted" && !(n.data as {technique_video_available:boolean}[]|null)?.[0]?.technique_video_available) notFound();
+  // A weekly questionnaire that may not be filled in is hidden by the database. The videos belong to PREMIUM only.
+  const videos=weekly && !!(n.data as {technique_video_available:boolean}[]|null)?.[0]?.technique_video_available;
   const mode = (n.data as { protein_mode?: string }[] | null)?.[0]?.protein_mode ?? "hidden";
   const { others, log } = await asUser(async (db) => ({
     others: c.status !== "submitted" ? [] : (await db.query<{ id: string; day: string; earlier: boolean }>(`
@@ -47,7 +48,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ id: st
         <Answers c={c as Submitted} />
         {others.length > 0 && <nav className="row" aria-label="שאלונים שנשלחו">{others.map((o) => <Link key={o.id} className="btn btn--quiet" href={`/app/checkin/${o.id}`}>{o.earlier ? "לשאלון הקודם" : "לשאלון הבא"} · <bdi className="num">{formatShortDate(o.day + "T12:00:00Z")}</bdi></Link>)}</nav>}</>
       ) : <>
-        {weekly&&<section className="panel stack"><h2>סרטוני טכניקה · עד שלושה בשבוע</h2><Collection point="progress_media"><Upload kind="technique_video"/></Collection></section>}
+        {videos&&<section className="panel stack"><h2>סרטוני טכניקה · עד שלושה בשבוע</h2><Collection point="progress_media"><Upload kind="technique_video"/></Collection></section>}
         {monthly&&<section className="panel stack"><h2>תמונות חודשיות · חזית, פרופיל וגב</h2><Collection point="progress_media"><Upload kind="progress_photo"/></Collection>
           <Link href="/app/progress">הנחיות מדידה, בחירת צד קבוע והיסטוריה</Link></section>}
         <Collection point="checkin"><CheckinForm id={c.id} account={s.userId} log={log} proteinMode={mode} weekly={weekly} monthly={monthly} /></Collection>

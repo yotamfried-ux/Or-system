@@ -5,7 +5,8 @@ import {BookingEditor,type BookingSnapshot} from "../booking";
 import { LandingEditor,type Snapshot } from "../landing";
 import { PolicyPreview } from "@/components/policy";
 import { Training } from "../training";
-import { FollowupDefault } from "../followup-default";
+import { RemindersSection } from "../reminders";
+import { TrackingSection } from "../tracking";
 import { Upload } from "@/components/media";
 import Link from "next/link";
 import { LeadContact } from "../lead-contact";
@@ -35,7 +36,9 @@ export default async function SettingsSection({params,searchParams}:Props) {
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 980, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><p className="meta"><Link href="/coach/settings">הגדרות</Link></p><h1>{section.title}</h1></div></header>
-      {section.key==="training" && <><FollowupDefault/><Training/></>}
+      {section.key==="training" && <Training/>}
+      {section.key==="reminders" && <RemindersSection/>}
+      {section.key==="tracking" && <TrackingSection/>}
       {section.key==="booking" && <Booking sp={sp}/>}
       {section.key==="prices" && <Catalog today={localDate(new Date())} current={sp.catalog}/>}
       {section.key==="business" && <Business sp={sp}/>}

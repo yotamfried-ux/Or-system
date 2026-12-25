@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAnySession, homeFor } from "@/lib/session";
+import { safeNext } from "@/lib/auth/next";
 import { registrationGate } from "@/server/registration";
 import { requestIdentity } from "@/server/auth";
 import { LoginForm } from "./form";
@@ -24,8 +25,8 @@ const notices: Record<string, [string, string]> = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; link?: string; activated?: string; email?: string; signedout?: string; code?: string; area?: string }> }) {
   // A signed-in visitor goes straight to the area the database role allows (temporary password: its change form).
   const s = await getAnySession();
-  if (s) redirect(homeFor(s));
   const sp = await searchParams;
+  if (s) redirect(s.mustChangePassword ? homeFor(s) : safeNext(sp.next, s.role));
   // Asked for one area while the browser is signed in to the other: the form opens and says who stays connected.
   const area = sp.area === "coach" || sp.area === "trainee" ? sp.area : null;
   const connected = area ? await getAnySession(area === "coach" ? "trainee" : "coach") : null;

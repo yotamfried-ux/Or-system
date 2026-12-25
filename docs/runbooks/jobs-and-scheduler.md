@@ -6,7 +6,7 @@ An authorized POST to `/api/internal/jobs?job=engagement` runs only engagement. 
 
 | Job | Proposed local schedule | Check |
 |---|---|---|
-| email_delivery | Every 5 minutes | At most 20 attempts, 35 s dispatch budget, last send and heartbeat headroom. Inspect email_queue warnings and the [mail runbook](mail-and-auth-emails.md). |
+| email_delivery | Every 5 minutes | Also queues reminders and workout changes ([details](mail-and-auth-emails.md#reminders-and-changed-workouts)). At most 20 attempts, 35 s dispatch budget, last send and heartbeat headroom. Inspect email_queue warnings and the [mail runbook](mail-and-auth-emails.md). |
 | engagement | Every 10 minutes | Newest eligible questionnaire, deduplication and 1,000 active relationships per measurement window. Respect the effective Israel quiet hours. |
 | membership | Hourly at minute 15 | Up to 100 membership changes per invocation. Alert on more than 100 pending active relationships. Multiple slots recover after missed local hours. |
 | retention | Daily 03:30 | Approved policies only. Inspect holds and dry runs first. |

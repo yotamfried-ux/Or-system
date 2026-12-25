@@ -1,10 +1,12 @@
 import type { IconName } from "@/components/ui/icons";
 
-export type Section = { key: "training" | "booking" | "prices" | "business" | "alerts" | "leads" | "privacy"; title: string; about: string; icon: IconName; owner: boolean };
+export type Section = { key: "training" | "reminders" | "tracking" | "booking" | "prices" | "business" | "alerts" | "leads" | "privacy"; title: string; about: string; icon: IconName; owner: boolean };
 export const sections: Section[] = [
-  { key: "training", title: "אימונים ומעקב", about: "סטים, חזרות ומנוחה קבועים, מדידות ושאלונים", icon: "dumbbell", owner: false },
+  { key: "training", title: "אימונים", about: "סטים, חזרות ומנוחה קבועים", icon: "dumbbell", owner: false },
+  { key: "reminders", title: "תזכורות למתאמנים", about: "מייל לפני אימון וכשמועד משתנה", icon: "chat", owner: false },
+  { key: "tracking", title: "מעקב ומדידות", about: "שאלון מעקב, שקילה, היקפים ותמונות", icon: "list", owner: false },
   { key: "booking", title: "הזמנות וביטולים", about: "שעות פתוחות, הזזה וביטול", icon: "calendar", owner: true },
-  { key: "prices", title: "מחירון", about: "מסלולים, מחירים ותדירות מדידות", icon: "card", owner: true },
+  { key: "prices", title: "מחירון", about: "מסלולים ומחירים", icon: "card", owner: true },
   { key: "business", title: "פרטי העסק והאתר", about: "שם, טלפון, דף הנחיתה ותמונות", icon: "globe", owner: true },
   { key: "alerts", title: "התראות ושעות שקט", about: "מתי לא שולחים התראות", icon: "clock", owner: true },
   { key: "leads", title: "פניות מהאתר", about: "מי השאירה פרטים, ומה המצב", icon: "inbox", owner: true },
@@ -12,5 +14,5 @@ export const sections: Section[] = [
 ];
 /** Where the parts of the one long page went. Old links still arrive. */
 export const moved: Record<string, Section["key"]> = {
-  "followup": "training", "bk-t": "booking", "catalog": "prices", "lp-t": "business", "bp-t": "business", "nt-t": "alerts", "ld-t": "leads", "privacyQueue": "privacy", "leg-t": "privacy", "pi-t": "privacy",
+  "followup": "tracking", "bk-t": "booking", "catalog": "prices", "lp-t": "business", "bp-t": "business", "nt-t": "alerts", "ld-t": "leads", "privacyQueue": "privacy", "leg-t": "privacy", "pi-t": "privacy",
 };
