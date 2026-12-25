@@ -3,7 +3,9 @@ import type { IconName } from "@/components/ui/icons";
 export type Section = { key: "hours" | "moves" | "closed" | "reminders" | "tracking" | "training" | "prices" | "leads" | "privacy"; title: string; about: string; icon: IconName; owner: boolean;
   /** Reached from the home page while something waits there, and not part of the settings list. */ unlisted?: true };
 export const sections: Section[] = [
-  { key: "moves", title: "הזזה וביטול", about: "מי מזיזה אימון, ועד מתי", icon: "calendar", owner: true },
+  { key: "hours", title: "שעות עבודה", about: "מתי אפשר להעביר אימון איתך, וכמה זמן הוא נמשך", icon: "clock", owner: true },
+  { key: "moves", title: "הזזה וביטול", about: "מי מזיזה אימון, ועד מתי", icon: "swap", owner: true },
+  { key: "closed", title: "חופשות וימים סגורים", about: "ימים בלי אימונים איתך", icon: "calendar", owner: true },
   { key: "tracking", title: "מעקב ומדידות", about: "שאלונים קבועים ותדירות מדידות", icon: "chart", owner: false },
   { key: "training", title: "ברירות מחדל לאימון", about: "סטים, חזרות ומנוחה בתרגיל חדש", icon: "dumbbell", owner: false },
   { key: "prices", title: "מחירון", about: "מסלולים, מחירים ומה כלול", icon: "card", owner: true },

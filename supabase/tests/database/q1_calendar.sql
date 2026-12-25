@@ -134,5 +134,9 @@ reset role;
 select is(array(select or_private.closed_days(pg_temp.day(0),pg_temp.day(30))),array[pg_temp.day(9)],'closed days in a range');
 -- A newer program version only changes which program a row belongs to.
 select lives_ok($$update calendar_workouts set workout_key='A', revision=revision+1 where id=pg_temp.w(31)$$,'a row may follow a newer program');
+update calendar_workouts set scheduled_at=pg_temp.at(5,'10:00') where id=pg_temp.w(14);
+select ok((select has_time from calendar_workouts where id=pg_temp.w(14)),'moved to an hour, it has one');
+update calendar_workouts set scheduled_at=pg_temp.at(6,'23:59') where id=pg_temp.w(14);
+select ok((select not has_time from calendar_workouts where id=pg_temp.w(14)),'and the last minute of a day means none');
 select * from finish();
 rollback;

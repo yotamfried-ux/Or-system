@@ -219,7 +219,7 @@ export function GroupPanel({ id, e, close, done }: { id: string; e?: Entry; toda
       {said && <div className="banner banner--ok" role="status"><span>{said.text}</span>{said.undo && <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => start(async () => { const r = await attempt(() => undoCalendar(said.undo!)); if (r.ok) { setSaid(null); await load(); } else setNo(r); })}>החזרה</button>}</div>}
       <Refused no={no} pending={pending} anyway={() => add(true)} />
       {planned && g.ahead && (full ? <p className="banner banner--info"><Icon name="info" />הקבוצה מלאה.</p>
-        : g.options.length ? <form className="cal-join" aria-label="הוספת משתתפת" onSubmit={(x) => { x.preventDefault(); add(); }}>
+        : g.options.length ? <form className="cal-join" aria-label="משתתפת חדשה" onSubmit={(x) => { x.preventDefault(); add(); }}>
           <div className="field"><label htmlFor="gr-who">הוספת משתתפת</label><select id="gr-who" className="select" required disabled={pending} value={option ? who : ""} onChange={(x) => { const o = g.options.find((y) => y.assignmentId === x.target.value); setWho(x.target.value); setKey(o?.workouts[0]?.key ?? ""); setNo(null); setSaid(null); }}>
             <option value="">בחירה</option>{g.options.map((o) => <option key={o.assignmentId} value={o.assignmentId}>{o.name} · {o.programName}</option>)}</select></div>
           {option && <div className="field"><label htmlFor="gr-key">אימון</label><select id="gr-key" className="select" required disabled={pending} value={key} onChange={(x) => { setKey(x.target.value); setNo(null); }}>{option.workouts.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}</select></div>}

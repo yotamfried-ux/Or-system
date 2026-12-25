@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { RecordItem, WorkoutRecord } from "@/server/coach-training";
-import { formatDate, formatShortDate, formatTime } from "@/lib/dates";
+import { formatDate, formatShortDate, formatTime, workoutTime } from "@/lib/dates";
 import { groupLabels, type GroupType } from "@/lib/programs/model";
 import { Icon } from "@/components/ui/icons";
 import { workoutState } from "../../calendar/state";
@@ -31,7 +31,7 @@ export function WorkoutRecordPanel({ record, close, client }: { record: WorkoutR
   const sets = record.items.flatMap((i) => i.sets), done = sets.filter((s) => s.completed).length;
   return <section className="panel stack" id="record" aria-labelledby="wr-t">
     <div className="panel-title"><h2 id="wr-t"><bdi>{record.title}</bdi></h2><Link className="meta" href={close}>סגירה</Link></div>
-    <p>{workoutState(record.state, record.at)} · {formatDate(record.at)} · <bdi className="num">{formatTime(record.at)}</bdi><br />
+    <p>{workoutState(record.state, record.at)} · {formatDate(record.at)} · <bdi className="num">{workoutTime(record.at)}</bdi><br />
       <span className="meta">{sets.length > 0 && <><bdi className="num">{done}</bdi> מתוך <bdi className="num">{sets.length}</bdi> סטים · </>}גרסה <bdi className="num">{record.version}</bdi>
         {record.finishedAt && <> · הסתיים ב-{formatDate(record.finishedAt, { day: "numeric", month: "numeric" })} <bdi className="num">{formatTime(record.finishedAt)}</bdi></>}{record.group && <> · אימון קבוצתי: <bdi>{record.group}</bdi></>}</span></p>
     {record.pains.map((p) => <div className="banner banner--urgent" key={p.id}><Icon name="alert" /><div><b>דיווח כאב באימון</b><p className="wr-pain">{p.notes}</p></div></div>)}

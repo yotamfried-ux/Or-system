@@ -1,7 +1,7 @@
 import { asUser } from "@/server/trainee";
 import type { PoolClient } from "pg";
 import "server-only";
-import { formatDate, formatShortDate, formatTime, localDate, localRangeToUtc, weekRange } from "./dates";
+import { formatDate, formatShortDate, localDate, localRangeToUtc, weekRange, workoutTime } from "./dates";
 import { getSession } from "./session";
 import { workoutName } from "@/server/coach-training";
 
@@ -111,7 +111,7 @@ export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_o
   /** A pain report that can be answered from the list. `about` is the workout it was sent from. */
   pain?: { notes: string; about: string | null; workoutHref: string | null } };
 
-const slot = (at: Date) => `${formatDate(at,{weekday:"long",day:"numeric",month:"numeric"})} ${formatTime(at)}`;
+const slot = (at: Date) => `${formatDate(at,{weekday:"long",day:"numeric",month:"numeric"})} ${workoutTime(at)}`;
 const dashboardSize = 25;
 
 /** Rank all eligible items before paging. Keep each pain alert separate.

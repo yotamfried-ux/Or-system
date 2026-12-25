@@ -26,17 +26,20 @@ alter table public.calendar_workouts
   alter column kind set not null, alter column duration_minutes set not null, alter column duration_minutes set default 60,
   add constraint calendar_workouts_kind check (kind in ('coach','self')),
   add constraint calendar_workouts_duration check (duration_minutes between 15 and 240),
-  add constraint calendar_workouts_has_time check (has_time or kind = 'self');
+  -- A workout without an hour stands at the last minute of its day, so "today" and "missed" need no exception.
+  add constraint calendar_workouts_has_time check (has_time or (kind = 'self' and timezone('Asia/Jerusalem', scheduled_at)::time = time '23:59'));
 
 -- Fills what the previous version of the application does not send. The name puts it before every other trigger.
 create function or_private.fill_workout_kind() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   new.kind := coalesce(new.kind, or_private.default_workout_kind(new.relationship_id, new.scheduled_at));
+  -- The last minute of the day means "no hour", also when the trainee or the previous version moves it there or away.
+  new.has_time := new.kind = 'coach' or timezone('Asia/Jerusalem', new.scheduled_at)::time <> time '23:59';
   return new;
 end;
 $$;
-create trigger a_workout_kind before insert on public.calendar_workouts
+create trigger a_workout_kind before insert or update of scheduled_at on public.calendar_workouts
 for each row execute function or_private.fill_workout_kind();
 
 -- ---------------------------------------------------------------- closed days

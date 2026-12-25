@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { attempt } from "@/lib/attempt";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, workoutTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import type { Impact } from "@/server/coach-training";
 import type { Choice } from "./[id]/options";
@@ -15,7 +15,7 @@ import "./assignment.css";
 export const workouts = (n: number) => n === 1 ? "אימון אחד" : `${n} אימונים`;
 
 function Dates({ rows }: { rows: { id: string; name: string; at: string }[] }) {
-  return <ul className="as-dates">{rows.map((w) => <li key={w.id}><b>{w.name}</b><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.at)}</bdi></span></li>)}</ul>;
+  return <ul className="as-dates">{rows.map((w) => <li key={w.id}><b>{w.name}</b><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(w.at)}</bdi></span></li>)}</ul>;
 }
 
 /** What the new version replaces, in the words the coach needs before she confirms. */

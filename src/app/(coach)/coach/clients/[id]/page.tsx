@@ -14,7 +14,7 @@ import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { loadClientProfile, workoutLabel, profileSections, type ProfileSection, type ProfileQuery } from "@/lib/client-profile";
 import { requestDb } from "@/lib/db/server";
-import { ageOn, formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
+import { ageOn, formatDate, formatShortDate, formatTime, localDate, workoutTime } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { Fold } from "@/components/ui/fold";
@@ -148,7 +148,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       {tab === "overview" && (
         <section className="panel cp-now" aria-label="מה קורה עכשיו">
           <ul>
-            <li><span>האימון הבא</span>{next ? <Link href={`/coach/calendar?w=${localDate(new Date(next.scheduledAt))}`}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(next.scheduledAt)}</bdi></Link>
+            <li><span>האימון הבא</span>{next ? <Link href={`/coach/calendar?w=${localDate(new Date(next.scheduledAt))}`}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(next.scheduledAt)}</bdi></Link>
               : p.assignments.length ? <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <Link href={`/coach/clients/${id}?tab=training`}>אין תוכנית, לשיוך</Link>}</li>
             <li><span>אימון אחרון</span>{last ? <Link href={recordHref(id, last.id, last.state)!}><b>{workoutLabel(p, last.assignmentId, last.workoutKey)}</b> · {formatDate(last.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · {workoutState(last.state, last.scheduledAt)}</Link> : <em>עוד לא בוצע אימון</em>}</li>
             <li><span>מסגרת</span><Link href={`/coach/clients/${id}?tab=membership`}>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi>{m.remaining_sessions !== null && <> · נותרו <bdi className="num">{m.remaining_sessions}</bdi> אימונים</>}</> : "עוד אין מסגרת"}</Link></li>
@@ -177,7 +177,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
           <section className="panel" aria-labelledby="nx-t">
             <div className="panel-title"><h2 id="nx-t">האימונים הבאים</h2><Link className="meta" href={`/coach/clients/${id}?tab=training`}>לכל האימונים</Link></div>
             {p.upcoming.length === 0 ? <p className="muted">אין אימונים משובצים. <Link href={`/coach/calendar?new=1&rel=${id}`}>לשיבוץ</Link></p> : (
-              <ul className="cp-list">{p.upcoming.slice(0, 3).map((w) => <li key={w.id}><b>{workoutLabel(p, w.assignmentId, w.workoutKey)}</b><span className="meta">{formatDate(w.scheduledAt)} · <bdi className="num">{formatTime(w.scheduledAt)}</bdi></span></li>)}</ul>
+              <ul className="cp-list">{p.upcoming.slice(0, 3).map((w) => <li key={w.id}><b>{workoutLabel(p, w.assignmentId, w.workoutKey)}</b><span className="meta">{formatDate(w.scheduledAt)} · <bdi className="num">{workoutTime(w.scheduledAt)}</bdi></span></li>)}</ul>
             )}
           </section>
           <section className="panel" aria-labelledby="ck-t">
@@ -348,6 +348,6 @@ function WorkoutTable({ rows, p, empty, rel }: { rel: string; rows: { id: string
   if (!rows.length) return <p className="muted" style={{ padding: 16 }}>{empty}</p>;
   return (
     <table className="dtable"><caption className="sr-only">אימונים</caption><thead><tr><th scope="col">אימון</th><th scope="col">מועד</th><th scope="col">מצב</th></tr></thead>
-      <tbody>{rows.map((w) => <tr key={w.id}><td>{recordHref(rel, w.id, w.state) ? <Link className="rowlink" href={recordHref(rel, w.id, w.state)!}>{workoutLabel(p, w.assignmentId, w.workoutKey)}<span className="meta" style={{ marginInlineStart: 8 }}>מה בוצע</span></Link> : workoutLabel(p, w.assignmentId, w.workoutKey)}</td><td data-label="מועד">{formatDate(w.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.scheduledAt)}</bdi></td><td data-label="מצב">{workoutState(w.state, w.scheduledAt)}</td></tr>)}</tbody></table>
+      <tbody>{rows.map((w) => <tr key={w.id}><td>{recordHref(rel, w.id, w.state) ? <Link className="rowlink" href={recordHref(rel, w.id, w.state)!}>{workoutLabel(p, w.assignmentId, w.workoutKey)}<span className="meta" style={{ marginInlineStart: 8 }}>מה בוצע</span></Link> : workoutLabel(p, w.assignmentId, w.workoutKey)}</td><td data-label="מועד">{formatDate(w.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(w.scheduledAt)}</bdi></td><td data-label="מצב">{workoutState(w.state, w.scheduledAt)}</td></tr>)}</tbody></table>
   );
 }

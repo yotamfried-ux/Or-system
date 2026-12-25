@@ -3,7 +3,7 @@ import { attempt } from "@/lib/attempt";
 import {Notice} from "@/components/collection/notice";
 import type {CollectionNotice} from "@/server/collection";
 import Link from "next/link";
-import { formatShortDate, formatTime } from "@/lib/dates";
+import { formatShortDate, workoutTime } from "@/lib/dates";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
 import { useRestTimer } from "./use-rest-timer";
@@ -439,7 +439,7 @@ function Finished({ relationshipId, notice, workout, state, done, total, onHome 
       <p className="muted">סומנו <bdi className="num">{done}</bdi> מתוך <bdi className="num">{total}</bdi> סטים. {state === "completed" ? "עבודה טובה — אור תראה את הסיכום." : "גם אימון חלקי נחשב. אור תראה מה בוצע."}</p>
       </div>
       <h2>{workout.title}</h2>
-      <p><bdi>{formatShortDate(workout.scheduledAt)} · {formatTime(workout.scheduledAt)}</bdi></p>
+      <p><bdi>{formatShortDate(workout.scheduledAt)} · {workoutTime(workout.scheduledAt)}</bdi></p>
       {workout.items.map(item => (
         <section className="stack" key={item.id} aria-labelledby={item.id}
           style={{ width: "100%", textAlign: "start", overflowWrap: "anywhere" }}>

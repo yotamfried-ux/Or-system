@@ -62,46 +62,73 @@ test("quiet hours still hold measurement reminders at night, and competing edito
   expect(sql("select or_private.measurement_quiet((or_private.today()+1+time '09:15') at time zone 'Asia/Jerusalem')")).toBe("f");
 });
 
-test("booking review preserves windows, rejects stale publication and restores an immutable version as draft",async({page,baseURL})=>{
+test("each booking rule is saved in one press, can be taken back, and leaves everything else as it was",async({page,context,baseURL})=>{
   test.setTimeout(210000);
   expect(process.env.ISOLATED_CATALOG_TEST).toBe("1");
   expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
   const owner=await synthetic("booking"+randomUUID()+"@e2e.or.test",randomUUID(),true,true);
   await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
   await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
-  const draft=randomUUID();
-  const settings={modes:{group:{availability:{"0":[["09:00","12:00"]]},min_interval_minutes:30}},
-    exception_dates:["2031-01-03"],approval_required:true,no_show:{auto_restrict_after:3}};
-  await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:draft,p_expected_revision:null,p_settings:settings});
+  // What the previous screen left: a published version, with parts that no screen shows any more, and an open draft.
+  const kept={modes:{group:{availability:{"0":[["09:00","12:00"]]},min_interval_minutes:30},personal:{min_interval_minutes:90}},no_show:{auto_restrict_after:3}};
+  const first=randomUUID();
+  await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:first,p_expected_revision:null,p_settings:kept});
+  await rpc(owner.client,"publish_business_setting_v1",{p_version_id:first,p_expected_revision:0,p_effective_from:new Date().toISOString(),p_reason:"בדיקה בסביבה מבודדת"});
+  await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:randomUUID(),p_expected_revision:null,p_settings:{approval_required:true}});
+  const now=()=>JSON.parse(sql("select settings from or_private.effective_setting('booking',now())"));
+  const undo=page.locator(".undo-bar"), see=page.locator(".bs-see");
+
   await page.goto("/coach/settings/moves");
-  const panel=page.locator('[aria-labelledby="bk-t"]');
-  await panel.getByText("עריכת טיוטת מדיניות הזמנות",{exact:false}).click();
-  await expect(panel.locator('[name="group.day0"]')).toHaveValue("09:00-12:00");
-  await panel.locator('[name="group.capacity"]').fill("12");
-  await panel.getByText("שמירת טיוטה לבדיקה",{exact:true}).click();
-  await expect(panel.getByRole("status")).toContainText("הטיוטה נשמרה");
-  const stored=()=>JSON.parse(sql(`select settings from business_setting_versions where id='${draft}'`));
-  expect(stored()).toMatchObject({...settings,modes:{group:{...settings.modes.group,capacity:12}}});
-  const publish=async()=>{
-    await panel.locator('[name="reason"]').fill("אישור סינתטי לבדיקה");
-    await panel.locator('[name="date"]').fill(sql("select (now() at time zone 'Asia/Jerusalem')::date"));
-    await panel.locator('[name="confirm"]').check();
-    await panel.getByRole("button",{name:"פרסום מדיניות ההזמנות"}).click();
-  };
-  await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:draft,p_expected_revision:1,p_settings:settings});
-  await publish();
-  await expect(panel.getByRole("alert")).toBeVisible();
-  expect(sql(`select state from business_setting_versions where id='${draft}'`)).toBe("draft");
-  // The refusal keeps the form open with the typed reason, shows the newer draft and asks to confirm it again.
-  await expect(panel.locator('[name="confirm"]')).not.toBeChecked();
-  await expect(panel.locator('[name="reason"]')).toHaveValue("אישור סינתטי לבדיקה");
-  await publish();
-  await expect(panel.getByRole("status")).toContainText("הגרסה פורסמה");
-  await panel.getByText("היסטוריית מדיניות ההזמנות",{exact:true}).click();
-  await panel.locator("summary").filter({hasText:"בתוקף מ־"}).first().click();
-  await panel.getByRole("button",{name:"שחזור כטיוטה חדשה"}).click();
-  await expect(panel.getByRole("status")).toContainText("הטיוטה נשמרה");
-  expect(sql(`select count(*) from business_setting_versions a join business_setting_versions b
-    on a.settings=b.settings and a.id<>b.id where a.id='${draft}' and a.state='published' and b.state='draft' and b.category='booking'`)).toBe("1");
-  expect(stored()).toEqual(settings);
+  expect(now()).toEqual(kept);
+  await expect(page.getByRole("radio",{name:"המתאמנת לבד"})).toBeChecked();
+  await page.getByRole("radio",{name:"לפחות 24 שעות"}).check();
+  await expect(see).toContainText("לפחות בעוד 24 שעות");
+  expect(now()).toEqual({...kept,modes:{...kept.modes,personal:{min_interval_minutes:90,min_lead_minutes:1440}}});
+  await page.getByRole("radio",{name:"שבועיים"}).check();
+  await expect(see).toContainText("עד שבועיים קדימה");
+  await page.getByRole("button",{name:/^הסרה/}).click();
+  await expect(page.getByText("כללים קודמים שעדיין חלים")).toHaveCount(0);
+  expect(now().modes.personal).toEqual({min_lead_minutes:1440,horizon_days:14});
+  await page.getByRole("radio",{name:"רק אני"}).check();
+  await expect(see).toContainText("כותבים לה");
+  expect(now().approval_required).toBe(true);
+  await undo.getByRole("button",{name:"ביטול",exact:true}).click();
+  await expect(page.getByRole("radio",{name:"המתאמנת לבד"})).toBeChecked();
+  expect(now().approval_required??false).toBe(false);
+
+  await page.goto("/coach/settings/hours");
+  await expect(page.getByText("עוד לא נקבעו שעות")).toBeVisible();
+  const add=async(from:string,to:string)=>{ const form=page.getByRole("form",{name:"שעות ביום ראשון"}); await form.getByLabel("משעה").selectOption(from); await form.getByLabel("עד שעה").selectOption(to); await form.getByRole("button",{name:"הוספה"}).click(); };
+  await page.getByRole("button",{name:/^ראשון/}).click();
+  await add("07:00","12:00"); await expect(see).toContainText("ראשון: מ־07:00 עד 12:00");
+  await add("16:00","21:00"); await expect(see).toContainText("ומ־16:00 עד 21:00");
+  await add("11:00","13:00"); await expect(page.locator(".bs-edit").getByRole("alert")).toContainText("חופפות");
+  await page.getByRole("button",{name:"אותן שעות מראשון עד חמישי"}).click();
+  await expect(see).toContainText("ראשון עד חמישי: מ־07:00 עד 12:00 ומ־16:00 עד 21:00");
+  await expect(see).toContainText("שישי ושבת: סגור");
+  expect(Object.keys(now().modes.personal.availability)).toEqual(["0","1","2","3","4"]);
+  await page.getByRole("radio",{name:"45 דקות"}).check();
+  await expect.poll(()=>now().session_minutes).toBe(45);
+
+  // Two windows: the later one is told, sees what holds now, and nothing is overwritten.
+  const other=await context.newPage();
+  await other.goto("/coach/settings/closed");
+  await page.getByRole("radio",{name:"שעה וחצי"}).check();
+  await expect.poll(()=>now().session_minutes).toBe(90);
+  const day=sql("select or_private.today()+20"),end=sql("select or_private.today()+22");
+  const close=async()=>{ await other.getByLabel("מתאריך").fill(day); await other.getByLabel("עד תאריך, כולל").fill(end); await other.getByRole("button",{name:"סגירת הימים"}).click(); };
+  await close(); await expect(other.getByRole("form").getByRole("alert")).toContainText("השתנו בינתיים");
+  expect(now().exception_dates).toBeUndefined();
+  await other.reload(); await close();
+  await expect(other.getByRole("button",{name:/^פתיחה/})).not.toHaveCount(0);
+  expect(now().exception_dates).toHaveLength(3); expect(now().session_minutes).toBe(90);
+  const holiday=other.getByRole("listitem").filter({hasText:"יום כיפור"});
+  await expect(holiday).not.toContainText("סגור");
+  await holiday.getByRole("button",{name:/^סגירה/}).click(); await expect(holiday.getByRole("button",{name:/^פתיחה/})).toBeVisible();
+  await expect.poll(()=>now().exception_dates.length).toBe(4);
+  expect(now().modes.group).toEqual(kept.modes.group); expect(now().no_show).toEqual(kept.no_show);
+  await other.goto("/coach/settings");
+  await expect(other.getByRole("link",{name:/שעות עבודה/})).toContainText("ימים ראשון עד חמישי");
+  await expect(other.getByRole("link",{name:/הזזה וביטול/})).toContainText("עד שבועיים קדימה");
+  await expect(other.getByRole("link",{name:/ימים סגורים/})).toContainText("הסגירה הבאה");
 });

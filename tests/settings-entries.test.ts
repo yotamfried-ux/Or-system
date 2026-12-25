@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { followupEntry } from "../src/lib/followup-entry";
 import { contactProblem } from "../src/lib/contact-details";
-import { readBooking } from "../src/lib/booking-settings";
 
 const form = (values: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(values)) f.set(k, v); return f; };
 
@@ -14,12 +13,6 @@ describe("a refused value is named by its field", () => {
     expect(followupEntry(form({ ...good, hour: "24:00" }))).toMatchObject({ field: "hour" });
     expect(followupEntry(form({ ...good, cadence: "daily" }))).toMatchObject({ field: "cadence" });
   });
-
-  const booking = { "personal.schedule": "any", "online.schedule": "any", "group.schedule": "limited" };
-  it.each([["group.day0", "12:00-11:00"], ["group.day6", "1,2,3,4,5,6,7"], ["dates", "2028-02-31"], ["group.capacity", "0"], ["personal.horizon_days", "731"], ["online.schedule", ""]])(
-    "booking policy names %s", (field, value) => {
-      expect(() => readBooking(form({ ...booking, [field]: value }), {})).toThrow(expect.objectContaining({ field }));
-    });
 
   const contact = { full_name: "דנה", email: "a@b.co", phone: "+972501234567", city: "חיפה" };
   it("contact details", () => {

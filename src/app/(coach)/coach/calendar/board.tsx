@@ -120,8 +120,9 @@ function Calendar({ view, day, days, today, entries: stored, more, names, rules,
       </div>
       {more && <p className="banner banner--info"><Icon name="info" />יש כאן יותר אימונים ממה שאפשר להציג יחד. כדאי לעבור לשבוע או ליום.</p>}
       {/* Without a chosen view a computer opens on the week and a phone on the day. Until the page is alive both are here and the style shows one. */}
+      {view && view !== "week" ? <div className="cal-both">{draw(view, false)}</div> : <>
       {(!live || !phone) && <div className="cal-wide">{draw(wide, false)}</div>}
-      {(!live || phone) && <div className="cal-narrow">{draw(small, true)}</div>}
+      {(!live || phone) && <div className="cal-narrow">{draw(small, true)}</div>}</>}
       <Hint show={shown.some((e) => e.kind === "self")} />
       {drag && <p className="cal-drag" style={{ insetBlockStart: drag.y, left: drag.x }}>{formatDate(noon(drag.day), { weekday: "short", day: "numeric", month: "numeric" })}{drag.entry.hasTime && <> · <bdi className="num">{clock(drag.start)}</bdi></>}</p>}
       {panel?.type === "new" && <NewPanel key={panel.n} draft={panel.draft} {...{ rules, today, close, done }} />}

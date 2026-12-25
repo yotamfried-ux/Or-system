@@ -1,7 +1,9 @@
 import { notFound, redirect } from "next/navigation";
-import {asUser} from "@/server/trainee";
 import {Catalog,PrivacyQueue} from "../owner-console";
-import {BookingEditor,type BookingSnapshot} from "../booking";
+import { UndoProvider } from "@/components/ui/undo-bar";
+import { ClosedSection } from "../closed";
+import { HoursSection } from "../hours";
+import { MovesSection } from "../moves";
 import { Training } from "../training";
 import { FollowupDefault } from "../followup-default";
 import Link from "next/link";
@@ -13,14 +15,11 @@ import { LeadActions } from "../forms";
 import { ProductIntelligencePanel } from "../owner-hub";
 import { renamed, sections, type Section } from "../sections";
 
-type Query = {catalog?:string;privacyQueue?:string;leads?:string;stage?:string;history?:string;booking?:string};
+type Query = {catalog?:string;privacyQueue?:string;leads?:string;stage?:string};
 type Props = {params:Promise<{section:string}>;searchParams:Promise<Query>};
 const closeReason: Record<string, string> = { joined: "הצטרפה", not_relevant: "לא רלוונטי", no_response: "אין מענה", duplicate: "פנייה כפולה", other: "אחר" };
 const leadState: Record<string, string> = { new: "חדשה", contacted: "חזרתי אליה", closed: "נסגרה" };
 const known = (key:string): Section|undefined => sections.find(x=>x.key===key);
-const setting=(category:string,offset=0)=>asUser(async db=>
-  (await db.query("select or_private.setting_page($1,$2) data",[category,offset])).rows[0]
-).catch(()=>null);
 
 export async function generateMetadata({params}:Props) { return {title:known((await params).section)?.title??"הגדרות"}; }
 
@@ -32,27 +31,17 @@ export default async function SettingsSection({params,searchParams}:Props) {
   if(!section || (section.owner && !s.caps.owner)) notFound();
   const sp=await searchParams;
   return (
-    <div className="stack" style={{ gap: 20, maxWidth: 980, marginInline: "auto", width: "100%" }}>
+    <div className="stack" style={{ gap: 20, maxWidth: ["hours","moves","closed"].includes(section.key) ? 720 : 980, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><p className="meta"><Link href="/coach/settings">הגדרות</Link></p><h1>{section.title}</h1></div></header>
       {section.key==="tracking" && <FollowupDefault/>}
       {section.key==="training" && <Training/>}
-      {section.key==="moves" && <Booking sp={sp}/>}
+      {section.key==="hours" && <UndoProvider><HoursSection/></UndoProvider>}
+      {section.key==="moves" && <UndoProvider><MovesSection/></UndoProvider>}
+      {section.key==="closed" && <UndoProvider><ClosedSection/></UndoProvider>}
       {section.key==="prices" && <Catalog today={localDate(new Date())} current={sp.catalog}/>}
       {section.key==="leads" && <Leads sp={sp}/>}
       {section.key==="privacy" && <Privacy sp={sp}/>}
     </div>
-  );
-}
-
-async function Booking({sp}:{sp:Query}) {
-  const raw=sp.history;
-  const history=typeof raw==="string"&&/^[1-9]\d{0,5}$/.test(raw)?Number(raw):1;
-  const booking=await setting("booking",(history-1)*10);
-  const bk = booking?.data as unknown as BookingSnapshot|null;
-  return (
-        <section className="panel stack" aria-labelledby="bk-t"><div className="panel-title"><h2 id="bk-t">מדיניות הזמנות</h2></div>
-          {bk?.current?.effective_from ? <p>גרסה <bdi className="num">{bk.current.version}</bdi> בתוקף מ־<bdi className="num">{formatShortDate(bk.current.effective_from)}</bdi>.</p> : <p className="muted">טרם נכנסה לתוקף מדיניות הזמנות. חלים כללי ברירת המחדל של השרת (בלי חלונות ביטול או הזזה).</p>}
-          {bk?<BookingEditor snapshot={bk} page={history} status={sp.booking}/>:<p role="alert">לא ניתן לטעון את הגדרות ההזמנות.</p>}</section>
   );
 }
 

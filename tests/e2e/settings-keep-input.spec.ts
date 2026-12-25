@@ -2,7 +2,7 @@ import { expect, test, type Page } from "./test";
 import { reflow } from "../accessibility/check";
 import { coachAndTrainee, login, sql } from "./fixtures";
 
-// Only refused values are sent from the shared settings (catalog, booking policy), so other tests are not affected.
+// Only refused values are sent from the shared settings (catalog, working hours), so other tests are not affected.
 async function owner(page: Page, section: string) {
   const { coach } = await coachAndTrainee();
   sql(`insert into or_private.owner_grants(profile_id) values('${coach.id}') on conflict do nothing`);
@@ -13,28 +13,21 @@ async function owner(page: Page, section: string) {
 }
 const guide = (page: Page) => page.locator("[data-required-guide]");
 
-test("a refused booking policy marks the field and keeps the values", async ({ page }) => {
-  test.setTimeout(90000);
-  await owner(page, "moves");
+test("refused working hours say why, keep what was chosen and store nothing", async ({ page }) => {
+  await owner(page, "hours");
   const before = sql("select count(*) from business_setting_versions");
-  const s = page.locator("section[aria-labelledby=bk-t]");
-  await s.locator("summary", { hasText: "עריכת טיוטת" }).click();
-  await s.locator("[name=dates]").fill("2027-01-05\n5.1.2027");
-  await s.getByRole("button", { name: "שמירת טיוטה לבדיקה" }).click();
-  await expect(guide(page)).toContainText("5.1.2027");
-  await expect(s.locator("[name=dates]")).toBeFocused();
-  await expect(s.locator("[name=dates]")).toHaveValue("2027-01-05\n5.1.2027");
-  await s.locator("[name=dates]").fill("2027-01-05");
-  await s.locator("[name='personal.schedule']").selectOption("limited");
-  await s.locator("details details summary").first().click();
-  await s.locator("[name='personal.day0']").fill("12:00-08:00");
-  // The field is inside a part that was closed again: it opens by itself.
-  await s.locator("details details summary").first().click();
-  await s.getByRole("button", { name: "שמירת טיוטה לבדיקה" }).click();
-  await expect(s.locator("[name='personal.day0']")).toBeFocused();
-  await expect(s.locator("[name=dates]")).toHaveValue("2027-01-05");
-  await expect(s.locator("[name='personal.schedule']")).toHaveValue("limited");
-  await reflow(page, "refused booking policy");
+  await page.getByRole("button", { name: /^שבת/ }).click();
+  const form = page.getByRole("form", { name: "שעות ביום שבת" });
+  await form.getByRole("button", { name: "הוספה" }).click();
+  await expect(guide(page)).toContainText("משעה");
+  await expect(form.getByLabel("משעה")).toBeFocused();
+  await form.getByLabel("משעה").selectOption("12:00");
+  await form.getByLabel("עד שעה").selectOption("08:00");
+  await form.getByRole("button", { name: "הוספה" }).click();
+  await expect(page.locator(".bs-edit").getByRole("alert")).toContainText("אחרי שעת ההתחלה");
+  await expect(form.getByLabel("משעה")).toHaveValue("12:00");
+  await expect(form.getByLabel("עד שעה")).toHaveValue("08:00");
+  await reflow(page, "refused working hours");
   expect(sql("select count(*) from business_setting_versions")).toBe(before);
 });
 

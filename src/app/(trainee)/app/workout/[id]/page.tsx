@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { loadWorkout } from "@/lib/workout/load";
 import { requireService } from "@/lib/session";
 import { requestIdentity } from "@/server/auth";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, workoutTime } from "@/lib/dates";
 import { StartWorkoutButton } from "../../start-button";
 import { WorkoutScreen } from "./workout-screen";
 import "./workout.css";
@@ -22,7 +22,7 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
     return (
       <div className="panel stack" style={{ maxWidth: 560, marginInline: "auto", width: "100%" }}>
         <h1 className="display" style={{ fontSize: 30 }}>{w.title}</h1>
-        <p className="muted">{formatDate(w.scheduledAt)} · <bdi className="num">{formatTime(w.scheduledAt)}</bdi></p>
+        <p className="muted">{formatDate(w.scheduledAt)} · <bdi className="num">{workoutTime(w.scheduledAt)}</bdi></p>
         <p>האימון עוד לא התחיל. כשתתחילי, כל התרגילים יופיעו ברשימה אחת והסימונים יישמרו גם בלי חיבור.</p>
         <StartWorkoutButton calendarWorkoutId={id} resume={false} />
         <Link href="/app">חזרה לדף הבית</Link>
