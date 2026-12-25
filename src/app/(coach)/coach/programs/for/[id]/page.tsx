@@ -47,7 +47,7 @@ export default async function ProgramFor({ params, searchParams }: { params: Pro
           <ul className="as-dates">{sent.kept.map((w) => <li key={w.id}><Link href={`/coach/calendar?w=${localDate(w.at)}`}><b>{w.name}</b></Link><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.at)}</bdi></span></li>)}</ul></div></div>}
         <Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}#new`}><Icon name="calendar" />קביעת אימונים בלוח</Link>
         <Link className="btn btn--quiet" href="/coach/programs">תוכנית למתאמן אחר</Link>
-        <Link className="pp-link" href={`/coach/clients/${id}?tab=training`}>לכרטיס של <bdi>{trainee.name}</bdi></Link>
+        <Link className="pp-link" href={`/coach/clients/${id}?tab=training`}><span>לכרטיס של <bdi>{trainee.name}</bdi></span></Link>
       </section></div>;
   }
 

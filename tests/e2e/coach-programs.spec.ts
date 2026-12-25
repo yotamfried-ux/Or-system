@@ -49,20 +49,20 @@ test("a first program: from the list of trainees, through the picker, to the dat
 
   await addExercises(page, ["סקוואט סינתטי"], "הוספת תרגיל אחד");
   const a = card(page, "A");
-  await a.getByRole("textbox", { name: "סטים, סקוואט סינתטי" }).fill("4");
-  await a.getByRole("textbox", { name: "חזרות, סקוואט סינתטי" }).fill("6");
+  await a.getByRole("textbox", { name: "סטים, סקוואט סינתטי", exact: true }).fill("4");
+  await a.getByRole("textbox", { name: "חזרות, סקוואט סינתטי", exact: true }).fill("6");
   // The rest of the numbers sit behind one menu.
   await a.getByRole("button", { name: "עוד אפשרויות, סקוואט סינתטי" }).click();
   await auditState(page, "menu of an exercise"); await reflow(page, "menu of an exercise");
-  await page.getByRole("button", { name: "שניות, טווח, הערה וסטים שונים" }).click();
+  await page.getByRole("button", { name: "שניות, טווח, הערה וסטים שונים", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("radio", { name: "טווח חזרות" }).check();
   await dialog.getByLabel(/RPE/).pressSequentially("8.5");
   await dialog.getByLabel(/^הערה ל/).fill("לרדת לאט");
   await auditState(page, "details of an exercise"); await reflow(page, "details of an exercise");
   await dialog.getByRole("button", { name: "סיום" }).click();
-  await expect(a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי" })).toHaveValue("8");
-  await a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי" }).fill("10");
+  await expect(a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי", exact: true })).toHaveValue("8");
+  await a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי", exact: true }).fill("10");
   await expect(a).toContainText("RPE 8.5 · לרדת לאט");
 
   await show(page, "B");
@@ -76,7 +76,7 @@ test("a first program: from the list of trainees, through the picker, to the dat
   await page.getByRole("button", { name: /^שניות, טווח/ }).click();
   await dialog.getByRole("radio", { name: "שניות", exact: true }).check();
   await dialog.getByRole("button", { name: "סיום" }).click();
-  await b.getByRole("textbox", { name: "שניות, פלאנק סינתטי" }).fill("45");
+  await b.getByRole("textbox", { name: "שניות, פלאנק סינתטי", exact: true }).fill("45");
   await saved(page);
   await reflow(page, "builder"); await auditState(page, "builder");
 
@@ -98,7 +98,7 @@ test("a first program: from the list of trainees, through the picker, to the dat
   expect(draft(rel)).toBeNull();
 
   // Nothing is said to her until there is a date. Then it is said once.
-  const hers = await browser.newPage();
+  const hers = await (await browser.newContext()).newPage();
   sql(`insert into trainee_preferences(relationship_id,welcome_seen,tour_seen) values('${rel}',true,true) on conflict(relationship_id) do update set welcome_seen=true,tour_seen=true`);
   sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months) select '${rel}','basic',or_private.today()-1,or_private.today()+80,3 where not exists(select 1 from memberships where relationship_id='${rel}' and status='active')`);
   await login(hers, trainee);
@@ -145,7 +145,7 @@ test("a new program takes the place of an old one: dates move, what was done sta
   // B goes, a new workout takes its letter, and the new one is not the old one.
   await show(page, "B");
   await page.getByRole("button", { name: "מחיקת אימון B" }).click();
-  await expect(card(page, "B")).toHaveCount(0);
+  await expect(page.locator(".pp-day")).toHaveCount(1);
   await page.getByRole("button", { name: "שכפול אימון A" }).click();
   await card(page, "B").getByRole("textbox", { name: "אימון B" }).fill("אימון אחר");
   await askSend(page);
@@ -177,7 +177,7 @@ test("two devices on one draft: nothing is written over, and the coach chooses",
   library(coach, ["סקוואט סינתטי"]);
   await login(page, coach);
   await startFor(page, rel, /מתוכנית חדשה/);
-  const second = await browser.newPage();
+  const second = await (await browser.newContext()).newPage();
   await login(second, coach);
   await second.goto(`/coach/programs/for/${rel}`);
   const name = (p: Page) => card(p, "A").getByRole("textbox", { name: "אימון A" });
@@ -218,7 +218,7 @@ test("a draft survives a lost connection and a refresh, and a sending that faile
   await addExercises(page, ["לחיצת חזה סינתטית"]);
   await saved(page);
   await context.setOffline(true);
-  const reps = page.getByRole("textbox", { name: "חזרות, לחיצת חזה סינתטית" });
+  const reps = page.getByRole("textbox", { name: "חזרות, לחיצת חזה סינתטית", exact: true });
   await reps.fill("7");
   await expect(page.locator(".pp-head .status-line")).toContainText("אין חיבור");
   // The browser closes before the connection is back.
@@ -253,7 +253,7 @@ test("workouts and exercises are moved, joined, copied and deleted, and every de
   await a.getByRole("button", { name: "מחיקת אימון A" }).click();
   await expect(a).toContainText("עוד אין תרגילים");
   await undo(page);
-  expect(await order()).toEqual(["תרגיל ראשון", "תרגיל שני", "תרגיל שלישי"]);
+  await expect.poll(order).toEqual(["תרגיל ראשון", "תרגיל שני", "תרגיל שלישי"]);
 
   // By keyboard, by dragging and from the menu.
   const grip = (name: string) => a.getByRole("button", { name: new RegExp(`שינוי המקום של ${name}`) });
@@ -281,7 +281,7 @@ test("workouts and exercises are moved, joined, copied and deleted, and every de
   await expect(a).toContainText("סופר סט, מבצעים ברצף"); // two are left
   await undo(page);
   await expect(a).toContainText("שלושה ברצף");
-  expect(await order()).toEqual(["תרגיל שני", "תרגיל ראשון", "תרגיל שלישי"]);
+  await expect.poll(order).toEqual(["תרגיל שני", "תרגיל ראשון", "תרגיל שלישי"]);
   await a.getByRole("button", { name: "פירוק" }).click();
   await expect(a.locator(".pp-block")).toHaveCount(3);
 
@@ -290,10 +290,10 @@ test("workouts and exercises are moved, joined, copied and deleted, and every de
   await addWorkout(page);
   await show(page, "A");
   await a.getByRole("button", { name: "מחיקת אימון A" }).click();
-  await expect(card(page, "C")).toHaveCount(0);
+  await expect(page.locator(".pp-day")).toHaveCount(2);
   await undo(page);
-  await expect(card(page, "C")).toHaveCount(1);
-  await saved(page);
+  await expect(page.locator(".pp-day")).toHaveCount(3);
+  await expect.poll(() => draft(rel).length).toBe(3);
   const ids = draft(rel).map((w: { id: string }) => w.id);
   expect(new Set(ids).size).toBe(3);
   expect(draft(rel).map((w: { key: string }) => w.key)).toEqual(["A", "B", "C"]);
@@ -304,7 +304,7 @@ test("workouts and exercises are moved, joined, copied and deleted, and every de
   await expect(dialog).toContainText("באימון C עוד אין תרגילים");
   await dialog.getByRole("button", { name: "מחיקת אימון C" }).click();
   await show(page, "A");
-  const reps = a.getByRole("textbox", { name: "חזרות, תרגיל שלישי" });
+  const reps = a.getByRole("textbox", { name: "חזרות, תרגיל שלישי", exact: true });
   await reps.fill(""); await reps.pressSequentially("אבx");
   await expect(reps).toHaveValue("");
   await askSend(page);
@@ -312,7 +312,7 @@ test("workouts and exercises are moved, joined, copied and deleted, and every de
   await expect(page.locator("[data-gap-note]")).toBeVisible();
   await expect(page.getByText("NaN")).toHaveCount(0);
   await reps.fill("12");
-  const sets = a.getByRole("textbox", { name: "סטים, תרגיל שלישי" });
+  const sets = a.getByRole("textbox", { name: "סטים, תרגיל שלישי", exact: true });
   await sets.fill(""); await sets.blur();
   await expect(sets).toHaveValue("3"); // an empty number of sets loses nothing
 
@@ -322,7 +322,7 @@ test("workouts and exercises are moved, joined, copied and deleted, and every de
   await expect(page.getByRole("button", { name: "המשך לתרגילים" })).toBeVisible();
   expect(draft(rel)).toBeNull();
   await undo(page);
-  await expect(card(page, "B")).toHaveCount(1);
+  await expect(page.locator(".pp-day")).toHaveCount(2);
   expect(draft(rel)).toHaveLength(2);
 });
 
@@ -340,7 +340,7 @@ test("a program saved for reuse is copied for someone else, looked at, and taken
   await page.getByRole("dialog").getByRole("button", { name: /^שליחה ל/ }).click();
   await page.getByRole("link", { name: "תוכנית למתאמן אחר" }).click();
   await unfold(page, "תוכניות לשימוש חוזר");
-  await page.getByRole("link", { name: /בסיס לכולן/ }).first().click();
+  await page.locator(".pp-reuse").getByRole("link", { name: /בסיס לכולן/ }).click();
   await expect(page.getByRole("heading", { name: "בסיס לכולן" })).toBeVisible();
   await expect(page.locator("main input, main textarea")).toHaveCount(0);
   await auditState(page, "a program to read"); await reflow(page, "a program to read");
@@ -348,7 +348,7 @@ test("a program saved for reuse is copied for someone else, looked at, and taken
   await page.getByRole("link", { name: /מתאמנת שנייה/ }).click();
   await expect(page.getByRole("radio", { name: /בסיס לכולן/ })).toBeChecked();
   await page.getByRole("button", { name: "המשך לתרגילים" }).click();
-  await card(page, "A").getByRole("textbox", { name: "חזרות, סקוואט סינתטי" }).fill("5");
+  await card(page, "A").getByRole("textbox", { name: "חזרות, סקוואט סינתטי", exact: true }).fill("5");
   await send(page);
   expect(workouts(other.id)[0].groups[0].exercises[0].sets[0].reps).toBe(5);
   expect(workouts(rel)[0].groups[0].exercises[0].sets[0].reps).toBe(10); // the source stays as it was
@@ -364,12 +364,14 @@ test("a program saved for reuse is copied for someone else, looked at, and taken
   await page.getByRole("button", { name: "החלפה בתרגיל אחר" }).click();
   await page.locator("#pp-q").fill("היפ תראסט חדש");
   await page.getByRole("button", { name: /כתרגיל חדש/ }).click();
+  await expect(page.locator("#pp-new-area")).toHaveValue("רגליים"); // as the one it replaces
+  await page.locator("#pp-new-area").selectOption("");
   await page.getByRole("dialog").getByRole("button", { name: "שמירה ובחירה" }).click();
   await expect(page.locator("#pp-new-area")).toBeFocused();
   await page.locator("#pp-new-area").selectOption("רגליים");
   await page.getByRole("dialog").getByRole("button", { name: "שמירה ובחירה" }).click();
   await expect(card(page, "A")).toContainText("היפ תראסט חדש");
-  await expect(card(page, "A").getByRole("textbox", { name: "חזרות, היפ תראסט חדש" })).toHaveValue("10");
+  await expect(card(page, "A").getByRole("textbox", { name: "חזרות, היפ תראסט חדש", exact: true })).toHaveValue("10");
   await expect.poll(() => draft(rel)[0].groups[0].exercises[0].name).toBe("היפ תראסט חדש");
 });
 
@@ -380,9 +382,9 @@ test("a light week is one press, and is marked as one", async ({ page }) => {
   await startFor(page, rel, /מהתוכנית הנוכחית/);
   await page.getByRole("button", { name: "עוד אפשרויות לתוכנית" }).click();
   await page.getByRole("button", { name: /^שבוע הקלה/ }).click();
-  await expect(page.getByRole("textbox", { name: "סטים, סקוואט בדיקה" })).toHaveValue("1");
+  await expect(page.getByRole("textbox", { name: "סטים, סקוואט בדיקה", exact: true })).toHaveValue("1");
   await undo(page);
-  await expect(page.getByRole("textbox", { name: "סטים, סקוואט בדיקה" })).toHaveValue("2");
+  await expect(page.getByRole("textbox", { name: "סטים, סקוואט בדיקה", exact: true })).toHaveValue("2");
   await page.getByRole("button", { name: "עוד אפשרויות לתוכנית" }).click();
   await page.getByRole("button", { name: /^שבוע הקלה/ }).click();
   await send(page);

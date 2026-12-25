@@ -110,9 +110,9 @@ test("catalog and assignment search reach late records without losing the draft"
   for(let n=3;n>1;n--) await page.getByRole("button",{name:/^מחיקת אימון/}).filter({visible:true}).last().click();
   await openPicker(page);
   await page.getByRole("dialog").getByRole("button",{name:"משקל גוף",exact:true}).click();
-  await expect(page.locator(".pp-one")).toHaveCount(30);
+  await expect(page.locator(".pp-one")).toHaveCount(60);
   await page.getByRole("button",{name:"עוד תרגילים"}).click();
-  await expect(page.locator(".pp-one").nth(30)).toContainText("0031");
+  await expect(page.locator(".pp-one").nth(60)).toContainText("0061");
   await page.locator("#pp-q").fill("1001");
   await page.getByRole("checkbox",{name:/1001/}).check();
   await page.getByRole("button",{name:"הוספת תרגיל אחד"}).click();

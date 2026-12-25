@@ -52,7 +52,7 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
         {!program.archived && <ReuseButton id={id} name={program.name} reusable={program.reusable} />}</div></header>
 
     {people.length > 0 && <section className="panel stack-sm pp-narrow" aria-labelledby="pv-people"><h2 className="pp-h2" id="pv-people">מי מתאמנים לפיה</h2>
-      <ul className="as-people">{people.slice(0, SHOWN).map((x) => <li key={x.id}><span><Link href={`/coach/clients/${x.rel}?tab=training`}><bdi>{x.name}</bdi></Link>{x.version < program.latest && <span className="meta">לפי <Link href={`/coach/programs/${id}?version=${x.version}`}>גרסה קודמת</Link></span>}</span>
+      <ul className="as-people">{people.slice(0, SHOWN).map((x) => <li key={x.id}><span><Link href={`/coach/clients/${x.rel}?tab=training`}><bdi>{x.name}</bdi></Link>{x.version < program.latest && <span className="meta pv-old">לפי <Link href={`/coach/programs/${id}?version=${x.version}`}>גרסה קודמת</Link></span>}</span>
         <span className="row"><Link className="btn btn--sm btn--quiet" href={`/coach/programs/for/${x.rel}`}><Icon name="edit" size={16} />עריכה<span className="sr-only"> עבור {x.name}</span></Link><EndAssignment id={x.id} program={program.name} client={x.name} /></span></li>)}</ul>
       {people.length > SHOWN && <p className="meta">מוצגים {SHOWN} הראשונים.</p>}
       {people.length > 1 && <p className="meta">עריכה למתאמן אחד לא משנה את התוכנית של האחרים.</p>}</section>}

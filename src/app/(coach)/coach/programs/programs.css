@@ -4,6 +4,7 @@
 .pp .page-head { margin: 0; }
 .pp > .tabs { margin: 0; }
 .pp-narrow { max-width: 720px; width: 100%; gap: 16px; }
+@media (max-width: 820px) { .pp-narrow { max-width: none; } }
 .pp-h2 { font-size: 20px; }
 .pp-sec { font-size: 15px; font-weight: 700; color: var(--ink-2); }
 .pp-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; justify-self: start; color: var(--ink-2); font-weight: 600; text-decoration: none; }
