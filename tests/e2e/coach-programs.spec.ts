@@ -259,6 +259,34 @@ test("a draft survives a lost connection and a refresh, and a sending that faile
   expect(workouts(rel)[0].groups[0].exercises[0].sets[0].reps).toBe(7);
 });
 
+test("a refresh while a save is on its way shows what was saved, not the draft before it", async ({ page }) => {
+  test.setTimeout(90_000);
+  const { coach, relationshipId: rel } = await coachAndTrainee();
+  library(coach, ["לחיצת חזה סינתטית"]);
+  await login(page, coach);
+  await startFor(page, rel, /מתוכנית חדשה/);
+  await addExercises(page, ["לחיצת חזה סינתטית"]);
+  await expect.poll(() => draft(rel)[0].groups[0]?.exercises.length).toBe(1);
+  await saved(page);
+  const reps = page.getByRole("textbox", { name: "חזרות, לחיצת חזה סינתטית", exact: true }), before = await reps.inputValue();
+  // The new page is read before the save and shown after it.
+  const other = await page.context().newPage(), old = await (await other.goto(page.url()))!.text();
+  await other.close();
+  await reps.fill("7");
+  await expect.poll(() => draft(rel)[0].groups[0].exercises[0].sets[0].reps).toBe("7");
+  await saved(page);
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("or:program:for:")).length)).toBe(0);
+  await page.route("**/coach/programs/for/**", (route) => route.request().resourceType() === "document"
+    ? route.fulfill({ body: old, contentType: "text/html; charset=utf-8" }) : route.continue());
+  await page.reload();
+  expect(before).not.toBe("7");
+  await expect(reps).toHaveValue("7");
+  // And the work goes on from there.
+  await reps.fill("8");
+  await expect.poll(() => draft(rel)[0].groups[0].exercises[0].sets[0].reps).toBe("8");
+  await saved(page);
+});
+
 test("workouts and exercises are moved, joined, copied and deleted, and every deletion can be taken back", async ({ page }) => {
   test.setTimeout(150_000);
   const { coach, relationshipId: rel } = await coachAndTrainee();
