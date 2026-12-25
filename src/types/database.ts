@@ -995,14 +995,14 @@ isOneToOne: false
                   ]
                 },"programs": {
                   Row: {
-                    "archived_at": string | null,"coach_id": string,"created_at": string,"id": string,"latest_version": number,"name": string,"updated_at": string
+                    "archived_at": string | null,"coach_id": string,"continues": string | null,"created_at": string,"id": string,"latest_version": number,"name": string,"reusable": boolean,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"coach_id": string,"created_at"?: string,"id": string,"latest_version": number,"name": string,"updated_at"?: string
+                    "archived_at"?: string | null,"coach_id": string,"continues"?: string | null,"created_at"?: string,"id": string,"latest_version": number,"name": string,"reusable"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"coach_id"?: string,"created_at"?: string,"id"?: string,"latest_version"?: number,"name"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"coach_id"?: string,"continues"?: string | null,"created_at"?: string,"id"?: string,"latest_version"?: number,"name"?: string,"reusable"?: boolean,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1171,14 +1171,14 @@ isOneToOne: false
                   ]
                 },"workout_sets": {
                   Row: {
-                    "completed": boolean,"item_id": string,"notes": string | null,"ordinal": number,"prescribed_reps": number,"reps": number | null,"rest_seconds": number,"rir": number | null,"rpe": number | null,"session_id": string,"updated_at": string | null,"weight_entered": boolean,"weight_kg": number | null
+                    "completed": boolean,"item_id": string,"notes": string | null,"ordinal": number,"prescribed_reps": number | null,"prescribed_reps_max": number | null,"prescribed_seconds": number | null,"reps": number | null,"rest_seconds": number,"rir": number | null,"rpe": number | null,"seconds": number | null,"session_id": string,"updated_at": string | null,"weight_entered": boolean,"weight_kg": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "completed"?: boolean,"item_id": string,"notes"?: string | null,"ordinal": number,"prescribed_reps": number,"reps"?: number | null,"rest_seconds": number,"rir"?: number | null,"rpe"?: number | null,"session_id": string,"updated_at"?: string | null,"weight_entered"?: boolean,"weight_kg"?: number | null
+                    "completed"?: boolean,"item_id": string,"notes"?: string | null,"ordinal": number,"prescribed_reps"?: number | null,"prescribed_reps_max"?: number | null,"prescribed_seconds"?: number | null,"reps"?: number | null,"rest_seconds": number,"rir"?: number | null,"rpe"?: number | null,"seconds"?: number | null,"session_id": string,"updated_at"?: string | null,"weight_entered"?: boolean,"weight_kg"?: number | null
                   }
                   Update: {
-                    "completed"?: boolean,"item_id"?: string,"notes"?: string | null,"ordinal"?: number,"prescribed_reps"?: number,"reps"?: number | null,"rest_seconds"?: number,"rir"?: number | null,"rpe"?: number | null,"session_id"?: string,"updated_at"?: string | null,"weight_entered"?: boolean,"weight_kg"?: number | null
+                    "completed"?: boolean,"item_id"?: string,"notes"?: string | null,"ordinal"?: number,"prescribed_reps"?: number | null,"prescribed_reps_max"?: number | null,"prescribed_seconds"?: number | null,"reps"?: number | null,"rest_seconds"?: number,"rir"?: number | null,"rpe"?: number | null,"seconds"?: number | null,"session_id"?: string,"updated_at"?: string | null,"weight_entered"?: boolean,"weight_kg"?: number | null
                   }
                   Relationships: [
                     {
@@ -1633,6 +1633,11 @@ isOneToOne: false
 "prior_exercise_performance_v1":
 { Args: { "p_item_id": string,"p_session_id": string }; Returns: {
               "exercise_order": number,"item_order": number,"past_at": string,"past_session_id": string,"reps": number,"set_ordinal": number,"weight_kg": number
+            }[]
+                           },
+"prior_exercise_performance_v2":
+{ Args: { "p_item_id": string,"p_session_id": string }; Returns: {
+              "exercise_order": number,"item_order": number,"past_at": string,"past_session_id": string,"reps": number | null,"seconds": number | null,"set_ordinal": number,"weight_kg": number
             }[]
                            },
 "privacy_request_queue_v1":

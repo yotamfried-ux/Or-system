@@ -33,7 +33,13 @@ select format(
     when tablename='calendar_workouts' then
     $x$(case when to_jsonb(t)->>'series_id' is null then to_jsonb(t)-'series_id' else to_jsonb(t) end)::text$x$
     when tablename='programs' then
-    $x$(case when to_jsonb(t)->>'archived_at' is null then to_jsonb(t)-'archived_at' else to_jsonb(t) end)::text$x$
+    -- "reusable" is filled from the assignments when it is added, so it is left out as a whole.
+    $x$(to_jsonb(t)-'reusable'-case when to_jsonb(t)->>'archived_at' is null then 'archived_at' else '' end
+      -case when to_jsonb(t)->>'continues' is null then 'continues' else '' end)::text$x$
+    when tablename='workout_sets' then
+    $x$(to_jsonb(t)-case when to_jsonb(t)->>'prescribed_reps_max' is null then 'prescribed_reps_max' else '' end
+      -case when to_jsonb(t)->>'prescribed_seconds' is null then 'prescribed_seconds' else '' end
+      -case when to_jsonb(t)->>'seconds' is null then 'seconds' else '' end)::text$x$
     when tablename='program_assignments' then
     $x$(case when to_jsonb(t)->>'replaced_by' is null then to_jsonb(t)-'replaced_by' else to_jsonb(t) end)::text$x$
     when tablename='notifications' then
