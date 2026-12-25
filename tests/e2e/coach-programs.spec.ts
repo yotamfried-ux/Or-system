@@ -107,7 +107,8 @@ test("a first program: from the list of trainees, through the picker, to the dat
   await expect(hers.locator("#next-t")).toBeVisible();
   await expect(notice).toHaveCount(0);
   await page.getByRole("link", { name: "קביעת אימונים בלוח" }).click();
-  await expect(page.getByRole("form", { name: "שיבוץ אימון" })).toBeVisible();
+  // She is chosen already: her new workouts are offered.
+  await expect(page.getByRole("form", { name: "אימון חדש" }).getByLabel("אימון", { exact: true })).toBeVisible();
   await book(coach, active(rel), "A", at(2)); await book(coach, active(rel), "B", at(4));
   await hers.reload();
   await expect(notice).toHaveCount(1);
