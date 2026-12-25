@@ -85,7 +85,7 @@
 @media (max-width: 600px) { .pp-chips, .pp-list, .pp-foot { --edge: 16px; } }
 .pp-acts { display: grid; margin-inline: -8px; }
 .pp-acts button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 8px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: 600 16px var(--font-ui); text-align: start; cursor: pointer; } .pp-acts button svg { flex: none; } .pp-acts button > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
-.pp-acts button:hover:not(:disabled) { background: var(--surface-2); } .pp-acts button:disabled { color: var(--ink-3); cursor: default; } .pp-acts .is-del { color: var(--urgent); }
+.pp-acts button:hover:not(:disabled) { background: var(--surface-2); } .pp-acts button:disabled { color: var(--ink-3); cursor: default; } .pp-acts .is-danger { color: var(--urgent); }
 .pp-dacts { display: grid; gap: 8px; }
 .pp-check { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 44px; cursor: pointer; } .pp-check input { width: 24px; height: 24px; margin: 0; } .pp-check > span { display: grid; }
 .pp-two { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; } .pp-two .input { max-width: 120px; }
@@ -94,7 +94,7 @@
 .pp-set--h { font-size: 13px; font-weight: 600; color: var(--ink-3); text-align: center; }
 .pp-set .pp-set__note { grid-column: 2 / -1; padding: 0 12px; text-align: start; }
 .pp-set__range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 2px; align-items: center; } .pp-set__range i { font-style: normal; color: var(--ink-3); }
-.pp-bad { color: var(--urgent); font-weight: 600; font-size: 14px; }
+.pp-error { color: var(--urgent); font-weight: 600; font-size: 14px; }
 .pp-sum { border: 1px solid var(--line); border-radius: 18px; } .pp-sum li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 52px; padding: 8px 12px; overflow-wrap: anywhere; } .pp-sum li + li { border-top: 1px solid var(--line); }
 .pp-sum__l { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--ink); color: #fff; font-weight: 800; }
 

@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/icons";
 import { isUniform } from "@/lib/programs/line";
-import { MAX_SETS, measureOf, wrongField, type ExerciseRx, type Group, type SetRx, type Workout } from "@/lib/programs/model";
+import { afterLetter, MAX_SETS, measureOf, wrongField, type ExerciseRx, type Group, type SetRx, type Workout } from "@/lib/programs/model";
 import { withCount } from "@/lib/programs/edit";
 import type { Choice } from "@/server/programs";
 import { Thumb } from "./picker";
@@ -51,7 +51,7 @@ export function Day({ w, current, only, library, usual, act }: { w: Workout; cur
 
   return <section className={`pp-day ${current ? "is-current" : ""}`} id={`day-${w.uid}`} aria-label={`אימון ${w.key}`}>
     <div className="pp-day__h">
-      <label className="pp-day__n"><span>אימון <bdi>{w.key}</bdi></span><input value={w.name} maxLength={160} placeholder="שם האימון" onChange={(e) => act.name(e.target.value)} /></label>
+      <label className="pp-day__n"><span className={afterLetter(w.name, w.key) === null ? "" : "sr-only"}>אימון <bdi>{w.key}</bdi></span><input value={w.name} maxLength={160} placeholder="שם האימון" onChange={(e) => act.name(e.target.value)} /></label>
       <button type="button" className="pp-icb" aria-label={`שכפול אימון ${w.key}`} title="שכפול האימון" onClick={act.copy}><CopyIcon /></button>
       <button type="button" className="pp-icb" aria-label={`מחיקת אימון ${w.key}`} title={only ? "אימון יחיד: המחיקה מרוקנת אותו" : "מחיקת האימון"} onClick={act.remove}><Icon name="trash" size={20} /></button>
     </div>

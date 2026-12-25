@@ -1,10 +1,13 @@
-import { linked, letter, type ExerciseRx, type Group, type SetRx, type Workout, type Measure, numeric } from "./model";
+import { afterLetter, linked, letter, type ExerciseRx, type Group, type SetRx, type Workout, type Measure, numeric } from "./model";
 
 // Changes to a draft. Each returns new workouts and never touches the ones it was given, so that every one can be undone.
 export const uid = () => crypto.randomUUID();
 
-/** Letters follow the order on the screen. The identity of a workout does not change with them. */
-export const lettered = (workouts: Workout[]) => workouts.map((w, i) => w.key === letter(i) ? w : { ...w, key: letter(i) });
+/** Letters follow the order on the screen, also a letter that the name begins with. The identity of a workout does not change with them. */
+export const lettered = (workouts: Workout[]) => workouts.map((w, i) => {
+  const key = letter(i), rest = afterLetter(w.name, w.key);
+  return w.key === key ? w : { ...w, key, name: rest === null ? w.name : `אימון ${key}${rest}` };
+});
 export const onWorkout = (workouts: Workout[], id: string, change: (w: Workout) => Workout) => workouts.map((w) => w.uid === id ? change(w) : w);
 export const onExercise = (workouts: Workout[], id: string, change: (e: ExerciseRx) => ExerciseRx) => workouts.map((w) => !w.groups.some((g) => g.exercises.some((e) => e.uid === id)) ? w
   : { ...w, groups: w.groups.map((g) => ({ ...g, exercises: g.exercises.map((e) => e.uid === id ? change(e) : e) })) });

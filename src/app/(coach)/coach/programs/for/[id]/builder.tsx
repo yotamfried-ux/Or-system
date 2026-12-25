@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/icons";
 import { useUndo } from "@/components/ui/undo-bar";
 import { attempt } from "@/lib/attempt";
 import { copyWorkout, join, lettered, onExercise, onWorkout, putBack, regroup, shift, single, split, uid } from "@/lib/programs/edit";
-import { groupLabels, letter, linked, MAX_WORKOUTS, setProblem, wrongField, type Group, type Workout } from "@/lib/programs/model";
+import { besideLetter, groupLabels, letter, linked, MAX_WORKOUTS, setProblem, wrongField, type Group, type Workout } from "@/lib/programs/model";
 import { areaOf, defaultsLine, prescribed, reducedVolume, type Defaults } from "@/lib/programs/training";
 import type { Choice, SavedDraft } from "@/server/programs";
 import { discardDraft, saveDraft } from "../../actions";
@@ -169,7 +169,7 @@ export function Builder({ trainee, draft, present, identities, exercises, areas,
     {saving === "refused" && <p className="banner banner--urgent" role="alert"><Icon name="alert" /><span>{message} מה שכתבת נשאר כאן. <button type="button" className="btn btn--sm btn--quiet" onClick={() => void flush()}>ניסיון נוסף</button></span></p>}
     {doc.deload && <p className="banner banner--info pp-deload"><Icon name="info" /><span>שבוע הקלה: פחות סטים מהרגיל. אחריו שולחים שוב תוכנית מלאה.</span></p>}
 
-    <nav className="pp-lets" aria-label="האימונים בתוכנית">{workouts.map((x, i) => <button type="button" key={x.uid} className="pp-let" aria-current={i === at ? "true" : undefined} aria-label={`אימון ${x.key}, ${x.name.trim() || "בלי שם"}, ${exercisesText(countOf(x))}`} onClick={() => setActive(i)}>{x.key}</button>)}
+    <nav className="pp-lets" aria-label="האימונים בתוכנית">{workouts.map((x, i) => <button type="button" key={x.uid} className="pp-let" aria-current={i === at ? "true" : undefined} aria-label={`אימון ${x.key}, ${besideLetter(x.name, x.key)}, ${exercisesText(countOf(x))}`} onClick={() => setActive(i)}>{x.key}</button>)}
       {workouts.length < MAX_WORKOUTS && <button type="button" className="pp-let pp-let--add" aria-label="הוספת אימון" onClick={addWorkout}><Icon name="plus" /></button>}</nav>
     <div className="pp-board">{workouts.map((x, i) => <Day key={x.uid} w={x} current={i === at} only={workouts.length === 1} library={library} usual={defaultsLine(prefs)} act={act(x)} />)}
       {workouts.length < MAX_WORKOUTS && <button type="button" className="pp-newday" onClick={addWorkout}><Icon name="plus" size={24} />הוספת אימון</button>}</div>
@@ -181,7 +181,7 @@ export function Builder({ trainee, draft, present, identities, exercises, areas,
       {failed && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{failed}</p>}
       <div className="pp-acts">
         {!doc.deload && <button type="button" onClick={lighten}><Icon name="minus" size={22} /><span>שבוע הקלה<span className="meta">סט אחד פחות בכל תרגיל</span></span></button>}
-        <button type="button" className="is-del" disabled={busy} onClick={discard}><Icon name="trash" size={22} /><span>{busy ? "מוחקים…" : "מחיקת הטיוטה והתחלה מחדש"}<span className="meta">{present.length ? "התוכנית הנוכחית לא משתנה" : "עוד לא נשלח כלום"}</span></span></button></div></Sheet>}
+        <button type="button" className="is-danger" disabled={busy} onClick={discard}><Icon name="trash" size={22} /><span>{busy ? "מוחקים…" : "מחיקת הטיוטה והתחלה מחדש"}<span className="meta">{present.length ? "התוכנית הנוכחית לא משתנה" : "עוד לא נשלח כלום"}</span></span></button></div></Sheet>}
 
     {open?.kind === "menu" && p && <Sheet title={p.e.name} step="menu" close={() => setOpen(null)}><ExerciseMenu p={p} go={setOpen}
       move={(to) => { groups(p.w.uid, (all) => shift(all, p.index, to)); setOpen(null); }}
@@ -218,6 +218,6 @@ function ExerciseMenu({ p, go, move, inside, join, split, remove }: { p: Place; 
     {next && total <= 12 && item("link", total === 2 ? `סופר סט עם ${name}` : `${total === 3 ? "שלושה ברצף" : `${total} ברצף`}, יחד עם ${name}`, join)}
     {item("swap", "החלפה בתרגיל אחר", () => go({ kind: "swap", exercise: p.e.uid }))}
     {item("edit", "שניות, טווח, הערה וסטים שונים", () => go({ kind: "details", exercise: p.e.uid }))}
-    {item("trash", "מחיקה מהאימון", remove, false, "is-del")}
+    {item("trash", "מחיקה מהאימון", remove, false, "is-danger")}
   </div>;
 }

@@ -171,6 +171,24 @@ test("a new program takes the place of an old one: dates move, what was done sta
   await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: running }); // she can go on
 });
 
+test("a place in a group workout is kept when the program is replaced, and she trains by the new one", async ({ page }) => {
+  test.setTimeout(90_000);
+  const { coach, trainee, relationshipId: rel } = await coachAndTrainee({ tier: "group" });
+  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months) select '${rel}','group',or_private.today()-1,or_private.today()+80,3 where not exists(select 1 from memberships where relationship_id='${rel}' and status='active' and tier='group')`);
+  const s = await workoutToday(coach, rel), group = randomUUID();
+  await rpc(coach.client, "create_group_session_v1", { p_id: group, p_label: "קבוצת ערב", p_scheduled_at: laterTodayIso(55), p_time_zone: TZ });
+  await rpc(coach.client, "enroll_group_session_v1", { p_group_session_id: group, p_assignment_id: s.assignmentId, p_workout_key: "A", p_request_id: randomUUID() });
+  const place = () => sql(`select calendar_workout_id from group_session_participants where group_session_id='${group}' and removed_at is null`), before = place();
+  await login(page, coach);
+  await startFor(page, rel, /מהתוכנית הנוכחית/);
+  await card(page, "A").getByRole("textbox", { name: "חזרות, סקוואט בדיקה", exact: true }).fill("5");
+  await send(page);
+  expect(place()).toBe(before);
+  expect(sql(`select assignment_id||state from calendar_workouts where id='${before}'`)).toBe(`${active(rel)}planned`);
+  const { id } = await rpc<{ id: string }>(trainee.client, "open_workout_v1", { p_calendar_workout_id: before });
+  expect(sql(`select min(prescribed_reps) from workout_sets where session_id='${id}'`)).toBe("5");
+});
+
 test("two devices on one draft: nothing is written over, and the coach chooses", async ({ page, browser }) => {
   test.setTimeout(120_000);
   const { coach, relationshipId: rel } = await coachAndTrainee();

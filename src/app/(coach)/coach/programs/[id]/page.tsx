@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/icons";
 import { Fold } from "@/components/ui/fold";
 import { UndoProvider } from "@/components/ui/undo-bar";
 import { amountLine, isUniform, prescriptionLine } from "@/lib/programs/line";
-import { fromStored, groupLabels, type StoredWorkout } from "@/lib/programs/model";
+import { afterLetter, fromStored, groupLabels, type StoredWorkout } from "@/lib/programs/model";
 import { EndAssignment } from "../assignment";
 import { ReuseButton } from "./reuse-button";
 import "../programs.css";
@@ -58,7 +58,7 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
       {people.length > 1 && <p className="meta">עריכה למתאמן אחד לא משנה את התוכנית של האחרים.</p>}</section>}
 
     <div className="pp-view">{workouts.map((w) => <section className="panel stack-sm" key={w.uid} aria-labelledby={`v-${w.uid}`}>
-      <h2 className="pp-h2" id={`v-${w.uid}`}><span className="meta">אימון <bdi>{w.key}</bdi></span><bdi>{w.name}</bdi></h2>
+      <h2 className="pp-h2" id={`v-${w.uid}`}>{afterLetter(w.name, w.key) === null && <span className="meta">אימון <bdi>{w.key}</bdi></span>}<bdi>{w.name}</bdi></h2>
       {w.groups.map((g) => <div className="pv-group" key={g.uid}>
         {g.type !== "regular" && <span className="chip chip--progress" style={{ justifySelf: "start" }}><Icon name="link" size={15} />{groupLabels[g.type]}</span>}
         {g.exercises.map((e) => <div key={e.uid}><h3><bdi>{e.name}</bdi></h3>

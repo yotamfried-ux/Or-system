@@ -70,10 +70,20 @@ export function validate(name: string, workouts: Workout[]): string[] {
   return [...new Set(errs)];
 }
 
-/** A workout without a name is called by its letter. */
+/** What is left of a name that already begins with the workout's own letter ("אימון A · רגליים"), or null when it does not. */
+export function afterLetter(name: string, key: string) {
+  const start = `אימון ${key}`, text = name.trim();
+  return text.startsWith(start) && !/^[\p{L}\p{N}_-]/u.test(text.slice(start.length)) ? text.slice(start.length) : null;
+}
+/** The name beside the letter, without saying the letter twice. */
+export const besideLetter = (name: string, key: string) => afterLetter(name, key)?.replace(/^[\s·:,.–-]+/, "") || (afterLetter(name, key) === null && name.trim()) || `אימון ${key}`;
+
+/** A workout without a name is called by its letter. Two with the same name get their letters, so that they can be told apart
+ *  in the calendar and on the trainee's screens, which show the name alone. */
 export function toPayload(workouts: Workout[]) {
+  const twice = (w: Workout) => !!w.name.trim() && workouts.some((x) => x !== w && x.name.trim() === w.name.trim());
   return workouts.map((w) => ({
-    ...(w.id ? { id: w.id } : {}), key: w.key, name: w.name.trim() || `אימון ${w.key}`, classification: w.classification,
+    ...(w.id ? { id: w.id } : {}), key: w.key, name: twice(w) ? `אימון ${w.key} · ${w.name.trim()}`.slice(0, 160) : w.name.trim() || `אימון ${w.key}`, classification: w.classification,
     groups: w.groups.map((g) => ({ type: g.type, exercises: g.exercises.map((e) => ({ exercise_id: e.exercise_id, sets: e.sets.map((s) => {
       const out: Record<string, unknown> = { rest_seconds: numeric(s.rest_seconds) };
       if (has(s.seconds)) out.seconds = numeric(s.seconds);

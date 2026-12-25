@@ -30,7 +30,7 @@ export function Details({ e, person, drop, change, setDrop, done }: {
         <div className="pp-two"><div className="field"><label htmlFor="d-rir">כמה חזרות להשאיר ברזרבה? (לא חובה)</label>{box("rir", "RIR")}</div>
           <div className="field"><label htmlFor="d-rpe">מאמץ מ־1 עד 10, RPE (לא חובה)</label>{box("rpe", "RPE", undefined, "decimal")}</div></div>
         <div className="field"><label htmlFor="d-note">הערה ל<bdi>{person}</bdi> (לא חובה)</label><textarea id="d-note" className="textarea" maxLength={2000} value={e.sets[0].notes ?? ""} onChange={(ev) => put("notes", ev.target.value)} /></div></>}
-    {problem && <p className="pp-bad" role="status">{problem}</p>}
+    {problem && <p className="pp-error" role="status">{problem}</p>}
     <button type="button" className="btn btn--primary" onClick={done}>סיום</button>
   </div>;
 }

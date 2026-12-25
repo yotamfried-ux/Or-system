@@ -7,6 +7,7 @@ import { requireCoach } from "@/lib/session";
 import { isUuid } from "@/lib/uuid";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 import { classifications, fromStored, letter, MAX_SETS, MAX_WORKOUTS, toPayload, validate, type Workout } from "@/lib/programs/model";
+import { lettered } from "@/lib/programs/edit";
 import { parts, splits, type Split } from "@/lib/programs/training";
 import { exerciseChoices, identitiesFor, identityOf, sendingImpact, sources, storedVersion, traineeProgram, type Choice, type SavedDraft, type Sending, type Source } from "@/server/programs";
 
@@ -64,7 +65,7 @@ export async function startDraft(relationshipId: string, input: Begin): Promise<
         workouts: parts(v.split, v.count).map(([name, classification], i) => ({ uid: randomUUID(), id: ids[i], key: letter(i), name, classification, groups: [] })) };
     });
     if (!made) return gone;
-    await store(relationshipId, 0, randomUUID(), { ...made, workouts: made.workouts.map((w, i) => ({ ...w, key: letter(i) })) });
+    await store(relationshipId, 0, randomUUID(), { ...made, workouts: lettered(made.workouts) });
     revalidatePath("/coach/programs", "layout");
     return { ok: true, data: null };
   } catch (error) { return failed(error); }

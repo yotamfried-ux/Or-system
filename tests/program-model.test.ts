@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { copyWorkout, join, lettered, measured, putBack, regroup, split, withCount } from "../src/lib/programs/edit";
-import { groupProblem, toPayload, validate, type Workout } from "../src/lib/programs/model";
+import { besideLetter, groupProblem, toPayload, validate, type Workout } from "../src/lib/programs/model";
 
 const ex = (n: number, sets = 2) => Array.from({ length: n }, (_, i) => ({ uid: `e${i}`, exercise_id: `00000000-0000-4000-8000-00000000000${i}`, name: `ex${i}`, sets: Array.from({ length: sets }, () => ({ reps: 10 as const, rest_seconds: 60 as const })) }));
 
@@ -74,5 +74,16 @@ describe("changes to a draft", () => {
     expect(all[1].groups[0].exercises[0].uid).not.toBe("x0");
     expect(putBack([all[1]], w, 0).map((x) => x.id)).toEqual(["old", all[1].id]);
     expect(putBack(all, w, 0)).toHaveLength(2);
+  });
+  it("moves a letter that a name begins with, and leaves other names alone", () => {
+    const w = (key: string, name: string): Workout => ({ uid: key, id: key, key, name, classification: "other", groups: [single(a)] });
+    const all = lettered([w("B", "אימון B · גב"), w("A", "אימון Alpha"), w("C", "רגליים")]);
+    expect(all.map((x) => x.name)).toEqual(["אימון A · גב", "אימון Alpha", "רגליים"]);
+    expect(lettered([w("A", "אימון A"), { ...copyWorkout(w("A", "אימון A")) }]).map((x) => x.name)).toEqual(["אימון A", "אימון B"]);
+  });
+  it("says the letter once beside a letter, and tells equal names apart", () => {
+    expect([["אימון A · רגליים וגב", "A"], ["אימון A", "A"], ["", "B"], ["גוף מלא", "C"], ["אימון Alpha", "A"]].map(([n, k]) => besideLetter(n, k))).toEqual(["רגליים וגב", "אימון A", "אימון B", "גוף מלא", "אימון Alpha"]);
+    const w = (key: string, name: string): Workout => ({ uid: key, id: key, key, name, classification: "other", groups: [single(a)] });
+    expect(toPayload([w("A", "גוף מלא"), w("B", "גוף מלא "), w("C", "רגליים")]).map((x) => x.name)).toEqual(["אימון A · גוף מלא", "אימון B · גוף מלא", "רגליים"]);
   });
 });
