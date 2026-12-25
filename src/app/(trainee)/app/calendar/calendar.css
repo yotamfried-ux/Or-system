@@ -1,0 +1,2 @@
+.bk-rules { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; color: var(--ink-2); }
+.bk-when { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }

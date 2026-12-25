@@ -58,8 +58,8 @@ IMPLEMENTED_E2E_TESTED requires a Playwright test asserting authoritative DB/RPC
 | P07 | Product principle (V1 §7) | all | — | qualification | IMPLEMENTED_UNTESTED | — |
 | P08 | Product principle (V1 §7) | all | — | qualification | IMPLEMENTED_UNTESTED | — |
 | B01 | Owner settings hub | /coach/settings | business_settings_v1 | owner-settings | NOT_IMPLEMENTED | — |
-| B02 | Booking policy enforcement | /coach/settings/booking | save/preview/publish_business_setting_v1 | owner-settings | NOT_IMPLEMENTED | — |
-| B03 | Versioned policy editor | /coach/settings/booking | preview_business_setting_v1, publish_business_setting_v1 | owner-settings | NOT_IMPLEMENTED | — |
+| B02 | Booking policy enforcement | /coach/settings/hours, /coach/settings/moves, /coach/settings/closed | save/preview/publish_business_setting_v1 | owner-settings | NOT_IMPLEMENTED | — |
+| B03 | Versioned policy editor | /coach/settings/hours, /coach/settings/moves, /coach/settings/closed | preview_business_setting_v1, publish_business_setting_v1 | owner-settings | NOT_IMPLEMENTED | — |
 | B04 | Restrict/restore customer bookings | /coach/clients/[id] | restrict_bookings_v1, lift_booking_restriction_v1 | coach-clients | NOT_IMPLEMENTED | — |
 | B05 | Plan catalog with immutable versions | /coach/settings/plans | create_plan_v1, save_plan_draft_v1, publish_plan_version_v1, retire_plan_version_v1 | owner-settings | NOT_IMPLEMENTED | — |
 | B06 | Membership dashboard | /coach/reports | membership_dashboard_v1 | owner-reports | NOT_IMPLEMENTED | — |

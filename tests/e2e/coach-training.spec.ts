@@ -50,7 +50,8 @@ test("the coach reads what was planned, what was done and the time before, from 
   await page.screenshot({ path: test.info().outputPath("record.png"), fullPage: true });
 
   await page.goto("/coach/calendar");
-  await page.locator(".cal-item.is-partial").getByRole("link", { name: /מה בוצע/ }).click();
+  await page.locator("[data-entry].is-partial:visible").click();
+  await page.getByRole("dialog").getByRole("link", { name: /מה בוצע/ }).click();
   await expect(record).toContainText("42.5");
   await record.getByRole("link", { name: "סגירה" }).click();
   await expect(record).toHaveCount(0);
@@ -80,60 +81,64 @@ test("the calendar warns about a double booking, and a weekly series moves and c
   const { coach, relationshipId } = await coachAndTrainee();
   const s = await workoutToday(coach, relationshipId);
   await login(page, coach);
-  await page.goto(`/coach/calendar?w=${day(7)}&new=1`);
-  const form = page.getByRole("form", { name: "שיבוץ אימון" });
-  const fill = async (time: string, weeks: string) => { await form.getByLabel("תאריך").fill(day(7)); await form.getByLabel("שעה").fill(time); await form.getByLabel("חזרה").selectOption(weeks); await form.getByRole("button", { name: "שיבוץ", exact: true }).click(); };
+  const form = page.getByRole("form", { name: "אימון חדש" }), dialog = page.getByRole("dialog");
+  const fill = async (time: string, weeks: string) => {
+    await page.goto(`/coach/calendar?view=day&w=${day(7)}&new=1&d=${day(7)}&rel=${relationshipId}`);
+    await form.getByRole("radio", { name: "עם אור" }).check();
+    await form.getByLabel("שעה").selectOption(time); await form.getByLabel("חזרה").selectOption(weeks);
+    await form.getByRole("button", { name: "קביעת האימון" }).click();
+  };
   await fill("10:00", "4");
-  await expect(form.getByRole("status")).toContainText("שובצו 4 אימונים");
+  await expect(page.locator(".undo-bar")).toContainText("נקבעו 4 אימונים");
   const count = () => sql(`select count(*) from calendar_workouts where relationship_id='${relationshipId}' and state='planned' and id<>'${s.calendarId}'`);
   await fill("10:00", "1");
-  await expect(form.getByRole("alert")).toContainText("כבר יש לה אימון באותו מועד");
+  await expect(form.getByRole("alert")).toContainText("כבר יש לה אימון");
   expect(count()).toBe("4");
-  await form.getByRole("button", { name: "לא לשבץ" }).click();
-  await form.getByRole("button", { name: "שיבוץ", exact: true }).click();
-  await form.getByRole("button", { name: "לשבץ בכל זאת" }).click();
-  await expect(form.getByRole("status")).toContainText("שובץ");
+  await form.getByRole("button", { name: "לקבוע בכל זאת" }).click();
+  await expect(dialog).toHaveCount(0);
   expect(count()).toBe("5");
 
-  await page.goto(`/coach/calendar?w=${day(14)}`);
-  await page.locator(".cal-item").getByRole("button", { name: "שינוי" }).click();
-  const dialog = page.getByRole("dialog");
+  await page.goto(`/coach/calendar?view=day&w=${day(14)}`);
+  const item = page.locator("[data-entry]");
+  await item.click();
+  await dialog.getByRole("button", { name: "הזזה או שינוי" }).click();
   await dialog.getByRole("radio", { name: "האימון הזה והבאים" }).check();
-  await dialog.getByLabel("שעה").fill("12:30");
+  await dialog.getByLabel("שעה").selectOption("12:30");
   await page.screenshot({ path: test.info().outputPath("series.png") });
   await auditState(page, "change a weekly series");
   await reflow(page, "change a weekly series");
-  await dialog.getByRole("button", { name: "הזזה למועד החדש" }).click();
+  await dialog.getByRole("button", { name: "שמירה" }).click();
   await expect(dialog).toHaveCount(0);
   const times = () => sql(`select string_agg(to_char(timezone('${TZ}',scheduled_at),'HH24:MI')||left(state,1),',' order by scheduled_at) from calendar_workouts where series_id is not null and relationship_id='${relationshipId}'`);
   expect(times()).toBe("10:00p,12:30p,12:30p,12:30p");
 
-  await page.locator(".cal-item").getByRole("button", { name: "שינוי" }).click();
+  await item.click();
+  await dialog.getByRole("button", { name: "ביטול האימון" }).click();
   await dialog.getByRole("radio", { name: "האימון הזה והבאים" }).check();
-  await dialog.getByRole("button", { name: "ביטול האימונים" }).click();
-  await expect(dialog.getByRole("alert")).toContainText("כל הבאים");
   await dialog.getByRole("button", { name: "להשאיר" }).click();
   expect(times()).toBe("10:00p,12:30p,12:30p,12:30p");
+  await dialog.getByRole("button", { name: "ביטול האימון" }).click();
   await dialog.getByRole("button", { name: "ביטול האימונים" }).click();
-  await dialog.getByRole("button", { name: "כן, לבטל" }).click();
   await expect(dialog).toHaveCount(0);
   expect(times()).toBe("10:00p,12:30c,12:30c,12:30c");
+  await page.locator(".undo-bar").getByRole("button", { name: "ביטול", exact: true }).click();
+  await expect(item).toHaveCount(1);
+  expect(times()).toBe("10:00p,12:30p,12:30p,12:30p");
 });
 
-test("the calendar says why a client is missing, and names the hour that summer time skips", async ({ page }) => {
-  const { coach, relationshipId } = await coachAndTrainee();
+test("a trainee without a program is named with the way to give her one", async ({ page }) => {
+  const { coach, trainee, relationshipId } = await coachAndTrainee();
   await login(page, coach);
   await page.goto("/coach/calendar?new=1");
-  await expect(page.getByText("בלי תוכנית פעילה, ולכן לא ברשימה")).toContainText("מתאמנת בדיקה");
+  const form = page.getByRole("form", { name: "אימון חדש" });
+  await form.getByRole("radio", { name: trainee.name }).click();
+  await expect(form).toContainText("אין תוכנית פעילה");
+  await expect(form.getByRole("link", { name: "לשיוך תוכנית" })).toHaveAttribute("href", `/coach/clients/${relationshipId}?tab=training`);
   await workoutToday(coach, relationshipId);
-  await page.goto("/coach/calendar?new=1");
-  await expect(page.getByText("בלי תוכנית פעילה")).toHaveCount(0);
-  const form = page.getByRole("form", { name: "שיבוץ אימון" });
-  await form.getByLabel("תאריך").fill("2027-03-26");
-  await form.getByLabel("שעה").fill("02:30");
-  await form.getByRole("button", { name: "שיבוץ", exact: true }).click();
-  await expect(form.getByRole("alert")).toContainText("השעון עובר לשעון קיץ");
-  await expect(form.getByLabel("שעה")).toHaveValue("02:30");
+  await page.goto(`/coach/calendar?new=1&rel=${relationshipId}`);
+  await expect(form.getByLabel("אימון", { exact: true })).toBeVisible();
+  // The hour that summer time skips stands before the hours of the list.
+  await expect(form.getByLabel("שעה").locator("option", { hasText: "02:30" })).toHaveCount(0);
 });
 
 test("a group workout is created, filled, moved, thinned and cancelled, and opens from today", async ({ page }) => {
@@ -143,46 +148,50 @@ test("a group workout is created, filled, moved, thinned and cancelled, and open
     sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months) values('${relationshipId}','group',or_private.today()-1,or_private.today()+80,3)`);
   const s = await workoutToday(coach, relationshipId);
   await login(page, coach);
-  await page.goto(`/coach/calendar?w=${day(7)}`);
-  await page.getByRole("button", { name: "אימון קבוצתי" }).click();
-  const dialog = page.getByRole("dialog");
+  await page.goto(`/coach/calendar?view=day&w=${day(7)}`);
+  await page.getByRole("button", { name: "אימון חדש" }).click();
+  const panel = page.getByRole("dialog"), dialog = panel, item = page.locator("[data-entry]");
+  await dialog.getByRole("radio", { name: "לקבוצה" }).check();
   await dialog.getByRole("button", { name: "קביעת האימון" }).click();
-  await expect(dialog.getByLabel("שם האימון")).toBeFocused();
-  await dialog.getByLabel("שם האימון").fill("קבוצת בוקר");
+  await expect(dialog.getByLabel("שם הקבוצה")).toBeFocused();
+  await dialog.getByLabel("שם הקבוצה").fill("קבוצת בוקר");
   await dialog.getByLabel("תאריך").fill(day(7));
-  await dialog.getByLabel("שעה").fill("09:00");
+  await dialog.getByLabel("שעה").selectOption("09:00");
   await dialog.getByRole("button", { name: "קביעת האימון" }).click();
-  const panel = page.locator("#group");
+  await expect(panel).toHaveCount(0);
+  await item.click();
   await expect(panel).toContainText("קבוצת בוקר");
   await expect(panel).toContainText("משתתפות: 0");
-  await panel.getByLabel("מתאמנת ותוכנית").selectOption({ index: 1 });
+  await panel.getByLabel("הוספת משתתפת").selectOption({ index: 1 });
   await panel.getByRole("button", { name: "הוספה" }).click();
   await expect(panel).toContainText("משתתפות: 1");
-  await expect(panel.locator(".cal-people")).toContainText(trainee.name);
+  await expect(panel.locator(".cal-members")).toContainText(trainee.name);
   // One card for the group, and no second card for her own copy of it.
-  await expect(page.locator(".cal-item")).toHaveCount(1);
-  await expect(page.locator(".cal-item")).toContainText("משתתפת אחת");
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText("משתתפת אחת");
   await auditState(page, "group workout");
   await reflow(page, "group workout");
   await page.screenshot({ path: test.info().outputPath("group.png"), fullPage: true });
 
-  await panel.getByRole("button", { name: "הזזה" }).click();
-  await dialog.getByLabel("שעה").fill("09:30");
-  await dialog.getByRole("button", { name: "הזזה למועד החדש" }).click();
+  await panel.getByRole("button", { name: "הזזה או שינוי" }).click();
+  await dialog.getByLabel("שעה").selectOption("09:30");
+  await dialog.getByRole("button", { name: "שמירה" }).click();
+  await expect(panel).toHaveCount(0);
+  await item.click();
   await expect(panel).toContainText("09:30");
   const own = () => sql(`select string_agg(to_char(timezone('${TZ}',scheduled_at),'HH24:MI')||' '||state,',' order by state) from calendar_workouts where relationship_id='${relationshipId}' and id<>'${s.calendarId}'`);
   expect(own()).toBe("09:30 planned");
 
   await panel.getByRole("button", { name: /^הסרה/ }).click();
-  await dialog.getByRole("button", { name: "הסרה" }).click();
   await expect(panel).toContainText("משתתפות: 0");
   expect(own()).toBe("09:30 cancelled");
-  await panel.getByLabel("מתאמנת ותוכנית").selectOption({ index: 1 });
+  await panel.getByLabel("הוספת משתתפת").selectOption({ index: 1 });
   await panel.getByRole("button", { name: "הוספה" }).click();
   await expect(panel).toContainText("משתתפות: 1");
-  await panel.getByRole("button", { name: "ביטול האימון הקבוצתי" }).click();
+  await panel.getByRole("button", { name: "ביטול האימון" }).click();
   await dialog.getByRole("button", { name: "כן, לבטל" }).click();
-  await expect(panel).toContainText("בוטל");
+  await expect(panel).toHaveCount(0);
+  await expect(item).toHaveCount(0);
   expect(own()).toBe("09:30 cancelled,09:30 cancelled");
 
   // Today: one row for the group, which leads to its participants and to what they did.
@@ -194,7 +203,7 @@ test("a group workout is created, filled, moved, thinned and cancelled, and open
   await expect(page.locator("#agenda li")).toHaveCount(2); // her own workout and the group
   await page.getByRole("link", { name: "קבוצת היום" }).click();
   await expect(panel).toContainText("קבוצת היום");
-  await expect(panel.getByRole("button", { name: "ביטול האימון הקבוצתי" })).toHaveCount(0); // already started
+  await expect(panel.getByRole("button", { name: "ביטול האימון" })).toHaveCount(0); // already started
   await panel.getByRole("link", { name: /מה בוצע/ }).click();
   await expect(page.locator("#record")).toContainText("אימון קבוצתי: קבוצת היום");
 });
@@ -204,31 +213,33 @@ test("a lost connection leaves the open window with a message, and it opens agai
   const s = await workoutToday(coach, relationshipId);
   const id = await book(coach, s.assignmentId, "A", at(7));
   await login(page, coach);
-  await page.goto(`/coach/calendar?w=${day(7)}`);
-  const dialog = page.getByRole("dialog"), change = page.locator(".cal-item").getByRole("button", { name: "שינוי" });
+  await page.goto(`/coach/calendar?view=day&w=${day(7)}`);
+  const dialog = page.getByRole("dialog"), item = page.locator("[data-entry]");
   const offline = async (press: () => Promise<void>) => {
     await page.context().setOffline(true);
     await press();
     await expect(dialog.getByRole("alert").last()).toBeVisible();
     await page.context().setOffline(false);
   };
-  await change.click();
-  await dialog.getByLabel("שעה").fill("15:00");
-  await offline(() => dialog.getByRole("button", { name: "הזזה למועד החדש" }).click());
+  await item.click();
+  await offline(() => dialog.getByRole("button", { name: "ביטול האימון" }).click());
+  await dialog.getByRole("button", { name: "הזזה או שינוי" }).click();
+  await dialog.getByLabel("שעה").selectOption("15:00");
+  await offline(() => dialog.getByRole("button", { name: "שמירה" }).click());
   await expect(dialog.getByLabel("שעה")).toHaveValue("15:00");
-  await dialog.getByRole("button", { name: "ביטול האימון" }).click();
-  await offline(() => dialog.getByRole("button", { name: "כן, לבטל" }).click());
   expect(sql(`select state||revision from calendar_workouts where id='${id}'`)).toBe("planned0");
-  await dialog.getByRole("button", { name: "להשאיר" }).click();
   await dialog.getByRole("button", { name: "סגירה" }).click();
-  await change.click();
+  await item.click();
+  await dialog.getByRole("button", { name: "הזזה או שינוי" }).click();
   await expect(dialog.getByLabel("שעה")).toHaveValue("10:00"); // what is booked, not what was typed before
   await dialog.getByRole("button", { name: "סגירה" }).click();
 
-  await page.getByRole("button", { name: "אימון קבוצתי" }).click();
-  await dialog.getByLabel("שם האימון").fill("קבוצת ערב");
+  await page.getByRole("button", { name: "אימון חדש" }).click();
+  await dialog.getByRole("radio", { name: "לקבוצה" }).check();
+  await dialog.getByLabel("שם הקבוצה").fill("קבוצת ערב");
+  await dialog.getByLabel("שעה").selectOption("18:00");
   await offline(() => dialog.getByRole("button", { name: "קביעת האימון" }).click());
-  await expect(dialog.getByLabel("שם האימון")).toHaveValue("קבוצת ערב");
+  await expect(dialog.getByLabel("שם הקבוצה")).toHaveValue("קבוצת ערב");
   expect(sql(`select count(*) from group_sessions where coach_id='${coach.id}'`)).toBe("0");
 });
 

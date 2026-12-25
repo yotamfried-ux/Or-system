@@ -39,11 +39,11 @@ reset role;
 select is((select price_minor from public.memberships where id='f6000000-0000-4000-8000-000000000002'),60000::bigint,'replacement carries the new plan price snapshot');
 select is((select status from public.memberships where id='f6000000-0000-4000-8000-000000000001'),'changed','original membership marked changed with its own price kept');
 
--- Booking windows (online mode via premium tier)
+-- Booking windows, for a workout with the coach. A workout the trainee does alone has none.
 set local role authenticated;
 select pg_temp.actor('f1000000-0000-4000-8000-000000000001');
 select lives_ok($$select save_business_setting_draft_v1('f8000000-0000-4000-8000-000000000001','booking',null,
-  '{"modes":{"online":{"availability":{"0":[["08:00","12:00"]],"1":[["08:00","12:00"]],"2":[["08:00","12:00"]],"3":[["08:00","12:00"]],"4":[["08:00","12:00"]],"5":[["08:00","12:00"]],"6":[["08:00","12:00"]]},"min_interval_minutes":120}},"no_show":{"auto_restrict_after":3}}')$$,'availability, interval and stored no-show policy validate');
+  '{"modes":{"personal":{"availability":{"0":[["08:00","12:00"]],"1":[["08:00","12:00"]],"2":[["08:00","12:00"]],"3":[["08:00","12:00"]],"4":[["08:00","12:00"]],"5":[["08:00","12:00"]],"6":[["08:00","12:00"]]},"min_interval_minutes":120}},"no_show":{"auto_restrict_after":3}}')$$,'availability, interval and stored no-show policy validate');
 select throws_ok($$select save_business_setting_draft_v1(gen_random_uuid(),'booking',null,'{"modes":{"online":{"availability":{"7":[["08:00","12:00"]]}}}}')$$,'22023','invalid_settings','invalid weekday rejected');
 select lives_ok($$select publish_business_setting_v1('f8000000-0000-4000-8000-000000000001',0,now(),'windows')$$,'publish');
 do $$ begin
@@ -53,6 +53,10 @@ do $$ begin
   perform schedule_workout_v1('f9000000-0000-4000-8000-000000000011','f9000000-0000-4000-8000-000000000003','A',((pg_temp.td()+5)::timestamp + time '09:00') at time zone 'Asia/Jerusalem','Asia/Jerusalem');
   perform schedule_workout_v1('f9000000-0000-4000-8000-000000000012','f9000000-0000-4000-8000-000000000003','A',((pg_temp.td()+6)::timestamp + time '09:00') at time zone 'Asia/Jerusalem','Asia/Jerusalem');
 end $$;
+reset role;
+select set_config('request.jwt.claims','',true);
+update public.calendar_workouts set kind='coach' where relationship_id='f3000000-0000-4000-8000-000000000001';
+set local role authenticated;
 select pg_temp.actor('f1000000-0000-4000-8000-000000000002');
 select throws_ok($$select move_workout_v1('f9000000-0000-4000-8000-000000000011',0,((pg_temp.td()+5)::timestamp + time '15:00') at time zone 'Asia/Jerusalem')$$,
   'PT409','outside_availability','trainee cannot move outside availability (local time)');

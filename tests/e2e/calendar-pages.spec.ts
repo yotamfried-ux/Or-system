@@ -1,7 +1,7 @@
 import { test, expect } from "./test";
 import { coachAndTrainee, extraRoster, login, rpc, sql, workoutToday } from "./fixtures";
 
-test("calendar pages the schedule and active assignments independently and retains historical names",async({page})=>{
+test("a crowded day opens whole, and every trainee can be found by name",async({page})=>{
   const {coach,relationshipId}=await coachAndTrainee();
   const {programId,assignmentId}=await workoutToday(coach,relationshipId);
   await rpc(coach.client,"end_program_assignment_v1",{p_id:assignmentId});
@@ -16,24 +16,23 @@ test("calendar pages the schedule and active assignments independently and retai
     select gen_random_uuid(),'${assignmentId}','${relationshipId}',now(),'Asia/Jerusalem','A','cancelled'
     from generate_series(1,101);`);
   await login(page,coach);
-  await page.goto("/coach/calendar?new=1&w=2026-99-99");
-  const options=page.locator("#sc-rel option:not([disabled])");
-  const items=page.locator(".cal-item");
-  await expect(options).toHaveCount(25);
-  await expect(items).toHaveCount(100);
-  await expect(items.first()).toContainText("אימון בדיקה A");
-  await page.getByRole("navigation",{name:"עמודי אימונים"}).getByText("הבא").click();
-  await expect(items).toHaveCount(2);
-  await page.getByRole("navigation",{name:"עמודי שיבוץ"}).getByText("הבא").click();
-  await expect(options).toHaveCount(5);
-  await expect(items).toHaveCount(2);
-  await page.locator("#sc-search").fill(chosen.name);
-  await page.getByRole("search").getByRole("button").click();
-  await expect(options).toHaveCount(2);
-  await expect(items).toHaveCount(2);
-  const ids=await options.evaluateAll(opts=>opts.map(o=>o.getAttribute("value")));
-  expect(new Set(ids).size).toBe(2);
+  // A date that does not exist opens today.
+  await page.goto("/coach/calendar?new=1&view=day&w=2026-99-99");
+  const form=page.getByRole("form",{name:"אימון חדש"}),names=form.locator("[name=nw-who]");
+  await expect(names).toHaveCount(25);
+  await expect(form).toContainText("מוצגות 25 הראשונות");
+  await form.getByLabel("חיפוש לפי שם").fill(chosen.name);
+  await expect(names).toHaveCount(1);
+  await names.click();
+  await expect(form.getByLabel("תוכנית").locator("option")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  // The program of these has ended, and they still carry its name.
+  await page.locator(".cal-filter button").click();
+  await page.getByLabel("להציג גם אימונים שבוטלו").check();
+  await page.keyboard.press("Escape");
+  const items=page.locator("[data-entry].is-cancelled"); // with the one that ended together with the program
+  await expect(items).toHaveCount(102);
+  await expect(items.first()).toContainText("בוטל");
   await page.goto("/coach/calendar?rel="+chosen.rel);
-  await expect(page.locator("#sc-rel option:checked")).toContainText(chosen.name);
-  await expect(page.locator("#sc-rel")).toHaveValue(ids[0]!);
+  await expect(form.locator(".cal-who")).toContainText(chosen.name);
 });

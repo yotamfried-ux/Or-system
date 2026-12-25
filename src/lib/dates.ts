@@ -28,6 +28,8 @@ export function formatDate(d: Date | string, opts: Intl.DateTimeFormatOptions = 
   return new Intl.DateTimeFormat("he-IL", { timeZone: TZ, ...opts }).format(new Date(d));
 }
 export const formatTime = (d: Date | string) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(d));
+/** The hour of a workout. One without an hour stands at the last minute of its day (the database holds it to that). */
+export const workoutTime = (at: Date | string) => { const time = formatTime(at); return time === "23:59" ? "בלי שעה" : time; };
 export const formatShortDate = (d: Date | string) => new Intl.DateTimeFormat("he-IL", { timeZone: TZ, day: "numeric", month: "numeric", year: "numeric" }).format(new Date(d));
 
 /** Greeting that follows the hour in Israel, not the server's clock. */
