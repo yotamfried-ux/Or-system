@@ -38,7 +38,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
       </header>
       <div className="rp-period">
         <nav className="rp-seg" aria-label="תקופה">{PERIODS.map(([k, label]) => <Link key={k} href={pick(k)} aria-current={period.key === k ? "true" : undefined}>{label}</Link>)}</nav>
-        <p>{periodText(period)}{view === "overview" && `, בהשוואה ל־${periodText(period.before, false)}`}</p>
+        <p>{periodText(period)}{view === "overview" && `, בהשוואה ל־${periodText(period.before, period.before.to.slice(0, 4) !== period.to.slice(0, 4))}`}</p>
         {period.key === "custom" && <form className="rp-range" action="/coach/reports" noValidate>
           {view === "payments" && <input type="hidden" name="view" value="payments" />}<input type="hidden" name="period" value="custom" />
           <div className="field"><label htmlFor="r-from">מתאריך</label><input id="r-from" name="from" type="date" className="input" max={today} defaultValue={period.error ? q.from : period.from} aria-describedby={period.error ? "r-err" : undefined} /></div>

@@ -304,30 +304,17 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 {ownerDetail.payments.length === 0 ? (
                   <p className="meta">אין תשלומים רשומים ללקוחה זו.</p>
                 ) : (
-                  <div style={{ overflowX: "auto" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-                      <thead>
-                        <tr style={{ textAlign: "right", borderBottom: "1px solid var(--line, #ddd)" }}>
-                          <th>תאריך</th><th>סכום</th><th>אמצעי</th><th>אסמכתא</th><th>פעולות</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {ownerDetail.payments.slice(0,20).map((pay) => (
-                          <tr key={pay.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
-                            <td className="num">{formatShortDate(pay.received_on)}</td>
-                            <td className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: pay.currency || "ILS", minimumFractionDigits: 2 }).format(pay.amount_minor / 100)}</td>
-                            <td>{METHOD_LABELS[pay.method] ?? pay.method}</td>
-                            <td className="num">{pay.external_reference ?? "לא נרשמה"}</td>
-                            <td>
-                              {pay.status==="reversed"? "בוטל" : <>
-                              {pay.refunded_minor>0&&<span>הוחזרו {(pay.refunded_minor/100).toFixed(2)} {pay.currency}</span>}
-                              <LedgerEntryActions owner={s.userId} confirmed={s.caps.step_up} kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={(pay.amount_minor-pay.refunded_minor) / 100} /></>}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <ul className="rp-money">
+                    {ownerDetail.payments.slice(0,20).map((pay) => (
+                      <li key={pay.id}><span className="num rp-money__d">{formatShortDate(pay.received_on)}</span>
+                        <span className="rp-money__m"><b>{METHOD_LABELS[pay.method] ?? pay.method}</b>
+                          {pay.status === "reversed" ? <span>הרישום בוטל</span> : pay.refunded_minor > 0 && <span>הוחזרו {money(pay.refunded_minor, pay.currency)}</span>}
+                          {pay.external_reference && <span className="meta">אסמכתה {pay.external_reference}</span>}</span>
+                        <b className="num rp-money__v">{pay.status === "reversed" ? <s><bdi>{money(pay.amount_minor, pay.currency)}</bdi></s> : <bdi>{money(pay.amount_minor, pay.currency)}</bdi>}</b>
+                        {pay.status !== "reversed" && <div className="rp-money__a"><LedgerEntryActions owner={s.userId} confirmed={s.caps.step_up} kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={(pay.amount_minor-pay.refunded_minor) / 100} /></div>}
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </section>
             </>

@@ -95,6 +95,7 @@
 .rp-money__m { display: grid; line-height: 1.4; overflow-wrap: anywhere; }
 .rp-money__m > span { color: var(--ink-2); font-size: 14px; }
 .rp-money__m a { text-decoration: none; font-weight: 700; }
+.rp-money s { color: var(--ink-2); font-weight: 500; }
 .rp-money__a { grid-column: 2 / -1; }
 .rp-money__a :is(.field, .input) { max-inline-size: 100%; min-inline-size: 0; }
 

@@ -1,4 +1,4 @@
-import { addDaysIso, formatShortDate } from "./dates";
+import { formatShortDate } from "./dates";
 import { money, tierLabel } from "./price";
 
 export type Charge = {
@@ -8,8 +8,8 @@ export type Charge = {
 };
 export type ChargesPage = { today: string; open: Charge[]; soon: Charge[]; unknown: Charge[]; credit: { relationship_id: string; membership_id: string; name: string; credit_minor: number; currency: string }[] };
 
-/** "ליווי בסיס · 3.11.2026–2.12.2026" */
-export const chargeFor = (c: Charge) => `${c.title ?? tierLabel[c.tier] ?? c.tier} · ${formatShortDate(c.period_from)}–${formatShortDate(addDaysIso(c.period_to, -1))}`;
+/** The mark keeps a number after a Latin plan name in its place. "ליווי בסיס · 3.11.2026–2.12.2026" */
+export const chargeFor = (c: Charge) => `${c.title ?? tierLabel[c.tier] ?? c.tier} · ${formatShortDate(c.period_from)}–${formatShortDate(c.period_to)}`.replace(/ · /g, " \u200f· ");
 export const WHY_UNKNOWN: Record<string, string> = {
   renewal_price: "המסגרת חודשה בלי שנקבע מחיר לתקופה הזו", no_price: "המסגרת נפתחה בלי מחיר", changed: "המסלול הוחלף באמצע התקופה. צריך להחליט כמה לחייב עליה",
 };

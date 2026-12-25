@@ -69,7 +69,7 @@ export async function DrillView({ show, period, today, month, page, tier, href }
   if (show === "contact") {
     const contacts = contactsNow(await asUser(async (c) => (await c.query<{ v: ContactFacts }>("select or_private.contact_facts() v")).rows[0].v));
     return box("כדאי לפנות אליהם", contacts.length ? "הדחוף ביותר ראשון" : "", <><How>{HOW_CONTACT}</How>
-      {contacts.length ? <UndoProvider><ContactList people={contacts} today={today} /></UndoProvider> : <p className="muted">אין כרגע מי שמחכה לפנייה.</p>}</>);
+      <UndoProvider>{contacts.length ? <ContactList people={contacts} today={today} /> : <p className="muted">אין כרגע מי שמחכה לפנייה.</p>}</UndoProvider></>);
   }
 
   const only = tier && TIERS.includes(tier) ? tier : null;

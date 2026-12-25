@@ -21,7 +21,7 @@ export function Charges({ page, confirmed, named = true, level: H = "h2" }: { pa
   const shared = { today: page.today, confirmed, named };
   return <>
     <section aria-labelledby="open-t" className="ch-part">
-      <div className="rp-t"><H id="open-t">{named ? "מי צריך לשלם" : "פתוח לתשלום"}</H>{page.open.length > 0 && <b className="num"><bdi>{sums(totalOwed(page.open))}</bdi></b>}</div>
+      <div className="rp-t"><H id="open-t">{named ? "מי צריך לשלם" : "פתוח לתשלום"}</H>{page.open.length > (named ? 0 : 1) && <b className="num"><bdi>{sums(totalOwed(page.open))}</bdi></b>}</div>
       {page.open.length ? <ChargeList items={page.open} {...shared} /> : <p className="muted">{named ? "אין תשלומים פתוחים. כולם שילמו." : "אין תשלום פתוח."}</p>}
     </section>
     {page.unknown.length > 0 && <section aria-labelledby="unk-t" className="ch-part"><div className="rp-t"><H id="unk-t">חסר סכום</H></div>

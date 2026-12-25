@@ -117,4 +117,22 @@ describe("export payload mapping (B13/B14)", () => {
     expect(() => payloadSheets({ ...payload, columns: ["name", "email"] })).toThrow("invalid_export_scope");
     expect(() => payloadSheets({ ...financial, report: { ...financial.report!, payments: [{ amount_minor: 1.5 }] } })).toThrow("invalid_amount");
   });
+
+  it("business workbook has the chosen sheets, no contact or medical field, and money that adds up", () => {
+    const payload: ExportPayload = { kind: "business", columns: ["clients", "payments", "workouts"], filters: { from: "2026-11-01", to: "2026-11-30" }, snapshot_at: "x",
+      report: { clients: [{ name: "נועה", plan: "ליווי חודשי", tier: "basic", starts_on: "2026-11-01", until: "2027-02-01", active: true, remaining_sessions: null, total: 4, done: 3, owed: [{ minor: 12050, currency: "ILS" }], email: "secret@example.test" },
+        { name: "דן", plan: null, tier: null, starts_on: null, until: null, active: false, remaining_sessions: null, total: 0, done: 0, owed: null }],
+        payments: [{ on_date: "2026-11-05", name: "נועה", kind: "payment", amount_minor: 50000, currency: "ILS", method: "bit", plan: "ליווי חודשי", reference: "=X" },
+          { on_date: "2026-11-06", name: "נועה", kind: "refund", amount_minor: -10000, currency: "ILS", method: "bit", plan: null, reference: null }],
+        workouts: [{ on_date: "2026-11-07", name: "נועה", workout: "A", state: "partial" }] } as unknown as ExportPayload["report"] };
+    const book = readBack(buildExportWorkbook(payload).bytes);
+    expect(Object.keys(book)).toEqual(["מתאמנים", "תשלומים", "אימונים"]);
+    expect(book["מתאמנים"].rows[1].map((c) => c?.v)).toContain(120.5);
+    expect(book["מתאמנים"].rows[2][1].v).toBe("בלי מסגרת");
+    expect(book["תשלומים"].rows.slice(1).map((r) => [r[2].v, r[3].v])).toEqual([["תשלום", 500], ["החזר", -100]]);
+    expect(book["אימונים"].rows[1][3].v).toBe("בוצע חלקית");
+    expect(JSON.stringify(book)).not.toContain("secret@example.test");
+    expect(payloadSheets({ ...payload, columns: ["payments"] }).sheets).toHaveLength(1);
+    expect(() => payloadSheets({ ...payload, columns: ["health"] })).toThrow("invalid_export_scope");
+  });
 });

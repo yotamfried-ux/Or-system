@@ -6,8 +6,8 @@ import { UndoProvider } from "@/components/ui/undo-bar";
 import { chartFrom, chartMonths, change, type AttendanceRow, type Overview as Data, type Period, type Sums } from "@/lib/business-report";
 import { contactsNow, type ContactFacts } from "@/lib/contact-rules";
 import type { ChargesPage } from "@/lib/charges";
-import { chargeFor, chargeNote } from "@/lib/charges";
-import { money } from "@/lib/price";
+import { chargeNote } from "@/lib/charges";
+import { money, tierLabel } from "@/lib/price";
 import { ContactList } from "./contact-list";
 import { MonthChart } from "./month-chart";
 import { sums } from "./payments";
@@ -49,15 +49,16 @@ export async function OverviewView({ period, today, href }: { period: Period; to
         <MonthChart months={months} from={period.from.slice(0, 7)} to={period.to.slice(0, 7)} hrefs={Object.fromEntries(months.map((m) => [m.month, href("month", { month: m.month })]))} />
       </section>
       <section className="panel rp-p" aria-labelledby="owe-t"><div className="rp-t"><h2 id="owe-t">מי צריך לשלם</h2>{charges.open.length > 0 && <Link className="rp-link" href={href("", { view: "payments" })}>לתשלומים</Link>}</div>
-        {charges.open.length ? <ul className="rp-rows">{charges.open.slice(0, 3).map((c) => <li key={c.charge_id}><Link href={href("", { view: "payments" })} aria-label={`${c.name}, ${money(c.remaining_minor!, c.currency!)}, לרישום התשלום`}><span><b><bdi>{c.name}</bdi></b><span>{chargeFor(c).split(" · ")[0]} · {chargeNote(c, today)}</span></span><b className="num"><bdi>{money(c.remaining_minor!, c.currency!)}</bdi></b><Icon name="arrow" size={18} /></Link></li>)}</ul>
+        {charges.open.length ? <ul className="rp-rows">{charges.open.slice(0, 3).map((c) => <li key={c.charge_id}><Link href={href("", { view: "payments" })} aria-label={`${c.name}, ${money(c.remaining_minor!, c.currency!)}, לרישום התשלום`}><span><b><bdi>{c.name}</bdi></b><span>{(c.title ?? tierLabel[c.tier] ?? c.tier).split(" · ")[0]} · {chargeNote(c, today)}</span></span><b className="num"><bdi>{money(c.remaining_minor!, c.currency!)}</bdi></b><Icon name="arrow" size={18} /></Link></li>)}</ul>
           : <p className="muted">אין תשלומים פתוחים.</p>}
         {charges.unknown.length > 0 && <p className="meta">חסר סכום ל־{charges.unknown.length === 1 ? "תקופה אחת" : `${charges.unknown.length} תקופות`}. <Link href={href("", { view: "payments" }) + "#unk-t"}>לקביעת סכום</Link></p>}
       </section>
     </div>
     <div className="rp-two rp-two--even">
-      <section className="panel rp-p" aria-labelledby="ct-t"><div className="rp-t"><h2 id="ct-t">כדאי לפנות אליהם</h2>{contacts.length > 3 && more("contact", `כל ה־${contacts.length}`)}</div>
-        {contacts.length ? <UndoProvider><ContactList people={contacts.slice(0, 3)} today={today} /></UndoProvider> : <p className="muted">אין כרגע מי שמחכה לפנייה.</p>}
-        {contacts.length > 0 && contacts.length <= 3 && <p>{more("contact", "למה הם מופיעים כאן?")}</p>}
+      <section className="panel rp-p" aria-labelledby="ct-t"><div className="rp-t"><h2 id="ct-t">כדאי לפנות אליהם</h2>{contacts.length > 4 && more("contact", `כל ה־${contacts.length}`)}</div>
+        {/* Stays when the last one is put off, so that it can be taken back. */}
+        <UndoProvider>{contacts.length ? <ContactList people={contacts.slice(0, 4)} today={today} /> : <p className="muted">אין כרגע מי שמחכה לפנייה.</p>}</UndoProvider>
+        {contacts.length > 0 && contacts.length <= 4 && <p>{more("contact", "למה הם מופיעים כאן?")}</p>}
       </section>
       <div className="stack rp-side">
         <section className="panel rp-p" aria-labelledby="mv-t"><div className="rp-t"><h2 id="mv-t">מתאמנים</h2></div>
