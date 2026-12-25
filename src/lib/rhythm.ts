@@ -28,13 +28,17 @@ export function rhythmText(r: Rhythm): string {
 /** Only what the database accepts, or null. */
 export function rhythmsFrom(value: unknown): Rhythms | null {
   if (!value || typeof value !== "object") return null;
+  const given = value as Partial<Record<string, Rhythm | null>>;
+  if (Object.keys(given).some((k) => !measureKinds.some((kind) => kind === k))) return null;
   const out: Rhythms = {};
-  for (const [kind, r] of Object.entries(value as Record<string, Rhythm | undefined>)) {
-    if (!measureKinds.includes(kind as MeasureKind) || !r) return null;
-    if (r.unit === "off") { out[kind as MeasureKind] = { unit: "off" }; continue; }
+  for (const kind of measureKinds) {
+    if (!Object.hasOwn(given, kind)) continue;
+    const r = given[kind];
+    if (!r) return null;
+    if (r.unit === "off") { out[kind] = { unit: "off" }; continue; }
     const most = Object.hasOwn(unitLimit, r.unit) ? unitLimit[r.unit] : 0;
     if (!Number.isInteger(r.every) || r.every! < 1 || r.every! > most) return null;
-    out[kind as MeasureKind] = { every: r.every, unit: r.unit };
+    out[kind] = { every: r.every, unit: r.unit };
   }
   return out;
 }
