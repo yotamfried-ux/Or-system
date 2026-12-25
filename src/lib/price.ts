@@ -6,6 +6,8 @@ export function money(minor: number, currency = "ILS") {
 }
 export const tierLabel: Record<string, string> = { basic: "ליווי Basic", premium: "ליווי Premium", personal: "אימונים אישיים", group: "קבוצתי" };
 export const BASIS: Record<string, string> = { month: "לחודש", term: "לכל התקופה" };
+/** Zero that was never saved in the price list form is a price nobody set, not a free package. */
+export const priceSet = (v: { price_minor: number | null; price_basis: PriceBasis }) => v.price_minor !== null && (v.price_minor > 0 || v.price_basis !== null);
 export type PriceBasis = "month" | "term" | null;
 
 export type PriceVersion = {
@@ -45,7 +47,7 @@ export function priceEntry(form: FormData, today: string): PriceEntry | { ok: fa
 }
 
 export function priceLine(v: PriceVersion) {
-  return [money(v.price_minor, v.currency) + (v.price_basis ? ` ${BASIS[v.price_basis]}` : ""), `${v.contract_months} חודשים`,
+  return [priceSet(v) ? money(v.price_minor, v.currency) + (v.price_basis ? ` ${BASIS[v.price_basis]}` : "") : "עוד לא נקבע מחיר", `${v.contract_months} חודשים`,
     ...(v.session_count ? [`${v.session_count} מפגשים`] : [])].join(" · ");
 }
 

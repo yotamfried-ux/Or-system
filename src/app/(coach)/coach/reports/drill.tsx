@@ -45,7 +45,7 @@ export async function DrillView({ show, period, today, month, page, tier, href }
   if (show === "debt") {
     const d = await list<DebtRow>("debt", period, page);
     return box("חובות פתוחים", "נכון להיום", <>
-      <How>המחיר שסוכם לכל תקופה שמועד התשלום שלה הגיע, פחות מה ששולם ועוד החזרים. תקופה בלי סכום לא נספרת, והיא מופיעה בתשלומים תחת ״חסר סכום״.</How>
+      <How>המחיר שסוכם לכל תקופה שמועד התשלום שלה הגיע, פחות מה ששולם ועוד החזרים. תקופה שחסר בה סכום, או שלא ידוע אם שולמה, לא נספרת. היא מופיעה בתשלומים.</How>
       {d.rows.length ? <ul className="rp-rows">{d.rows.map((r) => <li key={r.relationship_id + r.currency}><Link href={`/coach/clients/${r.relationship_id}?tab=membership#cpay-t`}><span><b><bdi>{r.name}</bdi></b><span>מ־{formatShortDate(r.since)}{r.charges > 1 && ` · ${r.charges} תקופות`}</span></span><b className="num"><bdi>{money(r.owed_minor, r.currency)}</bdi></b></Link></li>)}</ul> : <p className="muted">אין חובות פתוחים.</p>}
       <p><Link className="btn btn--quiet" href={href("", { view: "payments" })}>לרישום תשלומים</Link></p>
     </>, d.total);
@@ -75,7 +75,7 @@ export async function DrillView({ show, period, today, month, page, tier, href }
   const only = tier && TIERS.includes(tier) ? tier : null;
   type Now = { customers: { returning: number }; packages: { sold: number; renewed: number }; sessions: { completed: number; partial: number; not_attended: number; upcoming: number }; checkins: { due: number; submitted: number; overdue: number } };
   type Fin = { by_currency: Record<string, { refunded_minor: number; contracted_minor: number; outstanding_active_minor: number; outstanding_ended_minor: number; customer_credit_minor: number }>;
-    unknown: { memberships_without_price: number; payments_not_linked_to_membership: number; balances_unknown_renewal_price: number; balances_unknown_tier_change: number } };
+    unknown: { memberships_without_price: number; payments_not_linked_to_membership: number; balances_unknown_renewal_price: number; balances_unknown_payment: number; balances_unknown_tier_change: number } };
   const { now, fin } = await asUser(async (c) => (await c.query<{ now: { current: Now }; fin: Fin }>(
     "select public.business_report_v1($1,$2,$3,false) now, or_private.financial_page($1,$2,$3,'{}',true) fin", [period.from, period.to, only])).rows[0]);
   const n = now.current, cash = (k: keyof Fin["by_currency"][string]) => sums(Object.fromEntries(Object.entries(fin.by_currency).map(([c, x]) => [c, x[k]])));
@@ -84,7 +84,7 @@ export async function DrillView({ show, period, today, month, page, tier, href }
     ["מסגרות", [["נפתחו", n.packages.sold], ["חודשו", n.packages.renewed], ["מתאמנים שחזרו אחרי הפסקה", n.customers.returning]]],
     ["אימונים", [["בוצעו במלואם", n.sessions.completed], ["בוצעו חלקית", n.sessions.partial], ["עברו בלי שנרשם אימון", n.sessions.not_attended], ["עוד לפנינו בתקופה", n.sessions.upcoming]]],
     ["שאלוני מעקב", [["נשלחו", n.checkins.due], ["מולאו", n.checkins.submitted], ["לא מולאו בזמן", n.checkins.overdue]]],
-    ["מידע חסר", [["מסגרות בלי מחיר", fin.unknown.memberships_without_price], ["תשלומים בלי שיוך למסגרת", fin.unknown.payments_not_linked_to_membership], ["חידושים בלי מחיר", fin.unknown.balances_unknown_renewal_price], ["מסלולים שהוחלפו באמצע", fin.unknown.balances_unknown_tier_change]]],
+    ["מידע חסר", [["מסגרות בלי מחיר", fin.unknown.memberships_without_price], ["תשלומים בלי שיוך למסגרת", fin.unknown.payments_not_linked_to_membership], ["מסגרות שלא ידוע אם שולמו", fin.unknown.balances_unknown_payment], ["חידושים בלי מחיר", fin.unknown.balances_unknown_renewal_price], ["מסלולים שהוחלפו באמצע", fin.unknown.balances_unknown_tier_change]]],
   ];
   return box("עוד מספרים", text, <>
     <nav className="rp-seg rp-seg--wrap" aria-label="מסלול">{[["", "הכול"], ...TIERS.map((t) => [t, tierLabel[t]])].map(([t, label]) => <Link key={t} scroll={false} href={href("more", t ? { tier: t } : {})} aria-current={(only ?? "") === t ? "true" : undefined}>{label}</Link>)}</nav>

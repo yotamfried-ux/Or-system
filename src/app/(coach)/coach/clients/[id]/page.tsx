@@ -105,10 +105,12 @@ export default async function ClientProfilePage({ params, searchParams }: { para
     ? await asUser(async db=>(await db.query<{detail:OwnerDetail}>(
       "select or_private.customer_business_page($1,$2,$3) detail",[id,(payments-1)*20,(restrictions-1)*20])).rows[0].detail)
     : null;
-  const freezes = m && s.caps.owner && tab === "membership" ? await asUser(async (db) => (await db.query<{ extends: boolean; items: FreezeInfo["items"]; monthly: boolean; renewal: number | null }>(
+  const freezes = m && s.caps.owner && tab === "membership" ? await asUser(async (db) => (await db.query<{ extends: boolean; items: FreezeInfo["items"]; monthly: boolean; priced: boolean; renewal: number | null }>(
     `select ms.price_basis='month' and ms.price_minor is not null monthly,
+      coalesce(ms.price_minor>0 or (ms.price_minor=0 and ms.price_basis is not null),false) priced,
       case when ms.price_basis='month' and ms.price_minor is not null then coalesce(ms.renewal_price_minor,ms.price_minor)
-        when ms.renewal_price_months=case when ms.tier in ('basic','premium') then 1 else ms.initial_months end then ms.renewal_price_minor end::float8 renewal, coalesce((select p.freeze_extends_term from membership_policies p where p.id=ms.policy_id),false) "extends",
+        when ms.renewal_price_months=case when ms.tier in ('basic','premium') then 1 else ms.initial_months end then ms.renewal_price_minor
+        when ms.tier not in ('basic','premium') and (ms.price_minor>0 or ms.price_basis is not null) then ms.price_minor end::float8 renewal, coalesce((select p.freeze_extends_term from membership_policies p where p.id=ms.policy_id),false) "extends",
       coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'startsOn',f.starts_on,'endsOn',f.ends_on) order by f.starts_on)
         from membership_freezes f where f.membership_id=ms.id and f.cancelled_at is null and f.ends_on>$2),'[]') items
      from memberships ms where ms.id=$1`, [m.id, today])).rows[0]) : null;
@@ -264,7 +266,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
                 <div><dt>תקופה</dt><dd><bdi className="num">{formatShortDate(m.starts_on)}–{formatShortDate(m.ends_on)}</bdi></dd></div>
                 <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
-                <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", minimumFractionDigits: 2 }).format(m.price_minor / 100)}</bdi></dd></div>
+                <div><dt>מחיר שנקבע</dt><dd>{(freezes ? freezes.priced : m.price_minor > 0) ? <bdi className="num">{money(m.price_minor, m.currency || "ILS")}{freezes?.monthly && " לחודש"}</bdi> : "עוד לא נקבע מחיר"}</dd></div>
               </dl>
             ) : s.caps.owner ? <StartMembership relationshipId={id} offers={offers} today={today} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
             {m && ["active","expired"].includes(m.status) && s.caps.owner && (
@@ -296,11 +298,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 <div className="panel-title"><h2 id="cpay-t">תשלומים</h2></div>
                 {charges && <UndoProvider><Charges page={charges} confirmed={s.caps.step_up} named={false} level="h3" /></UndoProvider>}
                 <h3 className="ch-got">מה שהתקבל</h3>
-                <PaymentFold owner={s.userId} title="רישום תשלום אחר"><RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
-                  defaultAmount={m && m.currency === "ILS" ? String(m.price_minor / 100) : ""} membershipLabel={m ? `${tierLabel[m.tier] ?? m.tier}, ${formatShortDate(m.starts_on)}–${formatShortDate(m.ends_on)}` : undefined} /></PaymentFold>
-                {pager("payments",ownerDetail.payments.length>20)}
                 {ownerDetail.payments.length === 0 ? (
-                  <p className="meta">אין תשלומים רשומים ללקוחה זו.</p>
+                  <p className="muted">עוד לא נרשמו תשלומים.</p>
                 ) : (
                   <ul className="rp-money">
                     {ownerDetail.payments.slice(0,20).map((pay) => (
@@ -314,6 +313,9 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                     ))}
                   </ul>
                 )}
+                {pager("payments",ownerDetail.payments.length>20)}
+                <PaymentFold owner={s.userId} title="רישום תשלום אחר"><RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
+                  defaultAmount={m && m.currency === "ILS" && m.price_minor > 0 ? String(m.price_minor / 100) : ""} membershipLabel={m ? `${tierLabel[m.tier] ?? m.tier}, ${formatShortDate(m.starts_on)}–${formatShortDate(m.ends_on)}` : undefined} /></PaymentFold>
               </section>
             </>
           )}

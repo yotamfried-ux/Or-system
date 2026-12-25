@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/components/coach/confirm-dialog";
 import { KeepForm } from "@/components/keep-form";
 import { formatShortDate } from "@/lib/dates";
-import { priceLine, reach, type PriceRow, type PriceVersion } from "@/lib/price";
+import { priceLine, priceSet, reach, type PriceRow, type PriceVersion } from "@/lib/price";
 import { savePrice, withdrawPrice } from "./price-actions";
 
 const kinds = [["basic", "ליווי Basic"], ["premium", "ליווי Premium"], ["personal", "אימונים אישיים"], ["group", "אימונים קבוצתיים"]];
@@ -36,7 +36,7 @@ function Fields({ row, plan, today }: { row: PriceRow | null; plan: string; toda
       <label className="field price-wide"><span>שם המסלול</span><input className="input" name="title" required maxLength={120} defaultValue={v?.title ?? ""} /></label>
       {!row && <label className="field"><span>סוג הליווי</span><select className="select" name="tier" value={tier} onChange={(e) => setTier(e.target.value)}>
         {kinds.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
-      <label className="field"><span>מחיר בשקלים</span><input className="input ltr" name="price" required inputMode="decimal" autoComplete="off" defaultValue={v ? String(v.price_minor / 100) : ""} /></label>
+      <label className="field"><span>מחיר בשקלים</span><input className="input ltr" name="price" required inputMode="decimal" autoComplete="off" defaultValue={v && priceSet(v) ? String(v.price_minor / 100) : ""} /></label>
       <label className="field"><span>המחיר הוא</span><select className="select" name="basis" required defaultValue={v?.price_basis ?? ""}>
         {!v?.price_basis && <option value="">לבחור</option>}
         <option value="month">לחודש</option><option value="term">לכל התקופה</option></select></label>

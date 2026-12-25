@@ -1,4 +1,7 @@
 .price-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 16px; align-items: end; }
+.price-row > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+.price-row > summary > .fold__v { grid-column: 1; }
+.price-row > summary::after { grid-area: 1 / 2 / span 2; align-self: center; }
 .price-grid .field > span { font-weight: 600; font-size: 15px; }
 .price-grid .field > :is(input, select, textarea) { width: 100%; min-width: 0; }
 .price-wide { grid-column: 1 / -1; }

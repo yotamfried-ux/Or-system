@@ -69,6 +69,36 @@ test("two devices record one payment, and another amount asks for the code", asy
   await second.context().close();
 });
 
+test("a period from before the list is a question, not a debt, until it is answered", async ({ page }) => {
+  test.setTimeout(150000);
+  const { coach, relationshipId, membership, name } = await business();
+  sql(`update membership_charges set asked_at=clock_timestamp() where membership_id='${membership}'`);
+  await login(page, coach);
+  await page.goto("/coach/reports?show=debt");
+  await expect(page.getByRole("dialog").getByRole("heading", { level: 2 })).toBeVisible();
+  await expect(page.getByRole("dialog").locator("li").filter({ hasText: name })).toHaveCount(0);
+  await page.goto("/coach/reports?view=payments");
+  const row = page.locator("section[aria-labelledby=ask-t] li").filter({ hasText: name }), undo = page.getByRole("button", { name: "ביטול", exact: true });
+  await expect(owed(page, name)).toHaveCount(0);
+  await reflow(page, "questions about earlier periods");
+  // Nothing to collect. No code, and it can be taken back.
+  await row.getByRole("button", { name: /^לא צריך/ }).click();
+  await expect(row).toHaveCount(0);
+  await undo.click();
+  await expect(row).toBeVisible();
+  // Not paid yet: from here on it is a debt.
+  await row.getByRole("button", { name: /^שינוי/ }).click();
+  await row.getByRole("button", { name: /עוד לא שולם/ }).click();
+  await expect(owed(page, name)).toBeVisible();
+  await undo.click();
+  await expect(row).toBeVisible();
+  // Received: on the day the period began, not in this month's income.
+  await row.getByRole("button", { name: /^התקבל/ }).click();
+  await expect(row).toHaveCount(0);
+  expect(paid(relationshipId)).toBe("1|40000");
+  expect(sql(`select or_private.today()-received_on from payment_records where relationship_id='${relationshipId}'`)).toBe("10");
+});
+
 test("on the client's card: a missing amount is decided, a part is paid, and a payment is refunded and cancelled", async ({ page }) => {
   test.setTimeout(180000);
   const { coach, relationshipId } = await business(null);

@@ -24,6 +24,13 @@ export async function receiveCharge(x: { paymentId: string; chargeId: string; re
 export async function undoReceipt(paymentId: string, relationshipId: string) {
   return isUuid(paymentId) ? run("select or_private.undo_receipt($1)", [paymentId], relationshipId) : wrong();
 }
+/** A period from before payments were followed here: nothing to collect, or still owed. Neither counted anywhere until now. */
+export async function dismissCharge(changeId: string, chargeId: string, relationshipId: string, revision: number) {
+  return isUuid(changeId) && isUuid(chargeId) && Number.isSafeInteger(revision) ? run("select or_private.dismiss_charge($1,$2,$3)", [changeId, chargeId, revision], relationshipId) : wrong();
+}
+export async function chargeOwed(chargeId: string, relationshipId: string, owed: boolean) {
+  return isUuid(chargeId) ? run("select or_private.charge_owed($1,$2)", [chargeId, owed === true], relationshipId) : wrong();
+}
 /** Decides what one charge is, and for a renewal also what the next ones will be. */
 export async function setChargeAmount(x: { changeId?: string; chargeId: string; relationshipId: string; revision: number; amount: string; renewals: boolean; reason: string }): Promise<ActionResult<{ id: string }>> {
   if (!/^\d{1,6}(\.\d{1,2})?$/.test(x.amount.trim()) || !x.reason.trim() || !isUuid(x.chargeId)) return toActionError({ message: "invalid_charge_change" });

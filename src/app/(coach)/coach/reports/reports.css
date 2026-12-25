@@ -30,7 +30,7 @@
 .rp-t { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; min-height: 44px; }
 .rp-t :is(h2, h3) { font-size: 18px; font-weight: 800; }
 .rp-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.report-page :is(.rp-rows, .rp-money, .rp-meters, .rp-people), .ch-list, .rp-dialog ul { list-style: none; margin: 0; padding: 0; }
+ul:is(.rp-rows, .rp-money, .rp-meters, .rp-people, .ch-list) { list-style: none; margin: 0; padding: 0; }
 :is(.rp-rows, .rp-money, .rp-meters, .rp-people, .ch-list) > li + li { border-top: 1px solid var(--line); }
 .rp-rows a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; color: var(--ink); font-size: 15px; text-decoration: none; }
 .rp-rows a > span:not(.rp-n) { display: grid; flex: 1; min-width: 0; line-height: 1.4; }
@@ -86,6 +86,9 @@
 .ch-row__who a { text-decoration: none; }
 .ch-row__sum { font-size: 18px; white-space: nowrap; }
 .ch-row__act { display: flex; gap: 2px; }
+.ch-row__who .nowrap { white-space: nowrap; }
+.ch-row.is-asked { grid-template-columns: minmax(0, 1fr) auto; }
+.ch-row.is-asked .ch-row__act { grid-column: 1 / -1; gap: 6px; }
 .ch-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; }
 .ch-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .ch-check input, .rp-picks input { inline-size: 22px; block-size: 22px; flex: none; accent-color: var(--ink); }
@@ -114,6 +117,7 @@
 .rp-picks { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
 .rp-picks label { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 16px; border: 1.5px solid var(--line-strong); border-radius: 16px; cursor: pointer; }
 .rp-picks label:has(:checked) { border-color: var(--ink); background: #f7f8fa; }
+.rp-picks label > input { position: static; }
 .rp-picks label > span { display: grid; } .rp-picks label > span > span { color: var(--ink-2); font-size: 14px; }
 .rp-seg--wrap { flex-wrap: wrap; border-radius: 24px; }
 

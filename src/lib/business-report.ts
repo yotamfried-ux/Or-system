@@ -50,8 +50,8 @@ export function chartFrom(p: Period, today: string) {
   return from;
 }
 
-/** The months before the first payment say nothing. The present month always stays. */
-export const chartMonths = <T extends { month: string }>(months: T[], first: string | null) => months.filter((m, i) => i === months.length - 1 || (first !== null && m.month >= first.slice(0, 7)));
+/** Months before the first payment say nothing, but six always stay, so that a month is seen beside others. */
+export const chartMonths = <T extends { month: string }>(months: T[], first: string | null) => months.filter((m, i) => i >= months.length - 6 || (first !== null && m.month >= first.slice(0, 7)));
 
 /** Round steps for the axis, from zero, or from below zero when more went back than came in. */
 export function axis(values: number[]) {

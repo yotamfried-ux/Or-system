@@ -5,11 +5,12 @@ import { useId, useRef, useState, useTransition } from "react";
 import { FreshCode } from "@/components/coach/fresh-code";
 import { useUndo } from "@/components/ui/undo-bar";
 import { attempt } from "@/lib/attempt";
-import { chargeFor, chargeNote, WHY_UNKNOWN, type Charge } from "@/lib/charges";
+import { chargeFor, chargeNote, chargePeriod, WHY_UNKNOWN, type Charge } from "@/lib/charges";
+import { formatShortDate } from "@/lib/dates";
 import { METHOD_LABELS } from "@/lib/payment-methods";
 import { money } from "@/lib/price";
 import { recordPaymentAction } from "./actions";
-import { receiveCharge, setChargeAmount, undoChargeAmount, undoReceipt } from "./charge-actions";
+import { chargeOwed, dismissCharge, receiveCharge, setChargeAmount, undoChargeAmount, undoReceipt } from "./charge-actions";
 
 type Shared = { today: string; confirmed: boolean; named?: boolean };
 const FIRST = 25;
@@ -31,7 +32,7 @@ function ChargeRow({ c, today, confirmed, named = true }: Shared & { c: Charge }
   /** The same press keeps its number until it is answered, so that a repeat is never a second payment. */
   const ticket = useRef<string | null>(null);
   const known = c.unknown_reason === null, currency = c.currency ?? "ILS", expected = c.remaining_minor ?? 0;
-  const [amount, setAmount] = useState(known ? String(expected / 100) : ""), [method, setMethod] = useState(c.method), [day, setDay] = useState(today), [reference, setReference] = useState("");
+  const [amount, setAmount] = useState(known ? String(expected / 100) : ""), [method, setMethod] = useState(c.method), [day, setDay] = useState(c.asked ? c.due_on : today), [reference, setReference] = useState("");
   const [price, setPrice] = useState(c.amount_minor === null ? "" : String(c.amount_minor / 100)), [renewals, setRenewals] = useState(false), [reason, setReason] = useState("");
   const same = Math.round(Number(amount) * 100) === expected;
 
@@ -42,7 +43,7 @@ function ChargeRow({ c, today, confirmed, named = true }: Shared & { c: Charge }
     const minor = short || same ? expected : Math.round(Number(amount) * 100);
     start(async () => {
       const r = await attempt<{ ok: true } | { ok: false; code: string; message: string }>(async () => short || same
-        ? receiveCharge({ paymentId, chargeId: c.charge_id, relationshipId: c.relationship_id, expectedMinor: expected, method: short ? c.method : method, receivedOn: short ? today : day, reference: short ? "" : reference })
+        ? receiveCharge({ paymentId, chargeId: c.charge_id, relationshipId: c.relationship_id, expectedMinor: expected, method: short ? c.method : method, receivedOn: short ? (c.asked ? c.due_on : today) : day, reference: short ? "" : reference })
         : recordPaymentAction({ idempotencyKey: paymentId, relationshipId: c.relationship_id, membershipId: c.membership_id, amountMajor: Number(amount), currency, method, externalReference: reference, receivedOn: day }));
       if (!r.ok) {
         // Another device was faster, or the sum changed: show what is true now, and a next press is a new one.
@@ -53,8 +54,25 @@ function ChargeRow({ c, today, confirmed, named = true }: Shared & { c: Charge }
       ticket.current = null;
       setGone(true); setStep("");
       // Only the short way is taken back without a code. The other one is cancelled from the list of payments.
-      if (short || same) undo({ text: `נרשם: ${c.name}, ${money(minor, currency)}, ${METHOD_LABELS[short ? c.method : method]}`, undo: async () => {
+      if (short || same) undo({ text: `נרשם: ${c.name}, ${money(minor, currency)}, ${METHOD_LABELS[short ? c.method : method]}${c.asked ? `, ב־${formatShortDate(short ? c.due_on : day)}` : ""}`, undo: async () => {
         const back = await undoReceipt(paymentId, c.relationship_id);
+        if (back.ok) setGone(false);
+        return back;
+      } });
+      router.refresh();
+    });
+  }
+  /** Answers about a period from before payments were followed here. */
+  function answer(what: "none" | "owed") {
+    if (pending) return;
+    setError("");
+    const changeId = ticket.current ??= crypto.randomUUID();
+    start(async () => {
+      const r = await attempt(() => what === "none" ? dismissCharge(changeId, c.charge_id, c.relationship_id, c.revision) : chargeOwed(c.charge_id, c.relationship_id, true));
+      if (!r.ok) { if (r.code === "charge_changed") { ticket.current = null; router.refresh(); } setError(r.message); return; }
+      ticket.current = null; setGone(true); setStep("");
+      undo({ text: what === "none" ? `${c.name}: אין מה לגבות על התקופה הזו` : `${c.name}: עבר לרשימת החובות`, undo: async () => {
+        const back = await (what === "none" ? undoChargeAmount(changeId, c.relationship_id) : chargeOwed(c.charge_id, c.relationship_id, false));
         if (back.ok) setGone(false);
         return back;
       } });
@@ -79,14 +97,15 @@ function ChargeRow({ c, today, confirmed, named = true }: Shared & { c: Charge }
   }
   const who = named ? <Link href={`/coach/clients/${c.relationship_id}?tab=membership`}><bdi>{c.name}</bdi></Link> : c.kind === "renewal" ? "תקופת חידוש" : "תקופה ראשונה";
   return (
-    <li className="ch-row" hidden={gone}>
-      <div className="ch-row__who"><b>{who}</b><span>{chargeFor(c)}</span><span>{known ? chargeNote(c, today) : WHY_UNKNOWN[c.unknown_reason!] ?? "חסר סכום"}</span></div>
+    <li className={`ch-row${c.asked ? " is-asked" : ""}`} hidden={gone}>
+      <div className="ch-row__who"><b>{who}</b><span>{chargeFor(c)}</span><span><bdi className="nowrap num">{chargePeriod(c)}</bdi></span>{(known ? chargeNote(c, today) : true) && <span>{known ? chargeNote(c, today) : WHY_UNKNOWN[c.unknown_reason!] ?? "חסר סכום"}</span>}</div>
       {known && <b className="ch-row__sum num"><bdi>{money(expected, currency)}</bdi></b>}
       <div className="ch-row__act">
         {known ? <>
           <button type="button" className="btn btn--sm btn--primary" disabled={pending} onClick={() => receive(true)} aria-label={`התקבל: ${c.name}, ${money(expected, currency)}`}>{pending && !step ? "רושמת…" : "התקבל"}</button>
           <button type="button" className="btn btn--sm btn--ghost" aria-expanded={step === "other"} aria-controls={id} onClick={() => { setError(""); setStep(step === "other" ? "" : "other"); }}>שינוי<span className="sr-only">: סכום, תאריך או אמצעי אחר עבור {c.name}</span></button>
         </> : <button type="button" className="btn btn--sm btn--quiet" aria-expanded={step === "amount"} aria-controls={id} onClick={() => { setError(""); setStep(step === "amount" ? "" : "amount"); }}>קביעת סכום<span className="sr-only"> עבור {c.name}</span></button>}
+        {c.asked && <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => answer("none")}>לא צריך<span className="sr-only"> לגבות מ{c.name}</span></button>}
       </div>
       <div className="ch-row__more" id={id} hidden={!step && !error}>
         {error && <p className="banner banner--urgent" role="alert">{error}</p>}
@@ -107,6 +126,7 @@ function ChargeRow({ c, today, confirmed, named = true }: Shared & { c: Charge }
             {(same || confirmed) && <div className="row"><button className="btn btn--primary" disabled={pending}>{pending ? "רושמת…" : "רישום התשלום"}</button></div>}
           </form>
           {!same && !confirmed && <FreshCode why="סכום אחר מהמצופה נרשם עם קוד מהאפליקציה." />}
+          {c.asked && <button type="button" className="btn btn--sm btn--ghost ch-row__link" disabled={pending} onClick={() => answer("owed")}>עוד לא שולם? העברה לרשימת החובות</button>}
           <button type="button" className="btn btn--sm btn--ghost ch-row__link" onClick={() => { setError(""); setStep("amount"); }}>הסכום שסוכם השתנה? שינוי הסכום המצופה</button>
         </>}
         {step === "amount" && (confirmed ? <form className="stack-sm" noValidate onSubmit={(e) => {

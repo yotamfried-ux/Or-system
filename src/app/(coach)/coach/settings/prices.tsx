@@ -29,7 +29,7 @@ export async function PricesSection() {
       {rows.map((row) => {
         const shown = row.now ?? row.last;
         return (
-          <Fold key={row.plan_id} title={<h2 className="fold__t"><Bidi text={shown?.title ?? tierLabel[row.tier]} /></h2>}
+          <Fold key={row.plan_id} className="panel price-row" title={<h2 className="fold__t"><Bidi text={shown?.title ?? tierLabel[row.tier]} /></h2>}
             value={<>{shown && row.now ? priceLine(shown) : row.next ? "עוד לא התחיל" : "לא פורסם"}{row.now && !row.now.available && <> · <b>לא מוצע</b></>}{row.next && <> · <b>יש שינוי ממתין</b></>}</>}>
             {row.next && <ScheduledPrice next={row.next} />}
             {row.next && <p className="meta">שמירה כאן מחליפה את השינוי שממתין.</p>}

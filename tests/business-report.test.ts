@@ -31,9 +31,10 @@ describe("the periods of the overview", () => {
     expect(chartFrom(readPeriod({}, today), today)).toBe("2026-07");
     expect(chartFrom(readPeriod({ period: "year" }, today), today)).toBe("2026-01");
     expect(chartFrom(readPeriod({ from: "2025-12-26", to: "2026-01-05" }, today), today)).toBe("2026-01");
-    const months = ["2026-10", "2026-11", "2026-12"].map((month) => ({ month }));
-    expect(chartMonths(months, "2026-11-04").map((m) => m.month)).toEqual(["2026-11", "2026-12"]);
-    expect(chartMonths(months, null).map((m) => m.month)).toEqual(["2026-12"]);
+    const months = ["2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"].map((month) => ({ month }));
+    expect(chartMonths(months, "2026-06-04").map((m) => m.month)[0]).toBe("2026-06");
+    expect(chartMonths(months, "2026-11-04")).toHaveLength(6);
+    expect(chartMonths(months, null)).toHaveLength(6);
   });
 });
 
