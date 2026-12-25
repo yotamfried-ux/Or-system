@@ -199,6 +199,7 @@ export function GroupPanel({ id, e, close, done }: { id: string; e?: Entry; toda
     if (!r.ok) return setNo(r);
     after?.(); setSaid({ text, undo: r.data.undo.length ? r.data.undo : undefined }); await load();
   }); };
+  const takeBack = () => start(async () => { const r = await attempt(() => undoCalendar(said!.undo!)); if (r.ok) { setSaid(null); await load(); } else setNo(r); });
   const option = g?.options.find((o) => o.assignmentId === who);
   const add = (force = false) => { if (option) inside(() => joinGroup({ requestId, groupId: id, assignmentId: option.assignmentId, workoutKey: key, force }), `${option.name} נוספה לאימון.`, () => { setWho(""); setKey(""); setRequestId(crypto.randomUUID()); }); };
   if (!g || !e) return <Frame title="אימון קבוצתי" close={close}>{problem ? <><p className="banner banner--urgent" role="alert">{problem}</p><div className="cal-acts"><button type="button" className="btn btn--quiet" onClick={() => void load()}>ניסיון נוסף</button></div></>
@@ -216,7 +217,7 @@ export function GroupPanel({ id, e, close, done }: { id: string; e?: Entry; toda
         <span><Link href={`/coach/clients/${x.rel}?tab=training`}><bdi>{x.name}</bdi></Link><span className="meta">{x.workout}{x.state !== "planned" && ` · ${states[x.state]?.[0] ?? ""}`}</span></span>
         {x.record ? <Link className="btn btn--sm btn--quiet" href={x.record}>מה בוצע<span className="sr-only"> · {x.name}</span></Link>
           : planned && x.state === "planned" && <button type="button" className="btn btn--sm btn--ghost" disabled={pending} onClick={() => inside(() => leaveGroup(id, x.id), `${x.name} הוסרה מהאימון.`)}>הסרה<span className="sr-only"> · {x.name}</span></button>}</li>)}</ul>}
-      {said && <div className="banner banner--ok" role="status"><span>{said.text}</span>{said.undo && <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => start(async () => { const r = await attempt(() => undoCalendar(said.undo!)); if (r.ok) { setSaid(null); await load(); } else setNo(r); })}>החזרה</button>}</div>}
+      {said && <div className="banner banner--ok" role="status"><div>{said.text}</div>{said.undo && <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={takeBack}>החזרה</button>}</div>}
       <Refused no={no} pending={pending} anyway={() => add(true)} />
       {planned && g.ahead && (full ? <p className="banner banner--info"><Icon name="info" />הקבוצה מלאה.</p>
         : g.options.length ? <form className="cal-join" aria-label="משתתפת חדשה" onSubmit={(x) => { x.preventDefault(); add(); }}>
