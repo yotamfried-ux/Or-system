@@ -1,7 +1,6 @@
 import { FreshCode } from "@/components/coach/fresh-code";
 import Link from "next/link";
 import {asUser} from "@/server/trainee";
-import {MeasurementConfig} from "@/components/measurement-config";
 import {ConsoleForm} from "./console-form";
 
 type Plan={id:string;plan_id:string;code:string;title:string;tier:string;version:number;revision:number;
@@ -72,8 +71,6 @@ export async function Catalog({today,current}:{today:string;current?:string}) {
         </ConsoleForm>}
       </details>)}
       {pager(page,data.total,"catalog")}
-      {Array.from(new Map(data.rows.map(v=>[v.plan_id,v])).values()).map(v=>
-        <details key={v.plan_id}><summary>תדירות מדידות · {v.title}</summary><MeasurementConfig plan={v.plan_id}/></details>)}
     </>}
   </section>;
 }

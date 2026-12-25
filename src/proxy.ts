@@ -32,6 +32,8 @@ export async function proxy(request: NextRequest) {
   const area = areaOf(request.nextUrl.pathname) ?? (asked === "coach" || asked === "trainee" ? asked : null);
   if (area) requestHeaders.set("x-or-area", area);
   else requestHeaders.delete("x-or-area");
+  // The page itself, so that a sign-in on the way can lead back to it (src/lib/session.ts).
+  requestHeaders.set("x-or-page", request.nextUrl.pathname + request.nextUrl.search);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   const review = process.env.REVIEW_DEPLOYMENT === "on";
   if (review || process.env.LANDING_INDEXING !== "on") response.headers.set("x-robots-tag","noindex, nofollow");

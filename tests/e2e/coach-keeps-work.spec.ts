@@ -58,10 +58,9 @@ test("the follow-up schedule confirms a save, and a wrong address is a missing p
   const { coach, relationshipId } = await coachAndTrainee();
   await login(page, coach);
   await page.goto(`/coach/clients/${relationshipId}?tab=tracking`);
-  const panel = page.locator("details").filter({ hasText: "תזמון שאלוני מעקב" }).last();
-  await panel.locator("summary").click();
-  await panel.getByRole("button", { name: "שמירת תזמון" }).click();
-  await expect(panel.getByRole("status")).toContainText("התזמון נשמר");
+  const panel = page.locator("#followup");
+  await panel.getByRole("radio", { name: "תזמון אישי", exact: true }).click();
+  await expect(page.locator(".undo-bar")).toContainText("נשמר");
   for (const path of ["clients", "messages", "programs"]) {
     expect((await page.goto(`/coach/${path}/${"-".repeat(36)}`))!.status()).toBe(404);
   }

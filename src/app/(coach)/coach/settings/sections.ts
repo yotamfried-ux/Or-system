@@ -4,7 +4,8 @@ export type Section = { key: "hours" | "moves" | "closed" | "reminders" | "track
   /** Reached from the home page while something waits there, and not part of the settings list. */ unlisted?: true };
 export const sections: Section[] = [
   { key: "moves", title: "הזזה וביטול", about: "מי מזיזה אימון, ועד מתי", icon: "calendar", owner: true },
-  { key: "tracking", title: "מעקב ומדידות", about: "שאלונים קבועים ותדירות מדידות", icon: "chart", owner: false },
+  { key: "reminders", title: "תזכורות למתאמנים", about: "מייל לפני אימון וכשמועד משתנה", icon: "chat", owner: false },
+  { key: "tracking", title: "מעקב ומדידות", about: "שאלון מעקב, שקילה, היקפים ותמונות", icon: "chart", owner: false },
   { key: "training", title: "ברירות מחדל לאימון", about: "סטים, חזרות ומנוחה בתרגיל חדש", icon: "dumbbell", owner: false },
   { key: "prices", title: "מחירון", about: "מסלולים, מחירים ומה כלול", icon: "card", owner: true },
   { key: "leads", title: "פניות מהאתר", about: "מי השאירה פרטים, ומה המצב", icon: "inbox", owner: true, unlisted: true },

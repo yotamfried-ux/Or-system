@@ -8,6 +8,7 @@ import tls from "node:tls";
 import { withRequestContext } from "../lib/cloudsql-client";
 import { randomUUID } from "node:crypto";
 import { invitationProof, signed } from "./credentials.mjs";
+import { composeWaiting, stageReminderMail } from "./reminders";
 
 const identity = { uid: null, role: "or_identity" } as const;
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
@@ -28,7 +29,9 @@ export type TransactionalEmailKind =
   | "password_reset"
   | "email_change_new"
   | "email_change_notice"
-  | "security_notice";
+  | "security_notice"
+  | "reminder"
+  | "workout_change";
 
 export type ErrorClass = "transient" | "permanent" | "config" | "unknown";
 
@@ -38,7 +41,7 @@ export type SendResult =
 
 export type EmailTransport = {
   provider: string;
-  send: (msg: { to: string; subject: string; text: string; idempotencyKey: string }) => Promise<SendResult>;
+  send: (msg: { to: string; subject: string; text: string; idempotencyKey: string; unsubscribe?: string | null }) => Promise<SendResult>;
 };
 
 type OutboxRow = {
@@ -88,7 +91,7 @@ async function sendResend(
   target: string,
   apiKey: string,
   from: string,
-  msg: { to: string; subject: string; text: string; idempotencyKey: string },
+  msg: { to: string; subject: string; text: string; idempotencyKey: string; unsubscribe?: string | null },
 ): Promise<SendResult> {
   try {
     const res = await fetch(target, {
@@ -105,6 +108,8 @@ async function sendResend(
         subject: msg.subject,
         text: msg.text,
         html: renderEmailHtml({ subject: msg.subject, text: msg.text, origin: appOrigin() }),
+        // The mail program's own "unsubscribe" button (RFC 8058): one POST, without opening a page.
+        ...(msg.unsubscribe && { headers: { "List-Unsubscribe": `<${msg.unsubscribe}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }),
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
@@ -416,6 +421,17 @@ export async function enqueueInTransaction(db:PoolClient,input:Parameters<typeof
     return res.rowCount === 1;
 }
 
+type Written = Pick<OutboxRow, "recipient_email" | "subject" | "body_text"> & { unsubscribe?: string | null };
+async function writeWaiting(row: OutboxRow): Promise<Written | null> {
+  const origin = appBaseUrl();
+  const mail = origin && await composeWaiting(row.id, origin);
+  if (!mail) return null;
+  await withRequestContext(identity, (db) => db.query(
+    "update auth.email_outbox set recipient_email=$3, subject=$4, body_text=$5 where id=$1 and lease_id=$2",
+    [row.id, row.lease_id, mail.to, mail.subject, mail.text]));
+  return { recipient_email: mail.to, subject: mail.subject, body_text: mail.text, unsubscribe: mail.unsubscribe };
+}
+
 async function isStaleToken(row: OutboxRow): Promise<boolean> {
   if (!row.token_id) return false;
   if (row.kind === "password_reset" || row.kind === "activation" || row.kind === "invite") {
@@ -464,13 +480,15 @@ async function deliverBatch(limit: number, transportOverride?: EmailTransport | 
   if (!transport) return {ok: true, count: 0};
 
   const claimed = await withRequestContext(identity, async (db) => {
-    const res = await db.query<OutboxRow>("select * from auth.claim_email_batch($1,$2)", [limit,onlyKey]);
+    const res = await db.query<OutboxRow>("select * from auth.claim_mail($1,$2)", [limit,onlyKey]);
     return res.rows;
   });
 
   let allOk = true;
   for (const row of claimed) {
-    if (await isStaleToken(row)) {
+    // Reminders and changes get their text now, from what is true now. Nothing left to say: nothing is sent.
+    const written: Written | null = row.kind === "reminder" || row.kind === "workout_change" ? await writeWaiting(row) : row;
+    if (!written || await isStaleToken(row)) {
       const cancelled = await withRequestContext(identity, (db) =>
         db.query(
           `update auth.email_outbox
@@ -485,10 +503,11 @@ async function deliverBatch(limit: number, transportOverride?: EmailTransport | 
     }
 
     const res:SendResult = await transport.send({
-      to: row.recipient_email,
-      subject: row.subject,
-      text: row.body_text,
+      to: written.recipient_email,
+      subject: written.subject,
+      text: written.body_text,
       idempotencyKey: row.idempotency_key,
+      unsubscribe: written.unsubscribe,
     }).catch(():SendResult=>({ok:false,provider:transport.provider,errorClass:"transient",errorCode:"TRANSPORT_ERROR"}));
 
     if (res.ok) {
@@ -668,6 +687,7 @@ export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
   }
 
   await stageInvitationReminders(limit);
+  await stageReminderMail();
 
   // Claim one at a time so the scheduler never abandons a batch when
   // its request budget runs out. Leave time for the last send and heartbeat.
