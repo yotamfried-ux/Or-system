@@ -3,7 +3,7 @@ import {randomUUID} from "node:crypto";
 import {admin,rpc,sql} from "../e2e/fixtures";
 import {synthetic} from "../../scripts/verify/fixture.mjs";
 
-test("isolated owner reviews a plan, sets reminders, publishes and retires the version",async({page,baseURL})=>{
+test("isolated owner reviews a plan, publishes and retires the version",async({page,baseURL})=>{
   expect(process.env.ISOLATED_CATALOG_TEST).toBe("1");
   expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
   const code="p"+randomUUID().slice(0,8);
@@ -21,12 +21,6 @@ test("isolated owner reviews a plan, sets reminders, publishes and retires the v
   await form.getByRole("button").click();
   const draft=catalog.getByText(title+" · גרסה 1 · טיוטה",{exact:true});
   await expect(draft).toBeVisible();
-  await catalog.getByText("תדירות מדידות · "+title).click();
-  const cadence=catalog.locator("details").filter({has:page.getByText("תדירות מדידות · "+title,{exact:true})}).locator("form");
-  await cadence.locator("[name=weight]").fill("8");
-  await cadence.locator("[name=circ]").fill("35");
-  await cadence.getByRole("button").click();
-  await expect.poll(()=>sql(`select weight_days||'/'||circumference_days from or_private.measurement_cadence c join public.plans p on p.id=c.plan_id where p.code='${code}'`)).toBe("8/35");
   await page.reload();
   await draft.click();
   const publish=catalog.locator("details").filter({has:page.getByText(title+" · גרסה 1 · טיוטה",{exact:true})}).locator("form").filter({has:page.locator("input[value=publish]")});

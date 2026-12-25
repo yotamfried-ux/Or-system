@@ -4,8 +4,7 @@ import {MeasurementDate} from "@/components/measurement-date";
 import {measurementPhotoCounts} from "@/server/gallery";
 import { ExerciseLinksDialog } from "../../programs/exercise-links-dialog";
 import {asUser} from "@/server/trainee";
-import {MeasurementConfig} from "@/components/measurement-config";
-import { Followup } from "./followup";
+import { Tracking } from "./followup";
 import { Gallery, type GalleryQuery } from "@/components/gallery";
 import { MetricView } from "@/components/ui/metric-view";
 import { METRICS, seriesOf } from "@/lib/measurements";
@@ -218,8 +217,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
       {tab === "tracking" && (
         <div className="stack">
-          <details className="panel"><summary>תדירות מדידות אישית</summary><MeasurementConfig rel={id}/></details>
-          <Followup id={id} premium={m?.tier==="premium"&&m.status==="active"}/>
+          {p.client.active&&<Tracking id={id} tier={m?.status==="active"?m.tier:null}/>}
           <section className="panel" aria-labelledby="cks-t">
             <div className="panel-title"><h2 id="cks-t">שאלוני מעקב</h2></div>
             {historyNav("checks","שאלוני מעקב","cks-t")}

@@ -29,6 +29,18 @@ For expired final attempts, compare the provider receipt and event history befor
 
 A coach's invitation is sent as soon as it is created (kind `invite`, key `invitation:<id>`). Its link opens `/auth/invitation` with a proof that exists only in the message, so the invited person continues straight to choosing a password without a second message. The coach also sees a plain `/join` link, which carries no proof and still asks for a confirmation message. If the message cannot be sent, the screen says so and offers that link.
 
+## Reminders and changed workouts
+
+The `email_delivery` job also queues and sends two more kinds, with no schedule of their own. `reminder` tells a trainee about a workout (a day before from 09:00, or three hours before), a questionnaire that waits and a measurement that is due. `workout_change` tells about workouts that the coach moved, cancelled or put back. While the job is paused neither is queued or sent.
+
+- The row waits without a text. `auth.reminder_content` answers what is still true when it is claimed, and the text is written then. A message with nothing left to say is `cancelled`.
+- `or_private.mail_items` allows each workout time, questionnaire and measurement once per person, so a job that runs twice changes nothing.
+- A change leaves five minutes after the coach's last change to that trainee, as one message. A change that was undone, a new booking and the trainee's own change are not told.
+- Nothing is queued or claimed in the quiet hours (22:00 to 08:00 in Israel, unless other hours were published).
+- An address with a complaint, or with a bounce and no later delivery, gets neither kind. A trainee who turned reminders off gets no `reminder`, and still gets `workout_change`.
+- Reminders carry `List-Unsubscribe` with one-click `POST /api/v1/mail/reminders`. The link in the text opens `/reminders`. Both hold a code signed with `SESSION_SECRET`: rotating it ends the links in older messages, and the account page still works.
+- The previous application version claims through `auth.claim_email_batch`, which leaves these kinds alone. The current one uses `auth.claim_mail`, and sends account messages first.
+
 ## Local verification
 
 On a new disposable loopback database run `npx vitest run -c vitest.database.config.ts` with the runtime role. For browser verification start the built application with `OR_EPHEMERAL=1`, `EMAIL_PROVIDER=test_loopback`, `EMAIL_API_URL_LOOPBACK=http://127.0.0.1:3199/emails`, synthetic sender, local origin and synthetic webhook secret. Enable the registration gate only in that isolated process. Run `node --test --test-concurrency=1 tests/integration/{self-registration,first-password,resend-webhook}.mjs`. Never configure a real provider for this test.

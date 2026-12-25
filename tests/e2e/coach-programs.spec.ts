@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "./test";
 import { auditState, reflow } from "../accessibility/check";
-import { coachAndTrainee, createAccount, login, onboard, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
+import { coachAndTrainee, createAccount, laterTodayIso, login, onboard, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
 import { addExercises, askSend, openPicker, saved, send, startFor, unfold } from "./coach-ui";
 
 // Building a program for one trainee: from the list of people to the dates in her calendar.
@@ -41,7 +41,7 @@ test("a first program: from the list of trainees, through the picker, to the dat
   await expect(page.locator("[data-gap-note]")).toBeVisible();
   await auditState(page, "where a program starts from"); await reflow(page, "where a program starts from");
   await page.getByRole("radio", { name: /מתוכנית חדשה/ }).check();
-  await page.getByText("עליון ותחתון").click();
+  await page.getByRole("radio", { name: "עליון ותחתון" }).check();
   await page.getByRole("button", { name: "אימון אחד פחות" }).click();
   await expect(page.getByRole("list", { name: "האימונים שייווצרו" }).getByRole("listitem")).toHaveCount(3);
   await page.getByRole("button", { name: "אימון אחד פחות" }).click();
@@ -56,7 +56,7 @@ test("a first program: from the list of trainees, through the picker, to the dat
   await auditState(page, "menu of an exercise"); await reflow(page, "menu of an exercise");
   await page.getByRole("button", { name: "שניות, טווח, הערה וסטים שונים" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByText("טווח חזרות").click();
+  await dialog.getByRole("radio", { name: "טווח חזרות" }).check();
   await dialog.getByLabel(/RPE/).pressSequentially("8.5");
   await dialog.getByLabel(/^הערה ל/).fill("לרדת לאט");
   await auditState(page, "details of an exercise"); await reflow(page, "details of an exercise");
@@ -74,7 +74,7 @@ test("a first program: from the list of trainees, through the picker, to the dat
   await expect(b).toContainText("שלושה ברצף");
   await b.getByRole("button", { name: "עוד אפשרויות, פלאנק סינתטי" }).click();
   await page.getByRole("button", { name: /^שניות, טווח/ }).click();
-  await dialog.getByText("שניות", { exact: true }).click();
+  await dialog.getByRole("radio", { name: "שניות", exact: true }).check();
   await dialog.getByRole("button", { name: "סיום" }).click();
   await b.getByRole("textbox", { name: "שניות, פלאנק סינתטי" }).fill("45");
   await saved(page);
@@ -128,15 +128,13 @@ test("a new program takes the place of an old one: dates move, what was done sta
   // Two workouts, as programs were stored before workouts had an identity.
   const w = (key: string) => ({ key, name: `אימון ישן ${key}`, classification: "full_body", groups: [{ type: "regular", exercises: [{ exercise_id: s.exercises[0], sets: [{ reps: 8, rest_seconds: 90 }] }] }] });
   await rpc(coach.client, "publish_program_v1", { p_id: s.programId, p_name: "תוכנית בדיקה", p_expected_version: 1, p_workouts: [w("A"), w("B")] });
-  await rpc(coach.client, "replace_assignment_v1", { p_id: s.assignmentId, p_program_version: 2 }).catch(() => undefined);
-  if (sql(`select program_version from program_assignments where id='${active(rel)}'`) !== "2") {
-    sql(`update program_assignments set ended_at=now() where id='${s.assignmentId}'`);
-    await rpc(coach.client, "assign_program_v1", { p_id: randomUUID(), p_program_id: s.programId, p_program_version: 2, p_relationship_id: rel });
-  }
+  sql(`update program_assignments set ended_at=now() where id='${s.assignmentId}'`);
+  await rpc(coach.client, "assign_program_v1", { p_id: randomUUID(), p_program_id: s.programId, p_program_version: 2, p_relationship_id: rel });
   await rpc(coach.client, "assign_program_v1", { p_id: randomUUID(), p_program_id: s.programId, p_program_version: 2, p_relationship_id: other.id });
   const old = active(rel), theirs = active(other.id);
   const a = await book(coach, old, "A", at(3)), b = await book(coach, old, "B", at(4)), bOther = await book(coach, theirs, "B", at(4));
-  await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: s.calendarId }); // running while the program is replaced
+  const running = await book(coach, old, "A", laterTodayIso(50));
+  await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: running }); // running while the program is replaced
   sql(`update public.exercises set archived_at=now() where id='${s.exercises[0]}'`); // and its exercise is in the archive
 
   await login(page, coach);
@@ -165,12 +163,12 @@ test("a new program takes the place of an old one: dates move, what was done sta
   expect(now).not.toBe(old);
   expect(where(a)).toBe(`${now} planned`);
   expect(where(b)).toBe(`${old} planned`);
-  expect(where(s.calendarId)).toBe(`${s.assignmentId} in_progress`);
+  expect(where(running)).toBe(`${old} in_progress`);
   // The other trainee has exactly what she had, and so does the program itself.
   expect(active(other.id)).toBe(theirs);
   expect(where(bOther)).toBe(`${theirs} planned`);
   expect(sql(`select latest_version from programs where id='${s.programId}'`)).toBe("2");
-  await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: s.calendarId }); // she can go on
+  await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: running }); // she can go on
 });
 
 test("two devices on one draft: nothing is written over, and the coach chooses", async ({ page, browser }) => {

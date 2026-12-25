@@ -1,4 +1,4 @@
-import { currentFreeze } from "@/server/trainee";
+import { asUser, currentFreeze } from "@/server/trainee";
 import { FreezeNote } from "../freeze-note";
 import { activeHealth } from "@/lib/onboarding";
 import { certificateState } from "@/server/certificate";
@@ -14,6 +14,7 @@ import { requestIdentity } from "@/server/auth";
 import { emailConfigured } from "@/server/email";
 import { AccountHeader, DevicesSection, PasswordSection, ProfileSection } from "@/components/account/sections";
 import { ContactForm, RemoveFactorForm } from "@/components/account/forms";
+import { ReminderChoice } from "@/components/account/reminders";
 import { QuickSection } from "@/components/account/quick";
 import { callName } from "@/lib/call-name";
 import { requestDb } from "@/lib/db/server";
@@ -33,13 +34,14 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const storeDb = await requestDb();
   const { account, quick: keys } = await requestIdentity();
-  const [mem, landing, health, factor, others, quick, access, contact, freeze] = await Promise.all([
+  const [mem, landing, health, factor, others, quick, access, contact, freeze, reminders] = await Promise.all([
     s.relationshipId ? storeDb.rpc("membership_summary_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
     storeDb.rpc("landing_page_v1"),
     s.relationshipId ? storeDb.rpc("health_status_v1", { p_relationship_id: s.relationshipId }) : Promise.resolve({ data: null, error: null }),
     account.factorState(), account.otherSessions(), keys.count(), serviceAccess(),
     s.relationshipId ? storeDb.from("onboarding").select("phone, city, tier, completed_at, preferred_address").eq("relationship_id", s.relationshipId).maybeSingle() : Promise.resolve({ data: null, error: null }),
     s.relationshipId ? currentFreeze(s.relationshipId) : null,
+    asUser(async (db) => (await db.query<{ on: boolean }>('select or_private.my_reminders() as "on"')).rows[0].on),
   ]);
   const c = (contact.data ?? null) as { phone: string | null; city: string | null; tier:string|null; completed_at:string|null; preferred_address:string|null } | null;
   const m = (mem.error ? null : mem.data) as null | { id: string; tier: string; status: string; starts_on: string; ends_on: string; revision: number; remaining_days: number; remaining_sessions: number | null; cancellation_requested_on?: string | null; cancellation_deadline: string | null; notice_deadline: string | null; service_policy?: string; freeze_max_days: number | null; freeze_notice_days: number | null };
@@ -56,7 +58,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     <div className="acct" style={{ maxWidth: 960, marginInline: "auto" }}>
       <AccountHeader name={callName(c?.preferred_address,s.displayName)}>הפרטים האישיים, הסיסמה והמסגרת שלך אצל אור. כאן אפשר גם לבדוק את מצב הצהרת הבריאות. התשובות ותמונות ההתקדמות נשמרות בנפרד.</AccountHeader>
       <nav className="acct-toc" aria-label="בעמוד הזה">
-        <a href="#profile">פרטים</a><a href="#password">סיסמה</a><a href="#quick">כניסה מהירה</a><a href="#devices">מכשירים</a><a href="#service">המסגרת שלי</a><a href="#privacy">פרטיות</a>
+        <a href="#profile">פרטים</a><a href="#password">סיסמה</a><a href="#quick">כניסה מהירה</a><a href="#mail">תזכורות</a><a href="#devices">מכשירים</a><a href="#service">המסגרת שלי</a><a href="#privacy">פרטיות</a>
       </nav>
 
       <ProfileSection emailChanged={sp.email === "changed"} name={s.displayName} email={s.email} role="מתאמנ/ת" emailDelivery={emailConfigured()} note="השם מופיע לאור בהודעות ובכרטיס שלך. טלפון ועיר משמשים אותה ליצירת קשר.">
@@ -65,6 +67,11 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <PasswordSection changed={sp.password === "changed"} />
 
       <QuickSection active={quick > 0} />
+
+      <section id="mail" className="panel acct-sec" aria-labelledby="ml-t">
+        <div className="acct-sec__head"><h2 id="ml-t">תזכורות במייל</h2><p>מייל לפני אימון, כששאלון מעקב מחכה וכשהגיע הזמן למדידה. בלילה לא נשלחים מיילים.</p></div>
+        <ReminderChoice on={reminders} />
+      </section>
 
       {factor.enrolled && <section id="factor" className="panel acct-sec" aria-labelledby="fa-t">
         <div className="acct-sec__head"><h2 id="fa-t">קוד מאפליקציית אימות</h2><p>בחשבון שלך חוברה בעבר אפליקציית אימות, ולכן כל כניסה עם סיסמה דורשת גם קוד. אפשר לנתק אותה ולהיכנס עם סיסמה בלבד.</p></div>

@@ -118,3 +118,23 @@ test("the coach's screens lead to what is missing, inside dialogs too",async({pa
   await unfold(page,"הגבלות הזמנה");
   await expect(limit).toBeVisible(); { await limit.click(); await ledTo(page,page.locator("#rst-r"),"סיבת הגבלת הזמנות"); }
 });
+
+test("follow-up and measurement rhythm: an empty number or date is shown at its field, and nothing is saved",async({page})=>{
+  const {coach}=await coachAndTrainee();
+  await login(page,coach);
+  await page.goto("/coach/settings/tracking");
+  const weight=page.locator("#measuring").getByRole("group",{name:"שקילה"});
+  await weight.getByRole("radio",{name:"אחר"}).click();
+  const every=page.getByLabel("שקילה: כל כמה");
+  await every.fill("");
+  await page.locator("#measuring").getByRole("button",{name:"שמירה"}).click();
+  await ledTo(page,every,"שדה חובה");
+  expect(sql(`select count(*) from or_private.measurement_rhythm where coach_id='${coach.id}'`)).toBe("0");
+  await page.getByRole("switch",{name:"לשלוח שאלון קבוע לכולם"}).click();
+  await expect(page.locator(".undo-bar")).toContainText("נשמר");
+  const date=page.locator("#followup").getByLabel("השאלון הבא"), before=sql(`select max(anchor_date) from checkin_schedules where coach_id='${coach.id}'`);
+  await date.fill("");
+  await date.blur();
+  await ledTo(page,date,"צריך לבחור תאריך");
+  expect(sql(`select max(anchor_date) from checkin_schedules where coach_id='${coach.id}'`)).toBe(before);
+});

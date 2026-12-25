@@ -37,7 +37,8 @@ export function ExerciseEditor({ ex, canUpload }: { ex?: Ex; canUpload: boolean 
     const large = next && tooLarge(next.size, true);
     setErr(large || null);
     setFile(large ? null : next);
-    setPreview(next && !large ? URL.createObjectURL(next) : "");
+    // Opened as a video whatever the file says it is.
+    setPreview(next && !large ? URL.createObjectURL(new Blob([next], { type: next.type === "video/webm" ? "video/webm" : "video/mp4" })) : "");
     if (picker.current && (large || !next)) picker.current.value = "";
   }
   function toggle(next: boolean) {

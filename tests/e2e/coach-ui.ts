@@ -11,7 +11,7 @@ export async function unfold(page: Page, name: string | RegExp) {
 export async function startFor(page: Page, relationshipId: string, from: RegExp) {
   await page.goto(`/coach/programs/for/${relationshipId}`);
   await page.getByRole("radio", { name: from }).check();
-  if (from.test("מתוכנית חדשה")) { await page.getByText("בלי חלוקה קבועה").click(); while (!(await page.getByRole("button", { name: "אימון אחד פחות" }).isDisabled())) await page.getByRole("button", { name: "אימון אחד פחות" }).click(); }
+  if (from.test("מתוכנית חדשה")) { await page.getByRole("radio", { name: "בלי חלוקה קבועה" }).check(); while (!(await page.getByRole("button", { name: "אימון אחד פחות" }).isDisabled())) await page.getByRole("button", { name: "אימון אחד פחות" }).click(); }
   await page.getByRole("button", { name: "המשך לתרגילים" }).click();
   await expect(page.locator(".pp-board")).toBeVisible();
 }
