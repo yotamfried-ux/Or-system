@@ -2,6 +2,7 @@ import { currentLink } from "@/server/app-origin";
 import { ExerciseLinksDialog } from "../exercise-links-dialog";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
+import { keepsVideos } from "@/server/gcs";
 import { exerciseCatalog } from "@/server/exercise-catalog";
 import { Icon } from "@/components/ui/icons";
 import { ExerciseDemo } from "@/components/exercise-demo";
@@ -16,7 +17,7 @@ const points = (s: string) => s.split(/\s*[·\n]\s*/).map((x) => x.trim()).filte
 
 const PAGE_SIZE = 30;
 export default async function Exercises({ searchParams }: { searchParams: Promise<{ q?: string; archived?: string; area?: string; page?: string; areas?: string }> }) {
-  const { caps } = await requireCoach();
+  const canUpload = (await requireCoach()).caps.owner && keepsVideos();
   const sp = await searchParams; const q = (sp.q ?? "").trim(); const area = (sp.area ?? "").trim(); const showArchived = sp.archived === "1";
   const rawPage = Number(sp.page ?? 1);
   const {items:pagedRows,all,areas,total,page,area_page:areaPage,area_pages:areaPages} =
@@ -34,7 +35,7 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
 
   return (
     <div className="stack ex-catalog" style={{ gap: 20 }}>
-      <header className="page-head"><div><h1>מאגר תרגילים</h1><p>{showArchived ? "ארכיון: " : ""}{all === 1 ? "תרגיל אחד" : <><bdi className="num">{all}</bdi> תרגילים</>}</p></div><ExerciseEditor canUpload={caps.owner} /></header>
+      <header className="page-head"><div><h1>מאגר תרגילים</h1><p>{showArchived ? "ארכיון: " : ""}{all === 1 ? "תרגיל אחד" : <><bdi className="num">{all}</bdi> תרגילים</>}</p></div><ExerciseEditor canUpload={canUpload} /></header>
       <nav className="tabs" aria-label="תוכניות ומאגר"><Link href="/coach/programs">בניית תוכנית</Link><Link aria-current="page" href="/coach/programs/exercises">מאגר תרגילים</Link></nav>
       <form className="row" role="search" action="/coach/programs/exercises"><label className="sr-only" htmlFor="exq">חיפוש</label><input id="exq" name="q" className="input" defaultValue={q} placeholder="חיפוש בעברית או באנגלית" style={{ maxWidth: 360, flex:"1 1 200px", width:"auto" }} />
         {area && <input type="hidden" name="area" value={area} />}
@@ -75,7 +76,7 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
                     <section><h3>טעויות נפוצות</h3>{mistakes.length ? <ul className="ex-points ex-points--warn">{mistakes.map((k) => <li key={k}>{k}</li>)}</ul> : <p className="muted">עוד לא נכתבו.</p>}</section>
                     <section><h3>הדגמה</h3>{demo && <ExerciseDemo slug={demo} name={x.name} />}{video ? <a className="btn btn--sm btn--quiet" href={currentLink(video)} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />צפייה בסרטון</a> : <p className="muted">{demo ? "ההדגמה המצוירת מוצגת גם למתאמנים. אפשר להחליף אותה בסרטון שלך בכפתור “עריכה”." : "עוד אין הדגמה. מוסיפים סרטון בכפתור “עריכה”."}</p>}</section>
                     {x.notes && <section className="ex-notes"><h3>הערות פנימיות</h3><p>{x.notes}</p></section>}
-                    <div className="ex-actions">{!x.archived_at && <ExerciseLinksDialog name={x.name} target={{kind:"alternative",id:x.id}}/>}<ExerciseEditor canUpload={caps.owner} ex={{ id: x.id, revision:x.revision, alternativesNA:x.alternatives_na, name: x.name, nameEn: x.name_en, muscles:x.muscles, category: x.category, equipment: x.equipment ?? [], instructions: x.instructions, keyPoints: x.key_points, commonMistakes: x.common_mistakes, notes: x.notes, video: video ?? "", archived: !!x.archived_at }} /></div>
+                    <div className="ex-actions">{!x.archived_at && <ExerciseLinksDialog name={x.name} target={{kind:"alternative",id:x.id}}/>}<ExerciseEditor canUpload={canUpload} ex={{ id: x.id, revision:x.revision, alternativesNA:x.alternatives_na, name: x.name, nameEn: x.name_en, muscles:x.muscles, category: x.category, equipment: x.equipment ?? [], instructions: x.instructions, keyPoints: x.key_points, commonMistakes: x.common_mistakes, notes: x.notes, video: video ?? "", archived: !!x.archived_at }} /></div>
                   </div>
                 </details>
               </li>
