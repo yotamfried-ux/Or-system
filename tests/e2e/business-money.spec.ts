@@ -158,7 +158,7 @@ test("the overview: figures open their rows, periods, the chart as a table, and 
   const part = (n: string) => execFileSync("unzip", ["-p", path, n], { encoding: "utf8", maxBuffer: 1 << 27 });
   expect([...part("xl/workbook.xml").matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1])).toEqual(["מתאמנים", "תשלומים", "אימונים"]);
   const rows = [...part("xl/worksheets/sheet2.xml").matchAll(/<row .*?<\/row>/gs)].slice(1).map((r) => Object.fromEntries(
-    [...r[0].matchAll(/<c r="([A-Z]+)\d+"[^>]*>(.*?)<\/c>/gs)].map((c) => [c[1], c[2].replace(/<[^>]+>/g, "")])));
+    [...r[0].matchAll(/<c r="([A-Z]+)\d+"[^>]*>(.*?)<\/c>/gs)].map((c) => [c[1], [...c[2].matchAll(/>([^<]*)</g)].map((t) => t[1]).join("")])));
   // A refund is a negative line, so the column adds up to the figure on the screen.
   const total = rows.filter((r) => r.E === "ILS").reduce((n, r) => n + Math.round(Number(r.D) * 100), 0) / 100;
   const now = (await figure.locator("b").innerText()).split("ועוד")[0].replace(/[^\d.]/g, "");
