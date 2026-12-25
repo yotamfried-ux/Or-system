@@ -5,7 +5,7 @@ import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
 import { defaults, reasonsFor } from "@/server/training";
 import { areasOf, exercisesOf, identityOf, sentOutcome, sources, traineeProgram } from "@/server/programs";
-import { formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
+import { formatDate, formatShortDate, workoutTime, localDate } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { UndoProvider } from "@/components/ui/undo-bar";
 import { Start } from "./start";
@@ -44,7 +44,7 @@ export default async function ProgramFor({ params, searchParams }: { params: Pro
           : "נשאר לקבוע מתי מתאמנים. האימונים מופיעים אצל המתאמן/ת אחרי שיש להם מועד בלוח."}</p>
         {sent.kept.length > 0 && <div className="banner banner--info pp-done__kept"><Icon name="info" /><div className="stack-sm">
           <span>{sent.kept.length === 1 ? "אימון אחד לא קיים בתוכנית החדשה. הוא נשאר בלוח לפי התוכנית הקודמת, עד שמזיזים או מבטלים אותו:" : `${sent.kept.length} אימונים לא קיימים בתוכנית החדשה. הם נשארו בלוח לפי התוכנית הקודמת, עד שמזיזים או מבטלים אותם:`}</span>
-          <ul className="as-dates">{sent.kept.map((w) => <li key={w.id}><Link href={`/coach/calendar?w=${localDate(w.at)}`}><b>{w.name}</b></Link><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.at)}</bdi></span></li>)}</ul></div></div>}
+          <ul className="as-dates">{sent.kept.map((w) => <li key={w.id}><Link href={`/coach/calendar?w=${localDate(w.at)}`}><b>{w.name}</b></Link><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(w.at)}</bdi></span></li>)}</ul></div></div>}
         <Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}#new`}><Icon name="calendar" />קביעת אימונים בלוח</Link>
         <Link className="btn btn--quiet" href="/coach/programs">תוכנית למתאמן אחר</Link>
         <Link className="pp-link" href={`/coach/clients/${id}?tab=training`}><span>לכרטיס של <bdi>{trainee.name}</bdi></span></Link>

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { addDaysIso, localDate } from "../../src/lib/dates";
 import { expect, test, type Page } from "./test";
 import { auditState, reflow } from "../accessibility/check";
 import { coachAndTrainee, createAccount, laterTodayIso, login, onboard, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
@@ -107,8 +108,16 @@ test("a first program: from the list of trainees, through the picker, to the dat
   await expect(hers.locator("#next-t")).toBeVisible();
   await expect(notice).toHaveCount(0);
   await page.getByRole("link", { name: "קביעת אימונים בלוח" }).click();
-  // She is chosen already: her new workouts are offered.
-  await expect(page.getByRole("form", { name: "אימון חדש" }).getByLabel("אימון", { exact: true })).toBeVisible();
+  // The calendar opens with her chosen, and what is booked there has its kind and length.
+  const panel = page.getByRole("form", { name: "אימון חדש" });
+  await expect(panel).toContainText(trainee.name);
+  await expect(panel.getByLabel("תאריך")).not.toHaveValue("");
+  await panel.getByLabel("תאריך").fill(addDaysIso(localDate(new Date()), 8));
+  await panel.getByLabel("שעה").selectOption("");
+  await panel.getByRole("button", { name: "קביעת האימון" }).click();
+  await expect(panel).toHaveCount(0);
+  const first = `from calendar_workouts where assignment_id='${active(rel)}'`;
+  expect(sql(`select concat_ws(' ',kind,duration_minutes,has_time::text) ${first}`)).toBe("self 60 false");
   await book(coach, active(rel), "A", at(2)); await book(coach, active(rel), "B", at(4));
   await hers.reload();
   await expect(notice).toHaveCount(1);
@@ -134,6 +143,7 @@ test("a new program takes the place of an old one: dates move, what was done sta
   await rpc(coach.client, "assign_program_v1", { p_id: randomUUID(), p_program_id: s.programId, p_program_version: 2, p_relationship_id: other.id });
   const old = active(rel), theirs = active(other.id);
   const a = await book(coach, old, "A", at(3)), b = await book(coach, old, "B", at(4)), bOther = await book(coach, theirs, "B", at(4));
+  sql(`update calendar_workouts set kind='self',scheduled_at=timezone('${TZ}',(or_private.today()+4)+time '23:59') where id='${b}'`); // a date without an hour
   const running = await book(coach, old, "A", laterTodayIso(50));
   await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: running }); // running while the program is replaced
   sql(`update public.exercises set archived_at=now() where id='${s.exercises[0]}'`); // and its exercise is in the archive
@@ -154,9 +164,11 @@ test("a new program takes the place of an old one: dates move, what was done sta
   await expect(dialog).toContainText("אימון אחד שנקבע בלוח יעבור");
   await expect(dialog.locator(".as-dates li")).toHaveCount(1);
   await expect(dialog.locator(".as-dates")).toContainText("אימון ישן B");
+  await expect(dialog.locator(".as-dates")).toContainText("בלי שעה");
   await dialog.getByRole("button", { name: /^שליחה ל/ }).click();
   await expect(page.locator(".pp-done")).toContainText("אימון אחד לא קיים בתוכנית החדשה");
   await expect(page.locator(".pp-done .as-dates")).toContainText("אימון ישן B");
+  await expect(page.locator(".pp-done .as-dates")).toContainText("בלי שעה");
   await auditState(page, "program sent with a date left"); await reflow(page, "program sent with a date left");
 
   const now = active(rel);
