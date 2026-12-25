@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { auditState, reflow } from "../accessibility/check";
+import { softwareKey } from "../fixtures/software-key";
 import { coachAndTrainee, login, sql, workoutToday, type Account } from "./fixtures";
 import { expect, test, type Page } from "./test";
 
@@ -42,6 +43,48 @@ test("a link from an e-mail opens the exact screen, after one sign-in when it is
   await side.goto("/coach/settings/reminders");
   await expect(side.getByRole("heading", { name: "תזכורות למתאמנים" })).toBeVisible();
   await context.close();
+});
+
+/** The browser's part of WebAuthn, answered by a key in software. Browsers offer it for names only, and the tests run on an IP address. */
+async function givePhoneKey(page: Page, origin: string) {
+  const key = softwareKey(origin);
+  await page.context().exposeFunction("phoneKey", (kind: "create" | "get", challenge: string) => { const a = key[kind](challenge); return { id: a.id, response: a.response as Record<string, unknown> }; });
+  await page.context().addInitScript(() => {
+    const ask = (window as unknown as { phoneKey(kind: string, challenge: string): Promise<{ id: string; response: Record<string, unknown> }> }).phoneKey;
+    const from = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)).buffer;
+    const answer = (kind: "create" | "get") => async (o: { publicKey: { challenge: ArrayBuffer } }) => {
+      const challenge = btoa(String.fromCharCode(...new Uint8Array(o.publicKey.challenge))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const { id, response: { transports, ...parts } } = await ask(kind, challenge);
+      const response: Record<string, unknown> = Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, from(v as string)]));
+      if (transports) response.getTransports = () => transports;
+      return { id, rawId: from(id), type: "public-key", response, authenticatorAttachment: "platform", getClientExtensionResults: () => ({}) };
+    };
+    Object.defineProperty(navigator, "credentials", { value: { create: answer("create"), get: answer("get") } });
+    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = async () => true;
+  });
+}
+
+test("a sign-in with the phone's key lands on the exact screen of the link", async ({ page, baseURL }) => {
+  const { coach, trainee } = await coachAndTrainee();
+  await givePhoneKey(page, new URL(baseURL!).origin);
+  const link = "/app/progress?part=photos";
+  await login(page, trainee);
+  await page.goto("/app/account");
+  await page.locator("#quick").getByLabel("סיסמה נוכחית").fill(trainee.password);
+  await page.getByRole("button", { name: "הפעלה במכשיר הזה" }).click();
+  await expect(page.getByText("הכניסה המהירה הופעלה")).toBeVisible();
+  // Signing out leaves the browser knowing that a key exists. The second time the coach is signed in in this browser.
+  for (const other of [null, coach]) {
+    const known = (await page.context().cookies()).filter((c) => c.name.includes("or_quick"));
+    await page.context().clearCookies();
+    await page.context().addCookies(known);
+    if (other) { await page.goto("/login"); await enter(page, other); await page.waitForURL("**/coach"); }
+    await page.goto(link);
+    expect(new URL(page.url()).pathname).toBe("/login");
+    await page.getByRole("button", { name: "כניסה עם טביעת אצבע או פנים" }).click();
+    await page.waitForURL((u) => u.pathname + u.search === link);
+    await expect(page.getByRole("heading", { level: 1, name: "התקדמות" })).toBeVisible();
+  }
 });
 
 test("the address in the request cannot be forged to lead a sign-in elsewhere", async ({ request }) => {

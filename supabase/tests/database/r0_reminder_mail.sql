@@ -181,6 +181,80 @@ update or_private.reminder_settings set workout_lead = 'off', measurements = fal
 select is(auth.reminder_content(pg_temp.latest(3, 'reminder'), pg_temp.at(0, '20:02')), null, 'the coach''s switch also holds for a waiting message');
 rollback to standing;
 
+-- At night only what touches a workout that begins by two hours after the quiet hours (08:00 + 2)
+create function pg_temp.night(p_as_of timestamptz) returns text language plpgsql as $$ begin
+  perform pg_temp.settle(p_as_of); perform auth.stage_workout_changes(1000, p_as_of); perform auth.stage_workout_changes(1000, p_as_of + interval '1 minute');
+  return pg_temp.mails(2, 'workout_change') || ' ' || coalesce(jsonb_array_length(auth.reminder_content(pg_temp.latest(2, 'workout_change'), p_as_of + interval '2 minutes')->'items'), 0); end $$;
+create function pg_temp.move(n int, p_to timestamptz) returns void language sql as $$ update calendar_workouts set scheduled_at = p_to, revision = revision + 1 where id = pg_temp.id(n) $$;
+create function pg_temp.cancel(n int) returns void language sql as $$ update calendar_workouts set state = 'cancelled', revision = revision + 1 where id = pg_temp.id(n) $$;
+select is(or_private.quiet_until(pg_temp.at(0, '23:30')), pg_temp.at(1, '08:00'), 'in the evening the night ends tomorrow');
+select is(or_private.quiet_until(pg_temp.at(1, '05:00')), pg_temp.at(1, '08:00'), 'after midnight it ends today');
+select pg_temp.actor(1);
+select pg_temp.book(41, 12, pg_temp.at(1, '10:00')), pg_temp.book(42, 12, pg_temp.at(1, '10:01')), pg_temp.book(43, 12, pg_temp.at(8, '09:00')), pg_temp.book(44, 12, pg_temp.at(15, '09:00'));
+select pg_temp.book(45, 13, pg_temp.at(1, '10:01')), pg_temp.book(46, 12, pg_temp.at(0, '23:20'));
+delete from or_private.workout_changes;
+savepoint night;
+select pg_temp.move(41, pg_temp.at(9, '18:00'));
+update or_private.workout_changes set last_at = pg_temp.at(0, '23:30') - interval '4 minutes';
+select auth.stage_workout_changes(1000, pg_temp.at(0, '23:30'));
+select is(pg_temp.mails(2, 'workout_change'), 0, 'an urgent change also waits for the five minutes');
+select is(pg_temp.night(pg_temp.at(0, '23:30')), '1 1', 'old time exactly at the edge: told at night, once');
+rollback to night;
+select pg_temp.move(42, pg_temp.at(9, '18:00'));
+select is(pg_temp.night(pg_temp.at(0, '23:30')), '0 0', 'old time one minute later: waits');
+select is(pg_temp.night(pg_temp.at(1, '07:58')), '0 0', 'until the night is over');
+select is(pg_temp.night(pg_temp.at(1, '08:00')), '1 1', 'and is told in the morning');
+rollback to night;
+select pg_temp.move(43, pg_temp.at(1, '10:00'));
+select is(pg_temp.night(pg_temp.at(1, '05:00')), '1 1', 'new time at the edge: told at night');
+rollback to night;
+select pg_temp.move(43, pg_temp.at(1, '10:01'));
+select is(pg_temp.night(pg_temp.at(1, '05:00')), '0 0', 'new time one minute later: waits');
+rollback to night;
+select pg_temp.cancel(41);
+select is(pg_temp.night(pg_temp.at(1, '05:00')), '1 1', 'a cancelled early workout is told at night');
+rollback to night;
+select pg_temp.cancel(42);
+select is(pg_temp.night(pg_temp.at(1, '05:00')), '0 0', 'a cancelled later one waits');
+rollback to night;
+select pg_temp.cancel(41), pg_temp.cancel(43), pg_temp.cancel(44), pg_temp.cancel(45);
+select is(pg_temp.night(pg_temp.at(0, '23:30')), '1 3', 'a series with one early workout is one message, with all of it');
+select is(pg_temp.mails(3, 'workout_change'), 0, 'another trainee''s later workout still waits');
+select is(pg_temp.night(pg_temp.at(1, '08:00')), '1 3', 'the series is not told again in the morning');
+select is(pg_temp.mails(3, 'workout_change'), 1, 'when the other trainee hears');
+rollback to night;
+select pg_temp.move(42, pg_temp.at(2, '10:01')), pg_temp.move(43, pg_temp.at(9, '09:00')), pg_temp.move(44, pg_temp.at(16, '09:00'));
+select is(pg_temp.night(pg_temp.at(0, '23:30')), '0 0', 'a series without an early workout waits');
+select is(pg_temp.night(pg_temp.at(1, '08:00')), '1 3', 'and is one message in the morning');
+rollback to night;
+select pg_temp.move(41, pg_temp.at(9, '18:00')), pg_temp.cancel(44);
+select is(pg_temp.night(pg_temp.at(0, '23:30')), '1 2', 'different changes, one of them early: one message');
+rollback to night;
+select pg_temp.move(41, pg_temp.at(9, '18:00')), pg_temp.cancel(44);
+select pg_temp.move(41, pg_temp.at(1, '10:00'));
+select is(pg_temp.night(pg_temp.at(0, '23:30')), '0 0', 'with the early one undone, the rest waits');
+rollback to night;
+select pg_temp.move(41, pg_temp.at(9, '18:00'));
+update or_private.workout_changes set was_timed = false;
+select is(pg_temp.night(pg_temp.at(0, '23:30')), '0 0', 'a workout without a clock time is not early');
+rollback to night;
+select pg_temp.move(46, pg_temp.at(9, '18:00'));
+select is(pg_temp.night(pg_temp.at(0, '23:30')), '1 1', 'a start that passed during the five minutes still counts');
+rollback to night;
+-- The same edge when a waiting message is taken for sending. The night here is around the present moment.
+update auth.email_outbox set next_attempt_at = now() + interval '1 day' where status in ('queued','failed');
+insert into business_setting_versions(id, category, version, state, settings, effective_from, change_reason, published_at)
+  select gen_random_uuid(), 'notifications', coalesce(max(version), 0) + 1, 'published', jsonb_build_object('quiet_hours', jsonb_build_object(
+    'start', to_char(timezone('Asia/Jerusalem', now()) - interval '1 hour', 'HH24:MI'), 'end', to_char(timezone('Asia/Jerusalem', now()) + interval '3 hours', 'HH24:MI'))), now(), 'test', now()
+  from business_setting_versions where category = 'notifications';
+select ok(or_private.measurement_quiet(now()), 'it is night');
+create function pg_temp.wait(n int, p_was timestamptz) returns void language plpgsql as $$ declare v uuid := gen_random_uuid(); begin
+  insert into auth.email_outbox(id, idempotency_key, kind, recipient_email, user_id, subject, body_text) values (v, 'n' || n, 'workout_change', 'mail-2@example.invalid', pg_temp.id(2), '', '');
+  insert into or_private.mail_items(trainee_id, item_key, mail_id, relationship_id, kind, subject_id, was_state, was_at, was_timed) values (pg_temp.id(2), 'n' || n, v, pg_temp.id(12), 'change', pg_temp.id(n), 'planned', p_was, true); end $$;
+select pg_temp.wait(43, date_trunc('minute', now()) + interval '5 hours'), pg_temp.wait(44, date_trunc('minute', now()) + interval '5 hours 1 minute');
+select is((select string_agg(idempotency_key, ',') from auth.claim_mail(100, null)), 'n43', 'at night only the message about the early workout leaves');
+rollback to standing;
+
 -- Sending: the old function leaves the new kinds alone, and only one worker gets a message
 update auth.email_outbox set next_attempt_at = now() + interval '1 day' where status in ('queued','failed') and user_id is distinct from pg_temp.id(2);
 select is((select count(*)::int from auth.claim_email_batch(100, null) where kind in ('reminder','workout_change')), 0, 'the previous version never sends an empty message');
