@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { attempt } from "@/lib/attempt";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, workoutTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import type { Sending } from "@/server/programs";
 import { loadSending, sendDraft } from "../../actions";
@@ -40,7 +40,7 @@ export function Send({ trainee, doc, rename, flush, revision, sent, back }: {
       {impact.replaces.length > 0 && <div className="banner banner--info"><Icon name="info" /><span>מחליפה את {impact.replaces.map((a, i) => <span key={a.id}>{i > 0 && " ואת "}״<bdi>{a.name}</bdi>״</span>)}. מה שכבר בוצע נשאר בהיסטוריה.
         {moved > 0 && ` ${moved === 1 ? "אימון אחד שנקבע בלוח יעבור לתוכנית החדשה, באותו מועד." : `${moved} אימונים שנקבעו בלוח יעברו לתוכנית החדשה, באותם מועדים.`}`}</span></div>}
       {kept.length > 0 && <div className="banner banner--warn"><Icon name="info" /><div className="stack-sm"><span>{kept.length === 1 ? "האימון הזה לא קיים בתוכנית החדשה. הוא יישאר בלוח לפי התוכנית הקודמת, עד שמזיזים או מבטלים אותו:" : "האימונים האלה לא קיימים בתוכנית החדשה. הם יישארו בלוח לפי התוכנית הקודמת, עד שמזיזים או מבטלים אותם:"}</span>
-        <ul className="as-dates">{kept.map((w) => <li key={w.id}><b>{w.name}</b><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.at)}</bdi></span></li>)}</ul></div></div>}</>}</div>
+        <ul className="as-dates">{kept.map((w) => <li key={w.id}><b>{w.name}</b><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(w.at)}</bdi></span></li>)}</ul></div></div>}</>}</div>
     <div className="field"><label htmlFor="pp-name">שם התוכנית</label><input id="pp-name" className="input" required maxLength={160} value={doc.name} onChange={(e) => rename(e.target.value)} /></div>
     <label className="pp-check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span><b>לשמור גם לשימוש חוזר</b><span className="meta">תופיע ראשונה כשמעתיקים תוכנית למתאמנים אחרים</span></span></label>
     {problem && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{problem}</p>}

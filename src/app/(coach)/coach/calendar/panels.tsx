@@ -58,6 +58,12 @@ function Refused({ no, pending, take, anyway }: { no: Refusal | null; pending: b
 }
 
 type When = { day: string; time: string; minutes: number };
+/** A closed day binds trainees, not the coach. She is told, and goes on. */
+function ClosedNote({ rules, day, weeks = 1 }: { rules: Rules; day: string; weeks?: number }) {
+  const n = day ? Array.from({ length: weeks }, (_, i) => addDaysIso(day, i * 7)).filter((d) => rules.closed.includes(d)).length : 0;
+  return n > 0 && <p className="meta">{weeks === 1 ? "היום הזה מסומן כיום סגור. אפשר לקבוע בו." : `${n === 1 ? "אחד המועדים הוא ביום סגור" : `${n} מהמועדים הם בימים סגורים`}. אפשר לקבוע גם בהם.`}</p>;
+}
+
 function WhenFields({ id, when, set, optional, disabled }: { id: string; when: When; set: (w: When) => void; optional?: boolean; disabled: boolean }) {
   const times = Array.from({ length: 76 }, (_, i) => clock(300 + i * 15));
   if (when.time && !times.includes(when.time)) times.push(when.time);
@@ -136,6 +142,7 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
       {(group || chosen) && <WhenFields id="nw" when={when} set={(w) => { setWhen(w); clear(); }} optional={!group && kind === "self"} disabled={pending} />}
       {!group && chosen && <div className="field"><label htmlFor="nw-w">חזרה</label><select id="nw-w" className="select" value={weeks} disabled={pending} onChange={(e) => setWeeks(Number(e.target.value))}>
         <option value={1}>פעם אחת</option>{[2, 4, 6, 8, 12].map((n) => <option key={n} value={n}>כל שבוע, {n} שבועות</option>)}</select></div>}
+      {(group || (chosen && kind === "coach")) && <ClosedNote rules={rules} day={when.day} weeks={group ? 1 : weeks} />}
       <Refused no={no} pending={pending} take={weeks > 1 ? undefined : (next) => { const at = { ...when, day: next.date, time: next.time }; setWhen(at); book(at); }} anyway={() => book(when, true)} />
       {(group || !person || chosen) && <div className="cal-acts"><button className="btn btn--primary" disabled={pending} data-needs={!group && !person && !list?.length ? "nw-q" : undefined}>{pending ? "קובעת…" : "קביעת האימון"}</button></div>}
     </form>
@@ -173,7 +180,7 @@ export function ItemPanel({ e, rules, today, close, done, again }: { e: Entry; r
       {series}
       <WhenFields id="it" when={when} set={(w) => { setWhen(w); clear(); }} optional={kind === "self"} disabled={pending} />
       <KindField id="it-kind" kind={kind} set={(k) => { setKind(k); clear(); }} disabled={pending} />
-      {rules.closed.includes(when.day) && <p className="meta">היום הזה מסומן כיום סגור. אפשר לקבוע בו.</p>}
+      {kind === "coach" && <ClosedNote rules={rules} day={when.day} />}
       <Refused no={no} pending={pending} take={scope === "one" ? (n) => { const at = { ...when, day: n.date, time: n.time }; setWhen(at); change(at); } : undefined} anyway={() => change(when, true)} />
       <div className="cal-acts"><button className="btn btn--primary" disabled={pending}>{pending ? "שומרת…" : "שמירה"}</button><button type="button" className="btn btn--ghost" disabled={pending} onClick={() => { setMode("view"); clear(); }}>חזרה</button></div>
     </form>}
@@ -182,7 +189,7 @@ export function ItemPanel({ e, rules, today, close, done, again }: { e: Entry; r
   </Frame>;
 }
 
-export function GroupPanel({ id, e, close, done }: { id: string; e?: Entry; today: string; close: () => void; done: Done }) {
+export function GroupPanel({ id, e, rules, close, done }: { id: string; e?: Entry; rules: Rules; today: string; close: () => void; done: Done }) {
   const [g, setG] = useState<GroupDetails | null | undefined>(), [problem, setProblem] = useState("");
   const [mode, setMode] = useState<"view" | "change" | "cancel">("view");
   const [when, setWhen] = useState<When | null>(null);
@@ -234,6 +241,7 @@ export function GroupPanel({ id, e, close, done }: { id: string; e?: Entry; toda
     </>}
     {mode === "change" && <form className="stack" aria-label="שינוי האימון" onSubmit={(x) => { x.preventDefault(); change(); }}>
       <WhenFields id="gm" when={at} set={(w) => { setWhen(w); main.clear(); }} disabled={main.pending} />
+      <ClosedNote rules={rules} day={at.day} />
       {g.people.length > 0 && <p className="meta">למועד החדש יעברו {everyone}.</p>}
       <Refused no={main.no} pending={main.pending} take={(n) => { const to = { ...at, day: n.date, time: n.time }; setWhen(to); change(to); }} anyway={() => change(at, true)} />
       <div className="cal-acts"><button className="btn btn--primary" disabled={main.pending}>{main.pending ? "שומרת…" : "שמירה"}</button><button type="button" className="btn btn--ghost" disabled={main.pending} onClick={() => { setMode("view"); main.clear(); }}>חזרה</button></div></form>}

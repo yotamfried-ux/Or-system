@@ -127,7 +127,7 @@ function Calendar({ view, day, days, today, entries: stored, more, names, rules,
       {drag && <p className="cal-drag" style={{ insetBlockStart: drag.y, left: drag.x }}>{formatDate(noon(drag.day), { weekday: "short", day: "numeric", month: "numeric" })}{drag.entry.hasTime && <> · <bdi className="num">{clock(drag.start)}</bdi></>}</p>}
       {panel?.type === "new" && <NewPanel key={panel.n} draft={panel.draft} {...{ rules, today, close, done }} />}
       {item?.type === "workout" && <ItemPanel key={`${item.id}:${item.revision}`} e={item} {...{ rules, today, close, done }} again={(draft) => openNew(draft)} />}
-      {panel?.type === "group" && <GroupPanel key={panel.id} id={panel.id} e={item} {...{ today, close, done }} />}
+      {panel?.type === "group" && <GroupPanel key={panel.id} id={panel.id} e={item} {...{ rules, today, close, done }} />}
       {ask && <Asking ask={ask} close={() => setAsk(null)} />}
     </div>
   );
