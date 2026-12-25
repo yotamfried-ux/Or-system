@@ -28,7 +28,7 @@ test("a price reaches the public page on its day without publishing",async({page
   sql(`insert into landing_state(id,live_version_id) values(1,'${version}') on conflict(id) do update set live_version_id='${version}'`);
   try {
     await page.goto("/");
-    await expect(page.getByText("321")).toContainText("לחודש");
+    await expect(page.getByText("321").locator("xpath=..")).toContainText("לחודש");
     await page.goto("/coach/settings/prices");
     await row.locator("summary").click();
     await row.getByLabel("מחיר בשקלים").fill("654");
