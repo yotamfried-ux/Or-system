@@ -45,11 +45,11 @@ test("T29 coach schedules a workout for a trainee from the calendar", async ({ p
   await login(page, coach);
   const end = await begin(page);
   await page.goto(`/coach/calendar?w=${day}&rel=${relationshipId}`);
-  await page.waitForLoadState("networkidle"); // sync only: filling before hydration lets React reset the date to its default (today 10:30 = past)
-  await page.getByLabel("תאריך").first().fill(day);
-  await page.getByLabel("שעה").first().fill("10:30");
-  await page.getByRole("button", { name: "שיבוץ", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "שובץ" })).toBeVisible();
+  const form = page.getByRole("form", { name: "אימון חדש" });
+  await form.getByLabel("תאריך").fill(day);
+  await form.getByLabel("שעה").selectOption("10:30");
+  await form.getByRole("button", { name: "קביעת האימון" }).click();
+  await expect(page.locator(".undo-bar")).toContainText("נקבע");
   expect(Number(sql(`select count(*) from calendar_workouts where relationship_id='${relationshipId}'`))).toBe(before + 1);
   expect(sql(`select to_char(scheduled_at at time zone '${TZ}', 'YYYY-MM-DD HH24:MI') from calendar_workouts where relationship_id='${relationshipId}' order by scheduled_at desc limit 1`)).toBe(`${day} 10:30`);
   await end("T29", "coach", { source: "journeys.spec" });
@@ -61,12 +61,12 @@ test("a weekly workout is booked once for all its weeks", async ({ page }) => {
   const day = localIso(2);
   await login(page, coach);
   await page.goto(`/coach/calendar?w=${day}&rel=${relationshipId}`);
-  await page.waitForLoadState("networkidle");
-  await page.getByLabel("תאריך").first().fill(day);
-  await page.getByLabel("שעה").first().fill("10:30");
-  await page.getByLabel("חזרה").selectOption("4");
-  await page.getByRole("button", { name: "שיבוץ", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "שובצו 4 אימונים" })).toBeVisible();
+  const form = page.getByRole("form", { name: "אימון חדש" });
+  await form.getByLabel("תאריך").fill(day);
+  await form.getByLabel("שעה").selectOption("10:30");
+  await form.getByLabel("חזרה").selectOption("4");
+  await form.getByRole("button", { name: "קביעת האימון" }).click();
+  await expect(page.locator(".undo-bar")).toContainText("נקבעו 4 אימונים");
   const booked = sql(`select string_agg(to_char(scheduled_at at time zone '${TZ}', 'YYYY-MM-DD HH24:MI'), ',' order by scheduled_at)
     from calendar_workouts where relationship_id='${relationshipId}' and to_char(scheduled_at at time zone '${TZ}', 'HH24:MI')='10:30'`).split(",");
   expect(booked).toEqual([0, 7, 14, 21].map((n) => `${addDaysIso(day, n)} 10:30`));

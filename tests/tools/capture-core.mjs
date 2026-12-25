@@ -38,7 +38,7 @@ for (const w of widths) {
     await p.goto(base + "/coach"); await shot(p, "1-coach-dashboard", w);
     await p.goto(base + "/coach/clients"); await shot(p, "2-clients", w);
     await p.goto(base + "/coach/programs"); const hrefs = await p.locator("a[href^='/coach/programs/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    const href = hrefs.find((h) => /^\/coach\/programs\/[0-9a-f-]{36}$/.test(h)); if (!href) throw new Error("no program row to capture");
+    const href = hrefs.find((h) => /^\/coach\/programs\/for\/[0-9a-f-]{36}$/.test(h)); if (!href) throw new Error("no program row to capture");
     await p.goto(base + href); await shot(p, "3-program-builder", w); await ctx.close(); }
   { const { ctx, p } = await session(cred.trainee_noa, w);
     await p.goto(base + "/app"); await shot(p, "4-trainee-home", w);

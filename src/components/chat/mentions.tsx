@@ -3,14 +3,14 @@ import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { attempt } from "@/lib/attempt";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, workoutTime } from "@/lib/dates";
 import { ExerciseDemo } from "@/components/exercise-demo";
 import { Icon } from "@/components/ui/icons";
 import { mentionOptions } from "./actions";
 
 export type Mention = { kind: "exercise" | "workout"; id: string; title: string; at?: string | null; demo?: string | null; instructions?: string | null };
 export const maxMentions = 10;
-const when = (at: string) => `${formatDate(at, { weekday: "short", day: "numeric", month: "numeric" })} · ${formatTime(at)}`;
+const when = (at: string) => `${formatDate(at, { weekday: "short", day: "numeric", month: "numeric" })} · ${workoutTime(at)}`;
 const same = (a: Mention, b: Mention) => a.kind === b.kind && a.id === b.id;
 
 /** What a message points to. A workout opens its own page; an exercise opens its explanation here. */

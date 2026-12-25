@@ -31,7 +31,12 @@ select format(
     when tablename='invitations' then
     $x$(case when to_jsonb(t)->>'cancelled_at' is null then to_jsonb(t)-'cancelled_at' else to_jsonb(t) end)::text$x$
     when tablename='calendar_workouts' then
-    $x$(case when to_jsonb(t)->>'series_id' is null then to_jsonb(t)-'series_id' else to_jsonb(t) end)::text$x$
+    -- kind has no single default: rows of before the column get it from the membership.
+    $x$((case when to_jsonb(t)->>'series_id' is null then to_jsonb(t)-'series_id' else to_jsonb(t) end)-'kind'
+      -(case when to_jsonb(t)->>'duration_minutes'='60' then 'duration_minutes' else '' end)
+      -(case when to_jsonb(t)->>'has_time'='true' then 'has_time' else '' end))::text$x$
+    when tablename='group_sessions' then
+    $x$(case when to_jsonb(t)->>'duration_minutes'='60' then to_jsonb(t)-'duration_minutes' else to_jsonb(t) end)::text$x$
     when tablename='programs' then
     -- "reusable" is filled from the assignments when it is added, so it is left out as a whole.
     $x$(to_jsonb(t)-'reusable'-case when to_jsonb(t)->>'archived_at' is null then 'archived_at' else '' end

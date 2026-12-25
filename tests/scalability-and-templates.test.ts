@@ -1,25 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { categories, outline } from "../src/lib/programs/training";
+import { parts, splits } from "../src/lib/programs/training";
 import { buildSyntheticManifest } from "./load/synthetic-generator.mjs";
 
-describe("training template outlines", () => {
-  const sampleLibrary = [
-    { id: "11111111-1111-4111-a111-111111111111", name: "סקוואט", category: "רגליים" },
-    { id: "22222222-2222-4222-a222-222222222222", name: "לחיצת חזה", category: "חזה" },
-    { id: "33333333-3333-4333-a333-333333333333", name: "חתירה", category: "גב" },
-    { id: "44444444-4444-4444-a444-444444444444", name: "דדליפט", category: "רגליים" },
-  ];
-
-  it("populates starter exercise groups for all 10 categories when library is supplied", () => {
-    expect(categories).toHaveLength(10);
-    for (const cat of categories) {
-      const w = outline(cat, sampleLibrary);
-      expect(w.length).toBeGreaterThan(0);
-      for (const workout of w) {
-        expect(workout.groups.length).toBeGreaterThan(0);
-        expect(workout.groups[0].exercises[0].exercise_id).toBeTruthy();
-      }
-    }
+describe("the workouts a new program starts with", () => {
+  it("gives each kind the asked number of workouts, and a name or an empty one to fill", () => {
+    expect(splits.map((s) => s.key)).toEqual(["full", "upper_lower", "push_pull", "free"]);
+    for (const { key } of splits) for (const n of [1, 3, 8]) expect(parts(key, n)).toHaveLength(n);
+    expect(parts("upper_lower", 4).map(([name]) => name).every(Boolean)).toBe(true);
+    expect(parts("free", 2).map(([name]) => name).some(Boolean)).toBe(false);
   });
 });
 

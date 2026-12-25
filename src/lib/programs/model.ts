@@ -1,17 +1,26 @@
-// Program builder model + validation mirroring publish_program_v1 / validate_set_prescription
-// (supabase/migrations/20261130000300_training.sql). The server remains authoritative.
-export type GroupType = "regular" | "superset" | "drop_set" | "giant_set";
-/** Numbers stay as typed while editing ("8." is on its way to 8.5) and become numbers on publishing. */
-export type SetRx = { reps: number | string; rest_seconds: number | string; rpe?: number | string; rir?: number | string; notes?: string };
+// Program builder model + validation mirroring snapshot_program_recipe / validate_set_prescription
+// (supabase/migrations/20261227100000_exercise_measures.sql, 20261227110000_programs_for_a_trainee.sql). The server remains authoritative.
+export type GroupType = "regular" | "superset" | "triset" | "drop_set" | "giant_set";
+export type Typed = number | string;
+/** Numbers stay as typed while editing ("8." is on its way to 8.5) and become numbers on sending.
+ *  A set is measured in repetitions, in a range (`reps_max` too) or in seconds (`seconds` instead of `reps`). */
+export type SetRx = { reps?: Typed; reps_max?: Typed; seconds?: Typed; rest_seconds: Typed; rpe?: Typed; rir?: Typed; notes?: string };
 export type ExerciseRx = { uid: string; exercise_id: string; name: string; sets: SetRx[] };
 export type Group = { uid: string; type: GroupType; exercises: ExerciseRx[] };
-export type Workout = { uid: string; key: string; name: string; classification: string; groups: Group[] };
+/** `id` stays with a workout for good, also when its letter or name changes: booked dates follow it. */
+export type Workout = { uid: string; id?: string; key: string; name: string; classification: string; groups: Group[] };
+export type StoredWorkout = { id?: string; key: string; name: string; classification: string; groups: { type: GroupType; exercises: { exercise_id: string; display_name?: string; sets: SetRx[] }[] }[] };
+export type Measure = "reps" | "range" | "seconds";
 
+export const MAX_WORKOUTS = 8, MAX_SETS = 50;
 export const classifications: [string, string][] = [
   ["full_body", "גוף מלא"], ["upper_body", "פלג גוף עליון"], ["lower_body", "פלג גוף תחתון"], ["push", "דחיפה"], ["pull", "משיכה"], ["legs", "רגליים"], ["cardio", "קרדיו"], ["mobility", "מוביליטי"], ["other", "אחר"],
 ];
-export const groupLabels: Record<GroupType, string> = { regular: "תרגיל רגיל", superset: "סופר-סט", drop_set: "דרופ-סט", giant_set: "ג׳ייאנט-סט" };
-export const groupRule: Record<GroupType, string> = { regular: "תרגיל אחד", superset: "בדיוק 2 תרגילים ברצף", drop_set: "תרגיל אחד עם 2 סטים לפחות", giant_set: "4 עד 12 תרגילים ברצף" };
+export const groupLabels: Record<GroupType, string> = { regular: "תרגיל רגיל", superset: "סופר-סט", triset: "שלושה ברצף", drop_set: "דרופ-סט", giant_set: "ג׳ייאנט-סט" };
+
+export const letter = (i: number) => i < 26 ? String.fromCharCode(65 + i) : `W${i + 1}`;
+/** Exercises that are done in a row are named after how many they are. */
+export const linked = (n: number): GroupType => n === 1 ? "regular" : n === 2 ? "superset" : n === 3 ? "triset" : "giant_set";
 
 export function groupProblem(g: Group): string | null {
   const n = g.exercises.length;
@@ -19,21 +28,29 @@ export function groupProblem(g: Group): string | null {
   if (g.type === "drop_set" && n !== 1) return "דרופ-סט כולל תרגיל אחד.";
   if (g.type === "drop_set" && g.exercises[0] && g.exercises[0].sets.length < 2) return "בדרופ-סט צריך לפחות 2 סטים.";
   if (g.type === "superset" && n !== 2) return "סופר-סט כולל בדיוק 2 תרגילים.";
+  if (g.type === "triset" && n !== 3) return "שלושה ברצף כולל בדיוק 3 תרגילים.";
   if (g.type === "giant_set" && (n < 4 || n > 12)) return "ג׳ייאנט-סט כולל 4 עד 12 תרגילים.";
   return null;
 }
 
-const numeric = (v: number | string | undefined) => v === undefined || String(v).trim() === "" ? null : Number(String(v).replace(",", "."));
+export const numeric = (v: Typed | null | undefined) => v === undefined || v === null || String(v).trim() === "" ? null : Number(String(v).replace(",", "."));
+const has = (v: Typed | null | undefined) => v !== undefined && v !== null;
+export const measureOf = (s: SetRx): Measure => has(s.seconds) ? "seconds" : has(s.reps_max) ? "range" : "reps";
+const whole = (v: Typed | undefined, min: number, max: number) => { const n = numeric(v); return n !== null && Number.isInteger(n) && n >= min && n <= max; };
 
-export function setProblem(s: SetRx): string | null {
-  const reps = numeric(s.reps), rest = numeric(s.rest_seconds), rpe = numeric(s.rpe), rir = numeric(s.rir);
-  if (reps === null || !Number.isInteger(reps) || reps < 1 || reps > 1000) return "חזרות: מספר שלם בין 1 ל-1000";
-  if (rest === null || !Number.isInteger(rest) || rest < 0 || rest > 3600) return "מנוחה: 0 עד 3600 שניות";
-  if (rpe !== null && !(rpe >= 1 && rpe <= 10)) return "RPE בין 1 ל-10";
-  if (rir !== null && (!Number.isInteger(rir) || rir < 0 || rir > 20)) return "RIR בין 0 ל-20";
-  if (s.notes && s.notes.length > 2000) return "הערה ארוכה מדי";
+/** The first field of a set that cannot be sent as it is. */
+export function wrongField(s: SetRx): [keyof SetRx, string] | null {
+  if (has(s.seconds)) { if (!whole(s.seconds, 1, 3600)) return ["seconds", "שניות: מספר שלם בין 1 ל-3600"]; }
+  else if (!whole(s.reps, 1, 1000)) return ["reps", "חזרות: מספר שלם בין 1 ל-1000"];
+  else if (has(s.reps_max) && (!whole(s.reps_max, 1, 1000) || numeric(s.reps_max)! <= numeric(s.reps)!)) return ["reps_max", "טווח חזרות: המספר השני צריך להיות גדול מהראשון"];
+  if (!whole(s.rest_seconds, 0, 3600)) return ["rest_seconds", "מנוחה: 0 עד 3600 שניות"];
+  const rpe = numeric(s.rpe), rir = numeric(s.rir);
+  if (rpe !== null && !(rpe >= 1 && rpe <= 10)) return ["rpe", "RPE בין 1 ל-10"];
+  if (rir !== null && (!Number.isInteger(rir) || rir < 0 || rir > 20)) return ["rir", "RIR בין 0 ל-20"];
+  if (s.notes && s.notes.length > 2000) return ["notes", "הערה ארוכה מדי"];
   return null;
 }
+export const setProblem = (s: SetRx) => wrongField(s)?.[1] ?? null;
 
 export function validate(name: string, workouts: Workout[]): string[] {
   const errs: string[] = [];
@@ -44,7 +61,6 @@ export function validate(name: string, workouts: Workout[]): string[] {
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(w.key)) errs.push(`מזהה אימון "${w.key}" לא תקין (אותיות לטיניות וספרות).`);
     if (keys.has(w.key)) errs.push(`המזהה ${w.key} מופיע פעמיים.`);
     keys.add(w.key);
-    if (!w.name.trim()) errs.push(`לאימון ${w.key} חסר שם.`);
     if (!w.groups.length) errs.push(`באימון ${w.key} אין תרגילים.`);
     w.groups.forEach((g, i) => {
       const p = groupProblem(g); if (p) errs.push(`${w.key} · קבוצה ${i + 1}: ${p}`);
@@ -54,11 +70,14 @@ export function validate(name: string, workouts: Workout[]): string[] {
   return [...new Set(errs)];
 }
 
+/** A workout without a name is called by its letter. */
 export function toPayload(workouts: Workout[]) {
   return workouts.map((w) => ({
-    key: w.key, name: w.name.trim(), classification: w.classification,
+    ...(w.id ? { id: w.id } : {}), key: w.key, name: w.name.trim() || `אימון ${w.key}`, classification: w.classification,
     groups: w.groups.map((g) => ({ type: g.type, exercises: g.exercises.map((e) => ({ exercise_id: e.exercise_id, sets: e.sets.map((s) => {
-      const out: Record<string, unknown> = { reps: numeric(s.reps), rest_seconds: numeric(s.rest_seconds) };
+      const out: Record<string, unknown> = { rest_seconds: numeric(s.rest_seconds) };
+      if (has(s.seconds)) out.seconds = numeric(s.seconds);
+      else { out.reps = numeric(s.reps); if (has(s.reps_max)) out.reps_max = numeric(s.reps_max); }
       const rpe = numeric(s.rpe), rir = numeric(s.rir);
       if (rpe !== null) out.rpe = rpe;
       if (rir !== null) out.rir = rir;
@@ -69,7 +88,7 @@ export function toPayload(workouts: Workout[]) {
 }
 
 /** Converts a stored program version (published JSON) back into editable state. */
-export function fromStored(workouts: { key: string; name: string; classification: string; groups: { type: GroupType; exercises: { exercise_id: string; display_name?: string; sets: SetRx[] }[] }[] }[], uid: () => string): Workout[] {
-  return workouts.map((w) => ({ uid: uid(), key: w.key, name: w.name, classification: w.classification,
+export function fromStored(workouts: StoredWorkout[], uid: () => string): Workout[] {
+  return workouts.map((w) => ({ uid: uid(), ...(w.id ? { id: w.id } : {}), key: w.key, name: w.name, classification: w.classification,
     groups: w.groups.map((g) => ({ uid: uid(), type: g.type, exercises: g.exercises.map((e) => ({ uid: uid(), exercise_id: e.exercise_id, name: e.display_name ?? "תרגיל", sets: e.sets.map((s) => ({ ...s })) })) })) }));
 }

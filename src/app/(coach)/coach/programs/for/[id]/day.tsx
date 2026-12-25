@@ -1,0 +1,100 @@
+"use client";
+import { useRef, useState } from "react";
+import { Icon } from "@/components/ui/icons";
+import { isUniform } from "@/lib/programs/line";
+import { MAX_SETS, measureOf, wrongField, type ExerciseRx, type Group, type SetRx, type Workout } from "@/lib/programs/model";
+import { withCount } from "@/lib/programs/edit";
+import type { Choice } from "@/server/programs";
+import { Thumb } from "./picker";
+
+export type Actions = {
+  name: (value: string) => void; copy: () => void; remove: () => void; pick: () => void;
+  move: (from: number, to: number) => void; menu: (exercise: string) => void; more: (exercise: string) => void; split: (group: number) => void;
+  sets: (exercise: string, change: (sets: SetRx[]) => SetRx[]) => void;
+};
+const CopyIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" /><path d="M15.5 5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1" /></svg>;
+export const rowName = (g: Group) => g.exercises.length === 2 ? "סופר סט, מבצעים ברצף" : g.exercises.length === 3 ? "שלושה ברצף" : `${g.exercises.length} תרגילים ברצף`;
+
+export function Day({ w, current, only, library, usual, act }: { w: Workout; current: boolean; only: boolean; library: Map<string, Choice>; usual: string; act: Actions }) {
+  const list = useRef<HTMLDivElement>(null);
+  /** Drag by the handle. The menu and the arrow keys do the same without dragging. */
+  function drag(e: React.PointerEvent<HTMLButtonElement>, from: number) {
+    if (e.button > 0 || !list.current) return;
+    const grip = e.currentTarget, blocks = [...list.current.children] as HTMLElement[], me = blocks[from], start = e.pageY, gap = me.offsetHeight + 12;
+    const middle = blocks.map((b) => { const r = b.getBoundingClientRect(); return r.top + r.height / 2 + scrollY; });
+    let to = from;
+    grip.setPointerCapture(e.pointerId);
+    me.classList.add("is-dragged");
+    const move = (m: PointerEvent) => {
+      const by = m.pageY - start;
+      me.style.transform = `translateY(${by}px)`;
+      const edge = middle[from] + by + Math.sign(by) * (gap - 12) / 2;
+      to = middle.filter((v, i) => i !== from && v < edge).length;
+      blocks.forEach((b, i) => { if (b !== me) b.style.transform = i < from && i >= to ? `translateY(${gap}px)` : i > from && i <= to ? `translateY(${-gap}px)` : ""; });
+    };
+    const end = (m: PointerEvent) => {
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", end);
+      grip.removeEventListener("pointercancel", end);
+      me.classList.remove("is-dragged");
+      for (const b of blocks) b.style.transform = "";
+      if (m.type === "pointerup") act.move(from, to);
+      grip.focus({ preventScroll: true });
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", end);
+    grip.addEventListener("pointercancel", end);
+  }
+  const grip = (g: Group, i: number, name: string, inside?: React.ReactNode) => <button type="button" className="pp-grip" data-k={`g-${g.uid}`} aria-label={`שינוי המקום של ${name}. אפשר גם עם החצים למעלה ולמטה`}
+    onPointerDown={(e) => drag(e, i)} onKeyDown={(e) => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); act.move(i, i + (e.key === "ArrowUp" ? -1 : 1)); }}>
+    <Icon name="menu" size={18} />{inside}</button>;
+
+  return <section className={`pp-day ${current ? "is-current" : ""}`} id={`day-${w.uid}`} aria-label={`אימון ${w.key}`}>
+    <div className="pp-day__h">
+      <label className="pp-day__n"><span>אימון <bdi>{w.key}</bdi></span><input value={w.name} maxLength={160} placeholder="שם האימון" onChange={(e) => act.name(e.target.value)} /></label>
+      <button type="button" className="pp-icb" aria-label={`שכפול אימון ${w.key}`} title="שכפול האימון" onClick={act.copy}><CopyIcon /></button>
+      <button type="button" className="pp-icb" aria-label={`מחיקת אימון ${w.key}`} title={only ? "אימון יחיד: המחיקה מרוקנת אותו" : "מחיקת האימון"} onClick={act.remove}><Icon name="trash" size={20} /></button>
+    </div>
+    {w.groups.length ? <div className="pp-blocks" ref={list}>{w.groups.map((g, i) => { const row = g.exercises.length > 1;
+      return <div key={g.uid} className={`pp-block ${row ? "is-row" : ""}`}>
+        {row && <div className="pp-block__h">{grip(g, i, "הרצף")}<span>{rowName(g)}</span><button type="button" className="pp-link" onClick={() => act.split(i)}>פירוק</button></div>}
+        {g.exercises.map((e) => <Exercise key={e.uid} e={e} drop={g.type === "drop_set"} info={library.get(e.exercise_id)} act={act} handle={row ? undefined : (thumb) => grip(g, i, e.name, thumb)} />)}
+      </div>; })}</div>
+      : <div className="pp-none"><Icon name="dumbbell" size={28} /><b>עוד אין תרגילים</b><span>הם נכנסים עם {usual}, לפי הקבוע שלך.</span></div>}
+    <button type="button" className="btn btn--quiet pp-add" data-k={`add-${w.uid}`} onClick={act.pick} aria-label={`הוספת תרגילים לאימון ${w.key}`}><Icon name="plus" />הוספת תרגילים</button>
+  </section>;
+}
+
+const said = (sets: SetRx[], write: (s: SetRx) => unknown) => sets.map((s) => String(write(s) ?? "")).join(", ");
+
+function Exercise({ e, drop, info, act, handle }: { e: ExerciseRx; drop: boolean; info?: Choice; act: Actions; handle?: (thumb: React.ReactNode) => React.ReactNode }) {
+  const s = e.sets[0], same = isUniform(e.sets), by = measureOf(s), wrong = e.sets.map(wrongField).find(Boolean)?.[0];
+  const all = (change: Partial<SetRx>) => act.sets(e.uid, (sets) => sets.map((x) => ({ ...x, ...change })));
+  const field = (key: "reps" | "reps_max" | "seconds" | "rest_seconds", label: string) => <input inputMode="numeric" maxLength={4} value={String(s[key] ?? "")} data-f={key} aria-label={`${label}, ${e.name}`}
+    aria-invalid={wrong === key || undefined} onFocus={(ev) => ev.target.select()} onChange={(ev) => all({ [key]: ev.target.value.replace(/\D/g, "") })} />;
+  const amounts = !e.sets.every((x) => measureOf(x) === by && String(x.reps) === String(s.reps) && String(x.reps_max) === String(s.reps_max) && String(x.seconds) === String(s.seconds));
+  const rests = !e.sets.every((x) => String(x.rest_seconds) === String(s.rest_seconds));
+  const unit = by === "seconds" ? "שניות" : "חזרות", thumb = <Thumb of={info} />;
+  const extra = [info?.archived && "התרגיל בארכיון", drop && "דרופ-סט, מורידים משקל בין הסטים",
+    ...(same || !amounts && !rests ? [s.rpe !== undefined && String(s.rpe).trim() && `RPE ${s.rpe}`, s.rir !== undefined && String(s.rir).trim() && `להשאיר ${s.rir} חזרות ברזרבה`, s.notes?.trim()] : ["יש הבדלים בין הסטים"])].filter(Boolean).join(" · ");
+  const open = (label: string, value: string, bad: boolean) => <button type="button" className={bad ? "is-bad" : ""} onClick={() => act.more(e.uid)} aria-label={`${label} בכל סט, ${e.name}: ${value}`}><span>{label}</span><b dir="ltr">{value}</b></button>;
+  return <div className="pp-ex" id={`ex-${e.uid}`}>
+    <div className="pp-ex__t">{handle ? handle(thumb) : thumb}<b><bdi>{e.name}</bdi></b>
+      <button type="button" className="pp-icb pp-dots" data-k={`m-${e.uid}`} aria-label={`עוד אפשרויות, ${e.name}`} onClick={() => act.menu(e.uid)}><Icon name="more" size={22} /></button></div>
+    <div className="pp-nums">
+      <Count sets={e.sets.length} name={e.name} change={(n) => act.sets(e.uid, (sets) => withCount(sets, n))} />
+      {amounts ? open(unit, said(e.sets, (x) => x.seconds ?? (x.reps_max === undefined ? x.reps : `${x.reps}–${x.reps_max}`)), wrong === "reps" || wrong === "reps_max" || wrong === "seconds")
+        : by === "range" ? <div className="pp-range" role="group" aria-label={`טווח חזרות, ${e.name}`}><span>חזרות</span><div dir="ltr">{field("reps", "חזרות, מ־")}<i aria-hidden="true">–</i>{field("reps_max", "חזרות, עד")}</div></div>
+        : <label><span>{unit}</span>{field(by, unit)}</label>}
+      {rests ? open("מנוחה, שנ׳", said(e.sets, (x) => x.rest_seconds), wrong === "rest_seconds") : <label><span>מנוחה, שנ׳</span>{field("rest_seconds", "מנוחה בשניות")}</label>}
+    </div>
+    {extra && <p className="pp-note">{extra}</p>}
+  </div>;
+}
+
+/** The number of sets. An empty or impossible number goes back to what there is, so that no set is lost by a slip. */
+function Count({ sets, name, change }: { sets: number; name: string; change: (n: number) => void }) {
+  const [text, setText] = useState<string | null>(null);
+  return <label><span>סטים</span><input inputMode="numeric" maxLength={2} value={text ?? String(sets)} data-f="sets" aria-label={`סטים, ${name}`} onFocus={(e) => e.target.select()} onBlur={() => setText(null)}
+    onChange={(e) => { const typed = e.target.value.replace(/\D/g, ""), n = Number(typed); setText(typed); if (n >= 1 && n <= MAX_SETS) change(n); }} /></label>;
+}
