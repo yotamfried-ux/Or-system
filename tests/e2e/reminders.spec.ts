@@ -55,7 +55,7 @@ test("the coach chooses the reminders, and takes a choice back", async ({ page }
   await page.goto("/coach/settings/reminders");
   const now = () => sql(`select workout_lead||' '||workout_changes||' '||followup||' '||measurements from or_private.reminder_settings where coach_id='${coach.id}'`);
   await expect(page.getByRole("radio", { name: "יום לפני" })).toBeChecked();
-  await page.getByText("שלוש שעות לפני", { exact: true }).click();
+  await page.getByRole("radio", { name: "שלוש שעות לפני", exact: true }).click();
   await expect(page.locator(".undo-bar")).toContainText("נשמר");
   expect(now()).toBe("hours true true true");
   await page.getByRole("switch", { name: "לשלוח מייל כשהגיע הזמן למדידה" }).click();

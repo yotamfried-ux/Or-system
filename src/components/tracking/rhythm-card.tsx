@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { guideTo } from "@/components/required-guide";
 import { Choices, See, useAutosave } from "@/components/ui/choices";
 import { measureKinds, measureLabel, presetOf, presets, rhythmText, unitLimit, type MeasureKind, type Rhythm, type RhythmVersion } from "@/lib/rhythm";
@@ -56,6 +56,7 @@ function Every({ kind, value, set }: { kind: MeasureKind; value?: Rhythm; set: (
   const [every, setEvery] = useState(String(value?.every ?? 3));
   const [unit, setUnit] = useState<keyof typeof units>(value && value.unit !== "off" ? value.unit : "week");
   const input = useRef<HTMLInputElement>(null);
+  const id = useId();
   return <form className="stack-sm" noValidate onSubmit={(e) => {
     e.preventDefault();
     const n = Number(every);
@@ -63,8 +64,8 @@ function Every({ kind, value, set }: { kind: MeasureKind; value?: Rhythm; set: (
     set({ every: n, unit });
   }}>
     <div className="set-pair">
-      <label className="field set-label">כל<input ref={input} className="input" type="number" inputMode="numeric" min={1} max={unitLimit[unit]} required value={every} onChange={(e) => setEvery(e.target.value)} aria-label={`${legend[kind]}: כל כמה`} /></label>
-      <label className="field set-label">יחידה<select className="select" value={unit} onChange={(e) => setUnit(e.target.value as typeof unit)} aria-label={`${legend[kind]}: יחידה`}>{Object.entries(units).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+      <div className="field"><label className="set-label" htmlFor={id}>כל</label><input id={id} ref={input} className="input" type="number" inputMode="numeric" min={1} max={unitLimit[unit]} required value={every} onChange={(e) => setEvery(e.target.value)} aria-label={`${legend[kind]}: כל כמה`} /></div>
+      <div className="field"><label className="set-label" htmlFor={id + "u"}>יחידה</label><select id={id + "u"} className="select" value={unit} onChange={(e) => setUnit(e.target.value as typeof unit)} aria-label={`${legend[kind]}: יחידה`}>{Object.entries(units).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
     </div>
     <button className="btn btn--quiet btn--sm" style={{ justifySelf: "start" }}>שמירה</button>
   </form>;

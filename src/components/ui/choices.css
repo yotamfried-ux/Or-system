@@ -16,7 +16,6 @@
 .set-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .set-pair .input, .set-pair .select { padding-inline: 10px; min-width: 0; }
 .set-label { font-weight: 600; font-size: 15px; }
-.set-label > * { font-weight: 400; }
 .set-rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
 @media (max-width: 359px) { .set-pair { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .sw__track, .sw__track::after { transition: none; } }

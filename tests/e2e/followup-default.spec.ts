@@ -9,6 +9,7 @@ test("one follow-up schedule covers every trainee, and a personal one replaces i
   test.setTimeout(120000);
   const { coach, relationshipId: id } = await coachAndTrainee();
   member(id);
+  sql(`insert into or_private.owner_grants(profile_id) values ('${coach.id}')`);
   sql(`update onboarding set birth_date=(or_private.today()-interval '24 years')::date,age_years=null where relationship_id='${id}'`);
   const rows = () => sql(`select coalesce(string_agg(tier||':'||cadence||':'||also_monthly||':'||enabled,' ' order by tier),'') from checkin_schedules where coach_id='${coach.id}' and tier is not null`);
   await login(page, coach);
@@ -21,7 +22,7 @@ test("one follow-up schedule covers every trainee, and a personal one replaces i
   expect(rows()).toBe("basic:monthly:false:true group:monthly:false:true personal:monthly:false:true premium:weekly:true:true");
   await all.getByLabel("בשעה").fill("09:30");
   await expect(all).toContainText("בשעה 09:30");
-  await all.getByText("פעם בשבועיים", { exact: true }).click();
+  await all.getByRole("radio", { name: "פעם בשבועיים", exact: true }).click();
   await expect.poll(rows).toContain("basic:fortnightly:false:true");
   // Taking it back returns only the last choice.
   await saved.getByRole("button", { name: "ביטול" }).click();
@@ -43,16 +44,16 @@ test("one follow-up schedule covers every trainee, and a personal one replaces i
   const personal = page.locator("#followup");
   await expect(personal.getByRole("radio", { name: "כמו לכולם" })).toBeChecked();
   await expect(personal).toContainText("בשעה 09:30");
-  await personal.getByText("תזמון אישי", { exact: true }).click();
-  await personal.getByText("פעם בשבוע", { exact: true }).click();
+  await personal.getByRole("radio", { name: "תזמון אישי", exact: true }).click();
+  await personal.getByRole("radio", { name: "פעם בשבוע", exact: true }).click();
   await expect(personal).toContainText("שאלון שבועי שייך למסלול PREMIUM");
   await expect.poll(() => sql(`select cadence||' '||any_plan||' '||enabled from checkin_schedules where relationship_id='${id}'`)).toBe("weekly true true");
   await reflow(page, "personal follow-up");
   await auditState(page, "personal follow-up");
-  await personal.getByText("בלי שאלון קבוע", { exact: true }).click();
+  await personal.getByRole("radio", { name: "בלי שאלון קבוע", exact: true }).click();
   await expect(personal).toContainText("לא מגיע שאלון קבוע.");
   await expect.poll(() => sql(`select enabled from checkin_schedules where relationship_id='${id}'`)).toBe("f");
-  await personal.getByText("כמו לכולם", { exact: true }).click();
+  await personal.getByRole("radio", { name: "כמו לכולם", exact: true }).click();
   await expect.poll(() => sql(`select count(*) from checkin_schedules where relationship_id='${id}'`)).toBe("0");
 });
 
@@ -66,8 +67,8 @@ test("a questionnaire is sent by hand, once, and the trainee fills in a weekly o
   member(id);
   await page.reload();
   const panel = page.locator("#followup");
-  await panel.getByText("תזמון אישי", { exact: true }).click();
-  await panel.getByText("פעם בשבוע", { exact: true }).click();
+  await panel.getByRole("radio", { name: "תזמון אישי", exact: true }).click();
+  await panel.getByRole("radio", { name: "פעם בשבוע", exact: true }).click();
   await expect.poll(() => sql(`select cadence from checkin_schedules where relationship_id='${id}'`)).toBe("weekly");
   await panel.getByRole("button", { name: "לשלוח שאלון עכשיו" }).click();
   await expect(panel.getByRole("status")).toContainText("השאלון נשלח");

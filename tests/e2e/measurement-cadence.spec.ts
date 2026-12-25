@@ -18,24 +18,24 @@ test("coach intervals persist independently and trainee entries reschedule notif
     await tab.goto(profile);
     await expect(kind(tab,"שקילה").getByRole("radio",{name:/כמו לכולם \(פעם בשבוע\)/})).toBeChecked();
   }
-  await kind(page,"היקפים").getByText("פעם בשבועיים",{exact:true}).click();
+  await kind(page,"היקפים").getByRole("radio", { name: "פעם בשבועיים", exact: true }).click();
   await expect(page.locator(".undo-bar")).toContainText("נשמר");
-  await kind(stale,"שקילה").getByText("פעם בחודש",{exact:true}).click();
+  await kind(stale,"שקילה").getByRole("radio", { name: "פעם בחודש", exact: true }).click();
   await expect(stale.locator("#measuring").getByRole("alert")).toContainText("הנתונים השתנו בינתיים");
   await expect(kind(stale,"שקילה").getByRole("radio",{name:/כמו לכולם/})).toBeChecked();
   await stale.close();
   // Any number of days, weeks or months. What cannot be accepted leads back to its field.
-  await kind(page,"תמונות התקדמות").getByText("אחר",{exact:true}).click();
+  await kind(page,"תמונות התקדמות").getByRole("radio", { name: "אחר", exact: true }).click();
   const every=page.getByLabel("תמונות התקדמות: כל כמה");
   await page.getByLabel("תמונות התקדמות: יחידה").selectOption("month");
   await every.fill("13");
   await page.locator("#measuring").getByRole("button",{name:"שמירה"}).click();
   await expect(every).toBeFocused();
-  await expect(page.locator("[data-gap-note]")).toContainText("מספר בין 1 ל־12");
+  await expect(page.locator("[data-gap-note]")).toHaveAttribute("data-gap-note","מספר בין 1 ל־12");
   await every.fill("2");
   await page.locator("#measuring").getByRole("button",{name:"שמירה"}).click();
   await expect(page.locator("#measuring")).toContainText("תמונות פעם בחודשיים");
-  await kind(page,"שקילה").getByText("פעם בחודש",{exact:true}).click();
+  await kind(page,"שקילה").getByRole("radio", { name: "פעם בחודש", exact: true }).click();
   await expect(page.locator("#measuring")).toContainText("משקל פעם בחודש");
   await page.locator(".undo-bar").getByRole("button",{name:"ביטול"}).click();
   await expect(kind(page,"שקילה").getByRole("radio",{name:/כמו לכולם/})).toBeChecked();

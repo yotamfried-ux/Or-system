@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { attempt } from "@/lib/attempt";
 import { cadenceLabel, nextOccurrence } from "@/lib/cadence";
 import { formatDate, formatTime, localDate } from "@/lib/dates";
@@ -57,6 +57,7 @@ export function FollowupCard({ rel = null, value: initial, premium = false, acti
 export function Later({ label, type, value, min, max, save }: { label: string; type: "date" | "time"; value: string; min?: string; max?: string; save: (value: string) => void }) {
   const [text, setText] = useState(value);
   const input = useRef<HTMLInputElement>(null);
+  const id = useId();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const settle = (left: boolean) => {
@@ -66,9 +67,9 @@ export function Later({ label, type, value, min, max, save }: { label: string; t
     if (box.validity.valid && box.value) return save(box.value);
     if (left) guideTo(box, !box.value ? type === "date" ? "צריך לבחור תאריך" : "צריך לבחור שעה" : "אפשר לבחור מהיום והלאה");
   };
-  return <label className="field set-label">{label}
-    <input ref={input} className="input" type={type} required min={min} max={max} value={text}
-      onChange={(e) => { setText(e.target.value); clearTimeout(timer.current); timer.current = setTimeout(() => settle(false), 1200); }} onBlur={() => settle(true)} /></label>;
+  return <div className="field"><label className="set-label" htmlFor={id}>{label}</label>
+    <input id={id} ref={input} className="input" type={type} required min={min} max={max} value={text}
+      onChange={(e) => { setText(e.target.value); clearTimeout(timer.current); timer.current = setTimeout(() => settle(false), 1200); }} onBlur={() => settle(true)} /></div>;
 }
 
 function SendNow({ rel }: { rel: string }) {
