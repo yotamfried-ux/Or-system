@@ -22,14 +22,11 @@ const notices: Record<string, [string, string]> = {
   code: ["warn", "עבר יותר מדי זמן מאז הזנת הסיסמה. נכנסים שוב, ואז מזינים את הקוד מהאפליקציה."],
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; link?: string; activated?: string; email?: string; signedout?: string; code?: string; area?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; link?: string; activated?: string; email?: string; signedout?: string; code?: string }> }) {
   // A signed-in visitor goes straight to the area the database role allows (temporary password: its change form).
   const s = await getAnySession();
   const sp = await searchParams;
   if (s) redirect(s.mustChangePassword ? homeFor(s) : safeNext(sp.next, s.role));
-  // Asked for one area while the browser is signed in to the other: the form opens and says who stays connected.
-  const area = sp.area === "coach" || sp.area === "trainee" ? sp.area : null;
-  const connected = area ? await getAnySession(area === "coach" ? "trainee" : "coach") : null;
   const quick = (await requestIdentity()).quick.offered();
   const gate = await registrationGate();
   const key = sp.activated ? "activated" : sp.reset === "done" ? "reset" : sp.link === "expired" ? "link"
@@ -50,12 +47,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <form action={demoLogin.bind(null, "newbie")}><button className="btn btn--sm btn--quiet">כמתאמנת חדשה</button></form>
           </div>
         </div>
-      )}
-      {connected && (
-        <p className="banner banner--info" role="status"><Icon name="info" size={18} /><span>
-          {area === "coach" ? "כדי להיכנס לאזור המאמנת, יש להזין את פרטי חשבון המאמנת. " : "כדי להיכנס לאזור האישי, יש להזין את פרטי חשבון המתאמן. "}
-          החשבון של <bdi>{connected.displayName ?? connected.email}</bdi> נשאר מחובר. <Link href={homeFor(connected)}>{area === "coach" ? "לאזור האישי" : "לאזור המאמנת"}</Link>
-        </span></p>
       )}
       {notice && <p className={`banner banner--${notice[0]}`} role="status"><Icon name={notice[0] === "ok" ? "check" : "info"} size={18} />{notice[1]}</p>}
       {quick && <QuickLogin next={sp.next ?? ""} />}

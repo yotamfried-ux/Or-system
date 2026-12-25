@@ -10,12 +10,12 @@ test("owner sees the exact previously sent aggregate and receipt, regular coach 
   const account=await createAccount("pi","בדיקת דוחות",true);
   await login(page,account);
   await page.goto("/coach/settings/privacy");
-  const panel=page.locator('section[aria-labelledby="pi-t"]');
-  await expect(page.getByRole("heading",{name:"פרטיות ומשפטי",exact:true})).toBeVisible();
+  const panel=page.locator('#pi-t');
   await expect(panel).toHaveCount(0);
   sql(`insert into or_private.owner_grants(profile_id) values('${account.id}')`);
   try {
     await page.reload();
+    await panel.getByText("נתוני שימוש ודוחות מחקר").click();
     await expect(panel.getByText(/25 מתוך 60/)).toBeVisible();
     await panel.getByText("שדות הדוח המלאים").click();
     expect(JSON.parse(await panel.locator("pre").innerText())).toEqual(body);

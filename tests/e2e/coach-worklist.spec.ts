@@ -85,7 +85,7 @@ test("the first steps lead a new coach on, and leave after the first planned wor
   await login(page, coach);
   await page.goto("/coach");
   const first = page.getByRole("region", { name: "צעדים ראשונים" });
-  await expect(first.getByRole("link")).toHaveCount(4);
+  await expect(first.getByRole("link")).toHaveCount(3);
   await expect(first.getByRole("link", { name: /הזמנת מתאמנת/ })).toContainText("בוצע");
   await expect(first.getByRole("link", { name: /תוכנית ראשונה/ })).toContainText("לביצוע");
   await workoutToday(coach, relationshipId);
@@ -99,15 +99,29 @@ test("the settings are one short list, and an old address still arrives", async 
   await login(page, coach);
   const rows = page.getByRole("navigation", { name: "נושאי ההגדרות" }).getByRole("link");
   await page.goto("/coach/settings");
-  await expect(rows, "training, privacy and the account for a coach who does not own the business").toHaveCount(3);
-  expect((await page.goto("/coach/settings/prices"))!.status()).toBe(404);
+  await expect(rows, "follow-up, workout defaults and the account for a coach who does not own the business").toHaveCount(3);
+  for (const key of ["prices", "privacy", "leads"]) expect((await page.goto(`/coach/settings/${key}`))!.status(), key).toBe(404);
   await rpc(admin, "grant_owner_v1", { p_profile_id: coach.id });
   await page.goto("/coach/settings");
-  await expect(rows).toHaveCount(8);
-  await expect(rows.filter({ hasText: "התראות" })).toContainText(/\d\d:\d\d–\d\d:\d\d/);
-  await page.goto("/coach/settings#nt-t");
-  await page.waitForURL("**/coach/settings/alerts#nt-t");
-  await expect(page.getByRole("heading", { name: "העדפות התראה ושעות שקט" })).toBeVisible();
+  await expect(rows.filter({ hasText: /מחירון|הזזה וביטול/ })).toHaveCount(2);
+  await expect(rows.filter({ hasText: /אתר|עסק|פרטיות|שקט|פניות/ }), "nothing about the site, the business details, legal texts or quiet hours").toHaveCount(0);
+  await page.goto("/coach/settings#bk-t");
+  await page.waitForURL("**/coach/settings/moves#bk-t");
+  for (const gone of ["business", "alerts", "website"]) {
+    await page.goto(`/coach/settings/${gone}`);
+    await expect(page).toHaveURL(/\/coach\/settings$/);
+  }
   await page.goto("/coach/settings?stage=new");
   await page.waitForURL("**/coach/settings/leads?stage=new");
+});
+
+test("a privacy request waits on the home page, and its page is reached from there", async ({ page }) => {
+  const { coach, trainee } = await coachAndTrainee();
+  await rpc(admin, "grant_owner_v1", { p_profile_id: coach.id });
+  sql(`insert into privacy_requests(id,requester_id,kind,details) values(gen_random_uuid(),'${trainee.id}','export','בדיקה')`);
+  await login(page, coach);
+  await page.goto("/coach");
+  await page.getByRole("link", { name: /פרטיות/ }).click();
+  await expect(page).toHaveURL(/\/coach\/settings\/privacy$/);
+  await expect(page.getByRole("heading", { level: 1, name: "בקשות פרטיות" })).toBeVisible();
 });

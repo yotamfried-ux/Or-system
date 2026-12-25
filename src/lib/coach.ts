@@ -250,10 +250,10 @@ export async function openEnds(client: PoolClient, owner: boolean) {
       (select count(*)::int from bare) as unplanned,
       (select jsonb_agg(x) from (select id,name from bare order by name,id limit 3) x) as names`,[localDate(new Date())]);
   const leads=owner?(await client.query<{n:number}>("select (landing_leads_v1('new',0,1)->>'total')::int as n")).rows[0].n:0;
-  const business=owner&&!r.booked&&(await client.query<{done:boolean}>("select or_private.setting_page('profile',0)->>'current' is not null as done")).rows[0].done;
-  return {leads,expired:r.expired,unplanned:r.unplanned,names:r.names??[],
+  const privacy=owner?(await client.query<{n:number}>("select or_private.open_privacy_requests() as n")).rows[0].n:0;
+  return {leads,privacy,expired:r.expired,unplanned:r.unplanned,names:r.names??[],
     /** The first steps, until the first workout is planned. */
-    start:r.booked?null:{business,program:r.program,invited:r.invited}};
+    start:r.booked?null:{program:r.program,invited:r.invited}};
 }
 
 export async function todayAgenda(client:PoolClient,page:number) {

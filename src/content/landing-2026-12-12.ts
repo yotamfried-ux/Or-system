@@ -87,7 +87,7 @@ export const quiz = {
   questions: [
     { id: "goal", q: "מה הכי חשוב לך עכשיו?", a: [{ id: "strength", label: "להתחזק" }, { id: "start", label: "להתחיל להתאמן" }, { id: "technique", label: "לדייק טכניקה" }, { id: "return", label: "לחזור אחרי הפסקה" }] },
     { id: "experience", q: "מה הניסיון שלך באימוני כוח?", a: [{ id: "none", label: "מתחילה מאפס" }, { id: "some", label: "קצת ניסיון" }, { id: "regular", label: "מתאמנת קבוע" }] },
-    { id: "days", q: "כמה ימים בשבוע ריאלי לך להתאמן?", a: [{ id: "2", label: "2" }, { id: "3", label: "3" }, { id: "4", label: "4 ומעלה" }] },
+    { id: "days", q: "כמה ימים בשבוע ריאלי לך להתאמן?", a: [{ id: "1", label: "1" }, { id: "2", label: "2" }, { id: "3", label: "3" }, { id: "4", label: "4 ומעלה" }] },
     // Dec 12: replaces the previous question 4 ("איפה תרצי להתאמן?" בבית / במכון / פרונטלי עם אור).
     { id: "where", q: "איפה הכי מתאים להתאמן?", a: [
       { id: "online", label: "בבית או במכון, לבד" },

@@ -4,9 +4,7 @@ import { signOutAction } from "@/app/(auth)/actions";
 export const metadata = { title: "תפריט" };
 const places: [string, IconName, string, string][] = [
   ["/coach/reports", "chart", "דוחות העסק", "הכנסות, תשלומים וייצוא"],
-  ["/coach/settings/leads", "inbox", "פניות מהאתר", "מי השאירה פרטים"],
-  ["/coach/settings/website", "globe", "האתר", "הדף הציבורי, עריכה ופרסום"],
-  ["/coach/settings", "settings", "הגדרות", "אימונים, הזמנות, מחירון ושעות שקט"],
+  ["/coach/settings", "settings", "הגדרות", "הזזה וביטול, מעקב, אימונים ומחירון"],
   ["/coach/account", "user", "החשבון שלי", "שם, סיסמה וכניסה"],
 ];
 /** Everything outside the bottom bar. */

@@ -36,6 +36,49 @@ test("two independent editors cannot overwrite the same exercise", async ({page,
   } finally { await other.close(); }
 });
 
+test("only missing instructions or a missing demonstration are marked, and a video is uploaded in the editor", async ({page}) => {
+  const coach = await createAccount("library", "בדיקת מאגר", true);
+  sql(`insert into or_private.owner_grants(profile_id) values('${coach.id}') on conflict do nothing;
+    insert into public.exercises(id,coach_id,name,name_en,category,instructions) values
+    (gen_random_uuid(),'${coach.id}','שלם','Goblet Squat','רגליים','יורדים ועולים.'),
+    (gen_random_uuid(),'${coach.id}','בלי הדגמה','','גב','מושכים.'),
+    (gen_random_uuid(),'${coach.id}','ריק','','גב','')`);
+  await login(page, coach);
+  await page.goto("/coach/programs/exercises");
+  const row = (name: string) => page.locator(".ex-item").filter({ has: page.locator("b", { hasText: new RegExp(`^${name}$`) }) });
+  await expect(row("שלם").locator(".ex-gap")).toHaveCount(0); // no alternative and no equipment are not a gap
+  await expect(row("בלי הדגמה").locator(".ex-gap")).toHaveText("חסר: הדגמה");
+  await expect(row("ריק").locator(".ex-gap")).toHaveText("חסר: הנחיות והדגמה");
+  await expect(page.getByText(/כיסוי|ממתינים להשלמת/)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "לארכיון" })).toBeVisible();
+
+  await row("בלי הדגמה").locator("summary").click();
+  await page.getByRole("button", { name: "עריכת בלי הדגמה" }).click();
+  const dialog = page.getByRole("dialog"), pick = dialog.getByLabel("העלאת סרטון");
+  await pick.setInputFiles({ name: "long.mp4", mimeType: "video/mp4", buffer: Buffer.alloc(25 * 1024 * 1024) });
+  await expect(dialog.getByRole("alert")).toContainText("עד 24 מ״ב");
+  await pick.setInputFiles({ name: "row.mp4", mimeType: "video/mp4", buffer: Buffer.from("not a video at all, only text") });
+  await expect(dialog).toContainText("row.mp4");
+  await dialog.getByRole("button", { name: "שמירה" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("הקובץ לא נפתח");
+  expect(sql(`select count(*) from exercise_videos v join exercises e on e.id=v.exercise_id where e.coach_id='${coach.id}'`)).toBe("0");
+  const video = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypisom"), Buffer.alloc(64)]);
+  await dialog.getByLabel("בחירת סרטון אחר").setInputFiles({ name: "row.mp4", mimeType: "video/mp4", buffer: video });
+  await page.screenshot({ path: test.info().outputPath("editor.png") });
+  // Only https addresses without a port are saved, and the test site has neither.
+  await page.route("**/api/v1/media", async (route) => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(201);
+    await route.fulfill({ status: 201, json: { url: (await response.json()).url.replace(/^http:..[^/]+/, "https://app.example.test") } });
+  });
+  await dialog.getByRole("button", { name: "שמירה" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(row("בלי הדגמה").locator(".ex-gap")).toHaveCount(0);
+  const url = sql(`select v.url from exercise_videos v join exercises e on e.id=v.exercise_id where e.coach_id='${coach.id}' and v.reviewed_at is not null`);
+  expect(url).toMatch(/\/api\/v1\/demos\/[0-9a-f-]{36}\.mp4$/);
+  await page.screenshot({ path: test.info().outputPath("library.png"), fullPage: true });
+});
+
 test("catalog and assignment search reach late records without losing the draft",async ({page})=>{
   const coach=await createAccount("pages","בדיקת דפדוף",true);
   sql(`insert into public.exercises(id,coach_id,name,category)
@@ -55,7 +98,7 @@ test("catalog and assignment search reach late records without losing the draft"
   await page.goto("/coach/programs/exercises?page=9999");
   await expect(page.locator(".ex-item")).toHaveCount(11);
   await expect(page.getByText("Exercise 1001",{exact:true})).toBeVisible();
-  await expect(page.locator(".ex-coverage")).toContainText("חסר ציוד: 0");
+  await expect(page.locator(".page-head")).toContainText("1001 תרגילים");
   await page.goto("/coach/programs/new");
   await page.getByLabel("שם התוכנית").fill("טיוטת בדיקה");
   await openLibrary(page);
@@ -90,10 +133,8 @@ test("large area lists remain navigable and preserve filters across archive and 
       (gen_random_uuid(),'${coach.id}','Exercise strength','BodyWeight',null),
       (gen_random_uuid(),'${coach.id}','Exercise archived','Area 35',now())`);
   await login(page,coach);
-  await page.goto("/coach/programs/exercises?missing=1&q=Exercise&page=2");
+  await page.goto("/coach/programs/exercises?q=Exercise&page=2");
   const nav=page.getByRole("navigation",{name:"סינון לפי אזור בגוף"});
-  await expect(page.locator(".ex-coverage")).toContainText("חסר ציוד: 35");
-  await expect(page.locator(".ex-coverage")).toContainText("ללא חלופות: 35");
   await expect(nav.getByText("אזורים · עמוד 1 מתוך 3")).toBeVisible();
   await expect(page.locator(".ex-item")).toHaveCount(6);
   for(const next of [2,3]) {
@@ -109,7 +150,7 @@ test("large area lists remain navigable and preserve filters across archive and 
   await page.getByRole("link",{name:"לארכיון",exact:true}).click();
   await expect(page.locator(".ex-item")).toContainText("Exercise archived");
   const params=new URL(page.url()).searchParams;
-  expect(Object.fromEntries(params)).toEqual({q:"Exercise",area:"Area 35",missing:"1",archived:"1"});
+  expect(Object.fromEntries(params)).toEqual({q:"Exercise",area:"Area 35",archived:"1"});
   await page.getByRole("link",{name:"איפוס סינון"}).click();
   await expect(page).toHaveURL(/exercises\?archived=1$/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
