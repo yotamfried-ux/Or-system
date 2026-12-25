@@ -79,7 +79,7 @@ The code can enforce a policy only after a person has decided it. Until then the
 | P23 | Suppliers | Google Cloud and Resend are in use. | The agreements with them in the name of the business, and the countries where data is kept. | O10 |
 | P24 | Who owns the accounts | Written up in the [transfer guide](../handoff/client-infrastructure-transfer.md). | When the accounts move to the client, and what access the developer keeps. | O10, O15 |
 | P25 | Complaints | A trainee can write in the chat or on WhatsApp. | Where a complaint goes, how fast it is answered, and what is recorded. | O15 |
-| P26 | A price that changes around the day of joining | An agreed price is kept with the membership and never changes by itself. | A trainee was invited at one price, and the coach raised or lowered it before the trainee joined: which price counts, until when an offer holds, whether a trainee who joined shortly before a reduction gets anything back, and how the trainee is told. | O03, O14 |
+| P26 | A price that changes around the day of joining | An invitation names no price. The price is the one in force on the first day of the membership. It is copied to the membership and stays on renewal, so a later change of the price list does not touch it. If the price changes between the invitation and the first day, the new price counts, and nobody is warned. | A trainee was invited at one price, and the coach raised or lowered it before the trainee joined: which price counts, until when an offer holds, whether a trainee who joined shortly before a reduction gets anything back, and how the trainee is told. | O03, O14 |
 
 **First, before real trainees join:** P1, P3, P4, P6 and P8.
 
@@ -93,7 +93,7 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 | D2 | Is a message that was read but not answered still work to do? | No. Reading it takes it off the list. |
 | D3 | When should the application ask "is this weight right?" | More than twice the last workout and at least 20 kg above it, more than three times the other sets of today, or above 300 kg. It asks once and never blocks. |
 | D4 | Which measurements look unusual? | Limits that catch typing mistakes. They are not medical limits and are not shown as such. |
-| D5 | How often are circumferences measured? | As set for each package in the price list. The wording that trainees see needs approval. |
+| D5 | How often are weight, circumferences and photos asked for? | Weight every week, the others every month, until the coach chooses otherwise for everyone or for one trainee. |
 | D6 | May a trainee take a wrong measurement out for good? | Yes. That it happened is recorded, not what was measured. |
 | D7 | Who sees a new photo at first? | Only the trainee, until sharing is switched on. |
 | D8 | Should the coach see how hard each set really was (RPE), or a trainee's note on a set? | Not collected. |
@@ -106,6 +106,9 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 | D15 | May coaching be ended while a package is still running? | Yes, after a dialog that says what happens. Nothing is cancelled or refunded by itself (see P11 and P12). |
 | D16 | What happens to workouts that were already scheduled when coaching ends? | They stay on the calendar, and the dialog warns about them. |
 | D17 | Is the two-week questionnaire right as built? | It replaces the monthly one, without measurements or photos. PREMIUM stays weekly and monthly. |
+| D18 | A trainee turned reminders off. Which mails still arrive? | A workout that the coach moved or cancelled. Reminders, questionnaires and measurements stop. |
+| D19 | Memberships from before payments were followed: were they paid? | Not guessed. Each shows once as "לא ידוע אם שולם", outside the debts, until the coach answers. |
+| D20 | When does a trainee appear under "כדאי לפנות אליהם"? | By fixed rules that the screen explains under "למה הם מופיעים כאן?". To be reviewed after two weeks of real use. |
 
 ## Not built yet
 
