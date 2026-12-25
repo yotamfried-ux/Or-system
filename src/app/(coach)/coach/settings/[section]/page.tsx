@@ -1,22 +1,19 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {asUser} from "@/server/trainee";
 import {Catalog,PrivacyQueue} from "../owner-console";
 import {BookingEditor,type BookingSnapshot} from "../booking";
-import { LandingEditor,type Snapshot } from "../landing";
-import { PolicyPreview } from "@/components/policy";
 import { Training } from "../training";
 import { FollowupDefault } from "../followup-default";
-import { Upload } from "@/components/media";
 import Link from "next/link";
 import { LeadContact } from "../lead-contact";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
 import { formatShortDate, formatTime, localDate } from "@/lib/dates";
 import { LeadActions } from "../forms";
-import { BusinessProfileForm, NotificationPrefsForm, ProductIntelligencePanel, type BusinessSettingSnap } from "../owner-hub";
-import { sections, type Section } from "../sections";
+import { ProductIntelligencePanel } from "../owner-hub";
+import { renamed, sections, type Section } from "../sections";
 
-type Query = {catalog?:string;privacyQueue?:string;website?:string;leads?:string;stage?:string;history?:string;booking?:string};
+type Query = {catalog?:string;privacyQueue?:string;leads?:string;stage?:string;history?:string;booking?:string};
 type Props = {params:Promise<{section:string}>;searchParams:Promise<Query>};
 const closeReason: Record<string, string> = { joined: "הצטרפה", not_relevant: "לא רלוונטי", no_response: "אין מענה", duplicate: "פנייה כפולה", other: "אחר" };
 const leadState: Record<string, string> = { new: "חדשה", contacted: "חזרתי אליה", closed: "נסגרה" };
@@ -29,17 +26,18 @@ export async function generateMetadata({params}:Props) { return {title:known((aw
 
 export default async function SettingsSection({params,searchParams}:Props) {
   const s = await requireCoach();
-  const section=known((await params).section);
+  const key=(await params).section;
+  if(Object.hasOwn(renamed,key)) redirect(("/coach/settings/"+renamed[key]).replace(/\/$/,""));
+  const section=known(key);
   if(!section || (section.owner && !s.caps.owner)) notFound();
   const sp=await searchParams;
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 980, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><p className="meta"><Link href="/coach/settings">הגדרות</Link></p><h1>{section.title}</h1></div></header>
-      {section.key==="training" && <><FollowupDefault/><Training/></>}
-      {section.key==="booking" && <Booking sp={sp}/>}
+      {section.key==="tracking" && <FollowupDefault/>}
+      {section.key==="training" && <Training/>}
+      {section.key==="moves" && <Booking sp={sp}/>}
       {section.key==="prices" && <Catalog today={localDate(new Date())} current={sp.catalog}/>}
-      {section.key==="business" && <Business sp={sp}/>}
-      {section.key==="alerts" && <Alerts/>}
       {section.key==="leads" && <Leads sp={sp}/>}
       {section.key==="privacy" && <Privacy sp={sp}/>}
     </div>
@@ -55,36 +53,6 @@ async function Booking({sp}:{sp:Query}) {
         <section className="panel stack" aria-labelledby="bk-t"><div className="panel-title"><h2 id="bk-t">מדיניות הזמנות</h2></div>
           {bk?.current?.effective_from ? <p>גרסה <bdi className="num">{bk.current.version}</bdi> בתוקף מ־<bdi className="num">{formatShortDate(bk.current.effective_from)}</bdi>.</p> : <p className="muted">טרם נכנסה לתוקף מדיניות הזמנות. חלים כללי ברירת המחדל של השרת (בלי חלונות ביטול או הזזה).</p>}
           {bk?<BookingEditor snapshot={bk} page={history} status={sp.booking}/>:<p role="alert">לא ניתן לטעון את הגדרות ההזמנות.</p>}</section>
-  );
-}
-
-async function Business({sp}:{sp:Query}) {
-  const db=await requestDb();
-  const [admin,profileSet]=await Promise.all([db.rpc("landing_admin_v1", {}),setting("profile")]);
-  const snapshot=admin?.data as unknown as Snapshot|null;
-  return (
-      <>
-        <section className="panel stack" aria-labelledby="bp-t">
-          <div className="panel-title"><h2 id="bp-t">פרופיל עסקי, שפה ואזור זמן</h2></div>
-          {profileSet?.data ? <BusinessProfileForm snap={profileSet.data as unknown as BusinessSettingSnap} /> : <p role="alert">טעינת ההגדרות נכשלה. יש לרענן את הדף.</p>}
-        </section>
-        <details className="panel"><summary>נכסים לאתר ולמאגר המקצועי</summary>
-          <h3>תמונת אתר</h3><Upload kind="landing-media"/>
-          <h3>סרטון הדגמה</h3><Upload kind="professional"/>
-        </details>
-        <section className="panel stack" aria-labelledby="lp-t"><div className="panel-title"><h2 id="lp-t">דף הנחיתה</h2><Link className="meta" href="/">לצפייה בדף</Link></div>
-          {snapshot?<LandingEditor snapshot={snapshot} status={sp.website}/>:<p role="alert">טעינת הטיוטה נכשלה.</p>}</section>
-      </>
-  );
-}
-
-async function Alerts() {
-  const notifSet=await setting("notifications");
-  return (
-        <section className="panel stack" aria-labelledby="nt-t">
-          <div className="panel-title"><h2 id="nt-t">העדפות התראה ושעות שקט</h2></div>
-          {notifSet?.data ? <NotificationPrefsForm snap={notifSet.data as unknown as BusinessSettingSnap} /> : <p role="alert">טעינת ההגדרות נכשלה. יש לרענן את הדף.</p>}
-        </section>
   );
 }
 
@@ -121,37 +89,21 @@ async function Leads({sp}:{sp:Query}) {
 }
 
 async function Privacy({sp}:{sp:Query}) {
-  const s=await requireCoach();
-  if(!s.caps.owner) return <PolicyPreview/>;
-  const storeDb=await requestDb(), today=localDate(new Date());
-  const [piCtrlRes, piPrevRes, termsRes, privacyRes] = await Promise.all([
-    storeDb.rpc("pi_controls_v1"),
-    storeDb.rpc("pi_preview_v1", { p_window_start: new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 1)).toISOString().slice(0, 10) }),
-    storeDb.rpc("published_content_v1", { p_kind: "terms" }),
-    storeDb.rpc("published_content_v1", { p_kind: "privacy_notice" }),
+  const db=await requestDb(), today=localDate(new Date());
+  const [controls, preview] = await Promise.all([
+    db.rpc("pi_controls_v1"),
+    db.rpc("pi_preview_v1", { p_window_start: new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 1)).toISOString().slice(0, 10) }),
   ]);
-  const termsVersion = (termsRes?.data as {version?: number} | null)?.version;
-  const privacyVersion = (privacyRes?.data as {version?: number} | null)?.version;
   return (
       <>
-        <PolicyPreview/>
         <PrivacyQueue current={sp.privacyQueue}/>
-        <section className="panel stack" aria-labelledby="leg-t">
-          <div className="panel-title"><h2 id="leg-t">מסמכים משפטיים, פרטיות והסכמות</h2></div>
-          <div className="tiles">
-            <div className="tile"><span>תנאי שימוש בתוקף</span><b>{termsVersion ? `גרסה ${termsVersion}` : "ברירת מחדל"}</b></div>
-            <div className="tile"><span>מדיניות פרטיות בתוקף</span><b>{privacyVersion ? `גרסה ${privacyVersion}` : "ברירת מחדל"}</b></div>
-          </div>
-        </section>
-
-        <section className="panel stack" aria-labelledby="pi-t">
-          <div className="panel-title"><h2 id="pi-t">נתוני שימוש ודוחות מחקר</h2></div>
+        <details className="panel" id="pi-t"><summary>נתוני שימוש ודוחות מחקר</summary>
           <ProductIntelligencePanel
-            controls={(piCtrlRes?.data ?? null) as Parameters<typeof ProductIntelligencePanel>[0]["controls"]}
-            preview={(piPrevRes?.data ?? null) as Parameters<typeof ProductIntelligencePanel>[0]["preview"]}
+            controls={(controls?.data ?? null) as Parameters<typeof ProductIntelligencePanel>[0]["controls"]}
+            preview={(preview?.data ?? null) as Parameters<typeof ProductIntelligencePanel>[0]["preview"]}
             today={today}
           />
-        </section>
+        </details>
       </>
   );
 }

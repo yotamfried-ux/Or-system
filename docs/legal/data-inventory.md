@@ -202,6 +202,7 @@ Nothing here is sent anywhere. Removed at sign-out and when another trainee sign
 | `save_business_setting_draft_v1` | contact (business profile), booking | owner |
 | `preview_business_setting_v1` | booking | owner |
 | `publish_business_setting_v1` | contact (business profile), booking | owner |
+| `or_private.open_privacy_requests` | operational (count only) | owner |
 | `business_settings_v1` | contact (business profile), booking | owner; coach and trainee (current profile and booking only) |
 | `restrict_bookings_v1` | booking (restriction, internal reason) | owner |
 | `lift_booking_restriction_v1` | booking | owner |

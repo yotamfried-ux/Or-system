@@ -11,7 +11,7 @@ const RECS = {
 } as const;
 const GOAL = { strength: "כדי להתחזק נעקוב אחרי המשקל והחזרות.", technique: "כדי לדייק טכניקה נבחר תרגיל ונעבור עליו יחד.", start: "כדי להתחיל נתמקד בכמה תנועות בסיסיות.", return: "בחזרה מהפסקה נבנה את העומס בהדרגה." } as const;
 const XP = { none: "נכיר את הציוד צעד אחר צעד.", some: "נבנה על התרגילים שכבר מוכרים לך.", regular: "נבדוק יחד את התוכנית הקיימת." } as const;
-const DAYS = { "2": "נתכנן סביב שני ימי אימון בשבוע.", "3": "נחלק את האימונים בין שלושה ימים בשבוע.", "4": "נבחן איך לשלב אימונים ומנוחה בארבעה ימים ומעלה." } as const;
+const DAYS = { "1": "נתכנן סביב יום אימון אחד בשבוע.", "2": "נתכנן סביב שני ימי אימון בשבוע.", "3": "נחלק את האימונים בין שלושה ימים בשבוע.", "4": "נבחן איך לשלב אימונים ומנוחה בארבעה ימים ומעלה." } as const;
 
 /** Suitability questionnaire (V5). Answers stay in the browser; the visitor reviews the WhatsApp message before sending. */
 export function QuizSection() {
