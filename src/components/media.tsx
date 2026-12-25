@@ -8,7 +8,7 @@ import { requestDeletion, setSharing } from "./guide-actions";
 import "./media.css";
 
 export const angles:Record<string,string>={front:"חזית",side:"פרופיל",back:"גב"};
-export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professional"|"landing-media"}) {
+export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professional"}) {
   const video=kind==="technique_video"||kind==="professional";
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");

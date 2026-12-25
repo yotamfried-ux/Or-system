@@ -3,6 +3,7 @@
 .ct-agenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ct-agenda li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; border-radius: var(--r-row); background: var(--surface-2); }
 .ct-agenda li.is-group { background: var(--sky); }
+.ct-agenda li.is-alone { background: none; outline: 1px dashed var(--line-strong); outline-offset: -1px; }
 .ct-agenda time { font-weight: 700; font-size: 17px; }
 .ct-agenda li div { display: grid; }
 .ct-agenda a { color: var(--ink); font-weight: 700; text-decoration: none; min-height: 28px; }

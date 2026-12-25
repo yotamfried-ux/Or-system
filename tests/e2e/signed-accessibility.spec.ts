@@ -1,6 +1,6 @@
 import {test,expect,type Page} from "./test";
 import {sections as settingsSections} from "../../src/app/(coach)/coach/settings/sections";
-import {coachRoutes,traineeRoutes,onboarding,preview} from "../accessibility/inventory";
+import {coachRoutes,traineeRoutes,onboarding} from "../accessibility/inventory";
 import {auditState,reflow} from "../accessibility/check";
 import {randomUUID} from "node:crypto";
 import {admin,coachAndTrainee,login,rpc,sql,workoutToday} from "./fixtures";
@@ -13,7 +13,7 @@ async function audit(page:Page,route:string) {
     expect.soft(response?.ok(),route).toBe(true);
     expect.soft(new URL(page.url()).pathname,route).toBe(route.split("?")[0]);
     await auditState(page,label);
-    if(!route.startsWith(preview)) await expect(page.locator("main .shell__access a")).toHaveAttribute("href","/accessibility");
+    await expect(page.locator("main .shell__access a")).toHaveAttribute("href","/accessibility");
     if(route.endsWith("?invite=1")) {
       const modal=page.getByRole("dialog");
       await expect(modal).toBeVisible();
@@ -55,22 +55,12 @@ for(const role of ["coach","trainee"] as const) test("signed accessibility "+rol
   await login(page,role==="coach"?coach:trainee);
   const customer="/coach/clients/"+id;
   const routes=role==="coach"?[
-    ...coachRoutes.flatMap(path=>path.endsWith("[section]")?settingsSections.map(x=>path.replace("[section]",x.key)):path.replace("[id]",path.startsWith("/coach/programs/")?workout.programId:id)),
+    ...coachRoutes.flatMap(path=>path.endsWith("[section]")?settingsSections.map(x=>path.replace("[section]",x.key)):path.replace("[id]",path==="/coach/programs/[id]"?workout.programId:id)),
     customer+"?tab=tracking",customer+"?tab=training",customer+"?tab=membership",
-    "/coach/programs/new","/coach/clients?invite=1"]:
+    "/coach/clients?invite=1"]:
     traineeRoutes.map(path=>path.replace("[id]",path.startsWith("/app/checkin/")?check:workout.calendarId));
   for(const route of routes) {
     await audit(page,route);
-    if(route==="/coach/settings/website") {
-      const href=await page.locator('a[href^="'+preview+'?digest="]').getAttribute("href");
-      expect(href).toBeTruthy();
-      await audit(page,href!);
-      await expect(page.locator(".v5-lp")).toHaveCount(1);
-      await page.locator("main>div.panel summary").click();
-      await auditState(page,"preview text");
-      await reflow(page,"preview text");
-      await audit(page,preview);
-    }
   }
 });
 

@@ -7,13 +7,13 @@ import { demoFor } from "../demos";
 
 const toIso = (v: Date | string): string => (v instanceof Date ? v.toISOString() : v);
 
-export type WorkoutSet = { weightEntered: boolean; ordinal: number; prescribedReps: number; restSeconds: number; rpe: number | null; rir: number | null; notes: string | null; weightKg: number | null; reps: number | null; completed: boolean };
+export type WorkoutSet = { weightEntered: boolean; ordinal: number; prescribedReps: number | null; prescribedRepsMax?: number | null; prescribedSeconds?: number | null; restSeconds: number; rpe: number | null; rir: number | null; notes: string | null; weightKg: number | null; reps: number | null; seconds?: number | null; completed: boolean };
 type Coaching = {id:string; name_en:string;category:string;muscles:string;key_points:string;common_mistakes:string};
 export type WorkoutItem = {
   coaching?:Coaching;
-  id: string; groupOrder: number; exerciseOrder: number; groupType: "regular" | "superset" | "drop_set" | "giant_set"; kind: "prescribed" | "bonus";
+  id: string; groupOrder: number; exerciseOrder: number; groupType: "regular" | "superset" | "triset" | "drop_set" | "giant_set"; kind: "prescribed" | "bonus";
   exerciseId: string; prescribedExerciseId: string; name: string; instructions: string; sets: WorkoutSet[];
-  previous: { at: string; sets: { ordinal: number; weightKg: number | null; reps: number | null }[] } | null;
+  previous: { at: string; sets: { ordinal: number; weightKg: number | null; reps: number | null; seconds?: number | null }[] } | null;
   hasAlternatives: boolean; video: { url: string } | null; demo: string | null;
 };
 export type LoadedWorkout = {
@@ -110,7 +110,10 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
     const setsR = await client.query<{
       item_id: string;
       ordinal: number;
-      prescribed_reps: number;
+      prescribed_reps: number | null;
+      prescribed_reps_max: number | null;
+      prescribed_seconds: number | null;
+      seconds: number | null;
       rest_seconds: number;
       rpe: number | string | null;
       rir: number | null;
@@ -120,7 +123,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       reps: number | null;
       completed: boolean;
     }>(
-      "select item_id, ordinal, prescribed_reps, rest_seconds, rpe, rir, notes, weight_kg, weight_entered, reps, completed from workout_sets where session_id = $1 order by ordinal asc",
+      "select item_id, ordinal, prescribed_reps, prescribed_reps_max, prescribed_seconds, seconds, rest_seconds, rpe, rir, notes, weight_kg, weight_entered, reps, completed from workout_sets where session_id = $1 order by ordinal asc",
       [s.id],
     );
 
@@ -154,13 +157,13 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
     if (active) {
       const { rows } = await client.query<{
         id: string; past_at: Date | string; set_ordinal: number;
-        weight_kg: number | string | null; reps: number | null;
-      }>(`select i.id, p.past_at, p.set_ordinal, p.weight_kg, p.reps
-          from workout_items i cross join lateral prior_exercise_performance_v1(i.session_id, i.id) p
+        weight_kg: number | string | null; reps: number | null; seconds: number | null;
+      }>(`select i.id, p.past_at, p.set_ordinal, p.weight_kg, p.reps, p.seconds
+          from workout_items i cross join lateral prior_exercise_performance_v2(i.session_id, i.id) p
           where i.session_id = $1 order by i.id, p.item_order, p.exercise_order, p.set_ordinal`, [s.id]);
       for (const row of rows) {
         const result = prior.get(row.id) ?? { at: toIso(row.past_at), sets: [] };
-        result.sets.push({ ordinal: row.set_ordinal, weightKg: row.weight_kg === null ? null : Number(row.weight_kg), reps: row.reps });
+        result.sets.push({ ordinal: row.set_ordinal, weightKg: row.weight_kg === null ? null : Number(row.weight_kg), reps: row.reps, seconds: row.seconds });
         prior.set(row.id, result);
       }
     }
@@ -190,6 +193,9 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
           .map((x) => ({
             ordinal: x.ordinal,
             prescribedReps: x.prescribed_reps,
+            prescribedRepsMax: x.prescribed_reps_max,
+            prescribedSeconds: x.prescribed_seconds,
+            seconds: x.seconds,
             restSeconds: x.rest_seconds,
             rpe: x.rpe === null ? null : Number(x.rpe),
             rir: x.rir,

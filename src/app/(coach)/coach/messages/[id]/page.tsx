@@ -8,7 +8,7 @@ import { ChatThread } from "@/components/chat/thread";
 import { Icon } from "@/components/ui/icons";
 import { workoutSuggestions } from "@/lib/suggest-server";
 import { asUser } from "@/server/trainee";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, workoutTime } from "@/lib/dates";
 import { workoutName } from "@/server/coach-training";
 import { SuggestionCard } from "@/components/coach/suggestion-card";
 
@@ -28,7 +28,7 @@ export default async function CoachThread({ params,searchParams }: { searchParam
   return (
     <div className="stack" style={{ gap: 12, maxWidth: 860, marginInline: "auto", width: "100%" }}>
       <header className="page-head">
-        <div><p className="meta"><Link href="/coach/messages">הודעות</Link></p><h1>שיחה עם <bdi>{c.name}</bdi></h1>{next && <p className="meta">האימון הבא: <Link href={`/coach/clients/${id}?tab=training`}><bdi>{next.name}</bdi>, {formatDate(next.at, { weekday: "short", day: "numeric", month: "numeric" })} <bdi className="num">{formatTime(next.at)}</bdi></Link></p>}</div>
+        <div><p className="meta"><Link href="/coach/messages">הודעות</Link></p><h1>שיחה עם <bdi>{c.name}</bdi></h1>{next && <p className="meta">האימון הבא: <Link href={`/coach/clients/${id}?tab=training`}><bdi>{next.name}</bdi>, {formatDate(next.at, { weekday: "short", day: "numeric", month: "numeric" })} <bdi className="num">{workoutTime(next.at)}</bdi></Link></p>}</div>
         <Link className="btn btn--quiet" href={`/coach/clients/${id}`}><Icon name="user" />לפרופיל</Link>
       </header>
       <SuggestionCard items={suggestions} relationshipId={id} />

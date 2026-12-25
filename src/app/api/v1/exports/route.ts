@@ -15,7 +15,7 @@ export const maxDuration = 60;
 const body = z.object({
   id: z.uuid(),
   preview:z.union([z.literal(true),z.string().regex(/^[a-f0-9]{64}$/)]).optional(),
-  kind: z.enum(["customers", "financial"]),
+  kind: z.enum(["customers", "financial", "business"]),
   filters: z.record(z.string().max(40), z.union([z.string().max(100), z.number().int()])).default({}),
   columns: z.array(z.string().regex(/^[a-z_]{1,40}$/)).min(1).max(20),
 }).strict();

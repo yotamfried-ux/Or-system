@@ -121,20 +121,15 @@ test("verification guard refuses staging, remote hosts and connection overrides"
   for(const url of [safe+"?host=remote",safe.replace("or_verify","or_review_db"),safe.replace("127.0.0.1","example.com")]) assert.throws(()=>isolatedDatabase(url));
 });
 
-test("template structures are independent and require actual prescriptions",async()=>{
-  const {outline,categories}=await import("../src/lib/programs/training.ts");
+test("a new program starts from separate workouts and requires exercises",async()=>{
+  const {parts,splits}=await import("../src/lib/programs/training.ts");
   const {validate}=await import("../src/lib/programs/model.ts");
-  assert.equal(categories.length,10);
-  assert.ok(categories.includes("נשים") && categories.includes("גברים"));
-  for(const category of categories) {
-    const base=outline(category);
-    assert.ok(base.length);
-    assert.ok(validate(category,base).length);
-    base[0].name="edited";
-    assert.notEqual(outline(category)[0].name,"edited");
+  for(const {key,count,label} of splits) {
+    const made=parts(key,count).map(([name,classification],i)=>({uid:String(i),key:String.fromCharCode(65+i),name,classification,groups:[]}));
+    assert.equal(made.length,count);
+    assert.ok(validate(label,made).length);
   }
-  assert.deepEqual(outline("Push/Pull/Legs").map(w=>w.classification),["push","pull","legs"]);
-  assert.deepEqual(outline("unknown"),[]);
+  assert.deepEqual(parts("push_pull",3).map(([,c])=>c),["push","pull","legs"]);
 });
 
 test("client copy retains each source line and table row across the content modules",()=>{

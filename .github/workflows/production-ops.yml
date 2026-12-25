@@ -128,6 +128,12 @@ jobs:
                 jq -c '[.status.traffic[] | {revisionName,percent,tag}]'
             }
             report "Application revisions" revisions
+            # Which file stores the application was told about: names of settings only, never their values.
+            stores() {
+              gcloud run services describe "$CLOUD_RUN_SERVICE" --project="$GCP_PROJECT" --region="$GCP_REGION" --format=json |
+                jq -c '[.spec.template.spec.containers[0].env[]? | select((.value // "") != "") | .name | select(test("^GCS_[A-Z]+_BUCKET$"))] | sort'
+            }
+            report "File stores in use" stores
             # Proves that the deployment can match the built image to what Cloud Run records.
             built_image() {
               source scripts/ops/platform-image.sh

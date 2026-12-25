@@ -36,6 +36,7 @@ const env = {
   GCS_TECHNIQUE_BUCKET:"synthetic-technique",
   GCS_MEDICAL_BUCKET:"synthetic-medical",
   GCS_SITE_BUCKET:"synthetic-site",
+  GCS_PROFESSIONAL_BUCKET:"synthetic-professional",
   OR_TEST_DB_URL: process.env.OR_REVIEW_DB_URL,
   APP_ORIGIN: `http://127.0.0.1:${port}`,
   OR_TEST_APP_URL: `http://127.0.0.1:${port}`,

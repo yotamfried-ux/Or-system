@@ -4,6 +4,7 @@ import { requestDb } from "@/lib/db/server";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 import { addDaysIso, localDate } from "@/lib/dates";
 import { asUser } from "@/server/trainee";
+import { isUuid } from "@/lib/uuid";
 
 export async function startWorkout(calendarWorkoutId: string): Promise<ActionResult<{ sessionId: string }>> {
   const storeDb = await requestDb();
@@ -25,5 +26,13 @@ export async function saveProtein(relationshipId: string, day: string, grams: nu
     }
   } catch (error) { return toActionError(error as { code?: string; message: string }); }
   revalidatePath("/app");
+  return { ok: true, data: null };
+}
+
+/** The trainee saw that a new program is ready. */
+export async function programSeen(ids: string[]): Promise<ActionResult<null>> {
+  if (!Array.isArray(ids) || ids.length > 20 || !ids.every(isUuid)) return toActionError(null);
+  try { await asUser((db) => db.query("select public.mark_notification_read_v1(id) from unnest($1::uuid[]) as n(id)", [ids])); }
+  catch (error) { return toActionError(error as { code?: string; message: string }); }
   return { ok: true, data: null };
 }

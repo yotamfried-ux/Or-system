@@ -3,124 +3,126 @@ import {randomUUID} from "node:crypto";
 import {admin,rpc,sql} from "../e2e/fixtures";
 import {synthetic} from "../../scripts/verify/fixture.mjs";
 
-test("isolated owner reviews a plan, sets reminders, publishes and retires the version",async({page,baseURL})=>{
+test("a price reaches the public page on its day without publishing",async({page,baseURL})=>{
   expect(process.env.ISOLATED_CATALOG_TEST).toBe("1");
   expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
-  const code="p"+randomUUID().slice(0,8);
-  const title="מסלול בדיקה "+code;
-  const owner=await synthetic(code+"@e2e.or.test",randomUUID(),true,true);
+  const plan=randomUUID(), name="מסלול "+plan.slice(0,8);
+  const owner=await synthetic("price"+plan.slice(0,8)+"@e2e.or.test",randomUUID(),true,true);
   await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
   await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
   await page.goto("/coach/settings/prices");
   const catalog=page.locator("#catalog");
-  await catalog.getByText("יצירת מסלול",{exact:true}).click();
-  const form=catalog.locator("form").filter({has:page.locator("input[name=code]")});
-  await form.locator("[name=code]").fill(code);
-  await form.locator("[name=title]").fill(title);
-  await form.locator("[name=price]").fill("123.45");
-  await form.getByRole("button").click();
-  const draft=catalog.getByText(title+" · גרסה 1 · טיוטה",{exact:true});
-  await expect(draft).toBeVisible();
-  await catalog.getByText("תדירות מדידות · "+title).click();
-  const cadence=catalog.locator("details").filter({has:page.getByText("תדירות מדידות · "+title,{exact:true})}).locator("form");
-  await cadence.locator("[name=weight]").fill("8");
-  await cadence.locator("[name=circ]").fill("35");
-  await cadence.getByRole("button").click();
-  await expect.poll(()=>sql(`select weight_days||'/'||circumference_days from or_private.measurement_cadence c join public.plans p on p.id=c.plan_id where p.code='${code}'`)).toBe("8/35");
-  await page.reload();
-  await draft.click();
-  const publish=catalog.locator("details").filter({has:page.getByText(title+" · גרסה 1 · טיוטה",{exact:true})}).locator("form").filter({has:page.locator("input[value=publish]")});
-  await publish.locator("textarea").fill("בדיקה בסביבה מבודדת");
-  await publish.getByRole("button").click();
-  await expect(publish.locator("[name=confirmed]:invalid")).toHaveCount(1);
-  const version=()=>sql(`select state||'/'||price_minor from public.plan_versions v join public.plans p on p.id=v.plan_id where p.code='${code}'`);
-  expect(version()).toBe("draft/12345");
-  await publish.locator("[name=confirmed]").check();
-  await publish.getByRole("button").click();
-  await expect.poll(version).toBe("published/12345");
-  await page.reload();
-  const published=catalog.getByText(title+" · גרסה 1 · פורסם",{exact:true});
-  await published.click();
-  const retire=catalog.locator("details").filter({has:page.getByText(title+" · גרסה 1 · פורסם",{exact:true})}).locator("form").filter({has:page.locator("input[value=retire]")});
-  await retire.locator("[name=end]").fill(sql("select (now() at time zone 'Asia/Jerusalem')::date + 2"));
-  await retire.locator("[name=confirmed]").check();
-  await retire.getByRole("button").click();
-  await expect.poll(version).toBe("retired/12345");
+  await catalog.locator("summary",{hasText:"הוספת מסלול"}).click();
+  const add=catalog.locator("details[open]");
+  await add.getByLabel("שם המסלול").fill(name);
+  await add.getByLabel("מחיר בשקלים").fill("321");
+  await add.getByLabel("המחיר הוא").selectOption("month");
+  await add.getByRole("button",{name:"הוספת המסלול"}).click();
+  const row=catalog.locator("details").filter({has:page.locator("summary",{hasText:name})});
+  await expect(row.locator("summary")).toContainText("321");
+  const live=sql("select live_version_id from landing_state");
+  const code=sql(`select p.code from plans p join plan_versions v on v.plan_id=p.id where v.title='${name}'`);
+  const version=randomUUID();
+  sql(`insert into landing_versions(id,version,content,content_sha256,draft_revision,published_by) select '${version}',coalesce(max(version),0)+1,
+    coalesce((select content from landing_versions where id=${live?`'${live}'`:"null"}),'{}')||'{"sections":["services","plans","contact"],"plans":[{"code":"${code}","show_price":true}]}',repeat('0',64),0,'${owner.id}' from landing_versions`);
+  sql(`insert into landing_state(id,live_version_id) values(1,'${version}') on conflict(id) do update set live_version_id='${version}'`);
+  try {
+    await page.goto("/");
+    await expect(page.getByText("321").locator("xpath=..")).toContainText("לחודש");
+    await page.goto("/coach/settings/prices");
+    await row.locator("summary").click();
+    await row.getByLabel("מחיר בשקלים").fill("654");
+    await row.getByRole("button",{name:"שמירת השינוי"}).click();
+    await expect(row.locator("summary")).toContainText("654");
+    await page.goto("/");
+    await expect(page.getByText("654")).toBeVisible();
+    expect(sql("select live_version_id from landing_state")).toBe(version);
+  } finally {sql(`update landing_state set live_version_id=${live?`'${live}'`:"null"} where id=1`);}
 });
 
-test("owner profile and quiet hours persist, competing editors cannot replace the new version",async({page,baseURL})=>{
+test("quiet hours still hold measurement reminders at night, and competing editors cannot replace a new version",async()=>{
   expect(process.env.ISOLATED_CATALOG_TEST).toBe("1");
-  expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
-  const name="עסק בדיקה "+randomUUID().slice(0,8);
   const owner=await synthetic(randomUUID()+"@e2e.or.test",randomUUID(),true,true);
   await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
-  await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
-  const second=await page.context().newPage();
-  await Promise.all([page.goto("/coach/settings/business"),second.goto("/coach/settings/business")]);
-  await second.locator("#bp-name").fill("טיוטה ישנה");
-  await page.locator("#bp-name").fill(name);
-  await page.locator("#bp-phone").fill("");
-  await page.locator("#bp-email").fill("");
-  await page.getByRole("button",{name:"שמירה ופרסום פרופיל"}).click();
-  await expect(page.getByText("פרופיל העסק פורסם ונשמר.")).toBeVisible();
-  await second.getByRole("button",{name:"שמירה ופרסום פרופיל"}).click();
-  await expect(second.getByText(/הנתונים השתנו בינתיים/)).toBeVisible();
-  await second.close();
-  await page.reload();
-  await expect(page.locator("#bp-name")).toHaveValue(name);
-  await page.goto("/coach/settings/alerts");
-  await page.locator("#nt-s").fill("23:15");
-  await page.locator("#nt-e").fill("09:15");
-  await page.getByRole("button",{name:"שמירת העדפות התראה"}).click();
-  await expect(page.getByText("העדפות ההתראות נשמרו.")).toBeVisible();
-  await page.reload();
-  await expect(page.locator("#nt-s")).toHaveValue("23:15");
-  await expect(page.locator("#nt-e")).toHaveValue("09:15");
-  expect(sql("select (or_private.effective_setting('profile',now())).settings->>'business_name'")).toBe(name);
+  const id=randomUUID(), quiet=(end:string)=>({quiet_hours:{start:"23:15",end}});
+  const save=(revision:number|null,end:string)=>rpc<{revision:number}>(owner.client,"save_business_setting_draft_v1",
+    {p_category:"notifications",p_version_id:id,p_expected_revision:revision,p_settings:quiet(end)});
+  const first=await save(null,"08:15"), second=await save(first.revision,"09:15");
+  await expect(save(first.revision,"10:15")).rejects.toThrow();
+  await rpc(owner.client,"publish_business_setting_v1",{p_version_id:id,p_expected_revision:second.revision,p_effective_from:new Date().toISOString(),p_reason:"בדיקה בסביבה מבודדת"});
   expect(sql("select or_private.measurement_quiet((or_private.today()+1+time '09:14') at time zone 'Asia/Jerusalem')")).toBe("t");
   expect(sql("select or_private.measurement_quiet((or_private.today()+1+time '09:15') at time zone 'Asia/Jerusalem')")).toBe("f");
 });
 
-test("booking review preserves windows, rejects stale publication and restores an immutable version as draft",async({page,baseURL})=>{
+test("each booking rule is saved in one press, can be taken back, and leaves everything else as it was",async({page,context,baseURL})=>{
   test.setTimeout(210000);
   expect(process.env.ISOLATED_CATALOG_TEST).toBe("1");
   expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
   const owner=await synthetic("booking"+randomUUID()+"@e2e.or.test",randomUUID(),true,true);
   await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
   await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
-  const draft=randomUUID();
-  const settings={modes:{group:{availability:{"0":[["09:00","12:00"]]},min_interval_minutes:30}},
-    exception_dates:["2031-01-03"],approval_required:true,no_show:{auto_restrict_after:3}};
-  await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:draft,p_expected_revision:null,p_settings:settings});
-  await page.goto("/coach/settings/booking");
-  const panel=page.locator('[aria-labelledby="bk-t"]');
-  await panel.getByText("עריכת טיוטת מדיניות הזמנות",{exact:false}).click();
-  await expect(panel.locator('[name="group.day0"]')).toHaveValue("09:00-12:00");
-  await panel.locator('[name="group.capacity"]').fill("12");
-  await panel.getByText("שמירת טיוטה לבדיקה",{exact:true}).click();
-  await expect(panel.getByRole("status")).toContainText("הטיוטה נשמרה");
-  const stored=()=>JSON.parse(sql(`select settings from business_setting_versions where id='${draft}'`));
-  expect(stored()).toMatchObject({...settings,modes:{group:{...settings.modes.group,capacity:12}}});
-  const publish=async()=>{
-    await panel.locator('[name="reason"]').fill("אישור סינתטי לבדיקה");
-    await panel.locator('[name="date"]').fill(sql("select (now() at time zone 'Asia/Jerusalem')::date"));
-    await panel.locator('[name="confirm"]').check();
-    await panel.getByRole("button",{name:"פרסום מדיניות ההזמנות"}).click();
-  };
-  await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:draft,p_expected_revision:1,p_settings:settings});
-  await publish();
-  await expect(panel.getByRole("alert")).toBeVisible();
-  expect(sql(`select state from business_setting_versions where id='${draft}'`)).toBe("draft");
-  // The refusal keeps the form open with the typed reason, shows the newer draft and asks to confirm it again.
-  await expect(panel.locator('[name="confirm"]')).not.toBeChecked();
-  await expect(panel.locator('[name="reason"]')).toHaveValue("אישור סינתטי לבדיקה");
-  await publish();
-  await expect(panel.getByRole("status")).toContainText("הגרסה פורסמה");
-  await panel.getByText("היסטוריית מדיניות ההזמנות",{exact:true}).click();
-  await panel.locator("summary").filter({hasText:"בתוקף מ־"}).first().click();
-  await panel.getByRole("button",{name:"שחזור כטיוטה חדשה"}).click();
-  await expect(panel.getByRole("status")).toContainText("הטיוטה נשמרה");
-  expect(sql(`select count(*) from business_setting_versions a join business_setting_versions b
-    on a.settings=b.settings and a.id<>b.id where a.id='${draft}' and a.state='published' and b.state='draft' and b.category='booking'`)).toBe("1");
-  expect(stored()).toEqual(settings);
+  // What the previous screen left: a published version, with parts that no screen shows any more, and an open draft.
+  const kept={modes:{group:{availability:{"0":[["09:00","12:00"]]},min_interval_minutes:30},personal:{min_interval_minutes:90}},no_show:{auto_restrict_after:3}};
+  const first=randomUUID();
+  await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:first,p_expected_revision:null,p_settings:kept});
+  await rpc(owner.client,"publish_business_setting_v1",{p_version_id:first,p_expected_revision:0,p_effective_from:new Date().toISOString(),p_reason:"בדיקה בסביבה מבודדת"});
+  await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:randomUUID(),p_expected_revision:null,p_settings:{approval_required:true}});
+  const now=()=>JSON.parse(sql("select settings from or_private.effective_setting('booking',now())"));
+  const undo=page.locator(".undo-bar"), see=page.locator(".bs-see");
+
+  await page.goto("/coach/settings/moves");
+  expect(now()).toEqual(kept);
+  await expect(page.getByRole("radio",{name:"המתאמנת לבד"})).toBeChecked();
+  await page.getByRole("radio",{name:"לפחות 24 שעות"}).check();
+  await expect(see).toContainText("לפחות בעוד 24 שעות");
+  expect(now()).toEqual({...kept,modes:{...kept.modes,personal:{min_interval_minutes:90,min_lead_minutes:1440}}});
+  await page.getByRole("radio",{name:"שבועיים"}).check();
+  await expect(see).toContainText("עד שבועיים קדימה");
+  await page.getByRole("button",{name:/^הסרה/}).click();
+  await expect(page.getByText("כללים קודמים שעדיין חלים")).toHaveCount(0);
+  expect(now().modes.personal).toEqual({min_lead_minutes:1440,horizon_days:14});
+  await page.getByRole("radio",{name:"רק אני"}).check();
+  await expect(see).toContainText("כותבים לה");
+  expect(now().approval_required).toBe(true);
+  await undo.getByRole("button",{name:"ביטול",exact:true}).click();
+  await expect(page.getByRole("radio",{name:"המתאמנת לבד"})).toBeChecked();
+  expect(now().approval_required??false).toBe(false);
+
+  await page.goto("/coach/settings/hours");
+  await expect(page.getByText("עוד לא נקבעו שעות")).toBeVisible();
+  const add=async(from:string,to:string)=>{ const form=page.getByRole("form",{name:"שעות ביום ראשון"}); await form.getByLabel("משעה").selectOption(from); await form.getByLabel("עד שעה").selectOption(to); await form.getByRole("button",{name:"הוספה"}).click(); };
+  await expect(page.getByRole("button",{name:/^שבת/})).toContainText("כל שעה");
+  await page.getByRole("button",{name:/^ראשון/}).click();
+  await add("07:00","12:00"); await expect(see).toContainText("ראשון: מ־07:00 עד 12:00");
+  await expect(page.getByRole("button",{name:/^שבת/})).toContainText("סגור");
+  await add("16:00","21:00"); await expect(see).toContainText("ומ־16:00 עד 21:00");
+  await add("11:00","13:00"); await expect(page.locator(".bs-edit").getByRole("alert")).toContainText("חופפות");
+  await page.getByRole("button",{name:"אותן שעות מראשון עד חמישי"}).click();
+  await expect(see).toContainText("ראשון עד חמישי: מ־07:00 עד 12:00 ומ־16:00 עד 21:00");
+  await expect(see).toContainText("שישי ושבת: סגור");
+  expect(Object.keys(now().modes.personal.availability)).toEqual(["0","1","2","3","4"]);
+  await page.getByRole("radio",{name:"45 דקות"}).check();
+  await expect.poll(()=>now().session_minutes).toBe(45);
+
+  // Two windows: the later one is told, sees what holds now, and nothing is overwritten.
+  const other=await context.newPage();
+  await other.goto("/coach/settings/closed");
+  await page.getByRole("radio",{name:"שעה וחצי"}).check();
+  await expect.poll(()=>now().session_minutes).toBe(90);
+  const day=sql("select or_private.today()+20"),end=sql("select or_private.today()+22");
+  const close=async()=>{ await other.getByLabel("מתאריך").fill(day); await other.getByLabel("עד תאריך, כולל").fill(end); await other.getByRole("button",{name:"סגירת הימים"}).click(); };
+  await close(); await expect(other.getByRole("form").getByRole("alert")).toContainText("השתנו בינתיים");
+  expect(now().exception_dates).toBeUndefined();
+  await other.reload(); await close();
+  await expect(other.getByRole("button",{name:/^פתיחה/})).not.toHaveCount(0);
+  expect(now().exception_dates).toHaveLength(3); expect(now().session_minutes).toBe(90);
+  const holiday=other.getByRole("listitem").filter({hasText:"יום כיפור"});
+  await expect(holiday).not.toContainText("סגור");
+  await holiday.getByRole("button",{name:/^סגירה/}).click(); await expect(holiday.getByRole("button",{name:/^פתיחה/})).toBeVisible();
+  await expect.poll(()=>now().exception_dates.length).toBe(4);
+  expect(now().modes.group).toEqual(kept.modes.group); expect(now().no_show).toEqual(kept.no_show);
+  await other.goto("/coach/settings");
+  await expect(other.getByRole("link",{name:/שעות עבודה/})).toContainText("ימים ראשון עד חמישי");
+  await expect(other.getByRole("link",{name:/הזזה וביטול/})).toContainText("עד שבועיים קדימה");
+  await expect(other.getByRole("link",{name:/ימים סגורים/})).toContainText("הסגירה הבאה");
 });

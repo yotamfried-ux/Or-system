@@ -56,19 +56,18 @@ test("trainee and coach share a day: chat both ways, corrected details, and type
   } finally { await desk.close(); }
 });
 
-test("coach reports read in Hebrew: status, period and export columns that keep box and label together", async ({ page }) => {
+test("coach reports read in Hebrew: the period, and export choices that keep box and label together", async ({ page }) => {
   const { coach, relationshipId: id } = await coachAndTrainee();
   await rpc(admin, "grant_owner_v1", { p_profile_id: coach.id });
   sql(`insert into public.memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values('${randomUUID()}','${id}','basic',current_date-5,current_date+85,3,'active')`);
   await login(page, coach);
-  await page.goto("/coach/reports?compare=1");
-  const rows = page.locator("section[aria-labelledby=out-t] tbody tr");
-  if (await rows.count()) await expect(rows.first().locator("td").nth(2)).toHaveText(/^[א-ת ]+$/);
-  await expect(page.getByText(/תקופת השוואה/).first()).toHaveText(/\d{1,2}\.\d{1,2}\.\d{4} עד \d{1,2}\.\d{1,2}\.\d{4}/);
-  const boxes = page.locator(".ex-cols .ex-col");
-  expect(await boxes.count()).toBeGreaterThan(3);
+  await page.goto("/coach/reports");
+  await expect(page.locator(".rp-period p")).toHaveText(/^\d{1,2}( ב[א-ת]+)?( עד \d{1,2} ב[א-ת]+)? \d{4}, בהשוואה ל־/);
+  await page.getByRole("button", { name: "ייצוא לאקסל" }).click();
+  const boxes = page.getByRole("dialog").locator(".rp-picks label");
+  await expect(boxes).toHaveCount(3);
   for (const box of await boxes.all()) {
-    const [input, label] = [await box.locator("input").boundingBox(), await box.locator("span").boundingBox()];
+    const [input, label] = [await box.locator("input").boundingBox(), await box.locator(":scope > span").boundingBox()];
     expect(Math.abs(input!.y + input!.height / 2 - (label!.y + label!.height / 2)), "box and label share a line").toBeLessThan(6);
     expect(label!.x + label!.width, "label starts beside its box").toBeLessThanOrEqual(input!.x);
   }

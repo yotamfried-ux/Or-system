@@ -28,14 +28,16 @@ test("trainee calendar reaches tied rows years outside the former five-week wind
 });
 
 test("the coach's scheduling fields never overlap",async({page})=>{
-  const {coach}=await coachAndTrainee();
+  const {coach,relationshipId}=await coachAndTrainee();
+  await workoutToday(coach,relationshipId);
   await login(page,coach);
-  await page.goto("/coach/calendar?new=1");
+  await page.goto("/coach/calendar?new=1&rel="+relationshipId);
+  await expect(page.locator(".cal-panel .cal-when .field")).toHaveCount(3);
   for(const width of [900,1024,1280,1400,1440]) {
     await page.setViewportSize({width,height:900});
-    const outside=await page.locator(".cal-form .field").evaluateAll(fields=>fields.filter(f=>{
+    const outside=await page.locator(".cal-panel .field").evaluateAll(fields=>fields.filter(f=>{
       const box=f.getBoundingClientRect();
-      return [...f.querySelectorAll("input,select")].some(i=>{const r=i.getBoundingClientRect();return r.left<box.left-1||r.right>box.right+1;});
+      return [...f.querySelectorAll("input:not([type=radio]),select")].some(i=>{const r=i.getBoundingClientRect();return r.left<box.left-1||r.right>box.right+1;});
     }).length);
     expect(outside,`fields wider than their column at ${width}px`).toBe(0);
   }

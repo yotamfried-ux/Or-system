@@ -5,10 +5,11 @@ import { Wordmark } from "@/components/ui/brand";
 import { Icon } from "@/components/ui/icons";
 import { WaLink } from "./wa";
 import { WHATSAPP } from "@/content/business";
+import { BASIS, money } from "@/lib/price";
 import * as L from "@/content/landing-2026-12-12";
 
 export type Service = { kind: "online" | "personal" | "group"; title: string; body?: string; visible?: boolean };
-export type Plan = { code: string; tier: string; title: string; contract_months:number; session_count?:number; price_minor?:number; currency?:string; note?:string };
+export type Plan = { code: string; tier: string; title: string; contract_months:number; session_count?:number; price_minor?:number; price_basis?:"month"|"term"; currency?:string; included?:string[]; note?:string };
 export type Content = {
   hero?: { eyebrow?: string; title?: string; subtitle?: string; cta_label?: string };
   about?: { title?: string; body?: string; approach?: string };
@@ -76,7 +77,8 @@ export function PlanTerms({plan}:{plan:Plan}) {
   return <div className="stack">
     <h3>{plan.title}</h3>
     <p>משך בחודשים · {plan.contract_months}{plan.session_count!=null && <> · מפגשים · {plan.session_count}</>}</p>
-    {plan.price_minor!=null && plan.currency && <strong><bdi dir="ltr">{(plan.price_minor/100).toFixed(2)} {plan.currency}</bdi></strong>}
+    {plan.price_minor!=null && plan.currency && <strong><bdi>{money(plan.price_minor,plan.currency)}</bdi>{plan.price_basis&&" "+BASIS[plan.price_basis]}</strong>}
+    {!!plan.included?.length && <ul>{plan.included.map(line=><li key={line}>{line}</li>)}</ul>}
     {plan.note && <p>{plan.note}</p>}
   </div>;
 }

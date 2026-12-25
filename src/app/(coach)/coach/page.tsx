@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
 import { attentionQueue, handledToday, openEnds, type QueueItem, coachClientCounts, coachClientPage, todayAgenda, weekSnapshot } from "@/lib/coach";
-import { formatDate, formatTime, greeting } from "@/lib/dates";
+import { formatDate, greeting, workoutTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { UndoProvider } from "@/components/ui/undo-bar";
 import { HandledList, WorkRow } from "./work-list";
@@ -49,7 +49,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
     const snap = await weekSnapshot(undefined, db, totalActive);
     const rows = await clientRows(pageClients, db);
     const handled = await handledToday(db);
-    const ends = await openEnds(db, s.caps.owner);
+    const ends = await openEnds(db, s.caps.owner, totalActive);
     return { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends };
   });
   const urgent=queue.urgent;
@@ -82,14 +82,14 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
 
       {/* Each number leads to the records behind it: today's sessions, the week table, the client list. */}
       <nav className="ct-line" aria-label="תמונת מצב">
-        <a href="#agenda"><b className="num">{agenda.total}</b> מפגשים היום</a>
+        <a href="#agenda"><b className="num">{agenda.total}</b> אימונים היום</a>
         <a href="#week"><b className="num"><bdi>{snap.completed}/{snap.planned}</bdi></b> אימונים השבוע</a>
         <Link href="/coach/clients?f=all"><b className="num">{snap.active}</b> מתאמנים פעילים</Link>
       </nav>
 
       {ends.start && (
         <section className="panel ct-first" aria-labelledby="first-t"><h2 id="first-t">צעדים ראשונים</h2>
-          <ul>{([...(s.caps.owner ? [["/coach/settings/business", "פרטי העסק", ends.start.business]] : []), ["/coach/programs/new", "תוכנית ראשונה", ends.start.program],
+          <ul>{([["/coach/programs", "תוכנית ראשונה", ends.start.program],
             ["/coach/clients?invite=1", "הזמנת מתאמנת", ends.start.invited], ["/coach/calendar?new=1#new", "שיבוץ ראשון", false]] as [string, string, boolean][]).map(([to, label, done]) =>
             <li key={to}><Link href={to}><span className={done ? "is-done" : ""} aria-hidden="true">{done && <Icon name="check" size={16} />}</span>{label}<span className="meta">{done ? "בוצע" : "לביצוע"}</span></Link></li>)}</ul>
         </section>
@@ -103,19 +103,21 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
           <UndoProvider>
           {queue.total === 0 ? (
             <div className="empty"><Icon name="check" size={28} /><h3>{urgentOnly?"אין כרגע דיווחים דחופים":"אין כרגע משהו שמחכה לך"}</h3>
-              {!urgentOnly && <p>{next ? <>המפגש הבא: <Link href={next.href}><bdi>{next.title}</bdi>, <bdi className="num">{formatTime(next.at)}</bdi></Link></> : "הודעות, דיווחי כאב, שאלונים, אימונים שהסתיימו או השתנו ומסגרות שמסתיימות יופיעו כאן."}</p>}</div>
+              {!urgentOnly && <p>{next ? <>האימון הבא: <Link href={next.href}><bdi>{next.title}</bdi>, <bdi className="num">{workoutTime(next.at)}</bdi></Link></> : "הודעות, דיווחי כאב, שאלונים, אימונים שהסתיימו או השתנו ומסגרות שמסתיימות יופיעו כאן."}</p>}</div>
           ) : (<>
             <ol className="queue">{open.map(row)}</ol>
             {folded.length > 0 && <details className="ct-more"><summary>עוד <bdi className="num">{folded.length}</bdi>{folded.every((q)=>q.kind==="workout") && " אימונים שהסתיימו"}</summary><ol className="queue">{folded.map(row)}</ol></details>}
           </>)}
           {!urgentOnly && <HandledList items={handled} />}
           </UndoProvider>
-          {!urgentOnly && (ends.leads > 0 || ends.expired > 0 || ends.unplanned > 0) && (
+          {!urgentOnly && (ends.contact > 0 || ends.leads > 0 || ends.privacy > 0 || ends.expired > 0 || ends.unplanned > 0) && (
             <ul className="ct-also" aria-label="כדאי להשלים">
-              {ends.leads > 0 && <li><Link href="/coach/settings/leads?stage=new"><Icon name="inbox" size={18} />{ends.leads === 1 ? "פנייה חדשה מהאתר" : <><bdi className="num">{ends.leads}</bdi> פניות חדשות מהאתר</>}</Link></li>}
-              {ends.names.map((c) => <li key={c.id}><Link href={`/coach/clients/${c.id}?tab=training#as-t`}><Icon name="list" size={18} /><span>אין תוכנית אימון ל<bdi>{c.name}</bdi></span></Link></li>)}
+              {ends.privacy > 0 && <li><Link href="/coach/settings/privacy"><Icon name="shield" size={18} />{ends.privacy === 1 ? "בקשת פרטיות אחת ממתינה לטיפול" : <span><bdi className="num">{ends.privacy}</bdi> בקשות פרטיות ממתינות לטיפול</span>}</Link></li>}
+              {ends.contact > 0 && <li><Link href="/coach/reports?show=contact"><Icon name="chat" size={18} />{ends.contact === 1 ? "מתאמן אחד שכדאי לפנות אליו" : <span><bdi className="num">{ends.contact}</bdi> מתאמנים שכדאי לפנות אליהם</span>}</Link></li>}
+              {ends.leads > 0 && <li><Link href="/coach/settings/leads?stage=new"><Icon name="inbox" size={18} />{ends.leads === 1 ? "פנייה חדשה מהאתר" : <span><bdi className="num">{ends.leads}</bdi> פניות חדשות מהאתר</span>}</Link></li>}
+              {ends.names.map((c) => <li key={c.id}><Link href={`/coach/programs/for/${c.id}`}><Icon name="list" size={18} /><span>אין תוכנית אימון ל<bdi>{c.name}</bdi></span></Link></li>)}
               {ends.unplanned > ends.names.length && <li><Link href="/coach/clients"><Icon name="users" size={18} /><span>ועוד <bdi className="num">{ends.unplanned - ends.names.length}</bdi> בלי תוכנית</span></Link></li>}
-              {ends.expired > 0 && <li><Link href="/coach/clients?invitations=1#invitations"><Icon name="clock" size={18} />{ends.expired === 1 ? "הזמנה אחת פגה בלי שנענתה" : <><bdi className="num">{ends.expired}</bdi> הזמנות פגו בלי שנענו</>}</Link></li>}
+              {ends.expired > 0 && <li><Link href="/coach/clients?invitations=1#invitations"><Icon name="clock" size={18} />{ends.expired === 1 ? "הזמנה אחת פגה בלי שנענתה" : <span><bdi className="num">{ends.expired}</bdi> הזמנות פגו בלי שנענו</span>}</Link></li>}
             </ul>
           )}
         </section>
@@ -123,13 +125,13 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
         <div className="stack" style={{ gap: 16 }}>
         <section className="panel" id="agenda" aria-labelledby="ag-t">
           <div className="panel-title"><h2 id="ag-t">היום</h2><Link href="/coach/calendar" className="meta">ללוח השנה</Link></div>
-          {pager("today",agenda.total,"עמודי מפגשים","agenda")}
-          {agenda.total === 0 ? <p className="muted">אין מפגשים מתוכננים להיום.</p> : (
+          {pager("today",agenda.total,"עמודי אימונים","agenda")}
+          {agenda.total === 0 ? <p className="muted">אין אימונים מתוכננים להיום.</p> : (
             <ul className="ct-agenda">
               {agenda.items.map((e) => (
-                <li key={e.id} className={e.kind === "group" ? "is-group" : ""}>
-                  <time className="num" dateTime={e.at}>{formatTime(e.at)}</time>
-                  <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : "אימון אישי"}{e.state === "completed" ? " · בוצע · לפירוט" : e.state === "partial" ? " · בוצע חלקית · לפירוט" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
+                <li key={e.id} className={e.kind === "group" ? "is-group" : e.alone ? "is-alone" : ""}>
+                  <time className="num" dateTime={e.at}>{workoutTime(e.at)}</time>
+                  <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : e.alone ? "אימון עצמאי" : "עם אור"}{e.state === "completed" ? " · בוצע · לפירוט" : e.state === "partial" ? " · בוצע חלקית · לפירוט" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
                 </li>
               ))}
             </ul>

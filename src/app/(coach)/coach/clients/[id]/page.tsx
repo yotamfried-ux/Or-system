@@ -4,8 +4,7 @@ import {MeasurementDate} from "@/components/measurement-date";
 import {measurementPhotoCounts} from "@/server/gallery";
 import { ExerciseLinksDialog } from "../../programs/exercise-links-dialog";
 import {asUser} from "@/server/trainee";
-import {MeasurementConfig} from "@/components/measurement-config";
-import { Followup } from "./followup";
+import { Tracking } from "./followup";
 import { Gallery, type GalleryQuery } from "@/components/gallery";
 import { MetricView } from "@/components/ui/metric-view";
 import { METRICS, seriesOf } from "@/lib/measurements";
@@ -14,14 +13,20 @@ import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { loadClientProfile, workoutLabel, profileSections, type ProfileSection, type ProfileQuery } from "@/lib/client-profile";
 import { requestDb } from "@/lib/db/server";
-import { ageOn, formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
+import { ageOn, formatDate, formatShortDate, formatTime, localDate, workoutTime } from "@/lib/dates";
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { Fold } from "@/components/ui/fold";
 import { PainSeenButton } from "./pain-seen";
 import { PainReply } from "@/components/coach/pain-reply";
 import { StartMembership, ReplaceMembership } from "./start-membership";
+import { offered, type Offer } from "@/lib/price";
 import { BookingRestrictionControls, CustomerContactEditor, EndCoaching, type FreezeInfo, MembershipLifecycleControls } from "./business-controls";
+import "../../reports/reports.css";
+import { Charges } from "../../reports/payments";
+import { UndoProvider } from "@/components/ui/undo-bar";
+import type { ChargesPage } from "@/lib/charges";
+import { money } from "@/lib/price";
 import { LedgerEntryActions, PaymentFold, RecordPaymentForm } from "../../reports/finance-panel";
 import { OutcomeArea } from "./outcome";
 import { workoutSuggestions } from "@/lib/suggest-server";
@@ -30,7 +35,7 @@ import { DeclarationPanel } from "./declaration";
 import { certificateState } from "@/server/certificate";
 import { clientDeclaration } from "@/server/declaration";
 import { workoutRecord } from "@/server/coach-training";
-import { AssignDialog, EndAssignment } from "../../programs/assignment";
+import { EndAssignment } from "../../programs/assignment";
 import { recordHref, workoutState } from "../../calendar/state";
 import { WorkoutRecordPanel } from "./workout-record";
 import "./profile.css";
@@ -75,7 +80,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   }
   const focus = sp.pain ? openPains.find((x) => x.id === sp.pain) : null;
   const m = p.membership as null | { id:string;revision:number;cancellation_requested_on:string|null;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string; initial_months: number | null; initial_sessions: number | null; freeze_max_days?: number | null; freeze_notice_days?: number | null };
-  const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean; tier:string; state:string; effective_from:string; effective_until:string|null }[]).filter((x) => x.available && x.tier!==m?.tier && ["published","retired"].includes(x.state) && x.effective_from<=localDate(new Date()) && (!x.effective_until || x.effective_until>localDate(new Date()))) : [];
+  const offers = tab === "membership" && s.caps.owner ? await asUser(async (db) => (await db.query<{ v: Offer[] }>("select or_private.plan_offers() v")).rows[0].v) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const today = localDate(new Date());
   const showDeclaration = tab === "overview" && p.client.active;
@@ -95,12 +100,17 @@ export default async function ClientProfilePage({ params, searchParams }: { para
     payments: {id:string;received_on:string;amount_minor:number;currency:string;method:string;external_reference:string;refunded_minor:number;status:string}[];
     restrictions: {id:string;actions:string[];reason:string;starts_at:string;ends_at:string|null}[];
   };
+  const charges = s.caps.owner && tab === "membership" ? await asUser(async (c) => (await c.query<{ v: ChargesPage }>("select or_private.charges_page($1) v", [id])).rows[0].v) : null;
   const ownerDetail = s.caps.owner && tab==="membership" && p.client.active
     ? await asUser(async db=>(await db.query<{detail:OwnerDetail}>(
       "select or_private.customer_business_page($1,$2,$3) detail",[id,(payments-1)*20,(restrictions-1)*20])).rows[0].detail)
     : null;
-  const freezes = m && s.caps.owner && tab === "membership" ? await asUser(async (db) => (await db.query<{ extends: boolean; items: FreezeInfo["items"] }>(
-    `select coalesce((select p.freeze_extends_term from membership_policies p where p.id=ms.policy_id),false) "extends",
+  const freezes = m && s.caps.owner && tab === "membership" ? await asUser(async (db) => (await db.query<{ extends: boolean; items: FreezeInfo["items"]; monthly: boolean; priced: boolean; renewal: number | null }>(
+    `select ms.price_basis='month' and ms.price_minor is not null monthly,
+      coalesce(ms.price_minor>0 or (ms.price_minor=0 and ms.price_basis is not null),false) priced,
+      case when ms.price_basis='month' and ms.price_minor is not null then coalesce(ms.renewal_price_minor,ms.price_minor)
+        when ms.renewal_price_months=case when ms.tier in ('basic','premium') then 1 else ms.initial_months end then ms.renewal_price_minor
+        when ms.tier not in ('basic','premium') and (ms.price_minor>0 or ms.price_basis is not null) then ms.price_minor end::float8 renewal, coalesce((select p.freeze_extends_term from membership_policies p where p.id=ms.policy_id),false) "extends",
       coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'startsOn',f.starts_on,'endsOn',f.ends_on) order by f.starts_on)
         from membership_freezes f where f.membership_id=ms.id and f.cancelled_at is null and f.ends_on>$2),'[]') items
      from memberships ms where ms.id=$1`, [m.id, today])).rows[0]) : null;
@@ -110,7 +120,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const obData = onboardingRes?.data;
   const age = obData?.birth_date ? ageOn(obData.birth_date) : obData?.age_years ?? null;
   const next = p.upcoming[0], last = p.past.find((w) => recordHref(id, w.id, w.state));
-  const actions: [string, string][] = [["שיוך תוכנית", "training"], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
+  const actions: [string, string][] = [[p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית", `/coach/programs/for/${id}`], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -120,7 +130,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         <div className="row"><Link className="btn btn--quiet" href={`/coach/messages/${id}`}><Icon name="chat" />הודעה</Link><Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="calendar" />שיבוץ אימון</Link>
           {p.client.active && <details className="menu"><summary className="btn btn--quiet">עוד פעולות</summary><ul>
             {/* Plain links, so that the browser itself finds the section and opens it. */}
-            {actions.map(([label, to]) => <li key={to}><a href={`/coach/clients/${id}?tab=${to}`}>{label}</a></li>)}
+            {actions.map(([label, to]) => <li key={to}><a href={to.startsWith("/") ? to : `/coach/clients/${id}?tab=${to}`}>{label}</a></li>)}
           </ul></details>}</div>
       </header>
 
@@ -148,8 +158,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       {tab === "overview" && (
         <section className="panel cp-now" aria-label="מה קורה עכשיו">
           <ul>
-            <li><span>האימון הבא</span>{next ? <Link href={`/coach/calendar?w=${localDate(new Date(next.scheduledAt))}`}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(next.scheduledAt)}</bdi></Link>
-              : p.assignments.length ? <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <Link href={`/coach/clients/${id}?tab=training`}>אין תוכנית, לשיוך</Link>}</li>
+            <li><span>האימון הבא</span>{next ? <Link href={`/coach/calendar?w=${localDate(new Date(next.scheduledAt))}`}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(next.scheduledAt)}</bdi></Link>
+              : p.assignments.length ? <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <Link href={`/coach/programs/for/${id}`}>אין תוכנית, לבנייה</Link>}</li>
             <li><span>אימון אחרון</span>{last ? <Link href={recordHref(id, last.id, last.state)!}><b>{workoutLabel(p, last.assignmentId, last.workoutKey)}</b> · {formatDate(last.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · {workoutState(last.state, last.scheduledAt)}</Link> : <em>עוד לא בוצע אימון</em>}</li>
             <li><span>מסגרת</span><Link href={`/coach/clients/${id}?tab=membership`}>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi>{m.remaining_sessions !== null && <> · נותרו <bdi className="num">{m.remaining_sessions}</bdi> אימונים</>}</> : "עוד אין מסגרת"}</Link></li>
             {obData?.phone && <li><span>טלפון</span><a href={`tel:${obData.phone.replace(/[^\d+]/g, "")}`}><bdi className="num" dir="ltr">{obData.phone}</bdi></a></li>}
@@ -177,7 +187,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
           <section className="panel" aria-labelledby="nx-t">
             <div className="panel-title"><h2 id="nx-t">האימונים הבאים</h2><Link className="meta" href={`/coach/clients/${id}?tab=training`}>לכל האימונים</Link></div>
             {p.upcoming.length === 0 ? <p className="muted">אין אימונים משובצים. <Link href={`/coach/calendar?new=1&rel=${id}`}>לשיבוץ</Link></p> : (
-              <ul className="cp-list">{p.upcoming.slice(0, 3).map((w) => <li key={w.id}><b>{workoutLabel(p, w.assignmentId, w.workoutKey)}</b><span className="meta">{formatDate(w.scheduledAt)} · <bdi className="num">{formatTime(w.scheduledAt)}</bdi></span></li>)}</ul>
+              <ul className="cp-list">{p.upcoming.slice(0, 3).map((w) => <li key={w.id}><b>{workoutLabel(p, w.assignmentId, w.workoutKey)}</b><span className="meta">{formatDate(w.scheduledAt)} · <bdi className="num">{workoutTime(w.scheduledAt)}</bdi></span></li>)}</ul>
             )}
           </section>
           <section className="panel" aria-labelledby="ck-t">
@@ -197,11 +207,11 @@ export default async function ClientProfilePage({ params, searchParams }: { para
           {record && <WorkoutRecordPanel key={record.id} client={{ id, name: p.client.name, active: p.client.active }} record={record} close={`/coach/clients/${id}?tab=training`} />}
           {isUuid(sp.workout) && !record && <p className="banner banner--info" role="status"><Icon name="info" />האימון לא נמצא אצל המתאמנת הזו.</p>}
           <section className="panel" aria-labelledby="as-t">
-            <div className="panel-title"><h2 id="as-t">תוכנית משויכת</h2><Link className="meta" href="/coach/programs">לתוכניות</Link></div>
+            <div className="panel-title"><h2 id="as-t">תוכנית אימון</h2></div>
             {p.client.active && <ExerciseLinksDialog name={p.client.name} target={{kind:"bonus",id}}/>}
             {historyNav("programs","תוכניות","as-t")}
-            {p.assignments.length === 0 ? <p className="muted">אין תוכנית משויכת.</p> : <ul className="as-people">{p.assignments.map((a) => <li key={a.id}><span><Link href={`/coach/programs/${a.programId}`}><b>{a.name}</b></Link> <span className="meta">גרסה <bdi className="num">{a.version}</bdi> · {a.workouts.map((w) => w.name).join(" / ")}</span></span>{p.client.active && <EndAssignment id={a.id} program={a.name} client={p.client.name} />}</li>)}</ul>}
-            {p.client.active && <p><AssignDialog client={{ id, name: p.client.name }} label="שיוך תוכנית" /></p>}
+            {p.assignments.length === 0 ? <p className="muted">עוד אין תוכנית.</p> : <ul className="as-people">{p.assignments.map((a) => <li key={a.id}><span><Link href={`/coach/programs/${a.programId}?version=${a.version}`}><b>{a.name}</b></Link> <span className="meta">{a.workouts.map((w) => w.name).join(" / ")}</span></span>{p.client.active && <EndAssignment id={a.id} program={a.name} client={p.client.name} />}</li>)}</ul>}
+            {p.client.active && <p><Link className="btn btn--sm btn--primary" href={`/coach/programs/for/${id}`}><Icon name={p.assignments.length ? "edit" : "plus"} size={16} />{p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית"}</Link></p>}
           </section>
           <section className="panel panel--flush" aria-labelledby="up-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="up-t">משובצים</h2><Link className="btn btn--sm btn--quiet" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="plus" size={16} />שיבוץ</Link></div>
@@ -218,8 +228,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
       {tab === "tracking" && (
         <div className="stack">
-          <details className="panel"><summary>תדירות מדידות אישית</summary><MeasurementConfig rel={id}/></details>
-          <Followup id={id} premium={m?.tier==="premium"&&m.status==="active"}/>
+          {p.client.active&&<Tracking id={id} tier={m?.status==="active"?m.tier:null}/>}
           <section className="panel" aria-labelledby="cks-t">
             <div className="panel-title"><h2 id="cks-t">שאלוני מעקב</h2></div>
             {historyNav("checks","שאלוני מעקב","cks-t")}
@@ -257,9 +266,9 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 <div><dt>מסלול</dt><dd>{tierLabel[m.tier] ?? m.tier}</dd></div>
                 <div><dt>תקופה</dt><dd><bdi className="num">{formatShortDate(m.starts_on)}–{formatShortDate(m.ends_on)}</bdi></dd></div>
                 <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
-                <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", minimumFractionDigits: 2 }).format(m.price_minor / 100)}</bdi></dd></div>
+                <div><dt>מחיר שנקבע</dt><dd>{(freezes ? freezes.priced : m.price_minor > 0) ? <bdi className="num">{money(m.price_minor, m.currency || "ILS")}{freezes?.monthly && " לחודש"}</bdi> : "עוד לא נקבע מחיר"}</dd></div>
               </dl>
-            ) : s.caps.owner ? <StartMembership relationshipId={id} plans={plans} today={today} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
+            ) : s.caps.owner ? <StartMembership relationshipId={id} offers={offers} today={today} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
             {m && ["active","expired"].includes(m.status) && s.caps.owner && (
               <MembershipLifecycleControls
                 relationshipId={id}
@@ -269,10 +278,11 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 cancellation={m.cancellation_requested_on ? (today>=m.ends_on?"due":"requested"):null}
                 today={today}
                 term={{ endsOn: m.ends_on, months: ["basic", "premium"].includes(m.tier) ? 1 : m.initial_months, sessions: m.initial_sessions }}
+                price={freezes?.renewal != null ? money(freezes.renewal, m.currency) + (freezes.monthly ? " לחודש" : "") : null}
                 freeze={{ maxDays: m.freeze_max_days ?? null, noticeDays: m.freeze_notice_days ?? null, extendsTerm: !!freezes?.extends, items: freezes?.items ?? [] }}
               />
             )}
-            {m?.status === "active" && s.caps.owner && plans.length > 0 && <Fold className="fold--line" title="מעבר למסלול אחר"><ReplaceMembership id={m.id} revision={m.revision} plans={plans} /></Fold>}
+            {m?.status === "active" && s.caps.owner && offered(offers, today).some((x) => x.tier !== m.tier) && <Fold className="fold--line" title="מעבר למסלול אחר"><ReplaceMembership id={m.id} revision={m.revision} plans={offered(offers, today).filter((x) => x.tier !== m.tier)} /></Fold>}
             </OutcomeArea>
           </section>
 
@@ -286,37 +296,26 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="cpay-t">
                 <div className="panel-title"><h2 id="cpay-t">תשלומים</h2></div>
-                <PaymentFold owner={s.userId}><RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
-                  defaultAmount={m && m.currency === "ILS" ? String(m.price_minor / 100) : ""} membershipLabel={m ? `${tierLabel[m.tier] ?? m.tier}, ${formatShortDate(m.starts_on)}–${formatShortDate(m.ends_on)}` : undefined} /></PaymentFold>
-                {pager("payments",ownerDetail.payments.length>20)}
+                {charges && <UndoProvider><Charges page={charges} confirmed={s.caps.step_up} named={false} level="h3" /></UndoProvider>}
+                <h3 className="ch-got">מה שהתקבל</h3>
                 {ownerDetail.payments.length === 0 ? (
-                  <p className="meta">אין תשלומים רשומים ללקוחה זו.</p>
+                  <p className="muted">עוד לא נרשמו תשלומים.</p>
                 ) : (
-                  <div style={{ overflowX: "auto" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-                      <thead>
-                        <tr style={{ textAlign: "right", borderBottom: "1px solid var(--line, #ddd)" }}>
-                          <th>תאריך</th><th>סכום</th><th>אמצעי</th><th>אסמכתא</th><th>פעולות</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {ownerDetail.payments.slice(0,20).map((pay) => (
-                          <tr key={pay.id} style={{ borderBottom: "1px solid var(--line, #eee)" }}>
-                            <td className="num">{formatShortDate(pay.received_on)}</td>
-                            <td className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: pay.currency || "ILS", minimumFractionDigits: 2 }).format(pay.amount_minor / 100)}</td>
-                            <td>{METHOD_LABELS[pay.method] ?? pay.method}</td>
-                            <td className="num">{pay.external_reference ?? "לא נרשמה"}</td>
-                            <td>
-                              {pay.status==="reversed"? "בוטל" : <>
-                              {pay.refunded_minor>0&&<span>הוחזרו {(pay.refunded_minor/100).toFixed(2)} {pay.currency}</span>}
-                              <LedgerEntryActions owner={s.userId} kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={(pay.amount_minor-pay.refunded_minor) / 100} /></>}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <ul className="rp-money">
+                    {ownerDetail.payments.slice(0,20).map((pay) => (
+                      <li key={pay.id}><span className="num rp-money__d">{formatShortDate(pay.received_on)}</span>
+                        <span className="rp-money__m"><b>{METHOD_LABELS[pay.method] ?? pay.method}</b>
+                          {pay.status === "reversed" ? <span>הרישום בוטל</span> : pay.refunded_minor > 0 && <span>הוחזרו {money(pay.refunded_minor, pay.currency)}</span>}
+                          {pay.external_reference && <span className="meta">אסמכתה {pay.external_reference}</span>}</span>
+                        <b className="num rp-money__v">{pay.status === "reversed" ? <s><bdi>{money(pay.amount_minor, pay.currency)}</bdi></s> : <bdi>{money(pay.amount_minor, pay.currency)}</bdi>}</b>
+                        {pay.status !== "reversed" && <div className="rp-money__a"><LedgerEntryActions owner={s.userId} confirmed={s.caps.step_up} kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={(pay.amount_minor-pay.refunded_minor) / 100} /></div>}
+                      </li>
+                    ))}
+                  </ul>
                 )}
+                {pager("payments",ownerDetail.payments.length>20)}
+                <PaymentFold owner={s.userId} title="רישום תשלום אחר"><RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
+                  defaultAmount={m && m.currency === "ILS" && m.price_minor > 0 ? String(m.price_minor / 100) : ""} membershipLabel={m ? `${tierLabel[m.tier] ?? m.tier}, ${formatShortDate(m.starts_on)}–${formatShortDate(m.ends_on)}` : undefined} /></PaymentFold>
               </section>
             </>
           )}
@@ -348,6 +347,6 @@ function WorkoutTable({ rows, p, empty, rel }: { rel: string; rows: { id: string
   if (!rows.length) return <p className="muted" style={{ padding: 16 }}>{empty}</p>;
   return (
     <table className="dtable"><caption className="sr-only">אימונים</caption><thead><tr><th scope="col">אימון</th><th scope="col">מועד</th><th scope="col">מצב</th></tr></thead>
-      <tbody>{rows.map((w) => <tr key={w.id}><td>{recordHref(rel, w.id, w.state) ? <Link className="rowlink" href={recordHref(rel, w.id, w.state)!}>{workoutLabel(p, w.assignmentId, w.workoutKey)}<span className="meta" style={{ marginInlineStart: 8 }}>מה בוצע</span></Link> : workoutLabel(p, w.assignmentId, w.workoutKey)}</td><td data-label="מועד">{formatDate(w.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.scheduledAt)}</bdi></td><td data-label="מצב">{workoutState(w.state, w.scheduledAt)}</td></tr>)}</tbody></table>
+      <tbody>{rows.map((w) => <tr key={w.id}><td>{recordHref(rel, w.id, w.state) ? <Link className="rowlink" href={recordHref(rel, w.id, w.state)!}>{workoutLabel(p, w.assignmentId, w.workoutKey)}<span className="meta" style={{ marginInlineStart: 8 }}>מה בוצע</span></Link> : workoutLabel(p, w.assignmentId, w.workoutKey)}</td><td data-label="מועד">{formatDate(w.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(w.scheduledAt)}</bdi></td><td data-label="מצב">{workoutState(w.state, w.scheduledAt)}</td></tr>)}</tbody></table>
   );
 }

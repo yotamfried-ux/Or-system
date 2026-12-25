@@ -12,6 +12,8 @@ async function authorization() {
   const {access_token}=await (await metadata("token")).json();
   return {Authorization:"Bearer "+access_token};
 }
+/** The coach's own videos have a place to be kept. Without one, only a link can be given. */
+export const keepsVideos=()=>!!process.env.GCS_PROFESSIONAL_BUCKET;
 function location(logical:string,name:string) {
   const buckets:Record<string,string|undefined>={
     "or-progress-photos":process.env.GCS_PROGRESS_BUCKET,

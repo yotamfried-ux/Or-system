@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { begin, instrument } from "./ux";
 import { coachAndTrainee, login, rpc, sql, workoutToday } from "./fixtures";
-import { addExercise, publish } from "./coach-ui";
+import { addExercises, send } from "./coach-ui";
 
 // UX efficiency measurement (frozen corpus docs/frontend/evaluation/task-corpus.json).
 // Counts real input events in the browser between task start and the authoritative
@@ -59,11 +59,12 @@ test("U18 build, publish and assign a one-exercise program", async ({ page }) =>
   await login(page, coach);
   const end = await begin(page);
   await page.goto("/coach/programs"); // first navigation: rail link (counted as a click on mobile via "עוד")
-  await page.getByRole("link", { name: "תוכנית חדשה" }).click();
-  await page.getByLabel("שם התוכנית").pressSequentially("תוכנית מדידה");
-  await addExercise(page, "לחיצת כתפיים בדיקה");
-  await publish(page, 1, relationshipId);
-  await expect(page.getByText(/גרסה 1 פורסמה ושויכה/)).toBeVisible();
+  await page.locator(".pp-row").first().click();
+  await page.getByRole("radio", { name: /מתוכנית חדשה/ }).check();
+  for (let n = 3; n > 1; n--) await page.getByRole("button", { name: "אימון אחד פחות" }).click();
+  await page.getByRole("button", { name: "המשך לתרגילים" }).click();
+  await addExercises(page, ["לחיצת כתפיים בדיקה"]);
+  await send(page);
   expect(sql(`select count(*) from program_assignments where relationship_id='${relationshipId}'`)).toBe("1");
   await end("U18", "coach", { note: "default 3×10 sets accepted; first navigation to /coach/programs is counted as 1 nav (rail link)" });
 });

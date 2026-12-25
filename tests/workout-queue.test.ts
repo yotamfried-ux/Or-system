@@ -171,4 +171,13 @@ describe("device storage", () => {
       expect(raw).toBe(bad);
     }
   });
+
+  it("keeps the seconds of a set through a reload and sends them as they were", async () => {
+    const storage = memoryStorage();
+    new WorkoutQueue("s1", 0, async () => ({ kind: "offline" }), storage, uuid).enqueue({ type: "set", item_id: "i1", ordinal: 1, completed: true, weight_kg: null, seconds: 45 });
+    const sent: QueuedOp[] = [];
+    const reloaded = new WorkoutQueue("s1", 0, async (op) => { sent.push(op); return { kind: "accepted", receipt: { operation_id: op.opId, session_id: "s1", revision: 1, state: "active" } }; }, storage, uuid);
+    await reloaded.flush();
+    expect(sent[0].command).toEqual({ type: "set", item_id: "i1", ordinal: 1, completed: true, weight_kg: null, seconds: 45 });
+  });
 });

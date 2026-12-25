@@ -40,6 +40,8 @@ const ALLOWED = new Map(Object.entries({
   "public.record_ux_event_v1": "caller-scoped measurement; refused while measurement is off", "or_private.record_ux_event": "same as public wrapper",
   "public.configure_inactivity_v1": "writes the calling coach's own setting row", "or_private.configure_inactivity": "same as public wrapper",
   "or_private.set_followup_default": "writes the calling coach's own plan-wide schedule rows; takes no object id",
+  "or_private.my_reminder_settings": "the calling coach's own reminder choices; takes no argument",
+  "or_private.my_reminders": "the caller's own choice whether to get reminders; takes no object id",
   "or_private.has_live_session": "boolean about the caller's own session", "or_private.is_coach": "boolean about the caller's own role",
   "or_private.catalog_active": "boolean: whether the business catalogue is active (no personal data)",
   "or_private.validate_landing_content": "pure validation of the supplied text",
@@ -50,6 +52,8 @@ const ALLOWED = new Map(Object.entries({
   // Business catalogue shared with every coach and with trainees of the same coach by design.
   "public.list_plans_v1": "coaches see published plan versions; full history only for the owner",
   "or_private.list_plans": "same as public wrapper",
+  "or_private.plan_offers": "the packages a coach can choose from: published catalogue only, no person and no change reason",
+  "or_private.contact_facts": "the calling coach's own trainees; takes no argument",
   "or_private.can_read_exercise": "trainees of the same coach may read exercises their programme mentions",
   "or_private.can_read_program_version": "trainees assigned the same programme version may read it",
   // Internal boolean helpers (not exposed through public RPC). Low-sensitivity yes/no answer for a random UUID.

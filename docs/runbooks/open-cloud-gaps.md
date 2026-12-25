@@ -1,6 +1,6 @@
 # Open gaps
 
-Everything still open in OR-system, updated 2026-12-24. Live commit when written: `f7a4e5c` (`production-ops` → `status` on 2026-12-24 confirmed it, and that `or-email-delivery` is `PAUSED`). The rows of the cloud table were otherwise last read on 2026-12-22 (run 51149837323) after the work in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again. Policies that nobody has written yet are listed under [policies not written yet](#policies-not-written-yet).
+Everything still open in OR-system, updated 2026-12-25. Live commit when written: `f7a4e5c` (`production-ops` → `status` on 2026-12-24 confirmed it, and that `or-email-delivery` is `PAUSED`). The rows of the cloud table were otherwise last read on 2026-12-22 (run 51149837323) after the work in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again. Policies that nobody has written yet are listed under [policies not written yet](#policies-not-written-yet).
 
 **With cloud permissions, work on 1, 4, 7, 8 and 10, in that order.** The [ready prompt](../handoff/cloud-gaps-agent-prompt.md) has the steps and what counts as proof. The other open items need a person and are listed below the cloud table.
 
@@ -8,7 +8,7 @@ Everything still open in OR-system, updated 2026-12-24. Live commit when written
 
 | # | Gap | State | What is left |
 |---|---|---|---|
-| 1 | Scheduled jobs | **Closed for five of six.** `engagement`, `membership`, `media_deletion`, `export_purge` and `retention` are enabled, and each has a success in `or_private.job_runs`. | `or-email-delivery` is still paused: the deployment account lacks `cloudscheduler.jobs.enable` (run 51554200548, 2026-12-24). A project owner runs `gcloud scheduler jobs resume or-email-delivery --project=or-review-client --location=us-central1` once in Cloud Shell; then `production-ops` → `status` must show it `ENABLED` and `email_delivery` succeeded. Mail itself is sent at once by the application; this job only repeats failed messages and sends invitation reminders. |
+| 1 | Scheduled jobs | **Closed for five of six.** `engagement`, `membership`, `media_deletion`, `export_purge` and `retention` are enabled, and each has a success in `or_private.job_runs`. | `or-email-delivery` is still paused: the deployment account lacks `cloudscheduler.jobs.enable` (run 51554200548, 2026-12-24). A project owner runs `gcloud scheduler jobs resume or-email-delivery --project=or-review-client --location=us-central1` once in Cloud Shell; then `production-ops` → `status` must show it `ENABLED` and `email_delivery` succeeded. Mail itself is sent at once by the application; this job repeats failed messages, and it alone sends the reminders before a workout, the notices about a moved or cancelled one, and the mails about questionnaires and measurements. |
 | 2 | Point-in-time recovery | **Closed.** On, seven days of logs. | |
 | 3 | On-demand backup during deployment | **Closed.** Deployment 51006101889 created one before its migrations. | |
 | 4 | Restore drill | **Open.** A clone became ready in 19 minutes and was deleted (report). Its data was never compared with the source. | `production-ops` → `restore-drill`. Tried on 2026-12-22 (run 51150052709): it stopped before creating anything, because the deployment account lacks `cloudsql.instances.clone`, `.delete` and `.update`. Grant access as described below, then run it again. |
@@ -18,6 +18,10 @@ Everything still open in OR-system, updated 2026-12-24. Live commit when written
 | 8 | Runtime permissions | **Open.** The application's service account holds `roles/editor` (report), which is far more than it needs. | Replace it with narrow roles, one at a time, with a rollback. |
 | 9 | Old candidate addresses | **Closed.** Deployment 51173843808 closed all of them (`status` run 51180746636 shows one address). Each deployment closes any that a failed release leaves. | |
 | 10 | Real invitation | **Open.** Test mail was delivered from production, and the invitation flow passes in the test environment. An invitation sent from the live site has not been followed to an inbox. | The coach invites a mailbox the owner names. `production-ops` → `status` must then show one more `sent` / `delivered` message, and its link must open the password page. |
+| 19 | Videos of the coach's own exercises | **Open.** The editor offers a video only where files can be kept. Production has no store for them, so the button is not shown there. A picture-free exercise and a link to a video work. | A project owner creates a private bucket with the same settings as the existing ones, gives the application's service account object access to that bucket alone, and sets `GCS_PROFESSIONAL_BUCKET` on `or-system`. This is a paid resource. `production-ops` → `status` lists it under "File stores in use" when it works. |
+| 20 | How much mail the provider allows | **Unknown.** Reminders and questionnaire mails add several messages a week for each trainee. | The owner of the Resend account reads the daily and monthly limit of the plan and compares it with about five messages a week for each trainee. The repeat job sends at most 20 in one run. |
+
+**Links in mails that were already sent.** The link that turns reminders off is signed with `SESSION_SECRET`. Replacing that secret signs everybody out and breaks the links in earlier mails. The setting in the account keeps working.
 
 **Custom domain.** `Custom Domain (operator)` (`.github/workflows/domain-setup.yml`) with `records` prints the DNS records of the address, and `connect` proves ownership to Google and maps it to `or-system`. `app.orzandbank.com` was mapped on 2026-12-23. The deployment account needs the custom role `orDomainMapper` for that. After the address answers over HTTPS, `production-ops` → `address` makes it the application's own (`APP_ORIGIN`). The earlier address stays accepted through `APP_ORIGIN_PREVIOUS`, so existing links keep working. It was switched on 2026-12-23 (run 51326694530). `production-ops` → `indexing` lets search engines list the published landing page (`LANDING_INDEXING=on`), as the owner asked on 2026-12-23. **The bare domain is not a gap:** on 2026-12-24 the owner decided that `app.orzandbank.com` is the main address and that `orzandbank.com` stays as it is. It does not open, because its DNS does not point to Cloud Run. `orzandbank.com` and `www.orzandbank.com` were mapped on 2026-12-24 (runs 51553745573 and 51553971494) and that mapping can stay unused. If this changes, `records` prints the DNS records to add, and the application redirects both to `app.orzandbank.com` (`bareDomainTarget` in `src/server/app-origin.ts`). `address`, `email` and `indexing` check a new revision before it gets traffic and restore the previous one on failure.
 
@@ -79,6 +83,7 @@ The code can enforce a policy only after a person has decided it. Until then the
 | P23 | Suppliers | Google Cloud and Resend are in use. | The agreements with them in the name of the business, and the countries where data is kept. | O10 |
 | P24 | Who owns the accounts | Written up in the [transfer guide](../handoff/client-infrastructure-transfer.md). | When the accounts move to the client, and what access the developer keeps. | O10, O15 |
 | P25 | Complaints | A trainee can write in the chat or on WhatsApp. | Where a complaint goes, how fast it is answered, and what is recorded. | O15 |
+| P26 | A price that changes around the day of joining | An invitation names no price. The price is the one in force on the first day of the membership. It is copied to the membership and stays on renewal, so a later change of the price list does not touch it. If the price changes between the invitation and the first day, the new price counts, and nobody is warned. | A trainee was invited at one price, and the coach raised or lowered it before the trainee joined: which price counts, until when an offer holds, whether a trainee who joined shortly before a reduction gets anything back, and how the trainee is told. | O03, O14 |
 
 **First, before real trainees join:** P1, P3, P4, P6 and P8.
 
@@ -92,19 +97,30 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 | D2 | Is a message that was read but not answered still work to do? | No. Reading it takes it off the list. |
 | D3 | When should the application ask "is this weight right?" | More than twice the last workout and at least 20 kg above it, more than three times the other sets of today, or above 300 kg. It asks once and never blocks. |
 | D4 | Which measurements look unusual? | Limits that catch typing mistakes. They are not medical limits and are not shown as such. |
-| D5 | How often are circumferences measured? | As set for each package in the price list. The wording that trainees see needs approval. |
+| D5 | How often are weight, circumferences and photos asked for? | Weight every week, the others every month, until the coach chooses otherwise for everyone or for one trainee. |
 | D6 | May a trainee take a wrong measurement out for good? | Yes. That it happened is recorded, not what was measured. |
 | D7 | Who sees a new photo at first? | Only the trainee, until sharing is switched on. |
 | D8 | Should the coach see how hard each set really was (RPE), or a trainee's note on a set? | Not collected. |
 | D9 | Must circumferences say which side was measured? | The trainee picks one side that stays fixed. It is a preference and is not kept with each measurement. |
-| D10 | How many trainees fit in a group session? | Up to 40, a technical limit. The rules themselves are P15. |
-| D11 | Does the 24-hour booking limit for personal training hold for the coach as well? | Yes, it stops her too. |
-| D12 | May two different programs be active for the same trainee? | Yes. Only a new version of the same program replaces the old one. |
+| D10 | How many trainees fit in a group session? | Up to 40, a technical limit. No screen changes it, and a limit that was stored earlier still applies. The rules themselves are P15. |
+| D11 | Do the booking rules hold for the coach as well? | No. Working hours, notice times and closed days bind trainees only. The coach is warned about a closed day and may book on it. |
+| D12 | May two different programs be active for the same trainee? | No longer. Sending a program replaces what is active now, and workouts that are already booked move to the new one. |
 | D13 | Is a payment without a reference acceptable for the books? | Yes, the reference is optional (approved by the owner on 2026-12-24). An accountant should confirm. |
 | D14 | What stays on a phone after sign-out? | Sets that were not sent yet: ids and numbers only, so that a workout is not lost. Everything else is removed. |
 | D15 | May coaching be ended while a package is still running? | Yes, after a dialog that says what happens. Nothing is cancelled or refunded by itself (see P11 and P12). |
 | D16 | What happens to workouts that were already scheduled when coaching ends? | They stay on the calendar, and the dialog warns about them. |
 | D17 | Is the two-week questionnaire right as built? | It replaces the monthly one, without measurements or photos. PREMIUM stays weekly and monthly. |
+| D18 | A trainee turned reminders off. Which mails still arrive? | A workout that the coach moved or cancelled. Reminders, questionnaires and measurements stop. |
+| D19 | Memberships from before payments were followed: were they paid? | Not guessed. Each shows once as "לא ידוע אם שולם", outside the debts, until the coach answers. |
+| D20 | When does a trainee appear under "כדאי לפנות אליהם"? | By fixed rules that the screen explains under "למה הם מופיעים כאן?". To be reviewed after two weeks of real use. |
+
+| D21 | What are the coach's working hours, workout length and closed days? | None are invented. Until they are saved in the settings, a trainee may move a workout to any free hour, a workout lasts an hour, and holidays are work days. |
+| D22 | Does a workout that a trainee does alone use one of the paid sessions? | No. Only a workout with the coach does. |
+| D23 | Can a late cancellation that was charged be taken back? | No. The calendar does not restore it. |
+| D24 | How long is an unfinished program kept? | Until it is sent or deleted. It is not part of a trainee's data export, because the trainee never received it. |
+| D25 | After how many weeks should a new program or a light week be suggested? | Never by time alone. Nothing is flagged until a number is chosen. |
+| D26 | Old prices that never said "per month" or "for the whole term" | They are read as the price of the whole term. A price of 0 that was never saved in the new form reads "עוד לא נקבע מחיר". |
+| D27 | A debt or a credit that is left when a package changes in the middle | It stays with the old package and is not moved to the new one (see P13). |
 
 ## Not built yet
 
@@ -112,6 +128,7 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 |---|---|---|
 | B1 | Deleting a trainee's data after a request, including photo files | Needs the periods of P4 and an approved way to carry it out. A request is recorded and shown today. |
 | B2 | A recurring group session, and renaming a group | Needs the rules of P15. Sessions are created one by one. |
+| B6 | A screen for editing the texts and pictures of the public site | The owner's site editor was taken out of the settings. The published texts stay as they are, and a change is made by the developer. |
 | B3 | iPhone photo format (HEIC) on a real device | Needs a physical iPhone, together with gap 14. |
 | B4 | A check with real screen readers (VoiceOver, TalkBack) | Needs physical devices. Automated accessibility checks pass. |
 | B5 | A try-out of the new coach screens with the coach herself | Five tasks on her own phone, listed in the [coach side plan](../design/coach-side-plan.md). |

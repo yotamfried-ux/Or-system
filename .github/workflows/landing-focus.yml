@@ -78,7 +78,7 @@ jobs:
           export TEST_STORE="$(mktemp -d /tmp/or-store-XXXXXXXX)"
           openssl rand 32 > "$TEST_STORE/key"
           export GCS_PROGRESS_BUCKET=synthetic-progress GCS_TECHNIQUE_BUCKET=synthetic-technique
-          export GCS_MEDICAL_BUCKET=synthetic-medical GCS_SITE_BUCKET=synthetic-site
+          export GCS_MEDICAL_BUCKET=synthetic-medical GCS_SITE_BUCKET=synthetic-site GCS_PROFESSIONAL_BUCKET=synthetic-professional
           env -u OR_REVIEW_DB_URL -u PGPASSWORD -u OR_TEST_DB_URL \
             node --import ./tests/integration/storage-double.mjs node_modules/next/dist/bin/next start \
             --hostname 127.0.0.1 --port 3100 > "$out/app.log" 2>&1 &

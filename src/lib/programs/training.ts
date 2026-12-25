@@ -4,16 +4,14 @@ export type Defaults = {
   sets:number; rir:number|null; weeks:number|null;
 };
 export const baseline:Defaults = {rep_min:10,rep_max:10,rest:90,accessory:90,sets:3,rir:null,weeks:null};
-export const categories = ["נשים","גברים","Full Body","Upper/Lower","Push/Pull/Legs","היפרטרופיה","כוח","מתחילים","אימון ביתי","חדר כושר"];
 export function prescribed(d:Defaults, accessory:boolean):SetRx[] {
   return Array.from({length:d.sets},()=>({
-    reps:d.rep_min, rest_seconds:accessory?d.accessory:d.rest, rir:d.rir??undefined,
-    notes:d.rep_max>d.rep_min ? `טווח חזרות ${d.rep_min}–${d.rep_max}` : undefined
+    reps:d.rep_min, ...(d.rep_max>d.rep_min?{reps_max:d.rep_max}:{}), rest_seconds:accessory?d.accessory:d.rest, ...(d.rir===null?{}:{rir:d.rir})
   }));
 }
 export function recommend(weeks:number|null,days:number,scores:{load?:number;recovery?:number}|null) {
   return [
-    weeks && days>=weeks*7 ? `חלפו לפחות ${weeks} שבועות` : "",
+    weeks && days>=weeks*7 ? `${Math.floor(days/7)} שבועות באותה תוכנית` : "",
     (scores?.load??0)>=4 ? "עומס גבוה" : "",
     (scores?.recovery??5)<=2 ? "התאוששות איטית" : ""
   ].filter(Boolean);
@@ -24,48 +22,21 @@ export function reducedVolume(workouts:Workout[]):Workout[] {
   }))}))}));
 }
 
-// A structure only. Exercises and prescriptions require the coach's review.
-export function outline(
-  category:string,
-  library?:{id:string;name:string;category:string}[],
-  defaults:Defaults=baseline,
-):Workout[] {
-  if(!categories.includes(category)) return [];
-  const parts=category==="Upper/Lower"?[["פלג גוף עליון","upper_body"],["פלג גוף תחתון","lower_body"]]:
-    category==="Push/Pull/Legs"?[["דחיפה","push"],["משיכה","pull"],["רגליים","legs"]]:
-    category==="נשים"?[["פלג גוף תחתון וליבה","lower_body"],["פלג גוף עליון","upper_body"],["גוף מלא","full_body"]]:
-    category==="גברים"?[["חזה ויד אחורית","push"],["גב ויד קדמית","pull"],["רגליים וכתפיים","lower_body"]]:
-    [[category,category==="Full Body"?"full_body":"other"]];
-  const d = category==="כוח" ? { ...defaults, rep_min: 5, rep_max: 6, rest: 120 }
-    : category==="היפרטרופיה" ? { ...defaults, rep_min: 8, rep_max: 12, rest: 90 }
-    : category==="מתחילים" ? { ...defaults, sets: 2, rep_min: 10, rep_max: 12, rest: 90 }
-    : defaults;
-  return parts.map(([name,classification],i)=>{
-    const pool = (library ?? []).filter((ex) => {
-      if (classification === "lower_body" || classification === "legs") return /רגליים|ירך|ישבן|תחתון|סקוואט|דדליפט/i.test(ex.category + " " + ex.name);
-      if (classification === "push") return /חזה|לחיצ|דחיפ|יד אחורית/i.test(ex.category+" "+ex.name);
-      if (classification === "pull") return /גב|משיכ|חתירה|יד קדמית/i.test(ex.category+" "+ex.name);
-      if (classification === "upper_body") return /חזה|גב|כתפ|יד|עליון|לחיצ|משיכ/i.test(ex.category + " " + ex.name);
-      return true;
-    });
-    const chosen = pool.slice(0, 4);
-    const groups = chosen.map((ex, gi) => ({
-      uid: `outline-${i}-g-${gi}`,
-      type: "regular" as const,
-      exercises: [{
-        uid: `outline-${i}-e-${gi}`,
-        exercise_id: ex.id,
-        name: ex.name,
-        sets: prescribed(d, gi >= 2),
-      }],
-    }));
-    return {
-      uid:"outline-"+i,
-      key:String.fromCharCode(65+i),
-      name,
-      classification,
-      notes:"טיוטה מוצעת — יש לבדוק ולאשר תרגילים, סטים ומנוחות לפני פרסום",
-      groups,
-    };
-  });
-}
+/** Ways to divide a week. Each part is a workout's name, its kind, and the body area the picker opens on. */
+export const splits = [
+  {key:"full",label:"גוף מלא",count:3,parts:[["גוף מלא","full_body",""]]},
+  {key:"upper_lower",label:"עליון ותחתון",count:4,parts:[["פלג גוף עליון","upper_body","חזה"],["פלג גוף תחתון","lower_body","רגליים"]]},
+  {key:"push_pull",label:"דחיפה, משיכה, רגליים",count:3,parts:[["דחיפה","push","חזה"],["משיכה","pull","גב"],["רגליים","legs","רגליים"]]},
+  {key:"free",label:"בלי חלוקה קבועה",count:3,parts:[["","other",""]]},
+] as const;
+export type Split = (typeof splits)[number]["key"];
+export const parts = (split:Split,count:number) => {
+  const all=splits.find(s=>s.key===split)!.parts;
+  return Array.from({length:count},(_,i)=>all[i%all.length]);
+};
+/** Where looking for exercises starts in a workout of this kind. */
+export const areaOf = (classification:string):string => splits.flatMap(s=>s.parts.map(p=>[p[1],p[2]] as const)).find(([c])=>c===classification)?.[1] ?? "";
+
+/** What the coach set as usual, in one line. */
+export const defaultsLine = (d:Defaults) => [d.sets===1?"סט אחד":`${d.sets} סטים`,
+  `${d.rep_max>d.rep_min?`${d.rep_min}–${d.rep_max}`:d.rep_min} חזרות`,`${d.rest} שניות מנוחה`].join(" · ");

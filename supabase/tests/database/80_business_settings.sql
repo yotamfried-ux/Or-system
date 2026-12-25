@@ -96,8 +96,8 @@ select lives_ok($$select publish_business_setting_v1('86000000-0000-4000-8000-00
 
 insert into ids select 'w_new', (schedule_workout_v1('87000000-0000-4000-8000-000000000002','85000000-0000-4000-8000-000000000003','A',now()+interval '36 hours','Asia/Jerusalem')).id, 0;
 select is((select booking_policy_version_id from calendar_workouts where id='87000000-0000-4000-8000-000000000002'),'86000000-0000-4000-8000-000000000002'::uuid,'new reservation snapshots the policy in force');
-select throws_ok(format($f$select schedule_workout_v1(gen_random_uuid(),'85000000-0000-4000-8000-000000000003','A',(%L::date + time '10:00') at time zone 'Asia/Jerusalem','Asia/Jerusalem')$f$, pg_temp.local_day(5)),
-  'PT409','booking_date_unavailable','exception date closed for new bookings (local date)');
+select lives_ok(format($f$select schedule_workout_v1(gen_random_uuid(),'85000000-0000-4000-8000-000000000003','A',(%L::date + time '10:00') at time zone 'Asia/Jerusalem','Asia/Jerusalem')$f$, pg_temp.local_day(5)),
+  'a closed day does not bind the coach');
 insert into ids select 'w_far', (schedule_workout_v1('87000000-0000-4000-8000-000000000003','85000000-0000-4000-8000-000000000003','A',now()+interval '10 days','Asia/Jerusalem')).id, 0;
 
 do $$ begin perform pg_temp.actor('81000000-0000-4000-8000-000000000003'); end $$;
@@ -138,9 +138,11 @@ select lives_ok($$select publish_business_setting_v1('86000000-0000-4000-8000-00
 select lives_ok($$select save_business_setting_draft_v1('86000000-0000-4000-8000-000000000009','notifications',null,'{"quiet_hours":{"start":"22:00","end":"07:00"}}')$$,'notifications draft');
 select lives_ok($$select save_business_setting_draft_v1('86000000-0000-4000-8000-000000000009','notifications',null,'{"quiet_hours":{"start":"22:00","end":"07:00"}}')$$,'draft create replay is idempotent');
 select throws_ok($$select save_business_setting_draft_v1(gen_random_uuid(),'notifications',null,'{"quiet_hours":{"start":"25:00","end":"07:00"}}')$$,'22023','invalid_settings','invalid quiet hours rejected');
-select throws_ok(format($f$select create_group_session_v1(gen_random_uuid(),'Closed day',(%L::date + time '10:00') at time zone 'Asia/Jerusalem','Asia/Jerusalem')$f$, pg_temp.local_day(5)),'PT409','booking_date_unavailable','group session cannot be created on a closed date');
+select lives_ok(format($f$select create_group_session_v1(gen_random_uuid(),'Closed day',(%L::date + time '10:00') at time zone 'Asia/Jerusalem','Asia/Jerusalem')$f$, pg_temp.local_day(5)),'the coach may run a group on a closed day');
+do $$ begin perform pg_temp.actor('81000000-0000-4000-8000-000000000003'); end $$;
 select throws_ok(format($f$select move_workout_v1('87000000-0000-4000-8000-000000000001',1,(%L::date + time '18:00') at time zone 'Asia/Jerusalem')$f$, pg_temp.local_day(5)),
-  'PT409','booking_date_unavailable','legacy reservation cannot be moved onto a current closure');
+  'PT409','booking_date_unavailable','trainee cannot move a legacy reservation onto a current closure');
+do $$ begin perform pg_temp.actor('81000000-0000-4000-8000-000000000001'); end $$;
 insert into ids select 'w_c1', (schedule_workout_v1('87000000-0000-4000-8000-000000000011','85000000-0000-4000-8000-000000000003','A',now()+interval '12 hours','Asia/Jerusalem')).id, 0;
 insert into ids select 'w_c2', (schedule_workout_v1('87000000-0000-4000-8000-000000000012','85000000-0000-4000-8000-000000000003','A',now()+interval '3 days','Asia/Jerusalem')).id, 0;
 select lives_ok($$select restrict_bookings_v1('88000000-0000-4000-8000-000000000002','83000000-0000-4000-8000-000000000003',array['schedule','move'],'temporary')$$,'restriction with two scopes');

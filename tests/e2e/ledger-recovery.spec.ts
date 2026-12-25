@@ -1,6 +1,7 @@
 import {test,expect,type Page} from "./test";
 import {randomUUID} from "node:crypto";
 import {admin,createAccount,rpc,sql} from "./fixtures";
+import {unfold} from "./coach-ui";
 import {synthetic} from "../../scripts/verify/fixture.mjs";
 
 async function loseCommittedResponse(page:Page) {
@@ -21,7 +22,7 @@ test("a confirmed choice survives search and lost payment and refund responses r
   const {token}=await rpc<{token:string}>(owner.client,"create_invitation_v1",{p_email:customer.email});
   const rel=await rpc<string>(customer.client,"accept_invitation_v1",{p_token:token});
   await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
-  // A payment made today is beyond the first page when earlier days are busy.
+  // Earlier days are busier than one page. A payment made today still comes first.
   // Include yesterday explicitly even on the first day of the local month.
   const prior=await createAccount("prior","תשלומים קודמים");
   const invite=await rpc<{token:string}>(owner.client,"create_invitation_v1",{p_email:prior.email});
@@ -29,8 +30,9 @@ test("a confirmed choice survives search and lost payment and refund responses r
   const yesterday=sql("select (now() at time zone 'Asia/Jerusalem')::date-1");
   sql(`insert into public.payment_records(id,relationship_id,amount_minor,currency,method,received_on,recorded_by,request)
     select gen_random_uuid(),'${earlier}',500,'ILS','cash','${yesterday}','${owner.id}',jsonb_build_object('n',n)
-    from generate_series(1,26) n`);
-  await page.goto("/coach/reports?from="+yesterday);
+    from generate_series(1,60) n`);
+  await page.goto("/coach/reports?view=payments&from="+yesterday);
+  await unfold(page,"רישום תשלום שלא מופיע ברשימה");
   const choice=page.locator("#pay-client");
   const search=page.locator("#pay-client-q");
   const submit=page.getByRole("button",{name:/^רישום .*(₪|תשלום)/});
@@ -55,17 +57,15 @@ test("a confirmed choice survives search and lost payment and refund responses r
   await page.getByText("בדיקת מצב הרישום").click();
   await expect(page.getByText(/הפעולה הקודמת כבר נרשמה/)).toBeVisible();
   await page.getByText("התחלת פעולה חדשה").click();
-  const row=page.getByRole("row").filter({hasText:ref});
-  const pager=page.getByRole("navigation",{name:"תשלומים",exact:true});
+  const row=page.locator(".rp-money > li").filter({hasText:ref});
+  await expect(row).toHaveCount(1);
+  const pager=page.getByRole("navigation",{name:"עמודי תשלומים",exact:true});
+  await pager.getByRole("link",{name:"הבא",exact:true}).click();
+  await expect(pager).toContainText("עמוד 2 מתוך");
   await expect(row).toHaveCount(0);
-  for(let current=1;!(await row.count());current++) {
-    const next=pager.getByRole("link",{name:"הבא",exact:true});
-    await expect(next).toBeVisible();
-    await next.click();
-    await expect(pager).toContainText("עמוד "+(current+1)+" מתוך");
-  }
+  await pager.getByRole("link",{name:"הקודם",exact:true}).click();
   await expect(row).toContainText("123.45");
-  await row.getByText("החזר",{exact:true}).click();
+  await row.getByRole("button",{name:"החזר",exact:true}).click();
   await row.getByLabel("סכום החזר").fill("23.45");
   await row.getByLabel("סיבת החזר").fill("החזר חלקי");
   await loseCommittedResponse(page);
@@ -73,7 +73,7 @@ test("a confirmed choice survives search and lost payment and refund responses r
   const refunds=`select count(*),sum(r.amount_minor) from payment_refunds r join payment_records p on p.id=r.payment_id where p.relationship_id='${rel}'`;
   await expect.poll(()=>sql(refunds)).toBe("1|2345");
   await page.reload();
-  await row.getByText("החזר",{exact:true}).click();
+  await row.getByRole("button",{name:"החזר",exact:true}).click();
   await row.getByText("בדיקת מצב הרישום").click();
   await expect(row.getByText(/הפעולה הקודמת כבר נרשמה/)).toBeVisible();
   expect(sql(ledger)).toBe("1|12345");
@@ -87,14 +87,17 @@ test("a payment can be recorded without a reference",async({page,baseURL})=>{
   const {token}=await rpc<{token:string}>(owner.client,"create_invitation_v1",{p_email:customer.email});
   const rel=await rpc<string>(customer.client,"accept_invitation_v1",{p_token:token});
   await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
-  await page.goto("/coach/reports");
+  await page.goto("/coach/reports?view=payments");
+  await unfold(page,"רישום תשלום שלא מופיע ברשימה");
   await page.locator("#pay-client-q").fill(customer.name);
   await page.locator("#pay-client-q").press("Enter");
   await page.locator("#pay-client").selectOption(rel);
   await page.locator("#pay-amount").fill("250");
   await page.getByRole("button",{name:/^רישום .*(₪|תשלום)/}).click();
-  await expect(page.getByText("התשלום נרשם ביומן הכספי.")).toBeVisible();
+  await expect(page.getByText("התשלום נרשם.")).toBeVisible();
   expect(sql(`select amount_minor,external_reference is null from payment_records where relationship_id='${rel}'`)).toBe("25000|t");
   await page.goto(`/coach/clients/${rel}?tab=membership`);
-  await expect(page.getByRole("row").filter({hasText:"250"})).toContainText("לא נרשמה");
+  const entry=page.locator("section[aria-labelledby=cpay-t] .rp-money > li").filter({hasText:"250"});
+  await expect(entry).toHaveCount(1);
+  await expect(entry).not.toContainText("אסמכתה");
 });

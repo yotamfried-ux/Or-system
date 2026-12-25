@@ -1,28 +1,29 @@
 import Link from "next/link";
 import type { RecordItem, WorkoutRecord } from "@/server/coach-training";
-import { formatDate, formatShortDate, formatTime } from "@/lib/dates";
+import { formatDate, formatShortDate, formatTime, workoutTime } from "@/lib/dates";
 import { groupLabels, type GroupType } from "@/lib/programs/model";
+import { amount as done, target, unit } from "@/lib/workout/measure";
 import { Icon } from "@/components/ui/icons";
 import { workoutState } from "../../calendar/state";
 import { WorkoutReply } from "./workout-reply";
 import "./workout-record.css";
 
-const amount = (weight: string | null, reps: number | null) => <bdi className="num">{weight === null ? "" : `${weight} ק״ג × `}{reps ?? "—"}</bdi>;
+const amount = (s: { weight: string | null; reps: number | null; seconds: number | null }) => <><bdi className="num">{s.weight === null ? "" : `${s.weight} ק״ג × `}{done(s) ?? "—"}</bdi>{s.seconds !== null && " שנ׳"}</>;
 
 function Exercise({ item, open }: { item: RecordItem; open: boolean }) {
-  const done = item.sets.filter((s) => s.completed).length;
+  const finished = item.sets.filter((s) => s.completed).length;
   return <div className="wr-item">
     <h3>{item.name}</h3>
-    <p className="meta">{done === item.sets.length ? "כל הסטים בוצעו" : <><bdi className="num">{done}</bdi> מתוך <bdi className="num">{item.sets.length}</bdi> סטים בוצעו</>}
+    <p className="meta">{finished === item.sets.length ? "כל הסטים בוצעו" : <><bdi className="num">{finished}</bdi> מתוך <bdi className="num">{item.sets.length}</bdi> סטים בוצעו</>}
       {item.instead && <> · במקום <bdi>{item.instead}</bdi></>}{item.bonus && " · תוספת אישית"}{item.groupType !== "regular" && ` · ${groupLabels[item.groupType as GroupType]}`}</p>
     <table className="wr-sets"><caption className="sr-only">{item.name}: מתוכנן מול ביצוע</caption>
       <thead><tr><th scope="col">סט</th><th scope="col">תוכנן</th><th scope="col">בוצע</th><th scope="col">פעם קודמת{item.previous && <span className="meta"> <bdi className="num">{formatShortDate(item.previous.at)}</bdi></span>}</th></tr></thead>
       <tbody>{item.sets.map((s) => { const before = item.previous?.sets.find((x) => x.ordinal === s.ordinal);
         return <tr key={s.ordinal} className={s.completed ? "" : "is-open"}>
           <th scope="row"><bdi className="num">{s.ordinal}</bdi></th>
-          <td><bdi className="num">{s.reps_planned}</bdi> חזרות{s.rpe && <span className="meta"> RPE <bdi className="num">{Number(s.rpe)}</bdi></span>}{s.rir !== null && <span className="meta"> RIR <bdi className="num">{s.rir}</bdi></span>}{s.notes && <span className="meta wr-note">{s.notes}</span>}</td>
-          <td>{s.completed ? <b>{amount(s.weight, s.reps)}</b> : <span className="meta">{open ? "עוד לא" : "לא בוצע"}</span>}</td>
-          <td>{before ? amount(before.weight, before.reps) : <span className="meta">—</span>}</td></tr>; })}</tbody></table>
+          <td><bdi className="num">{target(s)}</bdi> {unit(s)}{s.rpe && <span className="meta"> RPE <bdi className="num">{Number(s.rpe)}</bdi></span>}{s.rir !== null && <span className="meta"> RIR <bdi className="num">{s.rir}</bdi></span>}{s.notes && <span className="meta wr-note">{s.notes}</span>}</td>
+          <td>{s.completed ? <b>{amount(s)}</b> : <span className="meta">{open ? "עוד לא" : "לא בוצע"}</span>}</td>
+          <td>{before ? amount(before) : <span className="meta">—</span>}</td></tr>; })}</tbody></table>
   </div>;
 }
 
@@ -31,7 +32,7 @@ export function WorkoutRecordPanel({ record, close, client }: { record: WorkoutR
   const sets = record.items.flatMap((i) => i.sets), done = sets.filter((s) => s.completed).length;
   return <section className="panel stack" id="record" aria-labelledby="wr-t">
     <div className="panel-title"><h2 id="wr-t"><bdi>{record.title}</bdi></h2><Link className="meta" href={close}>סגירה</Link></div>
-    <p>{workoutState(record.state, record.at)} · {formatDate(record.at)} · <bdi className="num">{formatTime(record.at)}</bdi><br />
+    <p>{workoutState(record.state, record.at)} · {formatDate(record.at)} · <bdi className="num">{workoutTime(record.at)}</bdi><br />
       <span className="meta">{sets.length > 0 && <><bdi className="num">{done}</bdi> מתוך <bdi className="num">{sets.length}</bdi> סטים · </>}גרסה <bdi className="num">{record.version}</bdi>
         {record.finishedAt && <> · הסתיים ב-{formatDate(record.finishedAt, { day: "numeric", month: "numeric" })} <bdi className="num">{formatTime(record.finishedAt)}</bdi></>}{record.group && <> · אימון קבוצתי: <bdi>{record.group}</bdi></>}</span></p>
     {record.pains.map((p) => <div className="banner banner--urgent" key={p.id}><Icon name="alert" /><div><b>דיווח כאב באימון</b><p className="wr-pain">{p.notes}</p></div></div>)}

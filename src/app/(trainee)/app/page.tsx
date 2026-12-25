@@ -3,6 +3,7 @@ import { missingDocuments } from "@/lib/onboarding";
 import { currentFreeze, preferences, proteinLog } from "@/server/trainee";
 import { Collection } from "@/components/collection/field";
 import { FreezeNote } from "./freeze-note";
+import { ProgramReady } from "./program-ready";
 import { Protein } from "./protein";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { redirect } from "next/navigation";
 import { requireTrainee, serviceAccess } from "@/lib/session";
 import { ServicePending } from "./service-pending";
 import { requestDb } from "@/lib/db/server";
-import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidnightUtc, localRangeToUtc, weekRange } from "@/lib/dates";
+import { dayShort, formatDate, formatShortDate, localDate, localMidnightUtc, localRangeToUtc, weekRange, workoutTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekDial } from "@/components/ui/week-dial";
@@ -19,6 +20,7 @@ import { callName } from "@/lib/call-name";
 import { waLink } from "@/content/business";
 import { StartWorkoutButton } from "./start-button";
 import {measurementSchedule} from "@/server/measurement-schedule";
+import { measureNow } from "@/lib/rhythm";
 
 export const metadata = { title: "היום" };
 
@@ -48,7 +50,7 @@ export default async function TraineeHome() {
   const range = localRangeToUtc(week.start, week.end);
   // A workout that is running stays on this page after midnight as well.
   const runningR = await storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).eq("state", "in_progress").lt("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at", { ascending: false }).limit(1);
-  const [calR, upcomingR, checkinsR, lastCoachR, metricsR, freeze, protein, sentR] = await Promise.all([
+  const [calR, upcomingR, checkinsR, lastCoachR, metricsR, freeze, protein, sentR, readyR] = await Promise.all([
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
     storeDb.from("checkins").select("id, status, scheduled_date, period_start, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(12),
@@ -57,8 +59,9 @@ export default async function TraineeHome() {
     currentFreeze(s.relationshipId),
     proteinLog(s.relationshipId),
     storeDb.from("checkins").select("id, scheduled_date").eq("relationship_id", s.relationshipId).eq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
+    storeDb.from("notifications").select("id").eq("relationship_id", s.relationshipId).eq("recipient_id", s.userId).eq("kind", "program_ready").is("read_at", null).limit(20),
   ]);
-  for (const r of [runningR, calR, upcomingR, checkinsR, lastCoachR, sentR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  for (const r of [runningR, calR, upcomingR, checkinsR, lastCoachR, sentR, readyR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
   const dueMeasures = metricsR.filter((d) => d.due && !d.quiet);
   const cal = calR.data, upcoming = [...(runningR.data ?? []), ...(upcomingR.data ?? [])].slice(0, 4), checkins = checkinsR.data, lastCoach = lastCoachR.data;
   const thisWeek = ((cal ?? []) as Cal[]).filter((c) => week.days.includes(localDate(c.scheduled_at)));
@@ -80,6 +83,8 @@ export default async function TraineeHome() {
       </header>
 
       {freeze && <FreezeNote freeze={freeze} />}
+      {/* Said once, and only while there is a workout to do. */}
+      {next && !!readyR.data?.length && <ProgramReady ids={readyR.data.map((n: { id: string }) => n.id)} />}
 
       <div className="th-grid">
         <div className="stack">
@@ -95,7 +100,7 @@ export default async function TraineeHome() {
             <>
               <span className={`chip ${isToday ? "chip--now" : "chip--schedule"}`} style={{ justifySelf: "start" }}><Sunrise size={16} />{isToday ? "האימון של היום" : next.state === "in_progress" ? "אימון שהתחלת" : `האימון הבא · ${formatDate(next.scheduled_at, { weekday: "long" })}`}</span>
               <h2 id="next-t" className="display">{nextName}</h2>
-              <p className="th-hero__meta"><Icon name="clock" size={18} />{!isToday && <span>{formatShortDate(next.scheduled_at)} ·</span>}<span className="num"><bdi>{formatTime(next.scheduled_at)}</bdi></span></p>
+              <p className="th-hero__meta"><Icon name="clock" size={18} />{!isToday && <span>{formatShortDate(next.scheduled_at)} ·</span>}<span className="num"><bdi>{workoutTime(next.scheduled_at)}</bdi></span></p>
               {lastCoach?.[0] && <p className="th-note"><Icon name="chat" size={18} /><span><b>מאור:</b> {lastCoach[0].body}</span></p>}
               <StartWorkoutButton calendarWorkoutId={next.id} resume={next.state === "in_progress"} />
             </>
@@ -112,7 +117,7 @@ export default async function TraineeHome() {
                 <li key={c.id}>
                   <span className="th-later__day"><b>{formatDate(c.scheduled_at, { weekday: "long" })}</b><span className="num">{formatShortDate(c.scheduled_at)}</span></span>
                   <span className="th-later__what">{names[i + 1]}</span>
-                  <span className="num th-later__time"><bdi>{formatTime(c.scheduled_at)}</bdi></span>
+                  <span className="num th-later__time"><bdi>{workoutTime(c.scheduled_at)}</bdi></span>
                 </li>
               ))}
             </ul>
@@ -145,7 +150,7 @@ export default async function TraineeHome() {
               {checkins?.map(checkin=>(
                 <li key={checkin.id} className="th-task"><div><b>שאלון מעקב {(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000===7?"שבועי":(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000>=28?"חודשי":""}</b><span className="meta">{checkin.status === "overdue" ? "המועד עבר — אפשר עדיין למלא" : `מתאריך ${formatShortDate(checkin.scheduled_date + "T12:00:00Z")}`}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${checkin.id}`}>למילוי</Link></li>
               ))}
-              {dueMeasures.length > 0 && <li className="th-task"><div><b>הגיע הזמן למדוד {dueMeasures.map((d) => d.label).join(" ו")}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">למדידה</Link></li>}
+              {dueMeasures.length > 0 && <li className="th-task"><div><b>{measureNow(dueMeasures.map((d) => d.kind))}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href={dueMeasures[0].kind === "photos" ? "/app/progress?part=photos" : "/app/progress"}>{dueMeasures[0].kind === "photos" ? "להוספה" : "למדידה"}</Link></li>}
               {!needsCertificate && !checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
               {sentR.data?.[0] && <li className="th-task"><div><b>השאלון האחרון ששלחת</b><span className="meta">מתאריך {formatShortDate(sentR.data[0].scheduled_date + "T12:00:00Z")}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${sentR.data[0].id}`}>לתשובות</Link></li>}
             </ul>

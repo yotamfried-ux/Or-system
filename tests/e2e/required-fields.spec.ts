@@ -2,7 +2,7 @@ import {type Locator,type Page} from "@playwright/test";
 import {expect,test} from "./test";
 import {coachAndTrainee,login,sql} from "./fixtures";
 import {reflow} from "../accessibility/check";
-import { askPublish, closeLibrary, unfold } from "./coach-ui";
+import { askSend, startFor, unfold } from "./coach-ui";
 
 // One rule on every screen: a press never fails silently. The page goes back to the first missing field with a small note.
 const guide=(page:Page)=>page.locator("[data-required-guide]");
@@ -102,16 +102,65 @@ test("the coach's screens lead to what is missing, inside dialogs too",async({pa
   await dialog.getByRole("button",{name:"שליחת הזמנה"}).click();
   await ledTo(page,page.locator("#inv-email"),"אימייל");
   await expect(dialog).toBeVisible();
-  await page.goto("/coach/programs/new");
-  await page.locator("#pname").fill("");
-  await askPublish(page);
-  await ledTo(page,page.locator("#pname"),"שם התוכנית");
-  await page.locator("#pname").fill("תוכנית");
-  await askPublish(page);
-  await ledTo(page,page.locator("#libq"),"צריך להוסיף תרגיל");
-  await closeLibrary(page);
+  await page.goto("/coach/programs/for/"+id);
+  await page.getByRole("radio",{name:/מהעתקה/}).check();
+  await page.getByRole("button",{name:"המשך לתרגילים"}).click();
+  await expect(page.locator("[data-gap-note]")).toBeVisible();
+  await startFor(page,id,/מתוכנית חדשה/);
+  await askSend(page);
+  await expect(dialog).toContainText("עוד אין תרגילים"); // nothing to send yet, and the way on is offered
+  await dialog.getByRole("button",{name:/^הוספת תרגילים/}).click();
+  await dialog.getByRole("button",{name:"בוחרים תרגילים מהרשימה"}).click();
+  await ledTo(page,page.locator("#pp-q"),"מסמנים תרגיל");
+  await dialog.getByRole("button",{name:"סגירה"}).click();
   await page.goto("/coach/clients/"+id+"?tab=membership");
   const limit=page.getByRole("button",{name:"הגבלת הזמנה"});
   await unfold(page,"הגבלות הזמנה");
   await expect(limit).toBeVisible(); { await limit.click(); await ledTo(page,page.locator("#rst-r"),"סיבת הגבלת הזמנות"); }
+});
+
+test("follow-up and measurement rhythm: an empty number or date is shown at its field, and nothing is saved",async({page})=>{
+  const {coach}=await coachAndTrainee();
+  await login(page,coach);
+  await page.goto("/coach/settings/tracking");
+  const weight=page.locator("#measuring").getByRole("group",{name:"שקילה"});
+  await weight.getByRole("radio",{name:"אחר"}).click();
+  const every=page.getByLabel("שקילה: כל כמה");
+  await every.fill("");
+  await page.locator("#measuring").getByRole("button",{name:"שמירה"}).click();
+  await ledTo(page,every,"שדה חובה");
+  expect(sql(`select count(*) from or_private.measurement_rhythm where coach_id='${coach.id}'`)).toBe("0");
+  await page.getByRole("switch",{name:"לשלוח שאלון קבוע לכולם"}).click();
+  await expect(page.locator(".undo-bar")).toContainText("נשמר");
+  const date=page.locator("#followup").getByLabel("השאלון הבא"), before=sql(`select max(anchor_date) from checkin_schedules where coach_id='${coach.id}'`);
+  await date.fill("");
+  await date.blur();
+  await ledTo(page,date,"צריך לבחור תאריך");
+  expect(sql(`select max(anchor_date) from checkin_schedules where coach_id='${coach.id}'`)).toBe(before);
+});
+
+test("the calendar's panel for a new workout leads to what is missing, and stores nothing",async({page})=>{
+  const {coach}=await coachAndTrainee();
+  await login(page,coach);
+  await page.goto("/coach/calendar?view=day");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button",{name:"אימון חדש"}).first().click();
+  const panel=page.getByRole("dialog"), book=panel.getByRole("button",{name:"קביעת האימון"});
+  await expect(panel.locator("input[name=nw-who]")).not.toHaveCount(0);
+  await book.click();
+  await expect(guide(page)).toBeVisible();
+  await expect(panel.locator("input[name=nw-who]").first()).toBeFocused();
+  // A name that nobody has: there is nothing to choose, so the way goes back to the search.
+  await panel.getByLabel("חיפוש לפי שם").fill("אין כזאת");
+  await expect(panel.getByRole("status")).toContainText("לא נמצאה");
+  await book.click();
+  await expect(panel.getByLabel("חיפוש לפי שם")).toBeFocused();
+  await panel.getByRole("radio",{name:"לקבוצה"}).check();
+  await book.click();
+  await ledTo(page,panel.getByLabel("שם הקבוצה"),"שם הקבוצה");
+  await panel.getByLabel("שם הקבוצה").fill("בוקר");
+  await panel.getByLabel("תאריך").fill("");
+  await book.click();
+  await ledTo(page,panel.getByLabel("תאריך"),"תאריך");
+  expect(sql(`select count(*) from group_sessions where coach_id='${coach.id}'`)).toBe("0");
 });

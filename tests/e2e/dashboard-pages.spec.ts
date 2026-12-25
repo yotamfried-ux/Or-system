@@ -35,7 +35,7 @@ test("old urgent reports outrank 260 newer notifications, independent expiring m
   await expect(alerts.nth(1)).toContainText("old alert");
   await expect(alerts.nth(2)).toContainText(ending.name);
   await expect(page.locator(".ct-agenda > li")).toHaveCount(25);
-  await page.getByRole("navigation",{name:"עמודי מפגשים"}).getByText("הבא").click();
+  await page.getByRole("navigation",{name:"עמודי אימונים"}).getByText("הבא").click();
   await expect(page.locator(".ct-agenda > li")).toHaveCount(2);
   await page.getByRole("navigation",{name:"עמודי התראות"}).getByText("הבא").click();
   await expect(alerts).toHaveCount(4);
@@ -83,9 +83,11 @@ test("each dashboard KPI opens the records counted and ordinary alerts stay dist
   await expect(items.filter({hasText:"urgent-"})).toHaveCount(2);
   await page.getByRole("link",{name:"לכל ההתראות"}).click();
   await expect(items).toHaveCount(5);
-  await tiles.getByRole("link",{name:/מפגשים היום/}).click();
+  await tiles.getByRole("link",{name:/אימונים היום/}).click();
   await expect(page).toHaveURL(/#agenda$/);
   await expect(page.locator("#agenda li")).toHaveCount(1);
+  // The home page and the calendar call the same workout by the same name.
+  await expect(page.locator("#agenda li")).toContainText(sql(`select case when kind='self' then 'אימון עצמאי' else 'עם אור' end from calendar_workouts where relationship_id in ('${relationshipId}','${other.rel}') and or_private.today()=timezone('Asia/Jerusalem',scheduled_at)::date`));
   await tiles.getByRole("link",{name:/אימונים השבוע/}).click();
   await expect(page).toHaveURL(/#week$/);
   await expect(page.locator(".wm tbody tr")).toHaveCount(2);
