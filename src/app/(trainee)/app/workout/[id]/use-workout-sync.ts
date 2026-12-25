@@ -33,6 +33,7 @@ function project(items: WorkoutItem[], command: WorkoutCommand) {
       ...s,
       ...(command.completed === undefined ? {} : {completed:command.completed}),
       ...(command.reps === undefined ? {} : {reps:command.reps}),
+      ...(command.seconds === undefined ? {} : {seconds:command.seconds}),
       ...(command.weight_kg === undefined ? {} : {weightKg:command.weight_kg,weightEntered:true}),
     }),
   });

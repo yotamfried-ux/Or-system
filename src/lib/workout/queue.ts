@@ -6,7 +6,7 @@ import * as z from "zod/mini"; // this file is sent to the browser
 // revision fixed before transmission, so retries replay idempotently. A stale command
 // (PT409) is surfaced as a conflict and never silently overwritten.
 
-export type SetCommand = { type: "set"; item_id: string; ordinal: number; completed?: boolean; weight_kg?: number | null; reps?: number | null };
+export type SetCommand = { type: "set"; item_id: string; ordinal: number; completed?: boolean; weight_kg?: number | null; reps?: number | null; seconds?: number | null };
 export type SwapCommand = { type: "swap"; item_id: string; exercise_id: string };
 export type BonusCommand = { type: "bonus"; item_id: string; exercise_id: string };
 export type FinishCommand = { type: "finish"; outcome: "partial" | "completed" };
@@ -26,8 +26,8 @@ export interface QueueStorage { load(sessionId: string): QueuedOp[]; save(sessio
 const commandSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("set"), item_id: z.uuid(), ordinal: z.int().check(z.positive()),
-    completed: z.optional(z.boolean()), weight_kg: z.nullish(z.number()), reps: z.nullish(z.int()),
-  }).check(z.refine(c => c.completed !== undefined || c.weight_kg !== undefined || c.reps !== undefined)),
+    completed: z.optional(z.boolean()), weight_kg: z.nullish(z.number()), reps: z.nullish(z.int()), seconds: z.nullish(z.int()),
+  }).check(z.refine(c => c.completed !== undefined || c.weight_kg !== undefined || c.reps !== undefined || c.seconds !== undefined)),
   ...(["swap", "bonus"] as const).map(type => z.strictObject({type:z.literal(type),item_id:z.uuid(),exercise_id:z.uuid()})),
   z.strictObject({ type:z.literal("finish"), outcome:z.enum(["partial","completed"]) }),
 ]);

@@ -2,7 +2,7 @@ import {type Locator,type Page} from "@playwright/test";
 import {expect,test} from "./test";
 import {coachAndTrainee,login,sql} from "./fixtures";
 import {reflow} from "../accessibility/check";
-import { askPublish, closeLibrary, unfold } from "./coach-ui";
+import { askSend, startFor, unfold } from "./coach-ui";
 
 // One rule on every screen: a press never fails silently. The page goes back to the first missing field with a small note.
 const guide=(page:Page)=>page.locator("[data-required-guide]");
@@ -102,14 +102,17 @@ test("the coach's screens lead to what is missing, inside dialogs too",async({pa
   await dialog.getByRole("button",{name:"שליחת הזמנה"}).click();
   await ledTo(page,page.locator("#inv-email"),"אימייל");
   await expect(dialog).toBeVisible();
-  await page.goto("/coach/programs/new");
-  await page.locator("#pname").fill("");
-  await askPublish(page);
-  await ledTo(page,page.locator("#pname"),"שם התוכנית");
-  await page.locator("#pname").fill("תוכנית");
-  await askPublish(page);
-  await ledTo(page,page.locator("#libq"),"צריך להוסיף תרגיל");
-  await closeLibrary(page);
+  await page.goto("/coach/programs/for/"+id);
+  await page.getByRole("radio",{name:/מהעתקה/}).check();
+  await page.getByRole("button",{name:"המשך לתרגילים"}).click();
+  await expect(page.locator("[data-gap-note]")).toBeVisible();
+  await startFor(page,id,/מתוכנית חדשה/);
+  await askSend(page);
+  await expect(dialog).toContainText("עוד אין תרגילים"); // nothing to send yet, and the way on is offered
+  await dialog.getByRole("button",{name:/^הוספת תרגילים/}).click();
+  await dialog.getByRole("button",{name:"בוחרים תרגילים מהרשימה"}).click();
+  await ledTo(page,page.locator("#pp-q"),"מסמנים תרגיל");
+  await dialog.getByRole("button",{name:"סגירה"}).click();
   await page.goto("/coach/clients/"+id+"?tab=membership");
   const limit=page.getByRole("button",{name:"הגבלת הזמנה"});
   await unfold(page,"הגבלות הזמנה");

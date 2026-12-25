@@ -18,7 +18,7 @@ export function SuggestionCard({ items, relationshipId }: { items: Suggestion[];
           <p>{s.advice}</p>
           {s.swaps.length > 0 && <p className="sg__swaps">חלופות מהמאגר לבדיקה · {s.swaps.map((w, j) => <span key={j} className="sg__swap"><b>{w.from}</b> ← <b>{w.to}</b></span>)}</p>}
         </li>))}</ul>
-      <div className="row"><Link className="btn btn--sm btn--quiet" href={`/coach/clients/${relationshipId}?tab=training`}><Icon name="edit" size={16} />לאימונים של המתאמן/ת</Link><Link className="btn btn--sm btn--ghost" href="/coach/programs">לתוכניות</Link></div>
+      <div className="row"><Link className="btn btn--sm btn--quiet" href={`/coach/clients/${relationshipId}?tab=training`}><Icon name="edit" size={16} />לאימונים של המתאמן/ת</Link><Link className="btn btn--sm btn--ghost" href={`/coach/programs/for/${relationshipId}`}>לתוכנית</Link></div>
       </div>
     </details>
   );

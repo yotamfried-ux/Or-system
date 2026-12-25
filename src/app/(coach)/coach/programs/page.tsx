@@ -1,117 +1,59 @@
-import { categories } from "@/lib/programs/training";
-import { asUser } from "@/server/trainee";
-import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { requireCoach } from "@/lib/session";
-import { formatShortDate } from "@/lib/dates";
+import { asUser } from "@/server/trainee";
+import { defaults } from "@/server/training";
+import { people, reusablePrograms, storedVersion, type Person } from "@/server/programs";
+import { isUuid } from "@/lib/uuid";
 import { Icon } from "@/components/ui/icons";
-import { CloneButton } from "./clone-button";
-import { ArchiveButton } from "./assignment";
+import { UndoProvider } from "@/components/ui/undo-bar";
+import { SearchPeople } from "./search-people";
+import { ReuseFold } from "./reuse-fold";
+import "./programs.css";
 
 export const metadata = { title: "תוכניות אימון" };
 
-async function tag(id:string, form:FormData) {
-  "use server";
+const workoutsText = (n: number) => n === 1 ? "אימון אחד" : `${n} אימונים`;
+const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((x) => x[0]).join("");
+const pageNumber = (v?: string) => v && /^[1-9]\d{0,5}$/.test(v) ? Number(v) : 1;
+
+export default async function ProgramsPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; reuse?: string; copy?: string; v?: string }> }) {
   await requireCoach();
-  const audience=form.get("audience"),category=form.get("category");
-  if(form.get("clear")) await asUser(db=>db.query("select or_private.tag_template($1,null,null)",[id]));
-  else await asUser(db=>db.query(`select or_private.tag_template($1,$2,$3)`,[id,audience,category]));
-  revalidatePath("/coach/programs");
-}
-function Filters({audience,category,filter=false}:{audience?:string;category?:string;filter?:boolean}) {
-  return <><select className="select" aria-label="קהל" name="audience" defaultValue={audience} required={!filter}>
-    {filter&&<option value="">כל הקהלים</option>}<option>אישה</option><option>גבר</option></select>
-    <select className="select" aria-label="סוג אימון" name="category" defaultValue={category} required={!filter}>
-    {filter&&<option value="">כל הסוגים</option>}{categories.map(c=><option key={c}>{c}</option>)}</select></>;
-}
-type FiltersQuery={audience?:string;category?:string;page?:string;draftPage?:string;archived?:string};
-type ProgramRow={id:string;name:string;latest_version:number;updated_at:string;keys:string[];active:number;audience?:string;category?:string};
-type DraftRow={id:string;name:string;revision:number};
-function pageNumber(value?:string) {
-  return value&&/^[1-9]\d{0,7}$/.test(value)?Number(value):1;
-}
-export default async function ProgramsPage({searchParams}:{searchParams:Promise<FiltersQuery>}) {
-  await requireCoach();
-  const query=await searchParams;
-  const {audience,category}=query, archived=query.archived==="1";
-  const page=pageNumber(query.page),draftPage=pageNumber(query.draftPage);
-  const {programs,drafts}=await asUser(async db=>{
-    const programs=await db.query<ProgramRow>(`
-      with listed as (
-        select p.id,p.name,p.latest_version,p.updated_at,t.audience,t.category
-        from public.programs p left join public.template_tags t on t.program_id=p.id
-        where ($1::text is null or t.audience=$1) and ($2::text is null or t.category=$2)
-          and (p.archived_at is not null)=$4
-        order by p.updated_at desc,p.id limit 21 offset $3
-      )
-      select p.*,jsonb_path_query_array(v.workouts,'$[*].key') as keys,
-        (select count(*)::int from public.program_assignments a where a.program_id=p.id and a.ended_at is null) active
-      from listed p join public.program_versions v on v.program_id=p.id and v.version=p.latest_version
-      order by p.updated_at desc,p.id`,[audience||null,category||null,(page-1)*20,archived]);
-    const drafts=await db.query<{items:DraftRow[]}>("select or_private.training_draft_page(null,$1) items",[(draftPage-1)*20]);
-    return {programs:programs.rows,drafts:drafts.rows[0].items};
-  });
-  function pager(field:"page"|"draftPage",current:number,more:boolean,label:string) {
-    const href=(n:number)=>({pathname:"/coach/programs",query:{...query,[field]:n}});
-    return (current>1||more)&&<nav className="row" aria-label={label}>
-      {current>1&&<Link className="btn" href={href(current-1)}>הקודם</Link>}
-      <span>עמוד {current}</span>
-      {more&&<Link className="btn" href={href(current+1)}>הבא</Link>}
-    </nav>;
+  const sp = await searchParams, q = typeof sp.q === "string" ? sp.q.trim().slice(0, 100) : "";
+  const page = pageNumber(sp.page), reusePage = pageNumber(sp.reuse), version = pageNumber(sp.v);
+  const [prefs, reusable, copied] = await Promise.all([defaults(), reusablePrograms(reusePage),
+    isUuid(sp.copy) ? asUser((db) => storedVersion(db, sp.copy!, version)) : null]);
+  const list = await people(q, prefs.weeks, page);
+  const copy = copied ? `copy=${sp.copy}&v=${version}` : "";
+  const now = list.people.filter((p) => p.now), rest = list.people.filter((p) => !p.now);
+  const at = (n: number) => "/coach/programs?" + new URLSearchParams({ ...(q ? { q } : {}), ...(copied ? { copy: sp.copy!, v: String(version) } : {}), ...(n > 1 ? { page: String(n) } : {}) });
+
+  function Row({ p }: { p: Person }) {
+    const reason = p.draft ? "טיוטה פתוחה" : !p.program ? "בלי תוכנית" : p.reasons.join(" · ");
+    return <li><Link className="pp-row" href={`/coach/programs/for/${p.id}${copy && !p.draft ? "?" + copy : ""}`}>
+      <span className="pp-av" aria-hidden="true">{initials(p.name)}</span>
+      <span className="pp-who"><b><bdi>{p.name}</bdi></b><span className="meta">{p.program ? <><bdi>{p.program}</bdi> · {workoutsText(p.count)}</> : "עוד אין תוכנית"}</span></span>
+      {reason && <span className={`chip ${p.draft ? "chip--now" : "chip--schedule"}`}>{reason}</span>}
+      <Icon name="arrow" size={18} /></Link></li>;
   }
-  return (
-    <div className="stack" style={{ gap: 20 }}>
-      <header className="page-head">
-        <div><h1>{archived?"ארכיון התוכניות":"תוכניות אימון"}</h1><p>{archived?"תוכניות ששמת בצד. מתאמנות שמשויכות אליהן ממשיכות כרגיל.":"כל תוכנית שמתפרסמת נשמרת כגרסה וזמינה לשכפול כתבנית."}</p></div>
-        <Link className="btn btn--primary" href="/coach/programs/new"><Icon name="plus" />תוכנית חדשה</Link>
-      </header>
-      <nav className="tabs" aria-label="תוכניות ומאגר"><a aria-current="page" href="/coach/programs">תוכניות ותבניות</a><a href="/coach/programs/exercises">מאגר תרגילים</a></nav>
-      {!archived&&<><form className="panel stack"><h2>ספריית תבניות</h2>
-        <Filters filter audience={audience} category={category}/><button className="btn">סינון תבניות</button>
-        {(audience||category)&&!programs.length&&<p role="status">אין תבניות בסינון הזה.</p>}</form>
-      <details className="panel"><summary>התחלת תוכנית ממבנה מוכן</summary>
-        <p>בחרי מבנה, הוסיפי תרגילים והתאימי את העומסים לפני הפרסום.</p>
-        {["אישה","גבר"].map(who=><section key={who} className="stack"><h3>{who}</h3>
-          <div className="row" style={{flexWrap:"wrap"}}>{categories.map(kind=>
-            <Link className="btn btn--sm btn--quiet" key={kind} href={{pathname:"/coach/programs/new",query:{kind,who}}}>{kind}</Link>)}</div>
-        </section>)}
-      </details></>}
-      {!archived&&(drafts.length>0||draftPage>1)&&<section className="panel stack" aria-label="טיוטות לבדיקה">
-        <h2>טיוטות לבדיקה</h2>
-        {drafts.slice(0,20).map(d=><Link key={d.id} href={{pathname:"/coach/programs/new",query:{draft:d.id}}}>{d.name} · גרסה {d.revision}</Link>)}
-        {pager("draftPage",draftPage,drafts.length>20,"עמודי טיוטות")}
-      </section>}
-      {programs.length===0 ? (archived ? <p className="panel muted">אין תוכניות בארכיון.</p> : page>1||audience||category ? null :
-        <div className="panel empty"><Icon name="list" size={28} /><h3>עדיין אין תוכניות</h3><p>תוכנית ראשונה מתחילה מבחירת תרגילים מהמאגר.</p><Link className="btn btn--primary" href="/coach/programs/new">בניית תוכנית</Link></div>
-      ) : (
-        <ul className="list panel panel--flush" style={{ padding: "0 20px" }}>
-          {programs.slice(0,20).map((x) => {
-            const t=x.audience?x:null;
-            const {active}=x;
-            return (
-              <li key={x.id} className="spread" style={{ padding: "16px 0" }}>
-                <div className="stack-sm">
-                  <Link href={`/coach/programs/${x.id}`} style={{ color: "var(--ink)", fontWeight: 700, fontSize: 18, textDecoration: "none" }}>{x.name}</Link>
-                  <span className="meta">גרסה <bdi className="num">{x.latest_version}</bdi> · {x.keys.length} אימונים ({x.keys.join(", ")}) · עודכנה <bdi className="num">{formatShortDate(x.updated_at)}</bdi></span>
-                  <details><summary>{t?t.audience+" · "+t.category:"סיווג כתבנית"}</summary>
-                    <form className="stack" action={tag.bind(null,x.id)}><Filters audience={t?.audience} category={t?.category}/>
-                      <button className="btn btn--sm">שמירת סיווג</button>
-                      {t&&<button name="clear" value="1" className="btn btn--quiet">הסרת סיווג</button>}</form>
-                  </details>
-                </div>
-                <div className="row">
-                  <span className={`chip ${active ? "chip--progress" : ""}`}><Icon name="users" size={15} />{active ? `משויכת ל-${active}` : "לא משויכת"}</span>
-                  <Link className="btn btn--sm btn--quiet" href={`/coach/programs/${x.id}`}><Icon name="edit" size={16} />עריכה</Link>
-                  <CloneButton sourceId={x.id} sourceVersion={x.latest_version} name={x.name} />
-                  {archived && <ArchiveButton id={x.id} name={x.name} archived />}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {pager("page",page,programs.length>20,"עמודי תוכניות")}
-      <p><Link href={archived?"/coach/programs":"/coach/programs?archived=1"}>{archived?"חזרה לתוכניות":"תוכניות בארכיון"}</Link></p>
+
+  return <UndoProvider>
+    <div className="stack pp">
+      <header className="page-head"><div><h1>תוכניות אימון</h1></div></header>
+      <nav className="tabs" aria-label="תוכניות ומאגר"><Link aria-current="page" href="/coach/programs">בניית תוכנית</Link><Link href="/coach/programs/exercises">מאגר תרגילים</Link></nav>
+      <div className="stack pp-narrow">
+        <h2 className="pp-h2">למי בונים?</h2>
+        {copied && <p className="banner banner--info"><Icon name="info" /><span>מתחילים מ״<bdi>{copied.name}</bdi>״. בוחרים למי, והמקור לא משתנה. <Link href="/coach/programs">בלי להעתיק</Link></span></p>}
+        <SearchPeople initial={q} />
+        {now.length > 0 && <section className="stack-sm" aria-labelledby="pp-now"><h3 className="pp-sec" id="pp-now">כדאי לבנות עכשיו</h3><ul className="panel panel--flush pp-rows">{now.map((p) => <Row key={p.id} p={p} />)}</ul></section>}
+        {rest.length > 0 && <section className="stack-sm" aria-labelledby="pp-rest"><h3 className="pp-sec" id="pp-rest">{now.length ? "כל השאר" : "מתאמנים"}</h3><ul className="panel panel--flush pp-rows">{rest.map((p) => <Row key={p.id} p={p} />)}</ul></section>}
+        {!list.people.length && (q ? <p className="panel muted" role="status">לא מצאנו שם כזה.</p>
+          : page > 1 ? <p className="panel muted">אין עוד מתאמנים.</p>
+          : <div className="panel empty"><Icon name="users" size={28} /><h3>עוד אין מתאמנים פעילים</h3><p>תוכנית נבנית למישהו מסוים. מתחילים בהזמנה.</p><Link className="btn btn--primary" href="/coach/clients?invite=1">הזמנת מתאמנת</Link></div>)}
+        {(page > 1 || list.more) && <nav className="row" aria-label="עמודי מתאמנים">
+          {page > 1 && <Link className="btn btn--sm btn--quiet" href={at(page - 1)}>הקודם</Link>}<span className="meta">עמוד {page}</span>
+          {list.more && <Link className="btn btn--sm btn--quiet" href={at(page + 1)}>הבא</Link>}</nav>}
+        <ReuseFold items={reusable.items} total={reusable.total} page={reusePage} />
+      </div>
     </div>
-  );
+  </UndoProvider>;
 }

@@ -5,6 +5,7 @@ import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
 import { OldAnchor } from "./old-anchor";
 import { sections, type Section } from "./sections";
+import { trainingNow } from "./training";
 
 export const metadata = { title: "הגדרות" };
 type Now = { version: number | null };
@@ -18,9 +19,10 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   if (old) redirect(`/coach/settings/${from[old]}?${new URLSearchParams(Object.entries(sp).filter((x): x is [string, string] => typeof x[1] === "string"))}`);
   const now = s.caps.owner ? await asUser(async (db) => (await db.query<Now>(`
     select (or_private.setting_page('booking',0)->'current'->>'version')::int as version`)).rows[0]).catch(() => null) : null;
-  const value: Partial<Record<Section["key"], React.ReactNode>> = now ? {
-    moves: now.version ? "לפי הכללים ששמרת" : "כללי ברירת המחדל",
-  } : {};
+  const value: Partial<Record<Section["key"], React.ReactNode>> = {
+    training: await trainingNow().catch(() => null),
+    moves: now && ( now.version ? "לפי הכללים ששמרת" : "כללי ברירת המחדל"),
+  };
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 720, marginInline: "auto", width: "100%" }}>
       <OldAnchor />

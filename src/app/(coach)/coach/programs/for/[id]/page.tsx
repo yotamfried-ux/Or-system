@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { isUuid } from "@/lib/uuid";
+import { requireCoach } from "@/lib/session";
+import { asUser } from "@/server/trainee";
+import { defaults, reasonsFor } from "@/server/training";
+import { areasOf, exercisesOf, identityOf, sentOutcome, sources, traineeProgram } from "@/server/programs";
+import { formatDate, formatShortDate, formatTime, localDate } from "@/lib/dates";
+import { Icon } from "@/components/ui/icons";
+import { UndoProvider } from "@/components/ui/undo-bar";
+import { Start } from "./start";
+import { Builder } from "./builder";
+import "../../programs.css";
+import "../../assignment.css";
+import "./for.css";
+
+export const metadata = { title: "בניית תוכנית" };
+
+export default async function ProgramFor({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sent?: string; copy?: string }> }) {
+  await requireCoach();
+  const { id } = await params, sp = await searchParams;
+  if (!isUuid(id)) notFound();
+  const [prefs, loaded] = await Promise.all([defaults(), asUser(async (db) => {
+    const trainee = await traineeProgram(db, id);
+    if (!trainee) return null;
+    if (trainee.draft) {
+      const ids = [...new Set(trainee.draft.workouts.flatMap((w) => w.groups.flatMap((g) => g.exercises.map((e) => e.exercise_id))))];
+      return { trainee, exercises: await exercisesOf(db, ids), areas: await areasOf(db) };
+    }
+    const sent = isUuid(sp.sent) ? await sentOutcome(db, id, sp.sent) : null;
+    return { trainee, sent, list: sent ? null : await sources(db, id, "", 1), chosen: isUuid(sp.copy) ? (await sources(db, id, "", 1, sp.copy)).items[0] ?? null : null };
+  })]);
+  if (!loaded) notFound();
+  const { trainee } = loaded, current = trainee.current[0];
+  const back = <Link className="pp-back" href="/coach/programs"><Icon name="back" size={18} />כל המתאמנים</Link>;
+
+  if (loaded.sent) {
+    const { sent } = loaded, one = sent.moved === 1;
+    return <div className="stack pp">{back}
+      <section className="panel pp-done pp-narrow" role="status" aria-labelledby="pp-done-t">
+        <span className="pp-done__tick"><Icon name="check" size={32} /></span>
+        <h1 id="pp-done-t">התוכנית של <bdi>{trainee.name}</bdi> מוכנה</h1>
+        <p className="muted">{sent.moved ? <>{one ? "האימון שכבר נקבע בלוח עבר" : `${sent.moved} האימונים שכבר נקבעו בלוח עברו`} לתוכנית החדשה, {one ? "באותו מועד" : "באותם מועדים"}.</>
+          : "נשאר לקבוע מתי מתאמנים. האימונים מופיעים אצל המתאמן/ת אחרי שיש להם מועד בלוח."}</p>
+        {sent.kept.length > 0 && <div className="banner banner--info pp-done__kept"><Icon name="info" /><div className="stack-sm">
+          <span>{sent.kept.length === 1 ? "אימון אחד לא קיים בתוכנית החדשה. הוא נשאר בלוח לפי התוכנית הקודמת, עד שמזיזים או מבטלים אותו:" : `${sent.kept.length} אימונים לא קיימים בתוכנית החדשה. הם נשארו בלוח לפי התוכנית הקודמת, עד שמזיזים או מבטלים אותם:`}</span>
+          <ul className="as-dates">{sent.kept.map((w) => <li key={w.id}><Link href={`/coach/calendar?w=${localDate(w.at)}`}><b>{w.name}</b></Link><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.at)}</bdi></span></li>)}</ul></div></div>}
+        <Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}#new`}><Icon name="calendar" />קביעת אימונים בלוח</Link>
+        <Link className="btn btn--quiet" href="/coach/programs">תוכנית למתאמן אחר</Link>
+        <Link className="pp-link" href={`/coach/clients/${id}?tab=training`}>לכרטיס של <bdi>{trainee.name}</bdi></Link>
+      </section></div>;
+  }
+
+  if (trainee.draft) return <UndoProvider><Builder key={id + trainee.draft.created_at} back={back} trainee={{ id, name: trainee.name }} draft={trainee.draft}
+    present={trainee.current.map((c) => c.name)} identities={current ? current.workouts.map((w) => identityOf(current.program, w)) : []}
+    exercises={loaded.exercises!} areas={loaded.areas!} prefs={prefs} reasons={await reasonsFor(id, prefs.weeks)} /></UndoProvider>;
+
+  return <UndoProvider><div className="stack pp">{back}
+    <header className="page-head"><div><h1>תוכנית ל<bdi>{trainee.name}</bdi></h1>
+      <p>{current ? <>עכשיו: <Link href={`/coach/programs/${current.program}?version=${current.version}`}><bdi>{current.name}</bdi></Link>, {current.workouts.length === 1 ? "אימון אחד" : `${current.workouts.length} אימונים`}, מ־<bdi className="num">{formatShortDate(current.since)}</bdi></> : "עוד אין תוכנית"}</p></div></header>
+    <Start relationshipId={id} current={!!current} list={loaded.list!} chosen={loaded.chosen!} /></div></UndoProvider>;
+}

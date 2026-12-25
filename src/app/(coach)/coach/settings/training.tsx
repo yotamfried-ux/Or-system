@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/session";
 import { defaults } from "@/server/training";
+import { defaultsLine } from "@/lib/programs/training";
 import { asUser } from "@/server/trainee";
 import { KeepForm, type FormAnswer } from "@/components/keep-form";
 import { toActionError } from "@/lib/rpc";
@@ -8,7 +9,7 @@ import { toActionError } from "@/lib/rpc";
 const fields = [
   ["rep_min","מינימום חזרות",1,1000],["rep_max","מקסימום חזרות",1,1000],
   ["rest","מנוחה בתרגיל מורכב (שניות)",0,3600],["accessory","מנוחה בתרגיל עזר (שניות)",0,3600],
-  ["sets","מספר סטים",1,50],["rir","RIR התחלתי (רשות)",0,20],["weeks","שבועות עד להמלצת Deload (רשות)",1,104]
+  ["sets","מספר סטים",1,50],["rir","חזרות ברזרבה, RIR (לא חובה)",0,20],["weeks","אחרי כמה שבועות לשקול תוכנית חדשה או שבוע הקלה (לא חובה)",1,104]
 ] as const;
 
 async function save(form:FormData):Promise<FormAnswer> {
@@ -26,10 +27,13 @@ async function save(form:FormData):Promise<FormAnswer> {
   return {ok:true,text:"ההגדרות נשמרו."};
 }
 
+/** What holds now, in words, for the settings list. */
+export const trainingNow = async () => defaultsLine(await defaults());
+
 export async function Training() {
   const data=await defaults();
   return <section className="panel stack" id="training"><h2>אימוני כוח · ברירות מחדל</h2>
-    <p>השינויים יחולו רק על תרגילים שיתווספו מעכשיו. בכל סט אפשר לערוך את היעד ואת הערת הטווח.</p>
+    <p>כל תרגיל שנוסף לתוכנית נכנס עם המספרים האלה, ואפשר לשנות אותם במקום. תוכניות קיימות לא משתנות.</p>
     <KeepForm action={save} submit="שמירת ברירות מחדל"><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,170px),1fr))",gap:12,alignItems:"end"}}>
       {fields.map(([key,label,min,max])=><label key={key} className="field">{label}
         <input className="input" type="number" name={key} min={min} max={max} required={key!=="weeks"&&key!=="rir"} defaultValue={data[key]??""}/>

@@ -1,0 +1,393 @@
+import { randomUUID } from "node:crypto";
+import { expect, test, type Page } from "./test";
+import { auditState, reflow } from "../accessibility/check";
+import { coachAndTrainee, createAccount, login, onboard, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
+import { addExercises, askSend, openPicker, saved, send, startFor, unfold } from "./coach-ui";
+
+// Building a program for one trainee: from the list of people to the dates in her calendar.
+const at = (days: number) => sql(`select to_char(timezone('${TZ}',(or_private.today()+${days})+time '10:00') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"')`);
+const library = (coach: Account, names: string[], area = "רגליים") => { for (const n of names) sql(`insert into public.exercises(id,coach_id,name,category) values(gen_random_uuid(),'${coach.id}','${n}','${area}')`); };
+const active = (rel: string) => sql(`select id from program_assignments where relationship_id='${rel}' and ended_at is null`);
+const workouts = (rel: string) => JSON.parse(sql(`select v.workouts from program_assignments a join program_versions v on v.program_id=a.program_id and v.version=a.program_version where a.relationship_id='${rel}' and a.ended_at is null`));
+const draft = (rel: string) => JSON.parse(sql(`select workouts from or_private.program_drafts where relationship_id='${rel}'`) || "null");
+const book = async (coach: Account, assignment: string, key: string, when: string) => { const id = randomUUID(); await rpc(coach.client, "schedule_workout_v1", { p_id: id, p_assignment_id: assignment, p_workout_key: key, p_scheduled_at: when, p_time_zone: TZ }); return id; };
+/** On a phone one workout is shown at a time. */
+const show = async (page: Page, letter: string) => { const b = page.getByRole("navigation", { name: "האימונים בתוכנית" }).getByRole("button", { name: `אימון ${letter},` }); if (await b.isVisible()) await b.click(); };
+const card = (page: Page, letter: string) => page.getByRole("region", { name: `אימון ${letter}`, exact: true });
+const addWorkout = (page: Page) => page.getByRole("button", { name: "הוספת אימון", exact: true }).filter({ visible: true }).click();
+const undo = (page: Page) => page.locator(".undo-bar").getByRole("button", { name: "ביטול" }).click();
+/** A second trainee of the same coach. */
+async function another(coach: Account, name: string) {
+  const t = await createAccount("second", name);
+  const { token } = await rpc<{ token: string }>(coach.client, "create_invitation_v1", { p_email: t.email });
+  const id = await rpc<string>(t.client, "accept_invitation_v1", { p_token: token });
+  await onboard(t, id, "basic");
+  return { t, id };
+}
+
+test("a first program: from the list of trainees, through the picker, to the dates and one notice", async ({ page, browser }) => {
+  test.setTimeout(150_000);
+  const { coach, trainee, relationshipId: rel } = await coachAndTrainee();
+  library(coach, ["סקוואט סינתטי", "לאנג׳ סינתטי", "פלאנק סינתטי", "גשר סינתטי"]);
+  await login(page, coach);
+  await page.goto("/coach/programs");
+  await expect(page.getByText("בלי תוכנית", { exact: true })).toBeVisible();
+  await auditState(page, "list of trainees to build for"); await reflow(page, "list of trainees to build for");
+  await page.getByRole("link", { name: new RegExp(trainee.name) }).click();
+  await expect(page.getByRole("radio", { name: /מהתוכנית הנוכחית/ })).toHaveCount(0); // she has none
+  // A copy without a source leads to the choice, and does not stay silent.
+  await page.getByRole("radio", { name: /מהעתקה/ }).check();
+  await page.getByRole("button", { name: "המשך לתרגילים" }).click();
+  await expect(page.locator("[data-gap-note]")).toBeVisible();
+  await auditState(page, "where a program starts from"); await reflow(page, "where a program starts from");
+  await page.getByRole("radio", { name: /מתוכנית חדשה/ }).check();
+  await page.getByText("עליון ותחתון").click();
+  await page.getByRole("button", { name: "אימון אחד פחות" }).click();
+  await expect(page.getByRole("list", { name: "האימונים שייווצרו" }).getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("button", { name: "אימון אחד פחות" }).click();
+  await page.getByRole("button", { name: "המשך לתרגילים" }).click();
+
+  await addExercises(page, ["סקוואט סינתטי"], "הוספת תרגיל אחד");
+  const a = card(page, "A");
+  await a.getByRole("textbox", { name: "סטים, סקוואט סינתטי" }).fill("4");
+  await a.getByRole("textbox", { name: "חזרות, סקוואט סינתטי" }).fill("6");
+  // The rest of the numbers sit behind one menu.
+  await a.getByRole("button", { name: "עוד אפשרויות, סקוואט סינתטי" }).click();
+  await auditState(page, "menu of an exercise"); await reflow(page, "menu of an exercise");
+  await page.getByRole("button", { name: "שניות, טווח, הערה וסטים שונים" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("טווח חזרות").click();
+  await dialog.getByLabel(/RPE/).pressSequentially("8.5");
+  await dialog.getByLabel(/^הערה ל/).fill("לרדת לאט");
+  await auditState(page, "details of an exercise"); await reflow(page, "details of an exercise");
+  await dialog.getByRole("button", { name: "סיום" }).click();
+  await expect(a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי" })).toHaveValue("8");
+  await a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי" }).fill("10");
+  await expect(a).toContainText("RPE 8.5 · לרדת לאט");
+
+  await show(page, "B");
+  if (test.info().project.name === "desktop") await card(page, "B").getByRole("button", { name: /הוספת תרגילים/ }).click(); else await openPicker(page);
+  await auditState(page, "exercise picker"); await reflow(page, "exercise picker");
+  for (const name of ["פלאנק סינתטי", "גשר סינתטי", "לאנג׳ סינתטי"]) { await dialog.locator("#pp-q").fill(name); await dialog.getByRole("checkbox", { name: new RegExp(name) }).check(); }
+  await dialog.getByRole("button", { name: "כשלושה ברצף" }).click();
+  const b = card(page, "B");
+  await expect(b).toContainText("שלושה ברצף");
+  await b.getByRole("button", { name: "עוד אפשרויות, פלאנק סינתטי" }).click();
+  await page.getByRole("button", { name: /^שניות, טווח/ }).click();
+  await dialog.getByText("שניות", { exact: true }).click();
+  await dialog.getByRole("button", { name: "סיום" }).click();
+  await b.getByRole("textbox", { name: "שניות, פלאנק סינתטי" }).fill("45");
+  await saved(page);
+  await reflow(page, "builder"); await auditState(page, "builder");
+
+  await askSend(page);
+  await dialog.getByLabel(/שם התוכנית/).fill("");
+  await dialog.getByRole("button", { name: /^שליחה ל/ }).click();
+  await expect(dialog.getByLabel(/שם התוכנית/)).toBeFocused();
+  await dialog.getByLabel(/שם התוכנית/).fill("תוכנית ראשונה");
+  await dialog.getByText("לשמור גם לשימוש חוזר").click();
+  await auditState(page, "sending a program"); await reflow(page, "sending a program");
+  await dialog.getByRole("button", { name: /^שליחה ל/ }).click();
+  await expect(page.getByRole("heading", { name: /מוכנה$/ })).toBeVisible();
+  await auditState(page, "program sent"); await reflow(page, "program sent");
+  const [wa, wb] = workouts(rel);
+  expect(wa.groups[0].exercises[0].sets).toEqual(Array(4).fill({ reps: 6, reps_max: 10, rest_seconds: 90, rpe: 8.5, notes: "לרדת לאט" }));
+  expect(wb.groups[0].type).toBe("triset");
+  expect(wb.groups[0].exercises[0].sets[0]).toEqual({ seconds: 45, rest_seconds: 90 });
+  expect(wa.id).not.toBe(wb.id);
+  expect(draft(rel)).toBeNull();
+
+  // Nothing is said to her until there is a date. Then it is said once.
+  const hers = await browser.newPage();
+  sql(`insert into trainee_preferences(relationship_id,welcome_seen,tour_seen) values('${rel}',true,true) on conflict(relationship_id) do update set welcome_seen=true,tour_seen=true`);
+  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months) select '${rel}','basic',or_private.today()-1,or_private.today()+80,3 where not exists(select 1 from memberships where relationship_id='${rel}' and status='active')`);
+  await login(hers, trainee);
+  await hers.goto("/app");
+  const notice = hers.getByRole("region", { name: "תוכנית אימון חדשה" });
+  await expect(hers.locator("#next-t")).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await page.getByRole("link", { name: "קביעת אימונים בלוח" }).click();
+  await expect(page.getByRole("form", { name: "שיבוץ אימון" })).toBeVisible();
+  await book(coach, active(rel), "A", at(2)); await book(coach, active(rel), "B", at(4));
+  await hers.reload();
+  await expect(notice).toHaveCount(1);
+  await auditState(hers, "a new program is ready"); await reflow(hers, "a new program is ready");
+  await notice.getByRole("button", { name: "הבנתי" }).click();
+  await expect(notice).toHaveCount(0);
+  await book(coach, active(rel), "A", at(6));
+  await hers.reload();
+  await expect(hers.locator("#next-t")).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await hers.close();
+});
+
+test("a new program takes the place of an old one: dates move, what was done stays, and others keep theirs", async ({ page }) => {
+  test.setTimeout(150_000);
+  const { coach, trainee, relationshipId: rel } = await coachAndTrainee();
+  const s = await workoutToday(coach, rel), other = await another(coach, "מתאמנת שנייה");
+  // Two workouts, as programs were stored before workouts had an identity.
+  const w = (key: string) => ({ key, name: `אימון ישן ${key}`, classification: "full_body", groups: [{ type: "regular", exercises: [{ exercise_id: s.exercises[0], sets: [{ reps: 8, rest_seconds: 90 }] }] }] });
+  await rpc(coach.client, "publish_program_v1", { p_id: s.programId, p_name: "תוכנית בדיקה", p_expected_version: 1, p_workouts: [w("A"), w("B")] });
+  await rpc(coach.client, "replace_assignment_v1", { p_id: s.assignmentId, p_program_version: 2 }).catch(() => undefined);
+  if (sql(`select program_version from program_assignments where id='${active(rel)}'`) !== "2") {
+    sql(`update program_assignments set ended_at=now() where id='${s.assignmentId}'`);
+    await rpc(coach.client, "assign_program_v1", { p_id: randomUUID(), p_program_id: s.programId, p_program_version: 2, p_relationship_id: rel });
+  }
+  await rpc(coach.client, "assign_program_v1", { p_id: randomUUID(), p_program_id: s.programId, p_program_version: 2, p_relationship_id: other.id });
+  const old = active(rel), theirs = active(other.id);
+  const a = await book(coach, old, "A", at(3)), b = await book(coach, old, "B", at(4)), bOther = await book(coach, theirs, "B", at(4));
+  await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: s.calendarId }); // running while the program is replaced
+  sql(`update public.exercises set archived_at=now() where id='${s.exercises[0]}'`); // and its exercise is in the archive
+
+  await login(page, coach);
+  await page.goto(`/coach/clients/${rel}?tab=training`);
+  await page.getByRole("link", { name: "עריכת התוכנית" }).filter({ visible: true }).first().click();
+  await page.getByRole("button", { name: "המשך לתרגילים" }).click();
+  await expect(card(page, "A")).toContainText("התרגיל בארכיון");
+  // B goes, a new workout takes its letter, and the new one is not the old one.
+  await show(page, "B");
+  await page.getByRole("button", { name: "מחיקת אימון B" }).click();
+  await expect(card(page, "B")).toHaveCount(0);
+  await page.getByRole("button", { name: "שכפול אימון A" }).click();
+  await card(page, "B").getByRole("textbox", { name: "אימון B" }).fill("אימון אחר");
+  await askSend(page);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("אימון אחד שנקבע בלוח יעבור");
+  await expect(dialog.locator(".as-dates li")).toHaveCount(1);
+  await expect(dialog.locator(".as-dates")).toContainText("אימון ישן B");
+  await dialog.getByRole("button", { name: /^שליחה ל/ }).click();
+  await expect(page.locator(".pp-done")).toContainText("אימון אחד לא קיים בתוכנית החדשה");
+  await expect(page.locator(".pp-done .as-dates")).toContainText("אימון ישן B");
+  await auditState(page, "program sent with a date left"); await reflow(page, "program sent with a date left");
+
+  const now = active(rel);
+  const where = (id: string) => sql(`select assignment_id||' '||state from calendar_workouts where id='${id}'`);
+  expect(now).not.toBe(old);
+  expect(where(a)).toBe(`${now} planned`);
+  expect(where(b)).toBe(`${old} planned`);
+  expect(where(s.calendarId)).toBe(`${s.assignmentId} in_progress`);
+  // The other trainee has exactly what she had, and so does the program itself.
+  expect(active(other.id)).toBe(theirs);
+  expect(where(bOther)).toBe(`${theirs} planned`);
+  expect(sql(`select latest_version from programs where id='${s.programId}'`)).toBe("2");
+  await rpc(trainee.client, "open_workout_v1", { p_calendar_workout_id: s.calendarId }); // she can go on
+});
+
+test("two devices on one draft: nothing is written over, and the coach chooses", async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const { coach, relationshipId: rel } = await coachAndTrainee();
+  library(coach, ["סקוואט סינתטי"]);
+  await login(page, coach);
+  await startFor(page, rel, /מתוכנית חדשה/);
+  const second = await browser.newPage();
+  await login(second, coach);
+  await second.goto(`/coach/programs/for/${rel}`);
+  const name = (p: Page) => card(p, "A").getByRole("textbox", { name: "אימון A" });
+  await name(page).fill("מהמחשב"); await saved(page);
+  await expect.poll(() => draft(rel)[0].name).toBe("מהמחשב");
+  await name(second).fill("מהטלפון");
+  await expect(second.getByText("נערכה בינתיים במקום אחר")).toBeVisible();
+  expect(draft(rel)[0].name).toBe("מהמחשב");
+  await auditState(second, "a draft changed elsewhere"); await reflow(second, "a draft changed elsewhere");
+  // A refresh does not lose the choice.
+  await second.reload();
+  await expect(second.getByText("נערכה בינתיים במקום אחר")).toBeVisible();
+  await expect(name(second)).toHaveValue("מהטלפון");
+  await second.getByRole("button", { name: "להציג את הגרסה האחרת" }).click();
+  await expect(name(second)).toHaveValue("מהמחשב");
+  await name(second).fill("שוב מהטלפון");
+  await expect.poll(() => draft(rel)[0].name).toBe("שוב מהטלפון");
+  await name(page).fill("ההחלטה שלי");
+  await page.getByRole("button", { name: "להמשיך עם מה שכאן" }).click();
+  await expect.poll(() => draft(rel)[0].name).toBe("ההחלטה שלי");
+  await saved(page);
+  // Sent from one device, the other says so and offers a way on.
+  await addExercises(page, ["סקוואט סינתטי"]);
+  await send(page);
+  await name(second).fill("מאוחר מדי");
+  await expect(second.getByText("כבר נשלחה או נמחקה")).toBeVisible();
+  await second.getByRole("button", { name: "לוותר על מה שכאן" }).click();
+  await expect(second.getByRole("radio", { name: /מהתוכנית הנוכחית/ })).toBeVisible();
+  await second.close();
+});
+
+test("a draft survives a lost connection and a refresh, and a sending that failed can be repeated", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  const { coach, relationshipId: rel } = await coachAndTrainee();
+  library(coach, ["לחיצת חזה סינתטית"]);
+  await login(page, coach);
+  await startFor(page, rel, /מתוכנית חדשה/);
+  await addExercises(page, ["לחיצת חזה סינתטית"]);
+  await saved(page);
+  await context.setOffline(true);
+  const reps = page.getByRole("textbox", { name: "חזרות, לחיצת חזה סינתטית" });
+  await reps.fill("7");
+  await expect(page.locator(".pp-head .status-line")).toContainText("אין חיבור");
+  // The browser closes before the connection is back.
+  await context.setOffline(false);
+  await page.evaluate(() => { const own = window.fetch; window.fetch = (...a) => (a[1]?.method === "POST" ? Promise.reject(new TypeError("offline")) : own(...a)); });
+  await page.reload();
+  await expect(reps).toHaveValue("7");
+  await expect.poll(() => draft(rel)[0].groups[0].exercises[0].sets[0].reps).toBe("7");
+  await saved(page);
+  await askSend(page);
+  await expect(page.getByRole("dialog")).not.toContainText("בודקים מה משתנה");
+  await context.setOffline(true);
+  await page.getByRole("dialog").getByRole("button", { name: /^שליחה ל/ }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+  expect(active(rel)).toBe("");
+  await context.setOffline(false);
+  await page.getByRole("dialog").getByRole("button", { name: /^שליחה ל/ }).click();
+  await expect(page.getByRole("heading", { name: /מוכנה$/ })).toBeVisible();
+  expect(workouts(rel)[0].groups[0].exercises[0].sets[0].reps).toBe(7);
+});
+
+test("workouts and exercises are moved, joined, copied and deleted, and every deletion can be taken back", async ({ page }) => {
+  test.setTimeout(150_000);
+  const { coach, relationshipId: rel } = await coachAndTrainee();
+  library(coach, ["תרגיל ראשון", "תרגיל שני", "תרגיל שלישי"]);
+  await login(page, coach);
+  await startFor(page, rel, /מתוכנית חדשה/);
+  // One workout: still two visible buttons, and emptying it can be undone.
+  await addExercises(page, ["תרגיל ראשון", "תרגיל שני", "תרגיל שלישי"], "הוספת 3 תרגילים");
+  const a = card(page, "A"), order = () => a.locator(".pp-ex__t > b").allTextContents();
+  await expect(a.getByRole("button", { name: "שכפול אימון A" })).toBeVisible();
+  await a.getByRole("button", { name: "מחיקת אימון A" }).click();
+  await expect(a).toContainText("עוד אין תרגילים");
+  await undo(page);
+  expect(await order()).toEqual(["תרגיל ראשון", "תרגיל שני", "תרגיל שלישי"]);
+
+  // By keyboard, by dragging and from the menu.
+  const grip = (name: string) => a.getByRole("button", { name: new RegExp(`שינוי המקום של ${name}`) });
+  await grip("תרגיל שלישי").focus();
+  await page.keyboard.press("ArrowUp"); await page.keyboard.press("ArrowUp");
+  await expect.poll(order).toEqual(["תרגיל שלישי", "תרגיל ראשון", "תרגיל שני"]);
+  await expect(grip("תרגיל שלישי")).toBeFocused();
+  await grip("תרגיל שלישי").scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, 120));
+  const from = (await grip("תרגיל שלישי").boundingBox())!, to = (await a.locator(".pp-block").nth(1).boundingBox())!;
+  await page.mouse.move(from.x + 10, from.y + 10); await page.mouse.down();
+  await page.mouse.move(from.x + 10, from.y + 60, { steps: 4 }); await page.mouse.move(from.x + 10, to.y + to.height / 2 + 20, { steps: 6 }); await page.mouse.up();
+  await expect.poll(order).toEqual(["תרגיל ראשון", "תרגיל שלישי", "תרגיל שני"]);
+  const menu = async (name: string, item: string | RegExp) => { await a.getByRole("button", { name: `עוד אפשרויות, ${name}` }).click(); await page.getByRole("dialog").getByRole("button", { name: item }).click(); };
+  await menu("תרגיל שלישי", "להזיז למטה");
+  await expect.poll(order).toEqual(["תרגיל ראשון", "תרגיל שני", "תרגיל שלישי"]);
+
+  await menu("תרגיל ראשון", "סופר סט עם תרגיל שני");
+  await expect(a).toContainText("סופר סט, מבצעים ברצף");
+  await menu("תרגיל שני", /שלושה ברצף, יחד עם תרגיל שלישי/);
+  await expect(a.locator(".pp-block")).toHaveCount(1);
+  await menu("תרגיל שני", "למעלה בתוך הרצף");
+  await expect.poll(order).toEqual(["תרגיל שני", "תרגיל ראשון", "תרגיל שלישי"]);
+  await menu("תרגיל ראשון", "מחיקה מהאימון");
+  await expect(a).toContainText("סופר סט, מבצעים ברצף"); // two are left
+  await undo(page);
+  await expect(a).toContainText("שלושה ברצף");
+  expect(await order()).toEqual(["תרגיל שני", "תרגיל ראשון", "תרגיל שלישי"]);
+  await a.getByRole("button", { name: "פירוק" }).click();
+  await expect(a.locator(".pp-block")).toHaveCount(3);
+
+  await a.getByRole("button", { name: "שכפול אימון A" }).click();
+  await expect(card(page, "B").locator(".pp-ex")).toHaveCount(3);
+  await addWorkout(page);
+  await show(page, "A");
+  await a.getByRole("button", { name: "מחיקת אימון A" }).click();
+  await expect(card(page, "C")).toHaveCount(0);
+  await undo(page);
+  await expect(card(page, "C")).toHaveCount(1);
+  await saved(page);
+  const ids = draft(rel).map((w: { id: string }) => w.id);
+  expect(new Set(ids).size).toBe(3);
+  expect(draft(rel).map((w: { key: string }) => w.key)).toEqual(["A", "B", "C"]);
+
+  // An empty workout is named before sending, with both ways out. A wrong number is led to.
+  await askSend(page);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("באימון C עוד אין תרגילים");
+  await dialog.getByRole("button", { name: "מחיקת אימון C" }).click();
+  await show(page, "A");
+  const reps = a.getByRole("textbox", { name: "חזרות, תרגיל שלישי" });
+  await reps.fill(""); await reps.pressSequentially("אבx");
+  await expect(reps).toHaveValue("");
+  await askSend(page);
+  await expect(reps).toBeFocused();
+  await expect(page.locator("[data-gap-note]")).toBeVisible();
+  await expect(page.getByText("NaN")).toHaveCount(0);
+  await reps.fill("12");
+  const sets = a.getByRole("textbox", { name: "סטים, תרגיל שלישי" });
+  await sets.fill(""); await sets.blur();
+  await expect(sets).toHaveValue("3"); // an empty number of sets loses nothing
+
+  // The whole draft can go, and come back.
+  await page.getByRole("button", { name: "עוד אפשרויות לתוכנית" }).click();
+  await page.getByRole("button", { name: /^מחיקת הטיוטה/ }).click();
+  await expect(page.getByRole("button", { name: "המשך לתרגילים" })).toBeVisible();
+  expect(draft(rel)).toBeNull();
+  await undo(page);
+  await expect(card(page, "B")).toHaveCount(1);
+  expect(draft(rel)).toHaveLength(2);
+});
+
+test("a program saved for reuse is copied for someone else, looked at, and taken off the list", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { coach, relationshipId: rel } = await coachAndTrainee();
+  const other = await another(coach, "מתאמנת שנייה");
+  library(coach, ["סקוואט סינתטי"]);
+  await login(page, coach);
+  await startFor(page, rel, /מתוכנית חדשה/);
+  await addExercises(page, ["סקוואט סינתטי"]);
+  await askSend(page);
+  await page.getByRole("dialog").getByLabel(/שם התוכנית/).fill("בסיס לכולן");
+  await page.getByRole("dialog").getByText("לשמור גם לשימוש חוזר").click();
+  await page.getByRole("dialog").getByRole("button", { name: /^שליחה ל/ }).click();
+  await page.getByRole("link", { name: "תוכנית למתאמן אחר" }).click();
+  await unfold(page, "תוכניות לשימוש חוזר");
+  await page.getByRole("link", { name: /בסיס לכולן/ }).first().click();
+  await expect(page.getByRole("heading", { name: "בסיס לכולן" })).toBeVisible();
+  await expect(page.locator("main input, main textarea")).toHaveCount(0);
+  await auditState(page, "a program to read"); await reflow(page, "a program to read");
+  await page.getByRole("link", { name: "להתחיל ממנה תוכנית" }).click();
+  await page.getByRole("link", { name: /מתאמנת שנייה/ }).click();
+  await expect(page.getByRole("radio", { name: /בסיס לכולן/ })).toBeChecked();
+  await page.getByRole("button", { name: "המשך לתרגילים" }).click();
+  await card(page, "A").getByRole("textbox", { name: "חזרות, סקוואט סינתטי" }).fill("5");
+  await send(page);
+  expect(workouts(other.id)[0].groups[0].exercises[0].sets[0].reps).toBe(5);
+  expect(workouts(rel)[0].groups[0].exercises[0].sets[0].reps).toBe(10); // the source stays as it was
+  await page.goto("/coach/programs");
+  await unfold(page, "תוכניות לשימוש חוזר");
+  await page.getByRole("button", { name: "הסרת בסיס לכולן מהרשימה" }).click();
+  await expect(page.locator(".pp-reuse")).toHaveCount(0);
+  await undo(page);
+  await expect(page.locator(".pp-reuse li")).toHaveCount(1);
+  // An exercise that is not in the library is added on the way, and a swap keeps the numbers.
+  await startFor(page, rel, /מהתוכנית הנוכחית/);
+  await card(page, "A").getByRole("button", { name: "עוד אפשרויות, סקוואט סינתטי" }).click();
+  await page.getByRole("button", { name: "החלפה בתרגיל אחר" }).click();
+  await page.locator("#pp-q").fill("היפ תראסט חדש");
+  await page.getByRole("button", { name: /כתרגיל חדש/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "שמירה ובחירה" }).click();
+  await expect(page.locator("#pp-new-area")).toBeFocused();
+  await page.locator("#pp-new-area").selectOption("רגליים");
+  await page.getByRole("dialog").getByRole("button", { name: "שמירה ובחירה" }).click();
+  await expect(card(page, "A")).toContainText("היפ תראסט חדש");
+  await expect(card(page, "A").getByRole("textbox", { name: "חזרות, היפ תראסט חדש" })).toHaveValue("10");
+  await expect.poll(() => draft(rel)[0].groups[0].exercises[0].name).toBe("היפ תראסט חדש");
+});
+
+test("a light week is one press, and is marked as one", async ({ page }) => {
+  const { coach, relationshipId: rel } = await coachAndTrainee();
+  const { programId } = await workoutToday(coach, rel);
+  await login(page, coach);
+  await startFor(page, rel, /מהתוכנית הנוכחית/);
+  await page.getByRole("button", { name: "עוד אפשרויות לתוכנית" }).click();
+  await page.getByRole("button", { name: /^שבוע הקלה/ }).click();
+  await expect(page.getByRole("textbox", { name: "סטים, סקוואט בדיקה" })).toHaveValue("1");
+  await undo(page);
+  await expect(page.getByRole("textbox", { name: "סטים, סקוואט בדיקה" })).toHaveValue("2");
+  await page.getByRole("button", { name: "עוד אפשרויות לתוכנית" }).click();
+  await page.getByRole("button", { name: /^שבוע הקלה/ }).click();
+  await send(page);
+  expect(sql(`select count(*) from deload_approvals d join program_assignments a on a.program_id=d.program_id and a.program_version=d.version where a.relationship_id='${rel}' and a.ended_at is null`)).toBe("1");
+  expect(sql(`select jsonb_array_length(workouts->0->'groups'->0->'exercises'->0->'sets') from program_versions where program_id='${programId}' and version=1`)).toBe("2");
+});
