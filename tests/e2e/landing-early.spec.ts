@@ -49,15 +49,8 @@ test("the questionnaire offers one workout a week and answers it", async ({ page
   await page.goto("/");
   const quiz = page.locator("#sec-questionnaire");
   await quiz.scrollIntoViewIfNeeded();
-  const answer = async (question: RegExp, name: string) => {
-    const toggle = quiz.getByRole("button", { name: question });
-    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
-    await quiz.locator(".v5-lp-quiz__q", { has: page.getByRole("button", { name: question }) }).locator(".v5-lp-chip").getByText(name, { exact: true }).click();
-  };
-  await answer(/כמה ימים בשבוע/, "1");
-  await answer(/מה הכי חשוב/, "להתחזק");
-  await answer(/מה הניסיון/, "קצת ניסיון");
-  await answer(/איפה הכי מתאים/, "בבית או במכון, לבד");
+  // Each answer opens the next question by itself.
+  for (const name of ["להתחזק", "קצת ניסיון", "1", "בבית או במכון, לבד"]) await quiz.getByRole("radio", { name, exact: true }).check();
   await expect(quiz.locator(".v5-lp-quiz__result")).toContainText("נתכנן סביב יום אימון אחד בשבוע.");
   await expect(quiz.getByRole("link", { name: /וואטסאפ/ })).toHaveAttribute("href", /text=/);
 });
