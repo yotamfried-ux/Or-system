@@ -137,7 +137,7 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
       {!group && chosen && <div className="field"><label htmlFor="nw-w">חזרה</label><select id="nw-w" className="select" value={weeks} disabled={pending} onChange={(e) => setWeeks(Number(e.target.value))}>
         <option value={1}>פעם אחת</option>{[2, 4, 6, 8, 12].map((n) => <option key={n} value={n}>כל שבוע, {n} שבועות</option>)}</select></div>}
       <Refused no={no} pending={pending} take={weeks > 1 ? undefined : (next) => { const at = { ...when, day: next.date, time: next.time }; setWhen(at); book(at); }} anyway={() => book(when, true)} />
-      {(group || !person || chosen) && <div className="cal-acts"><button className="btn btn--primary" disabled={pending}>{pending ? "קובעת…" : "קביעת האימון"}</button></div>}
+      {(group || !person || chosen) && <div className="cal-acts"><button className="btn btn--primary" disabled={pending} data-needs={!group && !person && !list?.length ? "nw-q" : undefined}>{pending ? "קובעת…" : "קביעת האימון"}</button></div>}
     </form>
   </Frame>;
 }

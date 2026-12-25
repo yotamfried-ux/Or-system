@@ -93,8 +93,10 @@ test("each booking rule is saved in one press, can be taken back, and leaves eve
   await page.goto("/coach/settings/hours");
   await expect(page.getByText("עוד לא נקבעו שעות")).toBeVisible();
   const add=async(from:string,to:string)=>{ const form=page.getByRole("form",{name:"שעות ביום ראשון"}); await form.getByLabel("משעה").selectOption(from); await form.getByLabel("עד שעה").selectOption(to); await form.getByRole("button",{name:"הוספה"}).click(); };
+  await expect(page.getByRole("button",{name:/^שבת/})).toContainText("כל שעה");
   await page.getByRole("button",{name:/^ראשון/}).click();
   await add("07:00","12:00"); await expect(see).toContainText("ראשון: מ־07:00 עד 12:00");
+  await expect(page.getByRole("button",{name:/^שבת/})).toContainText("סגור");
   await add("16:00","21:00"); await expect(see).toContainText("ומ־16:00 עד 21:00");
   await add("11:00","13:00"); await expect(page.locator(".bs-edit").getByRole("alert")).toContainText("חופפות");
   await page.getByRole("button",{name:"אותן שעות מראשון עד חמישי"}).click();

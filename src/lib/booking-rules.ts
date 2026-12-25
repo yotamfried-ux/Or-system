@@ -44,7 +44,7 @@ export function traineeLines(rules: Rules, { asks, signed, hours }: { asks: bool
   const lines: string[] = [];
   if (asks) lines.push("כדי להזיז אימון עם אור כותבים לה, והיא קובעת מועד חדש. לבטל אפשר לבד.");
   else {
-    lines.push(`אפשר להזיז אימון עם אור לבד${rules.horizon_days ? `, עד ${daysText(rules.horizon_days)} קדימה` : ""}.`);
+    lines.push(`אפשר להזיז לבד אימון עם אור${rules.horizon_days ? `, עד ${daysText(rules.horizon_days)} קדימה` : ""}.`);
     if (rules.min_lead_minutes) lines.push(`המועד החדש צריך להיות לפחות בעוד ${minutesText(rules.min_lead_minutes)}.`);
     if (rules.min_interval_minutes) lines.push(`בין שני אימונים עם אור צריכות לעבור לפחות ${minutesText(rules.min_interval_minutes)}.`);
     if (rules.reschedule_notice_minutes && !signed) lines.push(`אפשר להזיז עד ${minutesText(rules.reschedule_notice_minutes)} לפני האימון.`);

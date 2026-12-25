@@ -40,7 +40,8 @@ export function OldRule({ current, text, change }: { current: string | null; tex
 const times = Array.from({ length: 49 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 const weekdays = ["0", "1", "2", "3", "4"];
 
-export function HoursEditor({ current, hours }: { current: string | null; hours: Hours }) {
+/** `limited` is false until hours are first chosen. Until then every hour is allowed, so no day may read as closed. */
+export function HoursEditor({ current, hours, limited }: { current: string | null; hours: Hours; limited: boolean }) {
   const { pending, error, save, clear } = useSave(current);
   const [open, setOpen] = useState<number | null>(null), [from, setFrom] = useState(""), [to, setTo] = useState("");
   const toggle = (i: number) => { setOpen(open === i ? null : i); setFrom(""); setTo(""); clear(); };
@@ -48,7 +49,7 @@ export function HoursEditor({ current, hours }: { current: string | null; hours:
   return <ul className="bs-week" aria-busy={pending}>{dayNames.map((day, i) => { const list = hours[i] ?? [], on = open === i;
     return <li key={day}>
       <button type="button" className="bs-day" aria-expanded={on} aria-controls={`bs-d${i}`} onClick={() => toggle(i)}><b>{day}</b>
-        <span className={list.length ? "" : "muted"}>{list.length ? list.map(([a, b]) => <bdi className="num" key={a}>{a}–{b}</bdi>) : "סגור"}</span><Icon name={on ? "up" : "down"} size={18} /></button>
+        <span className={list.length ? "" : "muted"}>{list.length ? list.map(([a, b]) => <bdi className="num" key={a}>{a}–{b}</bdi>) : limited ? "סגור" : "כל שעה"}</span><Icon name={on ? "up" : "down"} size={18} /></button>
       {on && <div className="bs-edit" id={`bs-d${i}`}>
         {list.map(([a, b], j) => <div className="bs-row" key={a}><span>מ־<bdi className="num">{a}</bdi> עד <bdi className="num">{b}</bdi></span>
           <button type="button" className="btn btn--sm btn--ghost" disabled={pending} onClick={() => set({ ...hours, [i]: list.filter((_, x) => x !== j) }, `${day}: השעות הוסרו`)}>הסרה<span className="sr-only"> של {a} עד {b}</span></button></div>)}

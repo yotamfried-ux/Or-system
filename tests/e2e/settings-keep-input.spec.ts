@@ -31,6 +31,21 @@ test("refused working hours say why, keep what was chosen and store nothing", as
   expect(sql("select count(*) from business_setting_versions")).toBe(before);
 });
 
+test("closing days without a date, or with days that have passed, leads to the field and stores nothing", async ({ page }) => {
+  await owner(page, "closed");
+  const before = sql("select count(*) from business_setting_versions");
+  const form = page.getByRole("form", { name: "סגירת ימים" }), from = form.getByLabel("מתאריך");
+  await form.getByRole("button", { name: "סגירת הימים" }).click();
+  await expect(guide(page)).toContainText("מתאריך");
+  await expect(from).toBeFocused();
+  await from.fill("2020-01-01");
+  await form.getByRole("button", { name: "סגירת הימים" }).click();
+  await expect(guide(page)).toContainText("או אחריו");
+  await expect(from).toHaveValue("2020-01-01");
+  await reflow(page, "refused closed days");
+  expect(sql("select count(*) from business_setting_versions")).toBe(before);
+});
+
 test("a refused plan draft marks the field and keeps the values", async ({ page }) => {
   test.setTimeout(90000);
   await owner(page, "prices");

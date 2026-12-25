@@ -135,3 +135,29 @@ test("follow-up and measurement rhythm: an empty number or date is shown at its 
   await ledTo(page,date,"צריך לבחור תאריך");
   expect(sql(`select max(anchor_date) from checkin_schedules where coach_id='${coach.id}'`)).toBe(before);
 });
+
+test("the calendar's panel for a new workout leads to what is missing, and stores nothing",async({page})=>{
+  const {coach}=await coachAndTrainee();
+  await login(page,coach);
+  await page.goto("/coach/calendar?view=day");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button",{name:"אימון חדש"}).first().click();
+  const panel=page.getByRole("dialog"), book=panel.getByRole("button",{name:"קביעת האימון"});
+  await expect(panel.locator("input[name=nw-who]")).not.toHaveCount(0);
+  await book.click();
+  await expect(guide(page)).toBeVisible();
+  await expect(panel.locator("input[name=nw-who]").first()).toBeFocused();
+  // A name that nobody has: there is nothing to choose, so the way goes back to the search.
+  await panel.getByLabel("חיפוש לפי שם").fill("אין כזאת");
+  await expect(panel.getByRole("status")).toContainText("לא נמצאה");
+  await book.click();
+  await expect(panel.getByLabel("חיפוש לפי שם")).toBeFocused();
+  await panel.getByRole("radio",{name:"לקבוצה"}).check();
+  await book.click();
+  await ledTo(page,panel.getByLabel("שם הקבוצה"),"שם הקבוצה");
+  await panel.getByLabel("שם הקבוצה").fill("בוקר");
+  await panel.getByLabel("תאריך").fill("");
+  await book.click();
+  await ledTo(page,panel.getByLabel("תאריך"),"תאריך");
+  expect(sql(`select count(*) from group_sessions where coach_id='${coach.id}'`)).toBe("0");
+});
