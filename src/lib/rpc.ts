@@ -184,3 +184,6 @@ export function toActionError(error: { code?: string; message?: string } | null 
   const key = error?.message && messages[error.message] ? error.message : error?.code === "PT429" ? "rate_limited" : "unknown";
   return { ok: false, code: key === "unknown" ? (error?.code ?? "unknown") : key, message: messages[key] ?? "הפעולה לא הושלמה. נסו שוב; אם זה חוזר, פנו לאור." };
 }
+
+/** The words for a reason that the database gave as a value rather than as an error. */
+export const messageOf = (reason: string) => toActionError({ message: reason }).message;
