@@ -82,7 +82,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
 
       {/* Each number leads to the records behind it: today's sessions, the week table, the client list. */}
       <nav className="ct-line" aria-label="תמונת מצב">
-        <a href="#agenda"><b className="num">{agenda.total}</b> מפגשים היום</a>
+        <a href="#agenda"><b className="num">{agenda.total}</b> אימונים היום</a>
         <a href="#week"><b className="num"><bdi>{snap.completed}/{snap.planned}</bdi></b> אימונים השבוע</a>
         <Link href="/coach/clients?f=all"><b className="num">{snap.active}</b> מתאמנים פעילים</Link>
       </nav>
@@ -103,7 +103,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
           <UndoProvider>
           {queue.total === 0 ? (
             <div className="empty"><Icon name="check" size={28} /><h3>{urgentOnly?"אין כרגע דיווחים דחופים":"אין כרגע משהו שמחכה לך"}</h3>
-              {!urgentOnly && <p>{next ? <>המפגש הבא: <Link href={next.href}><bdi>{next.title}</bdi>, <bdi className="num">{workoutTime(next.at)}</bdi></Link></> : "הודעות, דיווחי כאב, שאלונים, אימונים שהסתיימו או השתנו ומסגרות שמסתיימות יופיעו כאן."}</p>}</div>
+              {!urgentOnly && <p>{next ? <>האימון הבא: <Link href={next.href}><bdi>{next.title}</bdi>, <bdi className="num">{workoutTime(next.at)}</bdi></Link></> : "הודעות, דיווחי כאב, שאלונים, אימונים שהסתיימו או השתנו ומסגרות שמסתיימות יופיעו כאן."}</p>}</div>
           ) : (<>
             <ol className="queue">{open.map(row)}</ol>
             {folded.length > 0 && <details className="ct-more"><summary>עוד <bdi className="num">{folded.length}</bdi>{folded.every((q)=>q.kind==="workout") && " אימונים שהסתיימו"}</summary><ol className="queue">{folded.map(row)}</ol></details>}
@@ -125,13 +125,13 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
         <div className="stack" style={{ gap: 16 }}>
         <section className="panel" id="agenda" aria-labelledby="ag-t">
           <div className="panel-title"><h2 id="ag-t">היום</h2><Link href="/coach/calendar" className="meta">ללוח השנה</Link></div>
-          {pager("today",agenda.total,"עמודי מפגשים","agenda")}
-          {agenda.total === 0 ? <p className="muted">אין מפגשים מתוכננים להיום.</p> : (
+          {pager("today",agenda.total,"עמודי אימונים","agenda")}
+          {agenda.total === 0 ? <p className="muted">אין אימונים מתוכננים להיום.</p> : (
             <ul className="ct-agenda">
               {agenda.items.map((e) => (
-                <li key={e.id} className={e.kind === "group" ? "is-group" : ""}>
+                <li key={e.id} className={e.kind === "group" ? "is-group" : e.alone ? "is-alone" : ""}>
                   <time className="num" dateTime={e.at}>{workoutTime(e.at)}</time>
-                  <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : "אימון אישי"}{e.state === "completed" ? " · בוצע · לפירוט" : e.state === "partial" ? " · בוצע חלקית · לפירוט" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
+                  <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : e.alone ? "אימון עצמאי" : "עם אור"}{e.state === "completed" ? " · בוצע · לפירוט" : e.state === "partial" ? " · בוצע חלקית · לפירוט" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
                 </li>
               ))}
             </ul>

@@ -266,21 +266,21 @@ export async function openEnds(client: PoolClient, owner: boolean, active: numbe
 export async function todayAgenda(client:PoolClient,page:number) {
   const today=localDate(new Date());
   const r=localRangeToUtc(today,today);
-  type Event={id:string;at:Date;title:string;kind:"individual"|"group";state:string;rel:string|null;total:number};
+  type Event={id:string;at:Date;title:string;kind:"individual"|"group";state:string;rel:string|null;alone:boolean;total:number};
   const {rows}=await client.query<Event>(`
     with events as materialized (
-      select id,scheduled_at,relationship_id as rel,state,'individual' as kind,null::text as label
+      select id,scheduled_at,relationship_id as rel,state,'individual' as kind,null::text as label,kind='self' as alone
       from calendar_workouts where scheduled_at >= $1 and scheduled_at < $2 and state<>'cancelled'
         and not exists(select 1 from group_session_participants gp where gp.calendar_workout_id=calendar_workouts.id and gp.removed_at is null)
       union all
-      select id,scheduled_at,null,state,'group',label
+      select id,scheduled_at,null,state,'group',label,false
       from group_sessions where scheduled_at >= $1 and scheduled_at < $2 and state='planned'
     ), visible as (
       select *,count(*) over()::int as total from events
       order by scheduled_at<now()-interval '90 minutes',scheduled_at,kind,id
       limit $3::bigint offset least($4::bigint,(select greatest(0,(count(*)-1)/$3)*$3 from events))
     )
-    select v.id,v.scheduled_at as at,v.rel,v.state,v.kind,v.total,coalesce(v.label,p.display_name,'מתאמנת') as title
+    select v.id,v.scheduled_at as at,v.rel,v.state,v.kind,v.alone,v.total,coalesce(v.label,p.display_name,'מתאמנת') as title
     from visible v left join coach_trainees t on t.id=v.rel left join profiles p on p.id=t.trainee_id
     order by v.scheduled_at<now()-interval '90 minutes',v.scheduled_at,v.kind,v.id`,[r.from,r.to,dashboardSize,(page-1)*dashboardSize]);
   return {total:rows[0]?.total??0,items:rows.map(e=>({...e,at:e.at.toISOString(),href:e.rel?
