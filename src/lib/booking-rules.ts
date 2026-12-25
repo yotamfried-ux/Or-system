@@ -62,9 +62,10 @@ export function runs(dates: string[]): { from: string; to: string }[] {
   return out;
 }
 
+const WEEK = ["0", "1", "2", "3", "4", "5", "6"] as const;
 const time = z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/), date = z.iso.date();
 export const bookingChange = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("hours"), hours: z.partialRecord(z.enum(["0", "1", "2", "3", "4", "5", "6"]), z.array(z.tuple([time, time])).max(6)).nullable() }),
+  z.object({ type: z.literal("hours"), hours: z.partialRecord(z.enum(WEEK), z.array(z.tuple([time, time])).max(6)).nullable() }),
   z.object({ type: z.literal("length"), minutes: z.number().int().min(15).max(240) }),
   z.object({ type: z.literal("mover"), asks: z.boolean() }),
   z.object({ type: z.literal("lead"), minutes: z.number().int().min(1).max(43200).nullable() }),
@@ -79,16 +80,15 @@ export const CLOSED_MAX = 366;
 /** One change on top of what holds now. Everything that is not on these screens stays as it is. A text means: refused, and why. */
 export function applyBooking(now: Booking, change: BookingChange, today: string): Booking | string {
   const rule = (patch: Partial<Rules>): Booking => {
-    const personal = { ...rulesOf(now), ...patch };
-    for (const k of Object.keys(personal) as (keyof Rules)[]) if (personal[k] === undefined) delete personal[k];
+    const personal = Object.fromEntries(Object.entries({ ...rulesOf(now), ...patch }).filter(([, v]) => v !== undefined)) as Rules;
     return { ...now, modes: { ...now.modes, personal } };
   };
   switch (change.type) {
     case "hours": {
       if (!change.hours) return rule({ availability: undefined });
       const hours: Hours = {};
-      for (const [day, list] of Object.entries(change.hours)) {
-        const sorted = [...(list ?? [])].sort((a, b) => a[0].localeCompare(b[0]));
+      for (const day of WEEK) {
+        const sorted = [...(change.hours[day] ?? [])].sort((a, b) => a[0].localeCompare(b[0]));
         if (sorted.some(([a, b]) => a >= b)) return "שעת הסיום צריכה להיות אחרי שעת ההתחלה.";
         if (sorted.some(([a], i) => i > 0 && a < sorted[i - 1][1])) return "השעות האלה חופפות לשעות שכבר נקבעו באותו יום.";
         if (sorted.length) hours[day] = sorted;
@@ -99,7 +99,8 @@ export function applyBooking(now: Booking, change: BookingChange, today: string)
     case "mover": return { ...now, approval_required: change.asks };
     case "lead": return rule({ min_lead_minutes: change.minutes ?? undefined });
     case "far": return rule({ horizon_days: change.days ?? undefined });
-    case "drop": return rule({ [change.rule]: undefined });
+    case "drop": return rule(change.rule === "min_interval_minutes" ? { min_interval_minutes: undefined }
+      : change.rule === "reschedule_notice_minutes" ? { reschedule_notice_minutes: undefined } : { cancel_notice_minutes: undefined });
     case "close": case "open": {
       if (change.to < change.from) return "התאריך האחרון צריך להיות אחרי הראשון.";
       if (change.type === "close" && change.from < today) return "אפשר לסגור ימים מהיום והלאה.";

@@ -40,8 +40,8 @@ insert into public.payment_refunds(id,payment_id,amount_minor,refunded_on,reason
 set session_replication_role=replica;
 insert into public.programs(id,coach_id,name,latest_version) values (pg_temp.u('9',1),pg_temp.u('1',1),'x',1);
 insert into public.program_assignments(id,relationship_id,program_id,program_version,assigned_at) select pg_temp.u('a',n),pg_temp.u('3',n),pg_temp.u('9',1),1,pg_temp.noon(-90) from (values (3),(4),(7)) x(n);
-insert into public.calendar_workouts(id,relationship_id,assignment_id,workout_key,scheduled_at,time_zone,state)
-select gen_random_uuid(),pg_temp.u('3',r),pg_temp.u('a',r),'A',pg_temp.noon(d),'Asia/Jerusalem',s from (values
+insert into public.calendar_workouts(id,relationship_id,assignment_id,workout_key,scheduled_at,time_zone,state,kind)
+select gen_random_uuid(),pg_temp.u('3',r),pg_temp.u('a',r),'A',pg_temp.noon(d),'Asia/Jerusalem',s,'coach' from (values
   (3,-9,'completed'),(3,-8,'partial'),(3,-7,'planned'),(3,-6,'cancelled'),(3,2,'planned'),(4,-5,'completed'),(4,-4,'in_progress'),(7,-3,'planned'),(7,-1,'planned'),(3,-40,'completed')) x(r,d,s);
 set session_replication_role=origin;
 create function pg_temp.actor(n int) returns void language sql as $$
