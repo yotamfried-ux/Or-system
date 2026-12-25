@@ -2,7 +2,7 @@ import { expect, test, type Page } from "./test";
 import { reflow } from "../accessibility/check";
 import { coachAndTrainee, login, sql } from "./fixtures";
 
-// Only refused values are sent from the shared settings (catalog, booking policy, landing page), so other tests are not affected.
+// Only refused values are sent from the shared settings (booking policy, landing page), so other tests are not affected.
 async function owner(page: Page, section: string) {
   const { coach } = await coachAndTrainee();
   sql(`insert into or_private.owner_grants(profile_id) values('${coach.id}') on conflict do nothing`);
@@ -64,30 +64,6 @@ test("a refused booking policy marks the field and keeps the values", async ({ p
   await expect(s.locator("[name='personal.schedule']")).toHaveValue("limited");
   await reflow(page, "refused booking policy");
   expect(sql("select count(*) from business_setting_versions")).toBe(before);
-});
-
-test("a refused plan draft marks the field and keeps the values", async ({ page }) => {
-  test.setTimeout(90000);
-  await owner(page, "prices");
-  const plans = () => sql("select count(*) from plan_versions"), before = plans();
-  await page.locator("#catalog summary", { hasText: "יצירת מסלול" }).click();
-  const f = page.locator("#catalog form").first();
-  await f.locator("[name=title]").fill("מסלול קיץ");
-  await f.locator("[name=code]").fill("summer_test");
-  await f.locator("[name=price]").fill("450");
-  await f.locator("[name=entitlements]").fill("{bad");
-  await f.getByRole("button").click();
-  await expect(f.locator("[name=entitlements]")).toBeFocused();
-  await f.locator("[name=entitlements]").fill("{}");
-  // Sessions do not belong to a basic plan. The database says so.
-  await f.locator("[name=sessions]").fill("8");
-  await f.getByRole("button").click();
-  await expect(guide(page)).toContainText("אישי או קבוצתי");
-  await expect(f.locator("[name=sessions]")).toBeFocused();
-  await expect(f.locator("[name=title]")).toHaveValue("מסלול קיץ");
-  await expect(f.locator("[name=price]")).toHaveValue("450");
-  await reflow(page, "refused plan");
-  expect(plans()).toBe(before);
 });
 
 test("refused training defaults mark the field and keep the values; a good value is saved", async ({ page }) => {

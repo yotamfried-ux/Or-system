@@ -21,6 +21,7 @@ import { Fold } from "@/components/ui/fold";
 import { PainSeenButton } from "./pain-seen";
 import { PainReply } from "@/components/coach/pain-reply";
 import { StartMembership, ReplaceMembership } from "./start-membership";
+import { offered, type Offer } from "@/lib/price";
 import { BookingRestrictionControls, CustomerContactEditor, EndCoaching, type FreezeInfo, MembershipLifecycleControls } from "./business-controls";
 import { LedgerEntryActions, PaymentFold, RecordPaymentForm } from "../../reports/finance-panel";
 import { OutcomeArea } from "./outcome";
@@ -75,7 +76,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   }
   const focus = sp.pain ? openPains.find((x) => x.id === sp.pain) : null;
   const m = p.membership as null | { id:string;revision:number;cancellation_requested_on:string|null;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string; initial_months: number | null; initial_sessions: number | null; freeze_max_days?: number | null; freeze_notice_days?: number | null };
-  const plans = tab === "membership" && s.caps.owner ? (((await (await requestDb()).rpc("list_plans_v1", {})).data ?? []) as { id: string; title: string; price_minor: number; currency: string; contract_months: number; session_count: number | null; available: boolean; tier:string; state:string; effective_from:string; effective_until:string|null }[]).filter((x) => x.available && x.tier!==m?.tier && ["published","retired"].includes(x.state) && x.effective_from<=localDate(new Date()) && (!x.effective_until || x.effective_until>localDate(new Date()))) : [];
+  const offers = tab === "membership" && s.caps.owner ? await asUser(async (db) => (await db.query<{ v: Offer[] }>("select or_private.plan_offers() v")).rows[0].v) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
   const today = localDate(new Date());
   const showDeclaration = tab === "overview" && p.client.active;
@@ -259,7 +260,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 <div><dt>נותרו</dt><dd><bdi className="num">{m.remaining_days}</bdi> ימים{m.remaining_sessions !== null ? <> · <bdi className="num">{m.remaining_sessions}</bdi> מפגשים</> : null}</dd></div>
                 <div><dt>מחיר שנקבע</dt><dd><bdi className="num">{new Intl.NumberFormat("he-IL", { style: "currency", currency: m.currency || "ILS", minimumFractionDigits: 2 }).format(m.price_minor / 100)}</bdi></dd></div>
               </dl>
-            ) : s.caps.owner ? <StartMembership relationshipId={id} plans={plans} today={today} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
+            ) : s.caps.owner ? <StartMembership relationshipId={id} offers={offers} today={today} /> : <p className="muted">אין מסגרת פעילה. פתיחת מסגרת זמינה לבעלת העסק.</p>}
             {m && ["active","expired"].includes(m.status) && s.caps.owner && (
               <MembershipLifecycleControls
                 relationshipId={id}
@@ -272,7 +273,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 freeze={{ maxDays: m.freeze_max_days ?? null, noticeDays: m.freeze_notice_days ?? null, extendsTerm: !!freezes?.extends, items: freezes?.items ?? [] }}
               />
             )}
-            {m?.status === "active" && s.caps.owner && plans.length > 0 && <Fold className="fold--line" title="מעבר למסלול אחר"><ReplaceMembership id={m.id} revision={m.revision} plans={plans} /></Fold>}
+            {m?.status === "active" && s.caps.owner && offered(offers, today).some((x) => x.tier !== m.tier) && <Fold className="fold--line" title="מעבר למסלול אחר"><ReplaceMembership id={m.id} revision={m.revision} plans={offered(offers, today).filter((x) => x.tier !== m.tier)} /></Fold>}
             </OutcomeArea>
           </section>
 

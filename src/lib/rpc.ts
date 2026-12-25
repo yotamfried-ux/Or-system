@@ -162,6 +162,8 @@ const messages: Record<string, string> = {
   invalid_message: "ההודעה ריקה או ארוכה מדי (עד 4000 תווים).",
   message_id_already_used: "ההודעה הקודמת כבר נשלחה. רעננו את השיחה לפני שליחה נוספת.",
   invalid_checkin_schedule: "בדקו את היום, התדירות והשעה של שאלון המעקב.",
+  price_already_started: "המחיר הזה כבר בתוקף, ולכן אי אפשר לבטל אותו. אפשר לשמור מחיר חדש במקומו.",
+  sessions_not_applicable: "מספר מפגשים מתאים למסלול אישי או קבוצתי בלבד.",
   plan_not_offered: "המסלול לא זמין בתאריך שנבחר.",
 };
 

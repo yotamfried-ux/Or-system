@@ -4,7 +4,7 @@ export type Section = { key: "training" | "booking" | "prices" | "business" | "a
 export const sections: Section[] = [
   { key: "training", title: "אימונים ומעקב", about: "סטים, חזרות ומנוחה קבועים, מדידות ושאלונים", icon: "dumbbell", owner: false },
   { key: "booking", title: "הזמנות וביטולים", about: "שעות פתוחות, הזזה וביטול", icon: "calendar", owner: true },
-  { key: "prices", title: "מחירון", about: "מסלולים, מחירים ותדירות מדידות", icon: "card", owner: true },
+  { key: "prices", title: "מחירון", about: "מסלולים ומחירים", icon: "card", owner: true },
   { key: "business", title: "פרטי העסק והאתר", about: "שם, טלפון, דף הנחיתה ותמונות", icon: "globe", owner: true },
   { key: "alerts", title: "התראות ושעות שקט", about: "מתי לא שולחים התראות", icon: "clock", owner: true },
   { key: "leads", title: "פניות מהאתר", about: "מי השאירה פרטים, ומה המצב", icon: "inbox", owner: true },

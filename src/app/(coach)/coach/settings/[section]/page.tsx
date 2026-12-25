@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import {asUser} from "@/server/trainee";
-import {Catalog,PrivacyQueue} from "../owner-console";
+import {PrivacyQueue} from "../owner-console";
+import {PricesSection} from "../prices";
 import {BookingEditor,type BookingSnapshot} from "../booking";
 import { LandingEditor,type Snapshot } from "../landing";
 import { PolicyPreview } from "@/components/policy";
@@ -16,7 +17,7 @@ import { LeadActions } from "../forms";
 import { BusinessProfileForm, NotificationPrefsForm, ProductIntelligencePanel, type BusinessSettingSnap } from "../owner-hub";
 import { sections, type Section } from "../sections";
 
-type Query = {catalog?:string;privacyQueue?:string;website?:string;leads?:string;stage?:string;history?:string;booking?:string};
+type Query = {privacyQueue?:string;website?:string;leads?:string;stage?:string;history?:string;booking?:string};
 type Props = {params:Promise<{section:string}>;searchParams:Promise<Query>};
 const closeReason: Record<string, string> = { joined: "הצטרפה", not_relevant: "לא רלוונטי", no_response: "אין מענה", duplicate: "פנייה כפולה", other: "אחר" };
 const leadState: Record<string, string> = { new: "חדשה", contacted: "חזרתי אליה", closed: "נסגרה" };
@@ -37,7 +38,7 @@ export default async function SettingsSection({params,searchParams}:Props) {
       <header className="page-head"><div><p className="meta"><Link href="/coach/settings">הגדרות</Link></p><h1>{section.title}</h1></div></header>
       {section.key==="training" && <><FollowupDefault/><Training/></>}
       {section.key==="booking" && <Booking sp={sp}/>}
-      {section.key==="prices" && <Catalog today={localDate(new Date())} current={sp.catalog}/>}
+      {section.key==="prices" && <PricesSection/>}
       {section.key==="business" && <Business sp={sp}/>}
       {section.key==="alerts" && <Alerts/>}
       {section.key==="leads" && <Leads sp={sp}/>}
