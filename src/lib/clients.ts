@@ -166,4 +166,4 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
   return sharedClient ? run(sharedClient) : asUser(run);
 }
 
-export const tierLabel: Record<string, string> = { basic: "ליווי Basic", premium: "ליווי Premium", personal: "אימונים אישיים", group: "קבוצתי" };
+export { tierLabel } from "./price";

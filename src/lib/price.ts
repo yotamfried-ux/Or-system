@@ -4,6 +4,7 @@ import { formatShortDate } from "./dates";
 export function money(minor: number, currency = "ILS") {
   return new Intl.NumberFormat("he-IL", { style: "currency", currency, minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100);
 }
+export const tierLabel: Record<string, string> = { basic: "ליווי Basic", premium: "ליווי Premium", personal: "אימונים אישיים", group: "קבוצתי" };
 export const BASIS: Record<string, string> = { month: "לחודש", term: "לכל התקופה" };
 export type PriceBasis = "month" | "term" | null;
 

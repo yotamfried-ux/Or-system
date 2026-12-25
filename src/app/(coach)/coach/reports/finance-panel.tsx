@@ -38,9 +38,9 @@ function ReceiptRecovery({operation,onReset}:{operation:ReturnType<typeof useLed
 }
 
 /** Closed until it is asked for, and open by itself while an earlier record waits for an answer. */
-export function PaymentFold({ owner, children }: { owner: string; children: React.ReactNode }) {
+export function PaymentFold({ owner, title = "רישום תשלום", children }: { owner: string; title?: string; children: React.ReactNode }) {
   const { recovery } = useLedgerOperation(owner, "payment");
-  return <Fold key={recovery ? "open" : "closed"} id="pay" className="fold--line" title="רישום תשלום" open={!!recovery}>{children}</Fold>;
+  return <Fold key={recovery ? "open" : "closed"} id="pay" className="fold--line" title={title} open={!!recovery}>{children}</Fold>;
 }
 
 export function RecordPaymentForm({
@@ -137,7 +137,7 @@ export function RecordPaymentForm({
       setAmount("");
       setExtRef("");
       setNote("");
-      setMsg({ ok: true, text: "התשלום נרשם ביומן הכספי." });
+      setMsg({ ok: true, text: "התשלום נרשם." });
       router.refresh();
     });
   }
@@ -234,8 +234,11 @@ export function LedgerEntryActions({
   relationshipId,
   defaultDate,
   maxRefundMajor,
+  confirmed,
 }: {
   owner:string;
+  /** A fresh code was given in the last 15 minutes. */
+  confirmed: boolean;
   kind: "payment" | "refund";
   id: string;
   relationshipId?: string | null;
@@ -259,7 +262,7 @@ export function LedgerEntryActions({
       const payload={paymentId:id,amountMajor:Number(amount),refundedOn:date,reason:reason.trim()};
       const res=await operation.run(payload,idempotencyKey=>recordRefundAction({...payload,relationshipId,idempotencyKey}));
       if (!res) return;
-      if (!res.ok) { setErr(res.message); return; }
+      if (!res.ok) { if (res.code === "step_up_required") router.refresh(); else setErr(res.message); return; }
       setMode("idle");
       setReason("");
       router.refresh();
@@ -271,7 +274,7 @@ export function LedgerEntryActions({
     setErr(null);
     startTransition(async () => {
       const res = await attempt(() => reverseLedgerEntryAction({ kind, id, relationshipId, reason }));
-      if (!res.ok) { setErr(res.message); return; }
+      if (!res.ok) { if (res.code === "step_up_required") router.refresh(); else setErr(res.message); return; }
       setMode("idle");
       setReason("");
       router.refresh();
@@ -284,10 +287,15 @@ export function LedgerEntryActions({
         {kind === "payment" && (
           <button type="button" className="btn btn--sm btn--ghost" onClick={() => setMode("refund")}>החזר</button>
         )}
-        <button type="button" className="btn btn--sm btn--quiet" onClick={() => setMode("reverse")}>ביטול רישום</button>
+        <button type="button" className="btn btn--sm btn--ghost" onClick={() => setMode("reverse")}>{kind === "refund" ? "ביטול ההחזר" : "ביטול רישום"}</button>
       </div>
     );
   }
+
+  if (!confirmed && !operation.recovery) return <div className="stack-sm">
+    <FreshCode why={mode === "refund" ? "לפני רישום החזר צריך קוד מהאפליקציה." : "לפני ביטול רישום צריך קוד מהאפליקציה."} />
+    <p><button type="button" className="btn btn--sm btn--ghost" onClick={() => setMode("idle")}>חזרה</button></p>
+  </div>;
 
   if (mode === "refund") {
     return (

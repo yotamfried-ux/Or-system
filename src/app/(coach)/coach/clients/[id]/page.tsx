@@ -23,6 +23,11 @@ import { PainReply } from "@/components/coach/pain-reply";
 import { StartMembership, ReplaceMembership } from "./start-membership";
 import { offered, type Offer } from "@/lib/price";
 import { BookingRestrictionControls, CustomerContactEditor, EndCoaching, type FreezeInfo, MembershipLifecycleControls } from "./business-controls";
+import "../../reports/reports.css";
+import { Charges } from "../../reports/payments";
+import { UndoProvider } from "@/components/ui/undo-bar";
+import type { ChargesPage } from "@/lib/charges";
+import { money } from "@/lib/price";
 import { LedgerEntryActions, PaymentFold, RecordPaymentForm } from "../../reports/finance-panel";
 import { OutcomeArea } from "./outcome";
 import { workoutSuggestions } from "@/lib/suggest-server";
@@ -96,12 +101,15 @@ export default async function ClientProfilePage({ params, searchParams }: { para
     payments: {id:string;received_on:string;amount_minor:number;currency:string;method:string;external_reference:string;refunded_minor:number;status:string}[];
     restrictions: {id:string;actions:string[];reason:string;starts_at:string;ends_at:string|null}[];
   };
+  const charges = s.caps.owner && tab === "membership" ? await asUser(async (c) => (await c.query<{ v: ChargesPage }>("select or_private.charges_page($1) v", [id])).rows[0].v) : null;
   const ownerDetail = s.caps.owner && tab==="membership" && p.client.active
     ? await asUser(async db=>(await db.query<{detail:OwnerDetail}>(
       "select or_private.customer_business_page($1,$2,$3) detail",[id,(payments-1)*20,(restrictions-1)*20])).rows[0].detail)
     : null;
-  const freezes = m && s.caps.owner && tab === "membership" ? await asUser(async (db) => (await db.query<{ extends: boolean; items: FreezeInfo["items"] }>(
-    `select coalesce((select p.freeze_extends_term from membership_policies p where p.id=ms.policy_id),false) "extends",
+  const freezes = m && s.caps.owner && tab === "membership" ? await asUser(async (db) => (await db.query<{ extends: boolean; items: FreezeInfo["items"]; monthly: boolean; renewal: number | null }>(
+    `select ms.price_basis='month' and ms.price_minor is not null monthly,
+      case when ms.price_basis='month' and ms.price_minor is not null then coalesce(ms.renewal_price_minor,ms.price_minor)
+        when ms.renewal_price_months=case when ms.tier in ('basic','premium') then 1 else ms.initial_months end then ms.renewal_price_minor end::float8 renewal, coalesce((select p.freeze_extends_term from membership_policies p where p.id=ms.policy_id),false) "extends",
       coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'startsOn',f.starts_on,'endsOn',f.ends_on) order by f.starts_on)
         from membership_freezes f where f.membership_id=ms.id and f.cancelled_at is null and f.ends_on>$2),'[]') items
      from memberships ms where ms.id=$1`, [m.id, today])).rows[0]) : null;
@@ -270,6 +278,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                 cancellation={m.cancellation_requested_on ? (today>=m.ends_on?"due":"requested"):null}
                 today={today}
                 term={{ endsOn: m.ends_on, months: ["basic", "premium"].includes(m.tier) ? 1 : m.initial_months, sessions: m.initial_sessions }}
+                price={freezes?.renewal != null ? money(freezes.renewal, m.currency) + (freezes.monthly ? " לחודש" : "") : null}
                 freeze={{ maxDays: m.freeze_max_days ?? null, noticeDays: m.freeze_notice_days ?? null, extendsTerm: !!freezes?.extends, items: freezes?.items ?? [] }}
               />
             )}
@@ -287,7 +296,9 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
               <section className="panel stack" style={{ gap: 12 }} aria-labelledby="cpay-t">
                 <div className="panel-title"><h2 id="cpay-t">תשלומים</h2></div>
-                <PaymentFold owner={s.userId}><RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
+                {charges && <UndoProvider><Charges page={charges} confirmed={s.caps.step_up} named={false} level="h3" /></UndoProvider>}
+                <h3 className="ch-got">מה שהתקבל</h3>
+                <PaymentFold owner={s.userId} title="רישום תשלום אחר"><RecordPaymentForm owner={s.userId} confirmed={s.caps.step_up} defaultDate={today} fixedName={p.client.name} fixedRelationshipId={id} fixedMembershipId={m?.id ?? null}
                   defaultAmount={m && m.currency === "ILS" ? String(m.price_minor / 100) : ""} membershipLabel={m ? `${tierLabel[m.tier] ?? m.tier}, ${formatShortDate(m.starts_on)}–${formatShortDate(m.ends_on)}` : undefined} /></PaymentFold>
                 {pager("payments",ownerDetail.payments.length>20)}
                 {ownerDetail.payments.length === 0 ? (
@@ -310,7 +321,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
                             <td>
                               {pay.status==="reversed"? "בוטל" : <>
                               {pay.refunded_minor>0&&<span>הוחזרו {(pay.refunded_minor/100).toFixed(2)} {pay.currency}</span>}
-                              <LedgerEntryActions owner={s.userId} kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={(pay.amount_minor-pay.refunded_minor) / 100} /></>}
+                              <LedgerEntryActions owner={s.userId} confirmed={s.caps.step_up} kind="payment" id={pay.id} relationshipId={id} defaultDate={today} maxRefundMajor={(pay.amount_minor-pay.refunded_minor) / 100} /></>}
                             </td>
                           </tr>
                         ))}
