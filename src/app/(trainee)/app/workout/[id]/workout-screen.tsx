@@ -17,11 +17,17 @@ import { choices, reportPain } from "./actions";
 import { sendMessage } from "@/components/chat/actions";
 import { guideTo } from "@/components/required-guide";
 import { unusualWeight } from "@/lib/workout/weight";
+import { amount, doneText, target, timed, unit } from "@/lib/workout/measure";
 
-const groupLabel = { superset: "סופר-סט · מבצעים ברצף", drop_set: "דרופ-סט · מורידים משקל בין סבבים", giant_set: "ג׳ייאנט-סט · רצף תרגילים" } as const;
+const groupLabel = { superset: "סופר-סט · מבצעים ברצף", triset: "שלושה ברצף · מנוחה אחרי השלישי", drop_set: "דרופ-סט · מורידים משקל בין סבבים", giant_set: "ג׳ייאנט-סט · רצף תרגילים" } as const;
 
 type Doubt = { weight: number; before: number; complete: boolean };
 const setKey = (it: WorkoutItem, s: WorkoutSet) => `${it.id}-${s.ordinal}`;
+/** What a set is written down as when nothing was typed: the last time, or what is in the program. */
+function usual(it: WorkoutItem, s: WorkoutSet) {
+  const before = it.previous?.sets.find((p) => p.ordinal === s.ordinal);
+  return timed(s) ? { seconds: s.seconds ?? before?.seconds ?? s.prescribedSeconds } : { reps: s.reps ?? before?.reps ?? s.prescribedReps };
+}
 const weights = (sets: { weightKg: number | null }[]) => sets.map((s) => s.weightKg ?? 0);
 
 /** `offline`: opened from the device without a connection (src/app/offline), with what to say about it. */
@@ -35,8 +41,7 @@ export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relati
   const [doubts, setDoubts] = useState<Record<string, Doubt>>({});
   const settle = (key: string) => setDoubts((d) => key in d ? Object.fromEntries(Object.entries(d).filter(([k]) => k !== key)) : d);
   function confirmWeight(it: WorkoutItem, s: WorkoutSet, { weight, complete }: Doubt) {
-    const reps = s.reps ?? it.previous?.sets.find(p => p.ordinal === s.ordinal)?.reps ?? s.prescribedReps;
-    if (!enqueue({ type: "set", item_id: it.id, ordinal: s.ordinal, weight_kg: weight, ...(complete ? { completed: true, reps } : {}) })) return;
+    if (!enqueue({ type: "set", item_id: it.id, ordinal: s.ordinal, weight_kg: weight, ...(complete ? { completed: true, ...usual(it, s) } : {}) })) return;
     if (complete) timer.arm(s.restSeconds);
     settle(setKey(it, s));
     document.getElementById(`done-${setKey(it, s)}`)?.focus();
@@ -50,21 +55,21 @@ export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relati
       return;
     }
     const weight_kg = s.weightEntered ? s.weightKg : s.weightKg ?? it.previous?.sets.find((p) => p.ordinal === s.ordinal)?.weightKg ?? null;
-    const reps = s.reps ?? it.previous?.sets.find(p => p.ordinal === s.ordinal)?.reps ?? s.prescribedReps;
-    if (enqueue({ type: "set", item_id: it.id, ordinal: s.ordinal, completed, ...(completed ? { weight_kg, reps } : {}) })) {
+    if (enqueue({ type: "set", item_id: it.id, ordinal: s.ordinal, completed, ...(completed ? { weight_kg, ...usual(it, s) } : {}) })) {
       if (completed) timer.arm(s.restSeconds);
     }
   }
 
-  function commitValue(it: WorkoutItem, s: WorkoutSet, field: "weight_kg" | "reps", input: HTMLInputElement) {
+  function commitValue(it: WorkoutItem, s: WorkoutSet, field: "weight_kg" | "reps" | "seconds", input: HTMLInputElement) {
     const raw = input.value.trim().replace(",", ".");
     const n = raw === "" ? null : Number(raw);
-    const current = field === "weight_kg" ? s.weightKg : s.reps;
+    const current = field === "weight_kg" ? s.weightKg : field === "seconds" ? s.seconds ?? null : s.reps;
     if ((n !== null && (!/^\d+(?:\.\d+)?$/.test(raw) || !Number.isFinite(n) ||
-        (field === "reps" ? !Number.isInteger(n) || n > 1000 : n > 2000))) ||
-        (field === "reps" && s.completed && n === null)) {
+        (field === "weight_kg" ? n > 2000 : !Number.isInteger(n) || n > (field === "reps" ? 1000 : 7200)))) ||
+        (field !== "weight_kg" && s.completed && n === null)) {
       input.value = String(current ?? "");
-      setInvalid(field === "weight_kg" ? "המשקל לא נשמר. יש להזין מספר בין 0 ל־2,000." :
+      setInvalid(field === "weight_kg" ? "המשקל לא נשמר. יש להזין מספר בין 0 ל־2,000." : field === "seconds" ?
+        "מספר השניות לא נשמר. יש להזין מספר שלם בין 0 ל־7,200. בסט שבוצע נדרש מספר שניות." :
         "מספר החזרות לא נשמר. יש להזין מספר שלם בין 0 ל־1,000. בסט שבוצע נדרש מספר חזרות.");
       return;
     }
@@ -139,7 +144,7 @@ export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relati
               <details><summary>מה נשמר בשרת?</summary>
                 {conflict.items.map(it => <div key={it.id}>
                   <b>{it.name}</b>
-                  {it.sets.map(set => <p key={set.ordinal}>סט {set.ordinal} · {set.completed ? "בוצע" : "לא בוצע"} · {set.weightKg ?? "—"} ק״ג · {set.reps ?? "—"} חזרות</p>)}
+                  {it.sets.map(set => <p key={set.ordinal}>סט {set.ordinal} · {set.completed ? "בוצע" : "לא בוצע"} · {set.weightKg ?? "—"} ק״ג · {doneText(set) ?? "לא נרשם"}</p>)}
                 </div>)}
               </details>
               <div className="row">
@@ -169,7 +174,7 @@ export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relati
                   {it.coaching?.key_points&&<p><b>דגשים</b> · {it.coaching.key_points}</p>}
                   {it.coaching?.common_mistakes&&<p><b>טעויות נפוצות</b> · {it.coaching.common_mistakes}</p>}
                 </details>}
-                <div className="wk-setlabels" aria-hidden="true"><span>סט</span><span>ק״ג</span><span>חזרות</span><span>ביצוע</span></div>
+                <div className="wk-setlabels" aria-hidden="true"><span>סט</span><span>ק״ג</span><span>{it.sets.length ? unit(it.sets[0]) : "חזרות"}</span><span>ביצוע</span></div>
                 {it.sets.map((s) => {
                   const isCurrent = current?.i.id === it.id && current.s.ordinal === s.ordinal;
                   const prev = it.previous?.sets.find((p) => p.ordinal === s.ordinal);
@@ -180,9 +185,9 @@ export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relati
                       <label className="sr-only" htmlFor={`kg-${it.id}-${s.ordinal}`}>משקל בקילוגרם, סט {s.ordinal}</label>
                       <input disabled={locked} key={`kg-${s.weightKg}`} id={`kg-${it.id}-${s.ordinal}`} className="wk-input num" inputMode="decimal" enterKeyHint="next" defaultValue={s.weightKg ?? ""} placeholder={!s.weightEntered && prev?.weightKg != null ? String(prev.weightKg) : "—"}
                         onBlur={(e) => commitValue(it, s, "weight_kg", e.currentTarget)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
-                      <label className="sr-only" htmlFor={`rp-${it.id}-${s.ordinal}`}>חזרות, סט {s.ordinal} (מתוכנן {s.prescribedReps})</label>
-                      <input disabled={locked} key={`rp-${s.reps}`} id={`rp-${it.id}-${s.ordinal}`} className="wk-input num" inputMode="numeric" enterKeyHint="done" defaultValue={s.reps ?? ""} placeholder={String(prev?.reps ?? s.prescribedReps)}
-                        onBlur={(e) => commitValue(it, s, "reps", e.currentTarget)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+                      <label className="sr-only" htmlFor={`rp-${it.id}-${s.ordinal}`}>{unit(s)}, סט {s.ordinal} (מתוכנן {target(s)})</label>
+                      <input disabled={locked} key={`rp-${amount(s)}`} id={`rp-${it.id}-${s.ordinal}`} className="wk-input num" inputMode="numeric" enterKeyHint="done" dir="ltr" defaultValue={amount(s) ?? ""} placeholder={String((timed(s) ? prev?.seconds : prev?.reps) ?? target(s))}
+                        onBlur={(e) => commitValue(it, s, timed(s) ? "seconds" : "reps", e.currentTarget)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
                       <button id={`done-${key}`} disabled={locked} className="wk-done" aria-pressed={s.completed} onClick={() => toggleDone(it, s)}>
                         <Icon name="check" size={18} /><span>{s.completed ? "בוצע" : "בוצע?"}</span>
                         <span className="sr-only">{`סט ${s.ordinal}${s.completed ? " — לחיצה מבטלת" : ""}`}</span>
@@ -194,14 +199,15 @@ export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relati
                           <button className="btn btn--sm btn--quiet" onClick={() => { const input = document.getElementById(`kg-${key}`) as HTMLInputElement | null; input?.focus(); input?.select(); }}>לתקן</button>
                         </div>
                       </div>}
-                      {prev && <p className="wk-set__hint meta">באימון הקודם · {prev.weightKg === null ? "ללא משקל מתועד" : `${prev.weightKg} ק״ג`} · {prev.reps} חזרות. בתוכנית · {s.prescribedReps} חזרות</p>}
+                      {prev && <p className="wk-set__hint meta">באימון הקודם · {prev.weightKg === null ? "ללא משקל מתועד" : `${prev.weightKg} ק״ג`} · {doneText(prev) ?? "לא נרשם"}. בתוכנית · <bdi className="num">{target(s)}</bdi> {unit(s)}</p>}
+                      {!prev && !s.completed && s.prescribedRepsMax != null && <p className="wk-set__hint meta">בתוכנית · <bdi className="num">{target(s)}</bdi> {unit(s)}</p>}
                       {(s.rpe || s.rir !== null || s.notes) && <p className="wk-set__hint meta">{[s.rpe ? `RPE ${s.rpe}` : null, s.rir !== null ? `RIR ${s.rir}` : null, s.notes].filter(Boolean).join(" · ")}</p>}
                     </div>
                   );
                 })}
                 <div className="row" style={{ marginTop: 10 }}>
                   {it.video && <a className="btn btn--sm btn--quiet" href={it.video.url} target="_blank" rel="noopener noreferrer"><Icon name="video" />סרטון הדגמה</a>}
-                  {!locked && it.hasAlternatives && !it.sets.some(s => s.completed || s.weightEntered || s.reps !== null) &&
+                  {!locked && it.hasAlternatives && !it.sets.some(s => s.completed || s.weightEntered || amount(s) !== null) &&
                     <SwapDialog sessionId={initial.sessionId} item={it} onSwap={exerciseId => enqueue({ type: "swap", item_id: it.id, exercise_id: exerciseId })} />}
                   {initial.bonuses.items.length>0 && it.kind!=="bonus" && <a href="#bonus-t" className="btn btn--sm btn--quiet">תרגילי בונוס</a>}
                 </div>
@@ -227,7 +233,7 @@ export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relati
           <Ring value={doneCount} max={Math.max(1, allSets.length)} size={88} stroke={8} tone="ink" label={<b className="num" style={{ fontSize: 20 }}><bdi>{doneCount}/{allSets.length}</bdi></b>} />
           <div className="stack-sm">
             <p className="wk-side__k">{current ? "עכשיו" : "כל הסטים סומנו"}</p>
-            {current && <p className="wk-side__v">{current.i.name} · סט <bdi className="num">{current.s.ordinal}</bdi> · <bdi className="num">{current.s.prescribedReps}</bdi> חזרות</p>}
+            {current && <p className="wk-side__v">{current.i.name} · סט <bdi className="num">{current.s.ordinal}</bdi> · <bdi className="num">{target(current.s)}</bdi> {unit(current.s)}</p>}
           </div>
         </div>
       <div className="wk-timer" role="region" aria-label="טיימר מנוחה">
@@ -251,13 +257,13 @@ export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relati
   );
 }
 
-function summarize(sets: { weightKg: number | null; reps: number | null }[]) {
-  const s = sets.filter((x) => x.reps !== null);
+function summarize(sets: { weightKg: number | null; reps: number | null; seconds?: number | null }[]) {
+  const s = sets.filter((x) => amount(x) !== null);
   if (!s.length) return "—";
-  const w = s[0].weightKg; const r = s[0].reps;
-  const same = s.every((x) => x.weightKg === w && x.reps === r);
-  if (same) return `${s.length} סטים של ${r} חזרות${w !== null ? ` · ${w} ק״ג` : ""}`;
-  return s.map((x) => `${x.reps} חזרות${x.weightKg !== null ? ` ב-${x.weightKg} ק״ג` : ""}`).join(" · ");
+  const w = s[0].weightKg; const r = doneText(s[0]);
+  const same = s.every((x) => x.weightKg === w && doneText(x) === r);
+  if (same) return `${s.length} סטים של ${r}${w !== null ? ` · ${w} ק״ג` : ""}`;
+  return s.map((x) => `${doneText(x)}${x.weightKg !== null ? ` ב-${x.weightKg} ק״ג` : ""}`).join(" · ");
 }
 const fmt = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
@@ -449,8 +455,8 @@ function Finished({ relationshipId, notice, workout, state, done, total, onHome 
             {item.sets.map(set => (
               <li key={set.ordinal}>
                 <b>סט {set.ordinal} · {set.completed ? "בוצע" : "לא בוצע"}</b>
-                <div>תכנון · {set.prescribedReps} חזרות</div>
-                <div>תיעוד · {set.weightKg === null ? "ללא משקל מתועד" : `${set.weightKg} ק״ג`} · {set.reps === null ? "ללא חזרות מתועדות" : `${set.reps} חזרות`}</div>
+                <div>תכנון · <bdi className="num">{target(set)}</bdi> {unit(set)}</div>
+                <div>תיעוד · {set.weightKg === null ? "ללא משקל מתועד" : `${set.weightKg} ק״ג`} · {doneText(set) ?? (timed(set) ? "ללא זמן מתועד" : "ללא חזרות מתועדות")}</div>
               </li>
             ))}
           </ul>

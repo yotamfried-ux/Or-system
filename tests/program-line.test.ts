@@ -12,4 +12,8 @@ describe("the line of an exercise", () => {
     expect(isUniform(sets)).toBe(false);
     expect(prescriptionLine(sets)).toBe("2 סטים · 8–12 חזרות · 120 שנ׳ מנוחה · RPE שונה בין הסטים");
   });
+  it("says a range and seconds as they are prescribed", () => {
+    expect(prescriptionLine([{ reps: 8, reps_max: 12, rest_seconds: 60 }])).toBe("סט אחד · 8–12 חזרות · 60 שנ׳ מנוחה");
+    expect(prescriptionLine([{ seconds: 30, rest_seconds: 60 }, { seconds: 30, rest_seconds: 60 }])).toBe("2 סטים · 30 שניות · 60 שנ׳ מנוחה");
+  });
 });

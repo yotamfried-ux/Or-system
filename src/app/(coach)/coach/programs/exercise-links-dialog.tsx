@@ -25,7 +25,7 @@ export function ExerciseLinksDialog({target,name}:{target:Target;name:string}) {
 
 function Editor({target}:{target:Target}) {
   const {kind,id}=target;
-  const picker=usePicker("exercise",null);
+  const picker=usePicker(null);
   const [choice,setChoice]=useState<{id:string;name:string}|null>(null);
   const [links,setLinks]=useState<Links|null>(null);
   const [page,setPage]=useState(1);

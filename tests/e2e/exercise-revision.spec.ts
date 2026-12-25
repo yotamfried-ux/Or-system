@@ -1,7 +1,7 @@
 import { test, expect } from "./test";
 import { randomUUID } from "node:crypto";
 import { createAccount, login, rpc, sql } from "./fixtures";
-import { askPublish, closeLibrary, openLibrary } from "./coach-ui";
+import { openPicker, send } from "./coach-ui";
 
 test("two independent editors cannot overwrite the same exercise", async ({page, browser}) => {
   const coach = await createAccount("revision", "בדיקת גרסאות", true);
@@ -99,26 +99,24 @@ test("catalog and assignment search reach late records without losing the draft"
   await expect(page.locator(".ex-item")).toHaveCount(11);
   await expect(page.getByText("Exercise 1001",{exact:true})).toBeVisible();
   await expect(page.locator(".page-head")).toContainText("1001 תרגילים");
-  await page.goto("/coach/programs/new");
-  await page.getByLabel("שם התוכנית").fill("טיוטת בדיקה");
-  await openLibrary(page);
-  await expect(page.locator(".pb-libl li")).toHaveCount(30);
-  await page.getByRole("button",{name:"עמוד הבא של תרגילים"}).click();
-  await expect(page.locator(".pb-libl li").first()).toContainText("0031");
-  await page.locator("#libq").fill("1001");
-  await page.locator(".pb-libl button").filter({hasText:"1001"}).click();
-  await closeLibrary(page);
-  await expect(page.getByLabel("שם התוכנית")).toHaveValue("טיוטת בדיקה");
-  await askPublish(page);
-  await page.locator("#clientq").fill("בטופס");
-  await expect(page.locator("#assign option")).toHaveCount(2);
-  await expect(page.locator("#assign option").last()).toHaveText("לשייך לשם בטופס");
-  await page.locator("#clientq").fill("0501");
-  await page.locator("#assign").selectOption({label:"לשייך לשם בטופס"});
-  await page.locator("#clientq").fill("0001");
-  await expect(page.locator("#assign option")).toHaveCount(3);
-  await expect(page.locator("#assign option:checked")).toHaveText("לשייך לשם בטופס");
-  await page.getByRole("button",{name:"פרסום גרסה 1"}).click();
+  await page.goto("/coach/programs");
+  await expect(page.locator(".pp-row")).toHaveCount(40);
+  await page.getByRole("searchbox",{name:/חיפוש/}).fill("בטופס");
+  await expect(page.locator(".pp-row")).toHaveCount(1);
+  await page.getByRole("searchbox",{name:/חיפוש/}).fill("0501");
+  await page.getByRole("link",{name:/שם בטופס/}).click();
+  await page.getByRole("button",{name:"המשך לתרגילים"}).click();
+  await page.getByRole("navigation",{name:"האימונים בתוכנית"}).or(page.locator(".pp-board")).first().waitFor();
+  for(let n=3;n>1;n--) await page.getByRole("button",{name:/^מחיקת אימון/}).filter({visible:true}).last().click();
+  await openPicker(page);
+  await page.getByRole("dialog").getByRole("button",{name:"משקל גוף",exact:true}).click();
+  await expect(page.locator(".pp-one")).toHaveCount(60);
+  await page.getByRole("button",{name:"עוד תרגילים"}).click();
+  await expect(page.locator(".pp-one").nth(60)).toContainText("0061");
+  await page.locator("#pp-q").fill("1001");
+  await page.getByRole("checkbox",{name:/1001/}).check();
+  await page.getByRole("button",{name:"הוספת תרגיל אחד"}).click();
+  await send(page);
   await expect.poll(()=>sql(`select p.display_name from program_assignments a join coach_trainees r on r.id=a.relationship_id
     join profiles p on p.id=r.trainee_id join program_versions v on v.program_id=a.program_id
     where r.coach_id='${coach.id}' and v.workouts::text like '%Exercise 1001%'`)).toBe("Client 0501");

@@ -94,6 +94,8 @@ const messages: Record<string, string> = {
   program_archived: "התוכנית בארכיון. כדי לפרסם או לשייך אותה, מחזירים אותה קודם מהארכיון.",
   program_already_assigned: "התוכנית הזו כבר משויכת, באותה גרסה.",
   assignment_changed: "התוכנית של המתאמנת השתנתה בינתיים. צריך לרענן ולבדוק שוב מה יוחלף.",
+  program_revision_conflict: "התוכנית עודכנה בינתיים. רעננו כדי לראות את הגרסה העדכנית.",
+  exercise_changed_review_again: "פרטי התרגילים השתנו. בודקים שוב את הטיוטה לפני השליחה.",
   program_draft_changed: "הטיוטה עודכנה בינתיים במכשיר אחר.",
   program_draft_gone: "הטיוטה כבר נשלחה או נמחקה במקום אחר.",
   nonexistent_local_time: "באחד התאריכים השעה הזו לא קיימת, כי השעון עובר לשעון קיץ. בחרו שעה אחרת.",

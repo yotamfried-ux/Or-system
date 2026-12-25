@@ -3,12 +3,8 @@ import { expect, test } from "./test";
 import { coachAndTrainee, laterTodayIso, login, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
 import { auditState, reflow } from "../accessibility/check";
 import { addDaysIso, localDate } from "../../src/lib/dates";
-import { askPublish, publish, unfold } from "./coach-ui";
 
 // The coach's side of training: what was done, versions, the calendar and group workouts.
-type Setup = Awaited<ReturnType<typeof workoutToday>>;
-const recipe = (s: Setup, keys: string[]) => keys.map((key) => ({ key, name: `אימון בדיקה ${key}`, classification: "full_body",
-  groups: [{ type: "regular", exercises: [{ exercise_id: s.exercises[0], sets: [{ reps: 8, rest_seconds: 90 }] }] }] }));
 const at = (days: number, time = "10:00") => sql(`select to_char(timezone('${TZ}',(or_private.today()+${days})+time '${time}') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"')`);
 const day = (days: number) => addDaysIso(localDate(new Date()), days);
 const book = async (coach: Account, assignment: string, key: string, when: string) => {
@@ -77,106 +73,6 @@ test("another coach cannot read the workout, by address or from the database", a
   await page.goto(`/coach/clients/${mine.relationshipId}?tab=training&workout=${s.calendarId}`);
   await expect(page.locator("#record")).toHaveCount(0);
   await expect(page.getByText("סקוואט בדיקה")).toHaveCount(0);
-});
-
-test("a new version replaces the old one after the coach confirms, and names what has no match", async ({ page }) => {
-  test.setTimeout(120000);
-  const { coach, trainee, relationshipId } = await coachAndTrainee();
-  const s = await workoutToday(coach, relationshipId);
-  await perform(trainee, s.calendarId, 40, 8);
-  await rpc(coach.client, "publish_program_v1", { p_id: s.programId, p_name: "תוכנית בדיקה", p_expected_version: 1, p_workouts: recipe(s, ["A", "B"]) });
-  await login(page, coach);
-  await page.goto(`/coach/programs/${s.programId}`);
-  const manage = page.getByRole("region", { name: "שיוך וגרסאות" });
-  await expect(manage).toContainText("יש גרסה חדשה יותר");
-  await page.screenshot({ path: test.info().outputPath("manage.png"), fullPage: true });
-  await manage.getByRole("button", { name: "עדכון לגרסה 2" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "החלפה לגרסה 2" }).click();
-  await expect(page.getByRole("dialog").getByRole("status")).toContainText("שויכה");
-  const current = sql(`select id from program_assignments where relationship_id='${relationshipId}' and ended_at is null`);
-  expect(current).toMatch(/^[0-9a-f-]{36}$/);
-  expect(sql(`select assignment_id from calendar_workouts where id='${s.calendarId}'`)).toBe(s.assignmentId);
-  await page.getByRole("dialog").getByRole("button", { name: "סגירה" }).click();
-  await expect(manage).not.toContainText("יש גרסה חדשה יותר");
-
-  // Version 3 drops B.
-  const a = await book(coach, current, "A", at(3)), b = await book(coach, current, "B", at(4));
-  await rpc(coach.client, "publish_program_v1", { p_id: s.programId, p_name: "תוכנית בדיקה", p_expected_version: 2, p_workouts: recipe(s, ["A"]) });
-  await page.goto(`/coach/clients/${relationshipId}?tab=training`);
-  await page.getByRole("button", { name: "שיוך תוכנית" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "שיוך", exact: true }).click(); // nothing chosen yet
-  await expect(dialog.getByLabel("תוכנית", { exact: true })).toBeFocused();
-  await dialog.getByLabel("תוכנית", { exact: true }).selectOption(s.programId);
-  await expect(dialog).toContainText("גרסה 3 תחליף את גרסה 2");
-  await expect(dialog.locator(".as-dates li")).toHaveCount(1);
-  await expect(dialog.locator(".as-dates")).toContainText("אימון בדיקה B");
-  await page.screenshot({ path: test.info().outputPath("replace.png") });
-  await auditState(page, "replace a program version");
-  await reflow(page, "replace a program version");
-  expect(sql(`select count(*) from program_assignments where relationship_id='${relationshipId}' and ended_at is null and program_version=2`)).toBe("1");
-  await dialog.getByRole("button", { name: "החלפה לגרסה 3" }).click();
-  await expect(dialog.getByRole("status")).toContainText("אימון בדיקה B");
-  expect(sql(`select string_agg(p.program_version||c.state,',' order by c.scheduled_at) from calendar_workouts c join program_assignments p on p.id=c.assignment_id where c.id in ('${a}','${b}')`)).toBe("3planned,2planned");
-
-  // Ending asks first and names what it cancels.
-  await dialog.getByRole("button", { name: "סגירה" }).click();
-  await expect(page.getByRole("region", { name: "תוכנית משויכת" })).toContainText("גרסה 3");
-  await page.getByRole("button", { name: /^סיום/ }).click();
-  await expect(dialog.locator(".as-dates li")).toHaveCount(2);
-  await dialog.getByRole("button", { name: "להשאיר" }).click();
-  expect(sql(`select count(*) from program_assignments where relationship_id='${relationshipId}' and ended_at is null`)).toBe("1");
-  await page.getByRole("button", { name: /^סיום/ }).click();
-  await dialog.getByRole("button", { name: "סיום התוכנית" }).click();
-  await expect(page.getByText("אין תוכנית משויכת.")).toBeVisible();
-  expect(sql(`select state from calendar_workouts where id='${s.calendarId}'`)).toBe("completed");
-  expect(sql(`select count(*) from calendar_workouts where id in ('${a}','${b}') and state='cancelled'`)).toBe("2");
-});
-
-test("publishing for a trainee who has an earlier version asks before replacing it", async ({ page }) => {
-  const { coach, trainee, relationshipId } = await coachAndTrainee();
-  const s = await workoutToday(coach, relationshipId);
-  await login(page, coach);
-  await page.goto(`/coach/programs/${s.programId}`);
-  await publish(page, 2, { label: `לשייך ל${trainee.name}` });
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("גרסה 2 תחליף את גרסה 1");
-  await dialog.getByRole("button", { name: "חזרה לעריכה" }).click();
-  expect(sql(`select latest_version from programs where id='${s.programId}'`)).toBe("1");
-  await publish(page, 2);
-  await dialog.getByRole("button", { name: "פרסום והחלפה" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "גרסה 2 פורסמה" })).toContainText("אימון אחד עבר לגרסה החדשה");
-  expect(sql(`select string_agg(program_version::text,',') from program_assignments where relationship_id='${relationshipId}' and ended_at is null`)).toBe("2");
-});
-
-test("a program is archived and restored, and an earlier version is read-only", async ({ page }) => {
-  const { coach, relationshipId } = await coachAndTrainee();
-  const s = await workoutToday(coach, relationshipId);
-  await rpc(coach.client, "publish_program_v1", { p_id: s.programId, p_name: "תוכנית בדיקה", p_expected_version: 1, p_workouts: recipe(s, ["A"]) });
-  await login(page, coach);
-  await page.goto(`/coach/programs/${s.programId}`);
-  await unfold(page, "שיוך, גרסאות");
-  await page.getByText("גרסאות קודמות").click();
-  await page.getByRole("link", { name: /^צפייה/ }).click();
-  await expect(page.getByText("לצפייה בלבד")).toBeVisible();
-  await expect(page.getByText("חתירה בדיקה")).toBeVisible(); // only version 1 has it
-  await expect(page.locator("main input, main textarea")).toHaveCount(0);
-  await auditState(page, "earlier program version");
-  await reflow(page, "earlier program version");
-  await page.screenshot({ path: test.info().outputPath("version.png"), fullPage: true });
-
-  await page.goto(`/coach/programs/${s.programId}`);
-  await unfold(page, "שיוך, גרסאות");
-  await page.getByRole("button", { name: /^העברה לארכיון/ }).click();
-  await expect(page.getByText("התוכנית בארכיון.")).toBeVisible();
-  await page.goto("/coach/programs");
-  await expect(page.getByRole("link", { name: "תוכנית בדיקה" })).toHaveCount(0);
-  await page.getByRole("link", { name: "תוכניות בארכיון" }).click();
-  await expect(page.getByRole("heading", { name: "ארכיון התוכניות" })).toBeVisible();
-  await page.getByRole("button", { name: /^החזרה מהארכיון/ }).click();
-  await expect(page.getByText("אין תוכניות בארכיון.")).toBeVisible();
-  await page.goto("/coach/programs");
-  await expect(page.getByText("תוכנית בדיקה").first()).toBeVisible();
 });
 
 test("the calendar warns about a double booking, and a weekly series moves and cancels together", async ({ page }) => {
@@ -336,25 +232,27 @@ test("a lost connection leaves the open window with a message, and it opens agai
   expect(sql(`select count(*) from group_sessions where coach_id='${coach.id}'`)).toBe("0");
 });
 
-test("letters in a number field and a lost connection while copying never break the program screen", async ({ page }) => {
+test("ending a program asks first, names what it cancels, and an earlier version is read-only", async ({ page }) => {
   const { coach, relationshipId } = await coachAndTrainee();
   const s = await workoutToday(coach, relationshipId);
+  await rpc(coach.client, "publish_program_v1", { p_id: s.programId, p_name: "תוכנית בדיקה", p_expected_version: 1, p_workouts: [{ key: "A", name: "אימון בדיקה A", classification: "full_body",
+    groups: [{ type: "regular", exercises: [{ exercise_id: s.exercises[0], sets: [{ reps: 8, rest_seconds: 90 }] }] }] }] });
+  const a = await book(coach, s.assignmentId, "A", at(3));
   await login(page, coach);
   await page.goto(`/coach/programs/${s.programId}`);
-  await page.locator(".pb-ex__h button").first().click();
-  const reps = page.getByRole("textbox", { name: /חזרות/ }).first();
-  await reps.fill("");
-  await reps.pressSequentially("אבx");
-  await expect(reps).toHaveAttribute("aria-invalid", "true");
-  await askPublish(page);
-  await expect(page.locator("#pb-status").getByRole("alert")).toContainText("לתקן את הנקודות שמסומנות");
-  await expect(page.locator("main")).toContainText(/חזרות: מספר/);
-  expect(sql(`select latest_version from programs where id='${s.programId}'`)).toBe("1");
-  await expect(page.getByText("NaN")).toHaveCount(0);
-  await page.goto("/coach/programs");
-  await page.context().setOffline(true);
-  await page.getByRole("button", { name: "שכפול כתבנית" }).click();
-  await expect(page.locator("main").getByRole("alert")).toBeVisible();
-  await page.context().setOffline(false);
-  expect(sql(`select count(*) from programs where coach_id='${coach.id}'`)).toBe("1");
+  await page.getByRole("link", { name: "גרסה קודמת" }).click(); // she is on the first version
+  await expect(page.getByText("חתירה בדיקה")).toBeVisible(); // only version 1 has it
+  await expect(page.locator("main input, main textarea")).toHaveCount(0);
+  await auditState(page, "earlier program version");
+  await reflow(page, "earlier program version");
+  await page.goto(`/coach/clients/${relationshipId}?tab=training`);
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: /^סיום/ }).click();
+  await expect(dialog.locator(".as-dates")).toContainText("אימון בדיקה A");
+  await dialog.getByRole("button", { name: "להשאיר" }).click();
+  expect(sql(`select count(*) from program_assignments where relationship_id='${relationshipId}' and ended_at is null`)).toBe("1");
+  await page.getByRole("button", { name: /^סיום/ }).click();
+  await dialog.getByRole("button", { name: "סיום התוכנית" }).click();
+  await expect(page.getByText("עוד אין תוכנית.")).toBeVisible();
+  expect(sql(`select state from calendar_workouts where id='${a}'`)).toBe("cancelled");
 });

@@ -7,43 +7,12 @@ import { localDate, localMidnightUtc } from "@/lib/dates";
 export const workoutName = (assignment: string, calendar: string) => `coalesce((select w->>'name' from public.program_versions v, jsonb_array_elements(v.workouts) w
   where v.program_id=${assignment}.program_id and v.version=${assignment}.program_version and w->>'key'=${calendar}.workout_key limit 1),'אימון '||${calendar}.workout_key)`;
 
-export type Planned = { id: string; name: string; at: string; matches: boolean };
-export type Impact = {
-  client: string; program: string; version: number;
-  /** Active assignments of this program, which the new one ends. */
-  replaces: { id: string; version: number }[];
-  /** Other active programs of the same trainee. They go on. */
-  others: string[]; planned: Planned[]; same: boolean;
-};
-
-/** What assigning a program to a trainee changes, read before the coach confirms. `keys` describe a version not published yet. */
-export async function assignmentImpact(db: PoolClient, relationshipId: string, programId: string, version: number | null, keys: string[] | null): Promise<Impact | null> {
-  const { rows: [head] } = await db.query<{ client: string; program: string; version: number; keys: string[] }>(`
-    select coalesce(o.display_name,'מתאמנת') as client,p.name as program,v.version,
-      array(select w->>'key' from jsonb_array_elements(v.workouts) w) as keys
-    from public.coach_trainees r join public.programs p on p.coach_id=r.coach_id and p.id=$2
-    join public.program_versions v on v.program_id=p.id and v.version=coalesce($3,p.latest_version)
-    left join public.profiles o on o.id=r.trainee_id
-    where r.id=$1 and r.coach_id=auth.uid() and r.active`, [relationshipId, programId, version]);
-  if (!head) return null;
-  const { rows: active } = await db.query<{ id: string; program_id: string; version: number; name: string }>(`
-    select a.id,a.program_id,a.program_version as version,p.name from public.program_assignments a join public.programs p on p.id=a.program_id
-    where a.relationship_id=$1 and a.ended_at is null order by a.id`, [relationshipId]);
-  const replaces = active.filter((a) => a.program_id === programId).map(({ id, version: v }) => ({ id, version: v }));
-  const planned = replaces.length ? await upcoming(db, relationshipId, programId) : [];
-  const known = keys ?? head.keys, next = keys ? head.version + 1 : head.version;
-  return {
-    client: head.client, program: head.program, version: next, replaces,
-    others: active.filter((a) => a.program_id !== programId).map((a) => a.name),
-    planned: planned.map(({ key, ...w }) => ({ ...w, matches: known.includes(key) })),
-    same: replaces.length > 0 && replaces.every((a) => a.version === next),
-  };
-}
+export type Planned = { id: string; name: string; at: string };
 
 /** Workouts of a program that are still ahead, from today on. */
-async function upcoming(db: PoolClient, relationshipId: string, programId: string) {
-  const { rows } = await db.query<{ id: string; key: string; name: string; at: Date }>(`
-    select c.id,c.workout_key as key,c.scheduled_at as at,${workoutName("a", "c")} as name
+async function upcoming(db: PoolClient, relationshipId: string, programId: string): Promise<Planned[]> {
+  const { rows } = await db.query<{ id: string; name: string; at: Date }>(`
+    select c.id,c.scheduled_at as at,${workoutName("a", "c")} as name
     from public.program_assignments a join public.calendar_workouts c on c.assignment_id=a.id
     where a.relationship_id=$1 and a.program_id=$2 and (a.ended_at is null or a.replaced_by is not null)
       and c.state='planned' and c.scheduled_at>=$3 order by c.scheduled_at,c.id`, [relationshipId, programId, localMidnightUtc(localDate(new Date()))]);
@@ -58,12 +27,12 @@ export async function endingImpact(db: PoolClient, assignmentId: string) {
 }
 
 type SetRow = {
-  ordinal: number; reps_planned: number; rpe: string | null; rir: number | null; notes: string | null;
-  weight: string | null; reps: number | null; completed: boolean;
+  ordinal: number; prescribedReps: number | null; prescribedRepsMax: number | null; prescribedSeconds: number | null; rpe: string | null; rir: number | null; notes: string | null;
+  weight: string | null; reps: number | null; seconds: number | null; completed: boolean;
 };
 export type RecordItem = {
   id: string; name: string; instead: string | null; bonus: boolean; groupType: string; sets: SetRow[];
-  previous: { at: string; sets: { ordinal: number; weight: string | null; reps: number | null }[] } | null;
+  previous: { at: string; sets: { ordinal: number; weight: string | null; reps: number | null; seconds: number | null }[] } | null;
 };
 export type WorkoutRecord = {
   id: string;
@@ -91,19 +60,19 @@ export function workoutRecord(relationshipId: string, calendarId: string) {
     const items = !w.session ? [] : (await db.query<{ id: string; name: string; instead: string | null; bonus: boolean; type: string; sets: SetRow[] }>(`
       select i.id,i.display_name as name,i.kind='bonus' as bonus,i.group_type as type,
         case when i.exercise_id<>i.prescribed_exercise_id then i.prescribed_display_name end as instead,
-        (select jsonb_agg(jsonb_build_object('ordinal',s.ordinal,'reps_planned',s.prescribed_reps,'rpe',s.rpe::text,'rir',s.rir,'notes',s.notes,
+        (select jsonb_agg(jsonb_build_object('ordinal',s.ordinal,'prescribedReps',s.prescribed_reps,'prescribedRepsMax',s.prescribed_reps_max,'prescribedSeconds',s.prescribed_seconds,'seconds',s.seconds,'rpe',s.rpe::text,'rir',s.rir,'notes',s.notes,
           'weight',trim_scale(s.weight_kg)::text,'reps',s.reps,'completed',s.completed) order by s.ordinal)
          from public.workout_sets s where s.session_id=i.session_id and s.item_id=i.id) as sets
       from public.workout_items i where i.session_id=$1 order by i.group_order,i.exercise_order`, [w.session])).rows;
-    const { rows: before } = !w.session ? { rows: [] } : await db.query<{ id: string; at: Date; ordinal: number; weight: string | null; reps: number | null }>(`
-      select distinct on (i.id,p.set_ordinal) i.id,p.past_at as at,p.set_ordinal as ordinal,trim_scale(p.weight_kg)::text as weight,p.reps
-      from public.workout_items i cross join lateral public.prior_exercise_performance_v1(i.session_id,i.id) p
+    const { rows: before } = !w.session ? { rows: [] } : await db.query<{ id: string; at: Date; ordinal: number; weight: string | null; reps: number | null; seconds: number | null }>(`
+      select distinct on (i.id,p.set_ordinal) i.id,p.past_at as at,p.set_ordinal as ordinal,trim_scale(p.weight_kg)::text as weight,p.reps,p.seconds
+      from public.workout_items i cross join lateral public.prior_exercise_performance_v2(i.session_id,i.id) p
       where i.session_id=$1 order by i.id,p.set_ordinal,(p.item_order=i.group_order) desc,p.item_order,p.exercise_order`, [w.session]);
     return {
       id: calendarId, alerts, title: w.title, at: w.at.toISOString(), state: w.state, version: w.version, group: w.group, finishedAt: w.finished?.toISOString() ?? null, pains,
       items: items.map(({ type, ...i }) => {
         const past = before.filter((p) => p.id === i.id);
-        return { ...i, groupType: type, sets: i.sets ?? [], previous: past.length ? { at: past[0].at.toISOString(), sets: past.map(({ ordinal, weight, reps }) => ({ ordinal, weight, reps })) } : null };
+        return { ...i, groupType: type, sets: i.sets ?? [], previous: past.length ? { at: past[0].at.toISOString(), sets: past.map(({ ordinal, weight, reps, seconds }) => ({ ordinal, weight, reps, seconds })) } : null };
       }),
     };
   });

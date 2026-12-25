@@ -35,7 +35,7 @@ import { DeclarationPanel } from "./declaration";
 import { certificateState } from "@/server/certificate";
 import { clientDeclaration } from "@/server/declaration";
 import { workoutRecord } from "@/server/coach-training";
-import { AssignDialog, EndAssignment } from "../../programs/assignment";
+import { EndAssignment } from "../../programs/assignment";
 import { recordHref, workoutState } from "../../calendar/state";
 import { WorkoutRecordPanel } from "./workout-record";
 import "./profile.css";
@@ -120,7 +120,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const obData = onboardingRes?.data;
   const age = obData?.birth_date ? ageOn(obData.birth_date) : obData?.age_years ?? null;
   const next = p.upcoming[0], last = p.past.find((w) => recordHref(id, w.id, w.state));
-  const actions: [string, string][] = [["שיוך תוכנית", "training"], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
+  const actions: [string, string][] = [[p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית", `/coach/programs/for/${id}`], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -130,7 +130,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         <div className="row"><Link className="btn btn--quiet" href={`/coach/messages/${id}`}><Icon name="chat" />הודעה</Link><Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="calendar" />שיבוץ אימון</Link>
           {p.client.active && <details className="menu"><summary className="btn btn--quiet">עוד פעולות</summary><ul>
             {/* Plain links, so that the browser itself finds the section and opens it. */}
-            {actions.map(([label, to]) => <li key={to}><a href={`/coach/clients/${id}?tab=${to}`}>{label}</a></li>)}
+            {actions.map(([label, to]) => <li key={to}><a href={to.startsWith("/") ? to : `/coach/clients/${id}?tab=${to}`}>{label}</a></li>)}
           </ul></details>}</div>
       </header>
 
@@ -159,7 +159,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         <section className="panel cp-now" aria-label="מה קורה עכשיו">
           <ul>
             <li><span>האימון הבא</span>{next ? <Link href={`/coach/calendar?w=${localDate(new Date(next.scheduledAt))}`}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(next.scheduledAt)}</bdi></Link>
-              : p.assignments.length ? <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <Link href={`/coach/clients/${id}?tab=training`}>אין תוכנית, לשיוך</Link>}</li>
+              : p.assignments.length ? <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <Link href={`/coach/programs/for/${id}`}>אין תוכנית, לבנייה</Link>}</li>
             <li><span>אימון אחרון</span>{last ? <Link href={recordHref(id, last.id, last.state)!}><b>{workoutLabel(p, last.assignmentId, last.workoutKey)}</b> · {formatDate(last.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · {workoutState(last.state, last.scheduledAt)}</Link> : <em>עוד לא בוצע אימון</em>}</li>
             <li><span>מסגרת</span><Link href={`/coach/clients/${id}?tab=membership`}>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi>{m.remaining_sessions !== null && <> · נותרו <bdi className="num">{m.remaining_sessions}</bdi> אימונים</>}</> : "עוד אין מסגרת"}</Link></li>
             {obData?.phone && <li><span>טלפון</span><a href={`tel:${obData.phone.replace(/[^\d+]/g, "")}`}><bdi className="num" dir="ltr">{obData.phone}</bdi></a></li>}
@@ -207,11 +207,11 @@ export default async function ClientProfilePage({ params, searchParams }: { para
           {record && <WorkoutRecordPanel key={record.id} client={{ id, name: p.client.name, active: p.client.active }} record={record} close={`/coach/clients/${id}?tab=training`} />}
           {isUuid(sp.workout) && !record && <p className="banner banner--info" role="status"><Icon name="info" />האימון לא נמצא אצל המתאמנת הזו.</p>}
           <section className="panel" aria-labelledby="as-t">
-            <div className="panel-title"><h2 id="as-t">תוכנית משויכת</h2><Link className="meta" href="/coach/programs">לתוכניות</Link></div>
+            <div className="panel-title"><h2 id="as-t">תוכנית אימון</h2></div>
             {p.client.active && <ExerciseLinksDialog name={p.client.name} target={{kind:"bonus",id}}/>}
             {historyNav("programs","תוכניות","as-t")}
-            {p.assignments.length === 0 ? <p className="muted">אין תוכנית משויכת.</p> : <ul className="as-people">{p.assignments.map((a) => <li key={a.id}><span><Link href={`/coach/programs/${a.programId}`}><b>{a.name}</b></Link> <span className="meta">גרסה <bdi className="num">{a.version}</bdi> · {a.workouts.map((w) => w.name).join(" / ")}</span></span>{p.client.active && <EndAssignment id={a.id} program={a.name} client={p.client.name} />}</li>)}</ul>}
-            {p.client.active && <p><AssignDialog client={{ id, name: p.client.name }} label="שיוך תוכנית" /></p>}
+            {p.assignments.length === 0 ? <p className="muted">עוד אין תוכנית.</p> : <ul className="as-people">{p.assignments.map((a) => <li key={a.id}><span><Link href={`/coach/programs/${a.programId}?version=${a.version}`}><b>{a.name}</b></Link> <span className="meta">{a.workouts.map((w) => w.name).join(" / ")}</span></span>{p.client.active && <EndAssignment id={a.id} program={a.name} client={p.client.name} />}</li>)}</ul>}
+            {p.client.active && <p><Link className="btn btn--sm btn--primary" href={`/coach/programs/for/${id}`}><Icon name={p.assignments.length ? "edit" : "plus"} size={16} />{p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית"}</Link></p>}
           </section>
           <section className="panel panel--flush" aria-labelledby="up-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="up-t">משובצים</h2><Link className="btn btn--sm btn--quiet" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="plus" size={16} />שיבוץ</Link></div>

@@ -3,6 +3,7 @@ import { missingDocuments } from "@/lib/onboarding";
 import { currentFreeze, preferences, proteinLog } from "@/server/trainee";
 import { Collection } from "@/components/collection/field";
 import { FreezeNote } from "./freeze-note";
+import { ProgramReady } from "./program-ready";
 import { Protein } from "./protein";
 import { Guide } from "@/components/guide";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export default async function TraineeHome() {
   const range = localRangeToUtc(week.start, week.end);
   // A workout that is running stays on this page after midnight as well.
   const runningR = await storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).eq("state", "in_progress").lt("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at", { ascending: false }).limit(1);
-  const [calR, upcomingR, checkinsR, lastCoachR, metricsR, freeze, protein, sentR] = await Promise.all([
+  const [calR, upcomingR, checkinsR, lastCoachR, metricsR, freeze, protein, sentR, readyR] = await Promise.all([
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
     storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", s.relationshipId).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
     storeDb.from("checkins").select("id, status, scheduled_date, period_start, overdue_at").eq("relationship_id", s.relationshipId).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(12),
@@ -58,8 +59,9 @@ export default async function TraineeHome() {
     currentFreeze(s.relationshipId),
     proteinLog(s.relationshipId),
     storeDb.from("checkins").select("id, scheduled_date").eq("relationship_id", s.relationshipId).eq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
+    storeDb.from("notifications").select("id").eq("relationship_id", s.relationshipId).eq("recipient_id", s.userId).eq("kind", "program_ready").is("read_at", null).limit(20),
   ]);
-  for (const r of [runningR, calR, upcomingR, checkinsR, lastCoachR, sentR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
+  for (const r of [runningR, calR, upcomingR, checkinsR, lastCoachR, sentR, readyR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
   const dueMeasures = metricsR.filter((d) => d.due && !d.quiet);
   const cal = calR.data, upcoming = [...(runningR.data ?? []), ...(upcomingR.data ?? [])].slice(0, 4), checkins = checkinsR.data, lastCoach = lastCoachR.data;
   const thisWeek = ((cal ?? []) as Cal[]).filter((c) => week.days.includes(localDate(c.scheduled_at)));
@@ -81,6 +83,8 @@ export default async function TraineeHome() {
       </header>
 
       {freeze && <FreezeNote freeze={freeze} />}
+      {/* Said once, and only while there is a workout to do. */}
+      {next && !!readyR.data?.length && <ProgramReady ids={readyR.data.map((n: { id: string }) => n.id)} />}
 
       <div className="th-grid">
         <div className="stack">

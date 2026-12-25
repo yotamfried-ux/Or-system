@@ -2,7 +2,7 @@ import {test,expect} from "./test";
 import {randomUUID} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {coachAndTrainee,login,workoutToday,sql} from "./fixtures";
-import { askPublish, publish, unfold } from "./coach-ui";
+import { saved, send, startFor, unfold } from "./coach-ui";
 
 test("B. BASIC welcome opens once and walkthrough reopens from the account",async({page})=>{
   const {trainee,relationshipId}=await coachAndTrainee();
@@ -19,21 +19,20 @@ test("B. BASIC welcome opens once and walkthrough reopens from the account",asyn
   await expect(page.getByText("1 מתוך 4")).toBeVisible();
 });
 
-test("H. Deload draft requires explicit coach approval and keeps the prior version",async({page})=>{
+test("H. a light week reaches the trainee only when the coach sends it, and keeps the prior version",async({page})=>{
   const {coach,relationshipId}=await coachAndTrainee();
   const {programId}=await workoutToday(coach,relationshipId);
   const latest=()=>Number(sql(`select latest_version from programs where id='${programId}'`));
   const before=latest();
   await login(page,coach);
-  await page.goto("/coach/programs/"+programId);
-  await unfold(page,"Deload");
-  await page.getByRole("button",{name:"יצירת טיוטת Deload"}).click();
-  await askPublish(page);
-  await expect(page.getByRole("checkbox",{name:/מאשרת פרסום Deload/})).toBeFocused();
+  await startFor(page,relationshipId,/מהתוכנית הנוכחית/);
+  await page.getByRole("button",{name:"עוד אפשרויות לתוכנית"}).click();
+  await page.getByRole("button",{name:/^שבוע הקלה/}).click();
+  await saved(page);
   expect(latest()).toEqual(before);
-  await page.getByRole("checkbox",{name:/מאשרת פרסום Deload/}).check();
-  await publish(page,before+1);
-  await expect.poll(latest).toBe(before+1);
+  expect(sql(`select count(*) from deload_approvals where program_id='${programId}'`)).toEqual("0");
+  await send(page);
+  expect(latest()).toEqual(before+1); // the program is only hers, so it goes on as another version
   expect(sql(`select count(*) from deload_approvals where program_id='${programId}' and version=${before+1}`)).toEqual("1");
   expect(sql(`select count(*) from program_versions where program_id='${programId}' and version=${before}`)).toEqual("1");
 });
