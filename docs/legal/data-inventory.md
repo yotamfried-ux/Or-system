@@ -41,7 +41,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `or_private.program_version_exercises` | Index of exercises per version | none | system | service only (revoked from authenticated) | pending O08 |
 | `public.program_assignments` | Program assigned to a trainee | relationship_id; assigned_at, ended_at; replaced_by (the assignment of a newer version) | trainee | relationship members (program_assignments_read) | pending O08 |
 | `public.trainee_bonuses` | Trainee-specific extra prescriptions | relationship_id; prescription jsonb (training data) | trainee | relationship members, when the exercise is readable (trainee_bonuses_read) | pending O08 |
-| `public.calendar_workouts` | Scheduled workouts | relationship_id; scheduled_at, time_zone, state (training schedule); booking_policy_version_id; series_id (links a weekly booking) | trainee | relationship members (calendar_read); owner via RPC (scheduled_at, state in recent sessions) | pending O08 |
+| `public.calendar_workouts` | Scheduled workouts | relationship_id; scheduled_at, time_zone, state (training schedule); booking_policy_version_id; series_id (links a weekly booking); kind (with the coach or alone), duration_minutes, has_time | trainee | relationship members (calendar_read); owner via RPC (scheduled_at, state in recent sessions) | pending O08 |
 | `public.workout_sessions` | Workout session log | relationship_id; started_at, finished_at, state (training activity) | trainee | relationship members (workout_sessions_read); owner via RPC (finished_at, state) | pending O08 |
 | `public.workout_items` | Exercises performed in a session | display_name, instructions, exercise_id (training) | trainee | relationship members via session (workout_items_read) | pending O08 |
 | `public.workout_sets` | Set results | weight_kg, reps, rpe, rir, notes (free text; verify health content) | trainee | relationship members via session (workout_sets_read) | pending O08 |
@@ -54,7 +54,7 @@ Legend: **SENSITIVE-HEALTH** = health, medical or body data. FINANCIAL = money o
 | `public.chat_messages` | Coach-trainee messages | sender_id; body (free text; verify health content) | trainee / coach | relationship members (chat_members_read) | pending O08 |
 | `public.chat_mentions` | Chat references to exercises or workouts | exercise_id, calendar_workout_id | trainee / coach | relationship members; mention visible when its target is readable (chat_available_mentions) | pending O08 |
 | `or_private.chat_message_receipts` | Send idempotency receipts | mentions jsonb | system | service only | pending O08 |
-| `public.group_sessions` | Shared group session slot | coach_id; label; scheduled_at, time_zone, state | coach | coach owner; trainee participants (can_read_group_session) | pending O08 |
+| `public.group_sessions` | Shared group session slot | coach_id; label; scheduled_at, duration_minutes, time_zone, state | coach | coach owner; trainee participants (can_read_group_session) | pending O08 |
 | `public.group_session_participants` | Trainee enrolment in a group slot | relationship_id, calendar_workout_id, removed_at | trainee | coach owner of the session; the trainee participant (group_participant_read) | pending O08 |
 | `or_private.owner_grants` | Owner capability grants | profile_id; granted_at, revoked_at (staff identity) | owner | service only (no grants; is_owner definer) | pending O08 |
 | `public.plans` | Plan catalog entries | code, tier, title | owner | no direct read; owner sees all, coach sees published via list_plans_v1 | pending O08 |
