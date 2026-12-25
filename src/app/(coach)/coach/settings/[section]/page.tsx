@@ -4,7 +4,8 @@ import {PrivacyQueue} from "../owner-console";
 import {PricesSection} from "../prices";
 import {BookingEditor,type BookingSnapshot} from "../booking";
 import { Training } from "../training";
-import { FollowupDefault } from "../followup-default";
+import { RemindersSection } from "../reminders";
+import { TrackingSection } from "../tracking";
 import Link from "next/link";
 import { LeadContact } from "../lead-contact";
 import { requireCoach } from "@/lib/session";
@@ -35,7 +36,8 @@ export default async function SettingsSection({params,searchParams}:Props) {
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 980, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><p className="meta"><Link href="/coach/settings">הגדרות</Link></p><h1>{section.title}</h1></div></header>
-      {section.key==="tracking" && <FollowupDefault/>}
+      {section.key==="reminders" && <RemindersSection/>}
+      {section.key==="tracking" && <TrackingSection/>}
       {section.key==="training" && <Training/>}
       {section.key==="moves" && <Booking sp={sp}/>}
       {section.key==="prices" && <PricesSection/>}

@@ -19,6 +19,7 @@ import { callName } from "@/lib/call-name";
 import { waLink } from "@/content/business";
 import { StartWorkoutButton } from "./start-button";
 import {measurementSchedule} from "@/server/measurement-schedule";
+import { measureNow } from "@/lib/rhythm";
 
 export const metadata = { title: "היום" };
 
@@ -145,7 +146,7 @@ export default async function TraineeHome() {
               {checkins?.map(checkin=>(
                 <li key={checkin.id} className="th-task"><div><b>שאלון מעקב {(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000===7?"שבועי":(Date.parse(checkin.scheduled_date)-Date.parse(checkin.period_start))/86400000>=28?"חודשי":""}</b><span className="meta">{checkin.status === "overdue" ? "המועד עבר — אפשר עדיין למלא" : `מתאריך ${formatShortDate(checkin.scheduled_date + "T12:00:00Z")}`}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${checkin.id}`}>למילוי</Link></li>
               ))}
-              {dueMeasures.length > 0 && <li className="th-task"><div><b>הגיע הזמן למדוד {dueMeasures.map((d) => d.label).join(" ו")}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href="/app/progress">למדידה</Link></li>}
+              {dueMeasures.length > 0 && <li className="th-task"><div><b>{measureNow(dueMeasures.map((d) => d.kind))}</b><span className="meta">{dueMeasures.map((d) => `${d.label} ${d.cadence}`).join(" · ")}</span></div><Link className="btn btn--sm btn--quiet" href={dueMeasures[0].kind === "photos" ? "/app/progress?part=photos" : "/app/progress"}>{dueMeasures[0].kind === "photos" ? "להוספה" : "למדידה"}</Link></li>}
               {!needsCertificate && !checkins?.[0] && dueMeasures.length === 0 && <li className="th-task"><div><b>אין משימות פתוחות</b><span className="meta">שאלון המעקב והמדידות מעודכנים.</span></div></li>}
               {sentR.data?.[0] && <li className="th-task"><div><b>השאלון האחרון ששלחת</b><span className="meta">מתאריך {formatShortDate(sentR.data[0].scheduled_date + "T12:00:00Z")}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/checkin/${sentR.data[0].id}`}>לתשובות</Link></li>}
             </ul>

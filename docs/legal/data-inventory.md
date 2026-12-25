@@ -299,6 +299,15 @@ P05/P06 catalog corrections (Q08). `edit_exercise_v1`, `set_exercise_archived_v2
 The catalog revision and alternative applicability flag follow the exercise retention policy.
 Legacy v1/v2 saves are create-only. Unversioned archive, review, muscle and alternative changes are revoked.
 
+### Reminders to trainees (29.12.2026)
+- `auth.email_outbox` kinds `reminder` and `workout_change`: a message about the trainee's own workouts, questionnaire or measurements that wait. The row is queued without a text. The text is written when it is sent and holds days, hours and links to the account only: no answers, weights, measurements, notes or names of other people. It is deleted with the account (cascade).
+- `or_private.reminder_settings`: which reminders the coach sends, one row per coach. Coach read and write through `my_reminder_settings` and `save_reminder_settings`.
+- `or_private.reminder_choices`: the trainee's own choice to stop reminders, and when it was made. Changed in the account page (`my_reminders`) or by the signed link in a message (`auth.set_reminders`), which changes this choice only and signs nobody in. Deleted with the account.
+- `or_private.workout_changes`: a workout that the coach moved or cancelled, with the previous time, until the message about it is queued (five minutes after the last change). Not readable by application roles. Deleted with the workout or the relationship.
+- `or_private.mail_items`: which workout, questionnaire or measurement a message was about, so that nothing is mentioned twice. Identifiers, times and kinds only. Not readable by application roles. Deleted with the message or the account.
+- `or_private.measurement_rhythm`: versioned intervals (days, weeks or months) for weight, circumferences and photos, as the coach's default or for one trainee. Replaces new entries in `or_private.measurement_cadence`, whose rows still hold until a newer choice is saved.
+- `public.checkin_schedules.any_plan` and `public.checkins.requested_at`: a weekly questionnaire chosen for one trainee outside PREMIUM, and the moment the coach sent a questionnaire by hand. No new personal data.
+
 ### Measurement worker position
 
 `or_private.measurement_cursor` contains one internal scan position, a relationship UUID or null. It moves with the committed batch and resets at the end of a sweep. It contains no measurement values. It is unavailable to application roles and is excluded from user-facing analytics and exports.

@@ -99,7 +99,7 @@ test("the settings are one short list, and an old address still arrives", async 
   await login(page, coach);
   const rows = page.getByRole("navigation", { name: "נושאי ההגדרות" }).getByRole("link");
   await page.goto("/coach/settings");
-  await expect(rows, "follow-up, workout defaults and the account for a coach who does not own the business").toHaveCount(3);
+  await expect(rows, "reminders, tracking, workout defaults and the account for a coach who does not own the business").toHaveCount(4);
   for (const key of ["prices", "privacy", "leads"]) expect((await page.goto(`/coach/settings/${key}`))!.status(), key).toBe(404);
   await rpc(admin, "grant_owner_v1", { p_profile_id: coach.id });
   await page.goto("/coach/settings");
