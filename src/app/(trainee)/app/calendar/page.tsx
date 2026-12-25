@@ -49,17 +49,19 @@ export default async function TraineeCalendar({ searchParams }: { searchParams: 
     const date = localDate(r.scheduled_at);
     const finished = r.state === "completed" || r.state === "partial";
     return (
-      <li key={r.id} className="th-later__row">
-        <span className="th-later__day"><b>{formatDate(r.scheduled_at, { weekday: "long" })}</b><span className="num">{formatDate(r.scheduled_at, { day: "numeric", month: "numeric", year: "numeric" })} · {workoutTime(r.scheduled_at)}</span></span>
-        <span className="th-later__what">{r.label}<span className="meta"> · {r.state === "planned" && date < today ? stateLabel.missed : stateLabel[r.state] ?? r.state}{r.grouped ? " · מפגש קבוצתי" : r.kind === "coach" ? " · עם אור" : " · אימון עצמאי"}{r.grouped && r.state === "planned" && date >= today && ". את המועד קובעת אור"}</span></span>
-        <span className="row">
+      <li key={r.id} className="tc-row">
+        <p className="tc-row__when"><b>{formatDate(r.scheduled_at, { weekday: "long" })},</b> <span className="num">{formatDate(r.scheduled_at, { day: "numeric", month: "numeric", year: "numeric" })}</span> <span className="num tc-row__time">{r.has_time ? <>בשעה {formatTime(r.scheduled_at)}</> : "בלי שעה"}</span></p>
+        <div className="tc-row__what"><b>{r.label}</b>
+          <span className="meta">{r.state === "planned" && date < today ? stateLabel.missed : stateLabel[r.state] ?? r.state}, {r.grouped ? "מפגש קבוצתי" : r.kind === "coach" ? "עם אור" : "אימון עצמאי"}</span>
+          {r.grouped && r.state === "planned" && date >= today && <span className="meta">את המועד קובעת אור</span>}</div>
+        <div className="row tc-row__acts">
           {(finished || r.state === "in_progress" || (r.state === "planned" && date === today)) &&
             <Link className="btn btn--sm btn--quiet" prefetch={false} href={`/app/workout/${r.id}`}>
               {finished ? "לסיכום" : "לאימון"}<span className="sr-only"> {r.label} {formatDate(r.scheduled_at)} {workoutTime(r.scheduled_at)}</span>
             </Link>}
           {r.state === "planned" && date >= today && !r.grouped &&
             <ItemActions key={r.revision} id={r.id} revision={r.revision} label={r.label} date={date} time={r.has_time ? formatTime(r.scheduled_at) : ""} />}
-        </span>
+        </div>
       </li>
     );
   }
@@ -68,7 +70,7 @@ export default async function TraineeCalendar({ searchParams }: { searchParams: 
     const href = (n: number) => `/app/calendar?upcoming=${key === "upcoming" ? n : pages.upcoming}&history=${key === "history" ? n : pages.history}#${key}`;
     return <section className="panel stack" aria-labelledby={key}>
       <div className="panel-title"><h2 id={key}>{heading}</h2></div>
-      {rows.length ? <ul className="th-later">{rows.slice(0, size).map(item)}</ul> :
+      {rows.length ? <ul className="tc-list">{rows.slice(0, size).map(item)}</ul> :
         <p className="muted">{page > 1 ? "אין אימונים בעמוד זה." : empty}</p>}
       {(page > 1 || rows.length > size) && <nav className="row" aria-label={heading}>
         {page > 1 && <Link href={href(page - 1)}>לעמוד הקודם</Link>}

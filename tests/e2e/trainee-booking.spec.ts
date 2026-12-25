@@ -103,3 +103,25 @@ test("a group workout says who sets its time", async ({ page }) => {
   await expect(page.getByRole("region", { name: "בהמשך" })).toContainText("את המועד קובעת אור");
   await expect(page.getByRole("button", { name: "הזזה או ביטול" })).toHaveCount(0);
 });
+
+test("each row gives its text the whole width of a phone, with the buttons below, also for a long name", async ({ page }) => {
+  const { id, assignmentId } = await setup(page, {});
+  const long = "אימון A · רגליים, גב תחתון וליבה עם משקולות וגומיות התנגדות";
+  sql(`set session_replication_role=replica;
+    update program_versions v set workouts=jsonb_set(workouts,'{0,name}',to_jsonb('${long}'::text)) from program_assignments a where a.id='${assignmentId}' and v.program_id=a.program_id and v.version=a.program_version;
+    insert into calendar_workouts(id,relationship_id,assignment_id,workout_key,scheduled_at,time_zone,kind,state,duration_minutes)
+      select gen_random_uuid(),relationship_id,assignment_id,'A',timezone('${TZ}',d+t),'${TZ}',k,s,60 from calendar_workouts,
+        (values (date '${day(0)}',time '23:30','coach','planned'),(date '${day(1)}',time '18:00','self','planned'),(date '${day(-2)}',time '09:00','coach','completed')) v(d,t,k,s) where id='${id}';`);
+  await page.reload();
+  const rows = page.locator(".tc-row");
+  await expect(rows).toHaveCount(4);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const row of await rows.all()) {
+      const [r, text, acts] = await Promise.all([row.boundingBox(), row.locator(".tc-row__what").boundingBox(), row.locator(".tc-row__acts").boundingBox()]);
+      if (width < 600) { expect(text!.width).toBeGreaterThan(r!.width - 1); expect(acts!.y).toBeGreaterThan(text!.y + text!.height); }
+      else expect(acts!.y).toBeLessThan(text!.y + text!.height);
+    }
+  }
+  await auditState(page, "trainee calendar rows"); await reflow(page, "trainee calendar rows");
+});

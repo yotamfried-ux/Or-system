@@ -1,2 +1,19 @@
 .bk-rules { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; color: var(--ink-2); }
 .bk-when { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+/* One workout: when, what, and what can be done with it. The text always has the whole width of a phone; the buttons stand beside it only where there is room. */
+.tc-list { list-style: none; margin: 0; padding: 0; container-type: inline-size; }
+.tc-row { display: grid; gap: 4px; padding-block: 16px; border-block-start: 1px solid var(--line); overflow-wrap: anywhere; }
+.tc-row:first-child { border-block-start: 0; padding-block-start: 0; }
+.tc-row:last-child { padding-block-end: 0; }
+.tc-row p { margin: 0; }
+.tc-row__when { font-size: 14px; color: var(--ink-2); }
+.tc-row__time { white-space: nowrap; }
+.tc-row__what { display: grid; gap: 2px; min-width: 0; }
+.tc-row__acts { flex-wrap: wrap; gap: 8px; margin-block-start: 8px; }
+.tc-row__acts:empty { display: none; }
+@container (min-width: 620px) {
+  .tc-row { grid-template-columns: 170px minmax(0, 1fr) auto; column-gap: 20px; align-items: center; }
+  .tc-row__time { display: block; }
+  .tc-row__acts { margin-block-start: 0; }
+}
