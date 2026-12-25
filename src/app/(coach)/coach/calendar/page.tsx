@@ -5,6 +5,7 @@ import { addDaysIso, dayShort, formatTime, localDate, localRangeToUtc, weekRange
 import { Icon } from "@/components/ui/icons";
 import { ScheduleForm, type Option } from "./schedule-form";
 import { PastDays } from "./past-days";
+import { AddLink } from "./add-link";
 import { ItemActions } from "./item-actions";
 import { CreateGroup } from "./group-actions";
 import { GroupPanel, loadGroup } from "./group-panel";
@@ -99,7 +100,7 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
           <Link className="btn btn--quiet" href={href({w:today,events:"1"})}>השבוע</Link>
           <Link className="btn btn--quiet" href={href({w:addDaysIso(week.start,7), events:"1"})} aria-label="השבוע הבא">הבא<Icon name="arrow" /></Link>
         </nav>
-        <div className="cal-start">{!booking&&<Link className="btn btn--primary" href={href({new:"1"})+"#new"}><Icon name="calendar"/>שיבוץ אימון</Link>}<CreateGroup key={week.start} defaultDate={wanted} /></div>
+        <div className="cal-start">{!booking&&<Link className="btn btn--primary" href={href({new:"1"})+"#new"}><Icon name="calendar"/>שיבוץ אימון</Link>}<CreateGroup key={wanted} defaultDate={wanted} /></div>
       </header>
 
       {group&&<GroupPanel group={group} close={href({})}/>}
@@ -137,16 +138,17 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
         {week.days.map((d) => {
           const day = items.slice(0,100).filter((x) => localDate(x.scheduled_at) === d);
           const shared = groups.filter((x) => localDate(x.at) === d);
+          const when = (x: Item | GroupItem) => +("people" in x ? x.at : x.scheduled_at);
+          const entries = [...shared, ...day].sort((a, b) => when(a) - when(b));
           return (
             <li key={d} className={`cal-day ${d === today ? "is-today" : d<today&&today<=week.end ? "is-past" : ""}`} aria-current={d === today ? "date" : undefined}>
-              <h3 className="cal-day__h">{dayShort(d)} <span className="num">{Number(d.slice(8))}.{Number(d.slice(5, 7))}</span>{d>=today&&<Link className="iconbtn cal-day__add" aria-label={`שיבוץ ב${dayShort(d)} ${Number(d.slice(8))}.${Number(d.slice(5,7))}`} href={href({new:"1",d})+"#new"}><Icon name="plus" size={18}/></Link>}</h3>
-              {day.length + shared.length === 0 ? <p className="meta">{paged?"אין אימונים בעמוד זה":"אין אימונים"}</p> : (
+              <h3 className="cal-day__h">{dayShort(d)} <span className="num">{Number(d.slice(8))}.{Number(d.slice(5, 7))}</span>{d>=today&&<AddLink aria-label={`שיבוץ ב${dayShort(d)} ${Number(d.slice(8))}.${Number(d.slice(5,7))}`} href={href({new:"1",d})+"#new"}><Icon name="plus" size={18}/></AddLink>}</h3>
+              {entries.length === 0 ? <p className="meta">{paged?"אין אימונים בעמוד זה":"אין אימונים"}</p> : (
                 <ul className="cal-items">
-                  {shared.map((x) => <li key={x.id} className={`cal-item is-group is-${x.state}`}>
+                  {entries.map((x) => "people" in x ? <li key={x.id} className={`cal-item is-group is-${x.state}`}>
                     <time className="num" dateTime={x.at.toISOString()}>{formatTime(x.at)}</time>
                     <div><Link href={href({group:x.id})+"#group"}><bdi>{x.label}</bdi></Link><span className="meta">אימון קבוצתי · {x.state==="cancelled"?"בוטל":x.people===0?"עוד אין משתתפות":x.people===1?"משתתפת אחת":`${x.people} משתתפות`}</span></div>
-                  </li>)}
-                  {day.map((x) => (
+                  </li> : (
                     <li key={x.id} className={`cal-item is-${x.state}`}>
                       <time className="num" dateTime={x.scheduled_at.toISOString()}>{formatTime(x.scheduled_at)}</time>
                       <div><Link href={`/coach/clients/${x.relationship_id}?tab=training`}><bdi>{x.name}</bdi></Link><span className="meta">{x.workout} · {workoutState(x.state, x.scheduled_at)}</span></div>
