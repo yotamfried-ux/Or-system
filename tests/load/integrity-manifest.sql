@@ -47,6 +47,10 @@ select format(
       -case when to_jsonb(t)->>'seconds' is null then 'seconds' else '' end)::text$x$
     when tablename='program_assignments' then
     $x$(case when to_jsonb(t)->>'replaced_by' is null then to_jsonb(t)-'replaced_by' else to_jsonb(t) end)::text$x$
+    when tablename='checkin_schedules' then
+    $x$(case when to_jsonb(t)->>'any_plan'='false' then to_jsonb(t)-'any_plan' else to_jsonb(t) end)::text$x$
+    when tablename='checkins' then
+    $x$(case when to_jsonb(t)->>'requested_at' is null then to_jsonb(t)-'requested_at' else to_jsonb(t) end)::text$x$
     when tablename='notifications' then
     $x$(case when to_jsonb(t)->>'snoozed_until' is null then to_jsonb(t)-'snoozed_until' else to_jsonb(t) end)::text$x$
     else 'to_jsonb(t)::text' end,schemaname,tablename)

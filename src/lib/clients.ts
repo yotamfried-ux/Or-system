@@ -98,7 +98,7 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
       [rels],
     );
     const { rows: sched } = await client.query<{ relationship_id: string | null; tier: string | null; cadence: string; anchor_date: Date | string; enabled: boolean }>(
-      "select relationship_id, tier, cadence, anchor_date, enabled from checkin_schedules where enabled = true and (relationship_id is null or relationship_id=any($1::uuid[]))",[rels],
+      "select relationship_id, tier, cadence, anchor_date, enabled from checkin_schedules where (relationship_id is null or relationship_id=any($1::uuid[]))",[rels],
     );
     const mByRel = new Map(members.rows.map((x) => [x.relationship_id, x]));
     const lastByRel = new Map(last.rows.map((x) => [x.relationship_id, x]));
@@ -151,7 +151,7 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
         }
       }
       const openDate = open ? open.dateStr : null;
-      const nextFollowUp: ClientRow["nextFollowUp"] = !sc ? null : open && openDate
+      const nextFollowUp: ClientRow["nextFollowUp"] = !sc?.enabled ? null : open && openDate
         ? { date: openDate, cadence: sc.cadence as "weekly", overdue: open.status === "overdue" || openDate < w.today }
         : { date: nextOccurrence(toDateStr(sc.anchor_date), sc.cadence as "weekly", w.today), cadence: sc.cadence as "weekly", overdue: false };
       const lastRow = lastByRel.get(cl.relationshipId);

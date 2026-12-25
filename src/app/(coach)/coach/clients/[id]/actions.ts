@@ -6,8 +6,6 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requestDb } from "@/lib/db/server";
 import { toActionError, type ActionResult } from "@/lib/rpc";
-import type { FormAnswer } from "@/components/keep-form";
-import { followupEntry } from "@/lib/followup-entry";
 import { contactProblem, type ContactField } from "@/lib/contact-details";
 import { cleanPhone } from "@/lib/phone";
 
@@ -199,14 +197,3 @@ export async function updateCustomerContact(
   return { ok: true, data: null };
 }
 
-/** A personal schedule for the follow-up questionnaires, in place of the one for everyone. */
-export async function saveFollowup(id: string, form: FormData): Promise<FormAnswer> {
-  await requireCoach();
-  const entry = followupEntry(form);
-  if ("field" in entry) return entry;
-  try {
-    await asUser((db) => db.query("select or_private.set_followup_cadence($1,$2,$3,$4,$5)", [id, entry.date, entry.hour, entry.cadence, entry.enabled]));
-  } catch (error) { return { ok: false, text: toActionError(error as { message: string; code?: string }).message }; }
-  revalidatePath("/coach", "layout");
-  return { ok: true, text: "התזמון נשמר." };
-}

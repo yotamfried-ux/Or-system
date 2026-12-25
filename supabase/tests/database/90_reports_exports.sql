@@ -120,7 +120,7 @@ select is(or_private.measurement_quiet('2027-10-31 05:59Z'),true,'fall back pres
 select is(or_private.measurement_quiet('2027-10-31 06:00Z'),false,'fall back opening');
 select ok(not has_table_privilege('authenticated','or_private.measurement_cursor','select'),'worker position stays private');
 select is(or_private.deliver_measurements(pg_temp.schedule_at('07:59')),0,'quiet hours local morning');
-select is(or_private.deliver_measurements(pg_temp.schedule_at('08:00')),2,'two due notices delivered');
+select is(or_private.deliver_measurements(pg_temp.schedule_at('08:00')),3,'three due notices delivered: weight, circumferences and photos');
 select is(or_private.deliver_measurements(pg_temp.schedule_at('08:01')),0,'repeated job creates no duplicate');
 insert into public.progress_metrics(relationship_id,measured_on,weight_kg) values('93000000-0000-4000-8000-000000000003',or_private.today(),70);
 select is((select due_on from or_private.measurement_schedule(pg_temp.schedule_at('10:00'),'93000000-0000-4000-8000-000000000003') where kind='weight'),or_private.today()+5,'entry reschedules weight');

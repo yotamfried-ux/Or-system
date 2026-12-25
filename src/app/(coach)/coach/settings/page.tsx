@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
 import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
+import { remindersNow } from "./reminders";
+import { trackingNow } from "./tracking";
 import { OldAnchor } from "./old-anchor";
 import { closedNow } from "./closed";
 import { hoursNow } from "./hours";
@@ -18,7 +20,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const old = Object.keys(from).find((k) => typeof sp[k] === "string");
   if (old) redirect(`/coach/settings/${from[old]}?${new URLSearchParams(Object.entries(sp).filter((x): x is [string, string] => typeof x[1] === "string"))}`);
-  const value: Partial<Record<Section["key"], string>> = s.caps.owner ? await asUser(async (db) => ({ hours: await hoursNow(db), moves: await movesNow(db), closed: await closedNow(db) })).catch(() => ({})) : {};
+  const [mine, own] = await Promise.all([
+    asUser(async (db) => ({ reminders: await remindersNow(db), tracking: await trackingNow(db) })).catch(() => ({})),
+    s.caps.owner ? asUser(async (db) => ({ hours: await hoursNow(db), moves: await movesNow(db), closed: await closedNow(db) })).catch(() => ({})) : {},
+  ]);
+  const value: Partial<Record<Section["key"], React.ReactNode>> = { ...mine, ...own };
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 720, marginInline: "auto", width: "100%" }}>
       <OldAnchor />

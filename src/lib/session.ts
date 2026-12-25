@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { requestIdentity, type Area } from "@/server/auth";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { areaOf, homePath } from "@/lib/auth/next";
 import { withRequestContext } from "@/lib/cloudsql-client";
 
 export type Capabilities = { coach: boolean; owner: boolean; step_up: boolean };
@@ -78,18 +80,27 @@ export async function loginPath(area: Area) {
   return (await auth.live()).length ? `/login?area=${area}` : "/login";
 }
 
+/** The sign-in page that leads back to the page that was asked for, such as the one an e-mail opened. The address comes
+ *  from src/proxy.ts, and safeNext checks it again after the sign-in. */
+async function signInFirst(area: Area): Promise<never> {
+  const login = await loginPath(area), asked = (await headers()).get("x-or-page") ?? "";
+  // The front page of an area is where a sign-in ends anyway.
+  if (areaOf(asked) !== area || asked === homePath(area)) redirect(login);
+  return redirect(`${login}${login.includes("?") ? "&" : "?"}next=${encodeURIComponent(asked)}`);
+}
+
 /** `passwordChange`: only the coach layout, the account page and its change-password action may run while the
  *  temporary password is still in use; everything else is sent to the password form. */
 export async function requireCoach(opts?: { passwordChange?: boolean }) {
   const s = await sessionAny();
-  if (!s) return redirect(await loginPath("coach"));
+  if (!s) return signInFirst("coach");
   if (s.mustChangePassword && !opts?.passwordChange) redirect(FIRST_PASSWORD_PATH);
   return s;
 }
 
 export async function requireTrainee() {
   const s = await sessionAny();
-  if (!s) return redirect(await loginPath("trainee"));
+  if (!s) return signInFirst("trainee");
   if (s.mustChangePassword) redirect("/login");
   return s;
 }

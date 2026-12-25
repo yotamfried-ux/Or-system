@@ -57,10 +57,11 @@ export async function quickSignIn(response: AuthenticationResponseJSON, next: st
 export async function signInCode(_: AuthState, form: FormData): Promise<AuthState> {
   const { auth } = await requestIdentity();
   const r = await auth.completeFactorLogin(String(form.get("otp") ?? "").trim());
-  if (r === "expired") redirect("/login?code=expired&area=trainee");
+  const next = String(form.get("next") ?? "");
+  if (r === "expired") redirect("/login?code=expired&area=trainee" + (next ? `&next=${encodeURIComponent(next)}` : ""));
   if (r === "throttled") return { error: "יותר מדי ניסיונות. אפשר לנסות שוב בעוד כמה דקות." };
   if (r === "wrong") return { error: "הקוד לא אומת. כדאי להמתין לקוד הבא באפליקציה ולנסות שוב." };
-  return routeSignedIn(String(form.get("next") ?? ""), "trainee");
+  return routeSignedIn(next, "trainee");
 }
 
 // ---- self-service registration ------------------------------------------------------------------------------

@@ -5,7 +5,8 @@ import { ClosedSection } from "../closed";
 import { HoursSection } from "../hours";
 import { MovesSection } from "../moves";
 import { Training } from "../training";
-import { FollowupDefault } from "../followup-default";
+import { RemindersSection } from "../reminders";
+import { TrackingSection } from "../tracking";
 import Link from "next/link";
 import { LeadContact } from "../lead-contact";
 import { requireCoach } from "@/lib/session";
@@ -33,7 +34,8 @@ export default async function SettingsSection({params,searchParams}:Props) {
   return (
     <div className="stack" style={{ gap: 20, maxWidth: ["hours","moves","closed"].includes(section.key) ? 720 : 980, marginInline: "auto", width: "100%" }}>
       <header className="page-head"><div><p className="meta"><Link href="/coach/settings">הגדרות</Link></p><h1>{section.title}</h1></div></header>
-      {section.key==="tracking" && <FollowupDefault/>}
+      {section.key==="reminders" && <RemindersSection/>}
+      {section.key==="tracking" && <TrackingSection/>}
       {section.key==="training" && <Training/>}
       {section.key==="hours" && <UndoProvider><HoursSection/></UndoProvider>}
       {section.key==="moves" && <UndoProvider><MovesSection/></UndoProvider>}
