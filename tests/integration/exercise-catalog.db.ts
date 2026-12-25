@@ -12,7 +12,7 @@ vi.mock("../../src/server/trainee", () => ({
 }));
 const db = new Client({ connectionString: isolatedDatabase() });
 
-test("every active exercise occurs once, archived and unreviewed links cannot fill coverage", async () => {
+test("every active exercise occurs once, unreviewed and withdrawn links are not shown", async () => {
   const coach = randomUUID();
   const other = randomUUID();
   const sid = randomUUID();
@@ -50,7 +50,7 @@ test("every active exercise occurs once, archived and unreviewed links cannot fi
     // samples first, middle and last in addition to dense media coverage.
     const samples = large ? [1, Math.ceil(pages/2), pages] : Array.from({length:pages},(_,i)=>i+1);
     for (const page of samples) {
-      const result = await exerciseCatalog("","",false,false,page,1);
+      const result = await exerciseCatalog("","",false,page,1);
       expect(result.total).toBe(n);
       expect(result.items.map(x=>x.id)).toEqual(expected.slice((page-1)*30,page*30));
       seen.push(...result.items.map(x=>x.id));
@@ -64,27 +64,26 @@ test("every active exercise occurs once, archived and unreviewed links cannot fi
         case when i<>1 then $1::uuid end,case when i<>1 then now() end,case when i=2 then now() end from cohort`,[coach]);
     await authenticate();
     const start = performance.now();
-    const pending = await exerciseCatalog("","",false,true,99999,1);
+    const last = await exerciseCatalog("","",false,99999,1);
     const elapsed = Math.round(performance.now()-start);
     if (large) process.stdout.write(JSON.stringify({active:n,elapsedMs:elapsed,sampledPages:samples.length})+"\n");
-    expect(pending.coverage).toEqual({total:n,missingEn:0,missingMuscles:0,missingEquipment:0,
-      missingInstructions:0,missingCues:0,missingMistakes:0,missingVideo:2,missingAlts:1,anyMissing:3});
-    expect(pending.page).toBe(1);
-    expect(pending.total).toBe(3);
-    expect(pending.items.map(x=>x.video).sort()).toEqual(["https://example.invalid/"+n,null,null]);
-    const literal = await exerciseCatalog("!%_","משקל גוף",false,true,1,1);
-    expect(literal.items.map(x=>x.name)).toEqual(["Literal!%_"]);
-    await db.query("reset role");
-    await db.query("update exercises set name_en=' goblet  SQUAT' where id=(select id from cohort where i=1)");
-    await authenticate();
-    expect((await exerciseCatalog("","",false,true,1,1)).coverage.missingVideo).toBe(1);
-    const archived = await exerciseCatalog("","",true,false,1,1);
+    expect(last.all).toBe(n);
+    expect(last.page).toBe(pages);
+    expect(last.areas.map(a=>a.count).sort((a,b)=>a-b)).toEqual([1,n-1]);
+    // The first two have an unreviewed and a withdrawn video.
+    const ids = (await db.query<{id:string}>("select id from exercises where coach_id=$1 and archived_at is null and name like 'Literal%'",[coach])).rows.map(r=>r.id);
+    const literal = await exerciseCatalog("!%_","משקל גוף",false,1,1);
+    expect(literal.items.map(x=>[x.id,x.name,x.video])).toEqual([[ids[0],"Literal!%_",null]]);
+    const shown = [];
+    for (const page of samples) shown.push(...(await exerciseCatalog("","",false,page,1)).items.map(x=>x.video));
+    if (!large) expect(shown.filter(x=>!x)).toHaveLength(2);
+    const archived = await exerciseCatalog("","",true,1,1);
     expect(archived.total).toBe(1);
     expect(archived.items[0].archived_at).toBeTruthy();
     await db.query("reset role");
     await db.query("update auth.sessions set revoked_at=now() where id=$1",[sid]);
     await authenticate();
-    expect((await exerciseCatalog("","",false,false,1,1)).total).toBe(0);
+    expect((await exerciseCatalog("","",false,1,1)).total).toBe(0);
     expect((await db.query("select * from or_private.exercise_link_coverage(false)")).rowCount).toBe(0);
   } finally {
     await db.query("rollback");

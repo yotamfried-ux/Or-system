@@ -45,6 +45,17 @@ globalThis.fetch=async(input,init)=>{
     writeFileSync(file,bytes,{flag:"wx",mode:0o600});
     return Response.json({name:key,size:bytes.length,bucket:"synthetic-site"});
   }
+  // Demonstration videos: stored in one request, read through a signed address.
+  if(url.pathname.includes("/synthetic-professional/")) {
+    assert.match(name,/^[a-f0-9-]{36}\.(mp4|webm)$/);
+    const file=dir+"/"+name;
+    if(req.method==="GET") return existsSync(file)?new Response(readFileSync(file)):new Response(null,{status:404});
+    assert.equal(req.method,"POST");
+    assert.equal(q.get("ifGenerationMatch"),"0");
+    const bytes=Buffer.from(await req.arrayBuffer());
+    writeFileSync(file,bytes,{flag:"wx",mode:0o600});
+    return Response.json({name,size:bytes.length,bucket:"synthetic-professional"});
+  }
   assert.match(name,/^[a-f0-9-]{36}$/);
   const bucket=url.pathname.includes("/synthetic-medical/")?"synthetic-medical":url.pathname.includes("/synthetic-technique/")?"synthetic-technique":"synthetic-progress";
   const file=dir+"/"+name;

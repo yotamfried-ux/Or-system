@@ -79,6 +79,7 @@ The code can enforce a policy only after a person has decided it. Until then the
 | P23 | Suppliers | Google Cloud and Resend are in use. | The agreements with them in the name of the business, and the countries where data is kept. | O10 |
 | P24 | Who owns the accounts | Written up in the [transfer guide](../handoff/client-infrastructure-transfer.md). | When the accounts move to the client, and what access the developer keeps. | O10, O15 |
 | P25 | Complaints | A trainee can write in the chat or on WhatsApp. | Where a complaint goes, how fast it is answered, and what is recorded. | O15 |
+| P26 | A price that changes around the day of joining | An agreed price is kept with the membership and never changes by itself. | A trainee was invited at one price, and the coach raised or lowered it before the trainee joined: which price counts, until when an offer holds, whether a trainee who joined shortly before a reduction gets anything back, and how the trainee is told. | O03, O14 |
 
 **First, before real trainees join:** P1, P3, P4, P6 and P8.
 

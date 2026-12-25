@@ -48,35 +48,16 @@ test("isolated owner reviews a plan, sets reminders, publishes and retires the v
   await expect.poll(version).toBe("retired/12345");
 });
 
-test("owner profile and quiet hours persist, competing editors cannot replace the new version",async({page,baseURL})=>{
+test("quiet hours still hold measurement reminders at night, and competing editors cannot replace a new version",async()=>{
   expect(process.env.ISOLATED_CATALOG_TEST).toBe("1");
-  expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
-  const name="עסק בדיקה "+randomUUID().slice(0,8);
   const owner=await synthetic(randomUUID()+"@e2e.or.test",randomUUID(),true,true);
   await rpc(admin,"grant_owner_v1",{p_profile_id:owner.id});
-  await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
-  const second=await page.context().newPage();
-  await Promise.all([page.goto("/coach/settings/business"),second.goto("/coach/settings/business")]);
-  await second.locator("#bp-name").fill("טיוטה ישנה");
-  await page.locator("#bp-name").fill(name);
-  await page.locator("#bp-phone").fill("");
-  await page.locator("#bp-email").fill("");
-  await page.getByRole("button",{name:"שמירה ופרסום פרופיל"}).click();
-  await expect(page.getByText("פרופיל העסק פורסם ונשמר.")).toBeVisible();
-  await second.getByRole("button",{name:"שמירה ופרסום פרופיל"}).click();
-  await expect(second.getByText(/הנתונים השתנו בינתיים/)).toBeVisible();
-  await second.close();
-  await page.reload();
-  await expect(page.locator("#bp-name")).toHaveValue(name);
-  await page.goto("/coach/settings/alerts");
-  await page.locator("#nt-s").fill("23:15");
-  await page.locator("#nt-e").fill("09:15");
-  await page.getByRole("button",{name:"שמירת העדפות התראה"}).click();
-  await expect(page.getByText("העדפות ההתראות נשמרו.")).toBeVisible();
-  await page.reload();
-  await expect(page.locator("#nt-s")).toHaveValue("23:15");
-  await expect(page.locator("#nt-e")).toHaveValue("09:15");
-  expect(sql("select (or_private.effective_setting('profile',now())).settings->>'business_name'")).toBe(name);
+  const id=randomUUID(), quiet=(end:string)=>({quiet_hours:{start:"23:15",end}});
+  const save=(revision:number|null,end:string)=>rpc<{revision:number}>(owner.client,"save_business_setting_draft_v1",
+    {p_category:"notifications",p_version_id:id,p_expected_revision:revision,p_settings:quiet(end)});
+  const first=await save(null,"08:15"), second=await save(first.revision,"09:15");
+  await expect(save(first.revision,"10:15")).rejects.toThrow();
+  await rpc(owner.client,"publish_business_setting_v1",{p_version_id:id,p_expected_revision:second.revision,p_effective_from:new Date().toISOString(),p_reason:"בדיקה בסביבה מבודדת"});
   expect(sql("select or_private.measurement_quiet((or_private.today()+1+time '09:14') at time zone 'Asia/Jerusalem')")).toBe("t");
   expect(sql("select or_private.measurement_quiet((or_private.today()+1+time '09:15') at time zone 'Asia/Jerusalem')")).toBe("f");
 });
@@ -92,7 +73,7 @@ test("booking review preserves windows, rejects stale publication and restores a
   const settings={modes:{group:{availability:{"0":[["09:00","12:00"]]},min_interval_minutes:30}},
     exception_dates:["2031-01-03"],approval_required:true,no_show:{auto_restrict_after:3}};
   await rpc(owner.client,"save_business_setting_draft_v1",{p_category:"booking",p_version_id:draft,p_expected_revision:null,p_settings:settings});
-  await page.goto("/coach/settings/booking");
+  await page.goto("/coach/settings/moves");
   const panel=page.locator('[aria-labelledby="bk-t"]');
   await panel.getByText("עריכת טיוטת מדיניות הזמנות",{exact:false}).click();
   await expect(panel.locator('[name="group.day0"]')).toHaveValue("09:00-12:00");

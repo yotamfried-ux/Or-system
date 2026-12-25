@@ -98,7 +98,7 @@ function Calendar({ view, day, days, today, entries: stored, more, names, rules,
   const title = current === "month" ? formatDate(noon(day), { month: "long", year: "numeric" }) : current === "day" ? longDay(day)
     : from.slice(5, 7) === to.slice(5, 7) ? `${num(from)}–${num(to)} ב${formatDate(noon(to), { month: "long" })}` : `${formatDate(noon(from), { day: "numeric", month: "long" })} – ${formatDate(noon(to), { day: "numeric", month: "long" })}`;
   const item = panel?.type === "item" || panel?.type === "group" ? entries.find((e) => e.id === panel.id) : undefined;
-  const grid = (list: string[]) => <TimeGrid days={list} {...{ entries: shown, today, rules, drag }} open={openItem} add={(d, at) => openNew({ day: d, start: at })} head={current === "week"} />;
+  const grid = (list: string[]) => <TimeGrid days={list} {...{ entries: shown, today, rules, drag }} open={openItem} add={(d, at) => { if (!wasDrag()) openNew({ day: d, start: at }); }} head={current === "week"} />;
   const draw = (v: View, narrow: boolean) => v === "month" ? <Month {...{ day, days, today, rules }} entries={shown} open={openItem} />
     : v === "day" ? <><Strip {...{ day, days, today, rules, drag }} entries={shown} />{grid([day])}</>
     : narrow ? <Rows {...{ days, today, rules, drag }} entries={shown} open={openItem} add={(d) => openNew({ day: d })} /> : grid(days);
