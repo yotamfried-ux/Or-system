@@ -65,14 +65,16 @@ before(async () => {
        insert into or_private.owner_grants(profile_id) values(:'a0');`, coachId, coachEmail, await passwordHash(`Coach-${randomUUID()}`));
 });
 
-async function fillRegistration(page, { name, email, password, confirm = password, privacy = true }) {
+async function fillRegistration(page, { name, email, password, confirm = password, privacy = true, keyboard = false }) {
   await page.goto(`${app}/register`);
   await page.fill("#rg-name", name);
   await page.fill("#rg-email", email);
   await page.fill("#rg-password", password);
   await page.fill("#rg-confirm", confirm);
   if (privacy) await page.check("#rg-privacy");
-  await page.click("form:has(#rg-name) button[type=submit]");
+  // Playwright cannot see a button settle in a page without scripts, so there the form is sent from the keyboard.
+  if (keyboard) await page.press("form:has(#rg-name) button[type=submit]", "Enter");
+  else await page.click("form:has(#rg-name) button[type=submit]");
 }
 async function signIn(page, email, password, next = "") {
   await page.goto(`${app}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
@@ -105,9 +107,12 @@ test("registration gate, validation, verification, routing, entitlement and acco
 
     // Validation (server-side, Hebrew, field-level).
     const id = randomUUID().slice(0, 8), email = `reg.${id}@example.com`, password = `Reg-${randomUUID()}`;
-    await fillRegistration(page, { name: "א", email: "not-an-email", password: "short", confirm: "other", privacy: false });
-    await page.locator("#rg-name-e").waitFor();
-    for (const f of ["#rg-name-e", "#rg-email-e", "#rg-password-e", "#rg-confirm-e", "#rg-privacy-e"]) assert.ok(await page.locator(f).isVisible(), `error shown: ${f}`);
+    // Without scripts: once they run, the page itself stops at the first empty field and the server is never asked.
+    const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    await fillRegistration(plain, { name: "א", email: "not-an-email", password: "short", confirm: "other", privacy: false, keyboard: true });
+    await plain.locator("#rg-name-e").waitFor();
+    for (const f of ["#rg-name-e", "#rg-email-e", "#rg-password-e", "#rg-confirm-e", "#rg-privacy-e"]) assert.ok(await plain.locator(f).isVisible(), `error shown: ${f}`);
+    await plain.context().close();
     assert.equal(sql("select count(*) from auth.registrations where email like 'not-an-email%'"), "0", "nothing stored for invalid input");
 
     // Honeypot: silently dropped.
@@ -180,7 +185,9 @@ test("registration gate, validation, verification, routing, entitlement and acco
     for (const target of ["/coach", "/coach/clients", "/coach/account", "/app/messages", "/app/progress", "/app/calendar"]) {
       await page.goto(`${app}${target}`);
       assert.ok(!path(page).startsWith("/coach"), `${target}: no coach area`);
-      assert.ok(["/onboarding", "/app"].includes(path(page)), `${target}: held at onboarding/home (got ${path(page)})`);
+      // The coach area asks for a coach's own sign-in, since both accounts may be open side by side.
+      const held = target.startsWith("/coach") ? ["/login"] : ["/onboarding", "/app"];
+      assert.ok(held.includes(path(page)), `${target}: held at ${held.join("/")} (got ${path(page)})`);
     }
     const api = await page.request.post(`${app}/api/v1/exports`, { headers: { origin: app, "content-type": "application/json" },
       data: { id: randomUUID(), kind: "customers", filters: {}, columns: ["name"] } });
