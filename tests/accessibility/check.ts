@@ -8,6 +8,9 @@ export async function auditState(page:Page,label:string) {
   await page.evaluate(()=>document.fonts.ready.then(()=>true));
   // The title follows the content of a new page by a moment. A page that never gets one is still reported below.
   await page.waitForFunction(()=>document.title!=="",undefined,{timeout:5000}).catch(()=>{});
+  // A pressed choice changes its colours over a moment. What is judged is the state it reaches, not a frame on the way.
+  await page.evaluate(()=>Promise.race([new Promise(r=>setTimeout(r,5000)),
+    Promise.allSettled(document.getAnimations().filter(a=>a.effect?.getComputedTiming().endTime!==Infinity).map(a=>a.finished))]).then(()=>true));
   const result=await new AxeBuilder({page:page as never}).withTags(tags).analyze();
   const issues=result.violations.map(v=>[v.id,v.impact,v.nodes.map(n=>[n.target,n.failureSummary])]);
   const pending=result.incomplete.map(v=>[v.id,v.nodes.length]);
