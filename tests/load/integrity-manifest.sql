@@ -48,6 +48,15 @@ select format(
     $x$(case when to_jsonb(t)->>'requested_at' is null then to_jsonb(t)-'requested_at' else to_jsonb(t) end)::text$x$
     when tablename='notifications' then
     $x$(case when to_jsonb(t)->>'snoozed_until' is null then to_jsonb(t)-'snoozed_until' else to_jsonb(t) end)::text$x$
+    when tablename='plan_versions' then
+    $x$(to_jsonb(t)-case when to_jsonb(t)->>'title' is null then 'title' else '' end
+      -case when to_jsonb(t)->>'price_basis' is null then 'price_basis' else '' end)::text$x$
+    when tablename='memberships' then
+    $x$(to_jsonb(t)-case when to_jsonb(t)->>'price_basis' is null then 'price_basis' else '' end
+      -case when to_jsonb(t)->>'renewal_price_minor' is null then 'renewal_price_minor' else '' end
+      -case when to_jsonb(t)->>'renewal_price_months' is null then 'renewal_price_months' else '' end)::text$x$
+    when tablename='payment_records' then
+    $x$(case when to_jsonb(t)->>'charge_id' is null then to_jsonb(t)-'charge_id' else to_jsonb(t) end)::text$x$
     else 'to_jsonb(t)::text' end,schemaname,tablename)
 from pg_tables where schemaname in ('auth','public','storage','scale_test','or_private')
 order by schemaname collate "C",tablename collate "C"

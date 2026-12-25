@@ -32,6 +32,7 @@ export function MembershipLifecycleControls({
   cancellation,
   today,
   term,
+  price,
   freeze,
 }: {
   relationshipId: string;
@@ -42,6 +43,8 @@ export function MembershipLifecycleControls({
   today: string;
   /** What renewing changes. `months` is null when the length is not known here. */
   term: { endsOn: string; months: number | null; sessions: number | null };
+  /** What the new period will cost, as agreed. Null when no price was agreed for it. */
+  price: string | null;
   freeze: FreezeInfo;
 }) {
   const router = useRouter();
@@ -87,7 +90,7 @@ export function MembershipLifecycleControls({
           </dl>
           {term.endsOn < today && <p>המסגרת כבר הסתיימה, ולכן התקופה החדשה מתחילה היום.</p>}
           {term.sessions !== null && <p>יתרת המפגשים תתחיל מחדש מ־<bdi className="num">{term.sessions}</bdi>. מפגשים שנשארו מהתקופה הקודמת לא מצטרפים.</p>}
-          <p>החידוש לא רושם תשלום.</p>
+          <p>{price ? <>התקופה החדשה תופיע ברשימת התשלומים, במחיר שסוכם: <bdi>{price}</bdi>.</> : "לא סוכם מחיר לחידוש, ולכן התקופה החדשה תופיע בתשלומים תחת ״חסר סכום״."} החידוש עצמו לא רושם שהתקבל תשלום.</p>
         </ConfirmDialog>
       </div>}
 

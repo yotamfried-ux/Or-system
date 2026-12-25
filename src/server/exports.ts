@@ -6,7 +6,7 @@ import { buildXlsx, type XlsxSheet } from "./xlsx";
 
 type Row = Record<string, unknown>;
 export interface ExportPayload {
-  kind: "customers" | "financial" | "subject_access";
+  kind: "customers" | "financial" | "subject_access" | "business";
   sections?: Record<string, Row[] | null>;
   columns: string[];
   filters: Record<string, unknown>;
@@ -55,7 +55,7 @@ const major = (minor: unknown): number => {
 };
 
 const sectionLabel: Record<string, string> = {
-  profile: "פרופיל", onboarding: "הצטרפות", memberships: "מנויים", payments: "תשלומים", consents: "הסכמות",
+  profile: "פרופיל", onboarding: "הצטרפות", memberships: "מנויים", payments: "תשלומים", charges: "חיובים", consents: "הסכמות",
   terms_signatures: "חתימות תקנון", health_declarations: "הצהרות בריאות", progress_metrics: "מדדים",
   protein_entries: "חלבון", checkins: "צ'ק-אין", pain_reports: "דיווחי כאב", workouts: "אימונים",
   chat_messages: "הודעות", media_files: "קבצים", privacy_requests: "בקשות פרטיות",
@@ -78,6 +78,28 @@ function subjectSheets(payload: ExportPayload): { sheets: XlsxSheet[]; rowCount:
     });
   }
   return { sheets, rowCount };
+}
+
+const workoutLabel: Record<string, string> = { completed: "בוצע", partial: "בוצע חלקית", in_progress: "התחיל ולא הסתיים", planned: "לא נרשם אימון" };
+/** The three sheets of the business overview. The rows are the ones its figures are counted from. */
+function businessSheets(payload: ExportPayload): { sheets: XlsxSheet[]; rowCount: number } {
+  const data = payload.report as unknown as { clients?: Row[]; payments?: Row[]; workouts?: Row[] } | undefined;
+  if (!data) throw new Error("invalid_payload");
+  const owed = (r: Row) => (r.owed as { minor: number; currency: string }[] | null) ?? [];
+  const other = (data.clients ?? []).some((r) => owed(r).some((o) => o.currency !== "ILS"));
+  const build: Record<string, () => XlsxSheet> = {
+    clients: () => ({ name: "מתאמנים", headers: ["שם", "מסלול", "מצב בסוף התקופה", "תחילת המסגרת", "סיום המסגרת", "אימונים שנותרו", "אימונים שבוצעו", "אימונים שמועדם עבר", "פתוח לתשלום היום (₪)", ...(other ? ["פתוח במטבע אחר"] : [])],
+      rows: data.clients!.map((r) => [r.name as string, (r.plan as string | null) ?? tierLabel[r.tier as string] ?? "בלי מסגרת", r.active ? "פעיל" : "לא פעיל", (r.starts_on as string | null) ?? null, (r.until as string | null) ?? null,
+        (r.remaining_sessions as number | null) ?? null, r.done as number, r.total as number, owed(r).filter((o) => o.currency === "ILS").reduce((n, o) => n + major(o.minor), 0),
+        ...(other ? [owed(r).filter((o) => o.currency !== "ILS").map((o) => `${major(o.minor)} ${o.currency}`).join(", ") || null] : [])]) }),
+    payments: () => ({ name: "תשלומים", headers: ["תאריך", "שם", "סוג", "סכום", "מטבע", "אמצעי", "מסלול", "אסמכתה"],
+      rows: data.payments!.map((r) => [r.on_date as string, r.name as string, r.kind === "refund" ? "החזר" : "תשלום", major(r.amount_minor), r.currency as string,
+        methodLabel[r.method as string] ?? String(r.method), (r.plan as string | null) ?? null, (r.reference as string | null) ?? null]) }),
+    workouts: () => ({ name: "אימונים", headers: ["תאריך", "שם", "אימון", "מצב"],
+      rows: data.workouts!.map((r) => [r.on_date as string, r.name as string, r.workout as string, workoutLabel[r.state as string] ?? String(r.state)]) }),
+  };
+  const sheets = payload.columns.map((c) => { if (!Object.hasOwn(build, c) || !data[c as keyof typeof data]) throw new Error("invalid_export_scope"); return build[c](); });
+  return { sheets, rowCount: sheets.reduce((n, x) => n + x.rows.length, 0) };
 }
 
 export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; rowCount: number } {
@@ -103,6 +125,8 @@ export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; ro
       ],
     };
   }
+
+  if (payload.kind === "business") return businessSheets(payload);
 
   const report = payload.report;
   if (!report) throw new Error("invalid_payload");
@@ -163,7 +187,7 @@ export function buildExportWorkbook(payload: ExportPayload): { bytes: Uint8Array
 
 export function exportFilename(kind: string, createdAt: string): string {
   const day = /^\d{4}-\d{2}-\d{2}/.exec(createdAt)?.[0] ?? "export";
-  const label = kind === "financial" ? "financial" : kind === "subject_access" ? "my-data" : "customers";
+  const label = kind === "financial" ? "financial" : kind === "subject_access" ? "my-data" : kind === "business" ? "business" : "customers";
   return `or-${label}-${day}.xlsx`;
 }
 

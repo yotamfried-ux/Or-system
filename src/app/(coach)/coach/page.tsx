@@ -49,7 +49,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
     const snap = await weekSnapshot(undefined, db, totalActive);
     const rows = await clientRows(pageClients, db);
     const handled = await handledToday(db);
-    const ends = await openEnds(db, s.caps.owner);
+    const ends = await openEnds(db, s.caps.owner, totalActive);
     return { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends };
   });
   const urgent=queue.urgent;
@@ -110,9 +110,10 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
           </>)}
           {!urgentOnly && <HandledList items={handled} />}
           </UndoProvider>
-          {!urgentOnly && (ends.leads > 0 || ends.privacy > 0 || ends.expired > 0 || ends.unplanned > 0) && (
+          {!urgentOnly && (ends.contact > 0 || ends.leads > 0 || ends.privacy > 0 || ends.expired > 0 || ends.unplanned > 0) && (
             <ul className="ct-also" aria-label="כדאי להשלים">
               {ends.privacy > 0 && <li><Link href="/coach/settings/privacy"><Icon name="shield" size={18} />{ends.privacy === 1 ? "בקשת פרטיות אחת ממתינה לטיפול" : <span><bdi className="num">{ends.privacy}</bdi> בקשות פרטיות ממתינות לטיפול</span>}</Link></li>}
+              {ends.contact > 0 && <li><Link href="/coach/reports?show=contact"><Icon name="chat" size={18} />{ends.contact === 1 ? "מתאמן אחד שכדאי לפנות אליו" : <span><bdi className="num">{ends.contact}</bdi> מתאמנים שכדאי לפנות אליהם</span>}</Link></li>}
               {ends.leads > 0 && <li><Link href="/coach/settings/leads?stage=new"><Icon name="inbox" size={18} />{ends.leads === 1 ? "פנייה חדשה מהאתר" : <span><bdi className="num">{ends.leads}</bdi> פניות חדשות מהאתר</span>}</Link></li>}
               {ends.names.map((c) => <li key={c.id}><Link href={`/coach/clients/${c.id}?tab=training#as-t`}><Icon name="list" size={18} /><span>אין תוכנית אימון ל<bdi>{c.name}</bdi></span></Link></li>)}
               {ends.unplanned > ends.names.length && <li><Link href="/coach/clients"><Icon name="users" size={18} /><span>ועוד <bdi className="num">{ends.unplanned - ends.names.length}</bdi> בלי תוכנית</span></Link></li>}

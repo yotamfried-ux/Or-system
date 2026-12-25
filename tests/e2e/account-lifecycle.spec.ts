@@ -1,3 +1,4 @@
+import { unfold } from "./coach-ui";
 import { createHash, randomUUID } from "node:crypto";
 import { expect, test, type Page } from "./test";
 import { createAccount, login, sql } from "./fixtures";
@@ -231,8 +232,9 @@ test("authenticator: private enrolment for the owner, then step-up verification;
   // Fifteen minutes later a payment asks for the code first, in place, and only then shows its fields.
   const later = () => sql(`update auth.sessions set factor_at=now()-interval '20 minutes' where user_id=${q(owner.id)} and aal='aal2'`);
   later();
-  await page.goto("/coach/reports");
-  const pay = page.locator("section[aria-labelledby=pay-add-t]"), code = pay.getByLabel("קוד מאפליקציית האימות");
+  await page.goto("/coach/reports?view=payments");
+  await unfold(page, "רישום תשלום שלא מופיע ברשימה");
+  const pay = page.locator("details#pay"), code = pay.getByLabel("קוד מאפליקציית האימות");
   await expect(pay.locator("#pay-amount")).toHaveCount(0);
   await code.fill("12");
   await pay.getByRole("button", { name: "אימות והמשך" }).click();
