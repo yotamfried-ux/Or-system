@@ -2,13 +2,13 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState, useTransition } from "react";
 import { attempt } from "@/lib/attempt";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, workoutTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { endAssignment, loadEnding } from "./assignment-actions";
 import "./assignment.css";
 
 function Dates({ rows }: { rows: { id: string; name: string; at: string }[] }) {
-  return <ul className="as-dates">{rows.map((w) => <li key={w.id}><b>{w.name}</b><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{formatTime(w.at)}</bdi></span></li>)}</ul>;
+  return <ul className="as-dates">{rows.map((w) => <li key={w.id}><b>{w.name}</b><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(w.at)}</bdi></span></li>)}</ul>;
 }
 
 export function EndAssignment({ id, program, client }: { id: string; program: string; client: string }) {

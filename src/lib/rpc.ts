@@ -81,9 +81,18 @@ const messages: Record<string, string> = {
   workout_bonus_limit: "אי אפשר להוסיף עוד בונוסים לאימון הזה.",
   cannot_swap_logged_exercise: "אי אפשר להחליף תרגיל שכבר נרשמו בו סטים.",
   invalid_workout_set_result: "בדקו את המשקל ואת החזרות או הזמן שהוזנו.",
-  booking_date_unavailable: "אי אפשר לקבוע אימון בתאריך הזה.",
+  booking_date_unavailable: "ביום הזה אין אימונים עם אור. בחרו יום אחר.",
   booking_interval: "השעה לא מתאימה למרווחים שנקבעו. בחרו שעה אחרת.",
-  outside_availability: "המועד מחוץ לשעות הפעילות. בחרו שעה אחרת.",
+  outside_availability: "האימון לא נכנס בשעות העבודה של אור. בחרו שעה אחרת.",
+  coach_time_taken: "השעה הזו כבר תפוסה אצל אור. בחרו שעה אחרת.",
+  approval_required: "כדי להזיז אימון עם אור צריך לכתוב לה.",
+  group_moves_with_coach: "אימון קבוצתי זז רק אצל אור. אפשר לכתוב לה.",
+  workout_time_required: "לאימון עם אור צריך לקבוע שעה.",
+  late_cancel_recorded: "הביטול נרשם פחות מ־48 שעות לפני האימון וניכה מפגש, ולכן אי אפשר להחזיר אותו. אפשר לקבוע אימון חדש.",
+  cancelled_date_passed: "המועד של האימון כבר עבר. אפשר לקבוע אותו שוב במועד אחר.",
+  group_calendar_requires_group_command: "האימון שייך לקבוצה. משנים אותו דרך הקבוצה.",
+  undo_changed_since: "משהו השתנה מאז, ולכן אי אפשר לבטל את הפעולה. רעננו את העמוד.",
+  invalid_undo: "אי אפשר לבטל את הפעולה. רעננו את העמוד.",
   reschedule_notice_required: "המועד קרוב מדי לשינוי. פנו לאור.",
   calendar_revision_or_state_conflict: "האימון השתנה בינתיים. רעננו ונסו שוב.",
   calendar_workout_not_planned: "האימון הזה כבר התחיל, הסתיים או בוטל. רעננו את העמוד.",
@@ -193,3 +202,6 @@ export function toActionError(error: { code?: string; message?: string } | null 
   const key = error?.message && messages[error.message] ? error.message : error?.code === "PT429" ? "rate_limited" : "unknown";
   return { ok: false, code: key === "unknown" ? (error?.code ?? "unknown") : key, message: messages[key] ?? "הפעולה לא הושלמה. נסו שוב; אם זה חוזר, פנו לאור." };
 }
+
+/** The words for a reason that the database gave as a value rather than as an error. */
+export const messageOf = (reason: string) => toActionError({ message: reason }).message;

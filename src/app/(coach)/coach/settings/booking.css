@@ -1,0 +1,12 @@
+/* Working hours, moving and cancelling, closed days */
+.bs-week { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-row); overflow: clip; } .bs-week > li + li { border-top: 1px solid var(--line); }
+.bs-day { display: grid; grid-template-columns: 72px minmax(0, 1fr) 24px; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.bs-day:hover { background: var(--surface-2); } .bs-day > span { display: flex; flex-wrap: wrap; gap: 4px 16px; } .bs-day svg { color: var(--ink-3); }
+.bs-edit { display: grid; gap: 12px; padding: 4px 16px 16px; }
+.bs-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 44px; } .bs-row > :first-child { flex: 1 1 160px; min-width: 0; }
+.bs-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; align-items: end; }
+.bs-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.bs-copy { justify-self: start; }
+.bs-list { list-style: none; margin: 0; padding: 0; } .bs-list > li { padding-block: 8px; } .bs-list > li + li { border-top: 1px solid var(--line); }
+.bs-see { background: var(--surface-2); border-radius: var(--r-row); padding: 16px; display: grid; gap: 6px; } .bs-see h3 { font-size: 15px; } .bs-see p { margin: 0; }
+.bs-fact { display: flex; gap: 12px; align-items: flex-start; } .bs-fact svg { flex: none; margin-top: 3px; color: var(--ink-2); } .bs-fact p { margin: 0; }

@@ -6,12 +6,14 @@ import { asUser } from "@/server/trainee";
 import { remindersNow } from "./reminders";
 import { trackingNow } from "./tracking";
 import { OldAnchor } from "./old-anchor";
+import { closedNow } from "./closed";
+import { hoursNow } from "./hours";
+import { movesNow } from "./moves";
 import { sections, type Section } from "./sections";
-import { trainingNow } from "./training";
 import { pricesNow } from "./prices";
+import { trainingNow } from "./training";
 
 export const metadata = { title: "הגדרות" };
-type Now = { version: number | null; prices: string };
 const from: Record<string, Section["key"]> = { stage: "leads", leads: "leads", booking: "moves", history: "moves", catalog: "prices", privacyQueue: "privacy" };
 
 /** One short list. Each line says what holds now, and the page behind it changes it. */
@@ -20,13 +22,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const old = Object.keys(from).find((k) => typeof sp[k] === "string");
   if (old) redirect(`/coach/settings/${from[old]}?${new URLSearchParams(Object.entries(sp).filter((x): x is [string, string] => typeof x[1] === "string"))}`);
-  const now = s.caps.owner ? await asUser(async (db) => ({ ...(await db.query<Pick<Now, "version">>(`
-    select (or_private.setting_page('booking',0)->'current'->>'version')::int as version`)).rows[0], prices: await pricesNow(db) })).catch(() => null) : null;
-  const mine = await asUser(async (db) => ({ reminders: await remindersNow(db), tracking: await trackingNow(db) })).catch(() => ({}));
-  const value: Partial<Record<Section["key"], React.ReactNode>> = { ...mine, training: await trainingNow().catch(() => null), ...(now && {
-    moves: now.version ? "לפי הכללים ששמרת" : "כללי ברירת המחדל",
-    prices: now.prices,
-  }) };
+  const [mine, own] = await Promise.all([
+    asUser(async (db) => ({ reminders: await remindersNow(db), tracking: await trackingNow(db) })).catch(() => ({})),
+    s.caps.owner ? asUser(async (db) => ({ hours: await hoursNow(db), moves: await movesNow(db), closed: await closedNow(db), prices: await pricesNow(db) })).catch(() => ({})) : {},
+  ]);
+  const value: Partial<Record<Section["key"], React.ReactNode>> = { ...mine, training: await trainingNow().catch(() => null), ...own };
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 720, marginInline: "auto", width: "100%" }}>
       <OldAnchor />

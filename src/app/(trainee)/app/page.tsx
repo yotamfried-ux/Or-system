@@ -12,7 +12,7 @@ import { redirect } from "next/navigation";
 import { requireTrainee, serviceAccess } from "@/lib/session";
 import { ServicePending } from "./service-pending";
 import { requestDb } from "@/lib/db/server";
-import { dayShort, formatDate, formatShortDate, formatTime, localDate, localMidnightUtc, localRangeToUtc, weekRange } from "@/lib/dates";
+import { dayShort, formatDate, formatShortDate, localDate, localMidnightUtc, localRangeToUtc, weekRange, workoutTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekDial } from "@/components/ui/week-dial";
@@ -100,7 +100,7 @@ export default async function TraineeHome() {
             <>
               <span className={`chip ${isToday ? "chip--now" : "chip--schedule"}`} style={{ justifySelf: "start" }}><Sunrise size={16} />{isToday ? "האימון של היום" : next.state === "in_progress" ? "אימון שהתחלת" : `האימון הבא · ${formatDate(next.scheduled_at, { weekday: "long" })}`}</span>
               <h2 id="next-t" className="display">{nextName}</h2>
-              <p className="th-hero__meta"><Icon name="clock" size={18} />{!isToday && <span>{formatShortDate(next.scheduled_at)} ·</span>}<span className="num"><bdi>{formatTime(next.scheduled_at)}</bdi></span></p>
+              <p className="th-hero__meta"><Icon name="clock" size={18} />{!isToday && <span>{formatShortDate(next.scheduled_at)} ·</span>}<span className="num"><bdi>{workoutTime(next.scheduled_at)}</bdi></span></p>
               {lastCoach?.[0] && <p className="th-note"><Icon name="chat" size={18} /><span><b>מאור:</b> {lastCoach[0].body}</span></p>}
               <StartWorkoutButton calendarWorkoutId={next.id} resume={next.state === "in_progress"} />
             </>
@@ -117,7 +117,7 @@ export default async function TraineeHome() {
                 <li key={c.id}>
                   <span className="th-later__day"><b>{formatDate(c.scheduled_at, { weekday: "long" })}</b><span className="num">{formatShortDate(c.scheduled_at)}</span></span>
                   <span className="th-later__what">{names[i + 1]}</span>
-                  <span className="num th-later__time"><bdi>{formatTime(c.scheduled_at)}</bdi></span>
+                  <span className="num th-later__time"><bdi>{workoutTime(c.scheduled_at)}</bdi></span>
                 </li>
               ))}
             </ul>

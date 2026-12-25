@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
 import { attentionQueue, handledToday, openEnds, type QueueItem, coachClientCounts, coachClientPage, todayAgenda, weekSnapshot } from "@/lib/coach";
-import { formatDate, formatTime, greeting } from "@/lib/dates";
+import { formatDate, greeting, workoutTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { UndoProvider } from "@/components/ui/undo-bar";
 import { HandledList, WorkRow } from "./work-list";
@@ -103,7 +103,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
           <UndoProvider>
           {queue.total === 0 ? (
             <div className="empty"><Icon name="check" size={28} /><h3>{urgentOnly?"אין כרגע דיווחים דחופים":"אין כרגע משהו שמחכה לך"}</h3>
-              {!urgentOnly && <p>{next ? <>המפגש הבא: <Link href={next.href}><bdi>{next.title}</bdi>, <bdi className="num">{formatTime(next.at)}</bdi></Link></> : "הודעות, דיווחי כאב, שאלונים, אימונים שהסתיימו או השתנו ומסגרות שמסתיימות יופיעו כאן."}</p>}</div>
+              {!urgentOnly && <p>{next ? <>המפגש הבא: <Link href={next.href}><bdi>{next.title}</bdi>, <bdi className="num">{workoutTime(next.at)}</bdi></Link></> : "הודעות, דיווחי כאב, שאלונים, אימונים שהסתיימו או השתנו ומסגרות שמסתיימות יופיעו כאן."}</p>}</div>
           ) : (<>
             <ol className="queue">{open.map(row)}</ol>
             {folded.length > 0 && <details className="ct-more"><summary>עוד <bdi className="num">{folded.length}</bdi>{folded.every((q)=>q.kind==="workout") && " אימונים שהסתיימו"}</summary><ol className="queue">{folded.map(row)}</ol></details>}
@@ -130,7 +130,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
             <ul className="ct-agenda">
               {agenda.items.map((e) => (
                 <li key={e.id} className={e.kind === "group" ? "is-group" : ""}>
-                  <time className="num" dateTime={e.at}>{formatTime(e.at)}</time>
+                  <time className="num" dateTime={e.at}>{workoutTime(e.at)}</time>
                   <div><Link href={e.href}>{e.title}</Link><span className="meta">{e.kind === "group" ? "אימון קבוצתי" : "אימון אישי"}{e.state === "completed" ? " · בוצע · לפירוט" : e.state === "partial" ? " · בוצע חלקית · לפירוט" : e.state === "in_progress" ? " · בביצוע" : ""}</span></div>
                 </li>
               ))}
