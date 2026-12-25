@@ -53,7 +53,7 @@ async function submit(operation:"save"|"publish"|"restore",page:number,form:Form
     // Publishing starts from what is stored, so the newer draft can be shown at once. An edit would overwrite it.
     return operation==="publish"?{ok:false,refresh:true,text:"הטיוטה או המספרים השתנו בינתיים. העמוד מציג עכשיו את הגרסה העדכנית. בדקי אותה ואשרי שוב."}:{ok:false,text:changed};
   }
-  return redirect(`/coach/settings/booking?booking=${operation==="publish"?"published":"saved"}#bk-t`);
+  return redirect(`/coach/settings/moves?booking=${operation==="publish"?"published":"saved"}#bk-t`);
 }
 
 function Summary({settings}:{settings:BookingSettings}) {
@@ -152,9 +152,9 @@ export async function BookingEditor({snapshot,status,page}:{snapshot:BookingSnap
         </KeepForm>}
       </details>)}
       {(page>1||snapshot.total>10)&&<nav aria-label="גרסאות מדיניות" className="row">
-        {page>1&&<Link href={`/coach/settings/booking?history=${page-1}#bk-t`}>הקודם</Link>}
+        {page>1&&<Link href={`/coach/settings/moves?history=${page-1}#bk-t`}>הקודם</Link>}
         <span>עמוד {page}</span>
-        {page*10<snapshot.total&&<Link href={`/coach/settings/booking?history=${page+1}#bk-t`}>הבא</Link>}
+        {page*10<snapshot.total&&<Link href={`/coach/settings/moves?history=${page+1}#bk-t`}>הבא</Link>}
       </nav>}
     </details>
   </>;

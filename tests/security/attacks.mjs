@@ -62,7 +62,7 @@ test("break-in attempts", { skip: !app && "OR_TEST_APP_URL not set" }, async (t)
   await t.test("other people's pages stay closed, including router-data requests and middleware-bypass headers", async () => {
     const paths = [`/coach/clients/${rel}`, `/coach/clients/${rel}?tab=membership`, `/coach/clients/${rel}?tab=tracking`, `/coach/messages/${rel}`,
       `/coach/programs/${ids.program}`, `/app/workout/${ids.workout}`, `/app/checkin/${ids.checkin}`, "/coach", "/coach/clients", "/coach/reports",
-      "/coach/settings", "/coach/settings/privacy", "/coach/website-preview", `/api/v1/owner/customers`, `/api/v1/owner/customers?mode=count`];
+      "/coach/settings", "/coach/settings/privacy", `/api/v1/owner/customers`, `/api/v1/owner/customers?mode=count`];
     const headers = [{}, { rsc: "1" }, { rsc: "1", "next-router-prefetch": "1" }, { "x-middleware-subrequest": "src/middleware:src/middleware:src/middleware:src/middleware:src/middleware" }];
     for (const [who, token] of [["visitor", null], ["stranger", stranger.token], ["second coach", rival.token], ["peer trainee", peer.token]])
       for (const path of paths) for (const extra of headers) {

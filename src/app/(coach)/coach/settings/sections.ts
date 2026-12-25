@@ -1,16 +1,18 @@
 import type { IconName } from "@/components/ui/icons";
 
-export type Section = { key: "training" | "booking" | "prices" | "business" | "alerts" | "leads" | "privacy"; title: string; about: string; icon: IconName; owner: boolean };
+export type Section = { key: "hours" | "moves" | "closed" | "reminders" | "tracking" | "training" | "prices" | "leads" | "privacy"; title: string; about: string; icon: IconName; owner: boolean;
+  /** Reached from the home page while something waits there, and not part of the settings list. */ unlisted?: true };
 export const sections: Section[] = [
-  { key: "training", title: "אימונים ומעקב", about: "סטים, חזרות ומנוחה קבועים, מדידות ושאלונים", icon: "dumbbell", owner: false },
-  { key: "booking", title: "הזמנות וביטולים", about: "שעות פתוחות, הזזה וביטול", icon: "calendar", owner: true },
-  { key: "prices", title: "מחירון", about: "מסלולים ומחירים", icon: "card", owner: true },
-  { key: "business", title: "פרטי העסק והאתר", about: "שם, טלפון, דף הנחיתה ותמונות", icon: "globe", owner: true },
-  { key: "alerts", title: "התראות ושעות שקט", about: "מתי לא שולחים התראות", icon: "clock", owner: true },
-  { key: "leads", title: "פניות מהאתר", about: "מי השאירה פרטים, ומה המצב", icon: "inbox", owner: true },
-  { key: "privacy", title: "פרטיות ומשפטי", about: "מסמכים בתוקף, בקשות פרטיות ונתוני שימוש", icon: "shield", owner: false },
+  { key: "moves", title: "הזזה וביטול", about: "מי מזיזה אימון, ועד מתי", icon: "calendar", owner: true },
+  { key: "tracking", title: "מעקב ומדידות", about: "שאלונים קבועים ותדירות מדידות", icon: "chart", owner: false },
+  { key: "training", title: "ברירות מחדל לאימון", about: "סטים, חזרות ומנוחה בתרגיל חדש", icon: "dumbbell", owner: false },
+  { key: "prices", title: "מחירון", about: "מסלולים, מחירים ומה כלול", icon: "card", owner: true },
+  { key: "leads", title: "פניות מהאתר", about: "מי השאירה פרטים, ומה המצב", icon: "inbox", owner: true, unlisted: true },
+  { key: "privacy", title: "בקשות פרטיות", about: "בקשות של מתאמנים לגבי המידע שלהם", icon: "shield", owner: true, unlisted: true },
 ];
 /** Where the parts of the one long page went. Old links still arrive. */
 export const moved: Record<string, Section["key"]> = {
-  "followup": "training", "bk-t": "booking", "catalog": "prices", "lp-t": "business", "bp-t": "business", "nt-t": "alerts", "ld-t": "leads", "privacyQueue": "privacy", "leg-t": "privacy", "pi-t": "privacy",
+  "followup": "tracking", "bk-t": "moves", "catalog": "prices", "ld-t": "leads", "privacyQueue": "privacy", "pi-t": "privacy",
 };
+/** Section names from before the list was shortened. */
+export const renamed: Record<string, Section["key"] | ""> = { booking: "moves", business: "", alerts: "", website: "" };

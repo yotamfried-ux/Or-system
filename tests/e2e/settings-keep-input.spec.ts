@@ -2,7 +2,7 @@ import { expect, test, type Page } from "./test";
 import { reflow } from "../accessibility/check";
 import { coachAndTrainee, login, sql } from "./fixtures";
 
-// Only refused values are sent from the shared settings (booking policy, landing page), so other tests are not affected.
+// Only refused values are sent from the shared settings (booking policy), so other tests are not affected.
 async function owner(page: Page, section: string) {
   const { coach } = await coachAndTrainee();
   sql(`insert into or_private.owner_grants(profile_id) values('${coach.id}') on conflict do nothing`);
@@ -13,37 +13,9 @@ async function owner(page: Page, section: string) {
 }
 const guide = (page: Page) => page.locator("[data-required-guide]");
 
-test("a refused landing page draft marks the field and keeps the text", async ({ page }) => {
-  test.setTimeout(90000);
-  await owner(page, "business");
-  const rows = () => sql("select md5(string_agg(d::text,'')) from public.landing_drafts d"), before = rows();
-  const s = page.locator("section[aria-labelledby=lp-t]");
-  await s.locator("summary", { hasText: "עריכת דף הנחיתה" }).click();
-  await s.locator("[name='about.body']").fill("טקסט ארוך שכתבתי עכשיו");
-  const save = s.getByRole("button", { name: "שמירת טיוטה" });
-  for (const [name, wrong, text] of [["contact.phone", "abc", "מספר עם ספרות"], ["contact.instagram", "@or", "בלי @"], ["plan0", "Premium 3", "אותיות קטנות"], ["object0", "x.jpg", "landing/"]]) {
-    const field = s.locator(`[name="${name}"]`), was = await field.inputValue();
-    await field.evaluate((e: HTMLInputElement) => { for (let d = e.closest("details"); d; d = d.parentElement!.closest("details")) d.open = true; });
-    await field.fill(wrong);
-    await save.click();
-    await expect(guide(page)).toContainText(text);
-    await expect(field).toBeFocused();
-    await expect(field).toHaveValue(wrong);
-    await expect(s.locator("[name='about.body']")).toHaveValue("טקסט ארוך שכתבתי עכשיו");
-    await field.fill(was);
-  }
-  await s.locator("[name='order.about']").selectOption("1");
-  await s.locator("[name='order.services']").selectOption("1");
-  await save.click();
-  await expect(guide(page)).toContainText("כבר נבחר");
-  await expect(s.locator("[name='order.services']")).toHaveValue("1");
-  await reflow(page, "refused landing draft");
-  expect(rows()).toBe(before);
-});
-
 test("a refused booking policy marks the field and keeps the values", async ({ page }) => {
   test.setTimeout(90000);
-  await owner(page, "booking");
+  await owner(page, "moves");
   const before = sql("select count(*) from business_setting_versions");
   const s = page.locator("section[aria-labelledby=bk-t]");
   await s.locator("summary", { hasText: "עריכת טיוטת" }).click();

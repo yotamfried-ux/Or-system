@@ -470,3 +470,16 @@ begin
 end $$;
 revoke all on function or_private.undo_charge_change(uuid) from public, anon;
 grant execute on function or_private.undo_charge_change(uuid) to authenticated;
+
+-- A copy of a person's own data includes what was expected of them.
+do $$
+declare
+  body text := pg_get_functiondef('or_private.subject_access_payload(uuid)'::regprocedure);
+  was text := '''consents'', (select jsonb_agg(jsonb_build_object(''purpose''';
+begin
+  if (length(body) - length(replace(body, was, ''))) <> length(was) then raise exception 'subject_access_payload changed'; end if;
+  execute replace(body, was, '''charges'', (select jsonb_agg(jsonb_build_object(''period_from'', c.period_from, ''period_to'', c.period_to,
+      ''due_on'', c.due_on, ''amount_minor'', c.amount_minor, ''currency'', c.currency, ''cancelled'', c.cancelled_at is not null) order by c.due_on)
+      from public.membership_charges c where c.relationship_id in (select id from rel)),
+    ' || was);
+end $$;
