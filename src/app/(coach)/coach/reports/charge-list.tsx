@@ -102,7 +102,7 @@ function ChargeRow({ c, today, confirmed, named = true }: Shared & { c: Charge }
       {known && <b className="ch-row__sum num"><bdi>{money(expected, currency)}</bdi></b>}
       <div className="ch-row__act">
         {known ? <>
-          <button type="button" className="btn btn--sm btn--primary" disabled={pending} onClick={() => receive(true)} aria-label={`התקבל: ${c.name}, ${money(expected, currency)}`}>{pending && !step ? "רושמת…" : "התקבל"}</button>
+          <button type="button" className="btn btn--sm btn--primary" disabled={pending} onClick={() => receive(true)}>{pending && !step ? "רושמת…" : "התקבל"}<span className="sr-only">: {c.name}, {money(expected, currency)}</span></button>
           <button type="button" className="btn btn--sm btn--ghost" aria-expanded={step === "other"} aria-controls={id} onClick={() => { setError(""); setStep(step === "other" ? "" : "other"); }}>שינוי<span className="sr-only">: סכום, תאריך או אמצעי אחר עבור {c.name}</span></button>
         </> : <button type="button" className="btn btn--sm btn--quiet" aria-expanded={step === "amount"} aria-controls={id} onClick={() => { setError(""); setStep(step === "amount" ? "" : "amount"); }}>קביעת סכום<span className="sr-only"> עבור {c.name}</span></button>}
         {c.asked && <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => answer("none")}>לא צריך<span className="sr-only"> לגבות מ{c.name}</span></button>}
