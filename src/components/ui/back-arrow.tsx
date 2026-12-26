@@ -16,6 +16,8 @@ function before(history: History, area: string): Entry | undefined {
 /** Back to the page before, as it was left. Without one (a direct link, or a browser that does not tell) it is a link to `parent`. */
 export function BackArrow({ parent }: { parent: string }) {
   return <Link className="page-back" href={parent} aria-label="חזרה" onNavigate={(e) => {
+    // A part of the page it leads to: the way back is the page itself.
+    if (new URL(parent, location.href).pathname === location.pathname) return;
     const history = (window as unknown as { navigation?: History }).navigation;
     const page = history && before(history, "/" + parent.split("/")[1]);
     if (!page) return;
