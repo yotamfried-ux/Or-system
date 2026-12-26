@@ -170,7 +170,7 @@ test("a frozen membership says so, and until when",async({page})=>{
 
 test("Or sees on her page that a trainee moved a workout, and then that it was cancelled",async({page,browser,baseURL},info)=>{
   const {coach,trainee,relationshipId:rel}=await coachAndTrainee(); skipTour(rel); const w=await workoutToday(coach,rel);
-  await login(page,trainee); await page.goto("/app/calendar"); await page.waitForLoadState("networkidle");
+  await login(page,trainee); await page.goto("/app/program"); await page.waitForLoadState("networkidle");
   const change=page.getByRole("button",{name:"הזזה או ביטול"}).first();
   await change.click(); await page.locator(`#mv-d-${w.calendarId}`).fill(day(3)); await page.locator(`#mv-t-${w.calendarId}`).fill("10:15");
   await page.getByRole("button",{name:"הזזה למועד החדש"}).click(); await expect(page.getByRole("dialog")).toHaveCount(0);

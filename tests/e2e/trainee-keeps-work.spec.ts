@@ -92,7 +92,7 @@ test("a wrong value is marked at its own field",async({page})=>{
 test("a workout from yesterday: one that ran past midnight is offered, one that was missed is named so",async({page})=>{
   const {coach,trainee,relationshipId:rel}=await coachAndTrainee(); skipTour(rel); const w=await workoutToday(coach,rel);
   sql(`set session_replication_role=replica; update calendar_workouts set scheduled_at=now()-interval '26 hours' where id='${w.calendarId}'`);
-  await login(page,trainee); await page.goto("/app/calendar");
+  await login(page,trainee); await page.goto("/app/program?part=history");
   const history=page.locator("section[aria-labelledby=history]");
   await expect(history).toContainText("לא בוצע"); await expect(history).not.toContainText("מתוכנן");
   await rpc(trainee.client,"open_workout_v1",{p_calendar_workout_id:w.calendarId});
@@ -105,7 +105,7 @@ test("a group session is not offered for moving, and a package that ended is not
   const g=randomUUID();
   await rpc(coach.client,"create_group_session_v1",{p_id:g,p_label:"קבוצת בדיקה",p_scheduled_at:new Date(Date.now()+3*86400000).toISOString(),p_time_zone:TZ});
   await rpc(coach.client,"enroll_group_session_v1",{p_group_session_id:g,p_assignment_id:w.assignmentId,p_workout_key:"A",p_request_id:randomUUID()});
-  await login(page,trainee); await page.goto("/app/calendar");
+  await login(page,trainee); await page.goto("/app/program");
   const row=page.getByRole("listitem").filter({hasText:"מפגש קבוצתי"});
   await expect(row).toHaveCount(1); await expect(row.getByRole("button")).toHaveCount(0);
   sql(`set session_replication_role=replica; update coach_trainees set origin='self_registration' where id='${rel}'; update memberships set status='expired',starts_on=current_date-95,ends_on=current_date-5 where relationship_id='${rel}'`);

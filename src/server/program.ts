@@ -90,18 +90,7 @@ export const readProgram = (id: string): Promise<InUse | null> => read(async (db
   const exercises = [...new Set(found.workouts.flatMap((w) => w.groups.flatMap((g) => g.exercises.map((e) => e.exercise_id))))];
   const [names, sets] = await Promise.all([
     db.query<{ id: string; name_en: string | null }>("select id, name_en from public.exercises where id=any($1::uuid[])", [exercises]),
-    // The same choice of the last time as inside a workout (or_private.previous_exercise_sets_v2).
-    db.query<{ exercise_id: string; weight_kg: string | null; reps: number | null; seconds: number | null }>(`
-      with last as (
-        select distinct on (i.exercise_id) i.exercise_id, s.id from public.workout_sessions s join public.workout_items i on i.session_id=s.id
-        where s.relationship_id=$1 and s.finished_at is not null and i.exercise_id=any($2::uuid[])
-          and exists(select from public.workout_sets p where p.session_id=s.id and p.item_id=i.id and p.completed)
-        order by i.exercise_id, s.finished_at desc, s.id desc)
-      select l.exercise_id, p.weight_kg, p.reps, p.seconds from last l join public.workout_items i on i.session_id=l.id and i.exercise_id=l.exercise_id
-      join public.workout_sets p on p.session_id=i.session_id and p.item_id=i.id and p.completed
-      order by i.group_order, i.exercise_order, p.ordinal`, [id, exercises]),
+    db.query<{ exercise_id: string; last_sets: DoneSet[] }>("select exercise_id, last_sets from or_private.exercise_history($1,$2,now())", [id, exercises]),
   ]);
-  const previous = new Map<string, DoneSet[]>();
-  for (const s of sets.rows) previous.set(s.exercise_id, [...(previous.get(s.exercise_id) ?? []), { weightKg: s.weight_kg === null ? null : Number(s.weight_kg), reps: s.reps, seconds: s.seconds }]);
-  return { ...found, english: new Map(names.rows.map((e) => [e.id, e.name_en ?? ""])), previous };
+  return { ...found, english: new Map(names.rows.map((e) => [e.id, e.name_en ?? ""])), previous: new Map(sets.rows.map((e) => [e.exercise_id, e.last_sets])) };
 });

@@ -67,6 +67,7 @@ html:has(.shell) { scroll-padding-top: 96px; }
 .th-hero h2 { font-size: clamp(28px, 3.6vw, 38px); }
 .th-hero__meta { display: flex; gap: 6px; align-items: center; font-weight: 600; color: var(--ink); }
 .th-note { display: flex; gap: 10px; align-items: flex-start; background: rgba(255, 255, 255, .8); border-radius: var(--r-row); padding: 12px 14px; font-size: 15px; }
+.th-note svg { flex: none; margin-top: 2px; }
 .th-task { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; }
 .th-task > div { display: grid; }
 

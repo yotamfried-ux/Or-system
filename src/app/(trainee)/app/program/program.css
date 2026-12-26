@@ -66,4 +66,5 @@
 .pr-ex p { margin: 0; } .pr-ex b { color: var(--ink); }
 .pr-ex img, .pr-ex__none { width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--line); background: #fff; object-fit: cover; }
 .pr-ex__none { display: grid; place-items: center; color: var(--ink-3); background: var(--sky); }
+.pr-ex__one { white-space: nowrap; }
 .pr-linked { border-inline-start: 4px solid var(--mid-2); padding-inline-start: 12px; margin-block: 8px; }

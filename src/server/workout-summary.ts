@@ -35,14 +35,8 @@ export async function workoutSummary(calendarWorkoutId: string): Promise<Workout
           jsonb_agg(jsonb_build_object('weightKg',w.weight_kg,'reps',w.reps,'seconds',w.seconds)) as sets
         from public.workout_items i join public.workout_sets w on w.session_id=i.session_id and w.item_id=i.id and w.completed
         where i.session_id=$1 group by i.exercise_id order by min(i.group_order*100+i.exercise_order)`, [s.id]),
-      db.query<{ id: string } & Before>(`
-        select id, max(weight_kg)::float8 as weight, max(reps) as reps, max(seconds) as seconds,
-          jsonb_agg(jsonb_build_object('weightKg',weight_kg,'reps',reps,'seconds',seconds)) filter (where turn=1) as last
-        from (select i.exercise_id as id, w.weight_kg, w.reps, w.seconds, dense_rank() over (partition by i.exercise_id order by p.finished_at desc, p.id desc) as turn
-          from public.workout_sessions p join public.workout_items i on i.session_id=p.id
-          join public.workout_sets w on w.session_id=p.id and w.item_id=i.id and w.completed
-          where p.relationship_id=$2 and p.finished_at<$3 and i.exercise_id in (select exercise_id from public.workout_items where session_id=$1)) x
-        group by id`, [s.id, s.rel, s.started_at]),
+      db.query<{ id: string } & Before>(`select exercise_id as id, last_sets as last, weight_kg::float8 as weight, reps, seconds
+        from or_private.exercise_history($1,array(select exercise_id from public.workout_items where session_id=$2),$3)`, [s.rel, s.id, s.started_at]),
     ]);
     return { s, mine: mine.rows, past: new Map(past.rows.map((r) => [r.id, r])) };
   }, { readOnly: true });

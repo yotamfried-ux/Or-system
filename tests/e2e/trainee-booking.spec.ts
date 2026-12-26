@@ -21,14 +21,14 @@ async function setup(page: Page, rules: object, kind = "coach") {
     insert into calendar_workouts(id,relationship_id,assignment_id,workout_key,scheduled_at,time_zone,kind,duration_minutes)
       select gen_random_uuid(),'${other.rel}','${s.assignmentId}','A',timezone('${TZ}',date '${day(6)}'+time '09:00'),'${TZ}','coach',60;`);
   await login(page, trainee);
-  await page.goto("/app/calendar");
+  await page.goto("/app/program");
   return { coach, trainee, relationshipId, id: s.calendarId, assignmentId: s.assignmentId, other };
 }
 const open = async (page: Page) => { await page.waitForLoadState("networkidle"); await page.getByRole("button", { name: "הזזה או ביטול" }).click(); await expect(dialog(page).getByText("טוען…")).toHaveCount(0); };
 
 test("only the coach moves: the screen says to write to her, and cancelling stays open", async ({ page }) => {
   const { id } = await setup(page, { approval_required: true });
-  await expect(page.getByRole("region", { name: "בהמשך" })).toContainText("עם אור");
+  await expect(page.locator(".pr-week")).toContainText("עם אור");
   await open(page);
   await expect(dialog(page)).toContainText("כדי להזיז אימון עם אור צריך לכתוב לה");
   await expect(dialog(page).getByLabel("תאריך")).toHaveCount(0);
@@ -77,19 +77,19 @@ test("only hours that the server accepts are offered, and a day without any says
   await d.getByRole("button", { name: "הזזה למועד החדש" }).click();
   await expect(d).toHaveCount(0);
   expect(row(id)).toBe(`planned true ${day(7)} 09:00`);
-  await expect(page.getByRole("region", { name: "בהמשך" })).toContainText("09:00");
+  await expect(page.locator(".pr-week")).toContainText("09:00");
 });
 
 test("a workout alone moves to any day, also without an hour", async ({ page }) => {
   const { id } = await setup(page, { approval_required: true, modes: { personal: { horizon_days: 1, reschedule_notice_minutes: 43200 } } }, "self");
-  await expect(page.getByRole("region", { name: "בהמשך" })).toContainText("אימון עצמאי");
+  await expect(page.locator(".pr-week")).toContainText("אימון עצמאי");
   await open(page);
   await dialog(page).getByLabel("תאריך").fill(day(40));
   await dialog(page).getByLabel("שעה").fill("");
   await dialog(page).getByRole("button", { name: "הזזה למועד החדש" }).click();
   await expect(dialog(page)).toHaveCount(0);
   expect(row(id)).toBe(`planned false ${day(40)} 23:59`);
-  await expect(page.getByRole("region", { name: "בהמשך" })).toContainText("בלי שעה");
+  await expect(page.locator(".pr-week")).toContainText("בלי שעה");
   await page.goto("/app");
   await expect(page.locator("main")).not.toContainText("23:59");
 });
@@ -100,7 +100,7 @@ test("a group workout says who sets its time", async ({ page }) => {
   await rpc(coach.client, "create_group_session_v1", { p_id: group, p_label: "קבוצת בדיקה", p_scheduled_at: sql(`select to_char(scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') from calendar_workouts where id='${id}'`), p_time_zone: TZ });
   sql(`insert into group_session_participants(group_session_id,relationship_id,calendar_workout_id,request_id) values('${group}','${relationshipId}','${id}','${randomUUID()}')`);
   await page.reload();
-  await expect(page.getByRole("region", { name: "בהמשך" })).toContainText("את המועד קובעת אור");
+  await expect(page.locator(".pr-week")).toContainText("את המועד קובעת אור");
   await expect(page.getByRole("button", { name: "הזזה או ביטול" })).toHaveCount(0);
 });
 
@@ -113,15 +113,26 @@ test("each row gives its text the whole width of a phone, with the buttons below
       select gen_random_uuid(),relationship_id,assignment_id,'A',timezone('${TZ}',d+t),'${TZ}',k,s,60 from calendar_workouts,
         (values (date '${day(0)}',time '23:30','coach','planned'),(date '${day(1)}',time '18:00','self','planned'),(date '${day(-2)}',time '09:00','coach','completed')) v(d,t,k,s) where id='${id}';`);
   await page.reload();
-  const rows = page.locator(".tc-row");
-  await expect(rows).toHaveCount(4);
-  for (const width of [320, 390, 768, 1440]) {
+  // Those of this week stand on its line, always one below the other. The others are rows of a list, here and in the history.
+  const cards = page.locator(".path__card"), rows = page.locator(".tc-row");
+  // On Sunday and on Monday the one of two days ago belongs to the week before.
+  await expect(cards.or(rows)).toHaveCount(new Date(day(0) + "T00:00:00Z").getUTCDay() < 2 ? 3 : 4);
+  const fits = async () => { for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    for (const card of await cards.all()) {
+      const [text, acts] = await Promise.all([card.locator(".tc-row__what").boundingBox(), card.locator(".tc-row__acts").boundingBox()]);
+      if (acts) expect(acts.y).toBeGreaterThan(text!.y + text!.height);
+    }
     for (const row of await rows.all()) {
       const [r, text, acts] = await Promise.all([row.boundingBox(), row.locator(".tc-row__what").boundingBox(), row.locator(".tc-row__acts").boundingBox()]);
-      if (width < 600) { expect(text!.width).toBeGreaterThan(r!.width - 1); expect(acts!.y).toBeGreaterThan(text!.y + text!.height); }
+      if (width < 600 || (await row.locator("..").boundingBox())!.width < 620) { expect(text!.width).toBeGreaterThan(r!.width - 1); expect(acts!.y).toBeGreaterThan(text!.y + text!.height); }
       else expect(acts!.y).toBeLessThan(text!.y + text!.height);
     }
-  }
-  await auditState(page, "trainee calendar rows"); await reflow(page, "trainee calendar rows");
+  } };
+  await fits();
+  await auditState(page, "trainee week and list"); await reflow(page, "trainee week and list");
+  await page.goto("/app/program?part=history");
+  await expect(rows).toHaveCount(1);
+  await fits();
+  await auditState(page, "trainee history"); await reflow(page, "trainee history");
 });
