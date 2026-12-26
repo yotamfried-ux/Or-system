@@ -10,3 +10,7 @@ export const strengthMonths = (id: string) => asUser(async (db) => (await db.que
 /** One exercise over time: the heaviest weight of each day on which it was done. */
 export const strengthDays = (id: string, exercise: string) => asUser(async (db) => (await db.query<Known>(`
   select day::text as date, weight::float8 as value from or_private.strength_days($1,$2)`, [id, exercise])).rows, { readOnly: true });
+
+/** Whether any workout was finished until now. */
+export const everTrained = (id: string) => asUser(async (db) => (await db.query<{ yes: boolean }>(
+  "select exists(select 1 from public.workout_sessions where relationship_id=$1 and state in ('completed','partial')) as yes", [id])).rows[0].yes, { readOnly: true });

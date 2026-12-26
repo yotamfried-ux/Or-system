@@ -6,8 +6,8 @@ import { Upload } from "@/components/media";
 import { Gallery } from "@/components/gallery";
 import { preferences, readPage } from "@/server/trainee";
 import { pendingNotice } from "@/server/collection";
-import { readDone, readWeeks } from "@/server/program";
-import { strengthDays, strengthMonths } from "@/server/strength";
+import { readWeeks } from "@/server/program";
+import { everTrained, strengthDays, strengthMonths } from "@/server/strength";
 import measurements from "@/content/measurements.json";
 import { requireService } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
@@ -67,13 +67,16 @@ export default async function TraineeProgress({searchParams}:{searchParams:Promi
   const page = (children: React.ReactNode) => <div className="pg">{children}</div>;
 
   if (!part) {
-    const [prefs, rows, due, weeks, months, taken, lifted, done] = await readPage(() => Promise.all([
-      preferences(id), metrics(130), measurementSchedule(id), readWeeks(id, weekRange().start, 8), photoMonths(id), monthPhotos(id, today.slice(0, 7)), strengthMonths(id), readDone(id),
-    ]));
+    const [prefs, rows, due, weeks, months, lifted, taken, trained] = await readPage(async () => {
+      const [prefs, rows, due, weeks, months, lifted] = await Promise.all([preferences(id), metrics(130), measurementSchedule(id), readWeeks(id, weekRange().start, 8), photoMonths(id), strengthMonths(id)]);
+      // Asked only when the answer matters: which photos of a set that was started are missing, and whether anything was done before all of this.
+      const some = months[0]?.month.startsWith(today.slice(0, 7)) && months[0].angles < 3;
+      return [prefs, rows, due, weeks, months, lifted, some ? await monthPhotos(id, today.slice(0, 7)) : [], !!(rows.length || months.length || lifted.length) || await everTrained(id)] as const;
+    });
     const hidden = !!prefs?.hide_weight, asked = askedNow(due), round = roundOf(asked, rows.find((r) => r.measured_on === today));
     const cadence = measured(due).map((d) => `${d.label} ${d.cadence}`).join(" · "), now = (asked ?? []).filter((k) => k !== "photos");
     return page(<Overview weeks={weeks} strength={strengthOf(lifted)} rows={seen(rows, hidden)} hidden={hidden} months={months} wanted={photosWanted(due, taken)} today={today}
-      ever={done.total > 0 || rows.length > 0 || months.length > 0}
+      ever={trained}
       card={<MeasureCard account={s.userId} today={today} round={round} reminders={due.length > 0} title={now.length ? measureNow(now) : "מדידה"}
         detail={due.length ? cadence : "תזכורות מדידה מופיעות כשיש מסלול פעיל שאינו מוקפא. אפשר למדוד גם בלעדיהן."} next={nextText(due, today)} />} />);
   }
@@ -168,8 +171,8 @@ function Strong({ list, picked, days, today }: { list: ReturnType<typeof strengt
           <p className="mv-now"><b>{first === last ? <bdi>{kg(last.value)}</bdi> : first.value === last.value ? <><bdi>{kg(last.value)}</bdi>, כמו ב־{dayText(first.date, today)}</> : <>מ־<bdi>{numberText(first.value)}</bdi> ל־<bdi>{numberText(last.value)}</bdi> ק״ג</>}</b></p>
           <p className="muted">{first === last ? `נעשה עד עכשיו ביום אחד, ${dayText(first.date, today)}. באימון הבא של התרגיל יופיע כאן קו.` : `המשקל הכבד ביותר בכל אימון, מאז ${dayText(first.date, today)}.`}</p>
           {first !== last && <LineChart points={days} title={picked.name} format={kg} day={(d) => dayText(d, today)} last="האימון האחרון" />}
-          {first !== last && <Fold className="" title="כל המספרים"><table className="dtable"><caption className="sr-only">{picked.name}, לפי תאריך</caption><thead><tr><th scope="col">תאריך</th><th scope="col">משקל</th></tr></thead>
-            <tbody>{[...days].reverse().map((d) => <tr key={d.date}><td><bdi className="num">{dateText(d.date)}</bdi></td><td><bdi>{withUnit("weight", d.value)}</bdi></td></tr>)}</tbody></table></Fold>}
+          {first !== last && <Fold className="" title={days.length > 60 ? "60 האימונים האחרונים" : "כל המספרים"}><table className="dtable"><caption className="sr-only">{picked.name}, לפי תאריך</caption><thead><tr><th scope="col">תאריך</th><th scope="col">משקל</th></tr></thead>
+            <tbody>{[...days].reverse().slice(0, 60).map((d) => <tr key={d.date}><td><bdi className="num">{dateText(d.date)}</bdi></td><td><bdi>{withUnit("weight", d.value)}</bdi></td></tr>)}</tbody></table></Fold>}
         </section>
         <p className="meta">אין צורך להוסיף משקל בכל אימון. גם שמירה על אותו משקל היא התקדמות בתוך התוכנית.</p>
       </>}
