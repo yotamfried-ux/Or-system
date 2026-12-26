@@ -22,6 +22,6 @@ export function BackArrow({ parent }: { parent: string }) {
     e.preventDefault();
     history.traverseTo(page.key).finished.catch(() => {});
   }}>
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12h18M13 4.5l7.5 7.5-7.5 7.5" /></svg>
+    <svg viewBox="1.5 1.5 21 21" aria-hidden="true" focusable="false"><path d="M3 12h16.5M12 4l8 8-8 8" /></svg>
   </Link>;
 }
