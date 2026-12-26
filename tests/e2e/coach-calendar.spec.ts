@@ -93,7 +93,7 @@ test("an empty place opens the panel with its day and hour, and booking can be u
   await form.getByRole("radio", { name: trainee.name }).click();
   await expect(form.getByLabel("תאריך")).toHaveValue(next[1]);
   await expect(form.getByLabel("שעה")).toHaveValue("10:00");
-  await form.getByLabel("משך").selectOption("90");
+  await form.getByRole("radio", { name: "90", exact: true }).check();
   await form.getByRole("radio", { name: "עם אור" }).check();
   await auditState(page, "new workout panel"); await reflow(page, "new workout panel");
   await form.getByRole("button", { name: "קביעת האימון" }).click();

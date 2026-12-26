@@ -6,7 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { attempt } from "@/lib/attempt";
 import { traineeCancel as cancelWorkout, traineeMove as moveWorkout, traineeOptions, type Options } from "./actions";
 
-export function ItemActions({ id, revision, label, date, time }: { id: string; revision: number; label: string; date: string; time: string }) {
+export function ItemActions({ id, revision, label, date, time, withOr }: { id: string; revision: number; label: string; date: string; time: string; withOr: boolean }) {
   const router = useRouter(); const [pending, start] = useTransition();
   const [open, setOpen] = useState(false); const [d, setD] = useState(date); const [t, setT] = useState(time);
   const [options, setOptions] = useState<Options | null>(null), [failed, setFailed] = useState<string | null>(null), wanted = useRef("");
@@ -46,7 +46,7 @@ export function ItemActions({ id, revision, label, date, time }: { id: string; r
       <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl">
           <Dialog.Title>{label}</Dialog.Title>
-          <Dialog.Description className="muted">אור תראה את השינוי.</Dialog.Description>
+          <Dialog.Description className="muted">{withOr ? "מועד חדש ממתין לאישור של אור, ועד אז השעה שמורה לך. על ביטול נשלחת הודעה לאור." : "אור תראה את השינוי."}</Dialog.Description>
           {!options ? <div className="stack" style={{ marginTop: 16 }}>{failed ? <><p className="banner banner--urgent" role="alert">{failed}</p><button type="button" className="btn btn--quiet" onClick={()=>void load(d)}>ניסיון נוסף</button></> : <p className="muted" role="status">טוען…</p>}</div>
           : <div className="stack" style={{ marginTop: 16 }}>
             {options.move ? <p className="banner banner--info">{options.move}</p> : <>

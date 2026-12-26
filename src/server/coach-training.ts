@@ -3,9 +3,10 @@ import type { PoolClient } from "pg";
 import { asUser } from "./trainee";
 import { localDate, localMidnightUtc } from "@/lib/dates";
 
-/** `$1` is the assignment alias, `$2` the calendar alias: the workout's name in the version it was planned from. */
+/** `$1` is the assignment alias, `$2` the calendar alias: the workout's name in the version it was planned from.
+ *  A workout without a program is a workout with Or; join its assignment from the left. */
 export const workoutName = (assignment: string, calendar: string) => `coalesce((select w->>'name' from public.program_versions v, jsonb_array_elements(v.workouts) w
-  where v.program_id=${assignment}.program_id and v.version=${assignment}.program_version and w->>'key'=${calendar}.workout_key limit 1),'אימון '||${calendar}.workout_key)`;
+  where v.program_id=${assignment}.program_id and v.version=${assignment}.program_version and w->>'key'=${calendar}.workout_key limit 1),'אימון '||${calendar}.workout_key,'אימון עם אור')`;
 
 export type Planned = { id: string; name: string; at: string };
 
@@ -38,19 +39,21 @@ export type WorkoutRecord = {
   id: string;
   /** What still waits on Today about this workout. */
   alerts: string[];
-  title: string; at: string; state: string; version: number; group: string | null; finishedAt: string | null; items: RecordItem[];
+  title: string; at: string; state: string;
+  /** Null for a workout that was not planned from a program. */
+  version: number | null; missed: boolean; group: string | null; finishedAt: string | null; items: RecordItem[];
   pains: { id: string; notes: string }[];
 };
 
 /** What a trainee did in one workout. Row level security lets a coach read her own active trainees only. */
 export function workoutRecord(relationshipId: string, calendarId: string) {
   return asUser(async (db): Promise<WorkoutRecord | null> => {
-    const { rows: [w] } = await db.query<{ title: string; at: Date; state: string; version: number; group: string | null; session: string | null; finished: Date | null }>(`
-      select ${workoutName("a", "c")} as title,c.scheduled_at as at,c.state,a.program_version as version,s.id as session,s.finished_at as finished,
+    const { rows: [w] } = await db.query<{ title: string; at: Date; state: string; version: number | null; missed: boolean; group: string | null; session: string | null; finished: Date | null }>(`
+      select ${workoutName("a", "c")} as title,c.scheduled_at as at,c.state,c.missed_at is not null as missed,a.program_version as version,s.id as session,s.finished_at as finished,
         (select g.label from public.group_session_participants gp join public.group_sessions g on g.id=gp.group_session_id
          where gp.calendar_workout_id=c.id and gp.removed_at is null) as "group"
       from public.calendar_workouts c join public.coach_trainees r on r.id=c.relationship_id and r.coach_id=auth.uid()
-      join public.program_assignments a on a.id=c.assignment_id left join public.workout_sessions s on s.calendar_workout_id=c.id
+      left join public.program_assignments a on a.id=c.assignment_id left join public.workout_sessions s on s.calendar_workout_id=c.id
       where c.id=$1 and c.relationship_id=$2`, [calendarId, relationshipId]);
     if (!w) return null;
     const alerts = !w.session ? [] : (await db.query<{ id: string }>(`select id from public.notifications where recipient_id=auth.uid() and relationship_id=$1
@@ -69,7 +72,7 @@ export function workoutRecord(relationshipId: string, calendarId: string) {
       from public.workout_items i cross join lateral public.prior_exercise_performance_v2(i.session_id,i.id) p
       where i.session_id=$1 order by i.id,p.set_ordinal,(p.item_order=i.group_order) desc,p.item_order,p.exercise_order`, [w.session]);
     return {
-      id: calendarId, alerts, title: w.title, at: w.at.toISOString(), state: w.state, version: w.version, group: w.group, finishedAt: w.finished?.toISOString() ?? null, pains,
+      id: calendarId, alerts, title: w.title, at: w.at.toISOString(), state: w.state, missed: w.missed, version: w.version, group: w.group, finishedAt: w.finished?.toISOString() ?? null, pains,
       items: items.map(({ type, ...i }) => {
         const past = before.filter((p) => p.id === i.id);
         return { ...i, groupType: type, sets: i.sets ?? [], previous: past.length ? { at: past[0].at.toISOString(), sets: past.map(({ ordinal, weight, reps, seconds }) => ({ ordinal, weight, reps, seconds })) } : null };

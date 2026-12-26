@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { Icon } from "@/components/ui/icons";
 import { useUndo } from "@/components/ui/undo-bar";
 import { attempt } from "@/lib/attempt";
-import { dayNames, type BookingChange } from "@/lib/booking-rules";
-import type { Hours } from "@/lib/calendar";
+import { dayNames, LENGTHS_MAX, type BookingChange } from "@/lib/booking-rules";
+import { lengthRange, lengthText, type Hours } from "@/lib/calendar";
 import { returnBooking, saveBooking } from "./booking-actions";
 
 /** Every change is saved at once and can be taken back. */
@@ -65,6 +65,24 @@ export function HoursEditor({ current, hours, limited }: { current: string | nul
 export function ClearHours({ current }: { current: string | null }) {
   const { pending, error, save } = useSave(current);
   return <div className="stack-sm"><button type="button" className="btn btn--sm btn--quiet bs-copy" disabled={pending} onClick={() => save({ type: "hours", hours: null }, "אין יותר הגבלת שעות")}>להסיר את הגבלת השעות</button><Refused text={error} /></div>;
+}
+
+/** The coach's own lengths: one of them is the usual one, and that one cannot be removed. */
+export function LengthsEditor({ current, minutes, lengths }: { current: string | null; minutes: number; lengths: number[] }) {
+  const { pending, error, save, clear } = useSave(current);
+  const [add, setAdd] = useState("");
+  const value = Number(add), known = lengths.includes(value);
+  return <div className="stack" aria-busy={pending}>
+    <ul className="bs-list">{lengths.map((m) => <li key={m}><div className="bs-row"><span>{lengthText(m)}</span><span className="row">
+      {m === minutes ? <span className="chip chip--ok"><Icon name="check" size={16} />הרגיל</span> : <>
+        <button type="button" className="btn btn--sm btn--ghost" disabled={pending} onClick={() => save({ type: "length", minutes: m }, `האורך הרגיל: ${lengthText(m)}`)}>לקבוע כרגיל<span className="sr-only">: {lengthText(m)}</span></button>
+        <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => save({ type: "lengths", lengths: lengths.filter((x) => x !== m) }, `${lengthText(m)}: הוסר מהרשימה`)}>הסרה<span className="sr-only">: {lengthText(m)}</span></button></>}</span></div></li>)}</ul>
+    {lengths.length < LENGTHS_MAX ? <form className="bs-add bs-add--one" aria-label="אורך נוסף" onSubmit={(e) => { e.preventDefault(); if (!known) save({ type: "lengths", lengths: [...lengths, value] }, `${lengthText(value)}: נוסף לרשימה`, () => setAdd("")); }}>
+      <div className="field"><label htmlFor="bs-len">אורך נוסף, בדקות</label><input id="bs-len" type="number" inputMode="numeric" className="input num" required min={lengthRange.min} max={lengthRange.max} disabled={pending} value={add} onChange={(e) => { setAdd(e.target.value); clear(); }} /></div>
+      <button className="btn btn--quiet" disabled={pending || known}><Icon name="plus" size={18} />{pending ? "שומרת…" : "הוספה"}</button>
+      <p className="hint" role="status">{known ? `${lengthText(value)} כבר ברשימה.` : ""}</p></form>
+      : <p className="hint">יש כבר {LENGTHS_MAX} אורכים. כדי להוסיף אחד צריך להסיר אחר.</p>}
+    <Refused text={error} /></div>;
 }
 
 export function CloseDays({ current, today }: { current: string | null; today: string }) {

@@ -32,11 +32,11 @@ export function WorkoutRecordPanel({ record, close, client }: { record: WorkoutR
   const sets = record.items.flatMap((i) => i.sets), done = sets.filter((s) => s.completed).length;
   return <section className="panel stack" id="record" aria-labelledby="wr-t">
     <div className="panel-title"><h2 id="wr-t"><bdi>{record.title}</bdi></h2><Link className="meta" href={close}>סגירה</Link></div>
-    <p>{workoutState(record.state, record.at)} · {formatDate(record.at)} · <bdi className="num">{workoutTime(record.at)}</bdi><br />
-      <span className="meta">{sets.length > 0 && <><bdi className="num">{done}</bdi> מתוך <bdi className="num">{sets.length}</bdi> סטים · </>}גרסה <bdi className="num">{record.version}</bdi>
+    <p>{workoutState(record.state, record.at, record.version === null ? record : undefined)} · {formatDate(record.at)} · <bdi className="num">{workoutTime(record.at)}</bdi><br />
+      <span className="meta">{sets.length > 0 && <><bdi className="num">{done}</bdi> מתוך <bdi className="num">{sets.length}</bdi> סטים · </>}{record.version === null ? "בלי תוכנית" : <>גרסה <bdi className="num">{record.version}</bdi></>}
         {record.finishedAt && <> · הסתיים ב-{formatDate(record.finishedAt, { day: "numeric", month: "numeric" })} <bdi className="num">{formatTime(record.finishedAt)}</bdi></>}{record.group && <> · אימון קבוצתי: <bdi>{record.group}</bdi></>}</span></p>
     {record.pains.map((p) => <div className="banner banner--urgent" key={p.id}><Icon name="alert" /><div><b>דיווח כאב באימון</b><p className="wr-pain">{p.notes}</p></div></div>)}
-    {record.items.length ? record.items.map((i) => <Exercise key={i.id} item={i} open={record.state === "in_progress"} />) : <p className="muted">האימון עוד לא התחיל, ולכן אין מה להציג.</p>}
+    {record.items.length ? record.items.map((i) => <Exercise key={i.id} item={i} open={record.state === "in_progress"} />) : <p className="muted">{record.version === null ? "באימון בלי תוכנית אין פירוט של תרגילים." : "האימון עוד לא התחיל, ולכן אין מה להציג."}</p>}
     {client.active && record.items.length > 0 && <WorkoutReply relationshipId={client.id} workoutId={record.id} name={client.name} alerts={record.alerts}
       mention={Math.abs(Date.now() - Date.parse(record.at)) < 14 * 86400000} />}
   </section>;

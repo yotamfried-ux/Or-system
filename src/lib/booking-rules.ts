@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { addDaysIso, formatDate, localDate } from "@/lib/dates";
-import type { Hours } from "@/lib/calendar";
+import { lengthRange, usualLengths, type Hours } from "@/lib/calendar";
 
 // The rules of moving and cancelling, in the words that the coach and the trainee both read. No database here.
 export type Rules = { availability?: Hours; min_lead_minutes?: number; horizon_days?: number; min_interval_minutes?: number; reschedule_notice_minutes?: number; cancel_notice_minutes?: number };
-export type Booking = { modes?: Record<string, Rules & { capacity?: number }>; exception_dates?: string[]; approval_required?: boolean; no_show?: { auto_restrict_after: number }; session_minutes?: number };
+export type Booking = { modes?: Record<string, Rules & { capacity?: number }>; exception_dates?: string[]; approval_required?: boolean; no_show?: { auto_restrict_after: number }; session_minutes?: number; session_lengths?: number[] };
 export const dayNames = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 export const rulesOf = (b: Booking | null | undefined): Rules => b?.modes?.personal ?? {};
 
@@ -44,7 +44,7 @@ export function traineeLines(rules: Rules, { asks, signed, hours }: { asks: bool
   const lines: string[] = [];
   if (asks) lines.push("כדי להזיז אימון עם אור כותבים לה, והיא קובעת מועד חדש. לבטל אפשר לבד.");
   else {
-    lines.push(`אפשר להזיז לבד אימון עם אור${rules.horizon_days ? `, עד ${daysText(rules.horizon_days)} קדימה` : ""}.`);
+    lines.push(`אפשר להזיז אימון עם אור${rules.horizon_days ? `, עד ${daysText(rules.horizon_days)} קדימה` : ""}. המועד החדש נשמר מיד ומחכה לאישור של אור.`);
     if (rules.min_lead_minutes) lines.push(`המועד החדש צריך להיות לפחות בעוד ${minutesText(rules.min_lead_minutes)}.`);
     if (rules.min_interval_minutes) lines.push(`בין שני אימונים עם אור צריכות לעבור לפחות ${minutesText(rules.min_interval_minutes)}.`);
     if (rules.reschedule_notice_minutes && !signed) lines.push(`אפשר להזיז עד ${minutesText(rules.reschedule_notice_minutes)} לפני האימון.`);
@@ -62,11 +62,15 @@ export function runs(dates: string[]): { from: string; to: string }[] {
   return out;
 }
 
+/** How many usual lengths fit in one glance. */
+export const LENGTHS_MAX = 10;
+const length = z.number().int().min(lengthRange.min).max(lengthRange.max);
 const WEEK = ["0", "1", "2", "3", "4", "5", "6"] as const;
 const time = z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/), date = z.iso.date();
 export const bookingChange = z.discriminatedUnion("type", [
   z.object({ type: z.literal("hours"), hours: z.partialRecord(z.enum(WEEK), z.array(z.tuple([time, time])).max(6)).nullable() }),
-  z.object({ type: z.literal("length"), minutes: z.number().int().min(15).max(240) }),
+  z.object({ type: z.literal("length"), minutes: length }),
+  z.object({ type: z.literal("lengths"), lengths: z.array(length).min(1).max(LENGTHS_MAX) }),
   z.object({ type: z.literal("mover"), asks: z.boolean() }),
   z.object({ type: z.literal("lead"), minutes: z.number().int().min(1).max(43200).nullable() }),
   z.object({ type: z.literal("far"), days: z.number().int().min(1).max(730).nullable() }),
@@ -96,6 +100,10 @@ export function applyBooking(now: Booking, change: BookingChange, today: string)
       return rule({ availability: hasHours(hours) ? hours : undefined });
     }
     case "length": return { ...now, session_minutes: change.minutes };
+    case "lengths": {
+      const { minutes } = usualLengths(now), next = [...new Set(change.lengths)].sort((a, b) => a - b);
+      return next.includes(minutes) ? { ...now, session_lengths: next } : "האורך הרגיל נשאר ברשימה. קודם בוחרים אורך רגיל אחר.";
+    }
     case "mover": return { ...now, approval_required: change.asks };
     case "lead": return rule({ min_lead_minutes: change.minutes ?? undefined });
     case "far": return rule({ horizon_days: change.days ?? undefined });

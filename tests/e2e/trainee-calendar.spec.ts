@@ -32,7 +32,8 @@ test("the coach's scheduling fields never overlap",async({page})=>{
   await workoutToday(coach,relationshipId);
   await login(page,coach);
   await page.goto("/coach/calendar?new=1&rel="+relationshipId);
-  await expect(page.locator(".cal-panel .cal-when .field")).toHaveCount(3);
+  await expect(page.locator(".cal-panel .cal-when .field")).toHaveCount(2); // the length is a control of its own, below
+  await page.locator(".cal-panel").getByRole("radio",{name:"אחר"}).check();
   for(const width of [900,1024,1280,1400,1440]) {
     await page.setViewportSize({width,height:900});
     const outside=await page.locator(".cal-panel .field").evaluateAll(fields=>fields.filter(f=>{

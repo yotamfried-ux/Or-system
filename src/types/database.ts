@@ -59,14 +59,14 @@ isOneToOne: false
                   ]
                 },"calendar_workouts": {
                   Row: {
-                    "assignment_id": string,"booking_policy_version_id": string | null,"id": string,"relationship_id": string,"revision": number,"scheduled_at": string,"state": string,"time_zone": string,"workout_key": string
+                    "assignment_id": string | null,"booking_policy_version_id": string | null,"id": string,"relationship_id": string,"revision": number,"scheduled_at": string,"state": string,"time_zone": string,"workout_key": string | null,"missed_at": string | null,"move_state": string | null,"move_from": string | null,"move_asked_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "assignment_id": string,"booking_policy_version_id"?: string | null,"id": string,"relationship_id": string,"revision"?: number,"scheduled_at": string,"state"?: string,"time_zone": string,"workout_key": string
+                    "assignment_id"?: string | null,"booking_policy_version_id"?: string | null,"id": string,"relationship_id": string,"revision"?: number,"scheduled_at": string,"state"?: string,"time_zone": string,"workout_key"?: string | null,"missed_at"?: string | null,"move_state"?: string | null,"move_from"?: string | null,"move_asked_at"?: string | null
                   }
                   Update: {
-                    "assignment_id"?: string,"booking_policy_version_id"?: string | null,"id"?: string,"relationship_id"?: string,"revision"?: number,"scheduled_at"?: string,"state"?: string,"time_zone"?: string,"workout_key"?: string
+                    "assignment_id"?: string | null,"booking_policy_version_id"?: string | null,"id"?: string,"relationship_id"?: string,"revision"?: number,"scheduled_at"?: string,"state"?: string,"time_zone"?: string,"workout_key"?: string | null,"missed_at"?: string | null,"move_state"?: string | null,"move_from"?: string | null,"move_asked_at"?: string | null
                   }
                   Relationships: [
                     {

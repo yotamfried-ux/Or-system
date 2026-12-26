@@ -23,7 +23,7 @@ export async function loadThread(relationshipId: string, userId: string, query: 
          union all
          select c.ordinal,jsonb_build_object('kind',c.kind,'id',w.id,'at',to_char(w.scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'),
              'title',coalesce((select item->>'name' from program_assignments a join program_versions v on (v.program_id,v.version)=(a.program_id,a.program_version),
-               jsonb_array_elements(v.workouts) item where a.id=w.assignment_id and item->>'key'=w.workout_key limit 1),'אימון '||w.workout_key))
+               jsonb_array_elements(v.workouts) item where a.id=w.assignment_id and item->>'key'=w.workout_key limit 1),'אימון '||w.workout_key,'אימון עם אור'))
            from chat_mentions c join calendar_workouts w on w.id=c.calendar_workout_id where c.message_id=chat_messages.id
        ) refs),'[]') as mentions
      from chat_messages

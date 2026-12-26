@@ -16,7 +16,7 @@ import { SuggestionCard } from "@/components/coach/suggestion-card";
 export const metadata = { title: "שיחה" };
 
 const nextWorkout = (id: string) => asUser(async (db) => (await db.query<{ name: string; at: Date }>(`
-  select ${workoutName("a", "c")} as name,c.scheduled_at as at from public.calendar_workouts c join public.program_assignments a on a.id=c.assignment_id
+  select ${workoutName("a", "c")} as name,c.scheduled_at as at from public.calendar_workouts c left join public.program_assignments a on a.id=c.assignment_id
   where c.relationship_id=$1 and c.state='planned' and c.scheduled_at>now() order by c.scheduled_at,c.id limit 1`, [id])).rows[0]);
 
 export default async function CoachThread({ params,searchParams }: { searchParams:Promise<ThreadQuery>; params: Promise<{ id: string }> }) {

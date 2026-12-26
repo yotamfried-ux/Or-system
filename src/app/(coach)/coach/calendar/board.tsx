@@ -2,19 +2,21 @@
 import * as Popover from "@radix-ui/react-popover";
 import Link from "next/link";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { askNow } from "@/components/chat/live";
 import { Icon } from "@/components/ui/icons";
 import { UndoProvider, useUndo } from "@/components/ui/undo-bar";
 import { attempt } from "@/lib/attempt";
-import { clock, closedParts, lanes, minuteOf, shownHours } from "@/lib/calendar";
+import { SHOW_ITEM, clock, closedParts, lanes, minuteOf, shownHours } from "@/lib/calendar";
 import { addDaysIso, addMonthsIso, dayShort, formatDate, formatTime } from "@/lib/dates";
 import { useMedia } from "@/lib/media-query";
+import type { ActionResult } from "@/lib/rpc";
 import { changeGroup, changeWorkout, undoCalendar, type Outcome, type Scope } from "./actions";
 import type { Entry, Rules } from "./data";
 import { Asking, GroupPanel, ItemPanel, NewPanel, type Ask, type Draft } from "./panels";
 import { useDrag, movable, type Drag } from "./use-drag";
 
 export type View = "day" | "week" | "month";
-export type Open = { type: "group"; id: string } | { type: "new"; day: string; rel?: string } | null;
+export type Open = { type: "group" | "item"; id: string } | { type: "new"; day: string; rel?: string } | null;
 type Panel = { type: "item" | "group"; id: string } | { type: "new"; draft: Draft; n: number } | null;
 type Filter = { rel: string; kind: "all" | "coach" | "self"; cancelled: boolean };
 type Props = { view: View | null; day: string; days: string[]; today: string; entries: Entry[]; more: boolean; names: { rel: string; name: string }[]; rules: Rules; open: Open };
@@ -22,7 +24,9 @@ type Props = { view: View | null; day: string; days: string[]; today: string; en
 const noon = (day: string) => day + "T12:00:00Z";
 const num = (day: string) => Number(day.slice(8));
 const longDay = (day: string) => formatDate(noon(day));
-const states: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", cancelled: "בוטל" };
+const states: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", unmarked: "עוד לא סומן", cancelled: "בוטל" };
+/** What an item says about itself besides its name. */
+const says = (e: Entry) => e.was ? "לאישור" : e.open && e.state === "missed" ? "לא התקיים" : states[e.state];
 const marks = { completed: "check", partial: "minus", missed: "x", in_progress: "play" } as const;
 const href = (view: View, day: string) => `/coach/calendar?view=${view}&w=${day}`;
 
@@ -33,15 +37,15 @@ const crowd = (n: number) => n === 0 ? "עוד אין משתתפות" : n === 1 
 
 /** What is not written on an item but matters to someone who only hears it. */
 const Rest = ({ e }: { e: Entry }) => <span className="sr-only">, {[e.hasTime ? "עד " + clock(e.start + e.minutes) : "בלי שעה", e.kind === "self" ? "אימון עצמאי" : e.type === "group" ? "אימון קבוצתי" : "עם אור",
-  e.state === "planned" && states.planned].filter(Boolean).join(", ")}</span>;
+  !e.was && e.state === "planned" && states.planned].filter(Boolean).join(", ")}</span>;
 
 function Item({ e, open, lifted, style, short }: { e: Entry; open: (e: Entry) => void; lifted: boolean; style?: React.CSSProperties; short?: boolean }) {
   const mark = marks[e.state as keyof typeof marks];
   return <button type="button" data-entry={e.id} onClick={() => open(e)} style={style}
-    className={`ev is-${e.state} ${e.type === "group" ? "is-group" : e.kind === "self" ? "is-self" : ""} ${movable(e) ? "is-movable" : ""} ${lifted ? "is-lifted" : ""} ${short ? "is-short" : ""}`}>
+    className={`ev is-${e.state} ${e.was ? "is-waiting" : ""} ${e.type === "group" ? "is-group" : e.kind === "self" ? "is-self" : ""} ${movable(e) ? "is-movable" : ""} ${lifted ? "is-lifted" : ""} ${short ? "is-short" : ""}`}>
     <b><bdi>{e.name}</bdi></b>
-    <small>{e.type === "group" ? <Icon name="users" size={14} /> : mark && <Icon name={mark} size={14} />}
-      {e.hasTime && <bdi className="num">{clock(e.start)}</bdi>} <span>{e.state !== "planned" ? states[e.state] : e.type === "group" ? crowd(e.people) : e.workout}</span></small><Rest e={e} />
+    <small>{e.type === "group" ? <Icon name="users" size={14} /> : e.was ? <Icon name="inbox" size={14} /> : mark && <Icon name={mark} size={14} />}
+      {e.hasTime && <bdi className="num">{clock(e.start)}</bdi>} <span>{e.was || e.state !== "planned" ? says(e) : e.type === "group" ? crowd(e.people) : e.workout}</span></small><Rest e={e} />
   </button>;
 }
 
@@ -54,8 +58,15 @@ function Calendar({ view, day, days, today, entries: stored, more, names, rules,
   const first = (o: Open): Panel => o?.type === "new" ? { type: "new", draft: { day: o.day, rel: o.rel }, n: 0 } : o;
   const [panel, setPanel] = useState<Panel>(() => first(asked));
   // A link inside the application may ask for a panel while this page is already open.
-  const wish = JSON.stringify(asked), [seen, setSeen] = useState(wish);
+  const wish = asked ? JSON.stringify(asked) : "", [seen, setSeen] = useState(wish);
   if (seen !== wish) { setSeen(wish); if (asked) setPanel(first(asked)); }
+  // The list of requests stands on this page as well. The router does not ask the server again for the address it is on,
+  // so a workout that was opened from there and closed is opened again here.
+  useEffect(() => {
+    const show = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (stored.some((x) => x.id === id)) setPanel({ type: "item", id }); };
+    addEventListener(SHOW_ITEM, show);
+    return () => removeEventListener(SHOW_ITEM, show);
+  }, [stored]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [pending, start] = useTransition();
   const [entries, place] = useOptimistic(stored, (list, to: { id: string; day: string; start: number }) => list.map((e) => e.id === to.id ? { ...e, day: to.day, start: to.start } : e));
@@ -63,16 +74,21 @@ function Calendar({ view, day, days, today, entries: stored, more, names, rules,
   const shown = useMemo(() => entries.filter((e) => (filter.cancelled || e.state !== "cancelled") && (!filter.rel || e.members.includes(filter.rel)) && (filter.kind === "all" || e.kind === filter.kind)), [entries, filter]);
   const { board, drag, know, wasDrag } = useDrag((entry, to, at) => move(entry, to, at));
   useEffect(() => { know(shown); });
+  // Every change here may also be an answer to a request.
+  useEffect(() => { askNow(); }, [stored]);
 
   const close = () => {
     setPanel(null);
     // The address asked for this panel. Loading the page again must not open it once more.
     const url = new URL(location.href);
-    if (["new", "d", "rel", "group"].some((k) => url.searchParams.has(k))) { for (const k of ["new", "d", "rel", "group"]) url.searchParams.delete(k); history.replaceState(null, "", url); }
+    const asks = ["new", "d", "rel", "group", "item"];
+    if (asks.some((k) => url.searchParams.has(k))) { for (const k of asks) url.searchParams.delete(k); history.replaceState(null, "", url); }
   };
   const openItem = (e: Entry) => { if (!wasDrag()) setPanel({ type: e.type === "group" ? "group" : "item", id: e.id }); };
   const openNew = (draft: Draft) => setPanel({ type: "new", draft, n: count.current++ });
-  const done = (text: string, r: Extract<Outcome, { ok: true }>) => { if (r.data.undo.length) undo({ text, undo: () => undoCalendar(r.data.undo) }); };
+  const done = (text: string, r: Extract<Outcome, { ok: true }>, back?: () => Promise<ActionResult<null>>) => {
+    if (back || r.data.undo.length) undo({ text, undo: back ?? (() => undoCalendar(r.data.undo)) });
+  };
 
   function move(entry: Entry, to: string, at: number, scope?: Scope, force = false): void {
     if (entry.series && !scope) return setAsk({ title: "מה להזיז?", text: `${entry.name}, ל${longDay(to)}${entry.hasTime ? ` בשעה ${clock(at)}` : ""}. האימון חוזר כל שבוע.`,
@@ -231,7 +247,7 @@ function Month({ day, days, entries, today, rules, open }: { day: string; days: 
     <ol>{days.map((d) => { const list = entries.filter((e) => e.day === d);
       return <li key={d} className={`${d.slice(0, 7) !== day.slice(0, 7) ? "is-out" : ""} ${d === today ? "is-now" : ""}`} aria-current={d === today ? "date" : undefined}>
         <Link scroll={false} href={href("day", d)}><b className="num">{num(d)}</b><span className="sr-only"> ב{formatDate(noon(d), { month: "long" })}, {amount(list.length)} </span>{closedText(rules, d) && <small>סגור</small>}<i className={list.length ? "" : "is-none"} /></Link>
-        <div className="mo__items">{list.slice(0, 3).map((e) => <button type="button" key={e.id} className={`mo__ev is-${e.state} ${e.kind === "self" ? "is-self" : ""}`} onClick={() => open(e)}>{e.hasTime && <bdi className="num">{clock(e.start)}</bdi>} <bdi>{e.name}</bdi><span className="sr-only">, {states[e.state]}</span><Rest e={{ ...e, state: "" }} /></button>)}
+        <div className="mo__items">{list.slice(0, 3).map((e) => <button type="button" key={e.id} className={`mo__ev is-${e.state} ${e.was ? "is-waiting" : ""} ${e.kind === "self" ? "is-self" : ""}`} onClick={() => open(e)}>{e.hasTime && <bdi className="num">{clock(e.start)}</bdi>} <bdi>{e.name}</bdi><span className="sr-only">, {says(e)}</span><Rest e={{ ...e, state: "" }} /></button>)}
           {list.length > 3 && <Link scroll={false} href={href("day", d)} className="mo__more">עוד {list.length - 3}<span className="sr-only"> אימונים ב{longDay(d)}</span></Link>}</div>
       </li>; })}</ol></div>;
 }

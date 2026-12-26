@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { clock, closedParts, following, lanes, minuteOf, monthDays, shownHours, snap, span } from "@/lib/calendar";
+import { workoutState } from "@/app/(coach)/coach/calendar/state";
+import { clock, closedParts, following, lanes, lengths, minuteOf, monthDays, shownHours, snap, span, usualLengths, validLength } from "@/lib/calendar";
 
 test("an item ends on the same clock, also at midnight", () => {
   expect(span(minuteOf("10:15"), 90)).toBe("10:15–11:45");
@@ -49,4 +50,19 @@ test("a month stands in whole weeks from Sunday", () => {
   expect(monthDays("2026-12-15")[0]).toBe("2026-11-29");
   expect(monthDays("2026-02-10")).toHaveLength(28);
   expect(monthDays("2027-01-01").at(-1)).toBe("2027-02-06");
+});
+
+test("the coach's own lengths, always with the usual one", () => {
+  expect(usualLengths(null)).toEqual({ minutes: 60, lengths });
+  expect(usualLengths({ session_minutes: 50, session_lengths: [75, 40] })).toEqual({ minutes: 50, lengths: [40, 50, 75] });
+  expect([15, 47, 240].every(validLength)).toBe(true);
+  expect([0, 14, 241, 45.5, NaN, "60"].some(validLength)).toBe(false);
+});
+test("a workout without a program says what the coach said about it", () => {
+  const past = "2020-01-01T10:00:00Z", ahead = "2999-01-01T10:00:00Z";
+  expect(workoutState("planned", past)).toBe("לא בוצע");
+  expect(workoutState("planned", past, { missed: false })).toBe("עוד לא סומן");
+  expect(workoutState("planned", past, { missed: true })).toBe("לא התקיים");
+  expect(workoutState("planned", ahead, { missed: false })).toBe("מתוכנן");
+  expect(workoutState("completed", past, { missed: false })).toBe("בוצע");
 });

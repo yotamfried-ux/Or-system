@@ -14,7 +14,7 @@ type Page = { current: Version | null; versions: Version[]; history: Version[] }
 export type Saved = { id: string; before: string | null };
 const refused = (message: string) => ({ ok: false as const, code: "invalid", message });
 const stale = { ok: false as const, code: "stale", message: "הכללים השתנו בינתיים בחלון אחר. הכללים העדכניים מוצגים עכשיו, ואפשר לנסות שוב." };
-const reasons: Record<BookingChange["type"], string> = { hours: "עדכון שעות העבודה", length: "עדכון אורך אימון", mover: "עדכון מי מזיזה אימון", lead: "עדכון זמן מראש למועד חדש", far: "עדכון טווח ההזזה", drop: "הסרת כלל קודם", close: "סגירת ימים", open: "פתיחת ימים" };
+const reasons: Record<BookingChange["type"], string> = { hours: "עדכון שעות העבודה", length: "עדכון אורך אימון", lengths: "עדכון אורכי האימונים", mover: "עדכון מי מזיזה אימון", lead: "עדכון זמן מראש למועד חדש", far: "עדכון טווח ההזזה", drop: "הסרת כלל קודם", close: "סגירת ימים", open: "פתיחת ימים" };
 
 /** One press on the screen is one published version. The versions stay behind the scenes, for undo and for what each workout was booked under. */
 async function publish(current: string | null, reason: string, next: (page: Page) => Booking | string): Promise<ActionResult<Saved>> {
