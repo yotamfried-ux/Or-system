@@ -16,6 +16,7 @@ assert.equal(runtime.port,setup.port);
 assert.equal(runtime.username,"or_runtime");
 process.env.PG_POOL_MAX="2";
 const {pool,withRequestContext}=await import("../../src/lib/cloudsql-client.ts");
+const {readTogether}=await import("../../src/lib/cloudsql-client.ts");
 const write=(c,name)=>c.query("select public.set_display_name_v1($1)",[name]);
 if(process.argv[2]==="pending") {
   const [ctx]=await once(process,"message");
@@ -86,4 +87,25 @@ if(process.argv[2]==="pending") {
   await withRequestContext(ctx,c=>write(c,"recovered"));
   assert.equal(await read(),"recovered");
   assert.equal(pool.waitingCount,0);
+  // The first statement travels with the role and the identity. When these are refused it must not run at all.
+  await db.query("revoke anon from or_runtime");
+  try {
+    let answered=false;
+    await assert.rejects(withRequestContext({uid:null,role:"anon"},async c=>{ await c.query("select 1"); answered=true; }),{code:"42501"});
+    assert.equal(answered,false);
+  } finally { await db.query("grant anon to or_runtime"); }
+  // Reads that go together: one connection, the caller's identity, and nobody else's.
+  const seen=await readTogether(ctx,()=>Promise.all([0,1,2].map(()=>withRequestContext(ctx,async c=>
+    (await c.query("select pg_backend_pid() pid,auth.uid() uid,current_user::text role")).rows[0]))));
+  assert.equal(new Set(seen.map(r=>r.pid)).size,1);
+  assert.ok(seen.every(r=>r.uid===id&&r.role==="authenticated"));
+  const other=await readTogether(ctx,()=>withRequestContext({uid:null,role:"anon"},async c=>(await c.query("select auth.uid() uid,current_user::text role")).rows[0]));
+  assert.deepEqual(other,{uid:null,role:"anon"});
+  // Another copy of the application holds every connection of the login for a moment: the visitor waits, and is served.
+  for(let n=0;pool.totalCount&&n<100;n++) { for(const {pid} of (await db.query("select pid from pg_stat_activity where usename='or_runtime' and datname=current_database()")).rows) await db.query("select pg_terminate_backend($1)",[pid]); await wait(20); }
+  await db.query("alter role or_runtime connection limit 0");
+  const waiting=withRequestContext(ctx,c=>c.query("select 1 as ok"));
+  await wait(400);
+  await db.query("alter role or_runtime connection limit -1");
+  assert.equal((await waiting).rows[0].ok,1);
 });
