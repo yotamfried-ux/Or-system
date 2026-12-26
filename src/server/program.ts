@@ -1,6 +1,7 @@
 import "server-only";
 import type { PoolClient } from "pg";
 import { asUser } from "./trainee";
+import { myGroups } from "./groups";
 import { addDaysIso, localDate, localMidnightUtc } from "@/lib/dates";
 import { weekProgress, type FreezeDays, type WeekProgress } from "@/lib/week-progress";
 import type { StoredWorkout } from "@/lib/programs/model";
@@ -64,6 +65,9 @@ export const readNext = (id: string, limit: number) => read(async (db) => {
 /** How much was done until now, and when the last time was. */
 export const readDone = (id: string) => read(async (db) => (await db.query<{ total: number; last: Date | null }>(
   "select count(*)::int as total, max(finished_at) as last from public.workout_sessions where relationship_id=$1 and state in ('completed','partial')", [id])).rows[0]);
+
+/** Asked together with the rest of a page, so it adds no round trip. */
+export const readGroups = () => read(myGroups);
 
 const SIZE = 25;
 export type Listed = { rows: Booked[]; more: boolean };

@@ -34,8 +34,9 @@
 @media (min-width: 900px) {
   .pr { gap: 20px; }
   .pr-week { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 20px; }
-  .pr-nav, .pr-days, .pr-later { grid-column: 1; }
+  .pr-nav, .pr-days, .pr-later, .pr-week > .grp-link { grid-column: 1; }
   .pr-sun { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 92px; }
+  .pr-week:has(> .grp-link) { grid-template-rows: auto auto auto 1fr; } .pr-week > .grp-link ~ .pr-days { grid-row: 3; } .pr-week:has(> .grp-link) .pr-sun { grid-row: 1 / span 3; }
   .pr-sun .wsun--row { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .pr-sun .wsun--row figcaption { text-align: center; justify-items: center; }
 }

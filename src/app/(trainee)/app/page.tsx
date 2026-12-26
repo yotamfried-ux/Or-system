@@ -13,11 +13,12 @@ import { requireTrainee, serviceAccess } from "@/lib/session";
 import { ServicePending } from "./service-pending";
 import { requestDb } from "@/lib/db/server";
 import { formatDate, formatShortDate, localDate, weekRange, workoutTime } from "@/lib/dates";
-import { readDone, readNext, readWeek } from "@/server/program";
+import { readDone, readGroups, readNext, readWeek } from "@/server/program";
 import { wasAway, weekText } from "@/lib/week-progress";
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekSun } from "@/components/ui/week-sun";
+import { GroupsLink } from "@/components/groups/groups-link";
 import { callName } from "@/lib/call-name";
 import { waLink } from "@/content/business";
 import { StartWorkoutButton } from "./start-button";
@@ -49,7 +50,7 @@ export default async function TraineeHome() {
   }
 
   const week = weekRange();
-  const [prefs, thisWeek, ahead, before, checkinsR, lastCoachR, metricsR, freeze, protein, sentR, readyR] = await readPage(() => Promise.all([
+  const [prefs, thisWeek, ahead, before, checkinsR, lastCoachR, metricsR, freeze, protein, sentR, readyR, groups] = await readPage(() => Promise.all([
     preferences(rel),
     readWeek(rel, week.start),
     // A workout that is running stays on this page after midnight as well.
@@ -62,6 +63,7 @@ export default async function TraineeHome() {
     proteinLog(rel),
     storeDb.from("checkins").select("id, scheduled_date").eq("relationship_id", rel).eq("status", "submitted").order("scheduled_at", { ascending: false }).limit(1),
     storeDb.from("notifications").select("id").eq("relationship_id", rel).eq("recipient_id", s.userId).eq("kind", "program_ready").is("read_at", null).limit(20),
+    readGroups(),
   ]));
   for (const r of [checkinsR, lastCoachR, sentR, readyR]) if (r.error) throw new DataError(r.error.code ?? "unknown");
   const dueMeasures = metricsR.filter((d) => d.due && !d.quiet);
@@ -81,6 +83,8 @@ export default async function TraineeHome() {
       {freeze && <FreezeNote freeze={freeze} />}
       {/* Said once, and only while there is a workout to do. */}
       {next && !!readyR.data?.length && <ProgramReady ids={readyR.data.map((n: { id: string }) => n.id)} />}
+
+      <GroupsLink items={groups} />
 
       <div className="th-grid">
         <div className="stack">

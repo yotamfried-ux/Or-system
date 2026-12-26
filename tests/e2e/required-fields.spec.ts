@@ -162,6 +162,13 @@ test("the calendar's panel for a new workout leads to what is missing, and store
   await panel.getByLabel("תאריך").fill("");
   await book.click();
   await ledTo(page,panel.getByLabel("תאריך"),"תאריך");
+  // Open for sign-up, it needs a number of places.
+  await panel.getByLabel("תאריך").fill(sql("select or_private.today()+3"));
+  await panel.getByLabel("שעה").selectOption("10:00");
+  await panel.getByRole("radio",{name:"פתוחה"}).check();
+  await panel.getByLabel("כמה מקומות יש").fill("");
+  await book.click();
+  await ledTo(page,panel.getByLabel("כמה מקומות יש"),"מקומות");
   expect(sql(`select count(*) from group_sessions where coach_id='${coach.id}'`)).toBe("0");
 });
 

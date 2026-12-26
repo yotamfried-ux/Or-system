@@ -26,7 +26,7 @@ const num = (day: string) => Number(day.slice(8));
 const longDay = (day: string) => formatDate(noon(day));
 const states: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", unmarked: "עוד לא סומן", cancelled: "בוטל" };
 /** What an item says about itself besides its name. */
-const says = (e: Entry) => e.was ? "לאישור" : e.open && e.state === "missed" ? "לא התקיים" : states[e.state];
+const says = (e: Entry) => e.was || e.asks ? "לאישור" : e.open && e.state === "missed" ? "לא התקיים" : states[e.state];
 const marks = { completed: "check", partial: "minus", missed: "x", in_progress: "play" } as const;
 const href = (view: View, day: string) => `/coach/calendar?view=${view}&w=${day}`;
 
@@ -42,10 +42,10 @@ const Rest = ({ e }: { e: Entry }) => <span className="sr-only">, {[e.hasTime ? 
 function Item({ e, open, lifted, style, short }: { e: Entry; open: (e: Entry) => void; lifted: boolean; style?: React.CSSProperties; short?: boolean }) {
   const mark = marks[e.state as keyof typeof marks];
   return <button type="button" data-entry={e.id} onClick={() => open(e)} style={style}
-    className={`ev is-${e.state} ${e.was ? "is-waiting" : ""} ${e.type === "group" ? "is-group" : e.kind === "self" ? "is-self" : ""} ${movable(e) ? "is-movable" : ""} ${lifted ? "is-lifted" : ""} ${short ? "is-short" : ""}`}>
+    className={`ev is-${e.state} ${e.was || e.asks ? "is-waiting" : ""} ${e.type === "group" ? "is-group" : e.kind === "self" ? "is-self" : ""} ${movable(e) ? "is-movable" : ""} ${lifted ? "is-lifted" : ""} ${short ? "is-short" : ""}`}>
     <b><bdi>{e.name}</bdi></b>
     <small>{e.type === "group" ? <Icon name="users" size={14} /> : e.was ? <Icon name="inbox" size={14} /> : mark && <Icon name={mark} size={14} />}
-      {e.hasTime && <bdi className="num">{clock(e.start)}</bdi>} <span>{e.was || e.state !== "planned" ? says(e) : e.type === "group" ? crowd(e.people) : e.workout}</span></small><Rest e={e} />
+      {e.hasTime && <bdi className="num">{clock(e.start)}</bdi>} <span>{e.was || e.asks || e.state !== "planned" ? says(e) : e.type === "group" ? crowd(e.people) : e.workout}</span></small><Rest e={e} />
   </button>;
 }
 
@@ -247,7 +247,7 @@ function Month({ day, days, entries, today, rules, open }: { day: string; days: 
     <ol>{days.map((d) => { const list = entries.filter((e) => e.day === d);
       return <li key={d} className={`${d.slice(0, 7) !== day.slice(0, 7) ? "is-out" : ""} ${d === today ? "is-now" : ""}`} aria-current={d === today ? "date" : undefined}>
         <Link scroll={false} href={href("day", d)}><b className="num">{num(d)}</b><span className="sr-only"> ב{formatDate(noon(d), { month: "long" })}, {amount(list.length)} </span>{closedText(rules, d) && <small>סגור</small>}<i className={list.length ? "" : "is-none"} /></Link>
-        <div className="mo__items">{list.slice(0, 3).map((e) => <button type="button" key={e.id} className={`mo__ev is-${e.state} ${e.was ? "is-waiting" : ""} ${e.kind === "self" ? "is-self" : ""}`} onClick={() => open(e)}>{e.hasTime && <bdi className="num">{clock(e.start)}</bdi>} <bdi>{e.name}</bdi><span className="sr-only">, {says(e)}</span><Rest e={{ ...e, state: "" }} /></button>)}
+        <div className="mo__items">{list.slice(0, 3).map((e) => <button type="button" key={e.id} className={`mo__ev is-${e.state} ${e.was || e.asks ? "is-waiting" : ""} ${e.kind === "self" ? "is-self" : ""}`} onClick={() => open(e)}>{e.hasTime && <bdi className="num">{clock(e.start)}</bdi>} <bdi>{e.name}</bdi><span className="sr-only">, {says(e)}</span><Rest e={{ ...e, state: "" }} /></button>)}
           {list.length > 3 && <Link scroll={false} href={href("day", d)} className="mo__more">עוד {list.length - 3}<span className="sr-only"> אימונים ב{longDay(d)}</span></Link>}</div>
       </li>; })}</ol></div>;
 }

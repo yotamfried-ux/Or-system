@@ -179,3 +179,35 @@ test("the sun rises only with motion allowed, and only right after the workout w
   await page.emulateMedia({ reducedMotion: "no-preference" }); await page.reload();
   await expect(disc).toHaveCSS("animation-name", "none");
 });
+
+test("group workouts are offered on the home page and in the week, and a booked one leads to where it can be left", async ({ page }) => {
+  const { coach, trainee, relationshipId: rel } = await coachAndTrainee({ tier: "group" }); skipTour(rel);
+  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months)
+    select '${rel}','group',or_private.today()-1,or_private.today()+80,3 where not exists(select from memberships where relationship_id='${rel}' and status='active')`);
+  await login(page, trainee);
+  const link = page.locator("main .grp-link");
+  await expect(page.locator(".th-hero")).toBeVisible(); await expect(link).toHaveCount(0);
+  await page.goto("/app/program"); await expect(page.locator(".pr-week")).toBeVisible(); await expect(link).toHaveCount(0);
+
+  const group = randomUUID(), on = day(7);
+  sql(`insert into group_sessions(id,coach_id,label,scheduled_at,time_zone,sign_up,capacity) values('${group}','${coach.id}','כוח בבוקר',timezone('${TZ}',date '${on}'+time '18:00'),'${TZ}','open',4)`);
+  await page.goto("/app"); await expect(link).toContainText("אימון אחד פתוח להרשמה.");
+  await auditState(page, "home with group workouts"); await reflow(page, "home with group workouts");
+  await page.goto("/app/program"); await expect(link).toContainText("אימון אחד פתוח להרשמה.");
+  await link.click(); await expect(page).toHaveURL(/\/app\/groups$/);
+  await page.getByRole("button", { name: /הצטרפות/ }).click(); await page.getByRole("dialog").getByRole("button").first().click();
+  await expect(page.getByText("נרשמת לאימון.")).toBeVisible();
+
+  await page.goto(`/app/program?week=${on}`); await expect(link).toContainText("האימון הקרוב שלך");
+  const row = page.locator(".path__card").filter({ hasText: "מפגש קבוצתי" });
+  await expect(row).toHaveCount(1); await expect(row.getByRole("button")).toHaveCount(0);
+  await auditState(page, "week with a group workout"); await reflow(page, "week with a group workout");
+  await row.getByRole("link", { name: /פרטים ויציאה/ }).click(); await expect(page).toHaveURL(/\/app\/groups$/);
+  await page.getByRole("button", { name: /יציאה מהאימון/ }).click(); await page.getByRole("dialog").getByRole("button").first().click();
+  await expect(page.getByText("יצאת מהאימון.")).toBeVisible();
+  await page.goto(`/app/program?week=${on}`); await expect(row.getByRole("link", { name: /פרטים ויציאה/ })).toHaveCount(0);
+  // An offered place comes first.
+  sql(`set session_replication_role=replica; delete from or_private.group_requests where group_session_id='${group}';
+    insert into or_private.group_requests(group_session_id,relationship_id,state,offer_until,created_at,changed_at) values('${group}','${rel}','offered',now()+interval '5 hours',now(),now())`);
+  await page.goto("/app"); await expect(link).toContainText("התפנה מקום"); await auditState(page, "home with an offered place");
+});

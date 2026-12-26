@@ -4,7 +4,7 @@ export const publicRoutes=["/","/online","/join","/accessibility","/login","/pri
 export const coachRoutes=["/coach","/coach/account","/coach/calendar","/coach/clients","/coach/clients/[id]",
   "/coach/messages","/coach/messages/[id]","/coach/more","/coach/programs","/coach/programs/[id]",
   "/coach/programs/exercises","/coach/programs/for/[id]","/coach/reports","/coach/settings","/coach/settings/[section]"];
-export const traineeRoutes=["/app","/app/account","/app/account/health","/app/account/privacy","/app/program","/app/program?part=workouts","/app/program?part=history",
+export const traineeRoutes=["/app","/app/account","/app/account/health","/app/account/privacy","/app/groups","/app/program","/app/program?part=workouts","/app/program?part=history",
   "/app/checkin/[id]","/app/messages","/app/progress","/app/workout/[id]"];
 /** Addresses that only lead to another page. tests/e2e/trainee-program.spec.ts follows them. */
 export const moved=["/app/calendar"];

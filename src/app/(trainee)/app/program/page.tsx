@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireService } from "@/lib/session";
 import { readPage } from "@/server/trainee";
-import { readHistory, readLater, readProgram, readWeek, type Booked, type InUse, type Listed, type Week } from "@/server/program";
+import { readGroups, readHistory, readLater, readProgram, readWeek, type Booked, type InUse, type Listed, type Week } from "@/server/program";
 import { addDaysIso, dayShort, formatDate, formatTime, localDate, weekRange, workoutTime } from "@/lib/dates";
 import { isFrozen, weekDays, weekText } from "@/lib/week-progress";
 import { groupLabels } from "@/lib/programs/model";
@@ -11,6 +11,8 @@ import { demoFor } from "@/lib/demos";
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekSun } from "@/components/ui/week-sun";
+import { GroupsLink } from "@/components/groups/groups-link";
+import { groupsHref, type GroupItem } from "@/lib/groups";
 import { StartWorkoutButton } from "../start-button";
 import { ItemActions } from "./item-actions";
 import "./program.css";
@@ -31,8 +33,8 @@ export default async function TraineeProgram({ searchParams }: { searchParams: P
   const now = weekRange(), start = sundayOf(params.week), upcoming = pageNumber(params.upcoming), history = pageNumber(params.history);
   let body: React.ReactNode;
   if (part === "week") {
-    const [week, later] = await readPage(() => Promise.all([readWeek(rel, start), start === now.start ? readLater(rel, addDaysIso(start, 7), upcoming) : null]));
-    body = <ThisWeek week={week} later={later} page={upcoming} today={now.today} current={now.start} />;
+    const [week, later, groups] = await readPage(() => Promise.all([readWeek(rel, start), start === now.start ? readLater(rel, addDaysIso(start, 7), upcoming) : null, readGroups()]));
+    body = <ThisWeek week={week} later={later} groups={groups} page={upcoming} today={now.today} current={now.start} />;
   } else if (part === "workouts") {
     const program = await readPage(() => readProgram(rel));
     body = program ? <Workouts program={program} chosen={params.workout} /> : <div className="panel empty"><h2>עוד אין כאן תוכנית</h2><p>כשאור תבנה לך תוכנית, האימונים והתרגילים יופיעו כאן.</p></div>;
@@ -73,6 +75,7 @@ function Acts({ r, today, start = false }: { r: Booked; today: string; /** Start
     {!r.open && start && ready && <StartWorkoutButton calendarWorkoutId={r.id} resume={r.state === "in_progress"} />}
     {!r.open && (finished || (!start && ready)) && <Link className="btn btn--sm btn--quiet" prefetch={false} href={`/app/workout/${r.id}`}>{finished ? "לסיכום" : "לאימון"}{named(r)}</Link>}
     {start && r.current && r.key && r.state === "planned" && date >= today && <Link className="btn btn--sm btn--quiet" prefetch={false} href={`/app/program?part=workouts&workout=${encodeURIComponent(r.key)}#w-${r.key}`}>מה באימון{named(r)}</Link>}
+    {r.grouped && r.state === "planned" && r.scheduled_at > new Date() && <Link className="btn btn--sm btn--quiet" prefetch={false} href={groupsHref}>פרטים ויציאה{named(r)}</Link>}
     {r.state === "planned" && date >= today && !r.grouped &&
       <ItemActions key={r.revision} id={r.id} revision={r.revision} label={r.label} date={date} time={r.has_time ? formatTime(r.scheduled_at) : ""} withOr={r.kind === "coach"} />}
   </>;
@@ -97,7 +100,7 @@ function List({ list, page, today, empty, label, href }: { list: Listed; page: n
 const dayName = (d: string) => formatDate(d + "T12:00:00Z", { weekday: "long" }).replace(/^יום /, "");
 const dayMonth = (d: string) => formatDate(d + "T12:00:00Z", { day: "numeric", month: "numeric" });
 
-function ThisWeek({ week, later, page, today, current }: { week: Week; later: Listed | null; page: number; today: string; current: string }) {
+function ThisWeek({ week, later, groups, page, today, current }: { week: Week; later: Listed | null; groups: GroupItem[]; page: number; today: string; current: string }) {
   const { start, workouts, freezes, progress } = week, days = weekDays(start), when = start < current ? "past" : start > current ? "future" : "now";
   const words = weekText(progress, when), frozenNow = isFrozen(today, freezes);
   const title = start === current ? "השבוע" : start === addDaysIso(current, 7) ? "השבוע הבא" : start === addDaysIso(current, -7) ? "השבוע הקודם" : `שבוע ${dayMonth(start)}`;
@@ -121,6 +124,7 @@ function ThisWeek({ week, later, page, today, current }: { week: Week; later: Li
         <WeekSun progress={progress} row><b>{words.title}</b>{words.note && <span className="muted">{words.note}</span>}
           {when !== "now" && <Link href="/app/program">לשבוע הזה</Link>}</WeekSun>
       </section>
+      <GroupsLink items={groups} />
       <section className="pr-days" aria-labelledby="week">
         {!workouts.length && (progress.frozen < 7 ? <p className="panel">{when === "past" ? "בשבוע הזה לא נקבעו אימונים." : "אור עוד לא קבעה אימונים לשבוע הזה. כשהם ייקבעו, הם יופיעו כאן."}</p>
           : <p className="panel">{frozenNow ? "המסגרת מוקפאת, ואין אימונים השבוע. כל מה שנרשם שמור." : "המסגרת מוקפאת בשבוע הזה, ואין בו אימונים."}</p>)}
