@@ -87,8 +87,8 @@ export function Overview({ weeks, strength, rows, hidden, months, wanted, ever, 
           {wanted && <div className="pg-wanted"><Icon name="camera" size={22} /><div><b>הגיע הזמן לתמונות</b><span className="meta">{wanted}</span></div><Link className="btn btn--sm btn--quiet" href={`/app/progress?part=photos#photos-${today.slice(0, 7)}`}>הוספה</Link></div>}
           {!first || !last ? <Soft>תמונות נשארות אצלך. אור רואה רק מה שבחרת לשתף.</Soft>
             : first === last ? <Soft>יש תמונות מחודש אחד, {monthText(first.month, today)}. אחרי החודש הבא אפשר יהיה לראות שתי תמונות זו לצד זו.</Soft>
-            : <><Link className="pg-pair" href="/app/progress?part=photos#gallery" aria-label={`השוואת התמונות של ${monthText(first.month, today)} ושל ${monthText(last.month, today)}`}>
-              {[first, last].map((m) => <span key={m.month}><StanceFigure angle="front" />{monthText(m.month, today)}</span>)}</Link>
+            : <><Link className="pg-pair" href="/app/progress?part=photos#gallery"><span className="sr-only">השוואת התמונות: </span>
+              {[first, last].map((m) => <span className="pg-pair__one" key={m.month}><StanceFigure angle="front" />{monthText(m.month, today)}</span>)}</Link>
               <p className="meta">הציור במקום התמונה. התמונות עצמן נפתחות רק בלחיצה.</p></>}
         </Card>
       </div>

@@ -188,6 +188,7 @@ function Results({ recent, result, counts, page, today, query, hidden }: { recen
         {Object.values(series).some(x=>x.length) ? <MetricView series={series} title="לאורך זמן" calm /> : <p className="muted">{hidden && recent.length ? "המשקל מוסתר. מדידות אחרות יופיעו כאן." : "עוד אין מדידות. המדידה הראשונה היא נקודת ההתחלה שלך."}</p>}
       </section>
       <div className="row"><Link className="btn btn--primary" href={`${home}?part=measure&all=1`}>מדידה חדשה</Link><Link className="btn btn--quiet" href={`${home}?part=entry`}>רישום לתאריך אחר</Link></div>
+      <WeightChoice key={String(hidden)} hidden={hidden} />
       <section className="panel panel--flush" aria-labelledby="hist-t">
         <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="hist-t">כל המדידות</h2></div>
         {(page>1||result.length>60)&&<nav className="row" style={{padding:16,flexWrap:"wrap"}} aria-label="עמודי מדידות">
@@ -205,7 +206,6 @@ function Results({ recent, result, counts, page, today, query, hidden }: { recen
               <td className="pg-acts"><RowActions key={r.updated_at} row={r} near={neighbours(result, r.measured_on)} today={today} hidden={hidden} /></td></tr>)}</tbody></table>
         )}
       </section>
-      <WeightChoice key={String(hidden)} hidden={hidden} />
     </>
   );
 }

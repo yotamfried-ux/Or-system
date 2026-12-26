@@ -42,8 +42,8 @@
 .pg-suns li { display: grid; justify-items: center; align-content: start; gap: 2px; font-size: 13px; font-weight: 700; line-height: 1.25; white-space: nowrap; position: relative; }
 .pg-suns small { font-size: 12px; font-weight: 500; color: var(--ink-3); }
 @media (max-width: 400px) { .pg-suns { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.pg-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
-.pg-pair > span { display: grid; justify-items: center; gap: 6px; padding: 12px; background: var(--surface-2); border-radius: var(--r-row); }
+.pg-pair { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+.pg-pair__one { display: grid; justify-items: center; gap: 6px; padding: 12px; background: var(--surface-2); border-radius: var(--r-row); }
 .pg-pair .fig { max-width: 80px; fill: var(--sky-2); } .pg-pair .fig__arm { stroke: var(--sky-2); }
 .pg-wanted { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; } .pg-wanted > div { display: grid; }
 .pg-picks { display: flex; flex-wrap: wrap; gap: 8px; }
