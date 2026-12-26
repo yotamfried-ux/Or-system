@@ -27,3 +27,8 @@ test("invented people never get mail that bounces", () => {
   assert.match(data, /current_database\(\) <> 'or_verify'/);
   assert.match(data, /@resend\.dev/);
 });
+test("two copies of the demo fit in the connections of its login, and the update sets them", () => {
+  const pool = Number(script.match(/\["PG_POOL_MAX","(\d+)"\]/)[1]), logins = Number(script.match(/^logins=(\d+)$/m)[1]);
+  assert.ok(logins >= 2 * pool, `${logins} connections for two copies with ${pool} each`);
+  assert.match(script.slice(script.indexOf("\nupdate)"), script.indexOf("\nclean)")), /alter role \$login connection limit \$logins/);
+});

@@ -46,7 +46,7 @@ const sessionUser = cache((id:string)=>withRequestContext(identity,async db=>{
     select s.not_after,u.id,u.email,auth.account_role(u.id) as role,case when s.aal='aal2' then s.factor_at end as factor_at,u.password_change_required as must_change_password from auth.sessions s join auth.users u on u.id=s.user_id
     where s.id=$1 and s.not_after>now() and s.revoked_at is null and s.aal in ('aal1','aal2') and ${validUser} and ${liveCredential}`,[id]);
   return r.rows[0] ? {...r.rows[0],session_id:id} : null;
-}));
+},{readOnly:true}));
 
 /** The area this request works in. Pages are named by src/proxy.ts; an API call is named by the page that made it.
  *  This only selects which of the visitor's own signed cookies is read. It grants nothing. */
