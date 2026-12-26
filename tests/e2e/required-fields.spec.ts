@@ -194,6 +194,6 @@ test("measuring: an empty step leads to the number, and then to the side that is
   await next.click(); await ledTo(page,value,"למלא מספר, או ללחוץ על דילוג");
   for(const name of ["חזה","מותן","בטן","אגן","ירך"]) {await page.getByRole("button",{name:"דילוג"}).click(); await expect(page.getByRole("heading",{name})).toBeVisible();}
   await value.fill("55"); await next.click();
-  await ledTo(page,page.getByRole("radio",{name:"ימין"}),"צריך לבחור צד קבוע");
+  await ledTo(page,page.getByRole("radio",{name:"ימין"}),/צריך לבחור תשובה.*באיזו רגל/);
   await reflow(page,"measuring, the side is missing");
 });

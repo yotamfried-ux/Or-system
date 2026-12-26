@@ -79,7 +79,7 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
   };
   const submit = (sure = false) => {
     if (busy || !key) return;
-    if (limb && !chosen) return guideTo(document.querySelector<HTMLElement>("input[name=side]"), "צריך לבחור צד קבוע");
+    if (limb && !chosen) return; // The question is a required field, so the shared rule has already led to it.
     const v = parsed(text[key]);
     if (v === null) return guideTo(field.current, "למלא מספר, או ללחוץ על דילוג");
     const why = refused(key, v); if (why) return guideTo(field.current, why);
@@ -109,8 +109,8 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
         })}</ul></section>}
         <p className="muted ms-done">{list.includes("weight") && "משקל משתנה מיום ליום. מה שמלמד הוא הכיוון לאורך זמן. "}{next}</p>
         <Link className="btn btn--primary btn--block" href="/app/progress">להתקדמות שלי</Link>
-        {photos ? <Link className="btn btn--quiet btn--block" href="/app/progress?part=photos">הוספת תמונות</Link>
-          : round.steps.length === 1 && <Link className="btn btn--quiet btn--block" href="/app/progress?part=measure&tape=1">למדוד גם היקפים</Link>}
+        {photos && <Link className="btn btn--quiet btn--block" href="/app/progress?part=photos">הוספת תמונות</Link>}
+        {round.steps.length === 1 && <Link className="btn btn--quiet btn--block" href="/app/progress?part=measure&tape=1">למדוד גם היקפים</Link>}
       </div>
     );
   }
@@ -129,7 +129,7 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
             <h2 id="ms-t">{name(key)}</h2>
             <p className="muted" id="ms-how">{how(key)}</p>
             {limb && (!chosen || picking) && <fieldset className="field"><legend>{limb === "arm" ? "באיזו יד למדוד תמיד?" : "באיזו רגל למדוד תמיד?"}</legend>
-              <div className="choices">{(["right", "left"] as const).map((s) => <label key={s} className="choice"><input type="radio" name="side" disabled={busy} checked={chosen === s} onChange={() => choose(s)} onClick={() => { if (chosen === s) setPicking(false); }} /><span>{sideName(s)}</span></label>)}</div>
+              <div className="choices">{(["right", "left"] as const).map((s) => <label key={s} className="choice"><input type="radio" name="side" required disabled={busy} checked={chosen === s} onChange={() => choose(s)} onClick={() => { if (chosen === s) setPicking(false); }} /><span>{sideName(s)}</span></label>)}</div>
               <span className="hint">תמיד באותו צד, כדי שאפשר יהיה להשוות.{chosen ? " אחרי שינוי הצד, ההשוואה למדידות קודמות פחות מדויקת." : ""}</span></fieldset>}
             <div className="ms__in"><input id="ms-value" ref={field} className="input num" inputMode="decimal" autoComplete="off" enterKeyHint="next" aria-label={`${name(key)} (${metric(key).unit})`} aria-describedby="ms-how ms-before" value={text[key] ?? ""} onChange={(e) => type(e.target.value)} /><span aria-hidden="true">{metric(key).unit}</span></div>
             <p className="meta" id="ms-before">{key === "weight" && hidden ? "המשקל מוסתר בדף ההתקדמות שלך." : already !== undefined ? <>היום כבר נרשם <bdi>{withUnit(key, already)}</bdi>. מספר חדש יחליף אותו.</>
