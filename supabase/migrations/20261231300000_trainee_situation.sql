@@ -29,6 +29,8 @@ begin
     from (select c.relationship_id, c.scheduled_at as at, timezone('Asia/Jerusalem', c.scheduled_at)::date as day, c.state in ('completed', 'partial') as done
       from public.calendar_workouts c join mine on mine.id = c.relationship_id
       where c.state <> 'cancelled' and (c.state in ('completed', 'partial') or c.scheduled_at < now())
+        -- Without a program nobody has said yet whether it took place, so it is neither done nor missed.
+        and (c.assignment_id is not null or c.state = 'completed' or c.missed_at is not null)
         and c.scheduled_at >= timezone('Asia/Jerusalem', (today - 70)::timestamp)) w group by 1
   ), owed as (
     select d.relationship_id, min(d.since) as since from or_private.report_debts() d where owner and p_only is null group by 1
@@ -54,7 +56,10 @@ begin
       'firstStart', c.first_start, 'start', c.current_start, 'until', c.until, 'next', coalesce(c.next, false), 'sessions', c.sessions,
       'freezes', (select coalesce(jsonb_agg(jsonb_build_array(f.starts_on, f.ends_on) order by f.starts_on), '[]')
         from public.membership_freezes f join spans s on s.membership_id = f.membership_id where s.relationship_id = m.id and f.cancelled_at is null and f.ends_on > today - 70),
-      'program', exists (select from public.program_assignments a where a.relationship_id = m.id and a.ended_at is null),
+      'program', exists (select from public.program_assignments a where a.relationship_id = m.id and a.ended_at is null)
+        -- Whoever trains with Or without a program is not waiting for one.
+        or exists (select from public.calendar_workouts x where x.relationship_id = m.id and x.assignment_id is null
+          and x.state <> 'cancelled' and x.scheduled_at > now() - interval '14 days'),
       'workouts', coalesce(w.list, '[]'),
       'lastDone', (select max(timezone('Asia/Jerusalem', x.scheduled_at)::date) from public.calendar_workouts x
         where x.relationship_id = m.id and x.state in ('completed', 'partial') and x.scheduled_at <= now()),
