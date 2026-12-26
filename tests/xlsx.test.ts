@@ -148,7 +148,7 @@ describe("export payload mapping (B13/B14)", () => {
     expect(book["מתאמנים"].rows[1].map((c) => c?.v)).toContain(120.5);
     expect(book["מתאמנים"].rows[2][1].v).toBe("בלי מסגרת");
     expect(book["תשלומים"].rows.slice(1).map((r) => [r[2].v, r[3].v])).toEqual([["תשלום", 500], ["החזר", -100]]);
-    expect(payloadSheets(payload).sheets[1].rows.map((r) => r.slice(7, 9)), "each payment says for which period").toEqual([["2026-11-01", "2027-02-01"], [null, null]]);
+    expect(payloadSheets(payload).sheets[1].rows.map((r) => r.slice(8, 10)), "each payment says for which period").toEqual([["2026-11-01", "2027-02-01"], [null, null]]);
     expect(book["אימונים"].rows[1][3].v).toBe("בוצע חלקית");
     expect(JSON.stringify(book)).not.toContain("secret@example.test");
     expect(payloadSheets({ ...payload, columns: ["payments"] }).sheets).toHaveLength(1);

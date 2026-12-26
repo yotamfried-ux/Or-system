@@ -102,9 +102,9 @@ function businessSheets(payload: ExportPayload): { sheets: XlsxSheet[]; rowCount
       rows: data.clients!.map((r) => [r.name as string, (r.plan as string | null) ?? tierLabel[r.tier as string] ?? "בלי מסגרת", r.active ? "פעיל" : "לא פעיל", (r.starts_on as string | null) ?? null, (r.until as string | null) ?? null,
         (r.remaining_sessions as number | null) ?? null, r.done as number, r.total as number, owed(r).filter((o) => o.currency === "ILS").reduce((n, o) => n + major(o.minor), 0),
         ...(other ? [owed(r).filter((o) => o.currency !== "ILS").map((o) => `${major(o.minor)} ${o.currency}`).join(", ") || null] : [])]) }),
-    payments: () => ({ name: "תשלומים", headers: ["תאריך", "שם", "סוג", "סכום", "מטבע", "אמצעי", "מסלול", "תחילת המסגרת", "סיום המסגרת", "אסמכתה"],
+    payments: () => ({ name: "תשלומים", headers: ["תאריך", "שם", "סוג", "סכום", "מטבע", "אמצעי", "מסלול", "אסמכתה", "תחילת המסגרת", "סיום המסגרת"],
       rows: data.payments!.map((r) => [r.on_date as string, r.name as string, r.kind === "refund" ? "החזר" : "תשלום", major(r.amount_minor), r.currency as string,
-        methodLabel[r.method as string] ?? String(r.method), (r.plan as string | null) ?? null, (r.starts_on as string | null) ?? null, (r.until as string | null) ?? null, (r.reference as string | null) ?? null]) }),
+        methodLabel[r.method as string] ?? String(r.method), (r.plan as string | null) ?? null, (r.reference as string | null) ?? null, (r.starts_on as string | null) ?? null, (r.until as string | null) ?? null]) }),
     workouts: () => ({ name: "אימונים", headers: ["תאריך", "שם", "אימון", "מצב"],
       rows: data.workouts!.map((r) => [r.on_date as string, r.name as string, r.workout as string, workoutLabel[r.state as string] ?? String(r.state)]) }),
   };
