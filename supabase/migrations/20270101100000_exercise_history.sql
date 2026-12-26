@@ -8,16 +8,20 @@ begin
     raise exception using errcode = 'PT404', message = 'relationship_not_found';
   end if;
   return query
-    with done as (
-      select i.exercise_id as id, i.group_order, i.exercise_order, w.ordinal, w.weight_kg, w.reps, w.seconds,
-        dense_rank() over (partition by i.exercise_id order by s.finished_at desc, s.id desc) as turn
+    with item as materialized (
+      select i.id, i.session_id, i.exercise_id as exercise, i.group_order, i.exercise_order, s.finished_at
       from public.workout_sessions s join public.workout_items i on i.session_id = s.id
-      join public.workout_sets w on w.session_id = i.session_id and w.item_id = i.id
-      where s.relationship_id = p_relationship_id and s.finished_at < p_before and i.exercise_id = any(p_exercises) and w.completed)
-    select d.id,
-      jsonb_agg(jsonb_build_object('weightKg', d.weight_kg, 'reps', d.reps, 'seconds', d.seconds) order by d.group_order, d.exercise_order, d.ordinal) filter (where d.turn = 1),
-      max(d.weight_kg), max(d.reps), max(d.seconds)
-    from done d group by d.id;
+      where s.relationship_id = p_relationship_id and s.finished_at < p_before and i.exercise_id = any(p_exercises)),
+    most as (
+      select d.exercise, max(w.weight_kg) as weight, max(w.reps) as reps, max(w.seconds) as seconds, max(d.finished_at) as at
+      from item d join public.workout_sets w on w.session_id = d.session_id and w.item_id = d.id where w.completed group by d.exercise)
+    select m.exercise,
+      (select jsonb_agg(jsonb_build_object('weightKg', w.weight_kg, 'reps', w.reps, 'seconds', w.seconds) order by d.group_order, d.exercise_order, w.ordinal)
+        from item d join public.workout_sets w on w.session_id = d.session_id and w.item_id = d.id
+        where d.exercise = m.exercise and w.completed and d.session_id = (select x.session_id from item x where x.exercise = m.exercise and x.finished_at = m.at
+          and exists (select from public.workout_sets y where y.session_id = x.session_id and y.item_id = x.id and y.completed) order by x.session_id desc limit 1)),
+      m.weight, m.reps, m.seconds
+    from most m;
 end $$;
 revoke all on function or_private.exercise_history(uuid, uuid[], timestamptz) from public, anon, service_role;
 grant execute on function or_private.exercise_history(uuid, uuid[], timestamptz) to authenticated;

@@ -96,43 +96,45 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       };
     }
 
-    const calR = await client.query<{ id: string; scheduled_at: Date | string; workout_key: string; assignment_id: string }>(
-      "select id, scheduled_at, workout_key, assignment_id from calendar_workouts where id = $1 limit 1",
-      [calendarWorkoutId],
-    );
-    const itemsR = await client.query<{
-      id: string;
-      group_order: number;
-      exercise_order: number;
-      group_type: string;
-      kind: string;
-      exercise_id: string;
-      prescribed_exercise_id: string;
-      display_name: string;
-      instructions: string;
-    }>(
-      "select id, group_order, exercise_order, group_type, kind, exercise_id, prescribed_exercise_id, display_name, instructions from workout_items where session_id = $1 order by group_order asc, exercise_order asc",
-      [s.id],
-    );
-    const setsR = await client.query<{
-      item_id: string;
-      ordinal: number;
-      prescribed_reps: number | null;
-      prescribed_reps_max: number | null;
-      prescribed_seconds: number | null;
-      seconds: number | null;
-      rest_seconds: number;
-      rpe: number | string | null;
-      rir: number | null;
-      notes: string | null;
-      weight_kg: number | string | null;
-      weight_entered: boolean;
-      reps: number | null;
-      completed: boolean;
-    }>(
-      "select item_id, ordinal, prescribed_reps, prescribed_reps_max, prescribed_seconds, seconds, rest_seconds, rpe, rir, notes, weight_kg, weight_entered, reps, completed from workout_sets where session_id = $1 order by ordinal asc",
-      [s.id],
-    );
+    const [calR, itemsR, setsR] = await Promise.all([
+      client.query<{ id: string; scheduled_at: Date | string; workout_key: string; assignment_id: string }>(
+        "select id, scheduled_at, workout_key, assignment_id from calendar_workouts where id = $1 limit 1",
+        [calendarWorkoutId],
+      ),
+      client.query<{
+        id: string;
+        group_order: number;
+        exercise_order: number;
+        group_type: string;
+        kind: string;
+        exercise_id: string;
+        prescribed_exercise_id: string;
+        display_name: string;
+        instructions: string;
+      }>(
+        "select id, group_order, exercise_order, group_type, kind, exercise_id, prescribed_exercise_id, display_name, instructions from workout_items where session_id = $1 order by group_order asc, exercise_order asc",
+        [s.id],
+      ),
+      client.query<{
+        item_id: string;
+        ordinal: number;
+        prescribed_reps: number | null;
+        prescribed_reps_max: number | null;
+        prescribed_seconds: number | null;
+        seconds: number | null;
+        rest_seconds: number;
+        rpe: number | string | null;
+        rir: number | null;
+        notes: string | null;
+        weight_kg: number | string | null;
+        weight_entered: boolean;
+        reps: number | null;
+        completed: boolean;
+      }>(
+        "select item_id, ordinal, prescribed_reps, prescribed_reps_max, prescribed_seconds, seconds, rest_seconds, rpe, rir, notes, weight_kg, weight_entered, reps, completed from workout_sets where session_id = $1 order by ordinal asc",
+        [s.id],
+      ),
+    ]);
 
     const cal = calR.rows[0];
     const items = itemsR.rows;
@@ -160,17 +162,18 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       [items.map(it => it.exercise_id)],
     )).rows : [];
 
-    const best = new Map(active ? (await client.query<{ exercise_id: string; weight: number | null }>(
-      "select exercise_id, weight_kg::float8 as weight from or_private.exercise_history($1,$2,now())",
-      [s.relationship_id, items.map((it) => it.exercise_id)])).rows.map((r) => [r.exercise_id, r.weight]) : []);
+    const best = new Map<string, number | null>();
     const prior = new Map<string, NonNullable<WorkoutItem["previous"]>>();
     if (active) {
-      const { rows } = await client.query<{
+      const [heaviest, { rows }] = await Promise.all([client.query<{ exercise_id: string; weight: number | null }>(
+        "select exercise_id, weight_kg::float8 as weight from or_private.exercise_history($1,$2,now())",
+        [s.relationship_id, items.map((it) => it.exercise_id)]), client.query<{
         id: string; past_at: Date | string; set_ordinal: number;
         weight_kg: number | string | null; reps: number | null; seconds: number | null;
       }>(`select i.id, p.past_at, p.set_ordinal, p.weight_kg, p.reps, p.seconds
           from workout_items i cross join lateral prior_exercise_performance_v2(i.session_id, i.id) p
-          where i.session_id = $1 order by i.id, p.item_order, p.exercise_order, p.set_ordinal`, [s.id]);
+          where i.session_id = $1 order by i.id, p.item_order, p.exercise_order, p.set_ordinal`, [s.id])]);
+      for (const x of heaviest.rows) best.set(x.exercise_id, x.weight);
       for (const row of rows) {
         const result = prior.get(row.id) ?? { at: toIso(row.past_at), sets: [] };
         result.sets.push({ ordinal: row.set_ordinal, weightKg: row.weight_kg === null ? null : Number(row.weight_kg), reps: row.reps, seconds: row.seconds });

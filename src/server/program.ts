@@ -10,18 +10,21 @@ import type { DoneSet } from "@/lib/workout/compare";
 /** A workout on a trainee's calendar. `open`: with Or, without a program. `current`: from the program that is in use now. */
 export type Booked = { id: string; scheduled_at: Date; state: string; revision: number; key: string | null; label: string; grouped: boolean; kind: "coach" | "self"; has_time: boolean; open: boolean; missed: boolean; current: boolean; move: "waiting" | "declined" | null; asked: Date | null };
 
-/** The name comes from the version that the assignment holds, also after that assignment ended. `where` is written here, never by a caller outside this file. */
+/** The name comes from the version that the assignment holds, also after that assignment ended. `where` is written here, never by a caller outside this file.
+ * What stands beside a workout is looked up one key at a time. As joins, the row policies of those tables would run for every row they hold, of all trainees. */
 async function booked(db: PoolClient, where: string, order: "asc" | "desc", values: unknown[], limit: number, offset = 0) {
   return (await db.query<Booked>(`
     with visible as materialized (select * from public.calendar_workouts where relationship_id=$1 and ${where}
-      order by scheduled_at ${order}, id ${order} limit ${limit} offset ${offset})
+      order by scheduled_at ${order}, id ${order} limit ${limit} offset ${offset}),
+    used as materialized (select u.id, x.ended_at, x.workouts from (select distinct assignment_id as id from visible where assignment_id is not null) u
+      cross join lateral (select a.ended_at, (select v.workouts from public.program_versions v where v.program_id=a.program_id and v.version=a.program_version) as workouts
+        from public.program_assignments a where a.id=u.id offset 0) x)
     select c.id, c.scheduled_at, c.state, c.revision::int, c.kind, c.has_time, c.workout_key as key, c.assignment_id is null as open, c.missed_at is not null as missed, c.move_from as asked,
       a.id is not null and a.ended_at is null as current,
       case when c.state='planned' and c.scheduled_at>now() then c.move_state end as move,
-      coalesce((select w->>'name' from jsonb_array_elements(v.workouts) w where w->>'key'=c.workout_key limit 1),'אימון '||c.workout_key,'אימון עם אור') as label,
-      exists(select from public.group_session_participants g where g.calendar_workout_id=c.id and g.removed_at is null) as grouped
-    from visible c left join public.program_assignments a on a.id=c.assignment_id
-    left join public.program_versions v on v.program_id=a.program_id and v.version=a.program_version
+      coalesce((select w->>'name' from jsonb_array_elements(a.workouts) w where w->>'key'=c.workout_key limit 1),'אימון '||c.workout_key,'אימון עם אור') as label,
+      coalesce((select true from public.group_session_participants g where g.calendar_workout_id=c.id and g.removed_at is null limit 1),false) as grouped
+    from visible c left join used a on a.id=c.assignment_id
     order by c.scheduled_at ${order}, c.id ${order}`, values)).rows;
 }
 

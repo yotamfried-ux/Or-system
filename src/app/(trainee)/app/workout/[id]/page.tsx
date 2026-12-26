@@ -7,6 +7,7 @@ import { requireService } from "@/lib/session";
 import { requestIdentity } from "@/server/auth";
 import { lengthText } from "@/lib/calendar";
 import { formatDate, workoutTime } from "@/lib/dates";
+import { readPage } from "@/server/trainee";
 import { workoutSummary } from "@/server/workout-summary";
 import { PageTitle } from "@/components/ui/page-title";
 import { StartWorkoutButton } from "../../start-button";
@@ -33,7 +34,8 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
     );
   }
   const { auth } = await requestIdentity();
-  const [healthNotice, chatNotice, { data: { user } }, saved] = await Promise.all([pendingNotice("health"), pendingNotice("chat"), auth.getUser(), w.state === "active" ? null : workoutSummary(id)]);
+  const [{ data: { user } }, [healthNotice, chatNotice, saved]] = await Promise.all([auth.getUser(),
+    readPage(() => Promise.all([pendingNotice("health"), pendingNotice("chat"), w.state === "active" ? null : workoutSummary(w, s.relationshipId!)]))]);
   return <WorkoutScreen key={w.sessionId} healthNotice={healthNotice} chatNotice={chatNotice} relationshipId={s.relationshipId!} initial={w} saved={saved}
     account={s.userId} until={user ? +user.not_after : 0} />;
 }
