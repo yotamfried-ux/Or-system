@@ -18,42 +18,45 @@ async function storage(page:Page) {
   });
 }
 
-test("the card leads from weight to circumferences to photos, and each part has its own address",async({page})=>{
+test("the card leads through what is due, in one round, and each part has its own address",async({page})=>{
   const {trainee,relationshipId:id}=await coachAndTrainee();
   sql(membership(id));
   await login(page,trainee);
-  await page.goto("/app/progress");
-  await expect(card(page).getByRole("link")).toHaveText("הזנת משקל");
-  await card(page).getByRole("link").click();
-  await expect(page.locator("#m-weight")).toBeFocused();
-  // Weight alone: one field and Enter.
+  await page.goto("/app/progress?part=measure");
+  await expect(page.getByRole("heading",{level:1})).toContainText("1 מתוך 7");
+  await expect(page.locator("#ms-value")).toBeFocused();
+  // One field and Enter, and the weight is saved before the next one is asked for.
   await page.keyboard.type("64,5"); await page.keyboard.press("Enter");
-  await expect(page.getByText("המדידה נשמרה.")).toBeVisible();
-  await expect(card(page).getByRole("link")).toHaveText("מדידת היקפים");
+  await expect(page.getByRole("heading",{name:"חזה"})).toBeVisible(); await expect(page.locator("#ms-value")).toBeFocused();
+  expect(sql(`select weight_kg::float8 from progress_metrics where relationship_id='${id}'`)).toBe("64.5");
+  await page.getByRole("link",{name:"להמשיך אחר כך"}).click();
+  await expect(card(page)).toContainText("נשארו 6 מידות"); await expect(card(page)).toContainText("מה שכבר נמדד היום נשמר");
 
-  const parts=page.getByRole("navigation",{name:"חלקי מסך ההתקדמות"});
-  await parts.getByRole("link",{name:"תוצאות"}).focus(); await page.keyboard.press("Enter");
+  await page.getByRole("link",{name:"מדידות גוף, הכול"}).focus(); await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/part=results/);
   await expect(page.getByText("משקל 64.5 ק״ג")).toBeVisible();
-  await card(page).getByRole("link").click();
-  await expect(page.locator("#tape-value")).toBeFocused();
-  await page.goBack();
-  await expect(parts.getByRole("link",{name:"תוצאות"})).toHaveAttribute("aria-current","page");
-  sql(`update progress_metrics set circumferences_cm='{"waist":71}' where relationship_id='${id}'`);
-  await page.reload();
-  await expect(card(page)).toContainText("עוד לא צולמו · חזית, פרופיל וגב");
-  await card(page).getByRole("link",{name:"הוספת תמונות"}).click();
+  await page.getByRole("link",{name:"חזרה"}).click(); await expect(page).toHaveURL(/\/app\/progress$/);
+  await card(page).getByRole("link",{name:"להמשיך"}).click();
+  await expect(page.getByRole("heading",{name:"חזה"})).toBeVisible();
+  sql(`update progress_metrics set circumferences_cm='{"chest":90,"waist":71,"abdomen":80,"hips":95,"thigh":56,"arm":27}' where relationship_id='${id}'`);
+  await page.goto("/app/progress");
+  await expect(card(page)).toContainText("המדידות מעודכנות");
+  const photos=page.getByRole("region",{name:"תמונות"});
+  await expect(photos).toContainText("הגיע הזמן לתמונות"); await expect(photos).toContainText("חזית, פרופיל וגב");
+  await photos.getByRole("link",{name:"הוספה"}).click();
   await expect(page.locator(".slot")).toHaveCount(3);
 });
 
-test("circumferences step by step: where, last time, fixed side only for arm and thigh",async({page,context})=>{
+test("step by step: where, last time, fixed side only for arm and thigh",async({page,context})=>{
   const {trainee,relationshipId:id}=await coachAndTrainee();
-  sql(membership(id)+`insert into progress_metrics(relationship_id,measured_on,circumferences_cm) values('${id}',or_private.today()-31,'{"chest":90.5,"thigh":56}')`);
+  sql(membership(id)+`insert into progress_metrics(relationship_id,measured_on,weight_kg) values('${id}',or_private.today(),64);
+    insert into progress_metrics(relationship_id,measured_on,circumferences_cm) values('${id}',or_private.today()-31,'{"chest":90.5,"thigh":56}')`);
   await login(page,trainee);
   await page.goto("/app/progress?part=measure&tape=1");
-  const value=page.locator("#tape-value"), next=page.getByRole("button",{name:"הבא",exact:true}), skip=page.getByRole("button",{name:"דילוג"});
-  await expect(page.locator("#tape")).toContainText("בפעם הקודמת: 90.5 ס״מ");
-  await expect(page.locator("#tape")).toContainText("מסביב לחלק הרחב ביותר של בית החזה");
+  const value=page.locator("#ms-value"), next=page.getByRole("button",{name:"הבא",exact:true}), skip=page.getByRole("button",{name:"דילוג"}), main=page.locator("main");
+  const row=()=>sql(`select circumferences_cm::text from progress_metrics where relationship_id='${id}' and measured_on=or_private.today()`);
+  await expect(main).toContainText(/בפעם הקודמת \([\d.]+\): 90.5 ס״מ/);
+  await expect(main).toContainText("מסביב לחלק הרחב ביותר של בית החזה");
   await expect(page.getByRole("group",{name:/למדוד תמיד/})).toHaveCount(0);
   await next.click(); await expect(value).toHaveAttribute("aria-invalid","true");
   await value.fill("905"); await next.click();
@@ -63,27 +66,31 @@ test("circumferences step by step: where, last time, fixed side only for arm and
   await value.fill("90"); await value.press("Enter");
   await expect(page.getByRole("heading",{name:"מותן"})).toBeVisible(); await expect(value).toBeFocused();
   await value.fill("71.5"); await next.click();
+  await expect(page.getByRole("heading",{name:"בטן"})).toBeVisible();
   await skip.click(); await skip.click();
-  // What was typed is still there after a look at another part.
-  await page.getByRole("link",{name:"תוצאות",exact:true}).click(); await page.getByRole("link",{name:"מדידה",exact:true}).click();
   await expect(page.getByRole("heading",{name:"ירך"})).toBeVisible();
-  await value.fill("55.5"); await next.click();
+  // What was typed is still there after a look at another part.
+  await value.fill("55.5"); await page.getByRole("link",{name:"להמשיך אחר כך"}).click();
+  await expect(card(page)).toContainText("המספר שהוקלד עוד לא נשמר"); await card(page).getByRole("link",{name:"להמשיך"}).click();
+  await expect(page.getByRole("heading",{name:"ירך"})).toBeVisible(); await expect(value).toHaveValue("55.5");
+  await next.click();
   await expect(page.getByRole("radio",{name:"ימין"})).toBeFocused();
   await page.locator(".choice",{hasText:"ימין"}).click();
-  await expect(page.getByText("צד קבוע: ימין")).toBeVisible();
+  await expect(page.getByRole("heading",{name:"ירך ימין"})).toBeVisible();
   await page.getByRole("button",{name:"שינוי צד"}).click(); await page.locator(".choice",{hasText:"שמאל"}).click();
-  await expect(page.getByText("צד קבוע: שמאל")).toBeVisible();
+  await expect(page.getByRole("heading",{name:"ירך שמאל"})).toBeVisible();
   expect(sql(`select leg||'|'||coalesce(arm,'-') from trainee_preferences where relationship_id='${id}'`)).toBe("left|-");
-  await next.click(); await skip.click();
-  await expect(page.getByText("71.5 ס״מ")).toBeVisible();
-  await page.getByRole("button",{name:"תיקון מותן"}).click(); await value.fill("72"); await next.click();
   await context.setOffline(true);
-  await page.getByRole("button",{name:"שמירת ההיקפים"}).click();
-  await expect(page.locator("#tape [role=alert]")).toBeVisible();
+  await next.click();
+  await expect(page.locator(".ms [role=alert]")).toBeVisible(); await expect(value).toHaveValue("55.5"); expect(row()).toBe('{"chest": 90, "waist": 71.5}');
   await context.setOffline(false);
-  await page.getByRole("button",{name:"שמירת ההיקפים"}).click();
-  await expect(page.getByText("ההיקפים נשמרו.")).toBeVisible();
-  expect(sql(`select circumferences_cm::text from progress_metrics where relationship_id='${id}' and measured_on=or_private.today()`)).toBe('{"chest": 90, "thigh": 55.5, "waist": 72}');
+  await page.getByRole("button",{name:"לנסות שוב"}).click();
+  await expect(page.getByRole("heading",{name:"זרוע"})).toBeVisible();
+  await skip.click();
+  await expect(main).toContainText("71.5 ס״מ");
+  await page.getByRole("button",{name:"תיקון מותן"}).click(); await value.fill("72"); await page.getByRole("button",{name:"סיום"}).click();
+  await expect(page.getByText("המדידה נשמרה")).toBeVisible(); await expect(main).toContainText("72 ס״מ");
+  expect(row()).toBe('{"chest": 90, "thigh": 55.5, "waist": 72}');
 });
 
 test("an unusual weight is a question, and a saved row is corrected or deleted for the coach too",async({page,context})=>{
@@ -91,7 +98,7 @@ test("an unusual weight is a question, and a saved row is corrected or deleted f
   const {coach,trainee,relationshipId:id}=await coachAndTrainee();
   sql(membership(id)+`insert into progress_metrics(relationship_id,measured_on,weight_kg,note) values('${id}',or_private.today()-7,64.5,'שבוע קודם')`);
   await login(page,trainee);
-  await page.goto("/app/progress");
+  await page.goto("/app/progress?part=entry");
   const save=page.getByRole("button",{name:"שמירת המדידה"}), rows=()=>sql(`select string_agg(weight_kg::float8::text,',' order by measured_on) from progress_metrics where relationship_id='${id}'`);
   await page.fill("#m-date","2099-01-01"); await page.fill("#m-weight","64"); await save.click();
   const today=sql("select to_char(or_private.today(),'FMDD.FMMM.YYYY')");
@@ -226,7 +233,7 @@ test("every part is accessible and fits from 320 pixels",async({page})=>{
     select gen_random_uuid(),'${id}','${trainee.id}','progress_photo','ready',date_trunc('month',or_private.today())::date-(n||' month')::interval,a,now(),true
     from generate_series(0,2) n cross join unnest(array['front','side']) a`);
   await login(page,trainee);
-  for(const [path,open] of [["?part=measure&tape=1",""],["?part=results",""],["?part=results","עריכת המדידה"],["?part=photos","מחיקת תמונת"]]) {
+  for(const [path,open] of [["",""],["?part=rhythm",""],["?part=strength",""],["?part=entry",""],["?part=measure&tape=1",""],["?part=results",""],["?part=results","עריכת המדידה"],["?part=photos","מחיקת תמונת"]]) {
     await page.goto("/app/progress"+path); await page.waitForLoadState("networkidle");
     if(open==="עריכת המדידה") await page.getByRole("button",{name:/עריכה: המדידה/}).first().click();
     if(open==="מחיקת תמונת") {await page.getByRole("button",{name:/צפייה/}).first().click(); await page.getByRole("button",{name:/מחיקה: /}).click();}

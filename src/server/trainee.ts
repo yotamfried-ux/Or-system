@@ -19,8 +19,8 @@ export async function readPage<T>(fn:()=>Promise<T>) {
 
 export function preferences(id:string) {
   return asUser(async db=>{
-    const result=await db.query<{tier:string|null;welcome_seen:boolean;tour_seen:boolean;arm:string|null;leg:string|null;starts_on:string|null}>(`
-      select coalesce(m.tier,o.tier) tier,p.welcome_seen,p.tour_seen,p.arm,p.leg,m.starts_on::text
+    const result=await db.query<{tier:string|null;welcome_seen:boolean;tour_seen:boolean;arm:string|null;leg:string|null;hide_weight:boolean;starts_on:string|null}>(`
+      select coalesce(m.tier,o.tier) tier,p.welcome_seen,p.tour_seen,p.arm,p.leg,coalesce(p.hide_weight,false) hide_weight,m.starts_on::text
       from public.onboarding o left join public.trainee_preferences p using(relationship_id)
       left join public.memberships m on m.relationship_id=o.relationship_id and m.status='active'
       where o.relationship_id=$1 and o.completed_at is not null`,[id]);

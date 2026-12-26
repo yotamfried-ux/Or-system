@@ -45,12 +45,22 @@ async function change(run: (relationshipId: string) => Promise<unknown>): Promis
   return { ok: true, data: null };
 }
 
-/** Replaces one day's measurement with what the row now holds. `seen` is the row's updated_at as it was shown. */
-export async function amendMetrics(on: string, seen: string, m: MetricsInput): Promise<ActionResult<null>> {
-  const v = checked(m);
+/** Replaces one day's measurement with what the row now holds. `seen` is the row's updated_at as it was shown.
+ *  `keepWeight`: the form did not show the weight, because the trainee hides it, so the one that is saved stays. */
+export async function amendMetrics(on: string, seen: string, m: MetricsInput, keepWeight = false): Promise<ActionResult<null>> {
+  // A row that holds only a weight may lose everything else. The database refuses a row without any value.
+  const v = checked(keepWeight ? { ...m, weight: 1 } : m);
   if ("ok" in v) return v;
-  return change((id) => asUser((db) => db.query("select or_private.amend_measurement($1,$2,$3,$4,$5,$6,$7,$8,$9)",
-    [id, on, seen, m.date, m.weight, m.steps, m.bodyFat, JSON.stringify(v.circ), v.note])));
+  return change((id) => asUser(async (db) => {
+    const weight = keepWeight ? (await db.query<{ weight_kg: string | null }>("select weight_kg from public.progress_metrics where relationship_id=$1 and measured_on=$2", [id, on])).rows[0]?.weight_kg ?? null : m.weight;
+    await db.query("select or_private.amend_measurement($1,$2,$3,$4,$5,$6,$7,$8,$9)", [id, on, seen, m.date, weight, m.steps, m.bodyFat, JSON.stringify(v.circ), v.note]);
+  }));
+}
+
+/** Only what the trainee sees on the progress page. Or still sees the weight. */
+export async function setWeightHidden(hidden: boolean): Promise<ActionResult<null>> {
+  if (typeof hidden !== "boolean") return toActionError(null);
+  return change((id) => asUser((db) => db.query("select or_private.set_weight_hidden($1,$2)", [id, hidden])));
 }
 
 export async function removeMetrics(on: string, seen: string): Promise<ActionResult<null>> {

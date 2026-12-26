@@ -2,10 +2,10 @@ import type { CollectionNotice } from "@/server/collection";
 import type { LoadedWorkout } from "@/lib/workout/load";
 
 // What a trainee's screens keep on this device, always under the account it belongs to: the running workout, so that it
-// opens again without a connection, and the draft of a check-in. Sign-out removes all of it, and so does another
+// opens again without a connection, the draft of a check-in, and a round of measuring that is not over. Sign-out removes all of it, and so does another
 // trainee who signs in here (src/components/device). Sets that were not sent yet live in src/lib/workout/queue.ts.
 export const OPEN_WORKOUT = "or.workout.open";
-const DRAFTS = "or.checkin.";
+const DRAFTS = "or.checkin.", MEASURING = "or.measuring.";
 
 export type KeptWorkout = { account: string; until: number; workout: LoadedWorkout; healthNotice: CollectionNotice | null };
 export type CheckinDraft = { v: Record<string, string>; pain: boolean };
@@ -33,11 +33,21 @@ export function readDraft(account: string, checkin: string): CheckinDraft | null
 export const writeDraft = (account: string, checkin: string, draft: CheckinDraft) => write(draftKey(account, checkin), draft);
 export const clearDraft = (account: string, checkin: string) => remove(draftKey(account, checkin));
 
+/** Today's round of measuring: what was skipped, and a number that was typed and is not saved yet. What was saved is never here. */
+export type MeasuringDraft = { date: string; skipped: string[]; typed: { key: string; text: string } | null };
+const none: MeasuringDraft = { date: "", skipped: [], typed: null };
+export function readMeasuring(account: string, date: string): MeasuringDraft {
+  const d = read(MEASURING + account + ".") as MeasuringDraft | null;
+  if (d?.date !== date || !Array.isArray(d.skipped)) return { ...none, date };
+  return { date, skipped: d.skipped.filter((k) => typeof k === "string"), typed: typeof d.typed?.key === "string" && typeof d.typed.text === "string" ? { key: d.typed.key, text: d.typed.text } : null };
+}
+export const writeMeasuring = (account: string, d: MeasuringDraft) => d.skipped.length || d.typed ? write(MEASURING + account + ".", d) : remove(MEASURING + account + ".");
+
 /** Removes what belongs to anyone but `account`; with null, everything. */
 export function clearDevice(account: string | null) {
   try {
     for (const key of Object.keys(localStorage))
-      if (key.startsWith(DRAFTS) && !(account && key.startsWith(DRAFTS + account + "."))) localStorage.removeItem(key);
+      for (const kind of [DRAFTS, MEASURING]) if (key.startsWith(kind) && !(account && key.startsWith(kind + account + "."))) localStorage.removeItem(key);
     if (!account || (read(OPEN_WORKOUT) as KeptWorkout | null)?.account !== account) localStorage.removeItem(OPEN_WORKOUT);
   } catch { /* Nothing was kept without storage. */ }
 }

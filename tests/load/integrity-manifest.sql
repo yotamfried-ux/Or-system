@@ -64,6 +64,8 @@ select format(
     $x$(to_jsonb(t)-case when to_jsonb(t)->>'price_basis' is null then 'price_basis' else '' end
       -case when to_jsonb(t)->>'renewal_price_minor' is null then 'renewal_price_minor' else '' end
       -case when to_jsonb(t)->>'renewal_price_months' is null then 'renewal_price_months' else '' end)::text$x$
+    when tablename='trainee_preferences' then
+    $x$(case when to_jsonb(t)->>'hide_weight'='false' then to_jsonb(t)-'hide_weight' else to_jsonb(t) end)::text$x$
     when tablename='payment_records' then
     $x$(case when to_jsonb(t)->>'charge_id' is null then to_jsonb(t)-'charge_id' else to_jsonb(t) end)::text$x$
     else 'to_jsonb(t)::text' end,schemaname,tablename)

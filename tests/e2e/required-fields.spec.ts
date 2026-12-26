@@ -192,3 +192,15 @@ test("booking a workout, a group and a length: what is missing is shown at its f
   await form.getByRole("button",{name:"הוספה"}).click();
   await ledTo(page,form.getByLabel("אורך נוסף, בדקות"),"אורך נוסף");
 });
+
+test("measuring: an empty step leads to the number, and then to the side that is measured",async({page})=>{
+  const {trainee}=await coachAndTrainee();
+  await login(page,trainee);
+  await page.goto("/app/progress?part=measure");
+  const next=page.getByRole("button",{name:"הבא",exact:true}), value=page.locator("#ms-value");
+  await next.click(); await ledTo(page,value,"למלא מספר, או ללחוץ על דילוג");
+  for(const name of ["חזה","מותן","בטן","אגן","ירך"]) {await page.getByRole("button",{name:"דילוג"}).click(); await expect(page.getByRole("heading",{name})).toBeVisible();}
+  await value.fill("55"); await next.click();
+  await ledTo(page,page.getByRole("radio",{name:"ימין"}),/צריך לבחור תשובה.*באיזו רגל/);
+  await reflow(page,"measuring, the side is missing");
+});

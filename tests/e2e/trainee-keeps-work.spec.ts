@@ -6,7 +6,7 @@ const skipTour=(rel:string)=>sql(`insert into trainee_preferences(relationship_i
 
 test("measurement sent without a connection keeps what was typed and says so",async({page,context})=>{
   const {trainee}=await coachAndTrainee(); await login(page,trainee);
-  await page.goto("/app/progress"); await page.waitForLoadState("networkidle");
+  await page.goto("/app/progress?part=entry"); await page.waitForLoadState("networkidle");
   await page.fill("#m-weight","64.4"); await page.getByText("הוספת צעדים, אחוז שומן או תחושה").click(); await page.fill("#m-note","טקסט ארוך שלא רוצים לאבד");
   await context.setOffline(true);
   await page.getByRole("button",{name:"שמירת המדידה"}).click();
@@ -80,7 +80,7 @@ test("privacy request without a connection",async({page,context})=>{
 
 test("a wrong value is marked at its own field",async({page})=>{
   const {trainee}=await coachAndTrainee(); await login(page,trainee);
-  await page.goto("/app/progress"); await page.waitForLoadState("networkidle");
+  await page.goto("/app/progress?part=entry"); await page.waitForLoadState("networkidle");
   await page.getByText("הוספת צעדים, אחוז שומן או תחושה").click();
   for(const [field,value] of [["#m-weight","שישים"],["#m-steps","7000.5"],["#m-bodyFat","140"]]) {
     await page.fill(field,value); await page.getByRole("button",{name:"שמירת המדידה"}).click();
