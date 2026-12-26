@@ -11,7 +11,7 @@ export function Guide({tier,name,start}:{tier:string|null;name:string;start:"wel
   const [pending,run]=useTransition();
   const [failed,fail]=useState(false);
   const steps=[
-    ["תוכנית האימונים","בלוח השנה בוחרים אימון, מתחילים ומעדכנים משקל וחזרות בכל סט.","/app/calendar"],
+    ["תוכנית האימונים","בלשונית התוכנית רואים את השבוע, מתחילים אימון ומעדכנים משקל וחזרות בכל סט.","/app/program"],
     ["שאלוני מעקב",premium?"שאלון שבועי ושאלון חודשי יופיעו במסך היום.":"כשהשאלון החודשי מוכן, הוא יופיע במסך היום.","/app#checkins"],
     ["התקדמות","כאן מזינים מדדים והיקפים, מעלים תמונות ורואים גרפים."+(premium?" אפשר להעלות עד שלושה סרטוני טכניקה בשבוע.":""),"/app/progress"],
     ["קשר עם אור","כאן קוראים הערות והתאמות ושולחים הודעות למאמנת.","/app/messages"]
@@ -31,7 +31,7 @@ export function Guide({tier,name,start}:{tier:string|null;name:string;start:"wel
     {step===-1 && welcome ? <>
       {welcome.map((line,i)=>i===0?<h2 key={i}>{line.replace("[שם]",name)}</h2>:<p key={i}>{line}</p>)}
       {(tier==="basic"||tier==="premium")&&<p>{copy.hours}</p>}<p>{copy.links}</p>
-      <div className="row"><Link href="/app/calendar">לתוכנית</Link><Link href="/app/account#service">לפרטי הליווי</Link></div>
+      <div className="row"><Link href="/app/program">לתוכנית</Link><Link href="/app/account#service">לפרטי הליווי</Link></div>
     </> : <><span className="meta">{step+1} מתוך {steps.length}</span><h2>{steps[step][0]}</h2>
       <p>{steps[step][1]}</p><Link href={steps[step][2]}>מעבר אל {steps[step][0]}</Link></>}
     {failed&&<p role="alert">השמירה לא הצליחה. נסו שוב.</p>}

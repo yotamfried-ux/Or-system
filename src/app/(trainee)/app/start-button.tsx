@@ -18,7 +18,7 @@ export function StartWorkoutButton({ calendarWorkoutId, resume }: { calendarWork
         const r = await attempt(() => startWorkout(calendarWorkoutId));
         if (r.ok) router.push(`/app/workout/${calendarWorkoutId}`); else setError(r.message);
       })}>
-        <Icon name="play" />{pending ? "פותחת את האימון…" : resume ? "חזרה לאימון" : "התחלת אימון"}
+        <Icon name="play" />{pending ? "האימון נפתח…" : resume ? "חזרה לאימון" : "התחלת אימון"}
       </button>
       <Said said={error ? { ok: false, text: error } : null} />
     </div>

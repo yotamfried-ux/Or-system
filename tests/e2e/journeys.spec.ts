@@ -80,7 +80,7 @@ test("U10 trainee moves her planned workout to another day", async ({ page }) =>
   const day = localIso(3);
   await login(page, trainee);
   const end = await begin(page);
-  await page.goto("/app/calendar");
+  await page.goto("/app/program");
   await page.getByRole("button", { name: "הזזה או ביטול" }).first().click();
   await page.getByRole("dialog").getByLabel("תאריך").fill(day);
   await page.getByRole("dialog").getByLabel("שעה").fill("09:00");

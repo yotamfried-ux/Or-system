@@ -53,7 +53,7 @@ Rules:
 - Navigation:
   - Coach desktop: light right rail with the six destinations plus settings.
   - Coach mobile: bottom bar with היום / לקוחות / לוח שנה / הודעות / עוד.
-  - Trainee mobile: bottom bar with היום / התקדמות / לוח שנה / הודעות / חשבון.
+  - Trainee mobile: bottom bar with היום / התוכנית / התקדמות / הודעות / חשבון.
   - Trainee desktop: top tabs.
 - Status vocabulary follows V1 §8.4 (local save vs server confirmation vs failure vs conflict).
 

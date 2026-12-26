@@ -26,7 +26,7 @@ async function scan(acc, paths, w) {
 }
 for (const w of [390, 1440]) {
   await scan(cred.owner, ["/coach", "/coach/clients", "/coach/programs", "PROGRAM", "PROFILE", "PROFILE?tab=training", "PROFILE?tab=tracking", "PROFILE?tab=membership", "/coach/messages", "THREAD", "/coach/calendar", "/coach/reports", "/coach/settings", "/coach/programs/exercises"], w);
-  await scan(cred.trainee_noa, ["/app", "WORKOUT", "/app/messages", "/app/calendar", "/app/progress", "/app/account", "/app/account/privacy", "/app/account/health", "CHECKIN"], w);
+  await scan(cred.trainee_noa, ["/app", "WORKOUT", "/app/messages", "/app/program", "/app/progress", "/app/account", "/app/account/privacy", "/app/account/health", "CHECKIN"], w);
   await scan(cred.trainee_new, ["/onboarding"], w);
   await scan(null, ["/", "/login", "/privacy", "/no-such-page"], w);
 }

@@ -35,7 +35,7 @@ export function ItemActions({ id, revision, label, date, time, withOr }: { id: s
       if(result.code!=="late_credit_confirmation_required") void load(d);
     } catch {
       ask(null);
-      setErr("לא התקבל אישור לשינוי. יש לבדוק בלוח השנה אם הפעולה נשמרה.");
+      setErr("לא התקבל אישור לשינוי. יש לבדוק בתוכנית אם הפעולה נשמרה.");
       router.refresh();
     }
   });

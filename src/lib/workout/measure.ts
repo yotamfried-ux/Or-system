@@ -9,3 +9,13 @@ export const target = (s: Planned) => timed(s) ? String(s.prescribedSeconds) : s
 export const unit = (s: Planned) => timed(s) ? "שניות" : "חזרות";
 export const amount = (s: Done) => s.seconds ?? s.reps;
 export const doneText = (s: Done) => s.seconds != null ? `${s.seconds} שניות` : s.reps != null ? `${s.reps} חזרות` : null;
+
+/** "3 סטים של 8 חזרות · 40 ק״ג", or each set when they differ. */
+export function summarize(sets: { weightKg: number | null; reps: number | null; seconds?: number | null }[]) {
+  const s = sets.filter((x) => amount(x) !== null);
+  if (!s.length) return "—";
+  const w = s[0].weightKg; const r = doneText(s[0]);
+  const same = s.every((x) => x.weightKg === w && doneText(x) === r);
+  if (same) return `${s.length} סטים של ${r}${w !== null ? ` · ${w} ק״ג` : ""}`;
+  return s.map((x) => `${doneText(x)}${x.weightKg !== null ? ` ב-${x.weightKg} ק״ג` : ""}`).join(" · ");
+}
