@@ -7,6 +7,7 @@ import { Fold } from "@/components/ui/fold";
 import { ConfirmDialog } from "@/components/coach/confirm-dialog";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Said, type SaidText } from "@/components/ui/said";
 import {
   cancelMembership,
   endCoaching,
@@ -52,7 +53,7 @@ export function MembershipLifecycleControls({
   const [freezeStart, setFreezeStart] = useState(today);
   const [freezeEnd, setFreezeEnd] = useState(today);
   const [cancelReason, setCancelReason] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<SaidText>(null);
   const announce = useOutcome();
 
   const attempt=useRef<{fingerprint:string;id:string}|null>(null);
@@ -61,12 +62,12 @@ export function MembershipLifecycleControls({
     if(attempt.current?.fingerprint!==fingerprint) attempt.current={fingerprint,id:crypto.randomUUID()};
     return attempt.current.id;
   }
-  function run(fn: () => Promise<{ ok: boolean; message?: string }>, okText: string, done: (text: string) => void = setMsg) {
+  function run(fn: () => Promise<{ ok: boolean; message?: string }>, okText: string, done: (text: string) => void = (text) => setMsg({ ok: true, text })) {
     setMsg(null);
     startTransition(async () => {
       const res = await fn().catch(()=>({ok:false,message:"לא התקבל אישור. אפשר לנסות שוב עם אותם פרטים."}));
       if (res.ok) { done(okText); router.refresh(); }
-      else setMsg(res.message ?? "הפעולה נכשלה.");
+      else setMsg({ ok: false, text: res.message ?? "הפעולה נכשלה." });
     });
   }
 
@@ -83,7 +84,7 @@ export function MembershipLifecycleControls({
       {cancellation ? <p className="meta">התקבלה בקשת סיום. אפשר לסיים את המסגרת מתום התקופה.</p> :
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <ConfirmDialog trigger="חידוש מסגרת" title="לחדש את המסגרת?" confirm="חידוש" busy="מחדשת…" disabled={pending}
-          run={() => renewMembership(relationshipId, membershipId, revision, ticket("renew"))} done={() => { setMsg("המסגרת חודשה."); router.refresh(); }}>
+          run={() => renewMembership(relationshipId, membershipId, revision, ticket("renew"))} done={() => { setMsg({ ok: true, text: "המסגרת חודשה." }); router.refresh(); }}>
           <dl className="cp-dl">
             <div><dt>סיום היום</dt><dd><bdi className="num">{formatShortDate(term.endsOn)}</bdi></dd></div>
             {renewed && <div><dt>סיום חדש</dt><dd><bdi className="num">{formatShortDate(renewed)}</bdi></dd></div>}
@@ -123,7 +124,7 @@ export function MembershipLifecycleControls({
             <span>הקפאה מ־<bdi className="num">{formatShortDate(x.startsOn)}</bdi>, חזרה ב־<bdi className="num">{formatShortDate(x.endsOn)}</bdi></span>
             {x.startsOn <= today ? <span className="meta">כבר התחילה</span> : status === "active" &&
               <ConfirmDialog trigger="ביטול ההקפאה" className="btn btn--sm btn--quiet" title="לבטל את ההקפאה?" confirm="ביטול ההקפאה" busy="מבטלת…" disabled={pending}
-                run={() => revokeFreeze(relationshipId, membershipId, revision, ticket("revoke", x.id), x.id)} done={() => { setMsg("ההקפאה בוטלה."); router.refresh(); }}>
+                run={() => revokeFreeze(relationshipId, membershipId, revision, ticket("revoke", x.id), x.id)} done={() => { setMsg({ ok: true, text: "ההקפאה בוטלה." }); router.refresh(); }}>
                 <p>ההקפאה מ־<bdi className="num">{formatShortDate(x.startsOn)}</bdi> לא תתקיים, והימים שלה חוזרים למכסה.</p>
                 {end && <p>סיום המסגרת יחזור ל־<bdi className="num">{formatShortDate(end)}</bdi>.</p>}
               </ConfirmDialog>}
@@ -146,7 +147,7 @@ export function MembershipLifecycleControls({
           סיום / ביטול מסגרת
         </button>
       </div>}
-      {msg && <p className="meta" role="status">{msg}</p>}
+      <Said said={msg} />
     </div>
   );
 }
@@ -166,7 +167,7 @@ export function BookingRestrictionControls({
   const attempt = useRef<{fingerprint:string;id:string}|null>(null);
   const labels:Record<string,string> = {schedule:"קביעת אימון",move:"שינוי מועד",group_enroll:"הרשמה לקבוצה"};
   const [liftReason, setLiftReason] = useState("הוסדר מול המתאמנת");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<SaidText>(null);
 
   const toggleAction = (a: string) =>
     setActions((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]));
@@ -179,7 +180,7 @@ export function BookingRestrictionControls({
       if (attempt.current?.fingerprint !== fingerprint) attempt.current={fingerprint,id:crypto.randomUUID()};
       const res = await restrictBookings(relationshipId, actions, reason, attempt.current.id, endsOn || undefined)
         .catch(()=>({ok:false as const,message:"לא התקבל אישור. אפשר לנסות שוב עם אותם פרטים."}));
-      setMsg(res.ok ? "הגבלת ההזמנות נשמרה." : res.message);
+      setMsg({ ok: res.ok, text: res.ok ? "הגבלת ההזמנות נשמרה." : res.message });
       if (res.ok) { attempt.current=null; setReason(""); setEndsOn(""); router.refresh(); }
     });
   }
@@ -188,7 +189,7 @@ export function BookingRestrictionControls({
     setMsg(null);
     startTransition(async () => {
       const res = await answered(() => liftBookingRestriction(id, relationshipId, liftReason));
-      setMsg(res.ok ? "ההגבלה הוסרה." : res.message);
+      setMsg({ ok: res.ok, text: res.ok ? "ההגבלה הוסרה." : res.message });
       if (res.ok) router.refresh();
     });
   }
@@ -237,7 +238,7 @@ export function BookingRestrictionControls({
         </fieldset>
         <button type="submit" className="btn btn--quiet" disabled={pending}>הגבלת הזמנה</button>
       </form>
-      {msg && <p className="meta" role="status">{msg}</p>}
+      <Said said={msg} />
     </div>
   );
 }
@@ -257,7 +258,7 @@ export function CustomerContactEditor({
   const [pending, startTransition] = useTransition();
   const [form, setForm] = useState(initial);
   const [shownRevision, setShownRevision] = useState(revision);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<SaidText>(null);
 
   function save(e: React.FormEvent) {
     e.preventDefault();
@@ -265,7 +266,7 @@ export function CustomerContactEditor({
     startTransition(async () => {
       const res = await answered(() => updateCustomerContact(relationshipId, shownRevision, form));
       if ("field" in res) return guideTo(document.getElementById(contactInputs[res.field])!, res.message);
-      setMsg(res.ok ? "פרטי הקשר עודכנו." : res.message);
+      setMsg({ ok: res.ok, text: res.ok ? "פרטי הקשר עודכנו." : res.message });
       if (res.ok) {setShownRevision(shownRevision+1); router.refresh();}
     });
   }
@@ -277,7 +278,7 @@ export function CustomerContactEditor({
       <div className="field"><label htmlFor="cc-p">טלפון</label><input id="cc-p" type="tel" inputMode="tel" className="input ltr" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
       <div className="field"><label htmlFor="cc-c">עיר</label><input id="cc-c" className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
       <button type="submit" className="btn btn--quiet" disabled={pending}>שמירת פרטי קשר</button>
-      {msg && <span className="meta" role="status">{msg}</span>}
+      <Said said={msg} />
     </form>
   );
 }

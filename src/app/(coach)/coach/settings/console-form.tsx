@@ -3,6 +3,7 @@ import {startTransition,useActionState,useEffect,useRef,type ReactNode} from "re
 import {attemptState,noAnswer} from "@/lib/attempt";
 import {guideTo} from "@/components/required-guide";
 import {manageBusiness,type ConsoleResult} from "./console-actions";
+import { Said } from "@/components/ui/said";
 
 export function ConsoleForm({action,id,children,label}:{action:string;id:string;children:ReactNode;label:string}) {
   const [result,submit,pending]=useActionState<ConsoleResult|null,FormData>(attemptState<ConsoleResult|null>(manageBusiness,()=>({ok:false,text:noAnswer})),null);
@@ -25,6 +26,6 @@ export function ConsoleForm({action,id,children,label}:{action:string;id:string;
       {action!=="draft"&&<label><input type="checkbox" required name="confirmed"/> בדקתי את הפרטים ואני מאשרת את הפעולה</label>}
       <button className="btn btn--quiet">{pending?"שומרת…":label}</button>
     </fieldset>
-    {result&&<p role={result.ok?"status":"alert"}>{result.text}</p>}
+    <Said said={result??null}/>
   </form>;
 }

@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icons";
 import { useUndo } from "@/components/ui/undo-bar";
 import { PainDialog } from "@/components/coach/pain-reply";
 import { markHandled, reopen, waitUntilTomorrow } from "./actions";
+import { Said } from "@/components/ui/said";
 
 /** One thing that waits for the coach. It leaves the list with the press, and comes back with a reason when that is refused. */
 export function WorkRow({ q, when }: { q: QueueItem; when: string }) {
@@ -49,7 +50,7 @@ export function WorkRow({ q, when }: { q: QueueItem; when: string }) {
             onClick={() => act(() => waitUntilTomorrow(ids), `${q.who}: יחזור לרשימה מחר בבוקר`)}>מחר</button>
         </>}
       </div>
-      {error && <p className="queue__error" role="alert">{error}</p>}
+      <Said said={error ? { ok: false, text: error } : null} />
     </li>
   );
 }
@@ -66,7 +67,7 @@ export function HandledList({ items }: { items: (HandledItem & { later: boolean 
           const r = await attempt(() => reopen(x.ids));
           if (r.ok) router.refresh(); else setError(r.message);
         })}>החזרה לרשימה<span className="sr-only">: {x.who}, {x.what}</span></button></li>)}</ul>
-      {error && <p role="alert">{error}</p>}
+      <Said said={error ? { ok: false, text: error } : null} />
     </details>
   );
 }
