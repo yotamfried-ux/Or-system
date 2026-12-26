@@ -179,8 +179,11 @@ test("one trainee gets reminders of her own, and goes back to those of everyone"
   await card.getByRole("radio", { name: "כמו לכולם (יום לפני)" }).click();
   await save.click();
   await expect.poll(own).toBe("general");
-  await page.reload();
+  await page.goto(`/coach/clients/${id}`);
+  await page.getByText("עוד פעולות").click();
+  await page.getByRole("link", { name: "תזכורות לפני אימון" }).click();
   await expect(card.getByRole("radio", { name: "כמו לכולם (יום לפני)" })).toBeChecked();
+  await expect(card).toBeInViewport();
 });
 
 test("a trainee stops the reminders in the account, and from the link in the message without signing in", async ({ page, browser, request }) => {

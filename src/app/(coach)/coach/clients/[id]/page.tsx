@@ -121,7 +121,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const obData = onboardingRes?.data;
   const age = obData?.birth_date ? ageOn(obData.birth_date) : obData?.age_years ?? null;
   const next = p.upcoming[0], last = p.past.find((w) => recordHref(id, w.id, w.state));
-  const actions: [string, string][] = [[p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית", `/coach/programs/for/${id}`], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
+  const actions: [string, string][] = [[p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית", `/coach/programs/for/${id}`], ["תזכורות לפני אימון", "tracking#reminders"], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>

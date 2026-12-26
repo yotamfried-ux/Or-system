@@ -1,5 +1,5 @@
 import { auditState, reflow } from "../accessibility/check";
-import { coachAndTrainee, login } from "./fixtures";
+import { coachAndTrainee, login, sql } from "./fixtures";
 import { expect, test, type Page } from "./test";
 
 const back = (page: Page) => page.getByRole("link", { name: "חזרה", exact: true });
@@ -20,6 +20,7 @@ async function beside(page: Page, where: string) {
 test("every settings page and every page behind another has the way back beside its title", async ({ page }) => {
   test.setTimeout(180000);
   const { coach, relationshipId: id } = await coachAndTrainee();
+  sql(`insert into or_private.owner_grants(profile_id) values('${coach.id}') on conflict do nothing`);
   await login(page, coach);
   const parents: [string, string][] = [...["hours", "moves", "closed", "reminders", "tracking", "training", "prices", "leads", "privacy"].map((x): [string, string] => [`/coach/settings/${x}`, "/coach/settings"]),
     ["/coach/account", "/coach/settings"], [`/coach/clients/${id}`, "/coach/clients"], [`/coach/messages/${id}`, "/coach/messages"], [`/coach/programs/for/${id}`, "/coach/programs"]];
@@ -36,6 +37,7 @@ test("every settings page and every page behind another has the way back beside 
 test("the arrow leads to the page before, as it was left, and from a direct link to the parent page", async ({ page, context }) => {
   test.setTimeout(120000);
   const { coach, relationshipId: id } = await coachAndTrainee();
+  sql(`insert into or_private.owner_grants(profile_id) values('${coach.id}') on conflict do nothing`);
   await login(page, coach);
   // From the list of settings.
   await page.goto("/coach/settings");
@@ -75,7 +77,6 @@ test("the trainee's pages have the same way back", async ({ page }) => {
   await page.goto("/app/progress");
   for (const path of ["/app/account/privacy", "/app/account/health"]) {
     await page.goto(path);
-    if (new URL(page.url()).pathname !== path) continue;
     await beside(page, path);
     await back(page).click();
     await expect(page).toHaveURL(/\/app\/progress$/);
