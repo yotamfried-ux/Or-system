@@ -13,6 +13,9 @@
 .nav-pending.is-pending { opacity: 1; animation: nav-pending .7s ease-in-out infinite alternate; }
 @keyframes nav-pending { from { transform: scaleX(.35); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .nav-pending.is-pending { animation: none; } }
+/* The page that is being left steps back when the next one takes long enough to notice. Not a loading.tsx: React keeps a
+   placeholder for 300 ms even when the page is ready, and a redirect or a missing page would then come only after it. */
+.shell:has(.nav-pending.is-pending) .shell__main { opacity: .45; transition: opacity .2s ease-out .2s; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: var(--canvas); position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--line); }
 .topbar__title { font-weight: 700; font-size: 17px; }
 .rail { display: none; }
@@ -107,8 +110,3 @@ html:has(.shell) { scroll-padding-top: 96px; }
 .th-protein__days li { padding: 10px 0; }
 .morepanel a > span { display: grid; padding-block: 8px; }
 .morepanel small { font-weight: 500; }
-.page-loading { gap: 20px; animation: page-loading .2s ease-out .15s both; }
-.page-loading__title { width: min(60%, 260px); height: 40px; border-radius: 12px; }
-.page-loading__line { width: min(85%, 420px); height: 18px; }
-.page-loading__panel { height: 180px; border-radius: 24px; }
-@keyframes page-loading { from { opacity: 0; } to { opacity: 1; } }
