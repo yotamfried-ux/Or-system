@@ -5,7 +5,7 @@ import { readHistory, readLater, readProgram, readWeek, type Booked, type InUse,
 import { addDaysIso, dayShort, formatDate, formatTime, localDate, weekRange, workoutTime } from "@/lib/dates";
 import { isFrozen, weekDays, weekText } from "@/lib/week-progress";
 import { groupLabels } from "@/lib/programs/model";
-import { prescriptionLine } from "@/lib/programs/line";
+import { amountLine } from "@/lib/programs/line";
 import { summarize } from "@/lib/workout/measure";
 import { demoFor } from "@/lib/demos";
 import { Icon } from "@/components/ui/icons";
@@ -164,8 +164,8 @@ function Workouts({ program, chosen }: { program: InUse; chosen?: string }) {
               const name = e.display_name ?? "תרגיל", demo = demoFor(english.get(e.exercise_id), name), before = previous.get(e.exercise_id);
               return <li key={j}>
                 {demo ? <img src={`/exercises/${demo}.png`} alt="" width={56} height={56} loading="lazy" decoding="async" /> : <span className="pr-ex__none" aria-hidden="true"><Icon name="dumbbell" /></span>}
-                <div><h3>{name}</h3><p className="meta">{prescriptionLine(e.sets)}</p>
-                  <p className="meta">{before ? <>בפעם הקודמת: <b>{summarize(before)}</b></> : "עוד לא נרשם ביצוע"}</p></div>
+                <div><h3>{name}</h3><p className="meta">{e.sets.length === 1 ? "סט אחד" : `${e.sets.length} סטים`} · {amountLine(e.sets)}</p>
+                  <p className="meta">{before ? <>בפעם הקודמת: <b>{summarize(before).split(" · ").map((x, n) => <span key={n}>{n > 0 && " · "}<span className="pr-ex__one">{x}</span></span>)}</b></> : "עוד לא נרשם ביצוע"}</p></div>
               </li>;
             })}</ul>
           </div>))}</div>

@@ -26,7 +26,7 @@ const num = (day: string) => Number(day.slice(8));
 const longDay = (day: string) => formatDate(noon(day));
 const states: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", unmarked: "עוד לא סומן", cancelled: "בוטל" };
 /** What an item says about itself besides its name. */
-const says = (e: Entry) => e.was ? "מחכה לאישור" : e.open && e.state === "missed" ? "לא התקיים" : states[e.state];
+const says = (e: Entry) => e.was ? "לאישור" : e.open && e.state === "missed" ? "לא התקיים" : states[e.state];
 const marks = { completed: "check", partial: "minus", missed: "x", in_progress: "play" } as const;
 const href = (view: View, day: string) => `/coach/calendar?view=${view}&w=${day}`;
 

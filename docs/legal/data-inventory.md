@@ -171,6 +171,7 @@ Nothing here is sent anywhere. Removed at sign-out and when another trainee sign
 | `replace_program_assignment_v1` | training (assignment, newer version; returns planned workout names and times) | coach |
 | `set_program_archived_v1` | training (program) | coach |
 | `prior_exercise_performance_v2` | training (results of the previous workout, in repetitions or seconds) | trainee or coach |
+| `or_private.exercise_history` | training (the sets of the last time and the most ever, per exercise of the trainee) | trainee or coach |
 | `schedule_workout_v1` | training (schedule) | coach |
 | `move_workout_v1` | training (schedule) | trainee or coach |
 | `cancel_workout_v1` | training (schedule) | coach |

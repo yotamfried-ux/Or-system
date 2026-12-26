@@ -160,11 +160,9 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       [items.map(it => it.exercise_id)],
     )).rows : [];
 
-    const best = new Map(active ? (await client.query<{ exercise_id: string; weight: number }>(`
-      select i.exercise_id, max(w.weight_kg)::float8 as weight from public.workout_sessions p join public.workout_items i on i.session_id=p.id
-      join public.workout_sets w on w.session_id=p.id and w.item_id=i.id and w.completed and w.weight_kg>0
-      where p.relationship_id=$1 and p.finished_at is not null and p.id<>$2 and i.exercise_id=any($3::uuid[]) group by i.exercise_id`,
-      [s.relationship_id, s.id, items.map((it) => it.exercise_id)])).rows.map((r) => [r.exercise_id, r.weight]) : []);
+    const best = new Map(active ? (await client.query<{ exercise_id: string; weight: number | null }>(
+      "select exercise_id, weight_kg::float8 as weight from or_private.exercise_history($1,$2,now())",
+      [s.relationship_id, items.map((it) => it.exercise_id)])).rows.map((r) => [r.exercise_id, r.weight]) : []);
     const prior = new Map<string, NonNullable<WorkoutItem["previous"]>>();
     if (active) {
       const { rows } = await client.query<{

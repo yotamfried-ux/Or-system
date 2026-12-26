@@ -21,7 +21,7 @@ test("signed personal late cancellation charges once across two tabs and competi
   const second=await context.newPage();
   const tabs=[page,second];
   for(const tab of tabs) {
-    await tab.goto("/app/calendar");
+    await tab.goto("/app/program");
     await tab.getByRole("button",{name:"הזזה או ביטול"}).click();
     await tab.getByRole("button",{name:"ביטול האימון",exact:true}).click();
     await expect(tab.getByRole("alert").filter({hasText:"48 שעות או פחות"})).toBeVisible();

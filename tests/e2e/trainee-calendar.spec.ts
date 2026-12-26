@@ -9,15 +9,16 @@ test("trainee calendar reaches tied rows years outside the former five-week wind
               now() + d * interval '2 years', 'Asia/Jerusalem', case when d=1 then 'planned' else 'cancelled' end
        from generate_series(1,26) i cross join (values (1),(-1)) dates(d)`);
   await login(page, trainee);
-  await page.goto("/app/calendar");
-  for (const [name, remaining] of [["בהמשך", 2], ["היסטוריית אימונים", 1]] as const) {
+  // The workout of today stands in the week, so each list holds the 26 others.
+  for (const [name, path] of [["בהמשך", "/app/calendar"], ["היסטוריית אימונים", "/app/program?part=history"]] as const) {
+    await page.goto(path);
     const section = page.getByRole("region", { name, exact: true });
     const rows = section.getByRole("listitem");
     await expect(rows).toHaveCount(25);
     await section.getByRole("link", { name: "לעמוד הבא" }).click();
-    await expect(rows).toHaveCount(remaining);
+    await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText("אימון בדיקה A");
-    if (remaining === 2) {
+    if (name === "בהמשך") {
       await section.getByRole("button", { name: "הזזה או ביטול" }).last().click();
       await expect(page.getByRole("dialog")).toContainText("אימון בדיקה A");
       await page.keyboard.press("Escape");
@@ -32,7 +33,8 @@ test("the coach's scheduling fields never overlap",async({page})=>{
   await workoutToday(coach,relationshipId);
   await login(page,coach);
   await page.goto("/coach/calendar?new=1&rel="+relationshipId);
-  await expect(page.locator(".cal-panel .cal-when .field")).toHaveCount(3);
+  await expect(page.locator(".cal-panel .cal-when .field")).toHaveCount(2); // the length is a control of its own, below
+  await page.locator(".cal-panel").getByRole("radio",{name:"אחר"}).check();
   for(const width of [900,1024,1280,1400,1440]) {
     await page.setViewportSize({width,height:900});
     const outside=await page.locator(".cal-panel .field").evaluateAll(fields=>fields.filter(f=>{

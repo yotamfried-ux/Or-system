@@ -57,8 +57,8 @@ test("whoever has no program is booked with a day, an hour and any length, and s
   try {
     await expect(hers.locator(".th-hero")).toContainText("אימון עם אור");
     await expect(hers.locator(".th-hero").getByRole("button")).toHaveCount(0);
-    await hers.goto("/app/calendar");
-    await expect(hers.getByRole("region", { name: "בהמשך" })).toContainText("אימון עם אור");
+    await hers.goto("/app/program");
+    await expect(hers.locator(".pr-week")).toContainText("אימון עם אור");
     await expect(hers.getByRole("link", { name: /^לאימון/ })).toHaveCount(0);
     await auditState(hers, "trainee calendar with a workout with Or"); await reflow(hers, "trainee calendar with a workout with Or");
     await hers.goto(`/app/workout/${id}`);
@@ -169,7 +169,7 @@ test("the chosen day stays readable under the pointer, with the keyboard and whi
 
 const wait = (page: Page) => page.getByRole("region", { name: /להעברת אימון|אין עוד בקשות/ });
 async function moves(hers: Page, date: string, time: string) {
-  await hers.goto("/app/calendar"); await hers.waitForLoadState("networkidle");
+  await hers.goto("/app/program"); await hers.waitForLoadState("networkidle");
   await hers.getByRole("button", { name: "הזזה או ביטול" }).first().click();
   const d = dialog(hers);
   await expect(d).toContainText("ממתין לאישור של אור");
@@ -188,7 +188,7 @@ test("a trainee moves her workout, and the coach approves or declines it from an
   try {
     await moves(hers, day(9), "11:00");
     expect(row(id)).toBe(`planned coach 60 ${day(9)} 11:00 waiting`);
-    await expect(hers.getByRole("region", { name: "בהמשך" })).toContainText("ממתין לאישור של אור");
+    await expect(hers.locator(".pr-week")).toContainText("ממתין לאישור של אור");
     await auditState(hers, "a move that waits"); await reflow(hers, "a move that waits");
     await hers.goto("/app"); await expect(hers.locator(".th-hero")).toContainText("ממתין לאישור של אור");
 
@@ -209,7 +209,7 @@ test("a trainee moves her workout, and the coach approves or declines it from an
     expect(row(id)).toBe(`planned coach 60 ${day(9)} 11:00`);
     await wait(page).getByRole("button", { name: "סגירה" }).click();
     await expect(wait(page)).toHaveCount(0);
-    await hers.goto("/app/calendar"); await expect(hers.getByText("ממתין לאישור של אור")).toHaveCount(0);
+    await hers.goto("/app/program"); await expect(hers.getByText("ממתין לאישור של אור")).toHaveCount(0);
 
     // Declined, taken back, and declined in the calendar.
     await moves(hers, day(10), "12:00");
@@ -226,14 +226,14 @@ test("a trainee moves her workout, and the coach approves or declines it from an
     await expect(dialog(page)).toContainText("מחכה לאישור שלך");
     await auditState(page, "a request in the calendar"); await reflow(page, "a request in the calendar");
     await dialog(page).getByRole("button", { name: "סגירה" }).click();
-    await expect(page.locator(`[data-entry="${id}"]:visible`)).toContainText("מחכה לאישור");
+    await expect(page.locator(`[data-entry="${id}"]:visible`)).toContainText("לאישור");
     await auditState(page, "calendar with a request"); await reflow(page, "calendar with a request");
     await wait(page).getByRole("link", { name: /^ללוח/ }).click();
     await dialog(page).getByRole("button", { name: "לא לאשר" }).click();
     await expect(dialog(page)).toHaveCount(0);
     expect(row(id)).toBe(`planned coach 60 ${day(9)} 11:00 declined`);
     await expect(wait(page)).toHaveCount(0);
-    await hers.goto("/app/calendar"); await expect(hers.getByRole("region", { name: "בהמשך" })).toContainText("לא אושר");
+    await hers.goto("/app/program"); await expect(hers.locator(".pr-week")).toContainText("לא אושר");
     await auditState(hers, "a declined move"); await reflow(hers, "a declined move");
   } finally { await hers.context().close(); }
 });
@@ -269,4 +269,28 @@ test("several requests, one of them changed meanwhile and one whose earlier time
   await expect(dialog(page)).toHaveCount(0);
   await expect(wait(page)).toHaveCount(0);
   expect(row(ids[2])).toBe(`planned coach 60 ${day(12)} 16:00`);
+});
+
+test("the coach adds a length of her own, uses it, and takes it off the list", async ({ page }) => {
+  const { coach, relationshipId } = await coachAndTrainee();
+  sql(`insert into or_private.owner_grants(profile_id) values ('${coach.id}')`);
+  await login(page, coach);
+  // The list belongs to the whole business. The usual length is not touched, and the new one is removed at the end.
+  const lengths = page.getByRole("form", { name: "אורך נוסף" });
+  await page.goto("/coach/settings/hours");
+  await lengths.getByLabel("אורך נוסף, בדקות").fill("47");
+  await lengths.getByRole("button", { name: "הוספה" }).click();
+  const remove = page.getByRole("button", { name: /^הסרה.*47/ });
+  await expect(remove).toBeVisible();
+  await lengths.getByLabel("אורך נוסף, בדקות").fill("47");
+  await expect(lengths.getByRole("status")).toContainText("כבר ברשימה");
+  await auditState(page, "lengths"); await reflow(page, "lengths");
+  await page.goto(`/coach/calendar?new=1&rel=${relationshipId}`);
+  await expect(dialog(page).getByRole("radio", { name: "47", exact: true })).toBeVisible();
+  await page.goto("/coach/settings/hours");
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+  await page.goto(`/coach/calendar?new=1&rel=${relationshipId}`);
+  await expect(dialog(page).getByRole("radio", { name: "אחר" })).toBeVisible();
+  await expect(dialog(page).getByRole("radio", { name: "47", exact: true })).toHaveCount(0);
 });
