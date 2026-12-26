@@ -3,6 +3,7 @@ import { attempt } from "@/lib/attempt";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buildPiReport, updatePiControls } from "./actions";
+import { Said, type SaidText } from "@/components/ui/said";
 
 function prevMonthStart(today: string) {
   const [y, m] = today.slice(0, 7).split("-").map(Number);
@@ -33,7 +34,7 @@ export function ProductIntelligencePanel({
   const [pending, startTransition] = useTransition();
   const [localM, setLocalM] = useState(Boolean(controls?.local_measurement_enabled));
   const [researchE, setResearchE] = useState(Boolean(controls?.research_export_enabled));
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<SaidText>(null);
   const closedMonth = prevMonthStart(today);
   const latestQueued = controls?.queue?.[0];
   const stateLabel: Record<string, string> = {
@@ -55,7 +56,7 @@ export function ProductIntelligencePanel({
     setMsg(null);
     startTransition(async () => {
       const res = await attempt(() => updatePiControls(localM, researchE));
-      setMsg(res.ok ? "ההגדרות נשמרו." : res.message);
+      setMsg({ ok: res.ok, text: res.ok ? "ההגדרות נשמרו." : res.message });
       if (res.ok) router.refresh();
     });
   }
@@ -64,7 +65,7 @@ export function ProductIntelligencePanel({
     setMsg(null);
     startTransition(async () => {
       const res = await attempt(() => buildPiReport(closedMonth));
-      setMsg(res.ok ? "מצב הדוח כעת — "+(stateLabel[(res.data as {state:string}).state]??"לא ידוע") : res.message);
+      setMsg({ ok: res.ok, text: res.ok ? "מצב הדוח כעת — "+(stateLabel[(res.data as {state:string}).state]??"לא ידוע") : res.message });
       if (res.ok) router.refresh();
     });
   }
@@ -105,7 +106,7 @@ export function ProductIntelligencePanel({
           {preview.state==="failed"?"ניסיון מסירה נוסף":"הפקת דוח חודשי"}
         </button>
       </>}
-      {msg&&<p className="meta" role="status">{msg}</p>}
+      <Said said={msg}/>
       <details><summary>היסטוריית מסירה · עד 24 דוחות אחרונים</summary>
         {!controls.queue?.length?<p>עדיין אין דוחות.</p>:<ul className="stack-sm">
           {controls.queue.map(item=><li key={item.id}>

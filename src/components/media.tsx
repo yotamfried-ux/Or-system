@@ -6,12 +6,13 @@ import { heicHelp, lostUpload, readable, refusedUpload, tooLarge } from "@/lib/s
 import { Ask } from "./ask";
 import { requestDeletion, setSharing } from "./guide-actions";
 import "./media.css";
+import { Said, type SaidText } from "@/components/ui/said";
 
 export const angles:Record<string,string>={front:"חזית",side:"פרופיל",back:"גב"};
 export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professional"}) {
   const video=kind==="technique_video"||kind==="professional";
   const [busy,setBusy]=useState(false);
-  const [message,setMessage]=useState("");
+  const [message,setMessage]=useState<SaidText>(null);
   const [fileName,setFileName]=useState("");
   const router=useRouter();
   return <form className="stack" onSubmit={async e=>{
@@ -19,22 +20,22 @@ export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professi
     const form=e.currentTarget;
     const body=new FormData(form);
     const chosen=body.get("file");
-    setMessage("");
+    setMessage(null);
     if(!(chosen instanceof File)) return;
     setBusy(true);
     try {
       const file=video?chosen:await readable(chosen);
-      if(!file) {setMessage(heicHelp);return;}
+      if(!file) {setMessage({ok:false,text:heicHelp});return;}
       const large=tooLarge(file.size,video);
-      if(large) {setMessage(large);return;}
+      if(large) {setMessage({ok:false,text:large});return;}
       body.set("file",file);
       const response=await fetch("/api/v1/media",{method:"POST",body});
       if(response.ok) {
         const result=await response.json();
-        setMessage(result.url?"להדבקה בשדה סרטון הדגמה בעריכת התרגיל · "+result.url:result.object?"מזהה הנכס שהועלה · "+result.object:"הקובץ נשמר.");
+        setMessage({ok:true,text:result.url?"להדבקה בשדה סרטון הדגמה בעריכת התרגיל · "+result.url:result.object?"מזהה הנכס שהועלה · "+result.object:"הקובץ נשמר."});
         form.reset();setFileName("");router.refresh();
-      } else setMessage(await refusedUpload(response));
-    } catch {setMessage(lostUpload);}
+      } else setMessage({ok:false,text:await refusedUpload(response)});
+    } catch {setMessage({ok:false,text:lostUpload});}
     finally {setBusy(false);}
   }}>
     <input type="hidden" name="kind" value={kind}/>
@@ -49,7 +50,7 @@ export function Upload({kind}:{kind:"progress_photo"|"technique_video"|"professi
     {kind==="progress_photo"&&<label>זווית צילום<select className="select" name="angle" required><option value="">בחירה</option>{Object.entries(angles).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
     {(kind==="progress_photo"||kind==="technique_video")&&<label><input type="checkbox" name="share"/> לשתף עם אור לצורך מעקב מקצועי בלבד</label>}
     <button disabled={busy} className="btn btn--primary">{busy?"בהעלאה…":"העלאה"}</button>
-    {message&&<p role="status" style={{overflowWrap:"anywhere"}}>{message}</p>}
+    <Said said={message}/>
   </form>;
 }
 
@@ -76,7 +77,7 @@ export function ShareSwitch({id,shared,what}:{id:string;shared:boolean;what:stri
       if(r.ok) {setOn(!on);router.refresh();} else setError(r.message);
     })}><span className="switch__track" aria-hidden="true"/><span>שיתוף עם אור</span></button>
     <p className="meta" role="status">{on?"אור רואה את הקובץ הזה.":"רק אני רואה את הקובץ הזה."}</p>
-    {error&&<p role="alert">{error}</p>}
+    <Said said={error?{ok:false,text:error}:null}/>
   </div>;
 }
 
@@ -92,7 +93,7 @@ export function DeleteMedia({id,what}:{id:string;what:string}) {
     if(r.ok) router.refresh(); else setError(r.message);
   })}>
     <p>הקובץ ייעלם מיד מכאן וגם אצל אור, ויועבר למחיקה. אי אפשר להחזיר אותו.</p>
-    {error&&<p role="alert">{error}</p>}
+    <Said said={error?{ok:false,text:error}:null}/>
   </Ask>;
 }
 

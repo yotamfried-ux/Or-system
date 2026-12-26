@@ -72,7 +72,6 @@
 .ct-line a:hover { text-decoration: underline; }
 .ct-line b { color: var(--ink); font-size: 18px; font-weight: 900; }
 .ct-today .queue__what { overflow-wrap: anywhere; }
-.queue__error { grid-column: 1 / -1; color: var(--urgent); font-weight: 600; }
 .ct-today .queue > li[hidden] { display: none; }
 .ct-more, .ct-done { margin-top: 12px; }
 .ct-more > summary, .ct-done > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink); cursor: pointer; }

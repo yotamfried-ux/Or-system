@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { WorkoutScreen } from "@/app/(trainee)/app/workout/[id]/workout-screen";
 import { Icon } from "@/components/ui/icons";
 import { keptWorkout, type KeptWorkout } from "@/lib/device";
+import { Said } from "@/components/ui/said";
 
 const reachable = () => fetch("/robots.txt", { cache: "no-store", signal: AbortSignal.timeout(8000) }).then((r) => r.ok, () => false);
 
@@ -29,7 +30,7 @@ export function Offline() {
 
   if (kept === undefined) return <p role="status">פותחים…</p>;
   const button = <button className={`btn ${kept ? "btn--quiet btn--sm" : "btn--primary"}`} disabled={trying} onClick={retry}>{trying ? "בודקים…" : "לנסות להתחבר"}</button>;
-  const still = failed && <span role="status">עדיין אין חיבור.</span>;
+  const still = <Said said={failed ? { ok: false, text: "עדיין אין חיבור." } : null} />;
 
   if (kept && location.pathname === `/app/workout/${kept.workout.calendarWorkoutId}`)
     return <WorkoutScreen initial={kept.workout} healthNotice={kept.healthNotice}

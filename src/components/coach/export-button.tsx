@@ -1,7 +1,8 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/icons";
+import { Busy, SaidBar, type SaidText } from "@/components/ui/said";
 import { downloadExport, type ExportRequest } from "@/lib/export-file";
 
 const SHEETS = [["clients", "מתאמנים", "מסלול, תאריכים, אימונים ומה פתוח לתשלום"], ["payments", "תשלומים", "כל תשלום וכל החזר"], ["workouts", "אימונים", "כל אימון שמועדו עבר, ואם בוצע"]] as const;
@@ -44,17 +45,16 @@ export function BusinessExport({ from, to, period }: { from: string; to: string;
 
 /** The client list as it is filtered on the screen, in one press. */
 export function ClientsExport({ filters }: { filters: ExportRequest["filters"] }) {
-  const [text, setText] = useState(""), [wrong, setWrong] = useState(false);
+  const [said, say] = useState<SaidText>(null), close = useCallback(() => say(null), []);
   const [pending, start] = useTransition();
   return (
-    <span className="ex-now">
+    <>
       <button type="button" className="btn btn--quiet" disabled={pending} onClick={() => start(async () => {
-        setText(""); setWrong(false);
+        say(null);
         const r = await downloadExport({ kind: "customers", filters, columns: ["name", "plan", "status", "starts_on", "ends_on", "remaining_sessions", "restricted"] });
-        setWrong(!r.ok);
-        setText(r.ok ? (r.files > 1 ? `ירדו ${r.files} קבצים, ${rowsText(r.rows)}.` : `הרשימה ירדה, ${rowsText(r.rows)}.`) : r.text);
-      })}><Icon name="download" />{pending ? "מכינה את הקובץ…" : "ייצוא לאקסל"}</button>
-      <span role={wrong ? "alert" : "status"} className="meta">{text}</span>
-    </span>
+        say({ ok: r.ok, text: r.ok ? (r.files > 1 ? `ירדו ${r.files} קבצים, ${rowsText(r.rows)}.` : `הרשימה ירדה, ${rowsText(r.rows)}.`) : r.text });
+      })}><Icon name="download" /><Busy on={pending} busy="מכינה קובץ…">ייצוא לאקסל</Busy></button>
+      <SaidBar said={said} close={close} />
+    </>
   );
 }
