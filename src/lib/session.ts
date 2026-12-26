@@ -93,15 +93,6 @@ export async function requireCoach(opts?: { passwordChange?: boolean }) {
   return s;
 }
 
-/** The same gate for the coach's layout. It holds back every page except the password form before anything is sent,
- *  because a page's own redirect comes only after the loading placeholder. */
-export async function requireCoachArea() {
-  const s = await requireCoach({ passwordChange: true });
-  const page = FIRST_PASSWORD_PATH.split("?")[0], asked = ((await headers()).get("x-or-page") ?? "").split("?")[0];
-  if (s.mustChangePassword && asked && asked !== page) redirect(FIRST_PASSWORD_PATH);
-  return s;
-}
-
 export async function requireTrainee() {
   const s = await sessionAny();
   if (!s) return signInFirst("trainee");
