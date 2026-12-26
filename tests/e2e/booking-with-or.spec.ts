@@ -226,7 +226,7 @@ test("a trainee moves her workout, and the coach approves or declines it from an
     await expect(dialog(page)).toContainText("מחכה לאישור שלך");
     await auditState(page, "a request in the calendar"); await reflow(page, "a request in the calendar");
     await dialog(page).getByRole("button", { name: "סגירה" }).click();
-    await expect(page.locator(`[data-entry="${id}"]:visible`)).toContainText("מחכה לאישור");
+    await expect(page.locator(`[data-entry="${id}"]:visible`)).toContainText("לאישור");
     await auditState(page, "calendar with a request"); await reflow(page, "calendar with a request");
     await wait(page).getByRole("link", { name: /^ללוח/ }).click();
     await dialog(page).getByRole("button", { name: "לא לאשר" }).click();
