@@ -9,7 +9,7 @@ const month = (exercise_id: string, m: string, heaviest: number, last_on: string
 describe("strength by exercise", () => {
   it("sets the latest workout against the first of the two months before it", () => {
     const [press] = strengthOf([month("press", "2026-08", 6, "2026-12-23", 14), month("press", "2026-10", 9, "2026-12-23", 14, 3), month("press", "2026-11", 10, "2026-12-23", 14), month("press", "2026-12", 14, "2026-12-23", 14)]);
-    expect(press).toEqual({ id: "press", name: "press", weight: 14, on: "2026-12-23", workouts: 6, then: { month: "2026-10-01", weight: 9 } });
+    expect(press).toEqual({ id: "press", name: "press", weight: 14, on: "2026-12-23", workouts: 6, earlier: { month: "2026-10-01", weight: 9 } });
     expect(strengthText(press, today)).toBe("באוקטובר היה 9");
   });
   it("after a long break it is the last month before it, with its year", () => {
@@ -17,7 +17,7 @@ describe("strength by exercise", () => {
     expect(strengthText(row, today)).toBe("במאי 2025 היה 22.5");
   });
   it("looks across the turn of the year", () => {
-    expect(strengthOf([month("a", "2025-11", 8, "2026-01-04", 9), month("a", "2026-01", 9, "2026-01-04", 9)])[0].then).toEqual({ month: "2025-11-01", weight: 8 });
+    expect(strengthOf([month("a", "2025-11", 8, "2026-01-04", 9), month("a", "2026-01", 9, "2026-01-04", 9)])[0].earlier).toEqual({ month: "2025-11-01", weight: 8 });
   });
   it("says so when nothing changed, and when there is nothing to compare with", () => {
     const [same, once, twice] = strengthOf([month("once", "2026-12", 10, "2026-12-20", 10), month("same", "2026-11", 12, "2026-12-02", 12), month("same", "2026-12", 12, "2026-12-02", 12), month("twice", "2026-12", 10, "2026-12-19", 10, 2)]);

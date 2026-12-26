@@ -3,11 +3,13 @@
 export type Point = { date: string; value: number };
 type Props = { points: Point[]; title: string; format: (v: number) => string; day: (iso: string) => string; height?: number;
   /** A calmer line instead of the one through every value, and what it is. The values stay as circles. */
-  trend?: { points: Point[]; legend: string } };
+  trend?: { points: Point[]; legend: string };
+  /** What the last point is, under the chart. */
+  last?: string };
 
 const t = (d: string) => new Date(d + "T12:00:00Z").getTime();
 
-export function LineChart({ points, title, format, day, height = 230, trend }: Props) {
+export function LineChart({ points, title, format, day, height = 230, trend, last: end = "המדידה האחרונה" }: Props) {
   const p = [...points].sort((a, b) => a.date.localeCompare(b.date));
   if (!p.length) return null;
   const first = p[0], last = p[p.length - 1], one = first === last;
@@ -34,7 +36,7 @@ export function LineChart({ points, title, format, day, height = 230, trend }: P
         {!one && <text x={X(first.date)} y={H - 6} className="lchart__tick" textAnchor="end">{day(first.date)}</text>}
         {!one && <path d={`M${mid + 34},${H - 11}H${mid - 34}m7,-5l-7,5l7,5`} className="lchart__time" />}
       </svg>
-      {!one && <figcaption className="lchart__legend">{trend && <span>{trend.legend}</span>}<span>הזמן מתקדם מימין לשמאל.{!trend && " המדידה האחרונה משמאל."}</span></figcaption>}
+      {!one && <figcaption className="lchart__legend">{trend && <span>{trend.legend}</span>}<span>הזמן מתקדם מימין לשמאל.{!trend && ` ${end} משמאל.`}</span></figcaption>}
     </figure>
   );
 }

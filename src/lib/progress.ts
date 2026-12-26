@@ -6,7 +6,7 @@ import { numberText, type Known } from "./measurements";
 
 /** One row of or_private.strength_months. */
 export type StrengthMonth = { exercise_id: string; name: string; month: string; heaviest: number; workouts: number; last_on: string; last_weight: number };
-export type Strength = { id: string; name: string; /** The heaviest weight of the latest workout. */ weight: number; on: string; workouts: number; then: { month: string; weight: number } | null };
+export type Strength = { id: string; name: string; /** The heaviest weight of the latest workout. */ weight: number; on: string; workouts: number; earlier: { month: string; weight: number } | null };
 
 const monthsBefore = (month: string, n: number) => { const [y, m] = month.split("-").map(Number); return new Date(Date.UTC(y, m - 1 - n, 1)).toISOString().slice(0, 10); };
 
@@ -20,8 +20,8 @@ export function strengthOf(rows: StrengthMonth[]): Strength[] {
     const { exercise_id: id, name, last_on: on, last_weight: weight } = months[0], now = on.slice(0, 7) + "-01";
     const earlier = months.filter((m) => m.month < now).sort((a, b) => a.month.localeCompare(b.month));
     const near = earlier.find((m) => m.month >= monthsBefore(now, 2)) ?? earlier.at(-1);
-    return { id, name, weight, on, workouts: months.reduce((n, m) => n + m.workouts, 0), then: near ? { month: near.month, weight: near.heaviest } : null };
-  }).sort((a, b) => Number(!a.then) - Number(!b.then) || b.on.localeCompare(a.on) || b.workouts - a.workouts || a.name.localeCompare(b.name, "he"));
+    return { id, name, weight, on, workouts: months.reduce((n, m) => n + m.workouts, 0), earlier: near ? { month: near.month, weight: near.heaviest } : null };
+  }).sort((a, b) => Number(!a.earlier) - Number(!b.earlier) || b.on.localeCompare(a.on) || b.workouts - a.workouts || a.name.localeCompare(b.name, "he"));
 }
 
 /** "אוקטובר", or "אוקטובר 2025" when it is not this year. */
@@ -29,8 +29,8 @@ export const monthText = (month: string, today: string) => monthName(month) + (m
 /** "26.9", or "26.9.2025" when it is not this year. */
 export const dayText = (iso: string, today: string) => { const [y, m, d] = iso.split("-").map(Number); return `${d}.${m}` + (iso.slice(0, 4) === today.slice(0, 4) ? "" : `.${y}`); };
 
-export const strengthText = (s: Strength, today: string) => s.then
-  ? s.then.weight === s.weight ? `כמו ב${monthText(s.then.month, today)}` : `ב${monthText(s.then.month, today)} היה ${numberText(s.then.weight)}`
+export const strengthText = (s: Strength, today: string) => s.earlier
+  ? s.earlier.weight === s.weight ? `כמו ב${monthText(s.earlier.month, today)}` : `ב${monthText(s.earlier.month, today)} היה ${numberText(s.earlier.weight)}`
   : s.workouts === 1 ? `האימון הראשון עם התרגיל, ${dayText(s.on, today)}` : `${s.workouts} אימונים עד עכשיו`;
 
 /** Where a comparison of the last three months begins: the first value in them, or the last one before them. Oldest first in, null for a single value. */

@@ -10,15 +10,18 @@ const Body = () => <><circle cx="100" cy="40" r="24" /><path d={torso} /><path d
 /** Where the tape goes: [left x, right x, y]. */
 const tape: Partial<Record<MetricKey, [number, number, number]>> = { chest: [62, 138, 116], waist: [73, 127, 152], abdomen: [70, 130, 170], hips: [60, 140, 206] };
 
+/** The tape moves from one place to the next. For the weight there is a scale under the feet instead. */
 export function TapeFigure({ spot, side }: { spot: MetricKey; side?: string | null }) {
-  const left = side === "left";
-  const at = spot === "thigh" ? (left ? [62, 98, 238] : [102, 138, 238]) : spot === "arm" ? (left ? [38, 60, 146] : [140, 162, 146]) : tape[spot]!;
-  const [a, b, y] = at, line = `M${a - 3} ${y}q${(b - a + 6) / 2} ${spot === "arm" ? 6 : 12} ${b - a + 6} 0`;
+  const left = side === "left", scale = spot === "weight";
+  const [a, b, y] = spot === "thigh" ? (left ? [62, 98, 238] : [102, 138, 238]) : spot === "arm" ? (left ? [38, 60, 146] : [140, 162, 146]) : tape[spot] ?? [60, 140, 152];
   return (
-    <svg className="fig" viewBox="0 0 200 400" aria-hidden="true" focusable="false">
+    <svg className="fig" viewBox="20 8 160 396" aria-hidden="true" focusable="false">
       <Body />
-      <path d={line} className="fig__tape" /><path d={line} className="fig__tape-in" />
-      {(spot === "arm" || spot === "thigh") && <><text x="176" y="250" className="fig__t">ימין</text><text x="24" y="250" className="fig__t">שמאל</text></>}
+      <rect className="fig__scale" x="52" y="388" width="96" height="13" rx="5" style={{ opacity: scale ? 1 : 0 }} />
+      <g className="fig__band" style={{ transform: `translate(${a - 3}px, ${y}px) scale(${(b - a + 6) / 100}, 1)`, opacity: scale ? 0 : 1 }}>
+        <path d="M0 0q50 12 100 0" className="fig__tape" /><path d="M0 0q50 12 100 0" className="fig__tape-in" />
+      </g>
+      {(spot === "arm" || spot === "thigh") && <><text x="158" y="266" className="fig__t">ימין</text><text x="44" y="266" className="fig__t">שמאל</text></>}
     </svg>
   );
 }
