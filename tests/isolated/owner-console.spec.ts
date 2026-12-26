@@ -72,7 +72,7 @@ test("each booking rule is saved in one press, can be taken back, and leaves eve
 
   await page.goto("/coach/settings/moves");
   expect(now()).toEqual(kept);
-  await expect(page.getByRole("radio",{name:"המתאמנת לבד"})).toBeChecked();
+  await expect(page.getByRole("radio",{name:"המתאמנת, ואני מאשרת"})).toBeChecked();
   await page.getByRole("radio",{name:"לפחות 24 שעות"}).check();
   await expect(see).toContainText("לפחות בעוד 24 שעות");
   expect(now()).toEqual({...kept,modes:{...kept.modes,personal:{min_interval_minutes:90,min_lead_minutes:1440}}});
@@ -85,7 +85,7 @@ test("each booking rule is saved in one press, can be taken back, and leaves eve
   await expect(see).toContainText("כותבים לה");
   expect(now().approval_required).toBe(true);
   await undo.getByRole("button",{name:"ביטול",exact:true}).click();
-  await expect(page.getByRole("radio",{name:"המתאמנת לבד"})).toBeChecked();
+  await expect(page.getByRole("radio",{name:"המתאמנת, ואני מאשרת"})).toBeChecked();
   expect(now().approval_required??false).toBe(false);
 
   await page.goto("/coach/settings/hours");
@@ -101,13 +101,17 @@ test("each booking rule is saved in one press, can be taken back, and leaves eve
   await expect(see).toContainText("ראשון עד חמישי: מ־07:00 עד 12:00 ומ־16:00 עד 21:00");
   await expect(see).toContainText("שישי ושבת: סגור");
   expect(Object.keys(now().modes.personal.availability)).toEqual(["0","1","2","3","4"]);
-  await page.getByRole("radio",{name:"45 דקות"}).check();
+  // The lengths are the coach's own list, and one of them is the usual one.
+  const length=page.getByRole("form",{name:"אורך נוסף"});
+  await length.getByLabel("אורך נוסף, בדקות").fill("50"); await length.getByRole("button",{name:"הוספה"}).click();
+  await expect.poll(()=>now().session_lengths).toEqual([30,45,50,60,75,90,120]);
+  await page.getByRole("button",{name:/^לקבוע כרגיל.*45 דקות/}).click();
   await expect.poll(()=>now().session_minutes).toBe(45);
 
   // Two windows: the later one is told, sees what holds now, and nothing is overwritten.
   const other=await context.newPage();
   await other.goto("/coach/settings/closed");
-  await page.getByRole("radio",{name:"שעה וחצי"}).check();
+  await page.getByRole("button",{name:/^לקבוע כרגיל.*שעה וחצי/}).click();
   await expect.poll(()=>now().session_minutes).toBe(90);
   const day=sql("select or_private.today()+20"),end=sql("select or_private.today()+22");
   const close=async()=>{ await other.getByLabel("מתאריך").fill(day); await other.getByLabel("עד תאריך, כולל").fill(end); await other.getByRole("button",{name:"סגירת הימים"}).click(); };
