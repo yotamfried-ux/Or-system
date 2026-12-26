@@ -70,7 +70,7 @@ export function LeadsEditor({ value, general, save }: { value: string[] | null; 
     </>}
     <See title={leads.length ? "לדוגמה, לאימון בשעה 18:00" : general ? "מה יקרה" : undefined}>
       {leads.length ? <ul className="lead-see">{ordered(leads).map((lead) => { const s = leadSample(lead); return <li key={lead}><b>{leadText(lead)}</b><span>מגיע מייל ב־<bdi className="num">{s.at}</bdi>: ״יש לך אימון {s.day ?? "ביום חמישי, 31.12"} בשעה <bdi className="num">18:00</bdi>״</span></li>; })}</ul>
-        : <p>לא מגיעה תזכורת לאימון. המועדים מופיעים בלוח השנה באפליקציה.</p>}
+        : <p>לא מגיעה תזכורת לאימון. המועדים מופיעים אצל המתאמנים במסך התוכנית.</p>}
     </See>
     {(changed || pending || adding) && <div className="lead-save"><button type="button" className="btn btn--primary" disabled={pending} onClick={store}>{pending ? "שומרת…" : "שמירה"}</button>
       <button type="button" className="btn btn--ghost" disabled={pending} onClick={() => { setDraft(null); setAdding(false); setFull(false); setN(""); box.current?.focus(); }}>בלי לשנות</button>
