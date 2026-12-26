@@ -39,12 +39,11 @@ test("weekly adherence numbers agree across DB, trainee home, coach list, after 
 
   // 2–4. trainee UI, then after reload
   await login(page, trainee);
-  const weekTotal = ".wdial__center"; // weekly ring
-  const weekDays = ".horizon"; // day row (text for every state)
-  await expect(page.locator(weekTotal).first()).toContainText("1/3");
-  await expect(page.locator(weekDays)).toContainText("חלקי");
+  const weekTotal = ".wsun figcaption"; // the sun of the week, in words
+  await expect(page.locator(weekTotal).first()).toContainText("1 מתוך 3 אימונים הושלמו");
+  await expect(page.locator(weekTotal)).toContainText("אימון אחד שבוצע חלקית");
   await page.reload();
-  await expect(page.locator(weekTotal).first()).toContainText("1/3");
+  await expect(page.locator(weekTotal).first()).toContainText("1 מתוך 3 אימונים הושלמו");
 
   // 5–6. coach list (new session, other role) shows the same numbers for this trainee only
   const coachPage = await (await browser.newContext({ locale: "he-IL", timezoneId: TZ })).newPage();

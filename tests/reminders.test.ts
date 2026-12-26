@@ -61,7 +61,7 @@ describe("reminder e-mails", () => {
     expect(untimed).not.toContain("בשעה");
     const cancelled = compose(change("cancelled"));
     expect(cancelled.text).toContain("בוטל.");
-    expect(cancelled.text).toContain(`${origin}/app/calendar`);
+    expect(cancelled.text).toContain(`${origin}/app/program`);
     const many = compose(...Array.from({ length: 11 }, () => change("cancelled")));
     expect(many.subject).toBe("אור ביטלה 11 אימונים שלך");
     expect(many.text.match(/בוטל\./g)).toHaveLength(8);

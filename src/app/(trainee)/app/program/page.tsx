@@ -5,7 +5,7 @@ import { readHistory, readLater, readProgram, readWeek, type Booked, type InUse,
 import { addDaysIso, dayShort, formatDate, formatTime, localDate, weekRange, workoutTime } from "@/lib/dates";
 import { isFrozen, weekDays, weekText } from "@/lib/week-progress";
 import { groupLabels } from "@/lib/programs/model";
-import { prescriptionLine } from "@/lib/programs/lines";
+import { prescriptionLine } from "@/lib/programs/line";
 import { summarize } from "@/lib/workout/measure";
 import { demoFor } from "@/lib/demos";
 import { Icon } from "@/components/ui/icons";

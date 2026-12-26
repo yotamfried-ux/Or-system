@@ -4,7 +4,7 @@ export const publicRoutes=["/","/online","/join","/accessibility","/login","/pri
 export const coachRoutes=["/coach","/coach/account","/coach/calendar","/coach/clients","/coach/clients/[id]",
   "/coach/messages","/coach/messages/[id]","/coach/more","/coach/programs","/coach/programs/[id]",
   "/coach/programs/exercises","/coach/programs/for/[id]","/coach/reports","/coach/settings","/coach/settings/[section]"];
-export const traineeRoutes=["/app","/app/account","/app/account/health","/app/account/privacy","/app/calendar",
+export const traineeRoutes=["/app","/app/account","/app/account/health","/app/account/privacy","/app/calendar","/app/program",
   "/app/checkin/[id]","/app/messages","/app/progress","/app/workout/[id]"];
 export const onboarding="/onboarding";
 export const factor="/login/code";

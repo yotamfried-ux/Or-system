@@ -18,6 +18,7 @@ import { z } from "zod";
 import { loadWorkout, workoutChoices } from "@/lib/workout/load";
 import type { QueuedOp } from "@/lib/workout/queue";
 import { requireService } from "@/lib/session";
+import { workoutSummary } from "@/server/workout-summary";
 
 export async function sync(op:QueuedOp) {
   await requireService();
@@ -32,6 +33,12 @@ export async function canonical(calendarWorkoutId:string) {
   await requireService();
   const workout = await loadWorkout(calendarWorkoutId);
   return "sessionId" in workout ? workout : null;
+}
+
+/** For the end of a workout, once the server has saved it. */
+export async function summary(calendarWorkoutId:string) {
+  await requireService();
+  return workoutSummary(z.uuid().parse(calendarWorkoutId));
 }
 
 export async function choices(sessionId:string,itemId:string|null,page:number) {

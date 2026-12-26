@@ -126,7 +126,7 @@ test("completed and partial history survives reassignment, library and membershi
   await change(2, "request_cancellation");
 
   for (const [id, result, state] of [[partial, "47.5 ק״ג · 13 חזרות", "כחלקי"], [finished[0], "30.5 ק״ג · 9 חזרות", "כמושלם"]]) {
-    await page.goto("/app/calendar");
+    await page.goto("/app/program?part=history");
     const link = page.locator(`a[href="/app/workout/${id}"]`);
     await expect(link).toHaveAccessibleName(/לסיכום אימון בדיקה A/);
     await link.click();

@@ -5,7 +5,7 @@ const [, , out = "docs/frontend/evidence/sweep-routes.json", widthsArg = "320,39
 const cred = JSON.parse(readFileSync(".review-credentials.local.json", "utf8")); const base = "http://127.0.0.1:3100"; const R = cred.relationships;
 const roles = [
   [cred.accounts.owner, ["/coach", "/coach/clients", "/coach/clients/" + R.noa, "/coach/clients/" + R.noa + "?tab=training", "/coach/clients/" + R.dana + "?tab=tracking", "/coach/clients/" + R.noa + "?tab=membership", "/coach/messages", "/coach/messages/" + R.noa, "/coach/calendar", "/coach/reports", "/coach/settings", "/coach/programs", "/coach/programs/exercises"]],
-  [cred.accounts.trainee_noa, ["/app", "/app/messages", "/app/calendar", "/app/progress", "/app/account", "/app/account/health"]],
+  [cred.accounts.trainee_noa, ["/app", "/app/messages", "/app/program", "/app/progress", "/app/account", "/app/account/health"]],
   [cred.accounts.trainee_new, ["/onboarding"]],
   [null, ["/", "/login", "/privacy"]],
 ];

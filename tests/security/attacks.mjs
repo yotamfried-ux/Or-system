@@ -84,7 +84,7 @@ test("break-in attempts", { skip: !app && "OR_TEST_APP_URL not set" }, async (t)
         [owner.token, `/coach/calendar?w=${e}&rel=${e}&q=${e}&roster=${e}`], [owner.token, `/coach/programs/exercises?area=${e}&q=${e}&missing=${e}`],
         [owner.token, `/coach/settings?leads=${e}&stage=${e}`], [owner.token, `/coach/messages?q=${e}`], [owner.token, `/coach/clients/${rel}?tab=${e}&pain=${e}&checkin=${e}`],
         [owner.token, `/api/v1/owner/customers?query=${e}`], [owner.token, `/api/v1/owner/customers?sort=${e}`],
-        [victim.token, `/app/calendar?upcoming=${e}&history=${e}`], [victim.token, `/app/progress?page=${e}`],
+        [victim.token, `/app/calendar?upcoming=${e}&history=${e}`], [victim.token, `/app/program?part=${e}&week=${e}&workout=${e}&upcoming=${e}&history=${e}`], [victim.token, `/app/program?part=history&history=${e}`], [victim.token, `/app/progress?page=${e}`],
         [null, `/login?next=${e}`], [null, `/api/v1/landing/media/${e}`], [null, `/api/v1/health?ready=${e}`]);
       if (v.length < 200) targets.push([victim.token, `/app/workout/${e}`], [victim.token, `/api/v1/media/${e}/download`], [victim.token, `/api/v1/demos/${e}`], [owner.token, `/coach/clients/${e}`]);
     }
