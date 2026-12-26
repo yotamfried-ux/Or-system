@@ -1,7 +1,7 @@
 import { asUser } from "@/server/trainee";
 import type { PoolClient } from "pg";
 import "server-only";
-import { coachClientPage, type Client, type ClientFilter } from "./coach";
+import type { Client } from "./coach";
 import { localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
 
@@ -13,7 +13,8 @@ export type ClientRow = Client & {
   weekPlanned: number; weekDone: number; lastWorkoutAt: string | null;
   /** Sunday-first local days of this week; counts exclude cancelled workouts. */
   weekDays: { date: string; planned: number; done: number; partial: number; past: boolean; today: boolean }[];
-  signals: { key: "pain" | "checkin_low" | "checkin_due" | "ending" | "health" | "none"; label: string }[];
+  /** An open report of pain. */
+  pain: boolean;
   /** Next follow-up (check-in) date from the trainee's own schedule, or the plan-tier default (e.g. weekly). */
   nextFollowUp: { date: string; cadence: "weekly" | "fortnightly" | "monthly"; overdue: boolean } | null;
 };
@@ -21,55 +22,7 @@ export type ClientRow = Client & {
 import { followUpCadence, nextOccurrence } from "./cadence";
 export { followUpCadence, nextOccurrence };
 
-/** One canonical list (SUX03): relationship + membership + this week's plan + open signals, all under RLS. */
-/** Lightweight SQL aggregate filter counts for /coach/clients under runtime RLS. */
-export async function clientFilterCounts(search?: string, sharedClient?: PoolClient): Promise<Record<ClientFilter, number>> {
-  const session = await getSession();
-  if (!session) return { all: 0, attention: 0, ending: 0, inactive: 0 };
-  const run = async (client: PoolClient): Promise<Record<ClientFilter, number>> => {
-    const q = search?.trim();
-    const params: unknown[] = [["pain_reported", "checkin_pain", "checkin_low_score"]];
-    const searchJoin = q ? "left join profiles p on p.id = ct.trainee_id" : "";
-    const searchWhere = q ? "where coalesce(p.display_name, '') ilike '%' || $2 || '%'" : "";
-    if (q) params.push(q);
-    const { rows } = await client.query<{ all_cnt: number; att_cnt: number; end_cnt: number; inact_cnt: number }>(
-      `select
-         count(*) filter (where ct.active)::int as all_cnt,
-         count(*) filter (where ct.active and exists (
-           select 1 from notifications n
-           where n.relationship_id = ct.id and n.read_at is null and n.kind = any($1::text[])
-         ))::int as att_cnt,
-         count(*) filter (where ct.active and exists (
-           select 1 from memberships m
-           where m.relationship_id = ct.id and m.status = 'active'
-             and (m.ends_on <= (current_date + interval '14 days')::date or (m.remaining_sessions is not null and m.remaining_sessions <= 2))
-         ))::int as end_cnt,
-         count(*) filter (where not ct.active)::int as inact_cnt
-       from coach_trainees ct
-       ${searchJoin}
-       ${searchWhere}`,
-      params,
-    );
-    const r = rows[0];
-    return { all: r?.all_cnt ?? 0, attention: r?.att_cnt ?? 0, ending: r?.end_cnt ?? 0, inactive: r?.inact_cnt ?? 0 };
-  };
-  return sharedClient ? run(sharedClient) : asUser(run);
-}
-
-/** SQL-paginated, server-filtered clientRows under runtime RLS. */
-export async function clientPageRows(
-  opts: { filter: ClientFilter; search?: string; limit: number; offset: number },
-  sharedClient?: PoolClient,
-): Promise<ClientRow[]> {
-  const session = await getSession();
-  if (!session) return [];
-  const run = async (client: PoolClient): Promise<ClientRow[]> => {
-    const pageClients = await coachClientPage(opts, client);
-    return clientRows(pageClients, client);
-  };
-  return sharedClient ? run(sharedClient) : asUser(run);
-}
-
+/** Relationship, membership and this week's plan of the given trainees, under RLS. */
 export async function clientRows(clients: Client[], sharedClient?: PoolClient): Promise<ClientRow[]> {
   const session = await getSession();
   if (!session) return [];
@@ -89,9 +42,9 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
       "select distinct on (relationship_id) relationship_id, finished_at from workout_sessions where relationship_id = any($1::uuid[]) and finished_at is not null order by relationship_id, finished_at desc",
       [rels],
     );
-    const notes = await client.query<{ relationship_id: string; kind: string }>(
-      "select distinct relationship_id, kind from notifications where read_at is null and kind = any($1::text[]) and relationship_id = any($2::uuid[])",
-      [["pain_reported", "checkin_pain", "checkin_low_score"],rels],
+    const notes = await client.query<{ relationship_id: string }>(
+      "select distinct relationship_id from notifications where read_at is null and kind = any($1::text[]) and relationship_id = any($2::uuid[])",
+      [["pain_reported", "checkin_pain"], rels],
     );
     const checkins = await client.query<{ relationship_id: string; status: string; scheduled_date: Date | string }>(
       "select distinct on (relationship_id) relationship_id, status, scheduled_date from checkins where relationship_id = any($1::uuid[]) and status <> 'submitted' order by relationship_id,scheduled_date",
@@ -112,12 +65,7 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
       if (list) list.push({ date, state: row.state });
       else calByRel.set(row.relationship_id, [{ date, state: row.state }]);
     }
-    const notesByRel = new Map<string, Set<string>>();
-    for (const row of notes.rows) {
-      let set = notesByRel.get(row.relationship_id);
-      if (!set) { set = new Set(); notesByRel.set(row.relationship_id, set); }
-      set.add(row.kind);
-    }
+    const pains = new Set(notes.rows.map((x) => x.relationship_id));
     const checkinsByRel = new Map<string, { status: string; dateStr: string }[]>();
     for (const row of checkins.rows) {
       const entry = { status: row.status, dateStr: toDateStr(row.scheduled_date) };
@@ -131,18 +79,11 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
       if (row.relationship_id) schedByRel.set(row.relationship_id, row);
       else if (row.tier) schedByTier.set(row.tier, row);
     }
-    const soon = new Date(); soon.setDate(soon.getDate() + 14); const soonIso = localDate(soon);
     return clients.map((cl) => {
       const mem = mByRel.get(cl.relationshipId);
       const memEndsOn = mem ? toDateStr(mem.ends_on) : null;
       const week = calByRel.get(cl.relationshipId) ?? [];
-      const relNotes = notesByRel.get(cl.relationshipId);
       const relCheckins = checkinsByRel.get(cl.relationshipId);
-      const signals: ClientRow["signals"] = [];
-      if (relNotes && (relNotes.has("pain_reported") || relNotes.has("checkin_pain"))) signals.push({ key: "pain", label: "דיווח כאב" });
-      if (relNotes && relNotes.has("checkin_low_score")) signals.push({ key: "checkin_low", label: "ציון נמוך בשאלון" });
-      if (relCheckins?.length) signals.push({ key: "checkin_due", label: "שאלון פתוח" });
-      if (memEndsOn && memEndsOn <= soonIso) signals.push({ key: "ending", label: "מסגרת מסתיימת" });
       const sc = schedByRel.get(cl.relationshipId) ?? (mem ? schedByTier.get(mem.tier) : undefined);
       let open: { status: string; dateStr: string } | undefined;
       if (relCheckins) {
@@ -159,7 +100,7 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
         ...cl, tier: mem?.tier ?? null, endsOn: memEndsOn, remaining: mem?.remaining_sessions ?? null, membershipStatus: mem?.status ?? null,
         weekPlanned: week.length, weekDone: week.filter((x) => x.state === "completed").length,
         weekDays: w.days.map((date) => { const d = week.filter((x) => x.date === date); return { date, planned: d.length, done: d.filter((x) => x.state === "completed").length, partial: d.filter((x) => x.state === "partial").length, past: date < w.today, today: date === w.today }; }),
-        lastWorkoutAt: lastRow ? toIso(lastRow.finished_at) : null, signals, nextFollowUp,
+        lastWorkoutAt: lastRow ? toIso(lastRow.finished_at) : null, pain: pains.has(cl.relationshipId), nextFollowUp,
       };
     });
   };

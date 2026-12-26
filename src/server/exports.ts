@@ -2,6 +2,7 @@
 // definitions as the owner screens) to workbook sheets. Money arrives as integer
 // minor units and is written as numeric major units; unknown is never written as 0.
 import type { PoolClient } from "pg";
+import { periodEnd } from "../lib/dates";
 import { buildXlsx, type XlsxSheet } from "./xlsx";
 
 type Row = Record<string, unknown>;
@@ -35,13 +36,22 @@ const methodLabel: Record<string, string> = {
 
 const customerColumns: Record<string, { header: string; value: (r: Row) => string | number | boolean | null }> = {
   name: { header: "שם", value: (r) => (r.name as string | null) ?? "לא נרשם" },
-  plan: { header: "מסלול", value: (r) => (r.plan_title as string | null) ?? tierLabel[r.tier as string] ?? "לא נרשם" },
+  plan: { header: "מסלול", value: (r) => (r.plan_title as string | null) ?? tierLabel[r.tier as string] ?? "עוד אין מסגרת" },
   status: { header: "סטטוס", value: (r) => statusLabel[r.status as string] ?? String(r.status) },
-  starts_on: { header: "תאריך התחלה", value: (r) => (r.starts_on as string | null) ?? null },
-  ends_on: { header: "תאריך סיום", value: (r) => (r.ends_on as string | null) ?? null },
+  // The dates stay empty, and stay dates, for whoever has no membership yet.
+  starts_on: { header: "תחילת המסגרת", value: (r) => (r.starts_on as string | null) ?? null },
+  ends_on: { header: "סיום המסגרת", value: (r) => periodEnd((r.ends_on as string | null) ?? null, (r.ended_at as string | null) ?? null) },
   remaining_sessions: { header: "אימונים שנותרו", value: (r) => (r.remaining_sessions as number | null) ?? null },
   restricted: { header: "הגבלת הזמנות", value: (r) => Boolean(r.restricted) },
 };
+
+const END_NOTE = "היום שבו התקופה נגמרת, אחרי חידושים והקפאות. אם הליווי נסגר קודם, יום הסגירה.";
+const quickLabel: Record<string, string> = { attention: "דורשות טיפול", ending: "מסגרת מסתיימת", inactive: "לא פעילות" };
+/** The filters of the screen in words. What was searched for is not written into the file. */
+function filterText(f: Record<string, unknown>): string {
+  return [quickLabel[f.quick as string], f.query ? "חיפוש" : "", tierLabel[f.tier as string], statusLabel[f.status as string],
+    f.expiring_within_days ? `מסתיים בתוך ${f.expiring_within_days} ימים` : ""].filter(Boolean).join(", ") || "כל הרשימה";
+}
 
 const localTime = (iso: string): string => {
   const d = new Date(iso);
@@ -92,9 +102,9 @@ function businessSheets(payload: ExportPayload): { sheets: XlsxSheet[]; rowCount
       rows: data.clients!.map((r) => [r.name as string, (r.plan as string | null) ?? tierLabel[r.tier as string] ?? "בלי מסגרת", r.active ? "פעיל" : "לא פעיל", (r.starts_on as string | null) ?? null, (r.until as string | null) ?? null,
         (r.remaining_sessions as number | null) ?? null, r.done as number, r.total as number, owed(r).filter((o) => o.currency === "ILS").reduce((n, o) => n + major(o.minor), 0),
         ...(other ? [owed(r).filter((o) => o.currency !== "ILS").map((o) => `${major(o.minor)} ${o.currency}`).join(", ") || null] : [])]) }),
-    payments: () => ({ name: "תשלומים", headers: ["תאריך", "שם", "סוג", "סכום", "מטבע", "אמצעי", "מסלול", "אסמכתה"],
+    payments: () => ({ name: "תשלומים", headers: ["תאריך", "שם", "סוג", "סכום", "מטבע", "אמצעי", "מסלול", "תחילת המסגרת", "סיום המסגרת", "אסמכתה"],
       rows: data.payments!.map((r) => [r.on_date as string, r.name as string, r.kind === "refund" ? "החזר" : "תשלום", major(r.amount_minor), r.currency as string,
-        methodLabel[r.method as string] ?? String(r.method), (r.plan as string | null) ?? null, (r.reference as string | null) ?? null]) }),
+        methodLabel[r.method as string] ?? String(r.method), (r.plan as string | null) ?? null, (r.starts_on as string | null) ?? null, (r.until as string | null) ?? null, (r.reference as string | null) ?? null]) }),
     workouts: () => ({ name: "אימונים", headers: ["תאריך", "שם", "אימון", "מצב"],
       rows: data.workouts!.map((r) => [r.on_date as string, r.name as string, r.workout as string, workoutLabel[r.state as string] ?? String(r.state)]) }),
   };
@@ -120,7 +130,7 @@ export function payloadSheets(payload: ExportPayload): { sheets: XlsxSheet[]; ro
           name: "פרטי הייצוא",
           headers: ["שדה", "ערך"],
           rows: [["נוצר בתאריך (שעון ישראל)", localTime(payload.snapshot_at)], ["מספר שורות", rows.length],
-            ["סינון", JSON.stringify({...payload.filters,query:payload.filters.query?"חיפוש פעיל":undefined})]],
+            ["סינון", filterText(payload.filters)], ...(cols.includes("ends_on") ? [["סיום המסגרת", END_NOTE]] : [])],
         },
       ],
     };

@@ -110,13 +110,13 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
           </>)}
           {!urgentOnly && <HandledList items={handled} />}
           </UndoProvider>
-          {!urgentOnly && (ends.contact > 0 || ends.leads > 0 || ends.privacy > 0 || ends.expired > 0 || ends.unplanned > 0) && (
+          {!urgentOnly && (ends.contact > 0 || ends.leads > 0 || ends.privacy > 0 || ends.expired > 0 || ends.missing > 0) && (
             <ul className="ct-also" aria-label="כדאי להשלים">
               {ends.privacy > 0 && <li><Link href="/coach/settings/privacy"><Icon name="shield" size={18} />{ends.privacy === 1 ? "בקשת פרטיות אחת ממתינה לטיפול" : <span><bdi className="num">{ends.privacy}</bdi> בקשות פרטיות ממתינות לטיפול</span>}</Link></li>}
               {ends.contact > 0 && <li><Link href="/coach/reports?show=contact"><Icon name="chat" size={18} />{ends.contact === 1 ? "מתאמן אחד שכדאי לפנות אליו" : <span><bdi className="num">{ends.contact}</bdi> מתאמנים שכדאי לפנות אליהם</span>}</Link></li>}
               {ends.leads > 0 && <li><Link href="/coach/settings/leads?stage=new"><Icon name="inbox" size={18} />{ends.leads === 1 ? "פנייה חדשה מהאתר" : <span><bdi className="num">{ends.leads}</bdi> פניות חדשות מהאתר</span>}</Link></li>}
-              {ends.names.map((c) => <li key={c.id}><Link href={`/coach/programs/for/${c.id}`}><Icon name="list" size={18} /><span>אין תוכנית אימון ל<bdi>{c.name}</bdi></span></Link></li>)}
-              {ends.unplanned > ends.names.length && <li><Link href="/coach/clients"><Icon name="users" size={18} /><span>ועוד <bdi className="num">{ends.unplanned - ends.names.length}</bdi> בלי תוכנית</span></Link></li>}
+              {ends.names.map((c) => <li key={c.id}><Link href={c.href}><Icon name="list" size={18} /><span>{c.what}<bdi>{c.name}</bdi></span></Link></li>)}
+              {ends.missing > ends.names.length && <li><Link href="/coach/clients?f=attention"><Icon name="users" size={18} /><span>ועוד <bdi className="num">{ends.missing - ends.names.length}</bdi> שחסר להם משהו</span></Link></li>}
               {ends.expired > 0 && <li><Link href="/coach/clients?invitations=1#invitations"><Icon name="clock" size={18} />{ends.expired === 1 ? "הזמנה אחת פגה בלי שנענתה" : <span><bdi className="num">{ends.expired}</bdi> הזמנות פגו בלי שנענו</span>}</Link></li>}
             </ul>
           )}

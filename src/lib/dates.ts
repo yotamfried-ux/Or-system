@@ -105,3 +105,9 @@ export function localInstant(isoDate: string, hhmm: string): { at: string } | { 
   // The hour the clocks skip in spring must not silently become another one.
   return { problem: `ב-${formatShortDate(isoDate + "T12:00:00Z")} השעה ${hhmm} לא קיימת, כי השעון עובר לשעון קיץ. בחרי שעה אחרת.` };
 }
+
+/** The day a membership really ended: its own last date, or the day the coaching was closed when that came first. */
+export function periodEnd(endsOn: string | null, closedAt: string | null): string | null {
+  const closed = closedAt ? localDate(closedAt) : null;
+  return endsOn && closed && closed < endsOn ? closed : endsOn;
+}

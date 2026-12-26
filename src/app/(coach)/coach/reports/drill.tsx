@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { asUser } from "@/server/trainee";
 import { UndoProvider } from "@/components/ui/undo-bar";
 import { monthEnd, monthName, periodText, type AttendanceRow, type DebtRow, type MoneyRow, type Period, type PersonRow, type Range, type Sums } from "@/lib/business-report";
-import { contactsNow, HOW_CONTACT, type ContactFacts } from "@/lib/contact-rules";
+import { contactsNow, HOW_CONTACT } from "@/lib/contact-rules";
+import { contactFacts } from "@/lib/coach";
 import { tierLabel } from "@/lib/clients";
 import { addDaysIso, formatShortDate } from "@/lib/dates";
 import { money } from "@/lib/price";
@@ -67,7 +68,7 @@ export async function DrillView({ show, period, today, month, page, tier, href }
       {d.rows.length ? <ul className="rp-meters">{d.rows.map((a) => <Meter key={a.relationship_id} a={a} wide />)}</ul> : <p className="muted">לא היו אימונים בתקופה הזאת.</p>}</>, d.total);
   }
   if (show === "contact") {
-    const contacts = contactsNow(await asUser(async (c) => (await c.query<{ v: ContactFacts }>("select or_private.contact_facts() v")).rows[0].v));
+    const contacts = contactsNow(await asUser((c) => contactFacts(c)));
     return box("כדאי לפנות אליהם", contacts.length ? "הדחוף ביותר ראשון" : "", <><How>{HOW_CONTACT}</How>
       <UndoProvider>{contacts.length ? <ContactList people={contacts} today={today} /> : <p className="muted">אין כרגע מי שמחכה לפנייה.</p>}</UndoProvider></>);
   }

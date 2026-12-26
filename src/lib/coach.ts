@@ -1,8 +1,8 @@
-import { contactsNow, type ContactFacts } from "./contact-rules";
+import { ALERTS, contactsNow, needsCoach, situationOf, type ContactFacts, type MoreFacts, type Situation } from "./contact-rules";
 import { asUser } from "@/server/trainee";
 import type { PoolClient } from "pg";
 import "server-only";
-import { formatDate, formatShortDate, localDate, localRangeToUtc, weekRange, workoutTime } from "./dates";
+import { formatShortDate, localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
 import { workoutName } from "@/server/coach-training";
 
@@ -107,12 +107,34 @@ export function coachClientById(id:string) {
 }
 
 
+/** Up to here the situation of every trainee is worked out at once. A longer list works out only the page on the screen,
+ * and its count of who waits falls back to the open reports. */
+const AT_ONCE = 500;
+
+export async function contactFacts(client: PoolClient, only: string[] | null = null): Promise<ContactFacts> {
+  const { rows: [r] } = await client.query<{ facts: ContactFacts; more: Record<string, MoreFacts> }>(
+    "select or_private.contact_facts($1) facts, or_private.situation_facts($1) more", [only]);
+  return { ...r.facts, people: r.facts.people.map((p) => ({ ...p, more: r.more[p.id] })) };
+}
+
+/** The situation of the given trainees, or of all of them, in one rule for the list, the card and the home page. */
+export async function situations(client: PoolClient, owner: boolean, only: string[] | null = null): Promise<Situation[]> {
+  const facts = await contactFacts(client, only);
+  return facts.people.map((p) => situationOf(p, facts, owner));
+}
+
+/** Everybody's situation and the filter "דורשות טיפול" that follows from it, for the list and for its Excel file. */
+export async function rosterSituations(client: PoolClient, coach: string, owner: boolean) {
+  if ((await coachClientCounts(client)).active > AT_ONCE) return { all: null, attention: undefined };
+  const all = await situations(client, owner);
+  return { all, attention: { coach, ids: all.filter(needsCoach).map((s) => s.id).sort() } };
+}
+
 export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "inactivity" | "new_signup" | "booking" | "message" | "workout"; urgent: boolean;
   relationshipId: string; who: string; what: string; when?: string; href: string; action: string; notificationIds: string[];
   /** A pain report that can be answered from the list. `about` is the workout it was sent from. */
   pain?: { notes: string; about: string | null; workoutHref: string | null } };
 
-const slot = (at: Date) => `${formatDate(at,{weekday:"long",day:"numeric",month:"numeric"})} ${workoutTime(at)}`;
 const dashboardSize = 25;
 
 /** Rank all eligible items before paging. Keep each pain alert separate.
@@ -180,7 +202,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
     const rel=n.relationship_id, profile="/coach/clients/"+rel;
     const base={key:[n.kind,rel,n.ids[0]].join(":"),relationshipId:rel,who:n.who,notificationIds:n.ids,
       urgent:false,when:n.created_at?.toISOString()};
-    const subject=n.dedupe?.split(":")[1]??"";
+    const said=ALERTS[n.kind]?.(rel,n.dedupe), go={href:said?.step[0]??profile,action:said?.step[1]??""};
     const workoutHref=n.calendar&&profile+"?tab=training&workout="+n.calendar+"#record", many=n.ids.length;
     const pain=n.notes?{notes:n.notes,about:n.workout,workoutHref}:undefined;
     switch(n.kind) {
@@ -188,22 +210,11 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
         href:"/coach/messages/"+rel,action:"לתשובה"};
       case "workout_finished": return {...base,kind:"workout",what:many>1?`סיום ${many} אימונים, האחרון: ${n.workout??"אימון"}`:`סיום אימון: ${n.workout??"אימון"}`,
         href:workoutHref??profile+"?tab=training",action:"מה בוצע"};
-      case "pain_reported": return {...base,pain,kind:"pain",urgent:true,what:"דיווח כאב: "+(n.notes??"פרטים בדיווח"),
-        href:profile+"?pain="+encodeURIComponent(subject)+"#pain-"+encodeURIComponent(subject),action:"לצפייה בדיווח"};
-      case "checkin_pain": return {...base,pain,kind:"pain",urgent:true,what:"דיווח כאב או פציעה בשאלון"+(n.notes?": "+n.notes:""),
-        href:profile+"?tab=tracking&checkin="+encodeURIComponent(subject)+"#cks-t",action:"לשאלון"};
-      case "checkin_low_score": return {...base,kind:"checkin_low",what:"ציון 1–2 בשאלון המעקב",
-        href:profile+"?tab=tracking&checkin="+encodeURIComponent(subject)+"#cks-t",action:"לשאלון"};
-      case "health_declared": return {...base,kind:"health_clearance",what:"סומנה תשובה ״כן״ בהצהרת הבריאות",
-        href:profile+"#health",action:"לצפייה בהצהרה"};
-      case "certificate_attached": return {...base,kind:"health_clearance",what:"צורף אישור רפואי",
-        href:profile+"#health",action:"לצפייה באישור"};
-      case "booking_moved": case "booking_cancelled": {
-        // booking:<workout>:<revision>:<old time>:<new time>
-        const [from,to]=(n.dedupe??"").split(":").slice(3).map(t=>new Date(Number(t)*1000));
-        return {...base,kind:"booking",what:to?`הזמן של אימון השתנה: מ${slot(from)} ל${slot(to)}`:`אימון בוטל: ${slot(from)}`,
-          href:"/coach/calendar?w="+localDate(to??from),action:"ללוח השנה"};
-      }
+      case "pain_reported": return {...base,pain,kind:"pain",urgent:true,what:"דיווח כאב: "+(n.notes??"פרטים בדיווח"),...go};
+      case "checkin_pain": return {...base,pain,kind:"pain",urgent:true,what:said!.text+(n.notes?": "+n.notes:""),...go};
+      case "checkin_low_score": return {...base,kind:"checkin_low",what:said!.text,...go};
+      case "health_declared": case "certificate_attached": return {...base,kind:"health_clearance",what:said!.text,...go};
+      case "booking_moved": case "booking_cancelled": return {...base,kind:"booking",what:said!.text,...go};
       case "self_signup_ready": return {...base,kind:"new_signup",what:"נרשמה בעצמה והשלימה את שאלון ההיכרות · ממתינה לבחירת מסלול",
         href:profile+"?tab=membership",action:"לבחירת מסלול"};
       case "inactivity": return {...base,kind:"inactivity",what:"ללא פעילות בתקופת המעקב",
@@ -239,29 +250,27 @@ export async function handledToday(client: PoolClient): Promise<(HandledItem & {
   return rows.map(r=>({ids:r.ids,who:r.who,what:handledWords[r.kind],later:r.later}));
 }
 
-/** What no single alert says: new people from the site, invitations that ran out, and paying clients with nothing to train by. */
+/** What no single alert says: new people from the site, invitations that ran out, and trainees who miss something only the coach can give. */
 export async function openEnds(client: PoolClient, owner: boolean, active: number) {
-  const {rows:[r]}=await client.query<{expired:number;unplanned:number;names:{id:string;name:string}[]|null;booked:boolean;program:boolean;invited:boolean}>(`
-    with bare as (
-      select t.id,coalesce(p.display_name,'מתאמנת') as name from coach_trainees t left join profiles p on p.id=t.trainee_id
-      where t.active and exists(select from memberships m where m.relationship_id=t.id and m.status='active' and m.starts_on<=$1::date+7)
-        and not exists(select from program_assignments a where a.relationship_id=t.id and a.ended_at is null)
-    )
+  const {rows:[r]}=await client.query<{expired:number;booked:boolean;program:boolean;invited:boolean}>(`
     select exists(select from calendar_workouts c join coach_trainees t on t.id=c.relationship_id where t.coach_id=auth.uid()) as booked,
       exists(select from programs p where p.coach_id=auth.uid()) as program,
       exists(select from coach_trainees t where t.coach_id=auth.uid()) or exists(select from or_private.my_invitations()) as invited,
-      (select count(*)::int from or_private.my_invitations() i where i.expires_at<=now() and i.expires_at>now()-interval '30 days') as expired,
-      (select count(*)::int from bare) as unplanned,
-      (select jsonb_agg(x) from (select id,name from bare order by name,id limit 3) x) as names`,[localDate(new Date())]);
+      (select count(*)::int from or_private.my_invitations() i where i.expires_at<=now() and i.expires_at>now()-interval '30 days') as expired`);
   const leads=owner?(await client.query<{n:number}>("select (landing_leads_v1('new',0,1)->>'total')::int as n")).rows[0].n:0;
   const privacy=owner?(await client.query<{n:number}>("select or_private.open_privacy_requests() as n")).rows[0].n:0;
-  // Who to contact is worked out in the reports. Here only a line leads to it, without what this page already says by itself.
-  const contact=owner&&active>0&&active<=500?contactsNow((await client.query<{v:ContactFacts}>("select or_private.contact_facts() v")).rows[0].v)
-    .filter(c=>c.reasons.some(r=>!["message","ending","checkin","setup"].includes(r.rule))).length:0;
-  return {leads,privacy,contact,expired:r.expired,unplanned:r.unplanned,names:r.names??[],
+  // The same facts and the same rule as in the client list and the reports. Here without what this page already says by itself.
+  const facts=active>0&&active<=AT_ONCE?await contactFacts(client):null;
+  const contact=owner&&facts?contactsNow(facts).filter(c=>c.reasons.some(r=>!["message","ending","checkin","setup"].includes(r.rule))).length:0;
+  const signed=new Set((await client.query<{id:string}>("select relationship_id as id from notifications where kind='self_signup_ready' and read_at is null and (snoozed_until is null or snoozed_until<=now()) and recipient_id=auth.uid()")).rows.map(x=>x.id));
+  const missing=facts?facts.people.map(p=>situationOf(p,facts,owner)).filter(x=>needsCoach(x)&&x.key in MISSING&&!(x.key==="membership"&&signed.has(x.id)))
+    .sort((a,b)=>Object.keys(MISSING).indexOf(a.key)-Object.keys(MISSING).indexOf(b.key)||a.name.localeCompare(b.name,"he")):[];
+  return {leads,privacy,contact,expired:r.expired,missing:missing.length,names:missing.slice(0,3).map(x=>({id:x.id,name:x.name,what:MISSING[x.key],href:x.href??"/coach/clients/"+x.id})),
     /** The first steps, until the first workout is planned. */
     start:r.booked?null:{program:r.program,invited:r.invited}};
 }
+/** The situations of the list that the home page names, the first one first. */
+const MISSING: Record<string,string> = {membership:"אין מסגרת ל",program:"אין תוכנית אימון ל",unbooked:"לא נקבע אימון הבא ל"};
 
 export async function todayAgenda(client:PoolClient,page:number) {
   const today=localDate(new Date());
