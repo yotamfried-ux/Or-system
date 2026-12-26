@@ -14,6 +14,7 @@ export type SessionContext = {
   displayName: string | null;
   caps: Capabilities;
   relationshipId: string | null; // trainee's active relationship with the coach
+  access: ServiceAccess | null; // paid-service entitlement for that relationship, decided by the database (service_access_v1)
   mustChangePassword: boolean; // signed in with an operator-issued temporary password
 };
 
@@ -26,28 +27,20 @@ const sessionAny = cache(async (area?: Area): Promise<SessionContext | null> => 
   return withRequestContext(
     identity.contextFor(user),
     async (client) => {
-      const profileRes = await client.query<{
-        role: string | null;
-        display_name: string | null;
-      }>(
-        "select role, display_name from public.profiles where id = $1",
-        [user.id],
-      );
-      const profile = profileRes.rows[0];
-
-      const capsRes = await client.query<{ caps: Capabilities | null }>(
-        "select public.my_capabilities_v1() as caps",
-      );
-      const caps = capsRes.rows[0]?.caps ?? null;
-
-      let relationshipId: string | null = null;
-      if (profile?.role !== "coach") {
-        const relRes = await client.query<{ id: string }>(
-          "select id from public.coach_trainees where trainee_id = $1 and active = true limit 1",
+      // Asked together, so that every page waits once for who is visiting and what is open to them.
+      const [{ rows: [profile] }, { rows: [{ caps }] }, { rows: [own] }] = await Promise.all([
+        client.query<{ role: string | null; display_name: string | null }>(
+          "select role, display_name from public.profiles where id = $1",
           [user.id],
-        );
-        relationshipId = relRes.rows[0]?.id ?? null;
-      }
+        ),
+        client.query<{ caps: Capabilities | null }>(
+          "select public.my_capabilities_v1() as caps",
+        ),
+        client.query<{ id: string; access: ServiceAccess | null }>(
+          "select r.id, public.service_access_v1(r.id) as access from (select id from public.coach_trainees where trainee_id = $1 and active = true limit 1) r",
+          [user.id],
+        ),
+      ]);
 
       return {
         userId: user.id,
@@ -55,10 +48,12 @@ const sessionAny = cache(async (area?: Area): Promise<SessionContext | null> => 
         role: profile?.role === "coach" ? "coach" : "trainee",
         displayName: profile?.display_name ?? null,
         caps: caps ?? { coach: false, owner: false, step_up: false },
-        relationshipId,
+        relationshipId: profile?.role === "coach" ? null : own?.id ?? null,
+        access: profile?.role === "coach" ? null : own?.access ?? null,
         mustChangePassword: !!user.must_change_password,
       };
     },
+    { readOnly: true },
   );
 });
 
@@ -112,16 +107,8 @@ export function homeFor(s: SessionContext) {
 
 export type ServiceAccess = { origin: "invitation" | "self_registration"; entitled: boolean; membership_tier: string | null; onboarding_completed: boolean };
 
-/** Paid-service entitlement for the trainee's relationship, decided by the database (service_access_v1). */
-export const serviceAccess = cache(async (): Promise<ServiceAccess | null> => {
-  const s = await getSession();
-  if (!s?.relationshipId) return null;
-  const identity = await requestIdentity();
-  const { data: { user } } = await identity.auth.getUser();
-  if (!user) return null;
-  return withRequestContext(identity.contextFor(user), async (db) =>
-    (await db.query<{ a: ServiceAccess }>("select public.service_access_v1($1) as a", [s.relationshipId])).rows[0]?.a ?? null);
-});
+/** Paid-service entitlement for the trainee's relationship. */
+export const serviceAccess = async (): Promise<ServiceAccess | null> => (await getSession())?.access ?? null;
 
 /** Coaching-service pages (workouts, calendar, progress, messages, check-ins) for entitled trainees only. */
 export async function requireService() {

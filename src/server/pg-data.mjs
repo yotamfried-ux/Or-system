@@ -77,7 +77,7 @@ export function pgData(transaction) {
           if(head) return {data:null,error:null,count:rows};
           if(mode!=="many" && (rows.length>1 || (!rows.length && mode==="one"))) throw Error("unexpected_cardinality");
           return {data:mode==="many"?rows:rows[0]??null,error:null};
-        }).catch(failure).then(resolve,reject);
+        },{readOnly:true}).catch(failure).then(resolve,reject);
       }
     };
     return query;

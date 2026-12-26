@@ -1,13 +1,20 @@
 import "server-only";
 import type { PoolClient } from "pg";
-import { withRequestContext } from "@/lib/cloudsql-client";
+import { readTogether, withRequestContext } from "@/lib/cloudsql-client";
 import { localDate } from "@/lib/dates";
 import { requestIdentity } from "./auth";
 
-export async function asUser<T>(fn:(db:PoolClient)=>Promise<T>) {
+export async function asUser<T>(fn:(db:PoolClient)=>Promise<T>,options?:{readOnly?:boolean}) {
   const ctx=await (await requestIdentity()).context();
   if(!ctx.uid) throw new Error("login_required");
-  return withRequestContext(ctx,fn);
+  return withRequestContext(ctx,fn,options);
+}
+
+/** For a page that only reads: all that `fn` asks goes over one connection (see readTogether). */
+export async function readPage<T>(fn:()=>Promise<T>) {
+  const ctx=await (await requestIdentity()).context();
+  if(!ctx.uid) throw new Error("login_required");
+  return readTogether(ctx,fn);
 }
 
 export function preferences(id:string) {
