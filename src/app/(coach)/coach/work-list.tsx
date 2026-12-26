@@ -42,7 +42,7 @@ export function WorkRow({ q, when }: { q: QueueItem; when: string }) {
         {q.pain && <PainDialog pain={{ relationshipId: q.relationshipId, notificationId: ids[0], who: q.who, when, ...q.pain }}
           onClosed={() => { setGone(true); undo({ text: `הדיווח של ${q.who} סומן כטופל`, undo: restore }); }} />}
         <Link className={`btn btn--sm ${q.urgent && !q.pain ? "btn--strong" : "btn--quiet"}`} href={q.href}>{q.action}</Link>
-        {ids.length > 0 && !q.urgent && <>
+        {ids.length > 0 && !q.urgent && !q.answer && <>
           <button type="button" className="btn btn--sm btn--ghost" disabled={pending} aria-label={`טופל${ids.length > 1 ? ` (${ids.length})` : ""}: ${q.who}`}
             onClick={() => act(() => markHandled(ids), `${q.who}: סומן כטופל`)}>{ids.length > 1 ? `טופל (${ids.length})` : "טופל"}</button>
           <button type="button" className="btn btn--sm btn--ghost" disabled={pending} aria-label={`מחר: ${q.who}`}

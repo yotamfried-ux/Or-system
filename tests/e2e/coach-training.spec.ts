@@ -126,13 +126,14 @@ test("the calendar warns about a double booking, and a weekly series moves and c
   expect(times()).toBe("10:00p,12:30p,12:30p,12:30p");
 });
 
-test("a trainee without a program is named with the way to give her one", async ({ page }) => {
+test("a trainee without a program is booked at once, with the way to give her one", async ({ page }) => {
   const { coach, trainee, relationshipId } = await coachAndTrainee();
   await login(page, coach);
   await page.goto("/coach/calendar?new=1");
   const form = page.getByRole("form", { name: "אימון חדש" });
   await form.getByRole("radio", { name: trainee.name }).click();
-  await expect(form).toContainText("אין תוכנית פעילה");
+  await expect(form.getByLabel("תאריך")).toBeFocused();
+  await expect(form.getByLabel("אימון", { exact: true })).toHaveCount(0);
   await expect(form.getByRole("link", { name: "לשיוך תוכנית" })).toHaveAttribute("href", `/coach/clients/${relationshipId}?tab=training`);
   await workoutToday(coach, relationshipId);
   await page.goto(`/coach/calendar?new=1&rel=${relationshipId}`);
@@ -162,7 +163,7 @@ test("a group workout is created, filled, moved, thinned and cancelled, and open
   await item.click();
   await expect(panel).toContainText("קבוצת בוקר");
   await expect(panel).toContainText("משתתפות: 0");
-  await panel.getByLabel("הוספת משתתפת").selectOption({ index: 1 });
+  await panel.getByRole("checkbox", { name: trainee.name }).check();
   await panel.getByRole("button", { name: "הוספה" }).click();
   await expect(panel).toContainText("משתתפות: 1");
   await expect(panel.locator(".cal-members")).toContainText(trainee.name);
@@ -185,7 +186,7 @@ test("a group workout is created, filled, moved, thinned and cancelled, and open
   await panel.getByRole("button", { name: /^הסרה/ }).click();
   await expect(panel).toContainText("משתתפות: 0");
   expect(own()).toBe("09:30 cancelled");
-  await panel.getByLabel("הוספת משתתפת").selectOption({ index: 1 });
+  await panel.getByRole("checkbox", { name: trainee.name }).check();
   await panel.getByRole("button", { name: "הוספה" }).click();
   await expect(panel).toContainText("משתתפות: 1");
   await panel.getByRole("button", { name: "ביטול האימון" }).click();

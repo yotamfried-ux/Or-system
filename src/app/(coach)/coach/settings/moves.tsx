@@ -7,7 +7,7 @@ import { Fact, See } from "./booking-see";
 
 export async function movesNow(db: PoolClient) {
   const { settings } = await bookingNow(db), far = rulesOf(settings).horizon_days;
-  return settings.approval_required ? "רק את מזיזה אימונים איתך" : `המתאמנות מזיזות לבד${far ? `, עד ${daysText(far)} קדימה` : ""}`;
+  return settings.approval_required ? "רק את מזיזה אימונים איתך" : `המתאמנות מזיזות, ואת מאשרת${far ? `, עד ${daysText(far)} קדימה` : ""}`;
 }
 
 const old: { rule: Extract<BookingChange, { type: "drop" }>["rule"]; text: (m: number) => string }[] = [
@@ -25,7 +25,8 @@ export async function MovesSection() {
   return <>
     <section className="panel stack" aria-labelledby="mv-t"><h2 id="mv-t">אימון איתך</h2>
       <Choice current={id} name="mover" title="מי מזיזה אימון" value={asks ? "me" : "self"} options={[
-        { value: "self", text: "המתאמנת לבד", change: { type: "mover", asks: false } }, { value: "me", text: "רק אני", change: { type: "mover", asks: true } }]} />
+        { value: "self", text: "המתאמנת, ואני מאשרת", change: { type: "mover", asks: false } }, { value: "me", text: "רק אני", change: { type: "mover", asks: true } }]} />
+      <p className="hint">{asks ? "מתאמנת שרוצה להזיז אימון כותבת לך, ואת קובעת לה מועד חדש." : "האימון עובר מיד למועד החדש, הזמן נשמר לה, והבקשה מחכה לאישור שלך. אם לא תאשרי, הוא חוזר למועד הקודם."}</p>
       {!asks && <>
         <Choice current={id} name="lead" title="כמה זמן מראש צריך להיות המועד החדש" value={String(rules.min_lead_minutes || "")} options={[{ value: "", text: "בלי הגבלה", change: { type: "lead", minutes: null } },
           ...list([120, 720, 1440, 2880], rules.min_lead_minutes).map((m) => ({ value: String(m), text: `לפחות ${minutesText(m)}`, change: { type: "lead", minutes: m } as const }))]} />

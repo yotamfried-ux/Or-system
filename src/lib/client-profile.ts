@@ -5,7 +5,7 @@ import { DataError, must } from "./db/must";
 import { coachClientById } from "./coach";
 
 export type PainItem = { id: string; notes: string; createdAt: string; calendarWorkoutId: string | null; notificationId: string | null };
-export type ProfileWorkout = { id: string; scheduledAt: string; state: string; workoutKey: string; assignmentId: string; revision: number };
+export type ProfileWorkout = { id: string; scheduledAt: string; state: string; workoutKey: string | null; /** Null for a workout without a program. */ assignmentId: string | null; missed: boolean; revision: number };
 export type ClientProfile = Awaited<ReturnType<typeof loadClientProfile>>;
 
 export const profileSections = ["pains","open","programs","future","past","checks","measures"] as const;
@@ -15,7 +15,7 @@ const size=20;
 
 type Assignment = {id:string;programId:string;version:number;name:string;workouts:{key:string;name:string}[]};
 
-const mapW = (w: { id: string; scheduled_at: string; state: string; workout_key: string; assignment_id: string; revision: number }): ProfileWorkout => ({ id: w.id, scheduledAt: w.scheduled_at, state: w.state, workoutKey: w.workout_key, assignmentId: w.assignment_id, revision: w.revision });
+const mapW = (w: { id: string; scheduled_at: string; state: string; workout_key: string | null; assignment_id: string | null; missed_at: string | Date | null; revision: number }): ProfileWorkout => ({ id: w.id, scheduledAt: w.scheduled_at, state: w.state, workoutKey: w.workout_key, assignmentId: w.assignment_id, missed: w.missed_at !== null, revision: w.revision });
 
 /** Everything the coach sees about one trainee, under RLS. Health declarations are NOT readable by the coach (backend policy: trainee-only). */
 export async function loadClientProfile(relationshipId: string, query:ProfileQuery={}) {
@@ -63,7 +63,7 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
       order by (p.id=$2::uuid) desc,p.created_at desc,p.id limit $3 offset $4`,
       [relationshipId,focus,size+1,offset("open")])),
     storeDb.from("program_assignments").select("id, program_id, program_version, assigned_at").eq("relationship_id", relationshipId).is("ended_at", null).order("assigned_at", { ascending: false }).order("id").limit(size+1).offset(offset("programs")),
-    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, revision").eq("relationship_id", relationshipId).gte("scheduled_at", now).in("state", ["planned", "in_progress"]).order("scheduled_at").order("id").limit(size+1).offset(offset("future")),
+    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, missed_at, revision").eq("relationship_id", relationshipId).gte("scheduled_at", now).in("state", ["planned", "in_progress"]).order("scheduled_at").order("id").limit(size+1).offset(offset("future")),
     // A workout done before its hour is history as well.
     asUser(db=>db.query<Parameters<typeof mapW>[0]>(`
       select id,to_char(scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as scheduled_at,state,workout_key,assignment_id,revision::int as revision
@@ -110,6 +110,7 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
   };
 }
 
-export function workoutLabel(p: Pick<ClientProfile & object, "versions">, assignmentId: string, key: string) {
+export function workoutLabel(p: Pick<ClientProfile & object, "versions">, assignmentId: string | null, key: string | null) {
+  if (!assignmentId) return "אימון עם אור";
   return p.versions.find((a) => a.id === assignmentId)?.workouts.find((w) => w.key === key)?.name ?? `אימון ${key}`;
 }

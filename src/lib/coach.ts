@@ -1,3 +1,4 @@
+import { itemHref } from "@/lib/calendar";
 import { contactsNow, type ContactFacts } from "./contact-rules";
 import { asUser } from "@/server/trainee";
 import type { PoolClient } from "pg";
@@ -110,6 +111,8 @@ export function coachClientById(id:string) {
 export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "inactivity" | "new_signup" | "booking" | "message" | "workout"; urgent: boolean;
   relationshipId: string; who: string; what: string; when?: string; href: string; action: string; notificationIds: string[];
   /** A pain report that can be answered from the list. `about` is the workout it was sent from. */
+  /** Waits for an answer in the calendar, so it cannot be marked as done here. */
+  answer?: boolean;
   pain?: { notes: string; about: string | null; workoutHref: string | null } };
 
 const slot = (at: Date) => `${formatDate(at,{weekday:"long",day:"numeric",month:"numeric"})} ${workoutTime(at)}`;
@@ -121,7 +124,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
   type Row = {
     kind:string; relationship_id:string; who:string; ids:string[]; dedupe:string|null;
     created_at:Date|null; notes:string|null; ends:string|null; remaining:number|null;
-    total:number; urgent:number; calendar:string|null; workout:string|null; message:string|null;
+    total:number; urgent:number; calendar:string|null; workout:string|null; message:string|null; waiting:boolean;
   };
   const {rows}=await client.query<Row>(`
     with ranked as (
@@ -164,6 +167,8 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
     select v.kind,v.relationship_id,v.ids,v.dedupe,v.created_at,v.total,v.urgent,v.ends::text,v.remaining,
            coalesce(p.display_name,'מתאמנת') as who,coalesce(r.notes,ck.pain_notes) as notes,c.id as calendar,
            case when c.id is not null then ${workoutName("a","c")} end as workout,
+           v.kind='booking_moved' and exists(select from calendar_workouts w where w.relationship_id=v.relationship_id and w.id::text=split_part(v.dedupe,':',2)
+             and w.move_state='waiting' and w.state='planned' and w.scheduled_at>now()) as waiting,
            case when v.kind='chat_message' then (select left(m.body,120) from chat_messages m where m.relationship_id=v.relationship_id
              and m.sender_id<>t.coach_id order by m.created_at desc,m.id desc limit 1) end as message
     from visible v join coach_trainees t on t.id=v.relationship_id
@@ -201,6 +206,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
       case "booking_moved": case "booking_cancelled": {
         // booking:<workout>:<revision>:<old time>:<new time>
         const [from,to]=(n.dedupe??"").split(":").slice(3).map(t=>new Date(Number(t)*1000));
+        if(to&&n.waiting) return {...base,kind:"booking",answer:true,what:`בקשה להעביר אימון: מ${slot(from)} ל${slot(to)}`,href:itemHref(subject,to),action:"לאישור"};
         return {...base,kind:"booking",what:to?`הזמן של אימון השתנה: מ${slot(from)} ל${slot(to)}`:`אימון בוטל: ${slot(from)}`,
           href:"/coach/calendar?w="+localDate(to??from),action:"ללוח השנה"};
       }

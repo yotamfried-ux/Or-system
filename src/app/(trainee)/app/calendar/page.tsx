@@ -2,13 +2,16 @@ import Link from "next/link";
 import { requireService } from "@/lib/session";
 import { asUser } from "@/server/trainee";
 import { formatDate, formatTime, localDate, localMidnightUtc, workoutTime } from "@/lib/dates";
+import { Icon } from "@/components/ui/icons";
 import "./calendar.css";
 import { ItemActions } from "./item-actions";
 
 export const metadata = { title: "לוח שנה" };
 const stateLabel: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", missed: "לא בוצע", cancelled: "בוטל" };
+/** A workout without a program is recorded by Or, so until she does nothing is said about it. */
+const openState = (r: Row, past: boolean) => r.state !== "planned" ? stateLabel[r.state] ?? r.state : r.missed ? "לא התקיים" : past ? "" : stateLabel.planned;
 const size = 25;
-type Row = { id: string; scheduled_at: Date; state: string; revision: number; label: string; grouped: boolean; kind: "coach" | "self"; has_time: boolean };
+type Row = { id: string; scheduled_at: Date; state: string; revision: number; label: string; grouped: boolean; kind: "coach" | "self"; has_time: boolean; open: boolean; missed: boolean; move: "waiting" | "declined" | null; asked: Date | null };
 type Params = { upcoming?: string; history?: string };
 const pageNumber = (v?: string) => typeof v === "string" && /^[1-9]\d{0,6}$/.test(v) ? Number(v) : 1;
 
@@ -27,15 +30,16 @@ export default async function TraineeCalendar({ searchParams }: { searchParams: 
       const order = future ? "asc" : "desc";
       return (await db.query<Row>(`
         with visible as materialized (
-          select id, scheduled_at, assignment_id, workout_key, state, revision, kind, has_time
+          select id, scheduled_at, assignment_id, workout_key, state, revision, kind, has_time, missed_at, move_state, move_from
           from calendar_workouts where relationship_id=$1 and
             ${future ? "scheduled_at >= $2 and state not in ('completed','partial')" :
                         "(scheduled_at < $2 or state in ('completed','partial'))"}
           order by scheduled_at ${order}, id ${order} limit $3 offset $4
         )
-        select c.id, c.scheduled_at, c.state, c.revision::int, c.kind, c.has_time,
+        select c.id, c.scheduled_at, c.state, c.revision::int, c.kind, c.has_time, c.assignment_id is null as open, c.missed_at is not null as missed, c.move_from as asked,
+          case when c.state='planned' and c.scheduled_at>now() then c.move_state end as move,
           coalesce((select w->>'name' from jsonb_array_elements(v.workouts) w
-                    where w->>'key'=c.workout_key limit 1),'אימון '||c.workout_key) as label,
+                    where w->>'key'=c.workout_key limit 1),'אימון '||c.workout_key,'אימון עם אור') as label,
           exists(select from group_session_participants g where g.calendar_workout_id=c.id and g.removed_at is null) as grouped
         from visible c left join program_assignments a on a.id=c.assignment_id
         left join program_versions v on v.program_id=a.program_id and v.version=a.program_version
@@ -52,15 +56,17 @@ export default async function TraineeCalendar({ searchParams }: { searchParams: 
       <li key={r.id} className="tc-row">
         <p className="tc-row__when"><b>{formatDate(r.scheduled_at, { weekday: "long" })},</b> <span className="num">{formatDate(r.scheduled_at, { day: "numeric", month: "numeric", year: "numeric" })}</span> <span className="num tc-row__time">{r.has_time ? <>בשעה {formatTime(r.scheduled_at)}</> : "בלי שעה"}</span></p>
         <div className="tc-row__what"><b>{r.label}</b>
-          <span className="meta">{r.state === "planned" && date < today ? stateLabel.missed : stateLabel[r.state] ?? r.state}, {r.grouped ? "מפגש קבוצתי" : r.kind === "coach" ? "עם אור" : "אימון עצמאי"}</span>
+          <span className="meta">{[r.open ? openState(r, date < today) : r.state === "planned" && date < today ? stateLabel.missed : stateLabel[r.state] ?? r.state, r.grouped ? "מפגש קבוצתי" : r.kind === "self" ? "אימון עצמאי" : r.open ? "" : "עם אור"].filter(Boolean).join(", ")}</span>
+          {r.move === "waiting" && <span className="tc-row__wait"><Icon name="clock" size={16} />ממתין לאישור של אור</span>}
+          {r.move === "declined" && r.asked && <span className="meta">אור לא אישרה את המעבר ל{formatDate(r.asked, { weekday: "long", day: "numeric", month: "numeric" })}, {formatTime(r.asked)}. האימון נשאר במועד הזה.</span>}
           {r.grouped && r.state === "planned" && date >= today && <span className="meta">את המועד קובעת אור</span>}</div>
         <div className="row tc-row__acts">
-          {(finished || r.state === "in_progress" || (r.state === "planned" && date === today)) &&
+          {!r.open && (finished || r.state === "in_progress" || (r.state === "planned" && date === today)) &&
             <Link className="btn btn--sm btn--quiet" prefetch={false} href={`/app/workout/${r.id}`}>
               {finished ? "לסיכום" : "לאימון"}<span className="sr-only"> {r.label} {formatDate(r.scheduled_at)} {workoutTime(r.scheduled_at)}</span>
             </Link>}
           {r.state === "planned" && date >= today && !r.grouped &&
-            <ItemActions key={r.revision} id={r.id} revision={r.revision} label={r.label} date={date} time={r.has_time ? formatTime(r.scheduled_at) : ""} />}
+            <ItemActions key={r.revision} id={r.id} revision={r.revision} label={r.label} date={date} time={r.has_time ? formatTime(r.scheduled_at) : ""} withOr={r.kind === "coach"} />}
         </div>
       </li>
     );
