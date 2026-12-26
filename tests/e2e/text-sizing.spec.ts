@@ -24,6 +24,8 @@ for(const route of ["/","/online","/login","/accessibility","/register","/join",
     await check("400% equivalent width");
     await page.setViewportSize({width:1280,height:800});
     await page.evaluate(()=>{
+      // Tells the check that runs beside every test that the text is enlarged, and may take a line for each word.
+      document.documentElement.dataset.auditSize="";
       const nodes=Array.from(document.querySelectorAll<HTMLElement>("body,body *")).filter(el=>el instanceof HTMLElement);
       const sizes=nodes.map(n=>parseFloat(getComputedStyle(n).fontSize)*2);
       nodes.forEach((n,i)=>n.style.setProperty("font-size",sizes[i]+"px","important"));
