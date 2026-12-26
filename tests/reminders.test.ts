@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { composeReminder, type ReminderContent } from "../src/server/reminders";
 import { verified } from "../src/server/credentials.mjs";
+import { leadOf, leadsFrom, leadSample, leadsText, leadText } from "../src/lib/leads";
 import { measureNow, presetOf, rhythmsFrom, rhythmText } from "../src/lib/rhythm";
 
 const user = "10000000-0000-4000-8000-000000000001", id = "20000000-0000-4000-8000-000000000002";
@@ -19,6 +20,16 @@ describe("reminder e-mails", () => {
     expect(mail.text).toContain("מחר, יום שלישי, 29.12 בשעה 18:00, יש לך אימון עם אור.");
     expect(mail.text.match(/^.*: https:.*$/m)![0]).toBe(`לפרטי האימון: ${origin}/app/workout/${id}`);
     expect(compose(workout("2026-12-28T16:00:00Z", true)).text).toContain("היום, יום שני, 28.12 בשעה 18:00, יש לך אימון.");
+  });
+
+  it("names the day of a workout that is further away, and mentions one workout once", () => {
+    const far = "2026-12-31T16:00:00Z", other = "30000000-0000-4000-8000-000000000003";
+    const mail = compose(workout(far), workout(far));
+    expect(mail.subject).toBe("יש לך אימון ביום חמישי, 31.12 בשעה 18:00");
+    expect(mail.text.match(/18:00/g)).toHaveLength(1);
+    const two = compose(workout("2026-12-28T16:00:00Z"), { ...workout(far), id: other });
+    expect(two.subject).toBe("יש לך 2 אימונים");
+    expect(two.text).toContain("לאימון של יום חמישי, 31.12 בשעה 18:00: ");
   });
 
   it("puts everything that waits in one message", () => {
@@ -67,5 +78,25 @@ describe("how often something is measured", () => {
   it("accepts only possible intervals", () => {
     expect(rhythmsFrom({ weight: { every: 3, unit: "week" }, photos: { unit: "off" } })).toEqual({ weight: { every: 3, unit: "week" }, photos: { unit: "off" } });
     for (const bad of [{ weight: { every: 0, unit: "day" } }, { weight: { every: 13, unit: "month" } }, { weight: { every: 1.5, unit: "week" } }, { steps: { every: 1, unit: "day" } }, { weight: { every: 1, unit: "toString" } }]) expect(rhythmsFrom(bad)).toBeNull();
+  });
+});
+
+describe("the times of reminders", () => {
+  it("has one name for one time, and refuses what the database refuses", () => {
+    expect([leadOf(60, "minute"), leadOf(180, "minute"), leadOf(45, "minute"), leadOf(24, "hour"), leadOf(3, "day")]).toEqual(["PT1H", "PT3H", "PT45M", "PT24H", "P3D"]);
+    expect([leadOf(14, "minute"), leadOf(181, "minute"), leadOf(49, "hour"), leadOf(15, "day"), leadOf(1.5, "hour"), leadOf(NaN, "day")]).toEqual([null, null, null, null, null, null]);
+    expect(leadsFrom(["PT2H", "P1D"])).toEqual(["P1D", "PT2H"]);
+    expect(leadsFrom([])).toEqual([]);
+    for (const bad of [null, "P1D", ["P1D", "P1D"], ["PT60M"], ["P01D"], [1], ["P1D", "P2D", "P3D", "P4D", "P5D", "P6D"]]) expect(leadsFrom(bad)).toBeNull();
+  });
+  it("says them in words", () => {
+    expect(["P1D", "P2D", "P3D", "P11D", "P7D", "PT1H", "PT2H", "PT3H", "PT30M", "PT45M", "PT90M"].map(leadText))
+      .toEqual(["יום לפני", "יומיים לפני", "3 ימים לפני", "11 יום לפני", "שבוע לפני", "שעה לפני", "שעתיים לפני", "3 שעות לפני", "חצי שעה לפני", "45 דקות לפני", "שעה וחצי לפני"]);
+    expect(leadsText(["PT2H", "P1D"])).toBe("יום לפני, שעתיים לפני");
+    expect(leadsText([])).toBe("בלי תזכורת");
+  });
+  it("shows an example that is true: the day, the hour and the night", () => {
+    expect(["P1D", "P2D", "PT2H", "PT30M", "PT12H", "PT24H", "PT40H"].map((x) => Object.values(leadSample(x)).join(" ")))
+      .toEqual(["09:00 מחר", "09:00 ", "16:00 היום", "17:30 היום", "20:00 מחר", "18:00 מחר", "20:00 "]);
   });
 });

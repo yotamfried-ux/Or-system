@@ -37,7 +37,7 @@ select ok(not has_table_privilege('authenticated', 'or_private.reminder_choices'
 -- Settings
 set local role authenticated;
 select pg_temp.actor(1);
-select is(or_private.my_reminder_settings(), '{"workout_lead":"day","workout_changes":true,"followup":true,"measurements":true,"revision":0}'::jsonb, 'a day before, and everything on, until the coach chooses');
+select is(or_private.my_reminder_settings(), '{"workout_lead":"day","workout_leads":["P1D"],"workout_changes":true,"followup":true,"measurements":true,"revision":0}'::jsonb, 'a day before, and everything on, until the coach chooses');
 select is(or_private.save_reminder_settings(0, 'day', true, true, false)->>'revision', '1', 'a choice is saved');
 select is(or_private.save_reminder_settings(0, 'day', true, true, false)->>'revision', '1', 'the same choice twice is one choice');
 select throws_ok($$select or_private.save_reminder_settings(0, 'off', true, true, false)$$, '40001', 'stale_revision', 'an old screen does not overwrite');
@@ -160,7 +160,7 @@ select is(pg_temp.mails(2, 'workout_change') || '/' || pg_temp.mails(2, 'reminde
 rollback to standing;
 
 -- Three hours before, and several things on one day
-update or_private.reminder_settings set workout_lead = 'hours', measurements = true;
+update or_private.reminder_settings set workout_leads = '{PT3H}', measurements = true;
 select pg_temp.book(36, 13, pg_temp.at(0, '18:00'));
 select auth.stage_reminders(1000, pg_temp.at(0, '10:00'));
 select is(pg_temp.mails(3, 'reminder'), 0, 'measurements wait for the reminder that is still to come today');
@@ -169,7 +169,7 @@ select auth.stage_reminders(1000, pg_temp.at(0, '15:06'));
 select is(pg_temp.mails(3, 'reminder'), 1, 'one message, three hours before');
 select is((select string_agg(x->>'kind', ',') from jsonb_array_elements(auth.reminder_content(pg_temp.latest(3, 'reminder'), pg_temp.at(0, '15:02'))->'items') x), 'workout,circumferences,photos,weight', 'with everything that waits');
 select pg_temp.book(37, 13, pg_temp.at(1, '07:00'));
-select is(or_private.reminder_time(pg_temp.at(1, '07:00'), 'hours'), pg_temp.at(0, '20:00'), 'before an early workout it comes the evening before');
+select is(or_private.reminder_time(pg_temp.at(1, '07:00'), 'PT3H'), pg_temp.at(0, '20:00'), 'before an early workout it comes the evening before');
 select auth.stage_reminders(1000, pg_temp.at(0, '20:01'));
 select is(pg_temp.mails(3, 'reminder'), 2, 'which is a message of its own');
 select auth.stage_reminders(1000, pg_temp.at(1, '10:00'));
@@ -177,7 +177,7 @@ select is(pg_temp.mails(3, 'reminder'), 2, 'the same measurement is not mentione
 insert into progress_metrics(relationship_id, measured_on, weight_kg, circumferences_cm) values (pg_temp.id(13), or_private.today(), 60, '{"waist":70}');
 select is((select string_agg(x->>'kind', ',') from jsonb_array_elements(coalesce(auth.reminder_content((select mail_id from or_private.mail_items where trainee_id = pg_temp.id(3) and kind = 'weight'), pg_temp.at(0, '15:02'))->'items', '[]')) x),
   'workout,photos', 'what was measured in the meantime is left out');
-update or_private.reminder_settings set workout_lead = 'off', measurements = false;
+update or_private.reminder_settings set workout_leads = '{}', measurements = false;
 select is(auth.reminder_content(pg_temp.latest(3, 'reminder'), pg_temp.at(0, '20:02')), null, 'the coach''s switch also holds for a waiting message');
 rollback to standing;
 

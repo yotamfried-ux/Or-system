@@ -5,6 +5,8 @@ import { asUser } from "@/server/trainee";
 import { readFollowup, type Followup } from "@/server/followup";
 import { followupEntry } from "@/lib/followup-entry";
 import { rhythmsFrom, type Rhythms, type RhythmVersion } from "@/lib/rhythm";
+import { leadsFrom } from "@/lib/leads";
+import type { TraineeReminders } from "./reminders-card";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 
 const refused = (e: unknown) => toActionError(e as { code?: string; message?: string });
@@ -46,6 +48,18 @@ export async function saveRhythm(rel: string | null, revision: number, next: Rhy
   if (!rhythm || !Number.isInteger(revision)) return invalid("בדקו את המספר: עד 365 ימים, 52 שבועות או 12 חודשים.");
   try {
     const data = await asUser(async (db) => (await db.query<{ v: RhythmVersion }>("select or_private.rhythm_version($1,$2,$3) v", [rel, revision, JSON.stringify(rhythm)])).rows[0].v);
+    revalidatePath("/coach", "layout");
+    return { ok: true, data };
+  } catch (e) { return refused(e); }
+}
+
+/** `own` null: back to the reminders of everyone. */
+export async function saveTraineeReminders(rel: string, revision: number, own: string[] | null): Promise<ActionResult<TraineeReminders>> {
+  await requireCoach();
+  const leads = own && leadsFrom(own);
+  if ((own && !leads) || !Number.isInteger(revision)) return invalid("הבחירה לא נקלטה. רעננו את העמוד ובחרו שוב.");
+  try {
+    const data = await asUser(async (db) => (await db.query<{ v: TraineeReminders }>("select or_private.trainee_reminders($1,$2,$3::text[]) v", [rel, revision, leads])).rows[0].v);
     revalidatePath("/coach", "layout");
     return { ok: true, data };
   } catch (e) { return refused(e); }

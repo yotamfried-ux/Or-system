@@ -41,6 +41,7 @@ const ALLOWED = new Map(Object.entries({
   "public.configure_inactivity_v1": "writes the calling coach's own setting row", "or_private.configure_inactivity": "same as public wrapper",
   "or_private.set_followup_default": "writes the calling coach's own plan-wide schedule rows; takes no object id",
   "or_private.my_reminder_settings": "the calling coach's own reminder choices; takes no argument",
+  "or_private.save_reminders": "writes the calling coach's own reminder choices; takes no object id",
   "or_private.my_reminders": "the caller's own choice whether to get reminders; takes no object id",
   "or_private.has_live_session": "boolean about the caller's own session", "or_private.is_coach": "boolean about the caller's own role",
   "or_private.catalog_active": "boolean: whether the business catalogue is active (no personal data)",
