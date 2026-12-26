@@ -450,3 +450,20 @@ test("a light week is one press, and is marked as one", async ({ page }) => {
   expect(sql(`select count(*) from deload_approvals d join program_assignments a on a.program_id=d.program_id and a.program_version=d.version where a.relationship_id='${rel}' and a.ended_at is null`)).toBe("1");
   expect(sql(`select jsonb_array_length(workouts->0->'groups'->0->'exercises'->0->'sets') from program_versions where program_id='${programId}' and version=1`)).toBe("2");
 });
+
+test("every area of the exercise library can be reached: in sight with a mouse, by a swipe on a phone", async ({ page }) => {
+  const { coach, relationshipId: rel } = await coachAndTrainee();
+  const areas = ["בטן", "גב", "גמישות ושחרור", "חזה", "חימום וסיבולת", "ידיים", "ישבן", "כתפיים", "רגליים", "שיקום ומניעה"];
+  areas.forEach((area, i) => library(coach, [`תרגיל סינתטי ${i}`], area));
+  await login(page, coach);
+  await startFor(page, rel, /מתוכנית חדשה/);
+  await openPicker(page);
+  const row = page.getByRole("group", { name: "אזור בגוף" }), mouse = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
+  await expect(row.getByRole("button")).toHaveCount(areas.length + 1);
+  const hidden = () => row.evaluate((r) => { const box = r.getBoundingClientRect(); return [...r.children].filter((c) => { const b = c.getBoundingClientRect(); return b.left < box.left - 1 || b.right > box.right + 1 || b.bottom > box.bottom + 1; }).length; });
+  if (mouse) for (const width of [1280, 700, 390]) { await page.setViewportSize({ width, height: 800 }); expect(await hidden(), `hidden at ${width}`).toBe(0); }
+  else expect(await row.evaluate((r) => getComputedStyle(r).overflowX)).toBe("auto");
+  await row.getByRole("button", { name: areas.at(-1)! }).click();
+  await expect(page.locator(".pp-list").getByText("תרגיל סינתטי 9")).toBeVisible();
+  if (process.env.SHOT) await page.setViewportSize({ width: 1140, height: 900 }).then(() => page.screenshot({ path: process.env.SHOT }));
+});
