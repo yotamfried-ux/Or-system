@@ -156,7 +156,7 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
   .dtable { table-layout: fixed; } .dtable td { min-width: 0; overflow-wrap: anywhere; }
 }
 
-/* ---------------------------------------------------------------- arc / ring / weekly horizon */
+/* ---------------------------------------------------------------- arc / ring */
 .ring { position: relative; display: inline-grid; place-items: center; }
 .ring svg { transform: scaleX(-1); } /* fill in RTL reading direction */
 .ring__track { stroke: var(--line); }
@@ -164,17 +164,6 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .ring__label { position: absolute; text-align: center; line-height: 1.1; }
 .ring__label b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
 .ring__label small { font-size: 12px; color: var(--ink-3); }
-.horizon { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.horizon li { display: grid; justify-items: center; gap: 4px; text-align: center; }
-.horizon .day { font-size: 14px; font-weight: 700; color: var(--ink-2); }
-.horizon .state { font-size: 11.5px; color: var(--ink-3); line-height: 1.2; }
-.horizon .mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
-.horizon .mark--done { background: var(--ink); color: #fff; }
-.horizon .mark--today { background: var(--hi); color: var(--ink); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--hi); }
-.horizon .mark--planned { border: 1.5px dashed var(--line-strong); color: var(--ink-3); }
-.horizon .mark--rest { color: var(--sky-2); }
-.horizon .mark--missed { border: 1.5px solid var(--line-strong); color: var(--ink-3); }
-.horizon .mark--partial { background: linear-gradient(to left, var(--ink) 50%, var(--mid) 50%); color: #fff; }
 
 /* ---------------------------------------------------------------- progress bar */
 .bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
@@ -207,15 +196,21 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
   .dtable--compact td.is-wide { grid-column: 1 / -1; }
 }
 
-/* ---------------------------------------------------------------- weekly ring (trainee home) */
-.wdial { position: relative; margin: 0; aspect-ratio: 1; flex: none; }
-.wdial svg { width: 100%; height: 100%; display: block; }
-.wdial__seg { fill: none; stroke-width: 30; stroke: var(--surface-2); }
-.wdial__seg.is-done { stroke: var(--ink); } .wdial__seg.is-partial { stroke: var(--mid-2); } .wdial__seg.is-today { stroke: var(--hi); }
-.wdial__seg.is-planned { stroke: var(--sky-2); } .wdial__seg.is-missed { stroke: var(--line-strong); stroke-dasharray: 5 6; } .wdial__seg.is-rest { stroke: var(--surface-2); }
-.wdial__day { font: 600 15px var(--font-ui); text-anchor: middle; fill: var(--ink-2); }
-.wdial__center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 2px; color: var(--ink-2); font-size: 13px; line-height: 1.25; padding: 22%; }
-.wdial__center b { font-size: 30px; color: var(--ink); font-weight: 700; line-height: 1; }
+/* ---------------------------------------------------------------- the sun of the week */
+.wsun { display: grid; justify-items: center; gap: 4px; margin: 0; width: 100%; }
+.wsun > svg { width: 100%; max-width: 250px; display: block; }
+.wsun__part { fill: none; stroke-width: 15; stroke: var(--sky-2); }
+.wsun__part.is-done { stroke: var(--ink); } .wsun__part.is-partial { stroke: var(--mid-2); }
+.wsun__disc { fill: var(--hi); transform: translateY(calc(var(--sun) * -108px)); }
+.wsun figcaption { display: grid; text-align: center; line-height: 1.4; }
+.wsun figcaption b { font-size: 20px; line-height: 1.25; }
+.wsun--row { grid-template-columns: minmax(90px, 128px) minmax(0, 1fr); align-items: center; gap: 16px; }
+.wsun--row figcaption { text-align: start; } .wsun--row figcaption b { font-size: 18px; }
+.wsun-mini { display: block; width: 100%; max-width: 40px; }
+@media (prefers-reduced-motion: no-preference) {
+  .wsun--rises .wsun__disc { animation: wsun-rise 1s .25s var(--ease-out) backwards; }
+  @keyframes wsun-rise { from { transform: translateY(calc(var(--sun-from) * -108px)); } }
+}
 
 /* "temporary image" label on placeholder photography (until Or's own photos arrive) */
 
