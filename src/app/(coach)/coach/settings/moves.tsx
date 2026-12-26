@@ -39,7 +39,7 @@ export async function MovesSection() {
     </section>
     <section className="panel stack" aria-label="אימון עצמאי ואימון קבוצתי">
       <Fact icon="check"><b>אימון עצמאי</b> המתאמנת מזיזה ומבטלת מתי שנוח לה.</Fact>
-      <Fact icon="users"><b>אימון קבוצתי</b> רק את מזיזה, לכל הקבוצה יחד.</Fact>
+      <Fact icon="users"><b>אימון קבוצתי</b> רק את מזיזה, לכל הקבוצה יחד. ההרשמה, מספר המקומות והאישור נקבעים בכל אימון בלוח.</Fact>
     </section>
   </>;
 }

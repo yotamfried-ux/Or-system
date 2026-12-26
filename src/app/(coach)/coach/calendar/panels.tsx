@@ -7,8 +7,8 @@ import { attempt } from "@/lib/attempt";
 import { clock, following, lengthRange, minuteOf, span, validLength, type Kind } from "@/lib/calendar";
 import { addDaysIso, formatDate, formatTime, localDate, localInstant } from "@/lib/dates";
 import type { ActionResult } from "@/lib/rpc";
-import { answerMove, bookGroup, bookWorkout, cancelGroup, cancelWorkout, changeGroup, changeWorkout, groupDetails, joiners, joinGroup, leaveGroup, markWorkouts, people, restoreWorkout, undoCalendar, unmarkWorkouts, type Busy, type Joining, type Outcome, type Scope } from "./actions";
-import type { Entry, GroupDetails, Joiner, Person, Rules } from "./data";
+import { answerMove, answerRequest, bookGroup, bookWorkout, cancelGroup, cancelWorkout, changeGroup, changeSignUp, changeWorkout, groupDetails, joiners, joinGroup, leaveGroup, markWorkouts, people, restoreWorkout, undoCalendar, unmarkWorkouts, type Busy, type Joining, type Outcome, type Scope } from "./actions";
+import type { Entry, GroupDetails, Joiner, Person, Rules, SignUp } from "./data";
 
 export type Ask = { title: string; text: string; choices: { text: string; run: () => void }[]; no: string };
 /** What is known before the panel opens. */
@@ -58,6 +58,16 @@ function Refused({ no, pending, take, anyway, text = "לקבוע בכל זאת" 
   return <div className="banner banner--warn" role="alert"><div className="stack-sm"><span>{no.message}{next && take && <> הזמן הפנוי הבא: <bdi className="num">{next.time}</bdi>.</>}</span>
     <span className="row">{next && take && <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => take(next)}>לקבוע ב־{next.time}</button>}
       <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={anyway}>{text}</button></span></div></div>;
+}
+
+const signUps: [SignUp["signUp"], string, string][] = [[null, "סגורה", "רק את מוסיפה משתתפות."], ["open", "פתוחה", "כל מתאמנת עם מסלול קבוצתי נרשמת מיד."], ["approval", "באישור שלך", "כל בקשה מחכה לתשובה שלך, והמקום נשמר עד אז."]];
+/** Whether trainees sign up for this group by themselves, and for how many places. */
+function SignUpFields({ id, value, set, general, disabled }: { id: string; value: SignUp; set: (v: SignUp) => void; general: number | null; disabled: boolean }) {
+  return <><fieldset className="field"><legend className="label">הרשמה של מתאמנות</legend><div className="choices">{signUps.map(([v, text]) =>
+      <label className="choice" key={text}><input type="radio" name={`${id}-su`} checked={value.signUp === v} disabled={disabled} onChange={() => set({ signUp: v, capacity: value.capacity ?? (v ? general : null) })} /><span>{text}</span></label>)}</div>
+      <span className="hint">{signUps.find(([v]) => v === value.signUp)![2]}{value.signUp && " כשאין מקום נפתחת רשימת המתנה."}</span></fieldset>
+    <div className="field"><label htmlFor={`${id}-cap`}>כמה מקומות יש</label><input id={`${id}-cap`} type="number" inputMode="numeric" className="input num cal-cap" min={1} max={40} required={!!value.signUp} disabled={disabled} value={value.capacity ?? ""} onChange={(e) => set({ ...value, capacity: e.target.value === "" ? null : Number(e.target.value) })} />
+      {!value.signUp && <span className="hint">אפשר להשאיר ריק.</span>}</div></>;
 }
 
 type When = { day: string; time: string; minutes: number };
@@ -136,7 +146,7 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
   const [when, setWhen] = useState<When>({ day: draft.day, time: draft.start === undefined ? "" : clock(draft.start), minutes: draft.minutes ?? rules.minutes });
   const { pending, no, send, clear } = useSend(close, done);
   const [options, setOptions] = useState<Joiner[] | null>(null), [picks, setPicks] = useState<Picks>({}), requests = useRequests();
-  const byHand = useRef(false);
+  const byHand = useRef(false), [signUp, setSignUp] = useState<SignUp>(rules.last), room = signUp.capacity ?? rules.capacity;
 
   const choose = useCallback((p: Person) => {
     // The program that holds the wanted workout, or else the newest one, at the workout that comes next.
@@ -173,7 +183,7 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
   const chosen = person?.programs.find((p) => p.id === program), free = !chosen || !key, coach = free ? "coach" as const : kind;
   const joining = joinings(options ?? [], picks, requests.of);
   const book = (at = when, force = 0) => {
-    if (group) return send(() => bookGroup({ requestId, label, date: at.day, time: at.time, minutes: at.minutes, people: joining, force }), `נקבע: ${label.trim()}, ${short(at.day)}, ${at.time}${joining.length ? `, ${joining.length === 1 ? "משתתפת אחת" : `${joining.length} משתתפות`}` : ""}`);
+    if (group) return send(() => bookGroup({ requestId, label, date: at.day, time: at.time, minutes: at.minutes, people: joining, signUp, force }), `נקבע: ${label.trim()}, ${short(at.day)}, ${at.time}${joining.length ? `, ${joining.length === 1 ? "משתתפת אחת" : `${joining.length} משתתפות`}` : ""}`);
     if (!person) return;
     const name = free ? "אימון עם אור" : chosen.workouts.find((w) => w.key === key)?.name ?? "";
     send(() => bookWorkout({ requestId, rel: person.rel, assignmentId: free ? null : chosen.id, workoutKey: free ? null : key, date: at.day, time: at.time || null, kind: coach, minutes: at.minutes, weeks, force: force > 0 }),
@@ -198,12 +208,13 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
       {!group && person && <div className="field"><label htmlFor="nw-w">חזרה</label><select id="nw-w" className="select" value={weeks} disabled={pending} onChange={(e) => setWeeks(Number(e.target.value))}>
         <option value={1}>פעם אחת</option>{[2, 4, 6, 8, 12].map((n) => <option key={n} value={n}>כל שבוע, {n} שבועות</option>)}</select></div>}
       {(group || (person && coach === "coach")) && <ClosedNote rules={rules} day={when.day} weeks={group ? 1 : weeks} />}
+      {group && <SignUpFields id="nw" value={signUp} set={(v) => { setSignUp(v); clear(); }} general={rules.capacity} disabled={pending} />}
       {group && <fieldset className="field cal-join"><legend className="label">מי משתתפת</legend>
-        {options?.length ? <Joiners id="nw-j" options={options} picks={picks} set={(p) => { setPicks(p); clear(); }} need={requests.need} room={rules.capacity} disabled={pending} />
+        {options?.length ? <Joiners id="nw-j" options={options} picks={picks} set={(p) => { setPicks(p); clear(); }} need={requests.need} room={room} disabled={pending} />
           : <p className="meta" role="status">{failed || (options ? "אין מתאמנות עם מסלול קבוצתי פעיל בתאריך הזה." : "טוענת…")}</p>}
         <span className="hint">אפשר גם להוסיף אחר כך, בלחיצה על האימון בלוח.</span></fieldset>}
       <Refused no={no} pending={pending} take={weeks > 1 ? undefined : (next) => { const at = { ...when, day: next.date, time: next.time }; setWhen(at); book(at); }} anyway={() => book(when, no && "force" in no ? no.force ?? 1 : 1)} />
-      <div className="cal-acts"><button className="btn btn--primary" disabled={pending || (group && rules.capacity !== null && joining.length > rules.capacity)} data-needs={!group && !person && !list?.length ? "nw-q" : undefined}>{pending ? "קובעת…" : "קביעת האימון"}</button></div>
+      <div className="cal-acts"><button className="btn btn--primary" disabled={pending || (group && room !== null && joining.length > room)} data-needs={!group && !person && !list?.length ? "nw-q" : undefined}>{pending ? "קובעת…" : "קביעת האימון"}</button></div>
     </form>
   </Frame>;
 }
@@ -261,8 +272,8 @@ export function ItemPanel({ e, rules, today, close, done, again }: { e: Entry; r
 
 export function GroupPanel({ id, e, rules, today, close, done }: { id: string; e?: Entry; rules: Rules; today: string; close: () => void; done: Done }) {
   const [g, setG] = useState<GroupDetails | null | undefined>(), [problem, setProblem] = useState("");
-  const [mode, setMode] = useState<"view" | "change" | "cancel">("view");
-  const [when, setWhen] = useState<When | null>(null);
+  const [mode, setMode] = useState<"view" | "change" | "signup" | "cancel">("view");
+  const [when, setWhen] = useState<When | null>(null), [signUp, setSignUp] = useState<SignUp | null>(null);
   const [picks, setPicks] = useState<Picks>({}), requests = useRequests();
   const [said, setSaid] = useState<{ text: string; undo?: Undo } | null>(null), [retry, setRetry] = useState<(() => void) | null>(null);
   const [no, setNo] = useState<Refusal | null>(null), [pending, start] = useTransition();
@@ -285,9 +296,12 @@ export function GroupPanel({ id, e, rules, today, close, done }: { id: string; e
     : <p className="muted" role="status">{g === null || (g && !e) ? "האימון הקבוצתי לא נמצא." : "טוענת…"}</p>}</Frame>;
 
   const at = when ?? { day: e.day, time: clock(e.start), minutes: e.minutes };
-  const planned = g.state === "planned", room = g.capacity === null ? null : Math.max(0, g.capacity - g.people.length), full = room === 0;
+  const planned = g.state === "planned", held = g.requests.filter((x) => x.state !== "waiting").length, room = g.capacity === null ? null : Math.max(0, g.capacity - g.people.length - held), full = room === 0;
   const markable = planned && e.day <= today, unmarked = markable ? g.people.filter((x) => x.open && x.state === "planned" && !x.missed) : [];
   const change = (to = at, force = false) => main.send(() => changeGroup({ id, revision: g.revision, date: to.day, time: to.time, minutes: to.minutes, force }), `${g.label}: ${short(to.day)}, ${to.time}`);
+  const answer = (x: GroupDetails["requests"][number], approve: boolean) => inside(() => answerRequest(id, x.id, approve), approve ? `${x.name} נוספה לאימון.` : `הבקשה של ${x.name} לא אושרה.`,
+    approve ? {} : { back: async () => { const r = await answerRequest(id, x.id, null); return r.ok ? { ok: true, data: null } : r; } });
+  const opened = () => inside(() => changeSignUp(id, g.revision, signUp!), "ההרשמה עודכנה.", { after: () => { setMode("view"); setSignUp(null); } });
   const cancel = () => main.send(() => cancelGroup(id, g.revision), `${g.label} בוטל`);
   const everyone = g.people.length === 1 ? "גם האימון של המשתתפת" : `גם האימונים של ${g.people.length} המשתתפות`;
   return <Frame title={<bdi>{g.label}</bdi>} close={close} text={<>אימון קבוצתי · {long(e.day)}, <bdi className="num">{span(e.start, e.minutes)}</bdi>{!planned && <> · <b>בוטל</b></>}</>}>
@@ -300,10 +314,16 @@ export function GroupPanel({ id, e, rules, today, close, done }: { id: string; e
             <button type="button" className="btn btn--sm btn--quiet" aria-pressed={x.state === "completed"} disabled={pending} onClick={() => mark([x], x.state === "completed" ? null : true)}>היה</button>
             <button type="button" className="btn btn--sm btn--quiet" aria-pressed={x.missed} disabled={pending} onClick={() => mark([x], x.missed ? null : false)}>לא היה</button></span>
           : planned && x.state === "planned" && <button type="button" className="btn btn--sm btn--ghost" disabled={pending} onClick={() => inside(() => leaveGroup(id, x.id), `${x.name} הוסרה מהאימון.`)}>הסרה<span className="sr-only"> · {x.name}</span></button>}</li>)}</ul>}
+      {g.requests.length > 0 && <section className="stack-sm" aria-labelledby="gr-q"><h3 id="gr-q">בקשות ורשימת המתנה</h3>
+        <ul className="cal-members">{g.requests.map((x) => <li key={x.id}><span><Link href={`/coach/clients/${x.rel}`}><bdi>{x.name}</bdi></Link>
+          <span className="meta">{x.state === "asked" ? "ביקשה להצטרף" : x.state === "offered" ? `התפנה לה מקום, שמור עד ${short(localDate(x.until!))}, ${formatTime(x.until!)}` : `ברשימת המתנה, מקום ${g.requests.filter((y) => y.state === "waiting").indexOf(x) + 1}`}</span></span>
+          {x.state === "asked" && <span className="cal-mark"><button type="button" className="btn btn--sm btn--primary" disabled={pending} onClick={() => answer(x, true)}>אישור<span className="sr-only"> · {x.name}</span></button>
+            <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => answer(x, false)}>לא לאשר<span className="sr-only"> · {x.name}</span></button></span>}</li>)}</ul></section>}
+      {planned && g.ahead && <div className="cal-who"><span>הרשמה: <b>{signUps.find(([v]) => v === g.own.signUp)![1]}</b></span><button type="button" className="btn btn--sm btn--quiet" onClick={() => { setSignUp(g.own); setNo(null); setSaid(null); setMode("signup"); }}>הרשמה ומקומות</button></div>}
       {unmarked.length > 1 && <div className="cal-acts"><button type="button" className="btn btn--primary" disabled={pending} onClick={() => mark(unmarked, true)}>האימון התקיים, כולן היו</button></div>}
       {said && <div className="banner banner--ok" role="status"><div>{said.text}</div>{said.undo && <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={takeBack}>החזרה</button>}</div>}
       <Refused no={no} pending={pending} anyway={retry ?? undefined} text="להוסיף בכל זאת" />
-      {planned && g.ahead && (full ? <p className="banner banner--info"><Icon name="info" />הקבוצה מלאה.</p>
+      {planned && g.ahead && (full ? <p className="banner banner--info"><Icon name="info" />{held ? "אין מקום פנוי. חלק מהמקומות שמורים לבקשות." : "הקבוצה מלאה."}</p>
         : g.options.length ? <form className="cal-join" aria-label="הוספת משתתפות" onSubmit={(x) => { x.preventDefault(); add(); }}>
           <fieldset className="cal-join"><legend className="label">הוספת משתתפות</legend><Joiners id="gr" options={g.options} picks={picks} set={(p) => { setPicks(p); setNo(null); setSaid(null); }} need={requests.need} room={room} disabled={pending} /></fieldset>
           <button className="btn btn--quiet" disabled={pending || !joining.length || (room !== null && joining.length > room)}><Icon name="plus" />{pending ? "רגע…" : joining.length > 1 ? `הוספת ${joining.length} משתתפות` : "הוספה"}</button></form>
@@ -319,6 +339,11 @@ export function GroupPanel({ id, e, rules, today, close, done }: { id: string; e
       {g.people.length > 0 && <p className="meta">למועד החדש יעברו {everyone}.</p>}
       <Refused no={main.no} pending={main.pending} take={(n) => { const to = { ...at, day: n.date, time: n.time }; setWhen(to); change(to); }} anyway={() => change(at, true)} />
       <div className="cal-acts"><button className="btn btn--primary" disabled={main.pending}>{main.pending ? "שומרת…" : "שמירה"}</button><button type="button" className="btn btn--ghost" disabled={main.pending} onClick={() => { setMode("view"); main.clear(); }}>חזרה</button></div></form>}
+    {mode === "signup" && signUp && <form className="stack" aria-label="הרשמה ומקומות" onSubmit={(x) => { x.preventDefault(); opened(); }}>
+      <SignUpFields id="gs" value={signUp} set={(v) => { setSignUp(v); setNo(null); }} general={g.capacity} disabled={pending} />
+      {!signUp.signUp && g.requests.length > 0 && <p className="meta">מי שכבר ברשימה נשארת בה, ולא יוצע לה מקום עד שההרשמה תיפתח שוב.</p>}
+      <Refused no={no} pending={pending} />
+      <div className="cal-acts"><button className="btn btn--primary" disabled={pending}>{pending ? "שומרת…" : "שמירה"}</button><button type="button" className="btn btn--ghost" disabled={pending} onClick={() => { setMode("view"); setNo(null); }}>חזרה</button></div></form>}
     {mode === "cancel" && <div className="stack"><p>יבוטלו {everyone}.</p><Refused no={main.no} pending={main.pending} />
       <div className="cal-acts"><button type="button" className="btn btn--danger" disabled={main.pending} onClick={cancel}>{main.pending ? "מבטלת…" : "כן, לבטל"}</button><button type="button" className="btn btn--ghost" onClick={() => setMode("view")}>להשאיר</button></div></div>}
   </Frame>;

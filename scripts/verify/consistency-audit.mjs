@@ -10,7 +10,7 @@ const hex = (c) => { const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\
 const ROUTES = {
   visitor: ["/", "/login", "/reset", "/privacy", "/terms", "/accessibility"],
   coach: ["/coach", "/coach/clients", "/coach/programs", "/coach/calendar", "/coach/messages", "/coach/reports", "/coach/settings", "/coach/more"],
-  trainee_noa: ["/app", "/app/progress", "/app/calendar", "/app/messages", "/app/account", "/app/account/privacy", "/app/account/health"],
+  trainee_noa: ["/app", "/app/progress", "/app/program", "/app/messages", "/app/account", "/app/account/privacy", "/app/account/health"],
   trainee_new: ["/onboarding"],
 };
 const rows = []; const browser = await launchBrowser();

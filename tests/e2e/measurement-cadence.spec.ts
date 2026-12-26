@@ -49,23 +49,22 @@ test("coach intervals persist independently and trainee entries reschedule notif
   await page.goto("/app/progress");
   const reminders=page.getByRole("region",{name:"מה למדוד היום"});
   await expect(reminders).toContainText("פעם בשבועיים");
-  await expect(reminders).toContainText("הגיע הזמן למדוד היקפים");
-  await expect(reminders).toContainText("הגיע הזמן למדוד משקל");
+  await expect(reminders).toContainText("הגיע הזמן למדוד משקל והיקפים");
+  await reminders.getByRole("link",{name:"מדידה"}).click();
   await page.getByText("מדריך ומעקב לקיחת מדדים ותמונות התקדמות",{exact:true}).click();
   await expect(page.getByText(/זרוע \(אופציונלי/)).toBeVisible();
   // The guide names the interval of the reminders, not the two that the written guide offers.
   await expect(page.getByText(/כל כמה זמן מודדים.*היקפים פעם בשבועיים/)).toBeVisible();
   await expect(page.getByText(/אחת לשבועיים או אחת לחודש/)).toHaveCount(0);
   await page.getByLabel("משקל (ק״ג)",{exact:true}).fill("64.5");
-  await page.getByRole("button",{name:"שמירת המדידה"}).click();
-  await expect(reminders).toContainText("משקל: הכול מעודכן");
-  await reminders.getByRole("link",{name:"מדידת היקפים"}).click();
+  await page.getByRole("button",{name:"הבא",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"חזה"})).toBeVisible();
   await page.getByRole("button",{name:"דילוג"}).click();
   await page.getByLabel("מותן (ס״מ)").fill("71.5");
   await page.getByRole("button",{name:"הבא",exact:true}).click();
   for(let i=0;i<4;i++) await page.getByRole("button",{name:"דילוג"}).click();
-  await page.getByRole("button",{name:"שמירת ההיקפים"}).click();
-  await expect(reminders).toContainText("היקפים: הכול מעודכן");
+  await page.getByRole("link",{name:"להתקדמות שלי"}).click();
+  await expect(reminders).toContainText("המדידות מעודכנות");
   expect(sql(`select string_agg(kind||':'||(due_on-last_on),',' order by kind)
     from or_private.measurement_schedule(now(),'${id}') where last_on=or_private.today()`))
     .toBe("circumferences:14,weight:7");

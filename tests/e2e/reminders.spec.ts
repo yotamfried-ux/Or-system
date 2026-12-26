@@ -83,7 +83,7 @@ test("a sign-in with the phone's key lands on the exact screen of the link", asy
     expect(new URL(page.url()).pathname).toBe("/login");
     await page.getByRole("button", { name: "כניסה עם טביעת אצבע או פנים" }).click();
     await page.waitForURL((u) => u.pathname + u.search === link);
-    await expect(page.getByRole("heading", { level: 1, name: "התקדמות" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "תמונות" })).toBeVisible();
   }
 });
 

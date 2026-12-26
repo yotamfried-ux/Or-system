@@ -80,7 +80,7 @@ test("U10 trainee moves her planned workout to another day", async ({ page }) =>
   const day = localIso(3);
   await login(page, trainee);
   const end = await begin(page);
-  await page.goto("/app/calendar");
+  await page.goto("/app/program");
   await page.getByRole("button", { name: "הזזה או ביטול" }).first().click();
   await page.getByRole("dialog").getByLabel("תאריך").fill(day);
   await page.getByRole("dialog").getByLabel("שעה").fill("09:00");
@@ -119,14 +119,14 @@ test("U08 trainee records a body measurement", async ({ page }) => {
   const { trainee, relationshipId } = await coachAndTrainee();
   await login(page, trainee);
   const end = await begin(page);
-  await page.goto("/app/progress");
+  await page.goto("/app/progress?part=entry");
   await page.getByLabel("משקל (ק״ג)").fill("63.2");
   await page.getByText("הוספת צעדים, אחוז שומן או תחושה").click();
   await page.getByLabel("צעדים", { exact: true }).fill("7400");
   await page.getByRole("button", { name: "שמירת המדידה" }).click();
   await expect(page.getByRole("status").filter({ hasText: "המדידה נשמרה" })).toBeVisible();
   expect(sql(`select weight_kg::float8||'|'||steps from progress_metrics where relationship_id='${relationshipId}' and measured_on='${localIso(0)}'`)).toBe("63.2|7400");
-  await page.getByRole("link", { name: "תוצאות", exact: true }).click();
+  await page.getByRole("link", { name: "לתוצאות", exact: true }).click();
   await expect(page.getByRole("table")).toContainText("63.2");
   await end("U08", "trainee", { source: "journeys.spec" });
 });

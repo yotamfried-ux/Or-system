@@ -162,6 +162,13 @@ test("the calendar's panel for a new workout leads to what is missing, and store
   await panel.getByLabel("תאריך").fill("");
   await book.click();
   await ledTo(page,panel.getByLabel("תאריך"),"תאריך");
+  // Open for sign-up, it needs a number of places.
+  await panel.getByLabel("תאריך").fill(sql("select or_private.today()+3"));
+  await panel.getByLabel("שעה").selectOption("10:00");
+  await panel.getByRole("radio",{name:"פתוחה"}).check();
+  await panel.getByLabel("כמה מקומות יש").fill("");
+  await book.click();
+  await ledTo(page,panel.getByLabel("כמה מקומות יש"),"מקומות");
   expect(sql(`select count(*) from group_sessions where coach_id='${coach.id}'`)).toBe("0");
 });
 
@@ -184,4 +191,16 @@ test("booking a workout, a group and a length: what is missing is shown at its f
   const form=page.getByRole("form",{name:"אורך נוסף"});
   await form.getByRole("button",{name:"הוספה"}).click();
   await ledTo(page,form.getByLabel("אורך נוסף, בדקות"),"אורך נוסף");
+});
+
+test("measuring: an empty step leads to the number, and then to the side that is measured",async({page})=>{
+  const {trainee}=await coachAndTrainee();
+  await login(page,trainee);
+  await page.goto("/app/progress?part=measure");
+  const next=page.getByRole("button",{name:"הבא",exact:true}), value=page.locator("#ms-value");
+  await next.click(); await ledTo(page,value,"למלא מספר, או ללחוץ על דילוג");
+  for(const name of ["חזה","מותן","בטן","אגן","ירך"]) {await page.getByRole("button",{name:"דילוג"}).click(); await expect(page.getByRole("heading",{name})).toBeVisible();}
+  await value.fill("55"); await next.click();
+  await ledTo(page,page.getByRole("radio",{name:"ימין"}),/צריך לבחור תשובה.*באיזו רגל/);
+  await reflow(page,"measuring, the side is missing");
 });

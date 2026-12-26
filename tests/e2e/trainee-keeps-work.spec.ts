@@ -6,7 +6,7 @@ const skipTour=(rel:string)=>sql(`insert into trainee_preferences(relationship_i
 
 test("measurement sent without a connection keeps what was typed and says so",async({page,context})=>{
   const {trainee}=await coachAndTrainee(); await login(page,trainee);
-  await page.goto("/app/progress"); await page.waitForLoadState("networkidle");
+  await page.goto("/app/progress?part=entry"); await page.waitForLoadState("networkidle");
   await page.fill("#m-weight","64.4"); await page.getByText("הוספת צעדים, אחוז שומן או תחושה").click(); await page.fill("#m-note","טקסט ארוך שלא רוצים לאבד");
   await context.setOffline(true);
   await page.getByRole("button",{name:"שמירת המדידה"}).click();
@@ -80,7 +80,7 @@ test("privacy request without a connection",async({page,context})=>{
 
 test("a wrong value is marked at its own field",async({page})=>{
   const {trainee}=await coachAndTrainee(); await login(page,trainee);
-  await page.goto("/app/progress"); await page.waitForLoadState("networkidle");
+  await page.goto("/app/progress?part=entry"); await page.waitForLoadState("networkidle");
   await page.getByText("הוספת צעדים, אחוז שומן או תחושה").click();
   for(const [field,value] of [["#m-weight","שישים"],["#m-steps","7000.5"],["#m-bodyFat","140"]]) {
     await page.fill(field,value); await page.getByRole("button",{name:"שמירת המדידה"}).click();
@@ -92,7 +92,7 @@ test("a wrong value is marked at its own field",async({page})=>{
 test("a workout from yesterday: one that ran past midnight is offered, one that was missed is named so",async({page})=>{
   const {coach,trainee,relationshipId:rel}=await coachAndTrainee(); skipTour(rel); const w=await workoutToday(coach,rel);
   sql(`set session_replication_role=replica; update calendar_workouts set scheduled_at=now()-interval '26 hours' where id='${w.calendarId}'`);
-  await login(page,trainee); await page.goto("/app/calendar");
+  await login(page,trainee); await page.goto("/app/program?part=history");
   const history=page.locator("section[aria-labelledby=history]");
   await expect(history).toContainText("לא בוצע"); await expect(history).not.toContainText("מתוכנן");
   await rpc(trainee.client,"open_workout_v1",{p_calendar_workout_id:w.calendarId});
@@ -105,7 +105,7 @@ test("a group session is not offered for moving, and a package that ended is not
   const g=randomUUID();
   await rpc(coach.client,"create_group_session_v1",{p_id:g,p_label:"קבוצת בדיקה",p_scheduled_at:new Date(Date.now()+3*86400000).toISOString(),p_time_zone:TZ});
   await rpc(coach.client,"enroll_group_session_v1",{p_group_session_id:g,p_assignment_id:w.assignmentId,p_workout_key:"A",p_request_id:randomUUID()});
-  await login(page,trainee); await page.goto("/app/calendar");
+  await login(page,trainee); await page.goto("/app/program");
   const row=page.getByRole("listitem").filter({hasText:"מפגש קבוצתי"});
   await expect(row).toHaveCount(1); await expect(row.getByRole("button")).toHaveCount(0);
   sql(`set session_replication_role=replica; update coach_trainees set origin='self_registration' where id='${rel}'; update memberships set status='expired',starts_on=current_date-95,ends_on=current_date-5 where relationship_id='${rel}'`);

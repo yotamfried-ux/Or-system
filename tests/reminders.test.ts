@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { composeReminder, type ReminderContent } from "../src/server/reminders";
+import { composeGroups } from "../src/server/group-mail";
 import { composeMoves } from "../src/server/move-mail";
 import { verified } from "../src/server/credentials.mjs";
 import { leadOf, leadsFrom, leadSample, leadsText, leadText } from "../src/lib/leads";
@@ -61,7 +62,7 @@ describe("reminder e-mails", () => {
     expect(untimed).not.toContain("בשעה");
     const cancelled = compose(change("cancelled"));
     expect(cancelled.text).toContain("בוטל.");
-    expect(cancelled.text).toContain(`${origin}/app/calendar`);
+    expect(cancelled.text).toContain(`${origin}/app/program`);
     const many = compose(...Array.from({ length: 11 }, () => change("cancelled")));
     expect(many.subject).toBe("אור ביטלה 11 אימונים שלך");
     expect(many.text.match(/בוטל\./g)).toHaveLength(8);
@@ -123,5 +124,25 @@ describe("moves that wait for the coach", () => {
     const both = compose(change("moved", { declined: true }), change("moved"));
     expect(both.subject).toBe("אור עדכנה את האימונים שלך");
     expect(both.text).toContain("לא אושר");
+  });
+});
+
+describe("e-mails about group workouts", () => {
+  const item = (kind: "asked" | "offered" | "declined" | "closed", more = {}) => ({ kind, group: id, label: "כוח", at: "2026-12-31T17:00:00Z", until: kind === "offered" ? "2026-12-30T18:00:00Z" : null, ...more });
+  it("a request leads the coach to the workout, with the answers on it", () => {
+    const mail = composeGroups({ email: "or@example.test", items: [item("asked", { name: "נועה" })] }, origin);
+    expect(mail.subject).toBe("בקשה של נועה להצטרף לאימון קבוצתי");
+    expect(mail.text).toContain(`${origin}/coach/calendar?w=2026-12-31&group=${id}\n`);
+    expect(mail.text).toContain("המקום שמור");
+  });
+  it("an offer says until when the place is held, and leads to the list", () => {
+    const mail = composeGroups({ email: "a@example.test", items: [item("declined"), item("offered")] }, origin);
+    expect(mail.subject).toBe("התפנה מקום באימון קבוצתי");
+    expect(mail.text).toContain("המקום שמור לך עד יום רביעי, 30.12 בשעה 20:00.");
+    expect(mail.text).toContain(`לאישור או לוויתור: ${origin}/app/groups`);
+    expect(mail.text).toContain("לא אושרה");
+  });
+  it("a cancelled workout ends the wait", () => {
+    expect(composeGroups({ email: "a@example.test", items: [item("closed")] }, origin).subject).toBe("האימון הקבוצתי בוטל");
   });
 });

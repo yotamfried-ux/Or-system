@@ -2,15 +2,15 @@
 import { attempt } from "@/lib/attempt";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { Fragment, useEffect, useState, useTransition } from "react";
 import { Ask } from "@/components/ask";
 import { guideTo } from "@/components/required-guide";
-import { dateText, doubt, parsed, refused, withUnit, type Known, type MetricKey } from "@/lib/measurements";
+import { dateText, doubt, METRICS, parsed, refused, TAPE, withUnit, type Known, type MetricKey } from "@/lib/measurements";
 import { recordMetrics } from "./actions";
 
-const keys = ["weight", "steps", "bodyFat"] as const;
+const keys = METRICS.map((m) => m.key);
 
-/** Weight alone is one field and one press. Everything else of a daily measurement waits behind one line. */
+/** One day at once, today or an earlier one: whatever was measured that day, and how it felt. */
 export function MetricsForm({ today, last }: { today: string; last: Partial<Record<MetricKey, Known>> }) {
   const router = useRouter(); const [pending, start] = useTransition();
   const [v, setV] = useState<Record<string, string>>({ date: today });
@@ -24,7 +24,7 @@ export function MetricsForm({ today, last }: { today: string; last: Partial<Reco
       {last[k] && <span className="hint" id={`m-${k}-h`}>{last[k].date === v.date ? `בתאריך הזה כבר נרשם ${withUnit(k, last[k].value)}. ערך חדש יחליף אותו.` : `בפעם הקודמת: ${withUnit(k, last[k].value)}, ב־${dateText(last[k].date)}`}</span>}</div>
   );
   const save = () => { setDoubts([]); start(async () => {
-    const r = await attempt(() => recordMetrics({ date: v.date, weight: n("weight"), steps: n("steps"), bodyFat: n("bodyFat"), circumferences: {}, note: v.note ?? "" }));
+    const r = await attempt(() => recordMetrics({ date: v.date, weight: n("weight"), steps: n("steps"), bodyFat: n("bodyFat"), circumferences: Object.fromEntries(TAPE.flatMap((m) => { const x = n(m.key); return x === null ? [] : [[m.key, x]]; })), note: v.note ?? "" }));
     setMsg({ ok: r.ok, text: r.ok ? "המדידה נשמרה." : r.message }); if (r.ok) { setV({ date: v.date }); router.refresh(); }
   }); };
   return (
@@ -40,6 +40,7 @@ export function MetricsForm({ today, last }: { today: string; last: Partial<Reco
         <div className="pg-two">{field("steps", "צעדים")}{field("bodyFat", "אחוז שומן")}</div>
         <div className="field"><label htmlFor="m-note">תחושה כללית</label><textarea id="m-note" className="textarea" maxLength={1000} rows={3} placeholder="איך הגוף מרגיש השבוע? שינה, אנרגיה, כאבים, מצב רוח, כל מה שחשוב שאור תדע." value={v.note ?? ""} onChange={(e) => set("note", e.target.value)} /><span className="hint">נשמר עם המדידה ומוצג רק לך ולאור.</span></div>
       </div></details>
+      <details className="pg-more"><summary>הוספת היקפים (רשות)</summary><div className="pg-two">{TAPE.map((m) => <Fragment key={m.key}>{field(m.key, `${m.label} (${m.unit})`)}</Fragment>)}</div></details>
       {msg && <p className={`banner ${msg.ok ? "banner--ok" : "banner--urgent"}`} role={msg.ok ? "status" : "alert"}><span>{msg.text}{msg.ok && <> <Link href="/app/progress?part=results">לתוצאות</Link></>}</span></p>}
       {doubts.length > 0 ? <Ask title="לשמור את המספר הזה?" yes="כן, לשמור" no="תיקון" onYes={save} onNo={() => { setDoubts([]); document.getElementById(`m-${doubts[0].key}`)?.focus(); }}>{doubts.map((d) => <p key={d.key}>{d.text}</p>)}</Ask>
         : <button className="btn btn--primary" style={{ justifySelf: "start" }} disabled={pending}>{pending ? "שומר…" : "שמירת המדידה"}</button>}

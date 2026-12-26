@@ -13,11 +13,12 @@ export async function reportPain(calendarWorkoutId: string, notes: string, opera
   return { ok: true, data: null };
 }
 
-import { asUser } from "@/server/trainee";
+import { asUser, readPage } from "@/server/trainee";
 import { z } from "zod";
 import { loadWorkout, workoutChoices } from "@/lib/workout/load";
 import type { QueuedOp } from "@/lib/workout/queue";
 import { requireService } from "@/lib/session";
+import { workoutSummary } from "@/server/workout-summary";
 
 export async function sync(op:QueuedOp) {
   await requireService();
@@ -32,6 +33,15 @@ export async function canonical(calendarWorkoutId:string) {
   await requireService();
   const workout = await loadWorkout(calendarWorkoutId);
   return "sessionId" in workout ? workout : null;
+}
+
+/** For the end of a workout, once the server has saved it. */
+export async function summary(calendarWorkoutId:string) {
+  const { relationshipId } = await requireService(), id = z.uuid().parse(calendarWorkoutId);
+  return relationshipId ? readPage(async () => {
+    const workout = await loadWorkout(id);
+    return "sessionId" in workout ? workoutSummary(workout, relationshipId) : null;
+  }) : null;
 }
 
 export async function choices(sessionId:string,itemId:string|null,page:number) {

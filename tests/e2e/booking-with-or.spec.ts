@@ -57,8 +57,8 @@ test("whoever has no program is booked with a day, an hour and any length, and s
   try {
     await expect(hers.locator(".th-hero")).toContainText("אימון עם אור");
     await expect(hers.locator(".th-hero").getByRole("button")).toHaveCount(0);
-    await hers.goto("/app/calendar");
-    await expect(hers.getByRole("region", { name: "בהמשך" })).toContainText("אימון עם אור");
+    await hers.goto("/app/program");
+    await expect(hers.locator(".pr-week")).toContainText("אימון עם אור");
     await expect(hers.getByRole("link", { name: /^לאימון/ })).toHaveCount(0);
     await auditState(hers, "trainee calendar with a workout with Or"); await reflow(hers, "trainee calendar with a workout with Or");
     await hers.goto(`/app/workout/${id}`);
@@ -150,8 +150,8 @@ test("a group is booked with its people in one step, with a program and without"
   await auditState(page, "group after it took place"); await reflow(page, "group after it took place");
 });
 
-test("the chosen day stays readable under the pointer, with the keyboard and while pressed", async ({ page, isMobile }) => {
-  test.skip(isMobile, "a pointer that hovers");
+test("the chosen day stays readable under the pointer, with the keyboard and while pressed", async ({ page }) => {
+  // On a phone too: after a touch the last thing touched stays hovered.
   const { coach } = await coachAndTrainee();
   await login(page, coach);
   await page.goto(`/coach/calendar?view=day&w=${day(0)}`);
@@ -169,7 +169,7 @@ test("the chosen day stays readable under the pointer, with the keyboard and whi
 
 const wait = (page: Page) => page.getByRole("region", { name: /להעברת אימון|אין עוד בקשות/ });
 async function moves(hers: Page, date: string, time: string) {
-  await hers.goto("/app/calendar"); await hers.waitForLoadState("networkidle");
+  await hers.goto("/app/program"); await hers.waitForLoadState("networkidle");
   await hers.getByRole("button", { name: "הזזה או ביטול" }).first().click();
   const d = dialog(hers);
   await expect(d).toContainText("ממתין לאישור של אור");
@@ -188,7 +188,7 @@ test("a trainee moves her workout, and the coach approves or declines it from an
   try {
     await moves(hers, day(9), "11:00");
     expect(row(id)).toBe(`planned coach 60 ${day(9)} 11:00 waiting`);
-    await expect(hers.getByRole("region", { name: "בהמשך" })).toContainText("ממתין לאישור של אור");
+    await expect(hers.locator(".pr-week")).toContainText("ממתין לאישור של אור");
     await auditState(hers, "a move that waits"); await reflow(hers, "a move that waits");
     await hers.goto("/app"); await expect(hers.locator(".th-hero")).toContainText("ממתין לאישור של אור");
 
@@ -209,7 +209,7 @@ test("a trainee moves her workout, and the coach approves or declines it from an
     expect(row(id)).toBe(`planned coach 60 ${day(9)} 11:00`);
     await wait(page).getByRole("button", { name: "סגירה" }).click();
     await expect(wait(page)).toHaveCount(0);
-    await hers.goto("/app/calendar"); await expect(hers.getByText("ממתין לאישור של אור")).toHaveCount(0);
+    await hers.goto("/app/program"); await expect(hers.getByText("ממתין לאישור של אור")).toHaveCount(0);
 
     // Declined, taken back, and declined in the calendar.
     await moves(hers, day(10), "12:00");
@@ -233,7 +233,7 @@ test("a trainee moves her workout, and the coach approves or declines it from an
     await expect(dialog(page)).toHaveCount(0);
     expect(row(id)).toBe(`planned coach 60 ${day(9)} 11:00 declined`);
     await expect(wait(page)).toHaveCount(0);
-    await hers.goto("/app/calendar"); await expect(hers.getByRole("region", { name: "בהמשך" })).toContainText("לא אושר");
+    await hers.goto("/app/program"); await expect(hers.locator(".pr-week")).toContainText("לא אושר");
     await auditState(hers, "a declined move"); await reflow(hers, "a declined move");
   } finally { await hers.context().close(); }
 });

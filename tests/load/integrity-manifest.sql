@@ -39,7 +39,8 @@ select format(
     when tablename='late_changes' then
     $x$(case when to_jsonb(t)->>'returned_at' is null then to_jsonb(t)-'returned_at' else to_jsonb(t) end)::text$x$
     when tablename='group_sessions' then
-    $x$(case when to_jsonb(t)->>'duration_minutes'='60' then to_jsonb(t)-'duration_minutes' else to_jsonb(t) end)::text$x$
+    $x$((case when to_jsonb(t)->>'duration_minutes'='60' then to_jsonb(t)-'duration_minutes' else to_jsonb(t) end)
+      -array(select k from unnest(array['capacity','sign_up']) k where to_jsonb(t)->>k is null))::text$x$
     when tablename='programs' then
     -- "reusable" is filled from the assignments when it is added, so it is left out as a whole.
     $x$(to_jsonb(t)-'reusable'-case when to_jsonb(t)->>'archived_at' is null then 'archived_at' else '' end
@@ -63,6 +64,8 @@ select format(
     $x$(to_jsonb(t)-case when to_jsonb(t)->>'price_basis' is null then 'price_basis' else '' end
       -case when to_jsonb(t)->>'renewal_price_minor' is null then 'renewal_price_minor' else '' end
       -case when to_jsonb(t)->>'renewal_price_months' is null then 'renewal_price_months' else '' end)::text$x$
+    when tablename='trainee_preferences' then
+    $x$(case when to_jsonb(t)->>'hide_weight'='false' then to_jsonb(t)-'hide_weight' else to_jsonb(t) end)::text$x$
     when tablename='payment_records' then
     $x$(case when to_jsonb(t)->>'charge_id' is null then to_jsonb(t)-'charge_id' else to_jsonb(t) end)::text$x$
     else 'to_jsonb(t)::text' end,schemaname,tablename)

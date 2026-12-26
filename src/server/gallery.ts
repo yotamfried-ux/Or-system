@@ -1,7 +1,7 @@
 import "server-only";
 import {asUser} from "./trainee";
 
-export type GalleryQuery = Partial<Record<"measures"|"checks"|"months"|"videos"|"legacy"|"against"|"part"|"tape"|"month",string>>;
+export type GalleryQuery = Partial<Record<"measures"|"checks"|"months"|"videos"|"legacy"|"against"|"part"|"tape"|"all"|"exercise"|"month",string>>;
 type Asset = {id:string; uploaded_at:Date|null; shared:boolean};
 type Photo = Asset & {month:string; angle:"front"|"side"|"back"};
 
@@ -54,6 +54,15 @@ export async function monthPhotos(id:string,month:string) {
     where relationship_id=$1 and state='ready' and kind='progress_photo' and photo_month=$2
       and photo_angle in ('front','side','back')`,[id,month+"-01"]));
   return result.rows;
+}
+
+/** The months with photos, newest first, for the progress page. */
+export async function photoMonths(id:string) {
+  return (await asUser(db=>db.query<{month:string;angles:number}>(`
+    select photo_month::text as month,count(distinct photo_angle)::int angles from public.private_media
+    where relationship_id=$1 and state='ready' and kind='progress_photo' and photo_angle in ('front','side','back')
+      and photo_month between date '1000-01-01' and date '9999-12-01'
+    group by photo_month order by photo_month desc`,[id]),{readOnly:true})).rows;
 }
 
 // Measurement dates are calendar dates, not timestamps. Count only RLS-visible
