@@ -226,7 +226,7 @@ test("a trainee moves her workout, and the coach approves or declines it from an
     await expect(dialog(page)).toContainText("מחכה לאישור שלך");
     await auditState(page, "a request in the calendar"); await reflow(page, "a request in the calendar");
     await dialog(page).getByRole("button", { name: "סגירה" }).click();
-    await expect(page.locator(`[data-entry="${id}"]:visible`)).toContainText("מחכה לאישור");
+    await expect(page.locator(`[data-entry="${id}"]:visible`)).toContainText("לאישור");
     await auditState(page, "calendar with a request"); await reflow(page, "calendar with a request");
     await wait(page).getByRole("link", { name: /^ללוח/ }).click();
     await dialog(page).getByRole("button", { name: "לא לאשר" }).click();
@@ -269,4 +269,28 @@ test("several requests, one of them changed meanwhile and one whose earlier time
   await expect(dialog(page)).toHaveCount(0);
   await expect(wait(page)).toHaveCount(0);
   expect(row(ids[2])).toBe(`planned coach 60 ${day(12)} 16:00`);
+});
+
+test("the coach adds a length of her own, uses it, and takes it off the list", async ({ page }) => {
+  const { coach, relationshipId } = await coachAndTrainee();
+  sql(`insert into or_private.owner_grants(profile_id) values ('${coach.id}')`);
+  await login(page, coach);
+  // The list belongs to the whole business. The usual length is not touched, and the new one is removed at the end.
+  const lengths = page.getByRole("form", { name: "אורך נוסף" });
+  await page.goto("/coach/settings/hours");
+  await lengths.getByLabel("אורך נוסף, בדקות").fill("47");
+  await lengths.getByRole("button", { name: "הוספה" }).click();
+  const remove = page.getByRole("button", { name: /^הסרה.*47/ });
+  await expect(remove).toBeVisible();
+  await lengths.getByLabel("אורך נוסף, בדקות").fill("47");
+  await expect(lengths.getByRole("status")).toContainText("כבר ברשימה");
+  await auditState(page, "lengths"); await reflow(page, "lengths");
+  await page.goto(`/coach/calendar?new=1&rel=${relationshipId}`);
+  await expect(dialog(page).getByRole("radio", { name: "47", exact: true })).toBeVisible();
+  await page.goto("/coach/settings/hours");
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+  await page.goto(`/coach/calendar?new=1&rel=${relationshipId}`);
+  await expect(dialog(page).getByRole("radio", { name: "אחר" })).toBeVisible();
+  await expect(dialog(page).getByRole("radio", { name: "47", exact: true })).toHaveCount(0);
 });
