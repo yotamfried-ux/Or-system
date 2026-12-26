@@ -26,9 +26,9 @@ export async function mentionOptions(relationshipId: string): Promise<ActionResu
   if (!isUuid(relationshipId)) return toActionError({ message: "relationship_unavailable" });
   try {
     const { rows } = await asUser((db) => db.query<Mention>(`
-      (select 'workout' kind,w.id,coalesce(t.item->>'name','אימון '||w.workout_key) title,
+      (select 'workout' kind,w.id,coalesce(t.item->>'name','אימון '||w.workout_key,'אימון עם אור') title,
          to_char(w.scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') "at"
-       from calendar_workouts w join program_assignments a on a.id=w.assignment_id
+       from calendar_workouts w left join program_assignments a on a.id=w.assignment_id
        left join program_versions v on (v.program_id,v.version)=(a.program_id,a.program_version)
        left join lateral (select item from jsonb_array_elements(v.workouts) item where item->>'key'=w.workout_key limit 1) t on true
        where w.relationship_id=$1 and w.state<>'cancelled' and w.scheduled_at between now()-interval '14 days' and now()+interval '14 days'

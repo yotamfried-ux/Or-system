@@ -17,7 +17,7 @@ import { choices, reportPain } from "./actions";
 import { sendMessage } from "@/components/chat/actions";
 import { guideTo } from "@/components/required-guide";
 import { unusualWeight } from "@/lib/workout/weight";
-import { amount, doneText, target, timed, unit } from "@/lib/workout/measure";
+import { amount, doneText, summarize, target, timed, unit } from "@/lib/workout/measure";
 
 const groupLabel = { superset: "סופר-סט · מבצעים ברצף", triset: "שלושה ברצף · מנוחה אחרי השלישי", drop_set: "דרופ-סט · מורידים משקל בין סבבים", giant_set: "ג׳ייאנט-סט · רצף תרגילים" } as const;
 
@@ -257,14 +257,6 @@ export function WorkoutScreen({ initial, healthNotice, chatNotice = null, relati
   );
 }
 
-function summarize(sets: { weightKg: number | null; reps: number | null; seconds?: number | null }[]) {
-  const s = sets.filter((x) => amount(x) !== null);
-  if (!s.length) return "—";
-  const w = s[0].weightKg; const r = doneText(s[0]);
-  const same = s.every((x) => x.weightKg === w && doneText(x) === r);
-  if (same) return `${s.length} סטים של ${r}${w !== null ? ` · ${w} ק״ג` : ""}`;
-  return s.map((x) => `${doneText(x)}${x.weightKg !== null ? ` ב-${x.weightKg} ק״ג` : ""}`).join(" · ");
-}
 const fmt = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
 function SyncBadge({ sync, pending }: { sync: SyncState; pending: number }) {

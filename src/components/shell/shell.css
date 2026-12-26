@@ -69,8 +69,6 @@ html:has(.shell) { scroll-padding-top: 96px; }
 .th-note { display: flex; gap: 10px; align-items: flex-start; background: rgba(255, 255, 255, .8); border-radius: var(--r-row); padding: 12px 14px; font-size: 15px; }
 .th-task { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; }
 .th-task > div { display: grid; }
-.th-week { display: grid; gap: 16px; justify-items: center; }
-.th-week .horizon { width: 100%; }
 
 /* Trainee progress: measurement reminders, charts, note column */
 .pg-note { max-width: 260px; color: var(--ink-2); white-space: pre-line; }

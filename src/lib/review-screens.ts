@@ -25,7 +25,7 @@ export const reviewScreens: ReviewGroup[] = [
   ] },
   { as: "trainee", he: "מתאמנת (נועה)", en: "Trainee (Noa)", widths: [390], items: [
     { path: "/app", he: "היום", en: "Today: next workout", slug: "today" },
-    { path: "/app/calendar", he: "לוח שנה", en: "Calendar", slug: "calendar" },
+    { path: "/app/program", he: "התוכנית", en: "Program", slug: "program" },
     { path: "/app/progress", he: "התקדמות", en: "Progress", slug: "progress" },
     { path: "/app/messages", he: "הודעות", en: "Messages with the coach", slug: "messages" },
     { path: "/app/account", he: "חשבון", en: "Account", slug: "account" },

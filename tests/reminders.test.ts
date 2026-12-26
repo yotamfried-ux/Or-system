@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { composeReminder, type ReminderContent } from "../src/server/reminders";
+import { composeMoves } from "../src/server/move-mail";
 import { verified } from "../src/server/credentials.mjs";
 import { leadOf, leadsFrom, leadSample, leadsText, leadText } from "../src/lib/leads";
 import { measureNow, presetOf, rhythmsFrom, rhythmText } from "../src/lib/rhythm";
@@ -98,5 +99,29 @@ describe("the times of reminders", () => {
   it("shows an example that is true: the day, the hour and the night", () => {
     expect(["P1D", "P2D", "PT2H", "PT30M", "PT12H", "PT24H", "PT40H"].map((x) => Object.values(leadSample(x)).join(" ")))
       .toEqual(["09:00 מחר", "09:00 ", "16:00 היום", "17:30 היום", "20:00 מחר", "18:00 מחר", "20:00 "]);
+  });
+});
+
+describe("moves that wait for the coach", () => {
+  const item = (name: string, id: string) => ({ id, name, was: "2026-12-30T16:00:00Z", at: "2026-12-31T17:00:00Z" });
+  it("one request leads to the workout itself", () => {
+    const mail = composeMoves({ email: "or@example.test", items: [item("נועה", id)] }, origin);
+    expect(mail.subject).toBe("בקשה של נועה להעברת אימון");
+    expect(mail.text).toContain("להעביר אימון מיום רביעי, 30.12 בשעה 18:00 ליום חמישי, 31.12 בשעה 19:00.");
+    expect(mail.text).toContain(`${origin}/coach/calendar?w=2026-12-31&item=${id}\n`);
+  });
+  it("several stand in one mail, each with its own link", () => {
+    const mail = composeMoves({ email: "or@example.test", items: Array.from({ length: 12 }, (_, i) => item(`n${i}`, `id${i}`)) }, origin);
+    expect(mail.subject).toBe("12 בקשות להעברת אימון מחכות לך");
+    expect(mail.text.match(/item=/g)).toHaveLength(10);
+    expect(mail.text).toContain("ועוד 2.");
+  });
+  it("the trainee is told which time was not approved, and which one holds", () => {
+    const mail = compose(change("moved", { declined: true }));
+    expect(mail.subject).toBe("האימון שלך נשאר במועד הקודם");
+    expect(mail.text).toContain("המעבר ליום רביעי, 30.12 בשעה 18:00 לא אושר. האימון נשאר ביום חמישי, 31.12 בשעה 19:00.");
+    const both = compose(change("moved", { declined: true }), change("moved"));
+    expect(both.subject).toBe("אור עדכנה את האימונים שלך");
+    expect(both.text).toContain("לא אושר");
   });
 });

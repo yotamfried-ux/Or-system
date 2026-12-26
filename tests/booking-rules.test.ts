@@ -9,6 +9,8 @@ describe("one change leaves everything else as it was", () => {
   it("how far ahead", () => expect(change(now, { type: "far", days: 14 })).toEqual({ ...now, modes: { ...now.modes, personal: { min_interval_minutes: 30, horizon_days: 14 } } }));
   it("no limit removes the rule and does not store a zero", () => expect(change(now, { type: "far", days: null })).toEqual({ ...now, modes: { ...now.modes, personal: { min_interval_minutes: 30 } } }));
   it("an old rule", () => expect(change(now, { type: "drop", rule: "min_interval_minutes" })).toMatchObject({ modes: { personal: { horizon_days: 60 } } }));
+  it("the list of lengths", () => expect(change(now, { type: "lengths", lengths: [90, 45, 90, 50] })).toEqual({ ...now, session_lengths: [45, 50, 90] }));
+  it("the usual length stays in the list", () => expect(change(now, { type: "lengths", lengths: [30, 60] })).toContain("הרגיל"));
   it("who moves", () => expect(change(now, { type: "mover", asks: false })).toEqual({ ...now, approval_required: false }));
 });
 
@@ -54,11 +56,17 @@ test("the sentences say the rule", () => {
   expect(hoursShort(hours)).toBe("ימים ראשון ושני, רביעי"); expect(hoursShort()).toBe("בלי הגבלת שעות");
   expect(rangeText("2031-01-03", "2031-01-05")).toBe("3 עד 5 בינואר 2031"); expect(rangeText("2031-01-30", "2031-02-02")).toBe("30 בינואר עד 2 בפברואר 2031");
   const says = (rules: object, asks = false, signed = false) => traineeLines(rules, { asks, signed, hours: true }).join(" ");
-  expect(says({})).toBe("אפשר להזיז לבד אימון עם אור.");
-  expect(says({ horizon_days: 14, min_lead_minutes: 120 })).toBe("אפשר להזיז לבד אימון עם אור, עד שבועיים קדימה. המועד החדש צריך להיות לפחות בעוד שעתיים.");
+  expect(says({})).toBe("אפשר להזיז אימון עם אור. המועד החדש נשמר מיד ומחכה לאישור של אור.");
+  expect(says({ horizon_days: 14, min_lead_minutes: 120 })).toBe("אפשר להזיז אימון עם אור, עד שבועיים קדימה. המועד החדש נשמר מיד ומחכה לאישור של אור. המועד החדש צריך להיות לפחות בעוד שעתיים.");
   expect(says({ horizon_days: 14 }, true)).not.toContain("שבועיים");
   // Under the signed terms the 48 hours take the place of the notice.
   expect(says({ cancel_notice_minutes: 60 }, false, true)).not.toContain("לבטל עד");
   expect(says({ cancel_notice_minutes: 60 }, false, true)).toContain("48 השעות");
   expect(says({ cancel_notice_minutes: 60 })).toContain("לבטל עד שעה");
+});
+
+test("a length is a whole number of minutes from a quarter of an hour to four hours", () => {
+  const ok = (lengths: unknown) => bookingChange.safeParse({ type: "lengths", lengths }).success;
+  expect([[15], [240], [47, 60]].every(ok)).toBe(true);
+  expect([[], [14], [241], [45.5], ["60"], Array.from({ length: 11 }, (_, i) => 20 + i)].some(ok)).toBe(false);
 });

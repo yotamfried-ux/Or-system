@@ -10,8 +10,8 @@ import "./calendar.css";
 
 export const metadata = { title: "לוח שנה" };
 
-// w: a day inside the range. new, d, rel: the booking panel with what is known already. group: the panel of a group.
-type Params = { w?: string; view?: string; new?: string; d?: string; rel?: string; group?: string };
+// w: a day inside the range. new, d, rel: the booking panel with what is known already. group, item: the panel of a group or of one workout.
+type Params = { w?: string; view?: string; new?: string; d?: string; rel?: string; group?: string; item?: string };
 const isDay = (v: unknown): v is string => typeof v === "string" && /^[1-9]\d{3}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && addDaysIso(v, 0) === v;
 
 export default async function CoachCalendar({ searchParams }: { searchParams: Promise<Params> }) {
@@ -25,11 +25,13 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
     const [rules, items, names] = [await loadRules(db), await loadEntries(db, coach.userId, days[0], days[days.length - 1]), await loadNames(db, coach.userId)];
     return { group, day, days, rules, items, names };
   });
-  const open: Open = data.group ? { type: "group", id: data.group.id }
+  const item = isUuid(sp.item) ? data.items.entries.find((e) => e.type === "workout" && e.id === sp.item) : undefined;
+  const open: Open = data.group ? { type: "group", id: data.group.id } : item ? { type: "item", id: item.id }
     : sp.new === "1" || isUuid(sp.rel) ? { type: "new", day: isDay(sp.d) ? sp.d : data.days.includes(today) ? today : data.day, rel: isUuid(sp.rel) ? sp.rel : undefined } : null;
   return (
     <>
       {isUuid(sp.group) && !data.group && <p className="banner banner--info" role="status" style={{ marginBottom: 16 }}><Icon name="info" />האימון הקבוצתי לא נמצא.</p>}
+      {isUuid(sp.item) && !item && <p className="banner banner--info" role="status" style={{ marginBottom: 16 }}><Icon name="info" />האימון לא נמצא בשבוע הזה. ייתכן שהמועד שלו השתנה מאז.</p>}
       <Board view={view} day={data.day} days={data.days} today={today} entries={data.items.entries} more={data.items.more} names={data.names} rules={data.rules} open={open} />
     </>
   );

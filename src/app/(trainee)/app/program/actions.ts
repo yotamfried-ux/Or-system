@@ -14,7 +14,7 @@ async function change(id:string,revision:number,replacement:string|null,confirm:
   } catch(error) {
     return toActionError(error as {code?:string;message?:string});
   }
-  revalidatePath("/app/calendar");
+  revalidatePath("/app/program");
   revalidatePath("/app");
   revalidatePath("/app/account");
   return {ok:true,data:null};

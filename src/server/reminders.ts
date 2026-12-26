@@ -7,7 +7,7 @@ const identity = { uid: null, role: "or_identity" } as const;
 
 /** What the database says that a waiting message is about, read at the moment of sending (auth.reminder_content). */
 type Reminder = { kind: "workout" | "checkin" | "weight" | "circumferences" | "photos"; id: string | null; at: string | null; self: boolean };
-type Change = { kind: "moved" | "cancelled" | "restored"; id: string; was: string; wasTimed: boolean; at: string; timed: boolean; self: boolean };
+type Change = { kind: "moved" | "cancelled" | "restored"; id: string; was: string; wasTimed: boolean; at: string; timed: boolean; self: boolean; /** A move that the trainee asked for and Or did not approve. */ declined?: boolean };
 export type ReminderContent = { email: string; user: string } & { items: (Reminder | Change)[] };
 export type ComposedMail = { to: string; subject: string; text: string; unsubscribe: string | null };
 
@@ -63,7 +63,7 @@ function reminders(items: Reminder[], origin: string, now: Date, off: string) {
     subjects.push("הגיע הזמן למדידה");
   }
   const subject = subjects.length === 1 || workouts.length ? subjects[0] : "שני דברים קטנים מחכים לך";
-  const change = workouts.length ? "\nהמועד לא מתאים? כדאי לעדכן מראש, בלוח השנה או בהודעה לאור." : "";
+  const change = workouts.length ? "\nהמועד לא מתאים? כדאי לעדכן מראש, בלשונית התוכנית או בהודעה לאור." : "";
   return { subject, text: `היי,\n\n${lines.join("\n\n")}\n\n${links.map(([label, path]) => `${label}: ${origin}${path}`).join("\n\n")}\n${change}\n\nלהפסקת התזכורות: ${off}\n` };
 }
 
@@ -71,19 +71,21 @@ function changes(all: Change[], origin: string) {
   const count = (kind: Change["kind"]) => all.filter((x) => x.kind === kind).length;
   const one = (x: Change) => {
     // In a list each line begins with the old time, so that the days are easy to scan.
-    if (all.length > 1) return `${when(x.was, x.wasTimed)} ${x.kind === "cancelled" ? "בוטל" : x.kind === "restored" ? "חזר ללוח השנה" : `עבר ל${when(x.at, x.timed)}`}.`;
+    const refused = x.kind === "moved" && x.declined;
+    if (refused) return `המעבר ל${when(x.was, x.wasTimed)} לא אושר. האימון נשאר ב${when(x.at, x.timed)}.`;
+    if (all.length > 1) return `${when(x.was, x.wasTimed)} ${x.kind === "cancelled" ? "בוטל" : x.kind === "restored" ? "חזר לתוכנית" : `עבר ל${when(x.at, x.timed)}`}.`;
     const it = x.self ? "האימון" : "האימון עם אור";
     if (x.kind === "cancelled") return `${it} ב${when(x.was, x.wasTimed)} בוטל.`;
-    if (x.kind === "restored") return `${it} ב${when(x.at, x.timed)} חזר ללוח השנה.`;
+    if (x.kind === "restored") return `${it} ב${when(x.at, x.timed)} חזר לתוכנית.`;
     return `${it} שהיה ב${when(x.was, x.wasTimed)} עבר ל${when(x.at, x.timed)}.`;
   };
   const single = all.length === 1 ? all[0] : null;
-  const subject = single ? { moved: "אור הזיזה את האימון שלך", cancelled: "אור ביטלה אימון שלך", restored: "האימון שלך חזר ללוח" }[single.kind]
-    : count("moved") === all.length ? `אור הזיזה ${all.length} אימונים שלך`
+  const subject = single?.kind === "moved" && single.declined ? "האימון שלך נשאר במועד הקודם" : single ? { moved: "אור הזיזה את האימון שלך", cancelled: "אור ביטלה אימון שלך", restored: "האימון שלך חזר לתוכנית" }[single.kind]
+    : count("moved") === all.length && !all.some((x) => x.declined) ? `אור הזיזה ${all.length} אימונים שלך`
     : count("cancelled") === all.length ? `אור ביטלה ${all.length} אימונים שלך` : "אור עדכנה את האימונים שלך";
   const lines = all.slice(0, shown).map(one);
-  if (all.length > shown) lines.push(`ועוד ${all.length - shown}. כל המועדים מופיעים בלוח השנה.`);
-  const link = single && single.kind !== "cancelled" ? `לפרטי האימון: ${origin}/app/workout/${single.id}` : `ללוח השנה: ${origin}/app/calendar`;
+  if (all.length > shown) lines.push(`ועוד ${all.length - shown}. כל המועדים מופיעים בתוכנית.`);
+  const link = single && single.kind !== "cancelled" ? `לפרטי האימון: ${origin}/app/workout/${single.id}` : `לתוכנית: ${origin}/app/program`;
   const end = count("cancelled") === all.length ? "יש שאלה? אפשר לכתוב לאור בהודעות." : "המועד לא מתאים? אפשר לכתוב לאור בהודעות.";
   return { subject, text: `היי,\n\n${lines.join("\n\n")}\n\n${link}\n\n${end}\n` };
 }
