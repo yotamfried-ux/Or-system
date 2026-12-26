@@ -179,6 +179,9 @@ export const ALERTS: Record<string, (id: string, dedupe: string | null) => { tex
   checkin_low_score: (id, key) => ({ text: "ציון 1–2 בשאלון המעקב", step: [checkin(id, key), "לשאלון"] }),
   chat_message: (id) => ({ text: "הודעה מחכה לתשובה", step: steps.answer(id) }),
   move_waiting: moveRequest, booking_moved: booking, booking_cancelled: booking,
+  // group:<workout>:<time>:<request>
+  group_asked: (_, key) => { const at = new Date(Number(key?.split(":")[2]) * 1000);
+    return { text: `בקשה להצטרף לאימון קבוצתי: ${slot(at)}`, step: [`/coach/calendar?w=${localDate(at)}&group=${subject(key)}`, "לאישור"] }; },
 };
 /** Alerts that say the same as a rule of the contact list, and count only when that rule does not speak. */
 const LATE: Record<string, { rule: Rule; text: string }> = {

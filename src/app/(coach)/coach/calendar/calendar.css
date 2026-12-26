@@ -117,3 +117,5 @@
 .cal-panel .num, .cal-panel bdi.num { white-space: nowrap; }
 .cal-panel .banner { flex-wrap: wrap; align-items: center; }
 @media (prefers-reduced-motion: no-preference) { .tg__spot { transition: top 80ms var(--ease); } }
+.cal-cap { width: 104px; }
+.cal-panel__top .iconbtn { flex: none; }

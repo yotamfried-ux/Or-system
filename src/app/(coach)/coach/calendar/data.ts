@@ -16,6 +16,8 @@ export type Entry = {
   open: boolean;
   /** The trainee moved it, and the coach has not answered yet: when it was before. */
   was: string | null;
+  /** People who asked to join a group and wait for the coach. */
+  asks: number;
 };
 export type Person = {
   rel: string; name: string; kind: Kind;
@@ -23,7 +25,11 @@ export type Person = {
   lastTime: string | null;
   programs: { id: string; name: string; last: { key: string; time: string | null } | null; workouts: { key: string; name: string }[] }[];
 };
-export type Rules = { hours?: Hours; closed: string[]; minutes: number; lengths: number[]; capacity: number | null };
+export type Rules = { hours?: Hours; closed: string[]; minutes: number; lengths: number[]; capacity: number | null;
+  /** How the last group workout was opened, to start the next one from. */
+  last: SignUp };
+/** Who may sign up: nobody, everybody with a group membership, or those the coach approves. Without a number the general rule holds. */
+export type SignUp = { signUp: "open" | "approval" | null; capacity: number | null };
 
 const LIMIT = 1000;
 const place = (at: Date) => ({ day: localDate(at), start: minuteOf(formatTime(at)) });
@@ -31,7 +37,8 @@ const place = (at: Date) => ({ day: localDate(at), start: minuteOf(formatTime(at
 export async function loadRules(db: PoolClient): Promise<Rules> {
   const { rows: [r] } = await db.query<{ s: { session_minutes?: number; session_lengths?: number[]; exception_dates?: string[]; modes?: { personal?: { availability?: Hours }; group?: { capacity?: number | null } } } | null }>(
     "select business_settings_v1('booking')#>'{current,settings}' as s");
-  return { hours: r?.s?.modes?.personal?.availability, closed: r?.s?.exception_dates ?? [], ...usualLengths(r?.s), capacity: r?.s?.modes?.group?.capacity ?? null };
+  const { rows: [last] } = await db.query<SignUp>("select sign_up as \"signUp\",capacity from group_sessions where coach_id=auth.uid() order by created_at desc,id limit 1");
+  return { last: last ?? { signUp: null, capacity: null }, hours: r?.s?.modes?.personal?.availability, closed: r?.s?.exception_dates ?? [], ...usualLengths(r?.s), capacity: r?.s?.modes?.group?.capacity ?? null };
 }
 
 export async function loadEntries(db: PoolClient, coachId: string, from: string, to: string): Promise<{ entries: Entry[]; more: boolean }> {
@@ -50,14 +57,15 @@ export async function loadEntries(db: PoolClient, coachId: string, from: string,
       case when c.state='cancelled' then or_private.calendar_restorable(c.id) end as stays
     from visible c left join profiles p on p.id=c.trainee_id left join program_assignments a on a.id=c.assignment_id
     order by c.scheduled_at,c.id`, [range.from, range.to, coachId]);
-  const { rows: groups } = await db.query<{ id: string; label: string; at: Date; minutes: number; state: string; revision: number; members: string[]; done: boolean; unmarked: boolean }>(`
+  const { rows: groups } = await db.query<{ id: string; label: string; at: Date; minutes: number; state: string; revision: number; members: string[]; done: boolean; unmarked: boolean; asks: number }>(`
     select g.id,g.label,g.scheduled_at as at,g.duration_minutes as minutes,g.state,g.revision::int,
       array(select gp.relationship_id::text from group_session_participants gp where gp.group_session_id=g.id and gp.removed_at is null) as members,
       exists(select 1 from group_session_participants gp join calendar_workouts c on c.id=gp.calendar_workout_id
         where gp.group_session_id=g.id and gp.removed_at is null and c.state in ('completed','partial')) as done,
       exists(select 1 from group_session_participants gp join calendar_workouts c on c.id=gp.calendar_workout_id
-        where gp.group_session_id=g.id and gp.removed_at is null and c.assignment_id is null and c.state='planned' and c.missed_at is null) as unmarked
-    from group_sessions g where g.coach_id=$1 and g.scheduled_at>=$2 and g.scheduled_at<$3 order by g.scheduled_at,g.id limit 300`, [coachId, range.from, range.to]);
+        where gp.group_session_id=g.id and gp.removed_at is null and c.assignment_id is null and c.state='planned' and c.missed_at is null) as unmarked,coalesce(q.n,0) as asks
+    from group_sessions g left join (select group_id,count(*)::int as n from or_private.group_requests_of() where state='asked' group by group_id) q on q.group_id=g.id
+    where g.coach_id=$1 and g.scheduled_at>=$2 and g.scheduled_at<$3 order by g.scheduled_at,g.id limit 300`, [coachId, range.from, range.to]);
   const today = localDate(new Date());
   const shown = (state: string, day: string, open: boolean, missed: boolean) => state !== "planned" ? state : missed ? "missed" : day >= today ? state : open ? "unmarked" : "missed";
   return {
@@ -65,9 +73,9 @@ export async function loadEntries(db: PoolClient, coachId: string, from: string,
     entries: [
       ...groups.map((g): Entry => { const p = place(g.at); return { ...p, id: g.id, type: "group", members: g.members, minutes: g.minutes, hasTime: true, kind: "coach", name: g.label, workout: "",
         state: g.state === "planned" && g.done ? "completed" : g.state === "planned" && p.day < today && g.members.length > 0 ? g.unmarked ? "unmarked" : "missed" : g.state, revision: g.revision, rel: null, series: false, people: g.members.length,
-        stays: g.state === "cancelled" ? "אימון קבוצתי שבוטל לא חוזר. אפשר לקבוע חדש." : null, record: null, key: null, open: false, was: null }; }),
+        stays: g.state === "cancelled" ? "אימון קבוצתי שבוטל לא חוזר. אפשר לקבוע חדש." : null, record: null, key: null, open: false, was: null, asks: g.asks }; }),
       ...rows.slice(0, LIMIT).map((x): Entry => { const p = place(x.at); return { ...p, id: x.id, type: "workout", members: [x.rel], minutes: x.minutes, hasTime: x.has_time, kind: x.kind, name: x.name, workout: x.workout,
-        state: shown(x.state, p.day, x.open, x.missed), revision: x.revision, rel: x.rel, series: x.series, people: 0, stays: x.stays && messageOf(x.stays), record: x.open ? null : recordHref(x.rel, x.id, x.state), key: x.key, open: x.open, was: x.was && x.was.toISOString() }; }),
+        state: shown(x.state, p.day, x.open, x.missed), revision: x.revision, rel: x.rel, series: x.series, people: 0, stays: x.stays && messageOf(x.stays), record: x.open ? null : recordHref(x.rel, x.id, x.state), key: x.key, open: x.open, was: x.was && x.was.toISOString(), asks: 0 }; }),
     ].sort((a, b) => a.day.localeCompare(b.day) || a.start - b.start || a.id.localeCompare(b.id)),
   };
 }
@@ -102,6 +110,10 @@ export async function findPeople(db: PoolClient, coachId: string, q: string, rel
 
 export type GroupDetails = {
   id: string; label: string; revision: number; state: string; ahead: boolean; started: boolean; capacity: number | null;
+  /** What was set for this workout itself. */
+  own: SignUp;
+  /** Asked, or offered a place, or waiting: in the order they came. */
+  requests: { id: string; rel: string; name: string; state: "asked" | "offered" | "waiting"; until: string | null }[];
   people: { id: string; rel: string; name: string; workout: string; state: string; revision: number; open: boolean; missed: boolean; record: string | null }[];
   options: Joiner[];
 };
@@ -120,8 +132,8 @@ export async function loadJoiners(db: PoolClient, coachId: string, at: Date | st
 }
 
 export async function loadGroup(db: PoolClient, id: string, coachId: string): Promise<(GroupDetails & { at: Date }) | null> {
-  const { rows: [group] } = await db.query<{ id: string; label: string; at: Date; state: string; revision: number }>(
-    "select id,label,scheduled_at as at,state,revision::int from group_sessions where id=$1 and coach_id=$2", [id, coachId]);
+  const { rows: [group] } = await db.query<{ id: string; label: string; at: Date; state: string; revision: number; sign_up: SignUp["signUp"]; capacity: number | null }>(
+    "select id,label,scheduled_at as at,state,revision::int,sign_up,capacity from group_sessions where id=$1 and coach_id=$2", [id, coachId]);
   if (!group) return null;
   const { rows: people } = await db.query<{ id: string; rel: string; name: string; workout: string; state: string; revision: number; open: boolean; missed: boolean }>(`
     select c.id,gp.relationship_id as rel,coalesce(p.display_name,'מתאמנת') as name,c.state,c.revision::int,c.assignment_id is null as open,c.missed_at is not null as missed,${workoutName("a", "c")} as workout
@@ -131,7 +143,10 @@ export async function loadGroup(db: PoolClient, id: string, coachId: string): Pr
     where gp.group_session_id=$1 and gp.removed_at is null order by name,c.id`, [id]);
   const { rows: [policy] } = await db.query<{ capacity: number | null }>(
     "select (business_settings_v1('booking')#>>'{current,settings,modes,group,capacity}')::int as capacity");
-  return { ...group, ahead: group.at > new Date(), started: people.some((x) => x.missed || !["planned", "cancelled"].includes(x.state)), capacity: policy?.capacity ?? null,
+  const { rows: requests } = await db.query<GroupDetails["requests"][number] & { until: Date | null }>("select id,rel,name,state,offer_until as until from or_private.group_requests_of(array[$1::uuid]) order by line", [id]);
+  const { sign_up: signUp, capacity, ...base } = group;
+  return { ...base, own: { signUp, capacity }, requests: requests.map((x) => ({ ...x, until: x.until && new Date(x.until).toISOString() })), ahead: group.at > new Date(), started: people.some((x) => x.missed || !["planned", "cancelled"].includes(x.state)), capacity: capacity ?? policy?.capacity ?? null,
     people: people.map((x) => ({ ...x, record: x.open ? null : recordHref(x.rel, x.id, x.state) })),
-    options: await loadJoiners(db, coachId, group.at, id) };
+    // Whoever asked is answered above, and not added again below.
+    options: (await loadJoiners(db, coachId, group.at, id)).filter((o) => !requests.some((x) => x.state === "asked" && x.rel === o.rel)) };
 }

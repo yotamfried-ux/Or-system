@@ -151,12 +151,12 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
     with ranked as (
       select k.kind,n.id,n.relationship_id,n.created_at,n.dedupe_key,
              (row_number() over (partition by k.kind,n.relationship_id order by n.created_at desc,n.id)-1)
-               / case when n.kind in ('pain_reported','checkin_pain','booking_moved','booking_cancelled') then 1 else 50 end as batch
+               / case when n.kind in ('pain_reported','checkin_pain','booking_moved','booking_cancelled','group_asked') then 1 else 50 end as batch
       from notifications n join coach_trainees t on t.id=n.relationship_id
       cross join lateral (select case when n.kind in ('workout_completed','workout_partial') then 'workout_finished' else n.kind end as kind) k
       where n.read_at is null and (n.snoozed_until is null or n.snoozed_until<=now()) and n.recipient_id=t.coach_id and t.active
         and (n.kind not in ('workout_completed','workout_partial') or n.created_at>now()-interval '14 days')
-        and n.kind in ('chat_message','workout_completed','workout_partial','pain_reported','checkin_pain','checkin_low_score','checkin_overdue','self_signup_ready','inactivity','health_declared','certificate_attached','booking_moved','booking_cancelled')
+        and n.kind in ('chat_message','workout_completed','workout_partial','pain_reported','checkin_pain','checkin_low_score','checkin_overdue','self_signup_ready','inactivity','health_declared','certificate_attached','booking_moved','booking_cancelled','group_asked')
         and (not $4::boolean or n.kind in ('pain_reported','checkin_pain'))
     ), candidates as materialized (
       select kind, relationship_id, max(created_at) as created_at,
@@ -164,7 +164,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
              (array_agg(dedupe_key order by created_at desc,id))[1] as dedupe,
              null::date as ends,null::integer as remaining,
              case kind when 'pain_reported' then 0 when 'checkin_pain' then 0
-                       when 'chat_message' then 1 when 'checkin_low_score' then 1 when 'health_declared' then 1 when 'certificate_attached' then 1 when 'booking_moved' then 2 when 'booking_cancelled' then 2 when 'self_signup_ready' then 3 when 'workout_finished' then 5 else 4 end as priority
+                       when 'chat_message' then 1 when 'checkin_low_score' then 1 when 'health_declared' then 1 when 'certificate_attached' then 1 when 'booking_moved' then 2 when 'booking_cancelled' then 2 when 'group_asked' then 2 when 'self_signup_ready' then 3 when 'workout_finished' then 5 else 4 end as priority
       from ranked group by kind,relationship_id,batch
       union all
       select 'ending',m.relationship_id,null,
@@ -220,6 +220,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
       case "health_declared": case "certificate_attached": return {...base,kind:"health_clearance",what:said!.text,...go};
       // A request is answered in the calendar, so it cannot be marked as done here.
       case "booking_moved": case "booking_cancelled": return {...base,kind:"booking",what:said!.text,...go,...(n.waiting?{answer:true}:{})};
+      case "group_asked": return {...base,kind:"booking",what:said!.text,...go,answer:true};
       case "self_signup_ready": return {...base,kind:"new_signup",what:"נרשמה בעצמה והשלימה את שאלון ההיכרות · ממתינה לבחירת מסלול",
         href:profile+"?tab=membership",action:"לבחירת מסלול"};
       case "inactivity": return {...base,kind:"inactivity",what:"ללא פעילות בתקופת המעקב",
