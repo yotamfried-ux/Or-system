@@ -62,19 +62,17 @@ export async function stateContrast(page: Page, label: string, pressed = false):
     // A focus ring that crosses the tip of a letter is not a background. A background is behind much of the text.
     const doubt = pixels.failures.filter((f) => f.share > 0.15 && !low.has(f.index));
     if (!doubt.length) continue;
-    // A picture of the whole page is taken with the fixed bars across it. What stood behind one is measured again without them.
-    const outside = await page.evaluate((sels) => {
-      const bars = [...document.querySelectorAll<HTMLElement>("body *")].filter((el) => getComputedStyle(el).position === "fixed");
-      const free = sels.map((s) => !bars.some((b) => b.contains(document.querySelector(s))));
-      for (const b of bars) if (!sels.some((s, i) => !free[i] && b.contains(document.querySelector(s)))) b.setAttribute("data-cx-bar", "");
-      return free;
+    // Measured once more. A picture of the whole page is taken with the fixed bars across it, so the bars that hold none of
+    // these stay out of the second one. And the page may have redrawn itself between the colour and the picture.
+    await page.evaluate((sels) => {
+      const all = sels.map((s) => document.querySelector(s));
+      for (const el of document.querySelectorAll<HTMLElement>("body *")) if (getComputedStyle(el).position === "fixed" && !all.some((x) => el.contains(x))) el.setAttribute("data-cx-bar", "");
     }, doubt.map((f) => parts[f.index].sel));
     const hide = await page.addStyleTag({ content: "[data-cx-bar],[data-cx-bar] *{visibility:hidden!important}" });
-    const again = doubt.filter((_, i) => outside[i]), second = again.length ? (await measureContrast(page, again.map((f) => parts[f.index].sel))).failures : [];
+    const second = (await measureContrast(page, doubt.map((f) => parts[f.index].sel))).failures;
     await hide.evaluate((el) => (el as Element).remove());
     await page.evaluate(() => document.querySelectorAll("[data-cx-bar]").forEach((el) => el.removeAttribute("data-cx-bar")));
-    doubt.forEach((f, i) => { if (!outside[i]) add(f.index, f.ratio); });
-    for (const f of second) if (f.share > 0.15) add(again[f.index].index, f.ratio);
+    for (const f of second) if (f.share > 0.15) add(doubt[f.index].index, f.ratio);
   }
   await cdp.detach();
   await style.evaluate((el) => (el as Element).remove());
