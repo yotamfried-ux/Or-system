@@ -241,7 +241,8 @@ export async function handledToday(client: PoolClient): Promise<(HandledItem & {
 
 /** What no single alert says: new people from the site, invitations that ran out, and paying clients with nothing to train by. */
 export async function openEnds(client: PoolClient, owner: boolean, active: number) {
-  const {rows:[r]}=await client.query<{expired:number;unplanned:number;names:{id:string;name:string}[]|null;booked:boolean;program:boolean;invited:boolean}>(`
+  const nothing={rows:[]}, contacts=owner&&active>0&&active<=500;
+  const [{rows:[r]},{rows:[newLeads]},{rows:[requests]},{rows:[facts]}]=await Promise.all([client.query<{expired:number;unplanned:number;names:{id:string;name:string}[]|null;booked:boolean;program:boolean;invited:boolean}>(`
     with bare as (
       select t.id,coalesce(p.display_name,'מתאמנת') as name from coach_trainees t left join profiles p on p.id=t.trainee_id
       where t.active and exists(select from memberships m where m.relationship_id=t.id and m.status='active' and m.starts_on<=$1::date+7)
@@ -252,11 +253,13 @@ export async function openEnds(client: PoolClient, owner: boolean, active: numbe
       exists(select from coach_trainees t where t.coach_id=auth.uid()) or exists(select from or_private.my_invitations()) as invited,
       (select count(*)::int from or_private.my_invitations() i where i.expires_at<=now() and i.expires_at>now()-interval '30 days') as expired,
       (select count(*)::int from bare) as unplanned,
-      (select jsonb_agg(x) from (select id,name from bare order by name,id limit 3) x) as names`,[localDate(new Date())]);
-  const leads=owner?(await client.query<{n:number}>("select (landing_leads_v1('new',0,1)->>'total')::int as n")).rows[0].n:0;
-  const privacy=owner?(await client.query<{n:number}>("select or_private.open_privacy_requests() as n")).rows[0].n:0;
+      (select jsonb_agg(x) from (select id,name from bare order by name,id limit 3) x) as names`,[localDate(new Date())]),
+    owner?client.query<{n:number}>("select (landing_leads_v1('new',0,1)->>'total')::int as n"):nothing,
+    owner?client.query<{n:number}>("select or_private.open_privacy_requests() as n"):nothing,
+    contacts?client.query<{v:ContactFacts}>("select or_private.contact_facts() v"):nothing]);
+  const leads=newLeads?.n??0,privacy=requests?.n??0;
   // Who to contact is worked out in the reports. Here only a line leads to it, without what this page already says by itself.
-  const contact=owner&&active>0&&active<=500?contactsNow((await client.query<{v:ContactFacts}>("select or_private.contact_facts() v")).rows[0].v)
+  const contact=facts?contactsNow(facts.v)
     .filter(c=>c.reasons.some(r=>!["message","ending","checkin","setup"].includes(r.rule))).length:0;
   return {leads,privacy,contact,expired:r.expired,unplanned:r.unplanned,names:r.names??[],
     /** The first steps, until the first workout is planned. */

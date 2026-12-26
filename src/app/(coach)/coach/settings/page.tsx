@@ -22,11 +22,18 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const old = Object.keys(from).find((k) => typeof sp[k] === "string");
   if (old) redirect(`/coach/settings/${from[old]}?${new URLSearchParams(Object.entries(sp).filter((x): x is [string, string] => typeof x[1] === "string"))}`);
-  const [mine, own] = await Promise.all([
-    asUser(async (db) => ({ reminders: await remindersNow(db), tracking: await trackingNow(db) })).catch(() => ({})),
-    s.caps.owner ? asUser(async (db) => ({ hours: await hoursNow(db), moves: await movesNow(db), closed: await closedNow(db), prices: await pricesNow(db) })).catch(() => ({})) : {},
+  const [mine, training, own] = await Promise.all([
+    asUser(async (db) => {
+      const [reminders, tracking] = await Promise.all([remindersNow(db), trackingNow(db)]);
+      return { reminders, tracking };
+    }).catch(() => ({})),
+    trainingNow().catch(() => null),
+    s.caps.owner ? asUser(async (db) => {
+      const [hours, moves, closed, prices] = await Promise.all([hoursNow(db), movesNow(db), closedNow(db), pricesNow(db)]);
+      return { hours, moves, closed, prices };
+    }).catch(() => ({})) : {},
   ]);
-  const value: Partial<Record<Section["key"], React.ReactNode>> = { ...mine, training: await trainingNow().catch(() => null), ...own };
+  const value: Partial<Record<Section["key"], React.ReactNode>> = { ...mine, training, ...own };
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 720, marginInline: "auto", width: "100%" }}>
       <OldAnchor />

@@ -77,29 +77,31 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
     const rels = clients.map((c) => c.relationshipId);
     if (!rels.length) return [];
     const w = weekRange(); const r = localRangeToUtc(w.start, w.end);
-    const members = await client.query<{ relationship_id: string; tier: string; ends_on: Date | string; remaining_sessions: number | null; status: string }>(
-      "select relationship_id, tier, ends_on, remaining_sessions, status from memberships where relationship_id = any($1::uuid[]) and status = 'active'",
-      [rels],
-    );
-    const cal = await client.query<{ relationship_id: string; scheduled_at: Date | string; state: string }>(
-      "select relationship_id, scheduled_at, state from calendar_workouts where relationship_id = any($1::uuid[]) and scheduled_at >= $2 and scheduled_at < $3",
-      [rels, r.from, r.to],
-    );
-    const last = await client.query<{ relationship_id: string; finished_at: Date | string }>(
-      "select distinct on (relationship_id) relationship_id, finished_at from workout_sessions where relationship_id = any($1::uuid[]) and finished_at is not null order by relationship_id, finished_at desc",
-      [rels],
-    );
-    const notes = await client.query<{ relationship_id: string; kind: string }>(
-      "select distinct relationship_id, kind from notifications where read_at is null and kind = any($1::text[]) and relationship_id = any($2::uuid[])",
-      [["pain_reported", "checkin_pain", "checkin_low_score"],rels],
-    );
-    const checkins = await client.query<{ relationship_id: string; status: string; scheduled_date: Date | string }>(
-      "select distinct on (relationship_id) relationship_id, status, scheduled_date from checkins where relationship_id = any($1::uuid[]) and status <> 'submitted' order by relationship_id,scheduled_date",
-      [rels],
-    );
-    const { rows: sched } = await client.query<{ relationship_id: string | null; tier: string | null; cadence: string; anchor_date: Date | string; enabled: boolean }>(
-      "select relationship_id, tier, cadence, anchor_date, enabled from checkin_schedules where (relationship_id is null or relationship_id=any($1::uuid[]))",[rels],
-    );
+    const [members, cal, last, notes, checkins, { rows: sched }] = await Promise.all([
+      client.query<{ relationship_id: string; tier: string; ends_on: Date | string; remaining_sessions: number | null; status: string }>(
+        "select relationship_id, tier, ends_on, remaining_sessions, status from memberships where relationship_id = any($1::uuid[]) and status = 'active'",
+        [rels],
+      ),
+      client.query<{ relationship_id: string; scheduled_at: Date | string; state: string }>(
+        "select relationship_id, scheduled_at, state from calendar_workouts where relationship_id = any($1::uuid[]) and scheduled_at >= $2 and scheduled_at < $3",
+        [rels, r.from, r.to],
+      ),
+      client.query<{ relationship_id: string; finished_at: Date | string }>(
+        "select distinct on (relationship_id) relationship_id, finished_at from workout_sessions where relationship_id = any($1::uuid[]) and finished_at is not null order by relationship_id, finished_at desc",
+        [rels],
+      ),
+      client.query<{ relationship_id: string; kind: string }>(
+        "select distinct relationship_id, kind from notifications where read_at is null and kind = any($1::text[]) and relationship_id = any($2::uuid[])",
+        [["pain_reported", "checkin_pain", "checkin_low_score"],rels],
+      ),
+      client.query<{ relationship_id: string; status: string; scheduled_date: Date | string }>(
+        "select distinct on (relationship_id) relationship_id, status, scheduled_date from checkins where relationship_id = any($1::uuid[]) and status <> 'submitted' order by relationship_id,scheduled_date",
+        [rels],
+      ),
+      client.query<{ relationship_id: string | null; tier: string | null; cadence: string; anchor_date: Date | string; enabled: boolean }>(
+        "select relationship_id, tier, cadence, anchor_date, enabled from checkin_schedules where (relationship_id is null or relationship_id=any($1::uuid[]))",[rels],
+      ),
+    ]);
     const mByRel = new Map(members.rows.map((x) => [x.relationship_id, x]));
     const lastByRel = new Map(last.rows.map((x) => [x.relationship_id, x]));
     const daySet = new Set(w.days);
