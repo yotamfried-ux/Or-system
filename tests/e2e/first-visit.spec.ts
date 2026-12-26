@@ -1,7 +1,7 @@
 import { test, expect } from "./test";
 import { coachAndTrainee, login } from "./fixtures";
 
-const PAGES = ["/app", "/app/progress", "/app/progress?part=results", "/app/progress?part=photos", "/app/calendar", "/app/messages", "/app/account"];
+const PAGES = ["/app", "/app/progress", "/app/progress?part=results", "/app/progress?part=photos", "/app/calendar", "/app/groups", "/app/messages", "/app/account"];
 
 // A person who has just joined has no membership, program, workout or measurement. Every page still opens.
 test("every trainee page opens for a person who has just joined", async ({ page }) => {

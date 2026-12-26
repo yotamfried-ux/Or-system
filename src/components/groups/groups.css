@@ -1,0 +1,11 @@
+.grp-page { gap: 20px; max-width: 860px; margin-inline: auto; width: 100%; }
+.grp-title { display: flex; align-items: center; gap: 8px; }
+.grp { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.grp__card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.grp__card h2 { margin: 0; font-size: 18px; } .grp__card p { margin: 0; } .grp__card .said:empty { display: none; }
+.grp__seats { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.grp__dots { display: flex; flex-wrap: wrap; gap: 4px; } .grp__dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink-2); } .grp__dots .is-taken { background: var(--ink-2); }
+.grp__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: auto; }
+.grp-link { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; } .grp-link > span { display: grid; min-width: 0; overflow-wrap: anywhere; } .grp-link svg { flex: none; }
+.grp-link.is-offer { background: var(--hi); }
+@media (forced-colors: active) { .grp__dots .is-taken { background: CanvasText; } }

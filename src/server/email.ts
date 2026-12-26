@@ -8,6 +8,7 @@ import tls from "node:tls";
 import { withRequestContext } from "../lib/cloudsql-client";
 import { randomUUID } from "node:crypto";
 import { invitationProof, signed } from "./credentials.mjs";
+import { composeGroupMail, stageGroupMail } from "./group-mail";
 import { composeMoveRequests, stageMoveRequests } from "./move-mail";
 import { composeWaiting, stageReminderMail } from "./reminders";
 
@@ -33,7 +34,8 @@ export type TransactionalEmailKind =
   | "security_notice"
   | "reminder"
   | "workout_change"
-  | "move_request";
+  | "move_request"
+  | "group_notice";
 
 export type ErrorClass = "transient" | "permanent" | "config" | "unknown";
 
@@ -426,7 +428,7 @@ export async function enqueueInTransaction(db:PoolClient,input:Parameters<typeof
 type Written = Pick<OutboxRow, "recipient_email" | "subject" | "body_text"> & { unsubscribe?: string | null };
 async function writeWaiting(row: OutboxRow): Promise<Written | null> {
   const origin = appBaseUrl();
-  const mail = origin && await (row.kind === "move_request" ? composeMoveRequests : composeWaiting)(row.id, origin);
+  const mail = origin && await (row.kind === "move_request" ? composeMoveRequests : row.kind === "group_notice" ? composeGroupMail : composeWaiting)(row.id, origin);
   if (!mail) return null;
   await withRequestContext(identity, (db) => db.query(
     "update auth.email_outbox set recipient_email=$3, subject=$4, body_text=$5 where id=$1 and lease_id=$2",
@@ -489,7 +491,7 @@ async function deliverBatch(limit: number, transportOverride?: EmailTransport | 
   let allOk = true;
   for (const row of claimed) {
     // Reminders and changes get their text now, from what is true now. Nothing left to say: nothing is sent.
-    const written: Written | null = row.kind === "reminder" || row.kind === "workout_change" || row.kind === "move_request" ? await writeWaiting(row) : row;
+    const written: Written | null = row.kind === "reminder" || row.kind === "workout_change" || row.kind === "move_request" || row.kind === "group_notice" ? await writeWaiting(row) : row;
     if (!written || await isStaleToken(row)) {
       const cancelled = await withRequestContext(identity, (db) =>
         db.query(
@@ -691,6 +693,7 @@ export async function deliverPendingAuthEmails(limit = 20): Promise<boolean> {
   await stageInvitationReminders(limit);
   await stageReminderMail();
   await stageMoveRequests();
+  await stageGroupMail();
 
   // Claim one at a time so the scheduler never abandons a batch when
   // its request budget runs out. Leave time for the last send and heartbeat.

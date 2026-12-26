@@ -8,7 +8,7 @@ import { toActionError, type ActionResult } from "@/lib/rpc";
 import { minuteOf, span, validLength, type Kind } from "@/lib/calendar";
 import { addDaysIso, formatDate, formatTime, localDate, localInstant } from "@/lib/dates";
 import { isUuid } from "@/lib/uuid";
-import { findPeople, loadGroup, loadJoiners, type GroupDetails, type Joiner, type Person } from "./data";
+import { findPeople, loadGroup, loadJoiners, type GroupDetails, type Joiner, type Person, type SignUp } from "./data";
 
 export type Scope = "one" | "following" | "all";
 /** What the database needs to put back the rows that one step changed. */
@@ -116,7 +116,7 @@ const asRows = (people: Joining[]) => JSON.stringify(people.map((p) => ({ rel: p
 
 /** T30: a shared slot. Each participant gets her own workout, from her own program when she has one. The group and its
  *  people are booked together or not at all. force: 1 when the coach's own time was already asked about, 2 when theirs was too. */
-export async function bookGroup(input: { requestId: string; label: string; date: string; time: string; minutes: number; people?: Joining[]; force?: number }): Promise<Outcome> {
+export async function bookGroup(input: { requestId: string; label: string; date: string; time: string; minutes: number; people?: Joining[]; signUp?: SignUp; force?: number }): Promise<Outcome> {
   const label = input.label.trim(), when = instant(input.date, input.time);
   if (!label || label.length > 160) return invalid("צריך לתת לקבוצה שם.");
   if ("problem" in when) return invalid(when.problem);
@@ -125,11 +125,25 @@ export async function bookGroup(input: { requestId: string; label: string; date:
   if (!joining(people)) return invalid("אחת המשתתפות לא נמצאה. רענני את העמוד.");
   return command(input.requestId, async (db) => {
     const booked = await db.query("select or_private.calendar_book_group($1,$2,$3,$4,$5) as r", [input.requestId, label, when.at, input.minutes, force >= 1]);
-    if (!people.length || booked.rows[0].r.busy) return booked;
+    if (booked.rows[0].r.busy) return booked;
+    if (input.signUp) await db.query(setSignUp, [input.requestId, null, input.signUp.signUp, input.signUp.capacity]);
+    if (!people.length) return booked;
     const { rows: [{ r }] } = await db.query<{ r: Answer }>("select or_private.calendar_join_group($1,$2::jsonb,$3) as r", [input.requestId, asRows(people), force >= 2]);
     if (r.people) throw new Crowded(r.people);
     return booked;
   });
+}
+
+const setSignUp = "select or_private.calendar_group_sign_up($1,$2,$3,$4) as r";
+/** Who may sign up for a group workout, and how many places it has. */
+export async function changeSignUp(id: string, revision: number, to: SignUp): Promise<Outcome> {
+  return command(id, (db) => db.query(setSignUp, [id, revision, to.signUp, to.capacity]));
+}
+
+/** The answer to a trainee who asked to join. Null takes a refusal back. */
+export async function answerRequest(groupId: string, request: string, approve: boolean | null): Promise<Outcome> {
+  if (!isUuid(request)) return invalid("הבקשה לא נמצאה. רענני את העמוד.");
+  return command(groupId, async (db) => { await db.query("select or_private.group_answer($1,$2)", [request, approve]); return { rows: [{ r: {} }] }; });
 }
 
 export async function changeGroup(input: { id: string; revision: number; date: string; time: string; minutes: number; force?: boolean }): Promise<Outcome> {
