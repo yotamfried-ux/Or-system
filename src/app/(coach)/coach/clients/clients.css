@@ -22,6 +22,7 @@
 .cl-filter[aria-current="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .cl-filter[aria-current="true"] .num { color: #d9e3f1; }
 .cl-table .cl-now { min-width: 210px; max-width: 320px; }
+.cl-fresh p { max-width: 340px; } /* seen whole where the table is wider than the screen */
 .cl-left { display: block; }
 .cl-table td bdi.num { white-space: nowrap; }
 @media (max-width: 760px) { .dtable td:first-child { padding-top: 6px; } .cl-table .cl-now { max-width: none; } .cl-table .cl-fresh { grid-column: 1 / -1; } }
