@@ -6,7 +6,7 @@ import { askNow } from "@/components/chat/live";
 import { Icon } from "@/components/ui/icons";
 import { UndoProvider, useUndo } from "@/components/ui/undo-bar";
 import { attempt } from "@/lib/attempt";
-import { clock, closedParts, lanes, minuteOf, shownHours } from "@/lib/calendar";
+import { SHOW_ITEM, clock, closedParts, lanes, minuteOf, shownHours } from "@/lib/calendar";
 import { addDaysIso, addMonthsIso, dayShort, formatDate, formatTime } from "@/lib/dates";
 import { useMedia } from "@/lib/media-query";
 import type { ActionResult } from "@/lib/rpc";
@@ -19,7 +19,7 @@ export type View = "day" | "week" | "month";
 export type Open = { type: "group" | "item"; id: string } | { type: "new"; day: string; rel?: string } | null;
 type Panel = { type: "item" | "group"; id: string } | { type: "new"; draft: Draft; n: number } | null;
 type Filter = { rel: string; kind: "all" | "coach" | "self"; cancelled: boolean };
-type Props = { view: View | null; day: string; days: string[]; today: string; entries: Entry[]; more: boolean; names: { rel: string; name: string }[]; rules: Rules; open: Open & { asked?: number } | null };
+type Props = { view: View | null; day: string; days: string[]; today: string; entries: Entry[]; more: boolean; names: { rel: string; name: string }[]; rules: Rules; open: Open };
 
 const noon = (day: string) => day + "T12:00:00Z";
 const num = (day: string) => Number(day.slice(8));
@@ -55,11 +55,18 @@ function Calendar({ view, day, days, today, entries: stored, more, names, rules,
   const phone = useMedia("(max-width: 899px)");
   const [filter, setFilter] = useState<Filter>({ rel: "", kind: "all", cancelled: false });
   const count = useRef(1);
-  const first = (o: Open): Panel => o?.type === "new" ? { type: "new", draft: { day: o.day, rel: o.rel }, n: 0 } : o && { type: o.type, id: o.id };
+  const first = (o: Open): Panel => o?.type === "new" ? { type: "new", draft: { day: o.day, rel: o.rel }, n: 0 } : o;
   const [panel, setPanel] = useState<Panel>(() => first(asked));
   // A link inside the application may ask for a panel while this page is already open.
   const wish = asked ? JSON.stringify(asked) : "", [seen, setSeen] = useState(wish);
   if (seen !== wish) { setSeen(wish); if (asked) setPanel(first(asked)); }
+  // The list of requests stands on this page as well. The router does not ask the server again for the address it is on,
+  // so a workout that was opened from there and closed is opened again here.
+  useEffect(() => {
+    const show = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (stored.some((x) => x.id === id)) setPanel({ type: "item", id }); };
+    addEventListener(SHOW_ITEM, show);
+    return () => removeEventListener(SHOW_ITEM, show);
+  }, [stored]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [pending, start] = useTransition();
   const [entries, place] = useOptimistic(stored, (list, to: { id: string; day: string; start: number }) => list.map((e) => e.id === to.id ? { ...e, day: to.day, start: to.start } : e));

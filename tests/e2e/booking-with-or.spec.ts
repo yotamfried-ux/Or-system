@@ -122,8 +122,10 @@ test("a group is booked with its people in one step, with a program and without"
   await expect(panel).toContainText("סימנת 4");
   await auditState(page, "new group with people"); await reflow(page, "new group with people");
   await panel.getByRole("button", { name: "קביעת האימון" }).click();
-  await expect(panel.getByRole("alert")).toContainText(`ל${people[2].name} כבר יש אימון`);
+  await expect(panel.getByRole("alert")).toContainText(`הזמן הזה תפוס אצלך: ${people[2].name}`);
   expect(sql(`select count(*) from group_sessions where coach_id='${coach.id}'`)).toBe("0"); // all or nothing
+  await panel.getByRole("button", { name: "לקבוע בכל זאת" }).click();
+  await expect(panel.getByRole("alert")).toContainText(`ל${people[2].name} כבר יש אימון`);
   await panel.getByRole("button", { name: "לקבוע בכל זאת" }).click();
   await expect(panel).toHaveCount(0);
   const group = page.locator(".ev.is-group");
@@ -231,7 +233,7 @@ test("a trainee moves her workout, and the coach approves or declines it from an
     await expect(dialog(page)).toHaveCount(0);
     expect(row(id)).toBe(`planned coach 60 ${day(9)} 11:00 declined`);
     await expect(wait(page)).toHaveCount(0);
-    await hers.goto("/app/calendar"); await expect(hers.getByRole("region", { name: "בהמשך" })).toContainText("אור לא אישרה את המעבר");
+    await hers.goto("/app/calendar"); await expect(hers.getByRole("region", { name: "בהמשך" })).toContainText("לא אושר");
     await auditState(hers, "a declined move"); await reflow(hers, "a declined move");
   } finally { await hers.context().close(); }
 });

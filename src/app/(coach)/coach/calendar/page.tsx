@@ -23,7 +23,7 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
     const day = isDay(sp.w) ? sp.w : isDay(sp.d) ? sp.d : group ? localDate(group.at) : today;
     const days = view === "month" ? monthDays(day) : weekRange(new Date(day + "T12:00:00Z")).days;
     const [rules, items, names] = [await loadRules(db), await loadEntries(db, coach.userId, days[0], days[days.length - 1]), await loadNames(db, coach.userId)];
-    return { group, day, days, rules, items, names, asked: Date.now() };
+    return { group, day, days, rules, items, names };
   });
   const item = isUuid(sp.item) ? data.items.entries.find((e) => e.type === "workout" && e.id === sp.item) : undefined;
   const open: Open = data.group ? { type: "group", id: data.group.id } : item ? { type: "item", id: item.id }
@@ -32,7 +32,7 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
     <>
       {isUuid(sp.group) && !data.group && <p className="banner banner--info" role="status" style={{ marginBottom: 16 }}><Icon name="info" />האימון הקבוצתי לא נמצא.</p>}
       {isUuid(sp.item) && !item && <p className="banner banner--info" role="status" style={{ marginBottom: 16 }}><Icon name="info" />האימון לא נמצא בשבוע הזה. ייתכן שהמועד שלו השתנה מאז.</p>}
-      <Board view={view} day={data.day} days={data.days} today={today} entries={data.items.entries} more={data.items.more} names={data.names} rules={data.rules} open={open && { ...open, asked: data.asked }} />
+      <Board view={view} day={data.day} days={data.days} today={today} entries={data.items.entries} more={data.items.more} names={data.names} rules={data.rules} open={open} />
     </>
   );
 }

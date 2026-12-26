@@ -79,5 +79,7 @@ export function monthDays(day: string): string[] {
   return Array.from({ length: count }, (_, i) => new Date(+first + i * 86400000).toISOString().slice(0, 10));
 }
 
+/** Asks a calendar that is already on the screen to open the panel of a workout. */
+export const SHOW_ITEM = "calendar:item";
 /** One workout in the calendar, with its panel open. */
 export const itemHref = (id: string, at: Date | string) => `/coach/calendar?w=${localDate(at)}&item=${id}`;

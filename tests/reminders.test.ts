@@ -88,9 +88,9 @@ describe("moves that wait for the coach", () => {
   it("the trainee is told which time was not approved, and which one holds", () => {
     const mail = compose(change("moved", { declined: true }));
     expect(mail.subject).toBe("האימון שלך נשאר במועד הקודם");
-    expect(mail.text).toContain("אור לא אישרה את המעבר ליום רביעי, 30.12 בשעה 18:00. האימון נשאר ביום חמישי, 31.12 בשעה 19:00.");
+    expect(mail.text).toContain("המעבר ליום רביעי, 30.12 בשעה 18:00 לא אושר. האימון נשאר ביום חמישי, 31.12 בשעה 19:00.");
     const both = compose(change("moved", { declined: true }), change("moved"));
     expect(both.subject).toBe("אור עדכנה את האימונים שלך");
-    expect(both.text).toContain("לא אישרה");
+    expect(both.text).toContain("לא אושר");
   });
 });

@@ -24,7 +24,7 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
       <div className="panel stack" style={{ maxWidth: 560, marginInline: "auto", width: "100%" }}>
         <h1 className="display" style={{ fontSize: 30 }}>{w.title}</h1>
         <p className="muted">{formatDate(w.scheduledAt)} · <bdi className="num">{workoutTime(w.scheduledAt)}</bdi></p>
-        {w.open ? <><p>{w.state === "completed" ? "האימון התקיים." : w.state === "cancelled" ? "האימון בוטל." : `האימון נמשך ${lengthText(w.minutes)}. אור מובילה אותו, ולכן אין מה להפעיל כאן.`}</p><Link href="/app/calendar">ללוח השנה</Link></> : <>
+        {w.open ? <><p>{w.state === "completed" ? "האימון התקיים." : w.state === "cancelled" ? "האימון בוטל." : `האימון נמשך ${lengthText(w.minutes)}. האימון בהובלת אור, ולכן אין מה להפעיל כאן.`}</p><Link href="/app/calendar">ללוח השנה</Link></> : <>
         <p>האימון עוד לא התחיל. כשתתחילי, כל התרגילים יופיעו ברשימה אחת והסימונים יישמרו גם בלי חיבור.</p>
         <StartWorkoutButton calendarWorkoutId={id} resume={false} /></>}
         <Link href="/app">חזרה לדף הבית</Link>

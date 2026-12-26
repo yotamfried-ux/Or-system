@@ -70,7 +70,7 @@ function changes(all: Change[], origin: string) {
   const one = (x: Change) => {
     // In a list each line begins with the old time, so that the days are easy to scan.
     const refused = x.kind === "moved" && x.declined;
-    if (refused) return `אור לא אישרה את המעבר ל${when(x.was, x.wasTimed)}. האימון נשאר ב${when(x.at, x.timed)}.`;
+    if (refused) return `המעבר ל${when(x.was, x.wasTimed)} לא אושר. האימון נשאר ב${when(x.at, x.timed)}.`;
     if (all.length > 1) return `${when(x.was, x.wasTimed)} ${x.kind === "cancelled" ? "בוטל" : x.kind === "restored" ? "חזר ללוח השנה" : `עבר ל${when(x.at, x.timed)}`}.`;
     const it = x.self ? "האימון" : "האימון עם אור";
     if (x.kind === "cancelled") return `${it} ב${when(x.was, x.wasTimed)} בוטל.`;

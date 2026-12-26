@@ -5,7 +5,7 @@ import { answerMove, undoCalendar, type Outcome, type UndoRow } from "@/app/(coa
 import { askNow, useMoveRequests, type MoveRequest } from "@/components/chat/live";
 import { Icon } from "@/components/ui/icons";
 import { attempt } from "@/lib/attempt";
-import { itemHref } from "@/lib/calendar";
+import { SHOW_ITEM, itemHref } from "@/lib/calendar";
 import { formatDate, formatTime } from "@/lib/dates";
 import "./move-requests.css";
 
@@ -57,7 +57,7 @@ export function MoveRequests() {
             <button type="button" className="btn btn--sm btn--primary" disabled={pending} onClick={() => answer(m, true)}>אישור<span className="sr-only"> · {m.name}</span></button>
             {failed?.id === m.id && failed.r.code === "busy" ? <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => answer(m, false, true)}>להחזיר בכל זאת</button>
               : <button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => answer(m, false)}>לא לאשר<span className="sr-only"> · {m.name}</span></button>}
-            <Link className="btn btn--sm btn--ghost" href={itemHref(m.id, m.at)} onClick={shrink}>{failed?.id === m.id ? "בחירת מועד אחר" : "ללוח"}<span className="sr-only"> · {m.name}</span></Link>
+            <Link className="btn btn--sm btn--ghost" href={itemHref(m.id, m.at)} onClick={() => { shrink(); dispatchEvent(new CustomEvent(SHOW_ITEM, { detail: m.id })); }}>{failed?.id === m.id ? "בחירת מועד אחר" : "ללוח"}<span className="sr-only"> · {m.name}</span></Link>
           </div></li>)}</ul>}
       </section>}
   </>;

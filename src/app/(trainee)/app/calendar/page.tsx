@@ -58,7 +58,7 @@ export default async function TraineeCalendar({ searchParams }: { searchParams: 
         <div className="tc-row__what"><b>{r.label}</b>
           <span className="meta">{[r.open ? openState(r, date < today) : r.state === "planned" && date < today ? stateLabel.missed : stateLabel[r.state] ?? r.state, r.grouped ? "מפגש קבוצתי" : r.kind === "self" ? "אימון עצמאי" : r.open ? "" : "עם אור"].filter(Boolean).join(", ")}</span>
           {r.move === "waiting" && <span className="tc-row__wait"><Icon name="clock" size={16} />ממתין לאישור של אור</span>}
-          {r.move === "declined" && r.asked && <span className="meta">אור לא אישרה את המעבר ל{formatDate(r.asked, { weekday: "long", day: "numeric", month: "numeric" })}, {formatTime(r.asked)}. האימון נשאר במועד הזה.</span>}
+          {r.move === "declined" && r.asked && <span className="meta">המעבר ל{formatDate(r.asked, { weekday: "long", day: "numeric", month: "numeric" })}, {formatTime(r.asked)} לא אושר. האימון נשאר במועד הזה.</span>}
           {r.grouped && r.state === "planned" && date >= today && <span className="meta">את המועד קובעת אור</span>}</div>
         <div className="row tc-row__acts">
           {!r.open && (finished || r.state === "in_progress" || (r.state === "planned" && date === today)) &&
