@@ -33,12 +33,13 @@ export function useAutosave<T>(initial: T, save: (next: T, saved: T) => Promise<
     if (r.ok) saved.current = r.data;
     return r;
   };
-  const change = (next: T) => {
+  /** Answers whether it was saved. */
+  const change = (next: T): Promise<boolean> => {
     show(next); setError("");
-    line.current = line.current.then(async () => {
+    const done = line.current.then(async () => {
       const before = saved.current;
       const r = await store(next);
-      if (!r.ok) { show(before); return setError(r.message); }
+      if (!r.ok) { show(before); setError(r.message); return false; }
       show(r.data);
       offer({ text: "נשמר", undo: async () => {
         const back = await store(before);
@@ -46,7 +47,10 @@ export function useAutosave<T>(initial: T, save: (next: T, saved: T) => Promise<
         show(back.data);
         return { ok: true, data: null };
       } });
+      return true;
     });
+    line.current = done;
+    return done;
   };
   return { value, change, error: error && <p className="banner banner--urgent" role="alert">{error}</p> };
 }

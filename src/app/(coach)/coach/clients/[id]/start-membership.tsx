@@ -7,6 +7,7 @@ import { startMembership, changePlan } from "./actions";
 import { useOutcome } from "./outcome";
 import { Bidi } from "@/components/ui/bidi";
 import { BASIS, money, offered, priceLine, priceSet, type Offer, type PriceVersion } from "@/lib/price";
+import { Said, type SaidText } from "@/components/ui/said";
 
 export function StartMembership({ relationshipId, offers, today }: { relationshipId: string; offers: Offer[]; today: string }) {
   const router = useRouter(); const [pending, start] = useTransition();
@@ -32,14 +33,14 @@ export function StartMembership({ relationshipId, offers, today }: { relationshi
 
 export function ReplaceMembership({id,revision,plans}:{id:string;revision:number;plans:PriceVersion[]}) {
   const [plan,setPlan]=useState("");
-  const [msg,setMsg]=useState("");
+  const [msg,setMsg]=useState<SaidText>(null);
   const [busy,start]=useTransition();
   const router=useRouter();
   return <form className="stack" onSubmit={event=>{
     event.preventDefault();
     start(async()=>{
       const result=await attempt(() => changePlan(id,revision,plan));
-      setMsg(result.ok?"המסלול עודכן.":result.message);
+      setMsg({ok:result.ok,text:result.ok?"המסלול עודכן.":result.message});
       if(result.ok){setPlan("");router.refresh();}
     });
   }}>
@@ -49,6 +50,6 @@ export function ReplaceMembership({id,revision,plans}:{id:string;revision:number
     </select></label>
     {plan&&<label key={plan}><input required type="checkbox"/> בדקתי את הבקשה ואת תנאי המסלול ואני מאשרת את החלפת המסגרת הפעילה.</label>}
     <button disabled={busy} className="btn btn--primary">אישור מעבר</button>
-    <p role="status">{msg}</p>
+    <Said said={msg}/>
   </form>;
 }

@@ -3,6 +3,7 @@
 import {useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import {decide} from "./decision";
+import { Said, type SaidText } from "@/components/ui/said";
 
 export type Purpose={
   purpose:Parameters<typeof decide>[0]["purpose"]|"service_operation"|"service_notifications";
@@ -12,7 +13,7 @@ export type Purpose={
 
 export function Choice({value,label}:{value:Purpose;label:string}) {
   const [busy,start]=useTransition();
-  const [message,show]=useState("");
+  const [message,show]=useState<SaidText>(null);
   const router=useRouter();
   const {published,decision,active,purpose}=value;
   const withdraw=decision==="granted"||decision==="outdated";
@@ -20,13 +21,13 @@ export function Choice({value,label}:{value:Purpose;label:string}) {
   if(purpose==="service_operation"||purpose==="service_notifications"||value.category==="essential")
     return <li className="priv-row"><span>{label}</span><span className="meta">חלק מהשירות</span></li>;
   const change=(yes:boolean)=>start(async()=>{
-    show("");
+    show(null);
     try {
       const status=await decide({purpose,request:crypto.randomUUID(),grant:yes,notice:yes?published?.id:undefined});
-      show(status==="saved"?(yes?"ההסכמה נשמרה.":"ההסכמה בוטלה."):status==="changed"
+      show({ok:status==="saved",text:status==="saved"?(yes?"ההסכמה נשמרה.":"ההסכמה בוטלה."):status==="changed"
         ?"הנוסח או זמינות השירות השתנו. יש לבדוק את המצב המעודכן לפני בחירה חדשה."
-        :"לא התקבל אישור שמירה. יש לבדוק את המצב המעודכן.");
-    } catch { show("לא התקבל אישור שמירה. יש לבדוק את המצב המעודכן."); }
+        :"לא התקבל אישור שמירה. יש לבדוק את המצב המעודכן."});
+    } catch { show({ok:false,text:"לא התקבל אישור שמירה. יש לבדוק את המצב המעודכן."}); }
     router.refresh();
   });
   return <li className="priv-row">
@@ -42,6 +43,6 @@ export function Choice({value,label}:{value:Purpose;label:string}) {
       </div>
     </details>}
     {withdraw&&<button className="btn btn--quiet" style={{justifySelf:"start",gridColumn:"1 / -1"}} disabled={busy} onClick={()=>change(false)}>ביטול ההסכמה עבור {label}</button>}
-    {message&&<span role="status" style={{gridColumn:"1 / -1"}}>{message}</span>}
+    <Said said={message}/>
   </li>;
 }

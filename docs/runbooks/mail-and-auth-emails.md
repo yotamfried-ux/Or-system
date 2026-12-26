@@ -31,10 +31,12 @@ A coach's invitation is sent as soon as it is created (kind `invite`, key `invit
 
 ## Reminders and changed workouts
 
-The `email_delivery` job also queues and sends two more kinds, with no schedule of their own. `reminder` tells a trainee about a workout (a day before from 09:00, or three hours before), a questionnaire that waits and a measurement that is due. `workout_change` tells about workouts that the coach moved, cancelled or put back. While the job is paused neither is queued or sent.
+The `email_delivery` job also queues and sends two more kinds, with no schedule of their own. `reminder` tells a trainee about a workout (at each of the times that the coach chose), a questionnaire that waits and a measurement that is due. `workout_change` tells about workouts that the coach moved, cancelled or put back. While the job is paused neither is queued or sent.
 
 - The row waits without a text. `auth.reminder_content` answers what is still true when it is claimed, and the text is written then. A message with nothing left to say is `cancelled`.
-- `or_private.mail_items` allows each workout time, questionnaire and measurement once per person, so a job that runs twice changes nothing.
+- Up to five reminders before a workout, for everyone (`or_private.reminder_settings.workout_leads`) or for one trainee (`or_private.trainee_reminders`), as ISO 8601 durations. `P1D` is 09:00 on the day before. `PT2H` is two hours before, and when that is at night, two hours before the night begins.
+- A reminder that could not leave in time is dropped, not sent late: after half of its hours, after its day when it belongs to an earlier day, or once the next reminder of that workout is nearer (`or_private.workout_reminder_times`). This also holds for a workout that was booked late.
+- `or_private.mail_items` allows each reminder of a workout time, questionnaire and measurement once per person, so a job that runs twice changes nothing.
 - A change leaves five minutes after the coach's last change to that trainee, as one message. A change that was undone, a new booking and the trainee's own change are not told.
 - Nothing is queued or claimed in the quiet hours (22:00 to 08:00 in Israel, unless other hours were published).
   One exception: a workout change goes out at night, after the usual five minutes, when the workout begins (old or new time) by two hours after the quiet hours end (10:00). That message holds all of the person's waiting changes. A workout without a clock time never counts.

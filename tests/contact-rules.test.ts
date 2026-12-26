@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDaysIso } from "../src/lib/dates";
-import { contactsNow, LIMITS, RULES, type ContactFacts, type Rule } from "../src/lib/contact-rules";
+import { contactsNow, LIMITS, needsCoach, RULES, situationOf, type ContactFacts, type MoreFacts, type Rule } from "../src/lib/contact-rules";
 
 const today = "2026-12-25", at = (n: number) => addDaysIso(today, n), now = new Date(today + "T10:00:00Z");
 type Person = ContactFacts["people"][number];
@@ -110,5 +110,75 @@ describe("who to contact", () => {
     const paused = { message: { until: at(4), set: hoursAgo(40) } };
     expect(rules({ message: hoursAgo(50), later: paused })).toEqual([]);
     expect(rules({ message: hoursAgo(30), later: paused })).toEqual(["message"]);
+  });
+});
+
+describe("the situation of a trainee", () => {
+  const more = (over: Partial<MoreFacts> = {}): MoreFacts => ({ form: true, tier: "premium", begins: null, booked: { at: at(2) + "T05:30:00Z", alone: true }, unsigned: false, certificate: false, alerts: [], ...over });
+  const now_ = (over: Partial<Person> = {}, extra: Partial<MoreFacts> = {}, owner = true) => {
+    const p = { ...person(over), more: more(extra) };
+    return situationOf(p, { today, closed: [], people: [p] }, owner, now);
+  };
+  const none = { firstStart: null, start: null, until: null, program: false, workouts: [], joined: today };
+
+  it("follows a trainee from joining to training", () => {
+    expect(now_(none, { form: false, tier: null, booked: null })).toMatchObject({ key: "form", tone: "wait", text: "הצטרפות חדשה, שאלון ההיכרות עוד לא מולא", href: "/coach/messages/1" });
+    expect(now_(none, { tier: null, booked: null })).toMatchObject({ key: "membership", tone: "todo", action: "פתיחת מסגרת", href: "/coach/clients/1?tab=membership#term" });
+    expect(now_(none, { tier: null, booked: null }, false).href, "only the owner opens one").toBeUndefined();
+    const started = { firstStart: today, start: today, workouts: [], lastDone: null };
+    expect(now_({ ...started, program: false }, { booked: null })).toMatchObject({ key: "program", tone: "todo", href: "/coach/programs/for/1" });
+    expect(now_(started, { booked: null })).toMatchObject({ key: "unbooked", tone: "todo", text: "לא נקבע אימון הבא", href: "/coach/calendar?new=1&rel=1" });
+    expect(now_(started)).toMatchObject({ key: "booked", tone: "ok", text: "האימון הראשון: יום ראשון, 27.12, 07:30" });
+    expect(now_()).toMatchObject({ key: "booked", tone: "ok", text: "הכול לפי התוכנית. האימון הבא: יום ראשון, 27.12, 07:30", href: `/coach/calendar?view=day&w=${at(2)}` });
+    expect(now_({}, { booked: { at: today + "T15:00:00Z", alone: false } }).text).toContain("היום, 17:00");
+  });
+
+  it("does not ask for a program where workouts are with the coach", () => {
+    expect(now_({ program: false }, { tier: "personal" })).toMatchObject({ key: "booked", tone: "ok" });
+    expect(now_({ program: false }, { tier: "group", booked: null }).key).toBe("unbooked");
+    expect(now_({ program: false }, { tier: "basic" }).key).toBe("program");
+  });
+
+  it("knows a membership that starts later, a freeze and an ended one", () => {
+    const later = { ...none, firstStart: at(5), next: true };
+    expect(now_(later, { begins: at(5), booked: null }).text).toBe("המסגרת מתחילה ב־30.12.2026, ועוד אין תוכנית אימון");
+    expect(now_({ ...later, program: true }, { begins: at(5), booked: null }).text).toBe("המסגרת מתחילה ב־30.12.2026, ועוד לא נקבע אימון");
+    expect(now_({ freezes: [[at(-2), at(6)]] }, { booked: null })).toMatchObject({ key: "frozen", tone: "wait", text: "בהקפאה, חזרה ב־31.12.2026" });
+    expect(now_({ start: null, until: at(-3) }, { tier: null, booked: null })).toMatchObject({ key: "ended", tone: "todo" });
+    expect(now_({ start: null, until: at(-90) }, { tier: null, booked: null })).toMatchObject({ key: "ended", tone: "wait", text: "המסגרת הסתיימה ב־26.9.2026" });
+  });
+
+  it("puts pain first, then what waits for an answer, then the rest", () => {
+    const alerts: MoreFacts["alerts"] = [["chat_message", "chat-message:9"], ["checkin_low_score", "checkin-low-score:8"], ["pain_reported", "pain-report:7"]];
+    expect(now_({ until: at(3) }, { alerts })).toMatchObject({ tone: "urgent", href: "/coach/clients/1?pain=7#pain-7", also: ["המסגרת מסתיימת בעוד 3 ימים, ב־28.12.2026"] });
+    expect(now_({}, { alerts: alerts.slice(0, 2) })).toMatchObject({ key: "checkin_low_score", href: "/coach/clients/1?tab=tracking&checkin=8#cks-t" });
+    expect(now_({ until: at(3) }, { alerts: alerts.slice(0, 1) })).toMatchObject({ key: "message", text: "הודעה מחכה לתשובה", href: "/coach/messages/1" });
+    expect(now_({ message: hoursAgo(50) }, { alerts: alerts.slice(0, 1) }).text).toBe("הודעה בלי תשובה כבר יומיים");
+    expect(now_({}, { alerts: [["checkin_overdue", null]] }).text).toBe("שאלון המעקב לא מולא במועד");
+    expect(now_({}, { alerts: [["booking_moved", `booking:1:2:${Date.parse(at(1) + "T05:30:00Z") / 1000}:${Date.parse(at(3) + "T05:30:00Z") / 1000}`]] })).toMatchObject({ tone: "todo", href: `/coach/calendar?w=${at(3)}` });
+  });
+
+  it("says what the trainee has to bring, and turns to the coach when it holds up the rest", () => {
+    expect(now_({}, { unsigned: true })).toMatchObject({ key: "unsigned", tone: "wait" });
+    expect(now_({}, { certificate: true })).toMatchObject({ key: "certificate", tone: "wait", href: "/coach/clients/1#health" });
+    expect(now_({ owedSince: at(-20) }, { unsigned: true })).toMatchObject({ key: "unsigned", tone: "todo", also: ["תשלום פתוח כבר 20 יום"] });
+  });
+
+  it("counts everybody who is in the contact list, and nobody after it was put off", () => {
+    const cases: [Partial<Person>, Partial<MoreFacts>][] = [[{ ...none, joined: at(-4) }, { form: false, tier: null, booked: null }], [{ ...none, joined: at(-4) }, { tier: null, booked: null }],
+      [{ firstStart: at(-8), start: at(-8), workouts: [] }, {}], [{ firstStart: at(-8), start: at(-8), workouts: [] }, { unsigned: true }], [{ until: at(3) }, {}], [{ sessions: 1 }, { tier: "personal" }],
+      [{ owedSince: at(-20) }, { certificate: true }], [{ start: null, until: at(-90), owedSince: at(-90) }, { tier: null }], [{ workouts: [], lastDone: at(-30) }, {}], [{ checkin: at(-4) }, {}], [{ message: hoursAgo(30) }, {}],
+      [{ freezes: [[at(-2), at(6)]], until: at(9) }, {}]];
+    for (const [over, extra] of cases) {
+      const p = { ...person(over), more: more(extra) }, facts = { today, closed: [], people: [p] }, listed = contactsNow(facts, now);
+      expect(listed, JSON.stringify(over)).toHaveLength(1);
+      expect(needsCoach(situationOf(p, facts, true, now)), JSON.stringify(over)).toBe(true);
+    }
+    expect(needsCoach(now_({ until: at(3), later: { ending: { until: at(5), set: null } } }))).toBe(false);
+    expect(needsCoach(now_({ ...none, later: { setup: { until: at(5), set: null } } }, { tier: null }))).toBe(false);
+  });
+
+  it("never says that all is well without saying what is", () => {
+    for (const s of [now_(), now_(none, { form: false, tier: null, booked: null })]) { expect(s.text).not.toBe("הכול בסדר"); expect(s.text.length).toBeLessThan(80); }
   });
 });

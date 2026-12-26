@@ -1,3 +1,4 @@
+import { rosterSituations } from "@/lib/coach";
 import { asUser } from "@/server/trainee";
 import { sameOrigin } from "@/server/auth";
 // B13–B15: owner-only private export. Authorization, scope validation,
@@ -28,12 +29,20 @@ export async function POST(request: Request) {
   if (!parsed.success) return errorResponse("invalid_export_scope", 400);
 
   if (!session.caps.owner) return errorResponse("owner_required",403);
-  const {id,kind,filters,columns,preview}=parsed.data;
+  const {id,kind,columns,preview}=parsed.data;
   if (!preview) return errorResponse("preview_required",409);
   try {
-    const {rows}=await asUser(client=>client.query<{job:{state?:string}}>(
-      "select or_private.prepare_workbook($1,$2,$3,$4,$5) job",
-      [id,kind,filters,columns,preview===true?null:preview]));
+    const {rows}=await asUser(async client=>{
+      const filters:Record<string,unknown>={...parsed.data.filters};
+      delete filters.attention;
+      // The same people as under "דורשות טיפול" on the screen.
+      if(kind==="customers" && filters.quick==="attention") {
+        const {attention}=await rosterSituations(client,session.userId,true);
+        if(attention) filters.attention=attention;
+      }
+      return client.query<{job:{state?:string}}>("select or_private.prepare_workbook($1,$2,$3,$4,$5) job",
+        [id,kind,filters,columns,preview===true?null:preview]);
+    });
     const job=rows[0].job;
     if(preview===true || job.state!=="generating") return jsonResponse({id,...job});
     // nosemgrep -- owner + immutable scope were validated by prepare_workbook above.

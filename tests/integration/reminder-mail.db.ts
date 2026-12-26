@@ -27,7 +27,7 @@ test("a reminder is written when it is sent, once under parallel runs, and again
     await db.query("insert into program_versions(program_id,version,name,workouts) values ($1,1,'p','[]')", [program]);
     await db.query("commit");
     await db.query("insert into program_assignments(id,relationship_id,program_id,program_version) values ($1,$2,$3,1)", [assignment, rel, program]);
-    await db.query("insert into or_private.reminder_settings(coach_id,workout_lead) values ($1,'hours')", [coach]);
+    await db.query("insert into or_private.reminder_settings(coach_id,workout_leads) values ($1,'{PT3H}')", [coach]);
     await db.query("insert into calendar_workouts(id,relationship_id,assignment_id,workout_key,scheduled_at,time_zone) values ($1,$2,$3,'a',now()+interval '2 hours','Asia/Jerusalem')", [workout, rel, assignment]);
     const rows = async () => (await db.query("select id,status,subject,body_text,idempotency_key from auth.email_outbox where user_id=$1 order by created_at", [trainee])).rows;
 

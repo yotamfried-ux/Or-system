@@ -6,15 +6,6 @@ import { requestDb } from "@/lib/db/server";
 import { toActionError, type ActionResult } from "@/lib/rpc";
 import { asUser } from "@/server/trainee";
 
-export async function setDisplayName(name: string): Promise<ActionResult<null>> {
-  if (!name.trim() || name.trim().length > 120) return { ok: false, code: "invalid", message: "שם לא תקין." };
-  const storeDb = await requestDb();
-  const { error } = await storeDb.rpc("set_display_name_v1", { p_name: name.trim() });
-  if (error) return toActionError(error);
-  revalidatePath("/coach", "layout");
-  return { ok: true, data: null };
-}
-
 /** T33: lead lifecycle new → contacted → closed (close reason optional). */
 export async function setLeadStatus(id:string,changed:string|null,status:"new"|"contacted"|"closed",reason?:string):Promise<ActionResult<null>> {
   try {

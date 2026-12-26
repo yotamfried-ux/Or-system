@@ -68,6 +68,14 @@ a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3
 .panel-title h2 { font-size: 20px; font-weight: 800; }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-bottom: var(--s5); }
 .page-head h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; }
+/* The arrow is as black and as heavy as the title, and a little smaller. Its target is 44px, while its edge stays on the line of the text. */
+.page-title { --title: clamp(28px, 4vw, 44px); --arrow: calc(var(--title) * .8); display: flex; align-items: flex-start; gap: calc(var(--s3) - (44px - var(--arrow)) / 2); }
+.page-title h1 { min-width: 0; font-size: var(--title); overflow-wrap: anywhere; }
+.page-back { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-block: calc((var(--title) * 1.1 - 44px) / 2); margin-inline-start: calc((var(--arrow) - 44px) / 2); border-radius: 999px; color: var(--ink);
+  transition: background-color var(--t-state) var(--ease); }
+.page-back:hover { background: var(--sky); }
+.page-back svg { width: var(--arrow); height: var(--arrow); fill: none; stroke: currentColor; stroke-width: 3.6; }
+[dir="ltr"] .page-back svg { scale: -1 1; }
 .page-head p { color: var(--ink-2); margin-top: 4px; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list > li { border-top: 1px solid var(--line); }
@@ -137,6 +145,8 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 
 /* ---------------------------------------------------------------- tabs */
 .tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: var(--s4); scrollbar-width: none; }
+/* A mouse cannot push a row sideways, so there the row wraps and nothing is hidden. */
+@media (hover: hover) and (pointer: fine) { .tabs { flex-wrap: wrap; overflow-x: visible; } }
 .tabs a, .tabs button { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; text-decoration: none; color: var(--ink-2); font-weight: 600; border: 0; background: transparent; border-bottom: 3px solid transparent; white-space: nowrap; }
 .tabs [aria-current="page"], .tabs [aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 
@@ -322,8 +332,20 @@ input[type="password"]::-ms-clear {
 .pain-reply__notes { font-size: 17px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .pain-reply .field label { color: var(--ink); }
 
+/* What a press did: a line of its own, in a row, a grid or a form. Empty, it takes no room and no gap. */
+.said { flex: 1 0 100%; grid-column: 1 / -1; min-width: 0; }
+.said:empty { position: absolute; }
+.said > p { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.said > p > span { min-width: 0; overflow-wrap: anywhere; }
+.said svg { flex: none; margin-top: 3px; }
+.said__ok { color: var(--ok); } .said__no { color: var(--urgent); }
+.busy { display: grid; }
+.busy > * { grid-area: 1 / 1; text-align: center; }
+.busy > [aria-hidden] { visibility: hidden; }
 /* What was just done, and the way back. Above the bottom bar. */
+.undo-region { position: absolute; } /* outside the row it was written in: it adds no gap */
 .undo-bar { position: fixed; z-index: 45; inset-inline: 12px; bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom) + 12px); max-width: 480px; margin-inline: auto; display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 18px; background: var(--primary); color: #fff; box-shadow: var(--shadow); font-weight: 600; }
+.undo-bar > svg { flex: none; }
 .undo-bar > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .undo-bar__x { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: 999px; }
 

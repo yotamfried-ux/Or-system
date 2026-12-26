@@ -1,5 +1,6 @@
 import { isUuid } from "@/lib/uuid";
 import Link from "next/link";
+import { PageTitle } from "@/components/ui/page-title";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { coachClientById } from "@/lib/coach";
@@ -28,7 +29,7 @@ export default async function CoachThread({ params,searchParams }: { searchParam
   return (
     <div className="stack" style={{ gap: 12, maxWidth: 860, marginInline: "auto", width: "100%" }}>
       <header className="page-head">
-        <div><p className="meta"><Link href="/coach/messages">הודעות</Link></p><h1>שיחה עם <bdi>{c.name}</bdi></h1>{next && <p className="meta">האימון הבא: <Link href={`/coach/clients/${id}?tab=training`}><bdi>{next.name}</bdi>, {formatDate(next.at, { weekday: "short", day: "numeric", month: "numeric" })} <bdi className="num">{workoutTime(next.at)}</bdi></Link></p>}</div>
+        <div><PageTitle parent="/coach/messages">שיחה עם <bdi>{c.name}</bdi></PageTitle>{next && <p className="meta">האימון הבא: <Link href={`/coach/clients/${id}?tab=training`}><bdi>{next.name}</bdi>, {formatDate(next.at, { weekday: "short", day: "numeric", month: "numeric" })} <bdi className="num">{workoutTime(next.at)}</bdi></Link></p>}</div>
         <Link className="btn btn--quiet" href={`/coach/clients/${id}`}><Icon name="user" />לפרופיל</Link>
       </header>
       <SuggestionCard items={suggestions} relationshipId={id} />

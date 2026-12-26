@@ -14,7 +14,7 @@ assert.equal(process.env.GITHUB_ACTIONS,"true");
 assert.equal(new URL(runtime).username,"or_runtime");
 registerHooks({
   resolve(specifier,ctx,next) {
-    const local=["./resend-webhook","./app-origin","./reminders","../lib/cloudsql-client","../lib/dates"];
+    const local=["./resend-webhook","./app-origin","./reminders","./move-mail","../lib/cloudsql-client","../lib/dates"];
     return next(local.includes(specifier)?specifier+".ts":specifier,ctx);
   }
 });

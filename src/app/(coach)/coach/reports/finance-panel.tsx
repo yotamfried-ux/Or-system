@@ -6,6 +6,7 @@ import { useLedgerOperation } from "./use-ledger-operation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { recordPaymentAction, recordRefundAction, reverseLedgerEntryAction } from "./actions";
+import { Said } from "@/components/ui/said";
 
 export interface ClientOption {
   relationship_id: string;
@@ -221,7 +222,7 @@ export function RecordPaymentForm({
         <button type="submit" className="btn btn--primary" disabled={pending || searching || operation.locked}>
           {pending ? "שומרת…" : Number(amount) > 0 ? `רישום ${Number(amount).toLocaleString("he-IL")} ₪ · ${METHODS.find(([k]) => k === method)![1]}` : "רישום תשלום"}
         </button>
-        {msg && <span className={msg.ok ? "meta" : "banner banner--urgent"} role="status">{msg.text}</span>}
+        <Said said={msg} />
       </div>
     </form>
   );
@@ -306,7 +307,7 @@ export function LedgerEntryActions({
         </div>
         <input aria-label="סיבת החזר" disabled={pending} type="text" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="סיבת החזר" required />
         <ReceiptRecovery operation={operation} onReset={()=>{setErr(null);setReason("");setAmount("");}}/>
-        {err && <small role="alert" style={{ color: "var(--urgent)" }}>{err}</small>}
+        <Said said={err ? { ok: false, text: err } : null} />
         <div className="row" style={{ gap: 6 }}>
           <button type="submit" className="btn btn--sm btn--primary" disabled={pending||operation.locked}>אישור החזר</button>
           <button type="button" className="btn btn--sm btn--ghost" onClick={() => setMode("idle")}>ביטול</button>
@@ -318,7 +319,7 @@ export function LedgerEntryActions({
   return (
     <form onSubmit={doReverse} className="stack" style={{ gap: 6, minWidth: 200 }}>
       <input aria-label="סיבת ביטול" disabled={pending} type="text" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="סיבת ביטול (נשמר בביקורת)" required />
-      {err && <small role="alert" style={{ color: "var(--urgent)" }}>{err}</small>}
+      <Said said={err ? { ok: false, text: err } : null} />
       <div className="row" style={{ gap: 6 }}>
         <button type="submit" className="btn btn--sm btn--primary" disabled={pending}>אישור ביטול</button>
         <button type="button" className="btn btn--sm btn--ghost" onClick={() => setMode("idle")}>חזרה</button>

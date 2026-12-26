@@ -21,7 +21,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const [factor, others, quick] = await Promise.all([account.factorState(), account.otherSessions(), keys.count()]);
   return (
     <div className="acct">
-      <AccountHeader name={s.displayName?.split(" ")[0] ?? null}>הפרטים האישיים, הסיסמה ואבטחת הכניסה לחשבון.</AccountHeader>
+      <AccountHeader parent="/coach/settings" name={s.displayName?.split(" ")[0] ?? null}>הפרטים האישיים, הסיסמה ואבטחת הכניסה לחשבון.</AccountHeader>
 
       <nav className="acct-toc" aria-label="בעמוד הזה">
         <a href="#profile">פרטים</a><a href="#password">סיסמה</a>{s.caps.owner && <a href="#factor">אימות דו-שלבי</a>}<a href="#quick">כניסה מהירה</a><a href="#devices">מכשירים</a>

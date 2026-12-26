@@ -9,6 +9,7 @@ import { Gallery, type GalleryQuery } from "@/components/gallery";
 import { MetricView } from "@/components/ui/metric-view";
 import { METRICS, seriesOf } from "@/lib/measurements";
 import Link from "next/link";
+import { PageTitle } from "@/components/ui/page-title";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { loadClientProfile, workoutLabel, profileSections, type ProfileSection, type ProfileQuery } from "@/lib/client-profile";
@@ -17,6 +18,8 @@ import { ageOn, formatDate, formatShortDate, formatTime, localDate, workoutTime 
 import { tierLabel } from "@/lib/clients";
 import { Icon } from "@/components/ui/icons";
 import { Fold } from "@/components/ui/fold";
+import { SituationLine } from "@/components/coach/situation";
+import { situations } from "@/lib/coach";
 import { PainSeenButton } from "./pain-seen";
 import { PainReply } from "@/components/coach/pain-reply";
 import { StartMembership, ReplaceMembership } from "./start-membership";
@@ -83,6 +86,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const m = p.membership as null | { id:string;revision:number;cancellation_requested_on:string|null;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string; initial_months: number | null; initial_sessions: number | null; freeze_max_days?: number | null; freeze_notice_days?: number | null };
   const offers = tab === "membership" && s.caps.owner ? await asUser(async (db) => (await db.query<{ v: Offer[] }>("select or_private.plan_offers() v")).rows[0].v) : [];
   const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
+  const situation = p.client.active ? (await asUser((db) => situations(db, s.caps.owner, [id])))[0] : undefined;
+  const noTerm = situation?.key === "ended" ? "המסגרת הסתיימה" : "עוד אין מסגרת";
   const today = localDate(new Date());
   const showDeclaration = tab === "overview" && p.client.active;
   const declaration = showDeclaration ? await clientDeclaration(id) : null;
@@ -123,13 +128,12 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const next = p.upcoming[0], last = p.past.find((w) => recordHref(id, w.id, w.state));
   // Without a program there is no record of exercises, so the way leads to the workout in the calendar.
   const readHref = (w: { id: string; state: string; scheduledAt: string; assignmentId: string | null }) => w.assignmentId ? recordHref(id, w.id, w.state)! : itemHref(w.id, w.scheduledAt);
-  const actions: [string, string][] = [[p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית", `/coach/programs/for/${id}`], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
+  const actions: [string, string][] = [[p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית", `/coach/programs/for/${id}`], ["תזכורות לפני אימון", "tracking#reminders"], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <nav aria-label="פירורי לחם" className="meta"><Link href="/coach/clients">הלקוחות שלי</Link> / <bdi>{p.client.name}</bdi></nav>
       <header className="page-head">
-        <div><h1><bdi>{p.client.name}</bdi></h1><p>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi></> : "אין מסגרת פעילה"}{!p.client.active && " · לא פעילה"}</p></div>
+        <div><PageTitle parent="/coach/clients"><bdi>{p.client.name}</bdi></PageTitle><p>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi></> : noTerm}{!p.client.active && " · לא פעילה"}</p></div>
         <div className="row"><Link className="btn btn--quiet" href={`/coach/messages/${id}`}><Icon name="chat" />הודעה</Link><Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="calendar" />שיבוץ אימון</Link>
           {p.client.active && <details className="menu"><summary className="btn btn--quiet">עוד פעולות</summary><ul>
             {/* Plain links, so that the browser itself finds the section and opens it. */}
@@ -160,11 +164,12 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
       {tab === "overview" && (
         <section className="panel cp-now" aria-label="מה קורה עכשיו">
+          {situation && <SituationLine s={situation} all />}
           <ul>
             <li><span>האימון הבא</span>{next ? <Link href={`/coach/calendar?w=${localDate(new Date(next.scheduledAt))}`}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(next.scheduledAt)}</bdi></Link>
-              : <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link>}</li>
+              : m ? <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <em>עוד לא נקבע</em>}</li>
             <li><span>אימון אחרון</span>{last ? <Link href={readHref(last)}><b>{workoutLabel(p, last.assignmentId, last.workoutKey)}</b> · {formatDate(last.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · {workoutState(last.state, last.scheduledAt, last.assignmentId ? undefined : last)}</Link> : <em>עוד לא בוצע אימון</em>}</li>
-            <li><span>מסגרת</span><Link href={`/coach/clients/${id}?tab=membership`}>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi>{m.remaining_sessions !== null && <> · נותרו <bdi className="num">{m.remaining_sessions}</bdi> אימונים</>}</> : "עוד אין מסגרת"}</Link></li>
+            <li><span>מסגרת</span><Link href={`/coach/clients/${id}?tab=membership`}>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi>{m.remaining_sessions !== null && <> · נותרו <bdi className="num">{m.remaining_sessions}</bdi> אימונים</>}</> : noTerm}</Link></li>
             {obData?.phone && <li><span>טלפון</span><a href={`tel:${obData.phone.replace(/[^\d+]/g, "")}`}><bdi className="num" dir="ltr">{obData.phone}</bdi></a></li>}
           </ul>
         </section>
