@@ -121,8 +121,13 @@ select is((select count(*) from calendar_workouts where scheduled_at=pg_temp.at(
 select lives_ok($$select save_business_setting_draft_v1(gen_random_uuid(),'booking',null,'{"session_minutes":50,"session_lengths":[30,50,75]}')$$,'her own list');
 select throws_ok(format('select save_business_setting_draft_v1(gen_random_uuid(),%L,null,%L)','booking',s),'22023','invalid_settings','refused: '||s)
  from unnest(array['{"session_lengths":[]}','{"session_lengths":[10]}','{"session_lengths":[241]}','{"session_lengths":[45.5]}','{"session_lengths":["60"]}','{"session_lengths":60}']) s;
--- The rows of before.
+-- The reminder reaches it like any other workout.
+do $$ begin perform or_private.calendar_book_open(array[pg_temp.w(9)],pg_temp.id(2,2),array[pg_temp.at(40)],60,false); end $$;
 reset role;
+update auth.users set email_confirmed_at=now() where id=pg_temp.id(0,2);
+select auth.stage_reminders(1000,pg_temp.at(39,'10:05'));
+select is((select count(*) from or_private.mail_items m join auth.email_outbox o on o.id=m.mail_id where o.kind='reminder' and o.user_id=pg_temp.id(0,2) and m.item_key like '%'||pg_temp.w(9)||'%'),1::bigint,'a reminder waits for a workout without a program');
+-- The rows of before.
 select throws_ok(format('insert into calendar_workouts(id,relationship_id,assignment_id,scheduled_at,time_zone,kind) values (gen_random_uuid(),%L,%L,now(),%L,%L)',pg_temp.id(2,4),pg_temp.id(5,4),'Asia/Jerusalem','coach'),'23514',null,'a program always comes with its workout');
 select * from finish();
 rollback;

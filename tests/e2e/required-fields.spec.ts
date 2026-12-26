@@ -164,3 +164,24 @@ test("the calendar's panel for a new workout leads to what is missing, and store
   await ledTo(page,panel.getByLabel("תאריך"),"תאריך");
   expect(sql(`select count(*) from group_sessions where coach_id='${coach.id}'`)).toBe("0");
 });
+
+test("booking a workout, a group and a length: what is missing is shown at its field",async({page})=>{
+  const {coach,trainee,relationshipId:id}=await coachAndTrainee();
+  sql(`insert into or_private.owner_grants(profile_id) values ('${coach.id}')`);
+  await login(page,coach);
+  await page.goto("/coach/calendar?new=1");
+  const dialog=page.getByRole("dialog"),send=dialog.getByRole("button",{name:"קביעת האימון"});
+  await dialog.getByRole("radio",{name:trainee.name}).click();
+  await dialog.getByRole("radio",{name:"אחר"}).check();
+  await dialog.getByLabel("כמה דקות").fill("");
+  await send.click();
+  await ledTo(page,dialog.getByLabel("שעה"),"שעה");
+  await dialog.getByLabel("שעה").selectOption("10:00");
+  await send.click();
+  await ledTo(page,dialog.getByLabel("כמה דקות"),"דקות");
+  expect(sql(`select count(*) from calendar_workouts where relationship_id='${id}'`)).toBe("0");
+  await page.goto("/coach/settings/hours");
+  const form=page.getByRole("form",{name:"אורך נוסף"});
+  await form.getByRole("button",{name:"הוספה"}).click();
+  await ledTo(page,form.getByLabel("אורך נוסף, בדקות"),"אורך נוסף");
+});
