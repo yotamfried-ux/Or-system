@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageTitle } from "@/components/ui/page-title";
 import { Icon } from "@/components/ui/icons";
 import { SignOutForm } from "@/components/device/keep";
 import { signOutOthers } from "@/server/account-actions";
@@ -6,12 +7,12 @@ import { ChangePasswordForm, EmailChangeForm, NameForm } from "./forms";
 import "./account.css";
 
 /** Server-rendered sections shared by "החשבון שלי" for coach and trainee accounts. */
-export function AccountHeader({ name, kicker = "החשבון שלי", children }: { name: string | null; kicker?: string; children: React.ReactNode }) {
+export function AccountHeader({ name, kicker = "החשבון שלי", parent, children }: { name: string | null; kicker?: string; parent?: string; children: React.ReactNode }) {
   return (
     <header className="page-head acct-head">
       <div>
         <p className="acct-kicker"><Icon name="user" size={16} />{kicker}</p>
-        <h1>שלום{name ? `, ${name}` : ""}</h1>
+        {parent ? <PageTitle parent={parent}>שלום{name ? `, ${name}` : ""}</PageTitle> : <h1>שלום{name ? `, ${name}` : ""}</h1>}
         <p>{children}</p>
       </div>
     </header>

@@ -4,16 +4,21 @@ import { sameOrigin } from "@/server/auth";
 import { asUser } from "@/server/trainee";
 
 const headers = { "cache-control": "private, no-store" };
-type State = { latest: string | null; unread: number };
+type State = { latest: string | null; unread: number; moves?: unknown[] };
 
 const state = (userId: string, role: string) => asUser(async (db) => (await db.query<State>(
   `select (select m.id from coach_trainees r cross join lateral (
       select id,created_at from chat_messages where relationship_id=r.id order by created_at desc,id desc limit 1) m
      where r.active and ${role === "coach" ? "r.coach_id" : "r.trainee_id"}=$1 order by m.created_at desc,m.id desc limit 1) as latest,
     (select count(distinct n.relationship_id)::int from notifications n join coach_trainees r on r.id=n.relationship_id and r.active
-     where n.recipient_id=$1 and n.kind='chat_message' and n.read_at is null) as unread`, [userId])).rows[0]);
+     where n.recipient_id=$1 and n.kind='chat_message' and n.read_at is null) as unread${role === "coach" ? `,
+    coalesce((select jsonb_agg(m) from (
+      select c.id,r.id as rel,coalesce(p.display_name,'מתאמנת') as name,c.revision,c.move_from as was,c.scheduled_at as at
+      from calendar_workouts c join coach_trainees r on r.id=c.relationship_id and r.active left join profiles p on p.id=r.trainee_id
+      where r.coach_id=$1 and c.move_state='waiting' and c.state='planned' and c.scheduled_at>now()
+      order by c.scheduled_at,c.id limit 20) m),'[]') as moves` : ""}`, [userId])).rows[0]);
 
-/** What an open screen needs to know: whether a message arrived, and how many conversations wait to be read. */
+/** What an open screen needs to know: whether a message arrived, how many conversations wait to be read, and for the coach which moved workouts wait. */
 export async function GET() {
   const s = await getSession();
   if (!s) return new Response(null, { status: 401, headers });

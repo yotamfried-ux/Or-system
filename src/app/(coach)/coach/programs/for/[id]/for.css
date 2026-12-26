@@ -73,6 +73,8 @@
 .pp-sheet--tall { max-width: 640px; height: min(760px, calc(100dvh - 48px)); grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 12px; padding-bottom: 0; overflow: hidden; }
 @media (max-width: 600px) { .pp-sheet { padding: 20px 16px max(20px, env(safe-area-inset-bottom)); } .pp-sheet--tall { height: calc(100dvh - 40px); max-height: none; padding-bottom: 0; } }
 .pp-chips { --edge: var(--s5); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--edge)); padding: 3px var(--edge); min-width: 0; }
+/* A mouse cannot push a row sideways, so there every area is in sight. */
+@media (hover: hover) and (pointer: fine) { .pp-chips { flex-wrap: wrap; overflow-x: visible; } }
 .pp-chip { flex: none; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 15px var(--font-ui); white-space: nowrap; cursor: pointer; } .pp-chip[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .pp-list { --edge: var(--s5); overflow: auto; margin-inline: calc(-1 * var(--edge)); padding: 0 var(--edge); border-top: 1px solid var(--line); min-width: 0; } .pp-list > li + li { border-top: 1px solid var(--line); }
 .pp-one { width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) 28px; gap: 12px; align-items: center; min-height: 68px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
@@ -99,7 +101,7 @@
 .pp-sum__l { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--ink); color: #fff; font-weight: 800; }
 
 /* ---------------------------------------------------------------- sent */
-.pp-done { display: grid; justify-items: center; gap: 16px; padding: 40px 24px; text-align: center; } .pp-done h1 { font-size: 28px; } .pp-done > .muted { max-width: 440px; } .pp-done .btn { min-width: min(100%, 280px); }
+.pp-done { display: grid; justify-items: center; gap: 16px; padding: 40px 24px; text-align: center; } .pp-done h2 { font-size: 28px; } .pp-done > .muted { max-width: 440px; } .pp-done .btn { min-width: min(100%, 280px); }
 .pp-done__tick { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--hi); }
 .pp-done__kept { text-align: start; }
 @media (prefers-reduced-motion: reduce) { .pp-block { transition: none; } }

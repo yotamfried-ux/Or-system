@@ -24,7 +24,7 @@ import { measureNow } from "@/lib/rhythm";
 
 export const metadata = { title: "היום" };
 
-type Cal = { id: string; scheduled_at: string; state: string; workout_key: string; assignment_id: string };
+type Cal = { id: string; scheduled_at: string; state: string; workout_key: string | null; assignment_id: string | null; missed_at: string | null; move_state: string | null };
 
 export default async function TraineeHome() {
   const s = await requireTrainee();
@@ -53,9 +53,9 @@ export default async function TraineeHome() {
   const [prefs, runningR, calR, upcomingR, checkinsR, lastCoachR, metricsR, freeze, protein, sentR, readyR] = await readPage(() => Promise.all([
     preferences(rel),
     // A workout that is running stays on this page after midnight as well.
-    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", rel).eq("state", "in_progress").lt("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at", { ascending: false }).limit(1),
-    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", rel).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
-    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id").eq("relationship_id", rel).in("state", ["planned", "in_progress"]).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
+    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, missed_at, move_state").eq("relationship_id", rel).eq("state", "in_progress").lt("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at", { ascending: false }).limit(1),
+    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, missed_at, move_state").eq("relationship_id", rel).gte("scheduled_at", range.from).lt("scheduled_at", range.to).order("scheduled_at"),
+    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, missed_at, move_state").eq("relationship_id", rel).in("state", ["planned", "in_progress"]).is("missed_at", null).gte("scheduled_at", localMidnightUtc(week.today).toISOString()).order("scheduled_at").limit(4),
     storeDb.from("checkins").select("id, status, scheduled_date, period_start, overdue_at").eq("relationship_id", rel).neq("status", "submitted").order("scheduled_at", { ascending: false }).limit(12),
     storeDb.from("chat_messages").select("body, created_at, sender_id").eq("relationship_id", rel).neq("sender_id", s.userId).order("created_at", { ascending: false }).limit(1),
     measurementSchedule(rel),
@@ -104,7 +104,8 @@ export default async function TraineeHome() {
               <h2 id="next-t" className="display">{next && names.get(next.id)}</h2>
               <p className="th-hero__meta"><Icon name="clock" size={18} />{!isToday && <span>{formatShortDate(next.scheduled_at)} ·</span>}<span className="num"><bdi>{workoutTime(next.scheduled_at)}</bdi></span></p>
               {lastCoach?.[0] && <p className="th-note"><Icon name="chat" size={18} /><span><b>מאור:</b> {lastCoach[0].body}</span></p>}
-              <StartWorkoutButton calendarWorkoutId={next.id} resume={next.state === "in_progress"} />
+              {next.move_state === "waiting" && <p className="th-note"><Icon name="clock" size={18} /><span>המועד ממתין לאישור של אור</span></p>}
+              {next.assignment_id && <StartWorkoutButton calendarWorkoutId={next.id} resume={next.state === "in_progress"} />}
             </>
           ) : (
             <div className="stack-sm"><h2 id="next-t" className="display">אין אימון מתוכנן כרגע</h2><p>כשאור תשבץ אימון, הוא יופיע כאן. אפשר לכתוב לה <Link href="/app/messages">בהודעות</Link>.</p></div>
@@ -118,7 +119,7 @@ export default async function TraineeHome() {
               {later.map((c) => (
                 <li key={c.id}>
                   <span className="th-later__day"><b>{formatDate(c.scheduled_at, { weekday: "long" })}</b><span className="num">{formatShortDate(c.scheduled_at)}</span></span>
-                  <span className="th-later__what">{names.get(c.id)}</span>
+                  <span className="th-later__what">{names.get(c.id)}{c.move_state === "waiting" && <span className="meta"> · ממתין לאישור של אור</span>}</span>
                   <span className="num th-later__time"><bdi>{workoutTime(c.scheduled_at)}</bdi></span>
                 </li>
               ))}
@@ -176,6 +177,8 @@ function dayState(items: Cal[], d: string, today: string) {
   if (d === today && c + p < n) return { key: "today", label: tally ? `היום · ${tally}` : "היום" };
   if (c === n) return { key: "done", label: "בוצע" };
   if (c + p > 0) return { key: "partial", label: tally };
+  // Or writes down whether a workout without a program took place. Until then nothing is said about it.
+  if (d < today && items.some((x) => !x.assignment_id && !x.missed_at)) return { key: "planned", label: "אימון עם אור" };
   if (d < today) return { key: "missed", label: "לא בוצע" };
   return { key: "planned", label: "מתוכנן" };
 }
@@ -183,7 +186,7 @@ function dayState(items: Cal[], d: string, today: string) {
 async function workoutNames(ids: string[]) {
   if (!ids.length) return new Map<string, string>();
   const { rows } = await asUser((db) => db.query<{ id: string; name: string | null }>(`
-    select c.id,(select w->>'name' from jsonb_array_elements(v.workouts) w where w->>'key'=c.workout_key limit 1) as name
+    select c.id,case when c.assignment_id is null then 'אימון עם אור' else (select w->>'name' from jsonb_array_elements(v.workouts) w where w->>'key'=c.workout_key limit 1) end as name
     from calendar_workouts c left join program_assignments a on a.id=c.assignment_id
     left join program_versions v on v.program_id=a.program_id and v.version=a.program_version where c.id=any($1::uuid[])`, [ids]));
   return new Map(rows.map((r) => [r.id, r.name ?? "האימון שלך"]));

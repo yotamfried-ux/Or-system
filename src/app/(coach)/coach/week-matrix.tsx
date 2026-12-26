@@ -32,9 +32,9 @@ export function WeekMatrix({ rows, days }: { rows: ClientRow[]; days: Day[] }) {
           <thead><tr><th scope="col">מתאמן/ת</th>{days.map((d) => <th key={d.date} scope="col" className={d.isToday ? "is-today" : ""}>{dayShort(d.date)}<small className="num">{Number(d.date.slice(8))}</small></th>)}<th scope="col">השבוע</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.relationshipId}>
-              <th scope="row"><Link href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link>{r.signals.some((s) => s.key === "pain") && <span className="wm-alert"><Icon name="alert" size={14} />כאב</span>}</th>
+              <th scope="row"><Link href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link>{r.pain && <span className="wm-alert"><Icon name="alert" size={14} />כאב</span>}</th>
               {r.weekDays.map((d) => { const st = stateOf(d); return <td key={d.date} className={d.today ? "is-today" : ""}><Cell st={st} /><span className="sr-only">{word[st]}</span></td>; })}
-              <td className="num wm-total">{r.weekDone}/{r.weekPlanned}</td>
+              <td className="num wm-total">{r.weekPlanned ? `${r.weekDone}/${r.weekPlanned}` : <><span aria-hidden="true">–</span><span className="sr-only">אין אימונים</span></>}</td>
             </tr>))}</tbody>
         </table>
       </div>

@@ -21,6 +21,7 @@ export type LoadedWorkout = {
   title: string; scheduledAt: string; items: WorkoutItem[]; bonuses: WorkoutChoices;
 };
 
+const OPEN_NAME = "אימון עם אור";
 export type WorkoutChoices = { items:{id:string;name:string}[]; more:boolean };
 export async function workoutChoices(client:PoolClient,sessionId:string,itemId:string|null,page:number):Promise<WorkoutChoices> {
   const size=10;
@@ -54,7 +55,7 @@ export async function workoutChoices(client:PoolClient,sessionId:string,itemId:s
  * Reads the canonical session for a calendar workout under RLS. Read-only: it
  * never opens a session (opening is an explicit trainee action, startWorkout).
  */
-export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWorkout | { error: string } | { notStarted: true; title: string; scheduledAt: string }> {
+export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWorkout | { error: string } | { notStarted: true; title: string; scheduledAt: string; open: boolean; minutes: number; state: string }> {
   const session = await getSession();
   if (!session) return { error: "not_authenticated" };
 
@@ -69,23 +70,27 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       [calendarWorkoutId],
     );
     const s = sessions[0];
-    if (!s) {
+    // A workout without a program has a session once Or wrote down that it took place, and nothing in it to show.
+    const isOpen = s?.state === "completed" && (await client.query("select from calendar_workouts where id = $1 and assignment_id is null", [calendarWorkoutId])).rowCount === 1;
+    if (!s || isOpen) {
       const { rows: cals } = await client.query<{
         id: string;
         scheduled_at: Date | string;
-        workout_key: string;
-        assignment_id: string;
+        workout_key: string | null;
+        assignment_id: string | null;
         state: string;
+        minutes: number;
       }>(
-        "select id, scheduled_at, workout_key, assignment_id, state from calendar_workouts where id = $1 limit 1",
+        "select id, scheduled_at, workout_key, assignment_id, state, duration_minutes as minutes from calendar_workouts where id = $1 limit 1",
         [calendarWorkoutId],
       );
       const c = cals[0];
       if (!c) return { error: "not_found" };
       return {
         notStarted: true,
-        title: await nameForWithClient(client, c.assignment_id, c.workout_key),
+        title: c.assignment_id && c.workout_key ? await nameForWithClient(client, c.assignment_id, c.workout_key) : OPEN_NAME,
         scheduledAt: toIso(c.scheduled_at),
+        open: !c.assignment_id, minutes: c.minutes, state: c.state,
       };
     }
 

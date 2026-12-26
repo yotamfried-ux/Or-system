@@ -21,8 +21,11 @@
 .cl-filter .num { font-size: 13px; color: var(--ink-3); }
 .cl-filter[aria-current="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .cl-filter[aria-current="true"] .num { color: #d9e3f1; }
-.cl-signals { gap: 8px 10px; } /* two chips never touch (Or) */
-@media (max-width: 760px) { .dtable td:first-child { padding-top: 6px; } .cl-signals { margin: 2px 0 6px; } }
+.cl-table .cl-now { min-width: 210px; max-width: 320px; }
+.cl-fresh p { max-width: 340px; } /* seen whole where the table is wider than the screen */
+.cl-left { display: block; }
+.cl-table td bdi.num { white-space: nowrap; }
+@media (max-width: 760px) { .dtable td:first-child { padding-top: 6px; } .cl-table .cl-now { max-width: none; } .cl-table .cl-fresh { grid-column: 1 / -1; } }
 .cl-week { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .cl-week__days { list-style: none; margin: 0; padding: 0; display: flex; gap: 3px; }
 .cl-week__days li { display: grid; justify-items: center; gap: 3px; width: 22px; font-size: 11px; color: var(--ink-3); font-weight: 600; }
@@ -41,7 +44,7 @@
   .cl-table tbody { display: grid; gap: 12px; }
   .cl-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-row); }
   .cl-table td { padding: 0; }
-  .cl-table td:nth-child(-n+3), .cl-table td:nth-child(4) { grid-column: 1 / -1; }
+  .cl-table td:nth-child(-n+3), .cl-table td:nth-child(4):not(.cl-detail) { grid-column: 1 / -1; }
   .cl-table td:first-child .rowlink { min-height: 32px; font-size: 18px; }
   .cl-table td.cl-detail[data-label]::before { content: attr(data-label); display: block; font-size: 12.5px; color: var(--ink-3); font-weight: 500; }
   .cl-table td:nth-child(3)[data-label]::before { display: inline; content: attr(data-label) ": "; }

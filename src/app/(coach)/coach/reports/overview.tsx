@@ -4,7 +4,8 @@ import { asUser } from "@/server/trainee";
 import { Icon } from "@/components/ui/icons";
 import { UndoProvider } from "@/components/ui/undo-bar";
 import { chartFrom, chartMonths, change, type AttendanceRow, type Overview as Data, type Period, type Sums } from "@/lib/business-report";
-import { contactsNow, type ContactFacts } from "@/lib/contact-rules";
+import { contactsNow } from "@/lib/contact-rules";
+import { contactFacts } from "@/lib/coach";
 import type { Charge, ChargesPage } from "@/lib/charges";
 import { chargeNote } from "@/lib/charges";
 import { money, tierLabel } from "@/lib/price";
@@ -30,10 +31,10 @@ export function Meter({ a, wide }: { a: Pick<AttendanceRow, "name" | "total" | "
 
 export async function OverviewView({ period, today, href }: { period: Period; today: string; href: Link2 }) {
   const { data, charges, contacts } = await asUser(async (c) => {
-    const r = (await c.query<{ data: Data; charges: ChargesPage; facts: ContactFacts }>(
-      "select or_private.report_overview($1,$2,$3,$4,$5) data, or_private.charges_page() charges, or_private.contact_facts() facts",
+    const r = (await c.query<{ data: Data; charges: ChargesPage }>(
+      "select or_private.report_overview($1,$2,$3,$4,$5) data, or_private.charges_page() charges",
       [period.from, period.to, period.before.from, period.before.to, chartFrom(period, today) + "-01"])).rows[0];
-    return { data: r.data, charges: r.charges, contacts: contactsNow(r.facts) };
+    return { data: r.data, charges: r.charges, contacts: contactsNow(await contactFacts(c)) };
   });
   const income = ils(data.income), before = ils(data.income_before), w = data.workouts, wb = data.workouts_before, { active } = data.people;
   const paidBefore = !!data.first_payment && data.first_payment <= period.before.to, membersBefore = !!data.first_membership && data.first_membership <= period.before.to;

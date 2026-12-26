@@ -3,8 +3,10 @@ import { ClientsExport } from "@/components/coach/export-button";
 import { requireCoach } from "@/lib/session";
 import { clientRows, followUpCadence, tierLabel, type ClientRow } from "@/lib/clients";
 import { asUser } from "@/server/trainee";
-import { dayShort, formatShortDate } from "@/lib/dates";
-import { Icon, type IconName } from "@/components/ui/icons";
+import { dayShort, formatShortDate, periodEnd } from "@/lib/dates";
+import { Icon } from "@/components/ui/icons";
+import { SituationLine } from "@/components/coach/situation";
+import { rosterSituations, situations } from "@/lib/coach";
 import { InviteDialog } from "./invite-dialog";
 import { PendingInvitations, type Invitation } from "./invitations";
 import { phoneQuery } from "@/lib/phone";
@@ -19,10 +21,6 @@ const filters = [
   { key: "inactive", label: "לא פעילות" },
 ] as const;
 type FilterKey = (typeof filters)[number]["key"];
-
-const chip: Record<ClientRow["signals"][number]["key"], [string, IconName]> = {
-  pain: ["chip chip--urgent", "alert"], checkin_low: ["chip chip--info", "file"], checkin_due: ["chip", "file"], ending: ["chip chip--schedule", "clock"], health: ["chip chip--urgent", "heart"], none: ["chip chip--ok", "check"],
-};
 
 const PAGE_SIZE = 25;
 
@@ -43,23 +41,26 @@ export default async function ClientsPage({
   const status = sp.status && VALID_STATUSES.has(sp.status) ? sp.status : "";
   const exp = sp.exp && /^\d+$/.test(sp.exp) && Number(sp.exp) > 0 ? Number(sp.exp) : 0;
   const sort = sp.sort && VALID_SORTS.has(sp.sort) ? sp.sort : "name";
-  const statusLabel:Record<string,string>={active:"פעיל",frozen:"מוקפא",onboarding:"בהצטרפות",ended:"הסתיים"};
+  const statusLabel:Record<string,string>={active:"פעיל",frozen:"מוקפא",onboarding:"בהצטרפות",ended:"המסגרת הסתיימה"};
   type Member = {relationship_id:string;trainee_id:string;coach_id:string;active:boolean;name:string|null;
     plan_title:string|null;tier:string|null;status:string;starts_on:string|null;ends_on:string|null;
-    remaining_sessions:number|null;last_activity_at:string|null;restricted:boolean;attention:boolean;ending:boolean};
+    remaining_sessions:number|null;last_activity_at:string|null;joined_at:string;ended_at:string|null;days_to_expiry:number|null;restricted:boolean;attention:boolean;ending:boolean};
   type Roster = {total:number;offset:number;counts:Record<FilterKey,number>;rows:Member[]};
   const offset=Math.min(2000000000,Math.max(0,Math.trunc(Number(sp.page)||1)-1)*PAGE_SIZE);
   const scope={quick:f,query:phoneQuery(q)||undefined,tier:tier||undefined,status:status||undefined,expiring_within_days:exp||undefined};
   const listing=await asUser(async db=>{
+    // Who waits is worked out by the same rule that writes the rows, so the count, the filter and the sentences agree.
+    const [{all,attention},{rows:invitations}]=await Promise.all([rosterSituations(db,s.userId,s.caps.owner),
+      db.query<Invitation>(`select id,email,to_char(expires_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') "expiresAt",
+        expires_at<=now() expired,returned from or_private.my_invitations()`)]);
     const result=await db.query<{roster:Roster}>("select or_private.roster_page($1,$2,$3,$4,$5) roster",
-      [scope,sort,offset,PAGE_SIZE,s.caps.owner]);
+      [{...scope,attention},sort,offset,PAGE_SIZE,s.caps.owner]);
     const roster=result.rows[0].roster;
-    const detail=await clientRows(roster.rows.map(r=>({relationshipId:r.relationship_id,traineeId:r.trainee_id,
-      name:r.name||"מתאמנת",active:r.active})),db);
-    const invitations=(await db.query<Invitation>(`select id,email,to_char(expires_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') "expiresAt",
-      expires_at<=now() expired,returned from or_private.my_invitations()`)).rows;
-    return {...roster,detail,invitations};
-  }).catch(()=>null);
+    const [detail,said]=await Promise.all([clientRows(roster.rows.map(r=>({relationshipId:r.relationship_id,traineeId:r.trainee_id,
+      name:r.name||"מתאמנת",active:r.active})),db), all??situations(db,s.caps.owner,roster.rows.map(r=>r.relationship_id))]);
+    const now=new Map(said.map(x=>[x.id,x]));
+    return {...roster,detail,invitations,now};
+  },{readOnly:true}).catch(()=>null);
   if(!listing) return <p role="alert">טעינת הלקוחות נכשלה. בדקו את המסננים ונסו שוב. <Link href="/coach/clients">איפוס</Link></p>;
   const {counts,detail:pagedVisible,total:totalFiltered}=listing;
   const page=1+listing.offset/PAGE_SIZE;
@@ -155,21 +156,24 @@ export default async function ClientsPage({
             <tbody>
               {pagedVisible.map((r,i) => {
                 const entry=listing.rows[i];
-                const available=entry.active && entry.coach_id===s.userId;
+                const available=entry.active && entry.coach_id===s.userId, now=available?listing.now.get(r.relationshipId):undefined;
+                // Nothing to show yet in any column: one calm line in their place.
+                const fresh=entry.active && !entry.starts_on && !entry.last_activity_at && !r.weekPlanned;
+                const until=periodEnd(entry.ends_on,entry.ended_at);
                 return (
                 <tr key={r.relationshipId}>
-                  <td>{available ? <Link className="rowlink" href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link> : <b className="rowlink"><bdi>{r.name}</bdi></b>}
-                    <div className="meta">{statusLabel[entry.status]}{entry.restricted?" · הזמנות מוגבלות":""}</div></td>
-                  <td>
-                    <div className="row cl-signals">
-                      {!available ? (entry.attention?"דורשת טיפול":entry.ending?"מסגרת מסתיימת":entry.active?"אין נתוני מעקב זמינים":"הליווי נסגר, הכרטיס אינו פתוח לצפייה") : (r.signals.length ? r.signals : [{ key: "none" as const, label: "הכול בסדר" }]).map((sg) => { const [cls, icon] = chip[sg.key]; return <span key={sg.key} className={cls}><Icon name={icon} size={15} />{sg.label}</span>; })}
-                    </div>
+                  <td>{available ? <Link id={`cl-${r.relationshipId}`} className="rowlink" href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link> : <b className="rowlink"><bdi>{r.name}</bdi></b>}
+                    <div className="meta">{entry.active?statusLabel[entry.status]:"הליווי הסתיים"}{entry.restricted?" · הזמנות מוגבלות":""}</div></td>
+                  <td className="cl-now">
+                    {now ? <SituationLine s={now} by={`cl-${r.relationshipId}`} /> : <span className="meta">{entry.active ? "אצל מאמנת אחרת" : `הליווי נסגר${entry.ended_at ? ` ב־${formatShortDate(entry.ended_at)}` : ""}, הכרטיס אינו פתוח לצפייה`}</span>}
                   </td>
-                  <td data-label="מסלול" className="cl-detail">{entry.plan_title ?? (entry.tier ? tierLabel[entry.tier] : "אין מסגרת פעילה")}{entry.remaining_sessions !== null ? <span className="meta"> · נותרו <bdi className="num">{entry.remaining_sessions}</bdi></span> : null}</td>
-                  <td data-label="השבוע">{available ? <WeekMarks days={r.weekDays} done={r.weekDone} planned={r.weekPlanned} /> : "—"}</td>
-                  <td data-label="מעקב הבא" className="cl-detail">{r.nextFollowUp ? <span className={r.nextFollowUp.overdue ? "cl-due is-urgent" : "cl-due"}><bdi className="num">{r.nextFollowUp.date.split("-").reverse().slice(0, 2).join(".")}</bdi><span className="meta"> · {followUpCadence(r.nextFollowUp.cadence)}{r.nextFollowUp.overdue ? " · באיחור" : ""}</span></span> : <span className="meta">לא הוגדר</span>}</td>
-                  <td data-label="פעילות אחרונה" className="cl-detail">{entry.last_activity_at ? <bdi className="num">{formatShortDate(entry.last_activity_at)}</bdi> : "עוד לא"}</td>
-                  <td data-label="תקופת מסגרת" className="cl-detail">{entry.starts_on && <><bdi>{formatShortDate(entry.starts_on)}</bdi> – </>}{entry.ends_on ? <bdi className="num">{formatShortDate(entry.ends_on)}</bdi> : "—"}</td>
+                  {fresh ? <td colSpan={5} className="cl-fresh meta"><p>הצטרפות ב־<bdi className="num">{formatShortDate(entry.joined_at)}</bdi>. {available && "מסלול, אימונים ומעקב יופיעו כאן אחרי פתיחת מסגרת."}</p></td> : <>
+                  <td data-label="מסלול" className="cl-detail">{entry.plan_title ?? (entry.tier ? tierLabel[entry.tier] : <span className="meta">עוד אין מסגרת</span>)}{entry.remaining_sessions !== null ? <span className="meta"> · נותרו <bdi className="num">{entry.remaining_sessions}</bdi></span> : null}</td>
+                  <td data-label="השבוע" className={r.weekPlanned ? undefined : "cl-detail"}>{r.weekPlanned ? <WeekMarks days={r.weekDays} done={r.weekDone} planned={r.weekPlanned} /> : <span className="meta">{available ? "אין אימונים השבוע" : "–"}</span>}</td>
+                  <td data-label="מעקב הבא" className="cl-detail">{r.nextFollowUp ? <span className={r.nextFollowUp.overdue ? "cl-due is-urgent" : "cl-due"}><bdi className="num">{r.nextFollowUp.date.split("-").reverse().slice(0, 2).join(".")}</bdi><span className="meta"> · {followUpCadence(r.nextFollowUp.cadence)}{r.nextFollowUp.overdue ? " · באיחור" : ""}</span></span> : <span className="meta">{available ? "אין מעקב קבוע" : "–"}</span>}</td>
+                  <td data-label="פעילות אחרונה" className="cl-detail">{entry.last_activity_at ? <bdi className="num">{formatShortDate(entry.last_activity_at)}</bdi> : <span className="meta">עוד לא התחילה</span>}</td>
+                  <td data-label="תקופת מסגרת" className="cl-detail">{entry.starts_on && until ? <><bdi className="num">{formatShortDate(entry.starts_on)}</bdi> – <bdi className="num">{formatShortDate(until)}</bdi>
+                    {entry.ending && entry.days_to_expiry! <= 14 && <span className="meta cl-left">{entry.days_to_expiry === 1 ? "מסתיימת מחר" : `עוד ${entry.days_to_expiry} ימים`}</span>}</> : <span className="meta">עוד לא נקבעה</span>}</td></>}
                 </tr>
               );})}
             </tbody>

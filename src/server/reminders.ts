@@ -7,7 +7,7 @@ const identity = { uid: null, role: "or_identity" } as const;
 
 /** What the database says that a waiting message is about, read at the moment of sending (auth.reminder_content). */
 type Reminder = { kind: "workout" | "checkin" | "weight" | "circumferences" | "photos"; id: string | null; at: string | null; self: boolean };
-type Change = { kind: "moved" | "cancelled" | "restored"; id: string; was: string; wasTimed: boolean; at: string; timed: boolean; self: boolean };
+type Change = { kind: "moved" | "cancelled" | "restored"; id: string; was: string; wasTimed: boolean; at: string; timed: boolean; self: boolean; /** A move that the trainee asked for and Or did not approve. */ declined?: boolean };
 export type ReminderContent = { email: string; user: string } & { items: (Reminder | Change)[] };
 export type ComposedMail = { to: string; subject: string; text: string; unsubscribe: string | null };
 
@@ -32,19 +32,21 @@ export function composeReminder(content: ReminderContent, origin: string, now = 
 function reminders(items: Reminder[], origin: string, now: Date, off: string) {
   const today = localDate(now);
   const tomorrow = localDate(new Date(Date.parse(today + "T12:00:00Z") + 86_400_000));
-  const workouts = items.filter((x) => x.kind === "workout" && x.at);
+  // Two reminders of one workout that are sent together say it once.
+  const workouts = items.filter((x, i) => x.kind === "workout" && x.at && items.findIndex((y) => y.kind === "workout" && y.id === x.id) === i);
   const checkins = items.filter((x) => x.kind === "checkin");
   const measures = (["weight", "circumferences", "photos"] as const).filter((k) => items.some((x) => x.kind === k));
   const lines: string[] = [], links: [string, string][] = [], subjects: string[] = [];
 
+  const named = (at: string) => { const date = localDate(at); return date === today ? "היום" : date === tomorrow ? "מחר" : null; };
+  const words = new Set(workouts.map((w) => localDate(w.at!)));
   for (const w of workouts) {
-    const date = localDate(w.at!), word = date === today ? "היום" : date === tomorrow ? "מחר" : null;
+    const word = named(w.at!);
     lines.push(`${word ? `${word}, ${when(w.at!)}` : `ב${when(w.at!)}`}, יש לך ${w.self ? "אימון" : "אימון עם אור"}.`);
-    links.push([workouts.length === 1 ? "לפרטי האימון" : `לאימון של ${formatTime(w.at!)}`, `/app/workout/${w.id}`]);
+    links.push([workouts.length === 1 ? "לפרטי האימון" : `לאימון של ${words.size > 1 ? when(w.at!) : formatTime(w.at!)}`, `/app/workout/${w.id}`]);
   }
   if (workouts.length) {
-    const words = new Set(workouts.map((w) => localDate(w.at!)));
-    const word = words.size > 1 ? "" : words.has(today) ? " היום" : words.has(tomorrow) ? " מחר" : "";
+    const word = words.size > 1 ? "" : ` ${named(workouts[0].at!) ?? `ב${day(workouts[0].at!)}`}`;
     subjects.push(workouts.length === 1 ? `יש לך אימון${word} בשעה ${formatTime(workouts[0].at!)}` : `יש לך ${workouts.length} אימונים${word}`);
   }
   if (checkins.length) {
@@ -69,6 +71,8 @@ function changes(all: Change[], origin: string) {
   const count = (kind: Change["kind"]) => all.filter((x) => x.kind === kind).length;
   const one = (x: Change) => {
     // In a list each line begins with the old time, so that the days are easy to scan.
+    const refused = x.kind === "moved" && x.declined;
+    if (refused) return `המעבר ל${when(x.was, x.wasTimed)} לא אושר. האימון נשאר ב${when(x.at, x.timed)}.`;
     if (all.length > 1) return `${when(x.was, x.wasTimed)} ${x.kind === "cancelled" ? "בוטל" : x.kind === "restored" ? "חזר ללוח השנה" : `עבר ל${when(x.at, x.timed)}`}.`;
     const it = x.self ? "האימון" : "האימון עם אור";
     if (x.kind === "cancelled") return `${it} ב${when(x.was, x.wasTimed)} בוטל.`;
@@ -76,8 +80,8 @@ function changes(all: Change[], origin: string) {
     return `${it} שהיה ב${when(x.was, x.wasTimed)} עבר ל${when(x.at, x.timed)}.`;
   };
   const single = all.length === 1 ? all[0] : null;
-  const subject = single ? { moved: "אור הזיזה את האימון שלך", cancelled: "אור ביטלה אימון שלך", restored: "האימון שלך חזר ללוח" }[single.kind]
-    : count("moved") === all.length ? `אור הזיזה ${all.length} אימונים שלך`
+  const subject = single?.kind === "moved" && single.declined ? "האימון שלך נשאר במועד הקודם" : single ? { moved: "אור הזיזה את האימון שלך", cancelled: "אור ביטלה אימון שלך", restored: "האימון שלך חזר ללוח" }[single.kind]
+    : count("moved") === all.length && !all.some((x) => x.declined) ? `אור הזיזה ${all.length} אימונים שלך`
     : count("cancelled") === all.length ? `אור ביטלה ${all.length} אימונים שלך` : "אור עדכנה את האימונים שלך";
   const lines = all.slice(0, shown).map(one);
   if (all.length > shown) lines.push(`ועוד ${all.length - shown}. כל המועדים מופיעים בלוח השנה.`);

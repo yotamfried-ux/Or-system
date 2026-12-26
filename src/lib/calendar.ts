@@ -1,10 +1,20 @@
+import { localDate } from "./dates";
+
 // The coach's calendar in numbers: minutes from midnight, columns, and what may come next. No database and no browser here.
 export type Kind = "coach" | "self";
 /** Working hours by weekday, "0" for Sunday, as the booking settings store them. */
 export type Hours = Record<string, [string, string][]>;
 
 export const STEP = 15;
+/** The lengths of a workout that the coach uses, until she makes her own list, and what she may enter for a single one. */
 export const lengths = [30, 45, 60, 75, 90, 120];
+export const lengthRange = { min: 15, max: 240 };
+export const validLength = (m: unknown): m is number => Number.isInteger(m) && (m as number) >= lengthRange.min && (m as number) <= lengthRange.max;
+/** Her list, shortest first, always with the usual one in it. */
+export function usualLengths(settings?: { session_minutes?: number; session_lengths?: number[] } | null) {
+  const minutes = settings?.session_minutes ?? 60;
+  return { minutes, lengths: [...new Set([...(settings?.session_lengths ?? lengths), minutes])].sort((a, b) => a - b) };
+}
 export const minuteOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 export const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 export const span = (minute: number, minutes: number) => `${clock(minute)}–${clock(Math.min(minute + minutes, 1440) % 1440)}`;
@@ -68,3 +78,8 @@ export function monthDays(day: string): string[] {
   const count = Math.ceil(((+last - +first) / 86400000 + 1) / 7) * 7;
   return Array.from({ length: count }, (_, i) => new Date(+first + i * 86400000).toISOString().slice(0, 10));
 }
+
+/** Asks a calendar that is already on the screen to open the panel of a workout. */
+export const SHOW_ITEM = "calendar:item";
+/** One workout in the calendar, with its panel open. */
+export const itemHref = (id: string, at: Date | string) => `/coach/calendar?w=${localDate(at)}&item=${id}`;

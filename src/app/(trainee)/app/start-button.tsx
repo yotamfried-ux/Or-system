@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { startWorkout } from "./actions";
 import { Icon } from "@/components/ui/icons";
+import { Said } from "@/components/ui/said";
 
 // Opening a session is a write: it happens only on this explicit action.
 export function StartWorkoutButton({ calendarWorkoutId, resume }: { calendarWorkoutId: string; resume: boolean }) {
@@ -19,7 +20,7 @@ export function StartWorkoutButton({ calendarWorkoutId, resume }: { calendarWork
       })}>
         <Icon name="play" />{pending ? "פותחת את האימון…" : resume ? "חזרה לאימון" : "התחלת אימון"}
       </button>
-      {error && <p className="error" role="alert" style={{ color: "var(--urgent)", fontWeight: 600 }}>{error}</p>}
+      <Said said={error ? { ok: false, text: error } : null} />
     </div>
   );
 }

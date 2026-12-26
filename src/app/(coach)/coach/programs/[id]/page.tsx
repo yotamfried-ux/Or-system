@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageTitle } from "@/components/ui/page-title";
 import { notFound, redirect } from "next/navigation";
 import { isUuid } from "@/lib/uuid";
 import { requireCoach } from "@/lib/session";
@@ -45,8 +46,7 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
   const workouts = fromStored(program.workouts, () => `u${n++}`);
 
   return <UndoProvider><div className="stack pp">
-    <Link className="pp-back" href="/coach/programs"><Icon name="back" size={18} />תוכניות אימון</Link>
-    <header className="page-head"><div><h1><bdi>{program.name}</bdi></h1>
+    <header className="page-head"><div><PageTitle parent="/coach/programs"><bdi>{program.name}</bdi></PageTitle>
       <p>{old ? <>גרסה קודמת, מ־<bdi className="num">{formatShortDate(program.published)}</bdi>. <Link href={`/coach/programs/${id}`}>לגרסה האחרונה</Link></> : <>נשלחה ב־<bdi className="num">{formatShortDate(program.published)}</bdi></>}{program.archived && " · בארכיון"}</p></div>
       <div className="row"><Link className="btn btn--primary" href={`/coach/programs?copy=${id}&v=${program.version}`}>להתחיל ממנה תוכנית</Link>
         {!program.archived && <ReuseButton id={id} name={program.name} reusable={program.reusable} />}</div></header>

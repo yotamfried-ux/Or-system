@@ -1,0 +1,11 @@
+/* The situation of a trainee: a sentence, and under it the next step. The icon and the words carry the tone, the colour only repeats it. */
+.now { display: grid; justify-items: start; min-width: 0; }
+.now__t { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.now__t svg { margin-top: 2px; }
+.now--urgent .now__t { color: var(--urgent); }
+.now--wait .now__t { color: var(--ink-2); font-weight: 500; }
+.now--ok .now__t { font-weight: 500; }
+.now--ok .now__t svg { color: var(--ok); }
+.now__also { margin-inline-start: 26px; }
+.now__go { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-inline-start: 26px; color: var(--ink); font-weight: 600; font-size: 14px; }
+.now__go svg { flex: none; }

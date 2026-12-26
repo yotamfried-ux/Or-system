@@ -118,11 +118,29 @@ describe("export payload mapping (B13/B14)", () => {
     expect(() => payloadSheets({ ...financial, report: { ...financial.report!, payments: [{ amount_minor: 1.5 }] } })).toThrow("invalid_amount");
   });
 
+  it("says from when until when a membership is, and what it says is no guess", () => {
+    const row = (over: object) => ({ name: "x", status: "active", tier: "basic", plan_title: null, starts_on: "2026-11-01", ends_on: "2027-02-01", ended_at: null, ...over });
+    const payload: ExportPayload = { kind: "customers", columns: ["name", "plan", "status", "starts_on", "ends_on"], snapshot_at: "2026-12-01T10:00:00Z",
+      filters: { quick: "attention", query: "סוד", attention: { coach: "c", ids: ["one-id"] } },
+      rows: [row({}), row({ status: "onboarding", tier: null, starts_on: null, ends_on: null }), row({ status: "ended", ended_at: "2026-12-10T22:30:00Z" }), row({ status: "onboarding", starts_on: "2027-01-01", ends_on: "2027-04-01" })] };
+    const { sheets } = payloadSheets(payload);
+    expect(sheets[0].headers.slice(3)).toEqual(["תחילת המסגרת", "סיום המסגרת"]);
+    expect(sheets[0].rows.map((r) => r.slice(3)), "nothing without a membership, the closing day in Israel, the dates of a future one")
+      .toEqual([["2026-11-01", "2027-02-01"], [null, null], ["2026-11-01", "2026-12-11"], ["2027-01-01", "2027-04-01"]]);
+    expect(sheets[0].rows[1][1]).toBe("עוד אין מסגרת");
+    const about = Object.fromEntries(sheets[1].rows.map((r) => [r[0], r[1]]));
+    expect(about["סינון"]).toBe("דורשות טיפול, חיפוש");
+    expect(about["סיום המסגרת"]).toContain("יום הסגירה");
+    expect(JSON.stringify(sheets)).not.toMatch(/one-id|סוד/);
+    const book = readBack(buildExportWorkbook(payload).bytes);
+    expect(book["לקוחות"].rows[1][3].t, "a real date, which sorts and filters").toBe(readBack(buildXlsx([{ name: "d", headers: ["d"], rows: [["2026-11-01"]] }]))["d"].rows[1][0].t);
+  });
+
   it("business workbook has the chosen sheets, no contact or medical field, and money that adds up", () => {
     const payload: ExportPayload = { kind: "business", columns: ["clients", "payments", "workouts"], filters: { from: "2026-11-01", to: "2026-11-30" }, snapshot_at: "x",
       report: { clients: [{ name: "נועה", plan: "ליווי חודשי", tier: "basic", starts_on: "2026-11-01", until: "2027-02-01", active: true, remaining_sessions: null, total: 4, done: 3, owed: [{ minor: 12050, currency: "ILS" }], email: "secret@example.test" },
         { name: "דן", plan: null, tier: null, starts_on: null, until: null, active: false, remaining_sessions: null, total: 0, done: 0, owed: null }],
-        payments: [{ on_date: "2026-11-05", name: "נועה", kind: "payment", amount_minor: 50000, currency: "ILS", method: "bit", plan: "ליווי חודשי", reference: "=X" },
+        payments: [{ on_date: "2026-11-05", name: "נועה", kind: "payment", amount_minor: 50000, currency: "ILS", method: "bit", plan: "ליווי חודשי", starts_on: "2026-11-01", until: "2027-02-01", reference: "=X" },
           { on_date: "2026-11-06", name: "נועה", kind: "refund", amount_minor: -10000, currency: "ILS", method: "bit", plan: null, reference: null }],
         workouts: [{ on_date: "2026-11-07", name: "נועה", workout: "A", state: "partial" }] } as unknown as ExportPayload["report"] };
     const book = readBack(buildExportWorkbook(payload).bytes);
@@ -130,6 +148,7 @@ describe("export payload mapping (B13/B14)", () => {
     expect(book["מתאמנים"].rows[1].map((c) => c?.v)).toContain(120.5);
     expect(book["מתאמנים"].rows[2][1].v).toBe("בלי מסגרת");
     expect(book["תשלומים"].rows.slice(1).map((r) => [r[2].v, r[3].v])).toEqual([["תשלום", 500], ["החזר", -100]]);
+    expect(payloadSheets(payload).sheets[1].rows.map((r) => r.slice(8, 10)), "each payment says for which period").toEqual([["2026-11-01", "2027-02-01"], [null, null]]);
     expect(book["אימונים"].rows[1][3].v).toBe("בוצע חלקית");
     expect(JSON.stringify(book)).not.toContain("secret@example.test");
     expect(payloadSheets({ ...payload, columns: ["payments"] }).sheets).toHaveLength(1);

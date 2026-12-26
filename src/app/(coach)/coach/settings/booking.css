@@ -10,3 +10,4 @@
 .bs-list { list-style: none; margin: 0; padding: 0; } .bs-list > li { padding-block: 8px; } .bs-list > li + li { border-top: 1px solid var(--line); }
 .bs-see { background: var(--surface-2); border-radius: var(--r-row); padding: 16px; display: grid; gap: 6px; } .bs-see h3 { font-size: 15px; } .bs-see p { margin: 0; }
 .bs-fact { display: flex; gap: 12px; align-items: flex-start; } .bs-fact svg { flex: none; margin-top: 3px; color: var(--ink-2); } .bs-fact p { margin: 0; }
+.bs-add--one { grid-template-columns: minmax(0, 220px) auto; justify-content: start; } .bs-add--one > .hint { grid-column: 1 / -1; margin: 0; } .bs-add--one > .hint:empty { display: none; }

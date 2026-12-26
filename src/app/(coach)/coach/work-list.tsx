@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icons";
 import { useUndo } from "@/components/ui/undo-bar";
 import { PainDialog } from "@/components/coach/pain-reply";
 import { markHandled, reopen, waitUntilTomorrow } from "./actions";
+import { Said } from "@/components/ui/said";
 
 /** One thing that waits for the coach. It leaves the list with the press, and comes back with a reason when that is refused. */
 export function WorkRow({ q, when }: { q: QueueItem; when: string }) {
@@ -42,14 +43,14 @@ export function WorkRow({ q, when }: { q: QueueItem; when: string }) {
         {q.pain && <PainDialog pain={{ relationshipId: q.relationshipId, notificationId: ids[0], who: q.who, when, ...q.pain }}
           onClosed={() => { setGone(true); undo({ text: `הדיווח של ${q.who} סומן כטופל`, undo: restore }); }} />}
         <Link className={`btn btn--sm ${q.urgent && !q.pain ? "btn--strong" : "btn--quiet"}`} href={q.href}>{q.action}</Link>
-        {ids.length > 0 && !q.urgent && <>
+        {ids.length > 0 && !q.urgent && !q.answer && <>
           <button type="button" className="btn btn--sm btn--ghost" disabled={pending} aria-label={`טופל${ids.length > 1 ? ` (${ids.length})` : ""}: ${q.who}`}
             onClick={() => act(() => markHandled(ids), `${q.who}: סומן כטופל`)}>{ids.length > 1 ? `טופל (${ids.length})` : "טופל"}</button>
           <button type="button" className="btn btn--sm btn--ghost" disabled={pending} aria-label={`מחר: ${q.who}`}
             onClick={() => act(() => waitUntilTomorrow(ids), `${q.who}: יחזור לרשימה מחר בבוקר`)}>מחר</button>
         </>}
       </div>
-      {error && <p className="queue__error" role="alert">{error}</p>}
+      <Said said={error ? { ok: false, text: error } : null} />
     </li>
   );
 }
@@ -66,7 +67,7 @@ export function HandledList({ items }: { items: (HandledItem & { later: boolean 
           const r = await attempt(() => reopen(x.ids));
           if (r.ok) router.refresh(); else setError(r.message);
         })}>החזרה לרשימה<span className="sr-only">: {x.who}, {x.what}</span></button></li>)}</ul>
-      {error && <p role="alert">{error}</p>}
+      <Said said={error ? { ok: false, text: error } : null} />
     </details>
   );
 }

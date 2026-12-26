@@ -17,6 +17,15 @@
 .set-pair .input, .set-pair .select { padding-inline: 10px; min-width: 0; }
 .set-label { font-weight: 600; font-size: 15px; }
 .set-rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
-@media (max-width: 359px) { .set-pair { grid-template-columns: minmax(0, 1fr); } }
+.lead-box { display: grid; gap: 20px; }
+.lead-box > * { min-width: 0; }
+.lead-box:focus { outline: none; }
+.lead-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; max-width: 480px; }
+.lead-add[hidden] { display: none; }
+.lead-add .input, .lead-add .select { min-width: 0; }
+.lead-see { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lead-see li { display: grid; }
+.lead-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (max-width: 359px) { .set-pair, .lead-add { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .sw__track, .sw__track::after { transition: none; } }
 @media (forced-colors: active) { .sw__track { border: 1px solid; } .sw input:checked + .sw__track { background: Highlight; } }

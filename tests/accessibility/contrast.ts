@@ -74,12 +74,12 @@ async function sample(page:Page,targets:(string|null)[]) {
     await page.evaluate(()=>document.querySelectorAll("[data-audit-contrast]").forEach(el=>el.removeAttribute("data-audit-contrast")));
   }
   const {width,height,channels}=visible.info;
-  const failures:{index:number;tag:string;ratio:number;required:number}[]=[];
+  const failures:{index:number;tag:string;ratio:number;required:number;share:number}[]=[];
   const measuredIndices=new Set<number>();
   if(width===backdrop.info.width && height===backdrop.info.height && channels===3 && backdrop.info.channels===3) {
     areas.forEach((area,index)=>{
       if(!area||area.behindModal) return;
-      let pixels=0,worst=Infinity;
+      let pixels=0,low=0,worst=Infinity;
       const cache=new Map<number,number>();
       for(const [l,t,r,b] of area.rects) {
         for(let y=Math.max(0,Math.floor(t));y<Math.min(height,b);y++) {
@@ -90,13 +90,14 @@ async function sample(page:Page,targets:(string|null)[]) {
             const key=bg.readUIntBE(i,3);
             if(!cache.has(key)) cache.set(key,contrastRatio(area.color,[bg[i],bg[i+1],bg[i+2]]));
             worst=Math.min(worst,cache.get(key)!);
+            if(cache.get(key)!<area.min) low++;
             pixels++;
           }
         }
       }
       if(pixels<4) return;
       measuredIndices.add(index);
-      if(worst<area.min) failures.push({index,tag:area.tag,ratio:+worst.toFixed(3),required:area.min});
+      if(worst<area.min) failures.push({index,tag:area.tag,ratio:+worst.toFixed(3),required:area.min,share:low/pixels});
     });
   }
   const behindModal=areas.filter(a=>a?.behindModal).length;

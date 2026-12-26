@@ -1,6 +1,7 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, useCallback } from "react";
+import { SaidBar, type SaidText } from "@/components/ui/said";
 import { useRouter } from "next/navigation";
 import { attempt } from "@/lib/attempt";
 import { Icon } from "@/components/ui/icons";
@@ -13,19 +14,19 @@ const most = 60;
 export function BroadcastDialog({ people }: { people: Person[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [sent, setSent] = useState(0);
+  const [said, say] = useState<SaidText>(null), close = useCallback(() => say(null), []);
   if (people.length < 2) return null;
   return (<>
-    <Dialog.Root open={open} onOpenChange={(next) => { setOpen(next); if (next) setSent(0); }}>
+    <Dialog.Root open={open} onOpenChange={(next) => { setOpen(next); if (next) close(); }}>
       <Dialog.Trigger asChild><button className="btn btn--quiet"><Icon name="send" />הודעה לכמה לקוחות</button></Dialog.Trigger>
       <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl"
           // What was typed is not lost by a tap beside the window.
           onInteractOutside={(e) => e.preventDefault()}>
-          <Compose people={people} done={(n) => { setOpen(false); setSent(n); router.refresh(); }} />
+          <Compose people={people} done={(n) => { setOpen(false); say({ ok: true, text: `ההודעה נשלחה ל־${n} לקוחות, לכל אחת בשיחה שלה.` }); router.refresh(); }} />
         </Dialog.Content></Dialog.Portal>
     </Dialog.Root>
-    {sent > 0 && <p className="banner banner--ok" role="status" style={{ flexBasis: "100%" }}><Icon name="check" /><span>ההודעה נשלחה ל־<bdi className="num">{sent}</bdi> לקוחות, לכל אחת בשיחה שלה.</span></p>}
+    <SaidBar said={said} close={close} />
   </>);
 }
 
