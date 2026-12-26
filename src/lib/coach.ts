@@ -252,17 +252,20 @@ export async function handledToday(client: PoolClient): Promise<(HandledItem & {
 
 /** What no single alert says: new people from the site, invitations that ran out, and trainees who miss something only the coach can give. */
 export async function openEnds(client: PoolClient, owner: boolean, active: number) {
-  const {rows:[r]}=await client.query<{expired:number;booked:boolean;program:boolean;invited:boolean}>(`
+  const nothing={rows:[]};
+  const [{rows:[r]},{rows:[newLeads]},{rows:[requests]},{rows:signups},facts]=await Promise.all([client.query<{expired:number;booked:boolean;program:boolean;invited:boolean}>(`
     select exists(select from calendar_workouts c join coach_trainees t on t.id=c.relationship_id where t.coach_id=auth.uid()) as booked,
       exists(select from programs p where p.coach_id=auth.uid()) as program,
       exists(select from coach_trainees t where t.coach_id=auth.uid()) or exists(select from or_private.my_invitations()) as invited,
-      (select count(*)::int from or_private.my_invitations() i where i.expires_at<=now() and i.expires_at>now()-interval '30 days') as expired`);
-  const leads=owner?(await client.query<{n:number}>("select (landing_leads_v1('new',0,1)->>'total')::int as n")).rows[0].n:0;
-  const privacy=owner?(await client.query<{n:number}>("select or_private.open_privacy_requests() as n")).rows[0].n:0;
-  // The same facts and the same rule as in the client list and the reports. Here without what this page already says by itself.
-  const facts=active>0&&active<=AT_ONCE?await contactFacts(client):null;
+      (select count(*)::int from or_private.my_invitations() i where i.expires_at<=now() and i.expires_at>now()-interval '30 days') as expired`),
+    owner?client.query<{n:number}>("select (landing_leads_v1('new',0,1)->>'total')::int as n"):nothing,
+    owner?client.query<{n:number}>("select or_private.open_privacy_requests() as n"):nothing,
+    client.query<{id:string}>("select relationship_id as id from notifications where kind='self_signup_ready' and read_at is null and (snoozed_until is null or snoozed_until<=now()) and recipient_id=auth.uid()"),
+    // The same facts and the same rule as in the client list and the reports.
+    active>0&&active<=AT_ONCE?contactFacts(client):null]);
+  const leads=newLeads?.n??0,privacy=requests?.n??0,signed=new Set(signups.map(x=>x.id));
+  // Here only a line leads to the contact list, without what this page already says by itself.
   const contact=owner&&facts?contactsNow(facts).filter(c=>c.reasons.some(r=>!["message","ending","checkin","setup"].includes(r.rule))).length:0;
-  const signed=new Set((await client.query<{id:string}>("select relationship_id as id from notifications where kind='self_signup_ready' and read_at is null and (snoozed_until is null or snoozed_until<=now()) and recipient_id=auth.uid()")).rows.map(x=>x.id));
   const missing=facts?facts.people.map(p=>situationOf(p,facts,owner)).filter(x=>needsCoach(x)&&x.key in MISSING&&!(x.key==="membership"&&signed.has(x.id)))
     .sort((a,b)=>Object.keys(MISSING).indexOf(a.key)-Object.keys(MISSING).indexOf(b.key)||a.name.localeCompare(b.name,"he")):[];
   return {leads,privacy,contact,expired:r.expired,missing:missing.length,names:missing.slice(0,3).map(x=>({id:x.id,name:x.name,what:MISSING[x.key],href:x.href??"/coach/clients/"+x.id})),

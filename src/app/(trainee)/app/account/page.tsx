@@ -51,9 +51,11 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const options: UpgradeOption[] = (lp?.published ? lp.plans ?? [] : []).filter((p) => p.tier !== m?.tier).map((p) => ({ code: p.code, title: p.title,
     detail: [`${p.contract_months} חודשים`, p.session_count ? `${p.session_count} מפגשים` : null, p.response_cadence && !p.response_cadence.includes("[") ? p.response_cadence : null].filter(Boolean).join(" · ") }));
   const hs = (health.data as { state?: string; expires_on?: string; declaration_id?: string } | null);
-  const canSign = !!(await activeHealth());
-  const certificate=s.relationshipId?await certificateState(s.relationshipId):null;
-  const shared=hs?.declaration_id?await declarationShared(hs.declaration_id):false;
+  const [canSign, certificate, shared] = await Promise.all([
+    activeHealth().then(Boolean),
+    s.relationshipId ? certificateState(s.relationshipId) : null,
+    hs?.declaration_id ? declarationShared(hs.declaration_id) : false,
+  ]);
   return (
     <div className="acct" style={{ maxWidth: 960, marginInline: "auto" }}>
       <AccountHeader name={callName(c?.preferred_address,s.displayName)}>הפרטים האישיים, הסיסמה והמסגרת שלך אצל אור. כאן אפשר גם לבדוק את מצב הצהרת הבריאות. התשובות ותמונות ההתקדמות נשמרות בנפרד.</AccountHeader>

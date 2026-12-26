@@ -107,3 +107,8 @@ html:has(.shell) { scroll-padding-top: 96px; }
 .th-protein__days li { padding: 10px 0; }
 .morepanel a > span { display: grid; padding-block: 8px; }
 .morepanel small { font-weight: 500; }
+.page-loading { gap: 20px; animation: page-loading .2s ease-out .15s both; }
+.page-loading__title { width: min(60%, 260px); height: 40px; border-radius: 12px; }
+.page-loading__line { width: min(85%, 420px); height: 18px; }
+.page-loading__panel { height: 180px; border-radius: 24px; }
+@keyframes page-loading { from { opacity: 0; } to { opacity: 1; } }
