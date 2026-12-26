@@ -68,6 +68,14 @@ a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3
 .panel-title h2 { font-size: 20px; font-weight: 800; }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-bottom: var(--s5); }
 .page-head h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; }
+/* The arrow is as black and as heavy as the title, and a little smaller. Its target is 44px, while its edge stays on the line of the text. */
+.page-title { --title: clamp(28px, 4vw, 44px); --arrow: calc(var(--title) * .8); display: flex; align-items: flex-start; gap: calc(var(--s3) - (44px - var(--arrow)) / 2); }
+.page-title h1 { min-width: 0; font-size: var(--title); overflow-wrap: anywhere; }
+.page-back { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-block: calc((var(--title) * 1.1 - 44px) / 2); margin-inline-start: calc((var(--arrow) - 44px) / 2); border-radius: 999px; color: var(--ink);
+  transition: background-color var(--t-state) var(--ease); }
+.page-back:hover { background: var(--sky); }
+.page-back svg { width: var(--arrow); height: var(--arrow); fill: none; stroke: currentColor; stroke-width: 3.6; }
+[dir="ltr"] .page-back svg { scale: -1 1; }
 .page-head p { color: var(--ink-2); margin-top: 4px; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list > li { border-top: 1px solid var(--line); }

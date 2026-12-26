@@ -9,6 +9,7 @@ import { Gallery, type GalleryQuery } from "@/components/gallery";
 import { MetricView } from "@/components/ui/metric-view";
 import { METRICS, seriesOf } from "@/lib/measurements";
 import Link from "next/link";
+import { PageTitle } from "@/components/ui/page-title";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { loadClientProfile, workoutLabel, profileSections, type ProfileSection, type ProfileQuery } from "@/lib/client-profile";
@@ -124,9 +125,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <nav aria-label="פירורי לחם" className="meta"><Link href="/coach/clients">הלקוחות שלי</Link> / <bdi>{p.client.name}</bdi></nav>
       <header className="page-head">
-        <div><h1><bdi>{p.client.name}</bdi></h1><p>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi></> : "אין מסגרת פעילה"}{!p.client.active && " · לא פעילה"}</p></div>
+        <div><PageTitle parent="/coach/clients"><bdi>{p.client.name}</bdi></PageTitle><p>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi></> : "אין מסגרת פעילה"}{!p.client.active && " · לא פעילה"}</p></div>
         <div className="row"><Link className="btn btn--quiet" href={`/coach/messages/${id}`}><Icon name="chat" />הודעה</Link><Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="calendar" />שיבוץ אימון</Link>
           {p.client.active && <details className="menu"><summary className="btn btn--quiet">עוד פעולות</summary><ul>
             {/* Plain links, so that the browser itself finds the section and opens it. */}

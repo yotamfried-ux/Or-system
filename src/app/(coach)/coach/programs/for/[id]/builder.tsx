@@ -1,4 +1,5 @@
 "use client";
+import { PageTitle } from "@/components/ui/page-title";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { guideTo } from "@/components/required-guide";
@@ -22,8 +23,8 @@ const done = { ok: true as const, data: null };
 const exercisesText = (n: number) => n === 0 ? "בלי תרגילים" : n === 1 ? "תרגיל אחד" : `${n} תרגילים`;
 export const countOf = (w: Workout) => w.groups.reduce((n, g) => n + g.exercises.length, 0);
 
-export function Builder({ trainee, draft, present, identities, exercises, areas, prefs, reasons, back }: {
-  trainee: { id: string; name: string }; draft: SavedDraft; present: string[]; identities: string[]; exercises: Choice[]; areas: string[]; prefs: Defaults; reasons: string[]; back: React.ReactNode;
+export function Builder({ trainee, draft, present, identities, exercises, areas, prefs, reasons }: {
+  trainee: { id: string; name: string }; draft: SavedDraft; present: string[]; identities: string[]; exercises: Choice[]; areas: string[]; prefs: Defaults; reasons: string[];
 }) {
   const router = useRouter(), undo = useUndo();
   const { doc, edit, saving, message, flush, settle, close, revision, source, editor } = useDraft(trainee.id, draft);
@@ -156,8 +157,8 @@ export function Builder({ trainee, draft, present, identities, exercises, areas,
   const w = open && "workout" in open ? workouts.find((x) => x.uid === open.workout) : p?.w;
   const status = { saved: ["check", "הטיוטה נשמרת לבד"], saving: ["cloud", "שומרים…"], offline: ["cloudOff", "אין חיבור. נשמר בדפדפן ויישלח כשהחיבור יחזור"], changed: ["alert", "לא נשמר"], gone: ["alert", "לא נשמר"], refused: ["alert", "לא נשמר"] } as const;
 
-  return <div className="stack pp pp-building">{back}
-    <header className="page-head pp-head"><div><h1>תוכנית ל<bdi>{trainee.name}</bdi></h1>
+  return <div className="stack pp pp-building">
+    <header className="page-head pp-head"><div><PageTitle parent="/coach/programs">תוכנית ל<bdi>{trainee.name}</bdi></PageTitle>
       <p className={`status-line ${saving === "saved" ? "status-line--ok" : saving === "saving" || saving === "offline" ? "status-line--pending" : "status-line--error"}`} role="status"><Icon name={status[saving][0]} size={16} />{status[saving][1]}</p></div>
       <div className="row"><button type="button" className="iconbtn" data-k="options" aria-label="עוד אפשרויות לתוכנית" onClick={() => setOpen({ kind: "options" })}><Icon name="more" /></button>
         <button type="button" className="btn btn--primary pp-wide" onClick={send}>סיום ושליחה</button></div></header>
