@@ -9,6 +9,8 @@ cd "$(dirname "$0")/../.."
 : "${GCP_PROJECT:?}" "${GCP_REGION:?}" "${CLOUDSQL_INSTANCE:?}" "${LIVE_SERVICE:?}" "${DEMO_SERVICE:?}" "${DEMO_URL:?}" "${LIVE_URL:?}"
 [[ "$DEMO_SERVICE" == or-review-staging && "$DEMO_SERVICE" != "$LIVE_SERVICE" ]] || { echo "Unexpected demo service" >&2; exit 2; }
 db=or_demo_db login=or_demo_runtime
+# Each running copy of the demo opens up to four connections, and during a change two copies run side by side.
+logins=10
 scope=(--project="$GCP_PROJECT" --region="$GCP_REGION" --quiet)
 fail() { echo "::error::$1"; exit 1; }
 work="$(mktemp -d)"; umask 077
@@ -39,7 +41,7 @@ reset)
   # The demo login may not open any other database of this instance. Every other login keeps the access it has.
   run postgres <<SQL
 select 'create role $login login noinherit nocreatedb nocreaterole' where not exists(select from pg_roles where rolname='$login') \gexec
-alter role $login connection limit 6 password '$password';
+alter role $login connection limit $logins password '$password';
 grant anon, authenticated, service_role, or_identity to $login;
 grant $login to current_user; -- lets the rebuild end the demo's own open connections
 begin;
@@ -88,6 +90,7 @@ SQL
     echo "Mail: off (the demo service may not read the mail secrets)"
   fi;;
 update)
+  run postgres -c "alter role $login connection limit $logins"
   bash scripts/db/migration-plan.sh > "$work/plan.sql"
   psql -Xq -v ON_ERROR_STOP=1 "$(at "$db")" -f "$work/plan.sql"
   gcloud run services update "$DEMO_SERVICE" "${scope[@]}" --image="$image" --update-env-vars="RELEASE_SHA=$release" > "$work/out" 2>&1 ||
@@ -102,7 +105,16 @@ clean)
   [[ "$age" -ge 0 && "$age" -lt 26 ]] || fail "No backup from the last 26 hours. Nothing was removed."
   echo "Backup: $latest"
   psql -Xq -v ON_ERROR_STOP=1 "$(at "$db")" -f scripts/ops/demo-clean.sql;;
-*) echo "Use reset, clean or update" >&2; exit 2;;
+errors)
+  # Why pages failed in the last two days. Only known codes and route names are printed, never a message or a person's data.
+  gcloud logging read "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"$DEMO_SERVICE\" AND severity>=DEFAULT" \
+    --project="$GCP_PROJECT" --freshness=2d --limit=5000 --format=json > "$work/log.json" 2> "$work/out" || { grep -oE "PERMISSION_DENIED|UNAUTHENTICATED" "$work/out" | head -1; fail "The log could not be read."; }
+  jq -r '.[] | (.timestamp[0:16]) as $t | [(.httpRequest | select(.status>=500) | "http \(.status) \(.requestUrl | sub("[?].*";"") | sub("^https?://[^/]+";"") | gsub("[0-9a-f-]{36}";"[id]"))"),
+      (.jsonPayload | select(.event) | "event \(.event) \(.route // "") \(.name // "") \(.code // "")"),
+      (.textPayload // empty | scan("data_unavailable:[A-Za-z0-9_]{1,20}|code: .[A-Z0-9_]{4,20}.|too many connections|timeout exceeded when trying to connect|Connection terminated|(?:Type|Range|Reference|Syntax)Error"))]
+      | .[] | "\($t) \(.)"' "$work/log.json" | sort | uniq -c | tail -150
+  exit 0;;
+*) echo "Use reset, clean, update or errors" >&2; exit 2;;
 esac
 for _ in $(seq 1 12); do
   [[ "$(curl --max-time 20 -fsS "$DEMO_URL/api/v1/health?ready=1" | jq -r 'select(.database=="ok") | .releaseSha')" == "$release" ]] &&
