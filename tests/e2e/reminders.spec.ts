@@ -92,24 +92,98 @@ test("the address in the request cannot be forged to lead a sign-in elsewhere", 
   expect(new URL(r.headers().location, "http://x").searchParams.get("next") ?? await r.text()).toContain("/app/progress?part=measure");
 });
 
-test("the coach chooses the reminders, and takes a choice back", async ({ page }) => {
+test("the coach chooses the reminders of everyone, and takes a choice back", async ({ page }) => {
   const { coach } = await coachAndTrainee();
   await login(page, coach);
   await page.goto("/coach/settings/reminders");
-  const now = () => sql(`select workout_lead||' '||workout_changes||' '||followup||' '||measurements from or_private.reminder_settings where coach_id='${coach.id}'`);
-  await expect(page.getByRole("radio", { name: "יום לפני" })).toBeChecked();
-  await page.getByRole("radio", { name: "שלוש שעות לפני", exact: true }).click();
+  const now = () => sql(`select workout_leads::text||' '||workout_changes||' '||followup||' '||measurements from or_private.reminder_settings where coach_id='${coach.id}'`);
+  const card = page.getByRole("region", { name: "לפני אימון" }), save = card.getByRole("button", { name: "שמירה" });
+  await expect(card.getByRole("checkbox", { name: "יום לפני", exact: true })).toBeChecked();
+  await expect(save).toHaveCount(0);
+  await card.getByRole("checkbox", { name: "שעתיים לפני" }).click();
+  await expect(card.getByRole("listitem")).toHaveText([/^יום לפני.*09:00.*מחר/, /^שעתיים לפני.*16:00.*היום/]);
+  expect(now(), "nothing is saved by a press on a time").toBe("");
+  await save.click();
   await expect(page.locator(".undo-bar")).toContainText("נשמר");
-  expect(now()).toBe("hours true true true");
+  expect(now()).toBe("{P1D,PT2H} true true true");
   await page.getByRole("switch", { name: "לשלוח מייל כשהגיע הזמן למדידה" }).click();
-  await expect.poll(now).toBe("hours true true false");
+  await expect.poll(now).toBe("{P1D,PT2H} true true false");
   await page.locator(".undo-bar").getByRole("button", { name: "ביטול" }).click();
   await expect(page.getByRole("switch", { name: "לשלוח מייל כשהגיע הזמן למדידה" })).toBeChecked();
-  await expect.poll(now).toBe("hours true true true");
+  await expect.poll(now).toBe("{P1D,PT2H} true true true");
+  // None at all is a choice too, and it can be taken back.
+  for (const name of ["יום לפני", "שעתיים לפני"]) await card.getByRole("checkbox", { name, exact: true }).click();
+  await save.click();
+  await expect(card).toContainText("לא מגיעה תזכורת לאימון");
+  await expect.poll(now).toBe("{} true true true");
+  await page.locator(".undo-bar").getByRole("button", { name: "ביטול" }).click();
+  await expect(card.getByRole("checkbox", { name: "שעתיים לפני" })).toBeChecked();
+  await expect.poll(now).toBe("{P1D,PT2H} true true true");
   await reflow(page, "reminder settings");
   await auditState(page, "reminder settings");
   await page.goto("/coach/settings");
-  await expect(page.getByRole("link", { name: /תזכורות למתאמנים/ })).toContainText("תזכורת שלוש שעות לפני אימון");
+  await expect(page.getByRole("link", { name: /תזכורות למתאמנים/ })).toContainText("תזכורת לאימון: יום לפני, שעתיים לפני");
+});
+
+test("one trainee gets reminders of her own, and goes back to those of everyone", async ({ page, context }) => {
+  test.setTimeout(120000);
+  const { coach, relationshipId: id } = await coachAndTrainee();
+  const own = () => sql(`select coalesce(workout_leads::text,'general') from or_private.trainee_reminders where relationship_id='${id}'`);
+  await login(page, coach);
+  const stale = await context.newPage();
+  const at = `/coach/clients/${id}?tab=tracking#reminders`;
+  for (const tab of [page, stale]) await tab.goto(at);
+  const card = page.locator("#reminders"), save = card.getByRole("button", { name: "שמירה" }), box = (name: string) => card.getByRole("checkbox", { name, exact: true });
+  await expect(card.getByRole("radio", { name: "כמו לכולם (יום לפני)" })).toBeChecked();
+  await expect(card.getByRole("checkbox")).toHaveCount(0);
+  // Two reminders, one save. The choice starts from what holds now.
+  await card.getByRole("radio", { name: "תזכורות אישיות" }).click();
+  await expect(box("יום לפני")).toBeChecked();
+  await box("שעתיים לפני").click();
+  await save.click();
+  await expect(page.locator(".undo-bar")).toContainText("נשמר");
+  expect(own()).toBe("{P1D,PT2H}");
+  // Another screen that was open since before is refused, and keeps what was chosen in it.
+  const old = stale.locator("#reminders");
+  await old.getByRole("radio", { name: "תזכורות אישיות" }).click();
+  await old.getByRole("checkbox", { name: "שעה לפני", exact: true }).click();
+  await old.getByRole("button", { name: "שמירה" }).click();
+  await expect(old.getByRole("alert")).toContainText("הנתונים השתנו בינתיים");
+  await expect(old.getByRole("checkbox", { name: "שעה לפני", exact: true })).toBeChecked();
+  await stale.close();
+  // Any other time. What is impossible is said at the field, and a typed time is saved also without "הוספה".
+  await card.getByRole("button", { name: "זמן אחר" }).click();
+  const n = card.getByLabel("כמה זמן לפני");
+  await expect(n).toBeFocused();
+  await n.fill("5");
+  await n.press("Enter");
+  await expect(page.locator("[data-gap-note]")).toHaveAttribute("data-gap-note", "מספר בין 15 ל־180");
+  await n.fill("45");
+  await n.press("Enter");
+  await expect(box("45 דקות לפני")).toBeChecked();
+  await card.getByRole("button", { name: "זמן אחר" }).click();
+  await card.getByLabel("יחידה").selectOption("day");
+  await n.fill("3");
+  await save.click();
+  await expect.poll(own).toBe("{P3D,P1D,PT2H,PT45M}");
+  await page.reload();
+  for (const name of ["3 ימים לפני", "יום לפני", "שעתיים לפני", "45 דקות לפני"]) await expect(box(name)).toBeChecked();
+  await reflow(page, "a trainee's reminders");
+  await auditState(page, "a trainee's reminders");
+  // Five at the most.
+  await box("שעה לפני").click();
+  await box("חצי שעה לפני").click();
+  await expect(card.getByRole("alert")).toContainText("אפשר עד 5 תזכורות");
+  await expect(box("חצי שעה לפני")).not.toBeChecked();
+  // Back to everyone's.
+  await card.getByRole("radio", { name: "כמו לכולם (יום לפני)" }).click();
+  await save.click();
+  await expect.poll(own).toBe("general");
+  await page.goto(`/coach/clients/${id}`);
+  await page.getByText("עוד פעולות").click();
+  await page.getByRole("link", { name: "תזכורות לפני אימון" }).click();
+  await expect(card.getByRole("radio", { name: "כמו לכולם (יום לפני)" })).toBeChecked();
+  await expect(card).toBeInViewport();
 });
 
 test("a trainee stops the reminders in the account, and from the link in the message without signing in", async ({ page, browser, request }) => {

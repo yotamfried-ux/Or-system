@@ -301,7 +301,8 @@ Legacy v1/v2 saves are create-only. Unversioned archive, review, muscle and alte
 
 ### Reminders to trainees (29.12.2026)
 - `auth.email_outbox` kinds `reminder` and `workout_change`: a message about the trainee's own workouts, questionnaire or measurements that wait. The row is queued without a text. The text is written when it is sent and holds days, hours and links to the account only: no answers, weights, measurements, notes or names of other people. It is deleted with the account (cascade).
-- `or_private.reminder_settings`: which reminders the coach sends, one row per coach. Coach read and write through `my_reminder_settings` and `save_reminder_settings`.
+- `or_private.reminder_settings`: which reminders the coach sends, one row per coach. Coach read and write through `my_reminder_settings` and `save_reminders` (`save_reminder_settings` serves the previous version of the application).
+- `or_private.trainee_reminders` (31.12.2026): how long before a workout one trainee is reminded, when the coach chose something else than for everyone. Times only. Coach read and write through the function of the same name, for a trainee of that coach. Deleted with the relationship.
 - `or_private.reminder_choices`: the trainee's own choice to stop reminders, and when it was made. Changed in the account page (`my_reminders`) or by the signed link in a message (`auth.set_reminders`), which changes this choice only and signs nobody in. Deleted with the account.
 - `or_private.workout_changes`: a workout that the coach moved or cancelled, with the previous time, until the message about it is queued (five minutes after the last change). Not readable by application roles. Deleted with the workout or the relationship.
 - `or_private.mail_items`: which workout, questionnaire or measurement a message was about, so that nothing is mentioned twice. Identifiers, times and kinds only. Not readable by application roles. Deleted with the message or the account.

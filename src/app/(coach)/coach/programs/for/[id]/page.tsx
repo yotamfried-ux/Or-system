@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageTitle } from "@/components/ui/page-title";
 import { notFound } from "next/navigation";
 import { isUuid } from "@/lib/uuid";
 import { requireCoach } from "@/lib/session";
@@ -32,14 +33,15 @@ export default async function ProgramFor({ params, searchParams }: { params: Pro
   })]);
   if (!loaded) notFound();
   const { trainee } = loaded, current = trainee.current[0];
-  const back = <Link className="pp-back" href="/coach/programs"><Icon name="back" size={18} />כל המתאמנים</Link>;
+  const title = <PageTitle parent="/coach/programs">תוכנית ל<bdi>{trainee.name}</bdi></PageTitle>;
 
   if (loaded.sent) {
     const { sent } = loaded, one = sent.moved === 1;
-    return <div className="stack pp">{back}
+    return <div className="stack pp">
+      <header className="page-head">{title}</header>
       <section className="panel pp-done pp-narrow" role="status" aria-labelledby="pp-done-t">
         <span className="pp-done__tick"><Icon name="check" size={32} /></span>
-        <h1 id="pp-done-t">התוכנית של <bdi>{trainee.name}</bdi> מוכנה</h1>
+        <h2 id="pp-done-t">התוכנית של <bdi>{trainee.name}</bdi> מוכנה</h2>
         <p className="muted">{sent.moved ? <>{one ? "האימון שכבר נקבע בלוח עבר" : `${sent.moved} האימונים שכבר נקבעו בלוח עברו`} לתוכנית החדשה, {one ? "באותו מועד" : "באותם מועדים"}.</>
           : "נשאר לקבוע מתי מתאמנים. האימונים מופיעים אצל המתאמן/ת אחרי שיש להם מועד בלוח."}</p>
         {sent.kept.length > 0 && <div className="banner banner--info pp-done__kept"><Icon name="info" /><div className="stack-sm">
@@ -51,12 +53,12 @@ export default async function ProgramFor({ params, searchParams }: { params: Pro
       </section></div>;
   }
 
-  if (trainee.draft) return <UndoProvider><Builder key={id + trainee.draft.created_at} back={back} trainee={{ id, name: trainee.name }} draft={trainee.draft}
+  if (trainee.draft) return <UndoProvider><Builder key={id + trainee.draft.created_at} trainee={{ id, name: trainee.name }} draft={trainee.draft}
     present={trainee.current.map((c) => c.name)} identities={current ? current.workouts.map((w) => identityOf(current.program, w)) : []}
     exercises={loaded.exercises!} areas={loaded.areas!} prefs={prefs} reasons={await reasonsFor(id, prefs.weeks)} /></UndoProvider>;
 
-  return <UndoProvider><div className="stack pp">{back}
-    <header className="page-head"><div><h1>תוכנית ל<bdi>{trainee.name}</bdi></h1>
+  return <UndoProvider><div className="stack pp">
+    <header className="page-head"><div>{title}
       <p>{current ? <>עכשיו: <Link href={`/coach/programs/${current.program}?version=${current.version}`}><bdi>{current.name}</bdi></Link>, {current.workouts.length === 1 ? "אימון אחד" : `${current.workouts.length} אימונים`}, מ־<bdi className="num">{formatShortDate(current.since)}</bdi></> : "עוד אין תוכנית"}</p></div></header>
     <Start relationshipId={id} current={!!current} list={loaded.list!} chosen={loaded.chosen!} /></div></UndoProvider>;
 }

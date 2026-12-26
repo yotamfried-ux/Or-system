@@ -1,20 +1,17 @@
 "use client";
-import { Choices, See, Switch, useAutosave } from "@/components/ui/choices";
+import { LeadsEditor } from "@/components/tracking/leads-editor";
+import { See, Switch, useAutosave } from "@/components/ui/choices";
 import { saveReminders } from "./reminders-actions";
 
-export type ReminderSettings = { workout_lead: "off" | "day" | "hours"; workout_changes: boolean; followup: boolean; measurements: boolean; revision: number };
+export type ReminderSettings = { workout_leads: string[]; workout_changes: boolean; followup: boolean; measurements: boolean; revision: number };
 
 export function RemindersForm({ value }: { value: ReminderSettings }) {
   const { value: v, change, error } = useAutosave(value, (next, saved) => saveReminders(saved.revision, next));
   return <>
     <section className="panel set-card" aria-labelledby="rw-t">
       <h2 id="rw-t">לפני אימון</h2>
-      <Choices legend="מתי לשלוח תזכורת במייל" value={v.workout_lead} change={(workout_lead) => change({ ...v, workout_lead })}
-        options={[["day", "יום לפני"], ["hours", "שלוש שעות לפני"], ["off", "בלי תזכורת"]]} />
-      <See>{v.workout_lead === "off" ? <p>לא מגיעה תזכורת לאימון. המועדים מופיעים בלוח השנה באפליקציה.</p>
-        : v.workout_lead === "day" ? <p>יום לפני האימון, משעה <bdi className="num">09:00</bdi>, מגיע מייל: ״יש לך אימון מחר בשעה <bdi className="num">18:00</bdi>״.</p>
-        : <p>שלוש שעות לפני האימון מגיע מייל: ״יש לך אימון היום בשעה <bdi className="num">18:00</bdi>״. לאימון של הבוקר המייל מגיע בערב שלפני.</p>}</See>
-      <p className="meta">התזכורת נשלחת גם לאימון עצמאי, אם נקבעה לו שעה.</p>
+      <LeadsEditor value={v.workout_leads} save={(leads) => change({ ...v, workout_leads: leads ?? [] })} />
+      <p className="meta">התזכורות נשלחות גם לאימון עצמאי, אם נקבעה לו שעה. תזכורת שנופלת בלילה מגיעה בערב שלפני. למתאמן אחד אפשר לקבוע תזכורות אישיות בכרטיס שלו, תחת ״מעקב״.</p>
     </section>
     <section className="panel set-card" aria-labelledby="rc-t">
       <h2 id="rc-t">כשמועד משתנה</h2>

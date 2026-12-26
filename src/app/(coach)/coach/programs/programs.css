@@ -7,8 +7,6 @@
 @media (max-width: 820px) { .pp-narrow { max-width: none; } }
 .pp-h2 { font-size: 20px; }
 .pp-sec { font-size: 15px; font-weight: 700; color: var(--ink-2); }
-.pp-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; justify-self: start; color: var(--ink-2); font-weight: 600; text-decoration: none; }
-.pp-back:hover { text-decoration: underline; }
 .pp-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .pp-icb { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; padding: 0; border-radius: 14px; background: none; color: var(--ink-2); cursor: pointer; }
 .pp-icb:hover { background: var(--surface-2); color: var(--ink); }

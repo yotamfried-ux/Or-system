@@ -99,7 +99,7 @@
 .pp-sum__l { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--ink); color: #fff; font-weight: 800; }
 
 /* ---------------------------------------------------------------- sent */
-.pp-done { display: grid; justify-items: center; gap: 16px; padding: 40px 24px; text-align: center; } .pp-done h1 { font-size: 28px; } .pp-done > .muted { max-width: 440px; } .pp-done .btn { min-width: min(100%, 280px); }
+.pp-done { display: grid; justify-items: center; gap: 16px; padding: 40px 24px; text-align: center; } .pp-done h2 { font-size: 28px; } .pp-done > .muted { max-width: 440px; } .pp-done .btn { min-width: min(100%, 280px); }
 .pp-done__tick { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--hi); }
 .pp-done__kept { text-align: start; }
 @media (prefers-reduced-motion: reduce) { .pp-block { transition: none; } }

@@ -9,6 +9,7 @@ import { Training } from "../training";
 import { RemindersSection } from "../reminders";
 import { TrackingSection } from "../tracking";
 import Link from "next/link";
+import { PageTitle } from "@/components/ui/page-title";
 import { LeadContact } from "../lead-contact";
 import { requireCoach } from "@/lib/session";
 import { requestDb } from "@/lib/db/server";
@@ -34,7 +35,7 @@ export default async function SettingsSection({params,searchParams}:Props) {
   const sp=await searchParams;
   return (
     <div className="stack" style={{ gap: 20, maxWidth: ["hours","moves","closed"].includes(section.key) ? 720 : 980, marginInline: "auto", width: "100%" }}>
-      <header className="page-head"><div><p className="meta"><Link href="/coach/settings">הגדרות</Link></p><h1>{section.title}</h1></div></header>
+      <header className="page-head"><div><PageTitle parent="/coach/settings">{section.title}</PageTitle></div></header>
       {section.key==="reminders" && <RemindersSection/>}
       {section.key==="tracking" && <TrackingSection/>}
       {section.key==="training" && <Training/>}
