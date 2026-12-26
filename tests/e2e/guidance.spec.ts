@@ -11,13 +11,13 @@ for(const tier of ["basic","premium","personal","group"] as const) {
     await expect(begin).toBeVisible();
     for(const text of copy[tier].slice(1)) await expect(card).toContainText(text);
     await expect(card).not.toContainText(/ציוד|תשלום|תאריך התחלה/);
-    await expect(card.getByRole("link",{name:"לתוכנית"})).toHaveAttribute("href","/app/calendar");
+    await expect(card.getByRole("link",{name:"לתוכנית"})).toHaveAttribute("href","/app/program");
     await expect(card.getByRole("link",{name:"לפרטי הליווי"})).toHaveAttribute("href","/app/account#service");
     await begin.click();
     await expect(page.getByText("1 מתוך 4")).toBeVisible();
     await page.reload();
     await expect(begin).toHaveCount(0);
-    const links=["/app/calendar","/app#checkins","/app/progress","/app/messages"];
+    const links=["/app/program","/app#checkins","/app/progress","/app/messages"];
     for(const [index,href] of links.entries()) {
       const tour=page.locator('section[aria-live="polite"]').filter({hasText:(index+1)+" מתוך 4"});
       await expect(tour.getByRole("link")).toHaveAttribute("href",href);

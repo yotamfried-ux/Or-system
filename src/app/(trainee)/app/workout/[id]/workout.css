@@ -60,3 +60,39 @@
 .wk-how .ex-demo img { display: block; width: 100%; max-width: 320px; height: auto; margin: 4px auto 10px; border-radius: var(--r-row); background: #fff; }
 .wk-how summary .ex-demo img { width: 72px; margin: 0; border: 1px solid var(--line); }
 .wk-how[open] summary .ex-demo { display: none; }
+
+/* The heaviest set so far, beside its set and at the end. */
+.wk-best { display: inline-flex; align-items: center; gap: 8px; justify-self: start; margin: 0; padding: 6px 12px; border-radius: 12px; background: var(--sky); color: var(--ink); font-size: 15px; font-weight: 650; }
+.wk-set .wk-best { grid-column: 1 / -1; }
+.wk-best svg { flex: none; }
+
+/* The end of a workout, and the same workout when it is opened again. */
+.wk-fin { max-width: 560px; margin: 8px auto 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; justify-items: center; text-align: center; overflow-wrap: anywhere; }
+.wk-fin h1 { font-size: clamp(28px, 7vw, 36px); outline: 0; }
+.wk-fin p { margin: 0; }
+.wk-fin [role="status"] { display: grid; gap: 4px; }
+.wk-fin > .panel { width: 100%; }
+.wk-fin > section.panel { display: grid; gap: 8px; text-align: start; justify-items: start; }
+.wk-fin h2 { font-size: 19px; font-weight: 800; }
+.wk-fin .wsun > svg { max-width: 300px; }
+.wk-fin__wait { min-height: 230px; }
+.wk-facts { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.wk-facts li { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 6px; display: grid; font-size: 15px; color: var(--ink-2); }
+.wk-facts b { font-size: 26px; line-height: 1.2; color: var(--ink); }
+.wk-cmp { list-style: none; margin: 0; padding: 0; width: 100%; }
+.wk-cmp li { display: grid; gap: 4px; padding-block: 12px; border-block-start: 1px solid var(--line); }
+.wk-cmp li:first-child { border: 0; padding-block-start: 0; } .wk-cmp li:last-child { padding-block-end: 0; }
+.wk-fin__acts { display: grid; gap: 8px; width: 100%; max-width: 360px; }
+.wk-fin details { text-align: start; }
+.wk-rec { padding-block: 12px; display: grid; gap: 8px; }
+.wk-rec + .wk-rec { border-block-start: 1px solid var(--line); }
+.wk-rec h3 { font-size: 17px; }
+.wk-rec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wk-done.is-new[aria-pressed="true"] path { stroke-dasharray: 24; animation: wk-draw .32s var(--ease-out); }
+  .wk-set { transition: background-color var(--t-state) var(--ease); }
+  .wk-set .wk-best { animation: wk-in .28s var(--ease-out); }
+  @keyframes wk-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+  @keyframes wk-in { from { opacity: 0; transform: translateY(6px); } }
+}

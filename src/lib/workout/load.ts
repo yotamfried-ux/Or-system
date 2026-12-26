@@ -14,6 +14,8 @@ export type WorkoutItem = {
   id: string; groupOrder: number; exerciseOrder: number; groupType: "regular" | "superset" | "triset" | "drop_set" | "giant_set"; kind: "prescribed" | "bonus";
   exerciseId: string; prescribedExerciseId: string; name: string; instructions: string; sets: WorkoutSet[];
   previous: { at: string; sets: { ordinal: number; weightKg: number | null; reps: number | null; seconds?: number | null }[] } | null;
+  /** The heaviest completed set of this exercise before this workout. Missing in a copy that an earlier version of the screen kept. */
+  best?: number | null;
   hasAlternatives: boolean; video: { url: string } | null; demo: string | null;
 };
 export type LoadedWorkout = {
@@ -158,6 +160,11 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       [items.map(it => it.exercise_id)],
     )).rows : [];
 
+    const best = new Map(active ? (await client.query<{ exercise_id: string; weight: number }>(`
+      select i.exercise_id, max(w.weight_kg)::float8 as weight from public.workout_sessions p join public.workout_items i on i.session_id=p.id
+      join public.workout_sets w on w.session_id=p.id and w.item_id=i.id and w.completed and w.weight_kg>0
+      where p.relationship_id=$1 and p.finished_at is not null and p.id<>$2 and i.exercise_id=any($3::uuid[]) group by i.exercise_id`,
+      [s.relationship_id, s.id, items.map((it) => it.exercise_id)])).rows.map((r) => [r.exercise_id, r.weight]) : []);
     const prior = new Map<string, NonNullable<WorkoutItem["previous"]>>();
     if (active) {
       const { rows } = await client.query<{
@@ -211,6 +218,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
             completed: x.completed,
           })),
         previous: prior.get(it.id) ?? null,
+        best: best.get(it.exercise_id) ?? null,
         hasAlternatives: swappable.has(it.id),
         video: v ? { url: currentLink(v.url) } : null,
         // The coach's own approved video replaces the stock demonstration.

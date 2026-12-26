@@ -17,7 +17,7 @@ const creds = JSON.parse(readFileSync(".review-credentials.local.json", "utf8"))
 const routes = {
   visitor: ["/", "/online", "/login", "/reset", "/join", "/privacy", "/terms", "/accessibility", "/nonexistent-page"],
   coach: ["/coach", "/coach/clients", "/coach/programs", "/coach/programs/exercises", "/coach/calendar", "/coach/messages", "/coach/reports", "/coach/settings", "/coach/account", "/coach/more"],
-  trainee: ["/app", "/app/progress", "/app/calendar", "/app/messages", "/app/account", "/app/account/privacy"],
+  trainee: ["/app", "/app/progress", "/app/program", "/app/messages", "/app/account", "/app/account/privacy"],
   newbie: ["/onboarding"],
 };
 
