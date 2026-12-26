@@ -150,8 +150,8 @@ test("a group is booked with its people in one step, with a program and without"
   await auditState(page, "group after it took place"); await reflow(page, "group after it took place");
 });
 
-test("the chosen day stays readable under the pointer, with the keyboard and while pressed", async ({ page, isMobile }) => {
-  test.skip(isMobile, "a pointer that hovers");
+test("the chosen day stays readable under the pointer, with the keyboard and while pressed", async ({ page }) => {
+  // On a phone too: after a touch the last thing touched stays hovered.
   const { coach } = await coachAndTrainee();
   await login(page, coach);
   await page.goto(`/coach/calendar?view=day&w=${day(0)}`);
