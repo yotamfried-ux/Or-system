@@ -43,15 +43,17 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
     const totalActive = counts.active;
     const totalPages = Math.max(1, Math.ceil(totalActive / PAGE_SIZE));
     const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
-    const pageClients = await coachClientPage({ activeOnly: true, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, db);
-    const queue = await attentionQueue(db, alerts, urgentOnly);
-    const agenda = await todayAgenda(db, today);
-    const snap = await weekSnapshot(undefined, db, totalActive);
-    const rows = await clientRows(pageClients, db);
-    const handled = await handledToday(db);
-    const ends = await openEnds(db, s.caps.owner, totalActive);
+    // Asked together on one connection: the screen waits for the longest, not for all of them in turn.
+    const [rows, queue, agenda, snap, handled, ends] = await Promise.all([
+      coachClientPage({ activeOnly: true, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, db).then((people) => clientRows(people, db)),
+      attentionQueue(db, alerts, urgentOnly),
+      todayAgenda(db, today),
+      weekSnapshot(undefined, db, totalActive),
+      handledToday(db),
+      openEnds(db, s.caps.owner, totalActive),
+    ]);
     return { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends };
-  });
+  }, { readOnly: true });
   const urgent=queue.urgent;
   const {open,folded}=fold(queue.items);
   const row=(q:QueueItem)=><WorkRow key={q.key} q={q} when={timeAgo(q.when)}/>;
