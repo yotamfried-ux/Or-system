@@ -18,8 +18,12 @@ cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
   rm -rf "$work"
   if [[ "$created" == 1 ]]; then
-    gcloud sql instances patch "$drill" --project="$GCP_PROJECT" --no-deletion-protection --quiet >/dev/null 2>&1 || true
-    gcloud sql instances delete "$drill" --project="$GCP_PROJECT" --quiet >/dev/null 2>&1 || true
+    # A fresh clone may still be busy (HTTP 409): retry until protection is off and the delete is accepted.
+    for _ in $(seq 1 15); do
+      gcloud sql instances patch "$drill" --project="$GCP_PROJECT" --no-deletion-protection --quiet >/dev/null 2>&1 || { sleep 20; continue; }
+      gcloud sql instances delete "$drill" --project="$GCP_PROJECT" --quiet >/dev/null 2>&1 && break
+      sleep 20
+    done
     if ! left="$(gcloud sql instances list --project="$GCP_PROJECT" --filter="name=$drill" --format='value(name)')" || [[ -n "$left" ]]; then
       echo "::error::Disposable instance $drill may still exist and cost money. Delete it now."
       status=1
