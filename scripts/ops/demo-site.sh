@@ -71,7 +71,7 @@ SQL
   jq -n --arg url "$url" --arg session "$(openssl rand -hex 32)" --arg cron "$(openssl rand -hex 32)" --arg lead "$(openssl rand -hex 32)" \
     --arg origin "$DEMO_URL" --arg release "$release" --argjson live "$live" '
     [["CLOUD_SQL_DATABASE_URL",$url],["SESSION_SECRET",$session],["CRON_SECRET",$cron],["LEAD_HASH_SECRET",$lead],["APP_ORIGIN",$origin],
-     ["NEXT_PUBLIC_APP_URL",$origin],["RELEASE_SHA",$release],["PG_POOL_MAX","4"],["LEADS_ENABLED","off"]] | map({name:.[0],value:.[1]})
+     ["NEXT_PUBLIC_APP_URL",$origin],["RELEASE_SHA",$release],["PG_POOL_MAX","2"],["LEADS_ENABLED","off"]] | map({name:.[0],value:.[1]})
     | . + [$live.spec.template.spec.containers[0].env[]? | select(.name | IN("EMAIL_PROVIDER","EMAIL_FROM","RESEND_API_KEY","RESEND_WEBHOOK_SECRET"))]' > "$work/env.json"
   service() { # mail on|off
     jq --slurpfile env "$work/env.json" --arg image "$image" --arg sql "$CLOUDSQL_INSTANCE" --arg mail "$1" '

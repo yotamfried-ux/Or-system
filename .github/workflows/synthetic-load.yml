@@ -2,6 +2,10 @@ name: S0 thirty-minute mixed load and receipts
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      pg_pool_max:
+        description: "Connections per application instance (production value is set in promote-candidate.sh)"
+        default: "15"
   pull_request:
     branches: [main]
     paths:
@@ -32,6 +36,8 @@ jobs:
           npm ci --prefer-offline --no-audit
       - name: Seed one year for 500 trainees, run 25 users for 1800 seconds, restart and reconcile
         shell: bash
+        env:
+          PG_POOL_MAX: ${{ inputs.pg_pool_max || '15' }}
         run: |
           set -euo pipefail
           umask 077

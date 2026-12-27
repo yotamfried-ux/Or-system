@@ -34,8 +34,12 @@ jq -e --arg tag "$tag" 'all(.status.traffic[]; .tag!=$tag)' <<<"$initial" >/dev/
 previous_sha="$(gcloud run revisions describe "$previous" "${scope[@]}" --format='value(metadata.labels.commit-sha)')"
 [[ "$previous_sha" =~ ^[a-f0-9]{40}$ && "$previous_sha" == "$LIVE_SHA" ]]
 health "$PUBLIC_URL" "$previous_sha"
+# Connection budget (docs/evidence/cloud-gaps-findings.md, 2026-12-27): db-f1-micro allows 22 client
+# connections. 2 revisions x 3 instances x 2 connections = 12 for production; keep both pinned here.
 gcloud run deploy "$CLOUD_RUN_SERVICE" "${scope[@]}" --image="$DEPLOY_IMAGE" --no-traffic \
-  --tag="$tag" --update-env-vars="RELEASE_SHA=$GITHUB_SHA" --labels="commit-sha=$GITHUB_SHA" --quiet
+  --max-instances="${RUNTIME_MAX_INSTANCES:-3}" \
+  --tag="$tag" --update-env-vars="RELEASE_SHA=$GITHUB_SHA,PG_POOL_MAX=${RUNTIME_PG_POOL_MAX:-2}" \
+  --labels="commit-sha=$GITHUB_SHA" --quiet
 
 tagged() {
   jq -ec --arg tag "$tag" '[.status.traffic[] | select(.tag==$tag)] |
