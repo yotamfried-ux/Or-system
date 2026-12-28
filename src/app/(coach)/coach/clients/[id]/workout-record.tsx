@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { RecordItem, WorkoutRecord } from "@/server/coach-training";
 import { formatDate, formatShortDate, formatTime, workoutTime } from "@/lib/dates";
 import { groupLabels, type GroupType } from "@/lib/programs/model";
-import { amount as done, target, unit } from "@/lib/workout/measure";
+import { amount as done, sharedNote, target, unit } from "@/lib/workout/measure";
 import { Icon } from "@/components/ui/icons";
 import { workoutState } from "../../calendar/state";
 import { WorkoutReply } from "./workout-reply";
@@ -11,17 +11,18 @@ import "./workout-record.css";
 const amount = (s: { weight: string | null; reps: number | null; seconds: number | null }) => <><bdi className="num">{s.weight === null ? "" : `${s.weight} ק״ג × `}{done(s) ?? "—"}</bdi>{s.seconds !== null && " שנ׳"}</>;
 
 function Exercise({ item, open, answer }: { item: RecordItem; open: boolean; /** Where a note is answered. Null when the relationship has ended. */ answer: string | null }) {
-  const finished = item.sets.filter((s) => s.completed).length;
+  const shared = sharedNote(item.sets), finished = item.sets.filter((s) => s.completed).length;
   return <div className="wr-item">
     <h3>{item.name}</h3>
     <p className="meta">{finished === item.sets.length ? "כל הסטים בוצעו" : <><bdi className="num">{finished}</bdi> מתוך <bdi className="num">{item.sets.length}</bdi> סטים בוצעו</>}
       {item.instead && <> · במקום <bdi>{item.instead}</bdi></>}{item.bonus && " · תוספת אישית"}{item.groupType !== "regular" && ` · ${groupLabels[item.groupType as GroupType]}`}</p>
+    {shared && <p className="meta wr-pain">בתוכנית: {shared}</p>}
     <table className="wr-sets"><caption className="sr-only">{item.name}: מתוכנן מול ביצוע</caption>
       <thead><tr><th scope="col">סט</th><th scope="col">תוכנן</th><th scope="col">בוצע</th><th scope="col">פעם קודמת{item.previous && <span className="meta"> <bdi className="num">{formatShortDate(item.previous.at)}</bdi></span>}</th></tr></thead>
       <tbody>{item.sets.map((s) => { const before = item.previous?.sets.find((x) => x.ordinal === s.ordinal);
         return <tr key={s.ordinal} className={s.completed ? "" : "is-open"}>
           <th scope="row"><bdi className="num">{s.ordinal}</bdi></th>
-          <td><bdi className="num">{target(s)}</bdi> {unit(s)}{s.rpe && <span className="meta"> RPE <bdi className="num">{Number(s.rpe)}</bdi></span>}{s.rir !== null && <span className="meta"> RIR <bdi className="num">{s.rir}</bdi></span>}{s.notes && <span className="meta wr-note">{s.notes}</span>}</td>
+          <td><bdi className="num">{target(s)}</bdi> {unit(s)}{s.rpe && <span className="meta"> RPE <bdi className="num">{Number(s.rpe)}</bdi></span>}{s.rir !== null && <span className="meta"> RIR <bdi className="num">{s.rir}</bdi></span>}{s.notes && !shared && <span className="meta wr-note">{s.notes}</span>}</td>
           <td>{s.completed ? <b>{amount(s)}</b> : <span className="meta">{open ? "עוד לא" : "לא בוצע"}</span>}</td>
           <td>{before ? amount(before) : <span className="meta">—</span>}</td></tr>; })}</tbody></table>
     {item.notes.map((n) => <div className="wr-said" key={n.id}><p>{n.text}</p>{answer && <Link className="btn btn--sm btn--quiet" href={answer + n.id}>תשובה<span className="sr-only"> להערה על {item.name}</span></Link>}</div>)}

@@ -118,7 +118,7 @@ test("swap is available only before logging, and optional bonus sets do not forc
   await expect(page.getByRole("heading",{name:"תרגיל נוסף",exact:true})).toBeVisible();
   await expect(demo).toHaveAttribute("href","https://demo.example.test/alternative");
   await expect(page.locator(".wk-ex").first()).toContainText("הנחיות לתרגיל הנוסף");
-  await page.getByRole("button",{name:"תרגיל נוסף"}).click();
+  await page.getByRole("button",{name:"תרגיל נוסף",exact:true}).click();
   await expect(page.locator(".wk-ex")).toHaveCount(3);
   for (const article of (await page.locator(".wk-ex").all()).slice(0,2)) {
     for (const done of await article.locator(".wk-done").all()) await done.click();

@@ -104,3 +104,4 @@
 .wk-notes .meta { display: inline-flex; align-items: center; gap: 5px; }
 .wk-note { margin-top: 12px; }
 .wk-rec__ask { justify-self: start; }
+.wk-from { display: flex; gap: 8px; margin: 10px 0 4px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); overflow-wrap: anywhere; } .wk-from svg { flex: none; margin-top: 4px; }

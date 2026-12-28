@@ -22,7 +22,7 @@ import { WeekSun } from "@/components/ui/week-sun";
 import { sendMessage } from "@/components/chat/actions";
 import { guideTo } from "@/components/required-guide";
 import { unusualWeight } from "@/lib/workout/weight";
-import { amount, doneText, summarize, target, timed, unit } from "@/lib/workout/measure";
+import { amount, doneText, sharedNote, summarize, target, timed, unit } from "@/lib/workout/measure";
 
 const groupLabel = { superset: "סופר-סט · מבצעים ברצף", triset: "שלושה ברצף · מנוחה אחרי השלישי", drop_set: "דרופ-סט · מורידים משקל בין סבבים", giant_set: "ג׳ייאנט-סט · רצף תרגילים" } as const;
 
@@ -190,6 +190,7 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
                   {it.coaching?.key_points&&<p><b>דגשים</b> · {it.coaching.key_points}</p>}
                   {it.coaching?.common_mistakes&&<p><b>טעויות נפוצות</b> · {it.coaching.common_mistakes}</p>}
                 </details>}
+                {sharedNote(it.sets) && <p className="wk-from"><Icon name="chat" size={16} /><span><b>מאור:</b> {sharedNote(it.sets)}</span></p>}
                 <div className="wk-setlabels" aria-hidden="true"><span>סט</span><span>ק״ג</span><span>{it.sets.length ? unit(it.sets[0]) : "חזרות"}</span><span>ביצוע</span></div>
                 {it.sets.map((s) => {
                   const isCurrent = current?.i.id === it.id && current.s.ordinal === s.ordinal;
@@ -218,7 +219,7 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
                       {heaviest(it, s) && <p className="wk-best"><Sunrise />הכי כבד שלך בתרגיל הזה</p>}
                       {prev && <p className="wk-set__hint meta">באימון הקודם · {prev.weightKg === null ? "ללא משקל מתועד" : `${prev.weightKg} ק״ג`} · {doneText(prev) ?? "לא נרשם"}. בתוכנית · <bdi className="num">{target(s)}</bdi> {unit(s)}</p>}
                       {!prev && !s.completed && s.prescribedRepsMax != null && <p className="wk-set__hint meta">בתוכנית · <bdi className="num">{target(s)}</bdi> {unit(s)}</p>}
-                      {(s.rpe || s.rir !== null || s.notes) && <p className="wk-set__hint meta">{[s.rpe ? `RPE ${s.rpe}` : null, s.rir !== null ? `RIR ${s.rir}` : null, s.notes].filter(Boolean).join(" · ")}</p>}
+                      {(s.rpe || s.rir !== null || (s.notes && !sharedNote(it.sets))) && <p className="wk-set__hint meta">{[s.rpe ? `RPE ${s.rpe}` : null, s.rir !== null ? `RIR ${s.rir}` : null, sharedNote(it.sets) ? null : s.notes].filter(Boolean).join(" · ")}</p>}
                     </div>
                   );
                 })}
