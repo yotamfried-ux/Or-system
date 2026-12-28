@@ -9,7 +9,10 @@ const server = createServer({ key: readFileSync(`${dir}/leaf.key`), cert: readFi
     res.writeHead(from.statusCode, from.rawHeaders);
     from.pipe(res);
   });
-  to.on("error", (error) => { if (res.headersSent) res.destroy(); else res.writeHead(502).end(); console.error(new Date().toISOString(), error.code); });
+  to.on("error", () => {
+    console.error(new Date().toISOString(), res.headersSent ? "an answer of the app was cut" : "the app did not answer");
+    if (res.headersSent) res.destroy(); else res.writeHead(502).end();
+  });
   res.on("close", () => to.destroy());
   req.pipe(to);
 });
