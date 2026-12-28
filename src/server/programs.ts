@@ -5,6 +5,7 @@ import { asUser } from "./trainee";
 import { currentLink } from "./app-origin";
 import { workoutName } from "./coach-training";
 import { searchTerm, searchText } from "./exercise-catalog";
+import { demoFile } from "@/lib/demo-file";
 import { demoFor } from "@/lib/demos";
 import { localDate, localMidnightUtc } from "@/lib/dates";
 import { recommend } from "@/lib/programs/training";
@@ -155,7 +156,7 @@ export type Choice = { id: string; name: string; area: string; gear: string; ima
 type ChoiceRow = Omit<Choice, "image"> & { name_en: string };
 const columns = `e.id,e.name,e.name_en,e.category as area,array_to_string(e.equipment,' · ') as gear,e.archived_at is not null as archived,
   exists(select 1 from public.exercise_videos v where v.exercise_id=e.id and v.reviewed_at is not null and v.withdrawn_at is null) as video`;
-const choice = ({ name_en, ...row }: ChoiceRow): Choice => { const slug = demoFor(name_en, row.name); return { ...row, image: slug && `/exercises/${slug}.png` }; };
+const choice = ({ name_en, ...row }: ChoiceRow): Choice => { const slug = demoFor(name_en, row.name); return { ...row, image: slug && demoFile(slug, "png") }; };
 
 export type ExerciseInfo = { how: string; points: string[]; mistakes: string[]; muscles: string; nameEn: string; gear: string; area: string; demo: string | null; video: string | null };
 const lines = (text: string) => text.split(/\s*[·\n]\s*/).map((t) => t.trim()).filter(Boolean);

@@ -7,6 +7,7 @@ import { isFrozen, weekDays, weekText } from "@/lib/week-progress";
 import { groupLabels } from "@/lib/programs/model";
 import { amountLine } from "@/lib/programs/line";
 import { summarize } from "@/lib/workout/measure";
+import { demoFile } from "@/lib/demo-file";
 import { demoFor } from "@/lib/demos";
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
@@ -174,7 +175,7 @@ function Workouts({ program, chosen }: { program: InUse; chosen?: string }) {
             <ul className="pr-ex">{g.exercises.map((e, j) => {
               const name = e.display_name ?? "תרגיל", demo = demoFor(english.get(e.exercise_id), name), before = previous.get(e.exercise_id);
               return <li key={j}>
-                {demo ? <img src={`/exercises/${demo}.png`} alt="" width={56} height={56} loading="lazy" decoding="async" /> : <span className="pr-ex__none" aria-hidden="true"><Icon name="dumbbell" /></span>}
+                {demo ? <img src={demoFile(demo, "png")} alt="" width={56} height={56} loading="lazy" decoding="async" /> : <span className="pr-ex__none" aria-hidden="true"><Icon name="dumbbell" /></span>}
                 <div><h3>{name}</h3><p className="meta">{e.sets.length === 1 ? "סט אחד" : `${e.sets.length} סטים`} · {amountLine(e.sets)}</p>
                   <p className="meta">{before ? <>בפעם הקודמת: <b>{summarize(before).split(" · ").map((x, n) => <span key={n}>{n > 0 && " · "}<span className="pr-ex__one">{x}</span></span>)}</b></> : "עוד לא נרשם ביצוע"}</p></div>
               </li>;
