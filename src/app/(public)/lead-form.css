@@ -7,3 +7,5 @@
   .lp-form > :is(.field:has(textarea), .lp-form__wide, p, button) { grid-column: 1 / -1; }
 }
 .lp-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+/* The unchosen way to be reached keeps its outline on the white form. */
+.lp-form .choice span { border-color: var(--line-strong); }

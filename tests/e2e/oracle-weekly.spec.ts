@@ -49,7 +49,7 @@ test("weekly adherence numbers agree across DB, trainee home, coach list, after 
   const coachPage = await (await browser.newContext({ locale: "he-IL", timezoneId: TZ })).newPage();
   await login(coachPage, coach);
   await coachPage.goto("/coach/clients");
-  const row = coachPage.getByRole("row", { name: new RegExp(trainee.name) });
+  const row = coachPage.locator(".cl-card").filter({ hasText: trainee.name });
   await expect(row).toContainText("1/3");
   const marks = row.locator(".cl-week__days li");
   await expect(marks).toHaveCount(7);
@@ -59,7 +59,7 @@ test("weekly adherence numbers agree across DB, trainee home, coach list, after 
   // 5b. coach dashboard week (same fixture; this coach has no other trainees)
   await coachPage.goto("/coach");
   const week = coachPage.locator("#week");
-  await expect(coachPage.getByRole("navigation", { name: "תמונת מצב" })).toContainText("1/3");
+  await expect(coachPage.getByRole("navigation", { name: "תמונת מצב" }).getByRole("link", { name: /מתאמנים היום/ }).locator("b")).toHaveText("1");
   await expect(week.locator(".panel-title .meta")).toHaveText("1 בוצעו · 1 חלקי · 3 מתוכננים");
   await expect(week.locator(".wm tbody tr")).toHaveCount(1);
   await expect(week.locator(".wm tbody tr td.is-today")).toContainText("חלקי");
