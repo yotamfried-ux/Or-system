@@ -129,11 +129,16 @@ All observations below are from live commands, API responses, and GitHub Actions
 - Temporary permissions granted & removed in Task 6 attempt: `roles/iam.serviceAccountTokenCreator` to `user:yotam.fried@gmail.com` on `or-system-runtime` (granted and removed inside `finally`).
 - Undo: `gcloud run services update-traffic or-system --project=or-review-client --region=us-central1 --to-revisions=or-system-00059-r77=100`.
 
-## Task 6 — Exercise Video Storage (`or-review-professional-media`)
+## Task 6 — Exercise Video Storage (`or-review-professional-media`) — CLOSED
 - Before: `location=US-CENTRAL1`, `PAP=enforced`, `UBLA=true`, `CORS=[]`, 0 objects.
 - Action (`2026-12-28T11:56Z`): set CORS for `https://app.orzandbank.com` (`GET`, `HEAD`, `OPTIONS`, `responseHeader: Content-Type, Content-Length, Content-Range, Accept-Ranges`, `maxAgeSeconds: 3600`).
 - Granted `roles/storage.objectUser` to `or-system-runtime` on `or-review-professional-media`.
-- Pending/in-progress: synthetic upload + `signBlob` + playback + delete test directly as `or-system-runtime` (previous run hit IAM propagation 403 within 80s; extended run in progress).
+- Live test as `or-system-runtime` (`2026-12-28T12:01Z`, temporary owner `roles/iam.serviceAccountTokenCreator` granted and removed in `finally`):
+  - `UPLOAD: 200 _synthetic-test-1798459281236.mp4`
+  - `SIGN_BLOB: OK`
+  - `SIGNED_GET: 200 bytesMatch= true acao= https://app.orzandbank.com`
+  - `DELETE: 204`
+  - `TEMP_REMOVED: roles/iam.serviceAccountTokenCreator removed from owner on or-system-runtime@or-review-client.iam.gserviceaccount.com`
 
 ## Task 7 — Protect `main` Branch
 - Before: no branch protection (`HTTP 404`) and no rulesets (`[]`).
