@@ -27,7 +27,7 @@
 .pr-week { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .pr-week .panel { min-width: 0; }
 .pr-nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: center; text-align: center; }
-.pr-nav h2 { font-size: 20px; font-weight: 800; }
+.pr-nav h2 { font-size: 20px; font-weight: 700; }
 .pr-nav p { margin: 0; }
 .pr-sun .wsun a { min-height: 44px; display: inline-flex; align-items: center; }
 @media (min-width: 600px) { .pr .tabs a { flex: none; min-width: 120px; } }
@@ -46,7 +46,7 @@
 .path > li:last-child { padding-bottom: 0; }
 .path > li:not(:last-child)::before { content: ""; position: absolute; inset-block: 22px -22px; inset-inline-start: 21px; width: 2px; background: var(--sky-2); }
 .path > .is-done:not(:last-child)::before { background: var(--ink); }
-.path__mark { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--sky-2); font-weight: 800; position: relative; z-index: 1; }
+.path__mark { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--sky-2); font-weight: 700; position: relative; z-index: 1; }
 .is-done > .path__mark { background: var(--ink); border-color: var(--ink); color: #fff; }
 .is-now > .path__mark { background: var(--hi); border-color: var(--hi); box-shadow: 0 0 0 4px var(--canvas), 0 0 0 6px var(--hi); }
 .is-partial > .path__mark { background: linear-gradient(to left, var(--mid-2) 50%, var(--surface) 50%); border-color: var(--mid-2); color: transparent; }

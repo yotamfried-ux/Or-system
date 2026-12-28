@@ -18,12 +18,14 @@ export function Chrome() {
     const steps = [...document.querySelectorAll<HTMLElement>(".v5-tl-step")];
     const layoutTop = (el: HTMLElement) => { let y = 0; for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop; return y; };
     let frame = 0;
+    // A phone browser's own bar folds away while scrolling and changes innerHeight. Following it would nudge every
+    // entering section in the middle of a scroll, so on touch the height is read again only when the width changes.
+    let vh = window.innerHeight, width = window.innerWidth;
     const paint = () => {
       frame = 0;
-      const vh = window.innerHeight;
-      const max = Math.max(1, document.documentElement.scrollHeight - vh);
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const pct = Math.min(100, Math.max(7, 7 + (window.scrollY / max) * 93));
-      if (bar.current) bar.current.style.width = `${pct.toFixed(1)}%`;
+      if (bar.current) bar.current.style.transform = `translateX(${(100 - pct).toFixed(1)}%)`;
       if (still.matches) return;
       if (hero) {
         const r = hero.getBoundingClientRect();
@@ -41,9 +43,13 @@ export function Chrome() {
       for (const el of steps) if (el.getBoundingClientRect().top < vh * 0.78) el.classList.add("v5-is-lit");
     };
     const update = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const resize = () => {
+      if (window.innerWidth !== width || window.matchMedia("(pointer: fine)").matches) { width = window.innerWidth; vh = window.innerHeight; }
+      update();
+    };
     paint();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", resize);
     // "10+" on the about photo counts up once when it comes into view. Digits are tabular and padded with a figure
     // space, so the badge keeps exactly the width of "10+" on every frame (no layout shift). Server HTML says "10+".
     const countUp = (scope: Element) => {
@@ -66,7 +72,7 @@ export function Chrome() {
       els.forEach((el) => io!.observe(el));
       root?.classList.add("v5-armed");
     }
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", update); window.removeEventListener("resize", update); io?.disconnect(); root?.classList.remove("v5-armed"); };
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", update); window.removeEventListener("resize", resize); io?.disconnect(); root?.classList.remove("v5-armed"); };
   }, []);
   return <div className="v5-lime-progress-track" aria-hidden="true"><div className="v5-lime-progress-fill" ref={bar}></div></div>;
 }

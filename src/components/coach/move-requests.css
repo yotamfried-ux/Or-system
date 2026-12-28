@@ -4,7 +4,7 @@
 .mvr__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; } .mvr h2 { font-size: 18px; margin: 0; } .mvr h2:focus { outline: none; }
 .mvr ul { list-style: none; margin: 0; padding: 0; } .mvr li { display: grid; gap: 6px; padding-block: 12px; border-top: 1px solid var(--line); } .mvr li:last-child { padding-bottom: 0; } .mvr p { margin: 0; } .mvr b { overflow-wrap: anywhere; }
 .mvr__said { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; margin-block: 4px 12px; border-radius: 12px; background: var(--surface-2); }
-.mvr-open { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 999px; background: var(--hi); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; } .mvr-open:hover { background: var(--surface); }
+.mvr-open { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 999px; background: var(--hi); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; } @media (hover: hover) { .mvr-open:hover { background: var(--surface); } }
 /* The last thing on the page can still be scrolled out from under it. The message about what was just done stands above. */
 @media (max-width: 899px) { body:has(.mvr-open) .shell__main { padding-bottom: calc(var(--nav-h) + 104px + env(safe-area-inset-bottom)); } body:has(.mvr) .shell__main { padding-bottom: calc(var(--nav-h) + 46vh + 32px + env(safe-area-inset-bottom)); }
   body:has(.mvr-open) .undo-bar { bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom) + 72px); } }

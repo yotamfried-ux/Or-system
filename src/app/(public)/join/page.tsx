@@ -16,7 +16,7 @@ export default async function Join({searchParams}:{searchParams:Promise<{token?:
     const db=await requestDb();
     if((await db.auth.getUser()).data.user) {
       const result=await db.rpc("accept_invitation_v1",{p_token:token});
-      redirect(result.error?"/join?state=invalid":"/onboarding");
+      redirect(!result.error?"/onboarding":result.error.message==="trainee_has_coach"?"/join?state=coached":"/join?state=invalid");
     }
     await db.auth.activate(String(form.get("email")??""),token);
     redirect("/join?state=pending");
@@ -24,6 +24,9 @@ export default async function Join({searchParams}:{searchParams:Promise<{token?:
   return <main id="main" className="panel stack" style={{maxWidth:480,width:"calc(100% - 32px)",margin:"10vh auto",padding:24}}>
     <Wordmark size={36}/><h1>הצטרפות בהזמנה</h1>
     {state==="pending"?<p role="status">אם הכתובת תואמת להזמנה חדשה, בקשת האימות תישלח אליה בדוא״ל. אם שום דבר לא מגיע בתוך כמה דקות, אפשר לבקש מאור הזמנה חדשה.</p>:
+      state==="coached"?<>
+        <p role="alert">כבר יש לך ליווי פעיל, ולכן ההזמנה הזו לא נכנסה לתוקף. שום דבר בליווי הנוכחי לא השתנה. כדי לעבור לליווי אחר צריך קודם לסיים את הנוכחי, ואז לפתוח שוב את הקישור מההזמנה.</p>
+        <Link className="btn btn--primary" href="/app">חזרה לליווי שלי</Link></>:
       valid?<form className="stack" action={accept}>
         {session?<p>אישור ההזמנה לחשבון <bdi>{session.email}</bdi></p>:<label className="field">כתובת הדוא״ל שהוזמנה
           <input className="input" name="email" type="email" dir="ltr" autoComplete="email" required maxLength={254}/></label>}

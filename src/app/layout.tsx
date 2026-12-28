@@ -1,9 +1,7 @@
 import {appOrigin} from "@/server/app-origin";
 import type { Metadata, Viewport } from "next";
-import { Heebo, Inter } from "next/font/google";
+import { Rubik } from "next/font/google";
 import { hiddenRobots } from "@/lib/robots-policy";
-import "@fontsource-variable/noto-sans-hebrew";
-import "@fontsource-variable/noto-serif-hebrew";
 import "./globals.css";
 import "@/styles/ds.css";
 import { reviewTools } from "@/lib/review";
@@ -14,18 +12,10 @@ import { headers } from "next/headers";
 import { EarlyInput } from "@/components/early-input";
 import { RequiredGuide } from "@/components/required-guide";
 
-const heebo = Heebo({
+const rubik = Rubik({
   subsets: ["hebrew", "latin"],
-  variable: "--font-heebo",
+  variable: "--font-rubik",
   display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-  // Inter only sets short Latin labels (BASIC, PREMIUM, tags); Heebo carries the first paint, so Inter is not preloaded.
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -47,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const review = reviewTools();
   const reviewRole = review ? await currentDemoRole() : "visitor";
   return (
-    <html lang="he" dir="rtl" className={`${heebo.variable} ${inter.variable}`}>
+    <html lang="he" dir="rtl" className={rubik.variable}>
       <body>
         <EarlyInput nonce={nonce} />
         <a className="skip" href="#main">דילוג לתוכן</a>

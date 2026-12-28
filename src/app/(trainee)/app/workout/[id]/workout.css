@@ -73,7 +73,7 @@
 .wk-fin [role="status"] { display: grid; gap: 4px; }
 .wk-fin > .panel { width: 100%; }
 .wk-fin > section.panel { display: grid; gap: 8px; text-align: start; justify-items: start; }
-.wk-fin h2 { font-size: 19px; font-weight: 800; }
+.wk-fin h2 { font-size: 19px; font-weight: 700; }
 .wk-fin .wsun > svg { max-width: 300px; }
 .wk-fin__wait { min-height: 230px; }
 .wk-facts { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }

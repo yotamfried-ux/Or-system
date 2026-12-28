@@ -16,9 +16,9 @@
 .chat__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; position: sticky; bottom: 0; }
 .chat__input { width: 100%; min-height: 48px; max-height: 160px; resize: none; border: 0; border-radius: 24px; background: var(--surface); padding: 13px 18px; font: inherit; font-size: 16px; color: var(--ink); box-shadow: 0 1px 1px rgba(20, 42, 76, .08); field-sizing: content; }
 .chat__input:focus { outline: none; box-shadow: 0 0 0 3px rgba(34, 34, 34, .25); }
-.chat__send { width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ink); color: #fff; cursor: pointer; transition: transform var(--t-press) var(--ease), background-color var(--t-state) var(--ease); }
+.chat__send { width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ink); color: #fff; cursor: pointer; transition: background-color var(--t-state) var(--ease); }
 .chat__send svg { transform: scaleX(-1); } /* paper plane points in the reading direction */
-.chat__send:hover { background: var(--navy-2); } .chat__send:active { transform: scale(.94); }
+@media (hover: hover) { .chat__send:hover { background: var(--navy-2); } }
 .chat__send[disabled] { background: var(--line-strong); cursor: default; }
 .chat__err { grid-column: 1 / -1; color: var(--urgent); font-weight: 600; }
 .chat__hint { padding-inline: 12px; font-size: 12.5px; }
@@ -28,7 +28,7 @@
 .inbox { list-style: none; margin: 0; padding: 0; }
 .inbox li + li .inbox__row { border-top: 1px solid var(--line); }
 .inbox__row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 16px; min-height: 72px; color: var(--ink); text-decoration: none; transition: background-color var(--t-state) var(--ease); }
-.inbox__row:hover { background: var(--sky); }
+@media (hover: hover) { .inbox__row:hover { background: var(--sky); } }
 .inbox__avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--hi); color: var(--ink); font-weight: 700; font-size: 19px; }
 .inbox__main { display: grid; gap: 2px; min-width: 0; }
 .inbox__top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -42,12 +42,12 @@
 .chat__refs { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; padding-block: 4px; }
 .chat__ref { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 600; text-align: start; text-decoration: none; cursor: pointer; }
 .chat__ref > span { min-width: 0; overflow-wrap: anywhere; } .chat__ref small { font-weight: 400; color: var(--ink-2); }
-.chat__ref:hover { background: var(--sky); }
+@media (hover: hover) { .chat__ref:hover { background: var(--sky); } }
 .chat__limit { grid-column: 1 / -1; }
 .chat__chosen { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0 4px; }
 .chat__form { grid-template-columns: auto minmax(0, 1fr) auto; }
 .chat__attach { width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: transparent; color: var(--ink); cursor: pointer; }
-.chat__attach:hover { background: var(--sky); }
+@media (hover: hover) { .chat__attach:hover { background: var(--sky); } }
 .chat__how { white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat__pick { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 4px; } .chat__pick legend { font-weight: 700; padding: 8px 0 4px; }
 .chat__pick label { cursor: pointer; overflow-wrap: anywhere; } .chat__pick label[hidden] { display: none; }

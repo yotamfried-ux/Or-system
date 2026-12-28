@@ -34,7 +34,7 @@ html:has(.shell) { scroll-padding-top: 96px; }
     background: var(--surface); }
   .rail__brand { padding: 6px 12px 18px; text-decoration: none; }
   .rail a.navlink { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 999px; text-decoration: none; color: var(--ink-2); font-weight: 600; }
-  .rail a.navlink:hover { background: var(--surface-2); color: var(--ink); }
+  @media (hover: hover) { .rail a.navlink:hover { background: var(--surface-2); color: var(--ink); } }
   .rail a.navlink[aria-current="page"] { background: var(--hi); color: var(--ink); }
   .rail__foot { margin-top: auto; display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
   .rail__who { padding: 8px 14px; font-size: 13px; color: var(--ink-3); }
@@ -82,7 +82,7 @@ html:has(.shell) { scroll-padding-top: 96px; }
 .acc-plan.is-sent { background: var(--hi-2); }
 .acc-links { display: grid; gap: 0; padding: 0; }
 .acc-links > a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; color: inherit; text-decoration: none; border-radius: var(--r-panel); }
-.acc-links > a:hover { background: var(--sky); }
+@media (hover: hover) { .acc-links > a:hover { background: var(--sky); } }
 .acc-links > a > span { display: grid; gap: 2px; }
 .acc-links > a:focus-visible { outline: 3px solid var(--link); outline-offset: -3px; }
 .acc-cancel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 18px; border-top: 1px solid var(--line); }
@@ -92,10 +92,9 @@ html:has(.shell) { scroll-padding-top: 96px; }
  .rail a.navlink[aria-current="page"] { color:white; background:var(--primary); }
 }
 /* settings → personal account entry */
-.acct-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: var(--ink); transition: transform var(--t-state) var(--ease), box-shadow var(--t-state) var(--ease); }
+.acct-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: var(--ink); transition: box-shadow var(--t-state) var(--ease); }
 .acct-link > span { display: grid; gap: 2px; }
-.acct-link:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-@media (prefers-reduced-motion: reduce) { .acct-link:hover { transform: none; } }
+@media (hover: hover) { .acct-link:hover { box-shadow: var(--shadow); } }
 
 .shell__access { margin-block-start: 1.5rem; text-align: center; }
 .shell__access a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; }
