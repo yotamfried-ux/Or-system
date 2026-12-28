@@ -14,10 +14,11 @@ test("a reminder is written when it is sent, once under parallel runs, and again
   const { stageReminderMail } = await import("../../src/server/reminders");
   const [coach, trainee, rel, program, assignment, workout] = Array.from({ length: 6 }, () => randomUUID());
   // The database's own clock decides about nights, so for this test the quiet hours are at a time that is not now.
+  // They hold since yesterday: the reminder below was due an hour ago, and is judged by the hours of that moment.
   // Published settings are never deleted, so the row stays in the disposable database.
   const hours = await db.query<{ a: string; b: string }>("select to_char(timezone('Asia/Jerusalem',now())+interval '10 hours','HH24:00') a, to_char(timezone('Asia/Jerusalem',now())+interval '11 hours','HH24:00') b");
   try {
-    await db.query("insert into business_setting_versions(id,category,version,state,settings,effective_from,change_reason,published_at) select $1,'notifications',coalesce(max(version),0)+1,'published',jsonb_build_object('quiet_hours',jsonb_build_object('start',$2::text,'end',$3::text)),now(),'test clock',now() from business_setting_versions where category='notifications'", [randomUUID(), hours.rows[0].a, hours.rows[0].b]);
+    await db.query("insert into business_setting_versions(id,category,version,state,settings,effective_from,change_reason,published_at) select $1,'notifications',coalesce(max(version),0)+1,'published',jsonb_build_object('quiet_hours',jsonb_build_object('start',$2::text,'end',$3::text)),now()-interval '1 day','test clock',now() from business_setting_versions where category='notifications'", [randomUUID(), hours.rows[0].a, hours.rows[0].b]);
     await db.query("insert into auth.users(id,email,email_confirmed_at) values ($1,$3,now()),($2,$4,now())", [coach, trainee, coach + "@example.invalid", trainee + "@example.invalid"]);
     await db.query("update profiles set role='coach' where id=$1", [coach]);
     await db.query("insert into coach_trainees(id,coach_id,trainee_id) values ($1,$2,$3)", [rel, coach, trainee]);
