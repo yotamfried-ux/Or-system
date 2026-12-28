@@ -99,7 +99,7 @@ export function ProductIntelligencePanel({
         </div>)}
         {!preview.body.rows.length&&<p>אין נתונים מתאימים למסירה בחודש הזה.</p>}
         {!!preview.suppressed?.length&&<p>מדדים שהוסתרו כדי לשמור על פרטיות המשתתפים — {preview.suppressed.map(k=>labels[k]??k).join(" · ")}</p>}
-        <details><summary>שדות הדוח המלאים</summary>
+        <details className="fold"><summary>שדות הדוח המלאים</summary>
           <pre dir="ltr" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxWidth:"100%"}}>{JSON.stringify(preview.body,null,2)}</pre>
         </details>
         <button type="button" className="btn btn--ghost" disabled={pending||!canBuild} onClick={runAggregateBuild}>

@@ -31,6 +31,7 @@ test("U16 coach reads a new pain report on Today and answers it there", async ({
   expect(sql(`select count(*) from chat_messages where relationship_id='${relationshipId}' and body='${reply}' and sender_id='${coach.id}'`)).toBe("1");
   // mark as read on the profile clears it from the queue
   await page.goto(`/coach/clients/${relationshipId}`);
+  await page.locator(".cp-pain").getByText("מענה לדיווח").click();
   await page.getByRole("button", { name: "סימון כטופל בלי הודעה" }).click();
   await expect(page.getByRole("heading", { name: /דיווח כאב פתוח/ })).toHaveCount(0);
   expect(sql(`select count(*) from notifications where relationship_id='${relationshipId}' and recipient_id='${coach.id}' and kind='pain_reported' and read_at is null`)).toBe("0");

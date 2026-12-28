@@ -29,3 +29,5 @@
 .cp-head { margin: 0; }
 @media (max-width: 600px) { .cp-head > .row { width: 100%; gap: 6px; } .cp-head > .row > * { flex: 1 1 auto; } .cp-head .btn { width: 100%; padding-inline: 8px; gap: 5px; font-size: 14.5px; } .cp-head > .row > .btn { width: auto; } }
 .cp-note { max-width: 260px; overflow-wrap: anywhere; font-weight: 400; }
+.cp-pain__answer > summary { list-style: none; width: fit-content; cursor: pointer; } .cp-pain__answer > summary::-webkit-details-marker { display: none; }
+.cp-pain__answer[open] > summary { margin-bottom: 10px; }

@@ -90,7 +90,7 @@ async function Privacy({sp}:{sp:Query}) {
   return (
       <>
         <PrivacyQueue current={sp.privacyQueue}/>
-        <details className="panel" id="pi-t"><summary>נתוני שימוש ודוחות מחקר</summary>
+        <details className="panel fold" id="pi-t"><summary>נתוני שימוש ודוחות מחקר</summary>
           <ProductIntelligencePanel
             controls={(controls?.data ?? null) as Parameters<typeof ProductIntelligencePanel>[0]["controls"]}
             preview={(preview?.data ?? null) as Parameters<typeof ProductIntelligencePanel>[0]["preview"]}

@@ -15,7 +15,7 @@ export function ResetForm({ delivery }: { delivery: boolean }) {
           <span>{delivery ? "כדאי לבדוק גם בתיקיית הספאם. לא הגיע תוך כמה דקות? אפשר לבקש שוב, או לכתוב לאור." : "שליחת קישורים באימייל עדיין לא פעילה. כדי לקבל קישור חדש, כתבו לאור בוואטסאפ והיא תשלח אותו באופן פרטי."}</span>
         </div>
       </div>
-      <Link href="/login">חזרה לכניסה</Link>
+      <p className="auth__help"><Link href="/login">חזרה לכניסה</Link></p>
     </div>
   );
   return (
@@ -27,7 +27,7 @@ export function ResetForm({ delivery }: { delivery: boolean }) {
         {state.error && <p id="reset-error" className="error" role="alert"><Icon name="alert" size={16} />{state.error}</p>}
       </div>
       <button className="btn btn--primary btn--block auth-submit" type="submit" disabled={pending} aria-busy={pending}>{pending ? "שולחת…" : "שליחת קישור"}</button>
-      <Link href="/login">חזרה לכניסה</Link>
+      <p className="auth__help"><Link href="/login">חזרה לכניסה</Link></p>
     </form>
   );
 }

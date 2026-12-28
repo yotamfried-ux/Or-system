@@ -11,7 +11,7 @@ export default async function UpdatePage() {
       <h1 id="t" className="display auth-title">הקישור כבר לא בתוקף</h1>
       <p className="muted">קישורי הפעלה ואיפוס הם לשימוש אחד ובתוקף מוגבל. אפשר לבקש קישור חדש לכתובת האימייל של החשבון.</p>
       <Link className="btn btn--primary btn--block" href="/reset">לבקשת קישור חדש</Link>
-      <Link href="/login">חזרה לכניסה</Link>
+      <p className="auth__help"><Link href="/login">חזרה לכניסה</Link></p>
     </section>
   );
   const activation = kind === "activation";

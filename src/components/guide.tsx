@@ -31,7 +31,7 @@ export function Guide({tier,name,start}:{tier:string|null;name:string;start:"wel
     {step===-1 && welcome ? <>
       {welcome.map((line,i)=>i===0?<h2 key={i}>{line.replace("[שם]",name)}</h2>:<p key={i}>{line}</p>)}
       {(tier==="basic"||tier==="premium")&&<p>{copy.hours}</p>}<p>{copy.links}</p>
-      <div className="row"><Link href="/app/program">לתוכנית</Link><Link href="/app/account#service">לפרטי הליווי</Link></div>
+      <div className="row"><Link className="btn btn--sm btn--quiet" href="/app/program">לתוכנית</Link><Link className="btn btn--sm btn--quiet" href="/app/account#service">לפרטי הליווי</Link></div>
     </> : <><span className="meta">{step+1} מתוך {steps.length}</span><h2>{steps[step][0]}</h2>
       <p>{steps[step][1]}</p><Link href={steps[step][2]}>מעבר אל {steps[step][0]}</Link></>}
     {failed&&<p role="alert">השמירה לא הצליחה. נסו שוב.</p>}
