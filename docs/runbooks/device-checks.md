@@ -4,7 +4,7 @@
 
 It runs weekly, on pull requests that change the public pages, sign-in, the menus or a stylesheet, and by hand from the Actions page. It uses invented people and a throwaway database inside the runner. It has no secret and never reaches the live or demo site.
 
-- `tests/devices/run.mjs` is the list of steps, `checks.mjs` what is looked for on each page, `phones.mjs` the two phones, `stack.sh` the app with its data.
+- `tests/devices/run.mjs` is the list of steps, `checks.mjs` what is looked for on each page, `phones.mjs` the two phones, `stack.sh` the app with its data, `tls.*` the https address that Safari needs to keep a sign-in.
 - The run's page lists every step. Its artifact holds a screenshot of each step, and a video of the iPhone, for seven days.
 - `node tests/devices/run.mjs trial` tries the steps in a desktop Chrome against an app on port 3100, to work on the checks themselves.
 

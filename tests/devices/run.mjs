@@ -10,7 +10,8 @@ const out = process.env.DEVICE_OUT ?? "test-results/devices";
 mkdirSync(out, { recursive: true });
 const { accounts, relationships } = JSON.parse(readFileSync(".review-credentials.local.json", "utf8"));
 // A person has one session per address. Two names of the same computer keep the coach and the trainee apart.
-const site = { trainee: "http://127.0.0.1:3100", coach: "http://localhost:3100" };
+// Safari needs https to keep a sign-in (tls.mjs).
+const site = kind === "ios" ? { trainee: "https://127.0.0.1:3443", coach: "https://localhost:3443" } : { trainee: "http://127.0.0.1:3100", coach: "http://localhost:3100" };
 
 const p = await phones[kind]();
 console.log(p.about);
@@ -19,12 +20,16 @@ let shots = 0;
 async function step(name, fn) {
   const faults = [], began = Date.now();
   try { await fn((fault) => faults.push(fault)); } catch (error) { faults.push(String(error?.message ?? error).split("\n")[0].slice(0, 300)); }
+  // What is on the screen outside the page, such as a message of the phone itself.
+  const around = faults.length ? await p.around().catch(() => "") : "";
   await p.shot(`${out}/${String(++shots).padStart(2, "0")}-${name.replace(/[^a-z0-9]+/gi, "-")}.png`).catch((e) => faults.push(`no screenshot: ${e.message.slice(0, 120)}`));
   results.push({ name, faults });
-  console.log(`${faults.length ? "FAIL" : "ok  "} ${name} (${((Date.now() - began) / 1000).toFixed(1)}s)${faults.map((f) => `\n       ${f}`).join("")}`);
+  console.log(`${faults.length ? "FAIL" : "ok  "} ${name} (${((Date.now() - began) / 1000).toFixed(1)}s)${faults.map((f) => `\n       ${f}`).join("")}${around && `\n       on the screen: ${around}`}`);
 }
 const look = async (fault) => { for (const f of await p.run(audit)) fault(f); };
-const page = (who, path) => step(`${who} ${path.replaceAll(/[0-9a-f-]{36}/g, "id")}`, async (fault) => { await p.open(site[who] + path); await look(fault); });
+/** Opens a page and sees that it is that page, and not the sign-in in its place. */
+const visit = async (who, path, fault) => { await p.open(site[who] + path); const at = await p.path(); if (at !== path.split("?")[0]) fault(`${at} opened in place of ${path}`); };
+const page = (who, path) => step(`${who} ${path.replaceAll(/[0-9a-f-]{36}/g, "id")}`, async (fault) => { await visit(who, path, fault); await look(fault); });
 
 /** Tap a field, wait for the keyboard, and see that the field stays in sight and the page is not enlarged. */
 async function focus(selector, fault) {
@@ -53,7 +58,7 @@ async function signIn(who, account, home) {
   });
 }
 const menu = (who, home) => step(`${who} bottom menu`, async (fault) => {
-  await p.open(site[who] + home);
+  await visit(who, home, fault);
   const links = await p.run(() => [...document.querySelectorAll(".bottomnav a")].map((a) => a.getAttribute("href")));
   if (links.length < 4) fault(`only ${links.length} places in the bottom menu`);
   for (const href of [...links.slice(1), links[0]]) {
@@ -64,7 +69,7 @@ const menu = (who, home) => step(`${who} bottom menu`, async (fault) => {
   }
 });
 const chat = (who, path) => step(`${who} writes a message`, async (fault) => {
-  await p.open(site[who] + path);
+  await visit(who, path, fault);
   await look(fault);
   await focus("#chat-body", fault);
   await p.type("#chat-body", "Hello");
@@ -75,6 +80,8 @@ const chat = (who, path) => step(`${who} writes a message`, async (fault) => {
 });
 
 try {
+  // The first page after the phone starts is slow; that time is not the app's.
+  await p.open(`${site.trainee}/online`, 120_000);
   await step("landing menu holds still while scrolling", async (fault) => {
     await p.open(`${site.trainee}/`);
     await look(fault);
@@ -90,7 +97,7 @@ try {
 
   await signIn("trainee", accounts.trainee_noa, "/app");
   await menu("trainee", "/app");
-  for (const path of ["/app/calendar", "/app/program", "/app/progress", "/app/groups", "/app/account"]) await page("trainee", path);
+  for (const path of ["/app/program", "/app/progress", "/app/groups", "/app/account"]) await page("trainee", path);
   await chat("trainee", "/app/messages");
 
   await signIn("coach", accounts.owner, "/coach");

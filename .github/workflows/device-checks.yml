@@ -89,6 +89,16 @@ jobs:
           xcrun simctl boot "$udid"
       - name: Start the app with invented people
         run: bash tests/devices/stack.sh
+      # The app marks its sign-in as "https only", and Safari keeps to that on a local address too.
+      - name: Give the app an https address that the simulator trusts
+        run: |
+          set -euo pipefail
+          tls="$RUNNER_TEMP/tls"
+          bash tests/devices/tls.sh "$tls"
+          xcrun simctl bootstatus "$IOS_UDID" -b > /dev/null
+          xcrun simctl keychain "$IOS_UDID" add-root-cert "$tls/ca.crt"
+          nohup node tests/devices/tls.mjs "$tls" > "$tls/log" 2>&1 < /dev/null &
+          curl -fsS --retry 10 --retry-connrefused --cacert "$tls/ca.crt" https://127.0.0.1:3443/api/v1/health
       - name: Start Appium
         run: |
           set -euo pipefail
@@ -131,7 +141,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline, no-blur, no-backdrop, no-all-filters, no-orbs, no-words, no-will-change]
+        variant: [baseline, shadow, enter, heading, cards, shadow-cards, enter-cards]
     env:
       POSTGRES_IMAGE: postgres:15-bookworm@sha256:d779f60c7ab018259d986f11f14f5ab741e76f94d2d8781019d1b946bb4bd4f7
     steps:

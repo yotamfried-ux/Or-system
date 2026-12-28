@@ -19,9 +19,9 @@ function phone(name, own) {
   const run = (fn, ...args) => own.run(code(fn, args));
   const self = {
     ...own, name, run, sleep, until,
-    async open(url) {
+    async open(url, ms = 30_000) {
       await own.go(url);
-      await until(`${url} to load`, () => run(() => document.readyState === "complete" && !document.querySelector("[aria-busy=true]")));
+      await until(`${url} to load`, () => run(() => document.readyState === "complete" && !document.querySelector("[aria-busy=true]")), ms);
       await sleep(700);
     },
     path: () => run(() => location.pathname),
@@ -34,6 +34,8 @@ export async function android() {
   const { _android } = await import("playwright");
   const adb = (...args) => execFileSync("adb", args, { encoding: "utf8" });
   adb("reverse", "tcp:3100", "tcp:3100");
+  // A slow runner makes the system itself say "isn't responding" over the page.
+  adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");
   const [device] = await _android.devices();
   await device.shell("am force-stop com.android.chrome");
   const context = await device.launchBrowser({ locale: "he-IL" });
@@ -69,6 +71,11 @@ export async function android() {
     swipe: async (up, speed = 220) => { adb("shell", "input", "swipe", String(w / 2), String(h * (up ? 0.75 : 0.35)), String(w / 2), String(h * (up ? 0.35 : 0.75)), String(speed)); await sleep(900); },
     shot: async (file) => { writeFileSync(file, await device.screenshot()); },
     hideKeyboard: async () => { adb("shell", "input", "keyevent", "111"); await sleep(600); },
+    around: async () => {
+      const focus = adb("shell", "dumpsys window | grep -E mCurrentFocus").trim();
+      const tree = adb("exec-out", "uiautomator", "dump", "/dev/tty");
+      return [focus, ...new Set([...tree.matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((m) => m[1].slice(0, 60)))].slice(0, 25).join(" | ");
+    },
     close: async () => { await context.close(); await device.close(); },
   });
 }
@@ -100,6 +107,7 @@ export async function ios() {
     swipe: async (up, velocity = 1800) => { await execute("mobile: swipe", [{ direction: up ? "up" : "down", velocity }]); await sleep(900); },
     shot: async (file) => { writeFileSync(file, Buffer.from(await call("GET", `${at}/screenshot`), "base64")); },
     hideKeyboard: async () => { await execute("document.activeElement?.blur()"); await sleep(900); },
+    around: async () => `${await execute("return location.href + ' ' + (document.querySelector('h1')?.textContent ?? '')")}`,
     close: () => call("DELETE", at),
   });
 }
@@ -113,6 +121,6 @@ export async function trial() {
     about: "Chrome on this computer", go: (url) => page.goto(url), run: (text) => page.evaluate(text), tap: (s) => page.tap(s),
     type: (s, text) => page.locator(s).pressSequentially(text), hideKeyboard: async () => {},
     swipe: async (up) => { await page.evaluate((y) => window.scrollBy({ top: y, behavior: "smooth" }), up ? 600 : -600); await sleep(900); },
-    shot: (file) => page.screenshot({ path: file }), close: () => browser.close(),
+    shot: (file) => page.screenshot({ path: file }), around: async () => page.url(), close: () => browser.close(),
   });
 }
