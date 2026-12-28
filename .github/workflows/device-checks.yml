@@ -131,7 +131,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline, no-pill-layer, no-scrub, no-timeline, no-animation, no-flip]
+        variant: [baseline, no-blur, no-backdrop, no-all-filters, no-orbs, no-words, no-will-change]
     env:
       POSTGRES_IMAGE: postgres:15-bookworm@sha256:d779f60c7ab018259d986f11f14f5ab741e76f94d2d8781019d1b946bb4bd4f7
     steps:
