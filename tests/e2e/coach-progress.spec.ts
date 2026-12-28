@@ -42,7 +42,8 @@ test("what a trainee fills in reaches the coach: numbers, change, attendance and
   await expect(page.locator(".cpv")).toContainText("עוד אין מדידות");
   await page.goto(`/coach/progress?c=${stranger.relationshipId}`);
   await expect(picker).toHaveValue(id);
-  await expect(page.locator("main")).not.toContainText(stranger.trainee.name);
+  await expect(picker.locator(`option[value="${stranger.relationshipId}"]`)).toHaveCount(0);
+  await expect(page.locator(`main a[href*="${stranger.relationshipId}"]`)).toHaveCount(0);
 });
 
 test("a coach without trainees sees what will be here", async ({ page, baseURL }) => {

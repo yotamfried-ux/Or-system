@@ -17,7 +17,7 @@ test("the coach and a trainee stay signed in side by side in one browser", async
 
   // Every button of the coach area stays in the coach area, although the trainee signed in last.
   await page.goto("/coach");
-  const nav = page.locator("nav:visible").filter({ has: page.getByRole("link", { name: "הודעות" }) }).first();
+  const nav = page.locator("nav:visible").filter({ has: page.getByRole("link", { name: "תוכניות" }) }).first();
   for (const link of ["מתאמנים", "תוכניות", "יומן", "התקדמות", "הודעות", "דשבורד"]) {
     await nav.getByRole("link", { name: link }).first().click();
     await page.waitForLoadState("networkidle");
