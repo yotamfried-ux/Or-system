@@ -4,9 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
+  # No paths-ignore: main is protected and requires secret-scan, fast-and-build and
+  # postgres-and-integration, so they must report on every pull request, docs-only too.
   workflow_call:
   workflow_dispatch:
 

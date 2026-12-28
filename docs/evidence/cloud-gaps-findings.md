@@ -54,3 +54,105 @@ In addition, the restore drill proved cloning to `RUNNABLE` and clean teardown, 
 - `GET /login` → `200`
 - `GET /api/v1/health?ready=1` → `200` (`database: ok`, `releaseSha: cd4ad54312c10ee4db3e9bbde8f6c05d1ab57d04`)
 - Cloud Run `or-system` `ERROR` logs in the last 1 hour: **none** (`NO ERRORS IN LAST 1H`).
+
+
+---
+
+# 2026-12-27 / 2026-12-28 Cloud Gaps Execution Log
+
+All observations below are from live commands, API responses, and GitHub Actions runs. No secrets, tokens, emails, or client data are recorded.
+
+## Baseline (Step 0)
+- Run: `production-ops.yml` `action=status` run `52132788387` (`2026-12-27T15:49Z`, success).
+- Live commit: `ee4db7fc62a3c0dcbe915779af6718443e2f9efc` (matched `main`). Revision: `or-system-00106-xoz` (100%).
+- Database: `or-review-pg`, `POSTGRES_15`, `db-f1-micro`, `ZONAL`, `deletionProtectionEnabled: true`, PITR enabled (7 days), latest automated backup `2026-12-27T04:30:52.436Z` `SUCCESSFUL`.
+- Scheduler: 5 `ENABLED`, `or-email-delivery` `PAUSED` (`status.code=-1`). Mail queue: 2 `sent/delivered`, 0 queued/failed.
+- Runtime SA: `127461815212-compute@developer.gserviceaccount.com` (`roles/editor`, `roles/secretmanager.secretAccessor`).
+- Alerts: 4 live policies (`Momentus Uptime Check Failed`, `Momentus Cloud Run 5xx Errors`, `OR-system Scheduled Job Failed`, `OR-system Cloud SQL Backup Failed`). Channel `Momentus Ops Email` (`8587810202344822017`) enabled; `verificationStatus` field empty in API response.
+
+## Task 1 — Automatic Mail (`or-email-delivery`) — CLOSED
+- Before: `PAUSED` (`status.code=-1`), 2 delivered messages, 0 queued/failed.
+- Action (`2026-12-27T15:50:25Z`): `gcloud scheduler jobs resume or-email-delivery --project=or-review-client --location=us-central1`.
+- After: `ENABLED`. `production-ops` run `52289556384` (`2026-12-28T11:55Z`): `or-email-delivery` `ENABLED`, last attempt `2026-12-28T11:50:15Z` (empty error code), `email_delivery` `succeeded` at `2026-12-28 11:55:07.569 UTC` (`00:00:02`), mail queue 4 `sent/delivered`, 0 queued, 0 failed.
+- Health after change: `database: "ok"`.
+- Undo: `gcloud scheduler jobs pause or-email-delivery --project=or-review-client --location=us-central1`.
+
+## Task 2 — Restore Drill — CLOSED
+- Temporary permission granted: `roles/cloudsql.admin` to `or-cd-deployer@or-review-client.iam.gserviceaccount.com` (`2026-12-27T15:51Z`).
+- Run: `production-ops.yml` `action=restore-drill` `confirm=PRODUCTION` run `52133130653` (`2026-12-27T15:51Z`).
+- Evidence: restore point `2026-12-27T15:52:17Z`, clone `or-drill-52133130653-1` ready after `1095 seconds`, comparison output: `113 tables matched exactly, 0 changed during the reading`.
+- Cleanup issue: run failed at cleanup because the clone kept `deletionProtectionEnabled=true` / HTTP 409 busy. Manually patched `deletionProtectionEnabled=false` and deleted `or-drill-52133130653-1` (`2026-12-27T21:19Z`). Confirmed only `or-review-pg` remains.
+- Temporary permission removed: `roles/cloudsql.admin` removed from `or-cd-deployer` (`2026-12-27T21:18Z`). Confirmed `remaining cloudsql.admin: []`.
+- Fix committed: `scripts/ops/restore-drill.sh` retries disabling deletion protection and deleting on HTTP 409.
+- Documented in `docs/runbooks/incident-and-restore.md`.
+
+## Task 3 — Database Connections — WAITING FOR 24H WINDOW (`2026-12-28T21:21Z`)
+- Measured (`2026-12-27T15:55Z`): `max_connections=25`, `superuser_reserved_connections=3` (22 usable). Role limits: `or_demo_runtime=10`, others unlimited (`-1`). 14-day hourly max `num_backends`: `18`. `53300` in last 30d: 9 log entries, all `or-review-staging` (`or_demo_runtime` role limit) on `2026-12-26` at `09:43Z` and `13:01Z`; 0 in production.
+- Before: `or-system` `maxScale=5`, `PG_POOL_MAX` unset (default `15`); `or-review-staging` `maxScale=1`, `PG_POOL_MAX=4`.
+- Load test S0 (isolated PG15, 500 trainees, 25 users, 1800s):
+  - Before (`PG_POOL_MAX=15`, run `52133787727`, `main`): `rps=24.00`, `peakPool=15`, `peakWait=9`, max `p95=6.34ms`, max `p99=9.29ms`, `valid=true`.
+  - After (`PG_POOL_MAX=2`, run `52133839588`, branch): `rps=24.01`, `peakPool=2`, `peakWait=22`, max `p95=3.80ms`, max `p99=5.17ms`, `valid=true`.
+- Changes applied (`2026-12-27T21:21-21:23Z`):
+  - `or-system` updated to `max-instances=3`, `PG_POOL_MAX=2` (rev `or-system-00059-r77` at 100%, `database: "ok"`).
+  - `or-review-staging` updated to `PG_POOL_MAX=2` (rev `or-review-staging-00019-8st` at 100%).
+  - Worst case budget: prod 2 revs × 3 × 2 = 12 + demo 2 revs × 1 × 2 = 4 + 1 migrate/admin = 17 ≤ 22 usable connections.
+  - Pinned in `scripts/ops/promote-candidate.sh` and `scripts/ops/demo-site.sh`.
+- Logs since change (`2026-12-28T11:54Z`, ~14.5h elapsed): `LOGS_53300_SINCE_CHANGE: 0`. 24h check completes at `2026-12-28T21:21Z`.
+- Undo: `gcloud run services update or-system --project=or-review-client --region=us-central1 --max-instances=5 --remove-env-vars=PG_POOL_MAX` and `gcloud run services update or-review-staging --project=or-review-client --region=us-central1 --update-env-vars=PG_POOL_MAX=4`.
+
+## Task 4 — Alerts — WAITING FOR RECIPIENT CONFIRMATION
+- Live before: 4 policies (2 log alerts + `Momentus Uptime Check Failed` + `Momentus Cloud Run 5xx Errors`).
+- Created 6 missing policies from `scripts/ops/monitoring-policies.mjs` with `SQL_MAX_CONNECTIONS=22` (connections threshold `17`) on existing channel `8587810202344822017` (`2026-12-27T21:24Z`): `p95 request ms` (`6069523964285731820`), `p95 memory` (`2820372353429854754`), `p95 CPU` (`16183009447913512340`), `SQL storage` (`16183009447913509817`), `SQL CPU` (`15703309754848362789`), `SQL connections` (`16183009447913510742`). Total live: 10.
+- Test alert (`TEMP harmless test alert (delete me)`, `6069523964285734372`): incident `0.ogpkflacxoud` OPEN at `2026-12-27T21:29:28Z`, threshold patched to `5` at `2026-12-28T06:40Z`, policy deleted at `2026-12-28T06:56:35Z`, incident CLOSED at `2026-12-28T06:57:10Z`. Verified `TEMP_POLICIES: []`.
+- Not yet confirmed: recipient must confirm receipt of both open and close emails.
+- Undo: delete the 6 created policy IDs via Monitoring API.
+
+## Task 5 — Narrow Runtime Permissions — PARTLY CLOSED (24h window & full deploy pending; default SA editor kept)
+- Audit of `127461815212-compute@developer.gserviceaccount.com` (30d): `cloudsql.instances.connect` (269), `iamcredentials.SignBlob` (151), `GenerateIdToken` (25), `storage.buckets.create` (1). Also found in use by: **all 5 recent Cloud Build builds** (`e62428da`, `1dc556b0`, `b64e0269`, `306c1c14`, `49a2fe04`) and `or-review-staging`. Also 4 Cloud Run Jobs exist (`auth-migrator`, `or-diag`, `or-schema-sync`, `pg-migrator`).
+- Created SAs (`2026-12-28T06:40Z`): `or-system-runtime@or-review-client.iam.gserviceaccount.com` and `or-demo-runtime@or-review-client.iam.gserviceaccount.com`.
+- Permissions granted to `or-system-runtime`:
+  - `roles/cloudsql.client` with IAM condition `only-or-review-pg` (`resource.name == "projects/or-review-client/instances/or-review-pg" && resource.service == "sqladmin.googleapis.com"`).
+  - `roles/secretmanager.secretAccessor` on secrets: `OR_SYSTEM_DATABASE_URL`, `SESSION_SECRET`, `CRON_SECRET`, `LEAD_HASH_SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`.
+  - `roles/storage.objectUser` on `or-review-progress-photos`, `or-review-technique-videos`, `or-review-medical-docs`, `or-review-professional-media`.
+  - `roles/storage.objectCreator` + `roles/storage.objectViewer` on `or-review-site-media`.
+  - `roles/iam.serviceAccountTokenCreator` on itself (for `signBlob`).
+  - `roles/iam.serviceAccountUser` granted to `or-cd-deployer` on `or-system-runtime` and `or-demo-runtime`.
+- Permissions granted to `or-demo-runtime`: conditional `roles/cloudsql.client` (`only-or-review-pg`), `secretAccessor` on `RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET` (service not yet switched).
+- No-traffic revision `or-system-00110-pez` (`sa-test`) smoke test (`2026-12-28T11:57-11:58Z`):
+  - `GET /api/v1/health?ready=1` -> `200`, `database: ok`.
+  - `POST /api/internal/jobs?job=export_purge` -> `200`, `ok: true`.
+  - `GET /` -> `200`, `GET /login` -> `200`.
+  - Synthetic trainee (`4e209fe1-2d88-4b2f-9999-7358c5da7b2a`, no email sent): `POST /api/v1/media` (`progress_photo`) -> `201`, `GET /api/v1/media/<id>/download` -> `200` (`signBlob` inside Cloud Run), signed URL fetch -> `200` (`bytesMatch=true`), GCS object deleted (`204`), DB rows cleaned (`OK`).
+- Traffic moved (`2026-12-28T11:59Z`): `or-system` 100% -> `or-system-00110-pez` (`or-system-runtime`, `maxScale=3`). Previous rev `or-system-00059-r77` kept ready. Health `database: ok`.
+- Pinned `--service-account` in `scripts/ops/promote-candidate.sh`.
+- `roles/editor` was **NOT** removed from `127461815212-compute@developer.gserviceaccount.com` because Cloud Build and `or-review-staging` still depend on it.
+- Temporary permissions granted & removed in Task 6 attempt: `roles/iam.serviceAccountTokenCreator` to `user:yotam.fried@gmail.com` on `or-system-runtime` (granted and removed inside `finally`).
+- Undo: `gcloud run services update-traffic or-system --project=or-review-client --region=us-central1 --to-revisions=or-system-00059-r77=100`.
+
+## Task 6 — Exercise Video Storage (`or-review-professional-media`) — CLOSED
+- Before: `location=US-CENTRAL1`, `PAP=enforced`, `UBLA=true`, `CORS=[]`, 0 objects.
+- Action (`2026-12-28T11:56Z`): set CORS for `https://app.orzandbank.com` (`GET`, `HEAD`, `OPTIONS`, `responseHeader: Content-Type, Content-Length, Content-Range, Accept-Ranges`, `maxAgeSeconds: 3600`).
+- Granted `roles/storage.objectUser` to `or-system-runtime` on `or-review-professional-media`.
+- Live test as `or-system-runtime` (`2026-12-28T12:01Z`, temporary owner `roles/iam.serviceAccountTokenCreator` granted and removed in `finally`):
+  - `UPLOAD: 200 _synthetic-test-1798459281236.mp4`
+  - `SIGN_BLOB: OK`
+  - `SIGNED_GET: 200 bytesMatch= true acao= https://app.orzandbank.com`
+  - `DELETE: 204`
+  - `TEMP_REMOVED: roles/iam.serviceAccountTokenCreator removed from owner on or-system-runtime@or-review-client.iam.gserviceaccount.com`
+
+## Task 7 — Protect `main` Branch
+- Before: no branch protection (`HTTP 404`) and no rulesets (`[]`).
+- Code change in PR #122: removed `paths-ignore` from `.github/workflows/ci.yml` so `secret-scan`, `fast-and-build`, and `postgres-and-integration` always report on docs-only PRs.
+- Next (after PR #122 merges): create GitHub ruleset on `main` requiring PR (0 approving reviews so `auto-merge.yml` keeps working), requiring `secret-scan`, `fast-and-build`, `postgres-and-integration`, blocking force-pushes and deletion; verify direct push refused and a docs-only PR merges cleanly.
+
+## Task 8 — Mail Allowance (Resend) — BLOCKED
+- Tested `GET /domains`, `/api-keys`, `/audiences`, `/emails?limit=5` using Secret Manager `RESEND_API_KEY` version 1 (key never printed). All returned `401 {"statusCode":401,"message":"This API key is restricted to only send emails","name":"restricted_api_key"}`.
+- Unblock: project/Resend owner opens the Resend dashboard to read the plan's daily and monthly sending limits and compares with 5 messages/week/trainee (~21.7/month/trainee).
+
+## Not Checked / Out of Scope
+- `roles/editor` removal from default compute SA (blocked by Cloud Build + `or-review-staging`).
+- `or-review-staging` migration to `or-demo-runtime` (not switched in this run).
+- 24h observation windows end at `2026-12-28T21:21Z` (Task 3: zero 53300) and `2026-12-29T11:59Z` (Task 5: zero permission errors).
+- Full `deploy.yml` run on `or-system-runtime` (will run automatically when PR #122 merges to `main`).
+- Recipient confirmation of alert emails (Task 4).
+- Policies P1–P26, M1–M7, D1–D27, B1–B6; gaps 10–15, 17, 18; PRs 73 and 74.

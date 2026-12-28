@@ -1,7 +1,7 @@
 # OR-system Infrastructure Contract (Canonical)
 
-**Last Verified:** 2026-12-16
-**Status:** `MIGRATED` (Staging verified on Google Cloud; production handover pending)
+**Last Verified:** 2026-12-28
+**Status:** `LIVE` (Production live at `https://app.orzandbank.com`; demo at `or-review-staging`. Runtime SA `or-system-runtime`, `maxScale=3`, `PG_POOL_MAX=2`.)
 **GCP Project:** `or-review-client` (100% isolated client-handover project)
 
 > [!IMPORTANT]
