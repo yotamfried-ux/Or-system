@@ -35,7 +35,7 @@ select format(
     $x$((case when to_jsonb(t)->>'series_id' is null then to_jsonb(t)-'series_id' else to_jsonb(t) end)-'kind'
       -(case when to_jsonb(t)->>'duration_minutes'='60' then 'duration_minutes' else '' end)
       -(case when to_jsonb(t)->>'has_time'='true' then 'has_time' else '' end)
-      -array(select k from unnest(array['missed_at','move_state','move_from','move_asked_at']) k where to_jsonb(t)->>k is null))::text$x$
+      -array(select k from unnest(array['missed_at','move_state','move_from','move_asked_at','fixed_day']) k where to_jsonb(t)->>k is null))::text$x$
     when tablename='late_changes' then
     $x$(case when to_jsonb(t)->>'returned_at' is null then to_jsonb(t)-'returned_at' else to_jsonb(t) end)::text$x$
     when tablename='group_sessions' then
