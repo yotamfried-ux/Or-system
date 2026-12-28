@@ -12,8 +12,8 @@ export NEXT_TELEMETRY_DISABLED=1 LEADS_ENABLED=on NEXT_PUBLIC_APP_URL=http://127
 export PGHOST=127.0.0.1 PGPORT=5439 PGUSER=postgres OR_EPHEMERAL=1 PGOPTIONS='-c jit=off'
 export OR_REVIEW_DB_URL="postgresql://postgres:$PGPASSWORD@127.0.0.1:5439/or_verify"
 work="$(mktemp -d)"
-export TEST_STORE="$work/store"
-mkdir "$TEST_STORE"
+TEST_STORE="$(mktemp -d /tmp/or-store-XXXXXXXX)" # the shape that storage-double.mjs accepts
+export TEST_STORE
 openssl rand 32 > "$TEST_STORE/key"
 
 npm run build > "$work/build.log" 2>&1 &
