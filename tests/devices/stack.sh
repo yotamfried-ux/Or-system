@@ -27,11 +27,20 @@ if [ "$(uname)" = Darwin ]; then
   pg_ctl -D "$work/db" -l "$work/db.log" -o "-h 127.0.0.1 -p $PGPORT -k ''" -w start > /dev/null
 else
   docker run --detach --name device-db --publish "127.0.0.1:$PGPORT:5432" --env POSTGRES_PASSWORD="$PGPASSWORD" \
-    "${POSTGRES_IMAGE:?}" > /dev/null
+    "${POSTGRES_IMAGE:?}" > "$work/docker.log" 2>&1
 fi
 ready=
 for _ in {1..60}; do if psql -XAtc 'select 1' -d postgres > /dev/null 2>&1; then ready=1; break; fi; sleep 1; done
 [ -n "$ready" ] || { echo "::error::The database did not start"; exit 1; }
+# db/bootstrap.sql installs pgTAP, which only the database tests use. An empty extension of that name takes its place here.
+control="comment='empty stand-in'\ndefault_version='0'\nrelocatable=true\n"
+if [ "$(uname)" = Darwin ]; then
+  extensions="$(pg_config --sharedir)/extension"
+  printf "$control" > "$extensions/pgtap.control"
+  printf -- '-- empty\n' > "$extensions/pgtap--0.sql"
+else
+  docker exec device-db sh -c "cd /usr/share/postgresql/15/extension && printf \"$control\" > pgtap.control && echo '-- empty' > pgtap--0.sql"
+fi
 psql -Xq -d postgres -c 'create database or_verify'
 node scripts/verify/db-reset.mjs > "$work/reset.log" 2>&1 || { tail -20 "$work/reset.log"; exit 1; }
 printf "alter role or_runtime password '%s';\n" "$RUNTIME_PASSWORD" | psql -Xq -v ON_ERROR_STOP=1 -d or_verify
