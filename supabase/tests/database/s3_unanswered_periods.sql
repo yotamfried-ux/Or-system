@@ -1,4 +1,4 @@
--- What nobody knows is asked once and counted nowhere: a price that was never set, and periods from before payments were followed.
+-- What nobody confirmed is counted nowhere: a price that was never set, periods from before payments were followed, and every new period until the coach answers.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
@@ -91,7 +91,11 @@ select is((pg_temp.debt()->>'unknown')::int,6,'and the overview says how many ar
 select is((select x->>'owedSince' from jsonb_array_elements(or_private.contact_facts()->'people') x where x->>'id'=pg_temp.r(5)::text),null,'it is no reason to contact anyone');
 select is(pg_temp.balance(5),'unknown_payment ? ?','it has no balance');
 select lives_ok($$select pg_temp.open(11,1)$$,'a membership opened from now on');
-select is(pg_temp.has(11),'open','is a debt as always');
+select is(pg_temp.has(11),'asked','is worked out and waits for the coach too');
+select is(pg_temp.debt()->'sum','{}'::jsonb,'so it is no debt');
+select is(pg_temp.lines(11),'initial 59000 59000 0','at the price of the package, from its first day');
+select lives_ok($$select or_private.charge_owed(pg_temp.charge(11),true)$$,'she confirms that it was not paid');
+select is(pg_temp.has(11),'open','and only now it is a debt');
 select is(pg_temp.debt()->'sum'->>'ILS','59000','the only one');
 
 -- Answers
@@ -113,7 +117,22 @@ select lives_ok($$select or_private.charge_owed(pg_temp.charge(8),true)$$,'not p
 select is(pg_temp.has(8),'open','is a debt from here on');
 select lives_ok($$select or_private.charge_owed(pg_temp.charge(8),false)$$,'taken back');
 select is(pg_temp.has(8),'asked','is a question');
-select throws_ok($$select or_private.charge_owed(pg_temp.charge(11),false)$$,'42501','charge_unavailable','a real debt cannot become a question');
+select throws_ok($$select or_private.charge_owed(gen_random_uuid(),false)$$,'42501','charge_unavailable','an unknown charge is refused');
+select lives_ok($$select pg_temp.open(12,2)$$,'a monthly package');
+select is(jsonb_array_length(or_private.charges_page(pg_temp.r(12))->'asked'),1,'only the month that began waits for an answer');
+select is(jsonb_array_length(or_private.charges_page(pg_temp.r(12))->'soon'),2,'the next ones are shown as coming');
+select lives_ok($$select or_private.charge_owed(pg_temp.charge(12),true)$$,'after the answer');
+select is(pg_temp.balance(12),'known 20000 0','the balance is known, whatever comes later');
+select pg_temp.actor(1,true);
+select lives_ok($$select pg_temp.open(13,1)$$,'another package');
+select lives_ok($$select or_private.adjust_charge(pg_temp.p(60),pg_temp.charge(13),0,50000,false,'סוכם אחרת')$$,'whose sum she corrects');
+select is(pg_temp.has(13),'asked','still waits to hear whether it was paid');
+select is(pg_temp.lines(13),'initial 50000 50000 0','at her sum');
+select lives_ok($$select or_private.undo_charge_change(pg_temp.p(60))$$,'taken back');
+select is(pg_temp.lines(13),'initial 59000 59000 0','it is the price of the package again');
+select lives_ok($$select or_private.charge_owed(pg_temp.charge(13),true)$$,'she says that it was not paid');
+select lives_ok($$select or_private.adjust_charge(pg_temp.p(61),pg_temp.charge(13),pg_temp.rev(13),40000,false,'הנחה')$$,'and corrects a sum that is owed');
+select is(pg_temp.has(13),'open','which stays owed');
 select pg_temp.actor(1,true);
 select lives_ok($$select public.record_payment_v1(gen_random_uuid(),pg_temp.r(9),pg_temp.m(9),20000,'ILS','cash',null,pg_temp.td())$$,'a part of it was received');
 select is(pg_temp.has(9),'open','so the rest is owed');

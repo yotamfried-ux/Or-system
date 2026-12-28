@@ -213,6 +213,7 @@ select is((or_private.financial_report_internal(or_private.today()-30, or_privat
 -- Ended contracts are reported separately from active receivables.
 insert into public.memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status,price_minor,currency,plan_version_id) values
  ('95000000-0000-4000-8000-000000000006','93000000-0000-4000-8000-000000000005','personal',or_private.today()-100,or_private.today()-10,3,'expired',20000,'ILS','94000000-0000-4000-8000-000000000002');
+update public.membership_charges set owed_at=clock_timestamp() where membership_id='95000000-0000-4000-8000-000000000006'; -- confirmed as unpaid
 select is((or_private.financial_report_internal(or_private.today()-30, or_private.today(), null)->'by_currency'->'ILS'->>'outstanding_ended_minor')::bigint,
   20000::bigint,'ended contract balance is not mixed with active receivables');
 -- Renewed terms without a recorded price are unknown, not credit.

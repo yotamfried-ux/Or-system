@@ -41,6 +41,9 @@ create function pg_temp.charge(n int, s int default 1) returns uuid language sql
   select id from public.membership_charges where membership_id=pg_temp.m(n) and seq=s $$;
 create function pg_temp.pay(pay int, n int, s int, expected bigint, method text default 'bit') returns jsonb language sql as $$
   select or_private.confirm_charge(pg_temp.p(pay),pg_temp.charge(n,s),expected,method,pg_temp.td()) $$;
+-- The coach confirms that the periods that began were not paid yet. Until then they are no debt.
+create function pg_temp.confirm_unpaid(n int) returns void language sql security definer as $$
+  update public.membership_charges set owed_at=clock_timestamp() where relationship_id=pg_temp.r(n) and due_on<=pg_temp.td() and amount_minor>0 and cancelled_at is null $$;
 grant execute on all functions in schema pg_temp to authenticated;
 
 set local role authenticated;
@@ -48,9 +51,12 @@ select pg_temp.actor(1,false);
 -- Opening
 select lives_ok($$select pg_temp.open(3,1)$$,'a membership with a price for the package');
 select is(pg_temp.lines(3),'initial 59000 59000 0','is one charge, due on the first day');
+select is(pg_temp.balance(3),'unknown_payment ? ?','which is no debt before the coach confirms it');
+select pg_temp.confirm_unpaid(3);
 select is(pg_temp.balance(3),'known 59000 0','and one debt');
 select lives_ok($$select pg_temp.open(4,2)$$,'a monthly price');
 select is((select count(*)::int from jsonb_array_elements(or_private.charges_page(pg_temp.r(4))->'soon')),2,'is one charge a month');
+select pg_temp.confirm_unpaid(4);
 select is(pg_temp.balance(4),'known 20000 0','of which only the month that began is owed');
 select lives_ok($$select pg_temp.open(5,3,5)$$,'a membership that starts next week');
 select is(jsonb_array_length(or_private.charges_page(pg_temp.r(5))->'open'),0,'owes nothing yet');
@@ -147,18 +153,21 @@ select is((select count(*)::int from public.membership_charges where membership_
 set local role authenticated;
 select lives_ok($$select pg_temp.open(8,3,-20)$$,'a package in its first weeks');
 select lives_ok($$select public.change_membership_to_plan_v1(pg_temp.m(8),gen_random_uuid(),0,pg_temp.m(18),pg_temp.v(4))$$,'is replaced');
+select pg_temp.confirm_unpaid(8);
 select is(pg_temp.balance(8),'known 30000 0, unknown_tier_change ? ?','the new package is owed, the old one waits for a decision');
 select is((or_private.charges_page(pg_temp.r(8))->'unknown'->0->>'agreed_minor'),'90000','which shows what had been agreed');
 select lives_ok($$select or_private.adjust_charge(pg_temp.p(40),pg_temp.charge(8),(select (x->>'revision')::int from jsonb_array_elements(or_private.charges_page(pg_temp.r(8))->'unknown') x),0,false,'עברה מסלול')$$,'nothing to pay');
 select is(pg_temp.balance(8),'known 0 0, known 30000 0','closes it');
 select lives_ok($$select pg_temp.open(9,2,-20)$$,'a monthly membership in its first month');
 select lives_ok($$select public.change_membership_to_plan_v1(pg_temp.m(9),gen_random_uuid(),0,pg_temp.m(19),pg_temp.v(3))$$,'is replaced');
+select pg_temp.confirm_unpaid(9);
 select is(pg_temp.balance(9),'known 20000 0, known 90000 0','the month that began stays owed and the later months fall away');
 
 -- End of coaching
 select lives_ok($$select pg_temp.open(10,2,-35)$$,'a monthly membership in its second month');
 reset role;
 update public.coach_trainees set active=false,closed_at=now() where id=pg_temp.r(10);
+select pg_temp.confirm_unpaid(10);
 select is(pg_temp.balance(10),'known 40000 0','after the coaching ended the months that began are owed');
 select is((select count(*)::int from or_private.charge_ledger(pg_temp.td()+60,pg_temp.r(10))),2,'and nothing new falls due');
 

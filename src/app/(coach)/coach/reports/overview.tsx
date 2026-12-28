@@ -23,6 +23,9 @@ function restText(rest: Charge[]) {
 }
 const people = (n: number) => n === 1 ? "מתאמן אחד" : `${n} מתאמנים`;
 
+/** Nothing was recorded or confirmed, so there is no sum to show. */
+const None = () => <><span aria-hidden="true">–</span><span className="sr-only">אין נתון</span></>;
+
 export function Meter({ a, wide }: { a: Pick<AttendanceRow, "name" | "total" | "done" | "relationship_id"> & { partial?: number }; wide?: boolean }) {
   return <li className="rp-meter"><Link href={`/coach/clients/${a.relationship_id}?tab=training#ps-t`}><bdi>{a.name}</bdi></Link>
     <span className="rp-meter__bar" aria-hidden="true"><span style={{ inlineSize: `${a.done / a.total * 100}%` }} /></span>
@@ -45,8 +48,8 @@ export async function OverviewView({ period, today, href }: { period: Period; to
   const months = chartMonths(data.months, data.first_payment).map((m) => ({ month: m.month, net: ils(m.sum) }));
   return <>
     <section className="rp-figs" aria-label="המספרים העיקריים">
-      {figure("income", "הכנסות", <bdi>{sums(net(data.income))}</bdi>, Object.keys(data.income).length === 0 ? "לא נרשמו תשלומים" : change(income, before, paidBefore, (n) => money(n)))}
-      {figure("debt", "חובות פתוחים", <bdi>{sums(data.debt.sum)}</bdi>, data.debt.people ? `${people(data.debt.people)}, נכון להיום` : data.debt.unknown ? `אין, ולא ידוע אצל ${people(data.debt.unknown)}` : "כולם שילמו")}
+      {figure("income", "הכנסות", data.first_payment ? <bdi>{sums(net(data.income))}</bdi> : <None />, Object.keys(data.income).length === 0 ? "לא נרשמו תשלומים" : change(income, before, paidBefore, (n) => money(n)))}
+      {figure("debt", "חובות פתוחים", data.debt.people || !data.debt.unknown ? <bdi>{sums(data.debt.sum)}</bdi> : <None />, data.debt.people ? `${people(data.debt.people)}, נכון להיום` : data.debt.unknown ? `מחכה לאימות אצל ${people(data.debt.unknown)}` : "אין חובות")}
       {figure("active", "מתאמנים פעילים", active.count, change(active.count, data.active_before, membersBefore))}
       {figure("attendance", "אימונים שבוצעו", w.total ? <>{w.done} <small>מתוך {w.total}</small></> : "0", !w.total ? "לא נקבעו אימונים בתקופה" : wb.total ? `לפני כן ${wb.done} מתוך ${wb.total}` : "אין נתונים להשוואה")}
     </section>
@@ -56,9 +59,9 @@ export async function OverviewView({ period, today, href }: { period: Period; to
       </section>
       <section className="panel rp-p" aria-labelledby="owe-t"><div className="rp-t"><h2 id="owe-t">מי צריך לשלם</h2>{charges.open.length > 0 && <Link className="rp-link" href={href("", { view: "payments" })}>לתשלומים</Link>}</div>
         {charges.open.length ? <ul className="rp-rows">{charges.open.slice(0, 3).map((c) => <li key={c.charge_id}><Link href={href("", { view: "payments" })}><span><b><bdi>{c.name}</bdi></b><span>{(c.title ?? tierLabel[c.tier] ?? c.tier).split(" · ")[0]} · {chargeNote(c, today)}</span></span><b className="num"><bdi>{money(c.remaining_minor!, c.currency!)}</bdi></b><span className="sr-only">, לרישום התשלום</span><Icon name="arrow" size={18} /></Link></li>)}</ul>
-          : <p className="muted">{charges.asked.length ? "אין חובות ידועים." : "אין תשלומים פתוחים."}</p>}
+          : <p className="muted">{charges.asked.length || charges.unknown.length ? "אין חובות שאומתו." : "אין תשלומים פתוחים."}</p>}
         {charges.open.length > 3 && <p><Link className="rp-link" href={href("", { view: "payments" })}><span>{restText(charges.open.slice(3))}<span className="sr-only">, לרשימת התשלומים</span></span></Link></p>}
-        {charges.asked.length > 0 && <p className="meta">{charges.asked.length === 1 ? "תקופה אחת" : `${charges.asked.length} תקופות`} מלפני הרישום כאן, ולא ידוע אם שולמו. <Link href={href("", { view: "payments" }) + "#ask-t"}>לסימון<span className="sr-only"> אם שולמו</span></Link></p>}
+        {charges.asked.length > 0 && <p className="meta">{charges.asked.length === 1 ? "תקופה אחת" : `${charges.asked.length} תקופות`} {charges.asked.length === 1 ? "מחכה" : "מחכות"} לאימות, אם שולמו או לא. <Link href={href("", { view: "payments" }) + "#ask-t"}>לאימות<span className="sr-only"> התשלומים</span></Link></p>}
         {charges.unknown.length > 0 && <p className="meta">חסר סכום ל־{charges.unknown.length === 1 ? "תקופה אחת" : `${charges.unknown.length} תקופות`}. <Link href={href("", { view: "payments" }) + "#unk-t"}>לקביעת סכום</Link></p>}
       </section>
     </div>

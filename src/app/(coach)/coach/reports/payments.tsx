@@ -20,12 +20,12 @@ export const totalOwed = (items: ChargesPage["open"]) => items.reduce<Record<str
 export function Charges({ page, confirmed, named = true, level: H = "h2" }: { page: ChargesPage; confirmed: boolean; named?: boolean; level?: "h2" | "h3" }) {
   const shared = { today: page.today, confirmed, named };
   return <>
+    {page.asked.length > 0 && <section aria-labelledby="ask-t" className="ch-part"><div className="rp-t"><H id="ask-t">לאימות</H></div>
+      <p className="meta">הסכומים חושבו לפי מחיר המסלול ותאריכי המסגרת. הם לא נספרים בשום מקום עד שמאשרים אם שולמו. ״התקבל״ רושם את התשלום ביום שבו התקופה התחילה, וב״שינוי״ אפשר לתקן סכום ותאריך.</p><ChargeList items={page.asked} {...shared} /></section>}
     <section aria-labelledby="open-t" className="ch-part">
       <div className="rp-t"><H id="open-t">{named ? "מי צריך לשלם" : "פתוח לתשלום"}</H>{page.open.length > (named ? 0 : 1) && <b className="num"><bdi>{sums(totalOwed(page.open))}</bdi></b>}</div>
-      {page.open.length ? <ChargeList items={page.open} {...shared} /> : <p className="muted">{named ? page.asked.length ? "אין חובות ידועים." : "אין תשלומים פתוחים. כולם שילמו." : page.asked.length ? "אין חוב ידוע." : "אין תשלום פתוח."}</p>}
+      {page.open.length ? <ChargeList items={page.open} {...shared} /> : <p className="muted">{named ? page.asked.length || page.unknown.length ? "אין חובות שאומתו." : "אין תשלומים פתוחים." : page.asked.length || page.unknown.length ? "אין חוב שאומת." : "אין תשלום פתוח."}</p>}
     </section>
-    {page.asked.length > 0 && <section aria-labelledby="ask-t" className="ch-part"><div className="rp-t"><H id="ask-t">לא ידוע אם שולם</H></div>
-      <p className="meta">תקופות שהתחילו לפני שהתשלומים נרשמו כאן. הן לא נספרות בחובות. ״התקבל״ רושם את התשלום ביום שבו התקופה התחילה.</p><ChargeList items={page.asked} {...shared} /></section>}
     {page.unknown.length > 0 && <section aria-labelledby="unk-t" className="ch-part"><div className="rp-t"><H id="unk-t">חסר סכום</H></div>
       <p className="meta">עד שנקבע סכום, התקופות האלה לא נספרות בחובות.</p><ChargeList items={page.unknown} {...shared} /></section>}
     {page.soon.length > 0 && <section aria-labelledby="soon-t" className="ch-part"><div className="rp-t"><H id="soon-t">{named ? "בשבועיים הקרובים" : "תשלומים הבאים"}</H></div><ChargeList items={page.soon} {...shared} /></section>}
