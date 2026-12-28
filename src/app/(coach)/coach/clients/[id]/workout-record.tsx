@@ -10,7 +10,7 @@ import "./workout-record.css";
 
 const amount = (s: { weight: string | null; reps: number | null; seconds: number | null }) => <><bdi className="num">{s.weight === null ? "" : `${s.weight} ק״ג × `}{done(s) ?? "—"}</bdi>{s.seconds !== null && " שנ׳"}</>;
 
-function Exercise({ item, open }: { item: RecordItem; open: boolean }) {
+function Exercise({ item, open, answer }: { item: RecordItem; open: boolean; /** Where a note is answered. Null when the relationship has ended. */ answer: string | null }) {
   const finished = item.sets.filter((s) => s.completed).length;
   return <div className="wr-item">
     <h3>{item.name}</h3>
@@ -24,6 +24,7 @@ function Exercise({ item, open }: { item: RecordItem; open: boolean }) {
           <td><bdi className="num">{target(s)}</bdi> {unit(s)}{s.rpe && <span className="meta"> RPE <bdi className="num">{Number(s.rpe)}</bdi></span>}{s.rir !== null && <span className="meta"> RIR <bdi className="num">{s.rir}</bdi></span>}{s.notes && <span className="meta wr-note">{s.notes}</span>}</td>
           <td>{s.completed ? <b>{amount(s)}</b> : <span className="meta">{open ? "עוד לא" : "לא בוצע"}</span>}</td>
           <td>{before ? amount(before) : <span className="meta">—</span>}</td></tr>; })}</tbody></table>
+    {item.notes.map((n) => <div className="wr-said" key={n.id}><p>{n.text}</p>{answer && <Link className="btn btn--sm btn--quiet" href={answer + n.id}>תשובה<span className="sr-only"> להערה על {item.name}</span></Link>}</div>)}
   </div>;
 }
 
@@ -36,7 +37,7 @@ export function WorkoutRecordPanel({ record, close, client }: { record: WorkoutR
       <span className="meta">{sets.length > 0 && <><bdi className="num">{done}</bdi> מתוך <bdi className="num">{sets.length}</bdi> סטים · </>}{record.version === null ? "בלי תוכנית" : <>גרסה <bdi className="num">{record.version}</bdi></>}
         {record.finishedAt && <> · הסתיים ב-{formatDate(record.finishedAt, { day: "numeric", month: "numeric" })} <bdi className="num">{formatTime(record.finishedAt)}</bdi></>}{record.group && <> · אימון קבוצתי: <bdi>{record.group}</bdi></>}</span></p>
     {record.pains.map((p) => <div className="banner banner--urgent" key={p.id}><Icon name="alert" /><div><b>דיווח כאב באימון</b><p className="wr-pain">{p.notes}</p></div></div>)}
-    {record.items.length ? record.items.map((i) => <Exercise key={i.id} item={i} open={record.state === "in_progress"} />) : <p className="muted">{record.version === null ? "באימון בלי תוכנית אין פירוט של תרגילים." : "האימון עוד לא התחיל, ולכן אין מה להציג."}</p>}
+    {record.items.length ? record.items.map((i) => <Exercise key={i.id} item={i} open={record.state === "in_progress"} answer={client.active ? `/coach/messages/${client.id}?note=` : null} />) : <p className="muted">{record.version === null ? "באימון בלי תוכנית אין פירוט של תרגילים." : "האימון עוד לא התחיל, ולכן אין מה להציג."}</p>}
     {client.active && record.items.length > 0 && <WorkoutReply relationshipId={client.id} workoutId={record.id} name={client.name} alerts={record.alerts}
       mention={Math.abs(Date.now() - Date.parse(record.at)) < 14 * 86400000} />}
   </section>;

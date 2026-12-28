@@ -110,6 +110,6 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
 }
 
 export function workoutLabel(p: Pick<ClientProfile & object, "versions">, assignmentId: string | null, key: string | null) {
-  if (!assignmentId) return "אימון עם אור";
+  if (!assignmentId) return "אימון פרונטלי";
   return p.versions.find((a) => a.id === assignmentId)?.workouts.find((w) => w.key === key)?.name ?? `אימון ${key}`;
 }

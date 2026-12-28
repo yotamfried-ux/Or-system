@@ -4,9 +4,9 @@ import { asUser } from "./trainee";
 import { localDate, localMidnightUtc } from "@/lib/dates";
 
 /** `$1` is the assignment alias, `$2` the calendar alias: the workout's name in the version it was planned from.
- *  A workout without a program is a workout with Or; join its assignment from the left. */
+ *  A workout without a program is a frontal one; join its assignment from the left. */
 export const workoutName = (assignment: string, calendar: string) => `coalesce((select w->>'name' from public.program_versions v, jsonb_array_elements(v.workouts) w
-  where v.program_id=${assignment}.program_id and v.version=${assignment}.program_version and w->>'key'=${calendar}.workout_key limit 1),'אימון '||${calendar}.workout_key,'אימון עם אור')`;
+  where v.program_id=${assignment}.program_id and v.version=${assignment}.program_version and w->>'key'=${calendar}.workout_key limit 1),'אימון '||${calendar}.workout_key,'אימון פרונטלי')`;
 
 export type Planned = { id: string; name: string; at: string };
 
@@ -32,6 +32,8 @@ type SetRow = {
   weight: string | null; reps: number | null; seconds: number | null; completed: boolean;
 };
 export type RecordItem = {
+  /** What the trainee wrote about the exercise in this workout. */
+  notes: { id: string; text: string }[];
   id: string; name: string; instead: string | null; bonus: boolean; groupType: string; sets: SetRow[];
   previous: { at: string; sets: { ordinal: number; weight: string | null; reps: number | null; seconds: number | null }[] } | null;
 };
@@ -60,9 +62,10 @@ export function workoutRecord(relationshipId: string, calendarId: string) {
       and kind in ('workout_completed','workout_partial') and dedupe_key=$2 and read_at is null`, [relationshipId, w.session])).rows.map((n) => n.id);
     const { rows: pains } = await db.query<{ id: string; notes: string }>(
       "select id,notes from public.pain_reports where calendar_workout_id=$1 and relationship_id=$2 order by created_at,id", [calendarId, relationshipId]);
-    const items = !w.session ? [] : (await db.query<{ id: string; name: string; instead: string | null; bonus: boolean; type: string; sets: SetRow[] }>(`
+    const items = !w.session ? [] : (await db.query<{ id: string; name: string; instead: string | null; bonus: boolean; type: string; sets: SetRow[]; notes: RecordItem["notes"] }>(`
       select i.id,i.display_name as name,i.kind='bonus' as bonus,i.group_type as type,
         case when i.exercise_id<>i.prescribed_exercise_id then i.prescribed_display_name end as instead,
+        coalesce((select jsonb_agg(jsonb_build_object('id',n.id,'text',n.body) order by n.created_at,n.id) from public.exercise_notes n where n.session_id=i.session_id and n.item_id=i.id),'[]') as notes,
         (select jsonb_agg(jsonb_build_object('ordinal',s.ordinal,'prescribedReps',s.prescribed_reps,'prescribedRepsMax',s.prescribed_reps_max,'prescribedSeconds',s.prescribed_seconds,'seconds',s.seconds,'rpe',s.rpe::text,'rir',s.rir,'notes',s.notes,
           'weight',trim_scale(s.weight_kg)::text,'reps',s.reps,'completed',s.completed) order by s.ordinal)
          from public.workout_sets s where s.session_id=i.session_id and s.item_id=i.id) as sets

@@ -91,7 +91,7 @@ isOneToOne: false
                   ]
                 },"chat_mentions": {
                   Row: {
-                    "calendar_workout_id": string | null,"exercise_id": string | null,"kind": string,"message_id": string,"ordinal": number,"relationship_id": string
+                    "calendar_workout_id": string | null,"exercise_id": string | null,"kind": string,"message_id": string,"note_id": string | null,"ordinal": number,"relationship_id": string
                   }
                   ComputedFields: never
                   Insert: {

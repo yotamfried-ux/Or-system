@@ -140,7 +140,7 @@ export function useWorkoutSync(snapshot: LoadedWorkout, device: Omit<KeptWorkout
     if (!account || !until || signedOut || sync === "loading") return;
     if (state !== "active") return forgetWorkout();
     keepWorkout({account,until,healthNotice:healthNotice ?? null,workout:{...initial,
-      revision:queue.current?.currentRevision ?? initial.revision,items:items.map(it => ({...it,demo:null}))}});
+      revision:queue.current?.currentRevision ?? initial.revision,items:items.map(it => ({...it,demo:null,notes:undefined}))}});
   }, [account,until,healthNotice,signedOut,initial,items,state,sync,pending]);
 
   function enqueue(command: WorkoutCommand) {

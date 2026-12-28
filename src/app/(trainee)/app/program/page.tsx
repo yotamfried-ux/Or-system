@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireService } from "@/lib/session";
 import { readPage } from "@/server/trainee";
-import { readGroups, readHistory, readLater, readProgram, readWeek, type Booked, type InUse, type Listed, type Week } from "@/server/program";
+import { readGroups, readHistory, readLater, readProgram, readWeek, wayOf, type Booked, type InUse, type Listed, type Way, type Week } from "@/server/program";
 import { addDaysIso, dayShort, formatDate, formatTime, localDate, weekRange, workoutTime } from "@/lib/dates";
 import { isFrozen, weekDays, weekText } from "@/lib/week-progress";
 import { groupLabels } from "@/lib/programs/model";
@@ -19,8 +19,9 @@ import "./program.css";
 
 export const metadata = { title: "התוכנית" };
 const parts = [["week", "השבוע"], ["workouts", "האימונים"], ["history", "היסטוריה"]] as const;
+const ways: [Way | undefined, string][] = [[undefined, "הכול"], ["online", "אונליין"], ["frontal", "פרונטלי"]];
 const stateLabel: Record<string, string> = { planned: "מתוכנן", in_progress: "בביצוע", completed: "בוצע", partial: "חלקי", cancelled: "בוטל" };
-type Params = { part?: string; week?: string; workout?: string; upcoming?: string; history?: string };
+type Params = { way?: string; part?: string; week?: string; workout?: string; upcoming?: string; history?: string };
 const pageNumber = (v?: string) => typeof v === "string" && /^[1-9]\d{0,6}$/.test(v) ? Number(v) : 1;
 /** The Sunday of any day. Anything that is not a day of these years is this week. */
 const sundayOf = (v: unknown) => weekRange(typeof v === "string" && /^20[2-9]\d-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) ? new Date(v + "T12:00:00Z") : new Date()).start;
@@ -29,12 +30,13 @@ export default async function TraineeProgram({ searchParams }: { searchParams: P
   const s = await requireService();
   if (!s.relationshipId) return <div className="panel empty"><h3>החשבון עוד לא מחובר לאור</h3></div>;
   const params = await searchParams, rel = s.relationshipId;
+  const way = ways.find(([k]) => k && k === params.way)?.[0];
   const part = parts.find(([key]) => key === params.part)?.[0] ?? "week";
   const now = weekRange(), start = sundayOf(params.week), upcoming = pageNumber(params.upcoming), history = pageNumber(params.history);
   let body: React.ReactNode;
   if (part === "week") {
-    const [week, later, groups] = await readPage(() => Promise.all([readWeek(rel, start), start === now.start ? readLater(rel, addDaysIso(start, 7), upcoming) : null, readGroups()]));
-    body = <ThisWeek week={week} later={later} groups={groups} page={upcoming} today={now.today} current={now.start} />;
+    const [week, later, groups] = await readPage(() => Promise.all([readWeek(rel, start), start === now.start ? readLater(rel, addDaysIso(start, 7), upcoming, way) : null, readGroups()]));
+    body = <ThisWeek way={way} week={week} later={later} groups={groups} page={upcoming} today={now.today} current={now.start} />;
   } else if (part === "workouts") {
     const program = await readPage(() => readProgram(rel));
     body = program ? <Workouts program={program} chosen={params.workout} /> : <div className="panel empty"><h2>עוד אין כאן תוכנית</h2><p>כשאור תבנה לך תוכנית, האימונים והתרגילים יופיעו כאן.</p></div>;
@@ -61,7 +63,7 @@ function About({ r, today }: { r: Booked; today: string }) {
   const date = localDate(r.scheduled_at), past = date < today;
   const state = r.state !== "planned" ? stateLabel[r.state] ?? r.state : r.missed ? "לא התקיים" : !past ? stateLabel.planned : r.open ? "" : "לא בוצע";
   return <>
-    <span className="meta">{[state, r.grouped ? "מפגש קבוצתי" : r.kind === "self" ? "אימון עצמאי" : r.open ? "" : "עם אור"].filter(Boolean).join(", ")}</span>
+    <span className="meta">{[state, r.grouped ? "מפגש קבוצתי" : r.kind === "self" ? "אונליין" : r.open ? "" : "פרונטלי"].filter(Boolean).join(", ")}</span>
     {r.move === "waiting" && <span className="tc-row__wait"><Icon name="clock" size={16} />ממתין לאישור של אור</span>}
     {r.move === "declined" && r.asked && <span className="meta">המעבר ל{formatDate(r.asked, { weekday: "long", day: "numeric", month: "numeric" })}, {formatTime(r.asked)} לא אושר. האימון נשאר במועד הזה.</span>}
     {r.grouped && r.state === "planned" && !past && <span className="meta">את המועד קובעת אור</span>}
@@ -100,8 +102,8 @@ function List({ list, page, today, empty, label, href }: { list: Listed; page: n
 const dayName = (d: string) => formatDate(d + "T12:00:00Z", { weekday: "long" }).replace(/^יום /, "");
 const dayMonth = (d: string) => formatDate(d + "T12:00:00Z", { day: "numeric", month: "numeric" });
 
-function ThisWeek({ week, later, groups, page, today, current }: { week: Week; later: Listed | null; groups: GroupItem[]; page: number; today: string; current: string }) {
-  const { start, workouts, freezes, progress } = week, days = weekDays(start), when = start < current ? "past" : start > current ? "future" : "now";
+function ThisWeek({ way, week, later, groups, page, today, current }: { way?: Way; week: Week; later: Listed | null; groups: GroupItem[]; page: number; today: string; current: string }) {
+  const { start, freezes, progress } = week, workouts = way ? week.workouts.filter((w) => wayOf(w) === way) : week.workouts, days = weekDays(start), when = start < current ? "past" : start > current ? "future" : "now";
   const words = weekText(progress, when), frozenNow = isFrozen(today, freezes);
   const title = start === current ? "השבוע" : start === addDaysIso(current, 7) ? "השבוע הבא" : start === addDaysIso(current, -7) ? "השבוע הקודם" : `שבוע ${dayMonth(start)}`;
   // Days without a workout stand together: "שני ושלישי: מנוחה".
@@ -109,24 +111,29 @@ function ThisWeek({ week, later, groups, page, today, current }: { week: Week; l
   const entries: Entry[] = [];
   for (const day of days) {
     const on = workouts.filter((w) => localDate(w.scheduled_at) === day), last = entries.at(-1), frozen = isFrozen(day, freezes);
+    if (way && !on.length) continue; // Of one way only, so nothing is said about the other days.
     if (on.length) entries.push(...on.map((workout) => ({ workout })));
     else if (last && "days" in last && last.frozen === frozen) last.days.push(day);
     else entries.push({ days: [day], frozen });
   }
-  return (
+  const to = (q: Record<string, string | number | undefined>) => { const s = new URLSearchParams(Object.entries({ way, ...q }).flatMap(([k, v]) => v === undefined ? [] : [[k, String(v)]])).toString(); return "/app/program" + (s && "?" + s); };
+  const shown = start === current ? undefined : start;
+  return <>
+    {(week.both || way) && <nav className="seg pr-way" aria-label="איזה אימונים להציג">{ways.map(([key, label]) =>
+        <Link key={label} href={to({ way: key, week: shown })} aria-current={way === key ? "page" : undefined} scroll={false}>{label}</Link>)}</nav>}
     <div className="pr-week">
       <div className="pr-nav">
-        <Link className="iconbtn" href={`/app/program?week=${addDaysIso(start, -7)}`} aria-label="לשבוע הקודם" scroll={false}><Icon name="back" /></Link>
+        <Link className="iconbtn" href={to({ week: addDaysIso(start, -7) })} aria-label="לשבוע הקודם" scroll={false}><Icon name="back" /></Link>
         <div><h2 id="week">{title}</h2><p className="meta num"><bdi>{dayMonth(start)}</bdi> עד <bdi>{dayMonth(days[6])}</bdi></p></div>
-        <Link className="iconbtn" href={`/app/program?week=${addDaysIso(start, 7)}`} aria-label="לשבוע הבא" scroll={false}><Icon name="arrow" /></Link>
+        <Link className="iconbtn" href={to({ week: addDaysIso(start, 7) })} aria-label="לשבוע הבא" scroll={false}><Icon name="arrow" /></Link>
       </div>
       <section className="panel pr-sun" aria-label="סיכום השבוע">
         <WeekSun progress={progress} row><b>{words.title}</b>{words.note && <span className="muted">{words.note}</span>}
-          {when !== "now" && <Link href="/app/program">לשבוע הזה</Link>}</WeekSun>
+          {when !== "now" && <Link href={to({})}>לשבוע הזה</Link>}</WeekSun>
       </section>
       <GroupsLink items={groups} />
       <section className="pr-days" aria-labelledby="week">
-        {!workouts.length && (progress.frozen < 7 ? <p className="panel">{when === "past" ? "בשבוע הזה לא נקבעו אימונים." : "אור עוד לא קבעה אימונים לשבוע הזה. כשהם ייקבעו, הם יופיעו כאן."}</p>
+        {!workouts.length && (way ? <p className="panel">{way === "online" ? "אין אימוני אונליין בשבוע הזה." : "אין אימונים פרונטליים בשבוע הזה."}</p> : progress.frozen < 7 ? <p className="panel">{when === "past" ? "בשבוע הזה לא נקבעו אימונים." : "אור עוד לא קבעה אימונים לשבוע הזה. כשהם ייקבעו, הם יופיעו כאן."}</p>
           : <p className="panel">{frozenNow ? "המסגרת מוקפאת, ואין אימונים השבוע. כל מה שנרשם שמור." : "המסגרת מוקפאת בשבוע הזה, ואין בו אימונים."}</p>)}
         {!!workouts.length && <ol className="path">{entries.map((e) => {
           if ("days" in e) return <li key={e.days[0]} className="path__rest"><i aria-hidden="true" /><span>{e.days.length < 3 ? e.days.map(dayName).join(" ו") : `${dayName(e.days[0])} עד ${dayName(e.days.at(-1)!)}`}: {e.frozen ? "הקפאה" : "מנוחה"}</span></li>;
@@ -147,10 +154,10 @@ function ThisWeek({ week, later, groups, page, today, current }: { week: Week; l
       </section>
       {later && <section className="panel stack pr-later" aria-labelledby="upcoming">
         <div className="panel-title"><h2 id="upcoming">בהמשך</h2></div>
-        <List list={later} page={page} today={today} empty="אחרי השבוע הזה עוד לא נקבעו אימונים." label="בהמשך" href={(n) => `/app/program?upcoming=${n}#upcoming`} />
+        <List list={later} page={page} today={today} empty={way === "online" ? "אחרי השבוע הזה אין אימוני אונליין." : way ? "אחרי השבוע הזה אין אימונים פרונטליים." : "אחרי השבוע הזה עוד לא נקבעו אימונים."} label="בהמשך" href={(n) => to({ upcoming: n }) + "#upcoming"} />
       </section>}
     </div>
-  );
+  </>;
 }
 
 function Workouts({ program, chosen }: { program: InUse; chosen?: string }) {

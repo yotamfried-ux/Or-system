@@ -179,6 +179,7 @@ export const ALERTS: Record<string, (id: string, dedupe: string | null) => { tex
   certificate_attached: (id) => ({ text: "צורף אישור רפואי", step: [cardOf(id) + "?tab=membership#health", "לצפייה באישור"] }),
   checkin_low_score: (id, key) => ({ text: "ציון 1–2 בשאלון המעקב", step: [checkin(id, key), "לשאלון"] }),
   chat_message: (id) => ({ text: "הודעה מחכה לתשובה", step: steps.answer(id) }),
+  exercise_note: (id, key) => ({ text: "הערה על תרגיל מחכה לתשובה", step: [`/coach/messages/${id}?note=${encodeURIComponent(subject(key))}`, "לתשובה"] }),
   move_waiting: moveRequest, booking_moved: booking, booking_cancelled: booking,
   // group:<workout>:<time>:<request>
   group_asked: (_, key) => { const at = new Date(Number(key?.split(":")[2]) * 1000);

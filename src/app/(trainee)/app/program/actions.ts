@@ -31,7 +31,7 @@ export async function traineeOptions(id:string,day:string|null):Promise<ActionRe
     // In the last 48 hours a change costs a session. Without one left there is nothing to pay with.
     const why=(reason:string|null)=>reason?messageOf(reason):o.balance?null:messageOf("session_balance_unavailable");
     return {ok:true,data:{kind:o.kind,move:why(o.move),cancel:why(o.cancel),times:o.times,day:o.day&&(fullDay.has(o.day)?"ביום הזה אין לאור שעה פנויה. בחרו יום אחר.":messageOf(o.day)),
-      lines:o.kind==="self"?["זה אימון עצמאי. אפשר להעביר אותו לכל יום ולכל שעה."]:traineeLines(o.rules,{asks:o.move==="approval_required",signed:o.signed,hours:false})}};
+      lines:o.kind==="self"?["זה אימון אונליין. אפשר להעביר אותו לכל יום ולכל שעה."]:traineeLines(o.rules,{asks:o.move==="approval_required",signed:o.signed,hours:false})}};
   } catch(error) {
     return toActionError(error as {code?:string;message?:string});
   }

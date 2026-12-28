@@ -10,13 +10,16 @@ test("trainee calendar reaches tied rows years outside the former five-week wind
        from generate_series(1,26) i cross join (values (1),(-1)) dates(d)`);
   await login(page, trainee);
   // The workout of today stands in the week, so each list holds the 26 others.
-  for (const [name, path] of [["בהמשך", "/app/calendar"], ["היסטוריית אימונים", "/app/program?part=history"]] as const) {
+  for (const [name, path, size, pages] of [["בהמשך", "/app/calendar", 8, 4], ["היסטוריית אימונים", "/app/program?part=history", 25, 2]] as const) {
     await page.goto(path);
     const section = page.getByRole("region", { name, exact: true });
     const rows = section.getByRole("listitem");
-    await expect(rows).toHaveCount(25);
-    await section.getByRole("link", { name: "לעמוד הבא" }).click();
-    await expect(rows).toHaveCount(1);
+    await expect(rows).toHaveCount(size);
+    for (let n = 2; n <= pages; n++) {
+      await section.getByRole("link", { name: "לעמוד הבא" }).click();
+      await expect(section).toContainText("עמוד " + n);
+    }
+    await expect(rows).toHaveCount(26 - size * (pages - 1));
     await expect(rows.first()).toContainText("אימון בדיקה A");
     if (name === "בהמשך") {
       await section.getByRole("button", { name: "הזזה או ביטול" }).last().click();
@@ -24,7 +27,7 @@ test("trainee calendar reaches tied rows years outside the former five-week wind
       await page.keyboard.press("Escape");
     }
     await section.getByRole("link", { name: "לעמוד הקודם" }).click();
-    await expect(rows).toHaveCount(25);
+    await expect(rows).toHaveCount(size);
   }
 });
 

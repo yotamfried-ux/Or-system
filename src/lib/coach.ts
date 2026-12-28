@@ -130,7 +130,7 @@ export async function rosterSituations(client: PoolClient, coach: string, owner:
   return { all, attention: { coach, ids: all.filter(needsCoach).map((s) => s.id).sort() } };
 }
 
-export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "inactivity" | "new_signup" | "booking" | "message" | "workout"; urgent: boolean;
+export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_overdue" | "membership_ending" | "health_expired" | "health_clearance" | "inactivity" | "new_signup" | "booking" | "message" | "note" | "workout"; urgent: boolean;
   relationshipId: string; who: string; what: string; when?: string; href: string; action: string; notificationIds: string[];
   /** A pain report that can be answered from the list. `about` is the workout it was sent from. */
   /** Waits for an answer in the calendar, so it cannot be marked as done here. */
@@ -149,7 +149,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
   type Row = {
     kind:string; relationship_id:string; who:string; ids:string[]; dedupe:string|null;
     created_at:Date|null; notes:string|null; ends:string|null; remaining:number|null;
-    part:QueuePart; total:number; urgent:number; calendar:string|null; workout:string|null; message:string|null; waiting:boolean;
+    part:QueuePart; total:number; urgent:number; calendar:string|null; workout:string|null; message:string|null; exercise:string|null; waiting:boolean;
   };
   const {rows}=await client.query<Row>(`
     with ranked as (
@@ -160,7 +160,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
       cross join lateral (select case when n.kind in ('workout_completed','workout_partial') then 'workout_finished' else n.kind end as kind) k
       where n.read_at is null and (n.snoozed_until is null or n.snoozed_until<=now()) and n.recipient_id=t.coach_id and t.active
         and (n.kind not in ('workout_completed','workout_partial') or n.created_at>now()-interval '14 days')
-        and n.kind in ('chat_message','workout_completed','workout_partial','pain_reported','checkin_pain','checkin_low_score','checkin_overdue','self_signup_ready','inactivity','health_declared','certificate_attached','booking_moved','booking_cancelled','group_asked')
+        and n.kind in ('chat_message','exercise_note','workout_completed','workout_partial','pain_reported','checkin_pain','checkin_low_score','checkin_overdue','self_signup_ready','inactivity','health_declared','certificate_attached','booking_moved','booking_cancelled','group_asked')
         and (not $4::boolean or n.kind in ('pain_reported','checkin_pain'))
     ), candidates as materialized (
       select kind, relationship_id, max(created_at) as created_at,
@@ -168,7 +168,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
              (array_agg(dedupe_key order by created_at desc,id))[1] as dedupe,
              null::date as ends,null::integer as remaining,
              case kind when 'pain_reported' then 0 when 'checkin_pain' then 0
-                       when 'chat_message' then 1 when 'checkin_low_score' then 1 when 'health_declared' then 1 when 'certificate_attached' then 1 when 'booking_moved' then 2 when 'booking_cancelled' then 2 when 'group_asked' then 2 when 'self_signup_ready' then 3 when 'workout_finished' then 5 else 4 end as priority
+                       when 'chat_message' then 1 when 'exercise_note' then 1 when 'checkin_low_score' then 1 when 'health_declared' then 1 when 'certificate_attached' then 1 when 'booking_moved' then 2 when 'booking_cancelled' then 2 when 'group_asked' then 2 when 'self_signup_ready' then 3 when 'workout_finished' then 5 else 4 end as priority
       from ranked group by kind,relationship_id,batch
       union all
       select 'ending',m.relationship_id,null,
@@ -198,13 +198,14 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
            coalesce(p.display_name,'מתאמנת') as who,coalesce(r.notes,ck.pain_notes) as notes,c.id as calendar,
            case when c.id is not null then ${workoutName("a","c")} end as workout,
            v.kind='booking_moved' and exists(select from calendar_workouts w where w.relationship_id=v.relationship_id and w.id::text=split_part(v.dedupe,':',2)
-             and w.move_state='waiting' and w.state='planned' and w.scheduled_at>now()) as waiting,
+             and w.move_state='waiting' and w.state='planned' and w.scheduled_at>now()) as waiting,xn.exercise_name as exercise,
            case when v.kind='chat_message' then (select left(m.body,120) from chat_messages m where m.relationship_id=v.relationship_id
-             and m.sender_id<>t.coach_id order by m.created_at desc,m.id desc limit 1) end as message
+             and m.sender_id<>t.coach_id order by m.created_at desc,m.id desc limit 1) else left(xn.body,120) end as message
     from visible v join coach_trainees t on t.id=v.relationship_id
     left join profiles p on p.id=t.trainee_id
     left join pain_reports r on v.kind='pain_reported' and r.relationship_id=v.relationship_id
        and r.id::text=split_part(v.dedupe,':',2)
+    left join exercise_notes xn on v.kind='exercise_note' and xn.relationship_id=v.relationship_id and xn.id::text=split_part(v.dedupe,':',2)
     left join checkins ck on v.kind='checkin_pain' and ck.relationship_id=v.relationship_id and ck.id::text=split_part(v.dedupe,':',2)
     left join workout_sessions ws on v.kind='workout_finished' and ws.relationship_id=v.relationship_id and ws.id::text=v.dedupe
     left join calendar_workouts c on c.id=coalesce(r.calendar_workout_id,ws.calendar_workout_id)
@@ -221,6 +222,8 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
     switch(n.kind) {
       case "chat_message": return {...base,kind:"message",what:(many>1?`${many} הודעות חדשות: `:"הודעה חדשה: ")+(n.message?`״${n.message}״`:""),
         href:"/coach/messages/"+rel,action:"לתשובה"};
+      case "exercise_note": return {...base,kind:"note",what:(many>1?`${many} הערות על תרגילים, האחרונה על ${n.exercise}: `:`הערה על ${n.exercise}: `)+`״${n.message}״`,
+        ...(many>1?{href:profile+"?tab=tracking#cpv-w",action:"להערות"}:go)};
       case "workout_finished": return {...base,kind:"workout",what:many>1?`סיום ${many} אימונים, האחרון: ${n.workout??"אימון"}`:`סיום אימון: ${n.workout??"אימון"}`,
         href:workoutHref??profile+"?tab=training",action:"מה בוצע"};
       case "pain_reported": return {...base,pain,kind:"pain",urgent:true,what:"דיווח כאב: "+(n.notes??"פרטים בדיווח"),...go};
@@ -248,7 +251,7 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
 
 export type HandledItem = { ids: string[]; who: string; what: string };
 const handledWords: Record<string,string> = {
-  pain_reported:"דיווח כאב",checkin_pain:"כאב בשאלון",checkin_low_score:"ציון נמוך בשאלון",checkin_overdue:"שאלון שלא מולא",
+  exercise_note:"הערה על תרגיל",pain_reported:"דיווח כאב",checkin_pain:"כאב בשאלון",checkin_low_score:"ציון נמוך בשאלון",checkin_overdue:"שאלון שלא מולא",
   self_signup_ready:"הרשמה עצמית",inactivity:"ללא פעילות",health_declared:"הצהרת בריאות",certificate_attached:"אישור רפואי",
   booking_moved:"שינוי מועד",booking_cancelled:"ביטול אימון",workout_completed:"סיום אימון",workout_partial:"סיום אימון",membership_renewal_due:"חידוש מסגרת",
 };

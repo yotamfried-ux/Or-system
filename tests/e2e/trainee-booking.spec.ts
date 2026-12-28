@@ -28,9 +28,9 @@ const open = async (page: Page) => { await page.waitForLoadState("networkidle");
 
 test("only the coach moves: the screen says to write to her, and cancelling stays open", async ({ page }) => {
   const { id } = await setup(page, { approval_required: true });
-  await expect(page.locator(".pr-week")).toContainText("עם אור");
+  await expect(page.locator(".pr-week")).toContainText("פרונטלי");
   await open(page);
-  await expect(dialog(page)).toContainText("כדי להזיז אימון עם אור צריך לכתוב לה");
+  await expect(dialog(page)).toContainText("כדי להזיז אימון פרונטלי צריך לכתוב לאור");
   await expect(dialog(page).getByLabel("תאריך")).toHaveCount(0);
   await expect(dialog(page).getByRole("link", { name: "לכתוב לאור" })).toHaveAttribute("href", "/app/messages");
   await auditState(page, "trainee cannot move"); await reflow(page, "trainee cannot move");
@@ -82,7 +82,7 @@ test("only hours that the server accepts are offered, and a day without any says
 
 test("a workout alone moves to any day, also without an hour", async ({ page }) => {
   const { id } = await setup(page, { approval_required: true, modes: { personal: { horizon_days: 1, reschedule_notice_minutes: 43200 } } }, "self");
-  await expect(page.locator(".pr-week")).toContainText("אימון עצמאי");
+  await expect(page.locator(".pr-week")).toContainText("אונליין");
   await open(page);
   await dialog(page).getByLabel("תאריך").fill(day(40));
   await dialog(page).getByLabel("שעה").fill("");

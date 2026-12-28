@@ -4,7 +4,7 @@ import { PageTitle } from "@/components/ui/page-title";
 import { notFound } from "next/navigation";
 import { requireCoach } from "@/lib/session";
 import { coachClientById } from "@/lib/coach";
-import { loadThread, type ThreadQuery } from "@/lib/chat";
+import { loadAttached, loadThread, type ThreadQuery } from "@/lib/chat";
 import { ChatThread } from "@/components/chat/thread";
 import { Icon } from "@/components/ui/icons";
 import { workoutSuggestions } from "@/lib/suggest-server";
@@ -25,7 +25,8 @@ export default async function CoachThread({ params,searchParams }: { searchParam
   if (!isUuid(id)) notFound();
   const c = await coachClientById(id);
   if (!c) notFound();
-  const [next, messages, suggestions] = await Promise.all([nextWorkout(id), searchParams.then(query => loadThread(id, s.userId, query)), workoutSuggestions(id, s.userId)]);
+  const query = await searchParams;
+  const [next, messages, suggestions, attached] = await Promise.all([nextWorkout(id), loadThread(id, s.userId, query), workoutSuggestions(id, s.userId), loadAttached(id, query)]);
   return (
     <div className="stack" style={{ gap: 12, maxWidth: 860, marginInline: "auto", width: "100%" }}>
       <header className="page-head">
@@ -33,7 +34,7 @@ export default async function CoachThread({ params,searchParams }: { searchParam
         <Link className="btn btn--quiet" href={`/coach/clients/${id}`}><Icon name="user" />לפרופיל</Link>
       </header>
       <SuggestionCard items={suggestions} relationshipId={id} />
-      <ChatThread relationshipId={id} {...messages} otherName={c.name.split(" ")[0]} path={`/coach/messages/${id}`} />
+      <ChatThread key={attached.map((x) => x.id).join()} attached={attached} relationshipId={id} {...messages} otherName={c.name.split(" ")[0]} path={`/coach/messages/${id}`} />
     </div>
   );
 }

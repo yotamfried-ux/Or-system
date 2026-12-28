@@ -96,3 +96,11 @@
   @keyframes wk-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
   @keyframes wk-in { from { opacity: 0; transform: translateY(6px); } }
 }
+
+/* What was written to Or about an exercise. */
+.wk-notes { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.wk-notes li { padding: 10px 14px; border-radius: 14px; background: var(--hi-2); }
+.wk-notes p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wk-notes .meta { display: inline-flex; align-items: center; gap: 5px; }
+.wk-note { margin-top: 12px; }
+.wk-rec__ask { justify-self: start; }

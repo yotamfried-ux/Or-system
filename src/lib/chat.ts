@@ -1,11 +1,12 @@
 import "server-only";
 import { asUser } from "@/server/trainee";
 import { demoFor } from "@/lib/demos";
+import { workoutName } from "@/server/coach-training";
 import type { Mention } from "@/components/chat/mentions";
 
 export type ChatMessage = { id: string; body: string; createdAt: string; mine: boolean; mentions: Mention[] };
 type Row = Omit<ChatMessage,"mentions"> & {mentions:(Mention & {en?:string})[]};
-export type ThreadQuery = {before?: string; after?: string};
+export type ThreadQuery = {before?: string; after?: string; note?: string; workout?: string};
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** Keep the full timestamp precision in PG, including ties from imported histories. */
@@ -23,8 +24,11 @@ export async function loadThread(relationshipId: string, userId: string, query: 
          union all
          select c.ordinal,jsonb_build_object('kind',c.kind,'id',w.id,'at',to_char(w.scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'),
              'title',coalesce((select item->>'name' from program_assignments a join program_versions v on (v.program_id,v.version)=(a.program_id,a.program_version),
-               jsonb_array_elements(v.workouts) item where a.id=w.assignment_id and item->>'key'=w.workout_key limit 1),'אימון '||w.workout_key,'אימון עם אור'))
+               jsonb_array_elements(v.workouts) item where a.id=w.assignment_id and item->>'key'=w.workout_key limit 1),'אימון '||w.workout_key,'אימון פרונטלי'))
            from chat_mentions c join calendar_workouts w on w.id=c.calendar_workout_id where c.message_id=chat_messages.id
+         union all
+         select c.ordinal,jsonb_build_object('kind',c.kind,'id',n.id,'title',n.exercise_name,'text',n.body,'at',to_char(n.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+           from chat_mentions c join exercise_notes n on n.id=c.note_id where c.message_id=chat_messages.id
        ) refs),'[]') as mentions
      from chat_messages
      where relationship_id=$1`;
@@ -50,6 +54,17 @@ export async function loadThread(relationshipId: string, userId: string, query: 
     later: (forward ? rows.length>80 : !!cursor) ? messages.at(-1)?.id : undefined,
     browsing: !!cursor,
   };
+}
+
+/** What the address asks to attach: a note that waits for an answer, or one workout. Anything else attaches nothing. */
+export async function loadAttached(relationshipId: string, {note, workout}: ThreadQuery): Promise<Mention[]> {
+  const pick = (v: unknown) => typeof v === "string" && uuid.test(v) ? v : null;
+  if (!pick(note) && !pick(workout)) return [];
+  return asUser(async db => (await db.query<Mention>(`
+    select 'note' kind,n.id,n.exercise_name title,to_char(n.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') "at",n.body "text" from exercise_notes n where n.id=$2 and n.relationship_id=$1
+    union all
+    select 'workout',c.id,${workoutName("a","c")},to_char(c.scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'),null
+      from calendar_workouts c left join program_assignments a on a.id=c.assignment_id where c.id=$3 and c.relationship_id=$1`, [relationshipId,pick(note),pick(workout)])).rows);
 }
 
 /** Resolve the newest receipt separately for each relationship. Fetch bodies

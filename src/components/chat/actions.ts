@@ -21,20 +21,23 @@ export async function sendMessage(relationshipId: string, clientMessageId: strin
   return { ok: true, data: null };
 }
 
-/** Workouts of the last and the coming two weeks, and the exercises this conversation may point to. */
+/** What was written about exercises lately, workouts of the last and the coming two weeks, and the exercises this conversation may point to. */
 export async function mentionOptions(relationshipId: string): Promise<ActionResult<Mention[]>> {
   if (!isUuid(relationshipId)) return toActionError({ message: "relationship_unavailable" });
   try {
     const { rows } = await asUser((db) => db.query<Mention>(`
-      (select 'workout' kind,w.id,coalesce(t.item->>'name','אימון '||w.workout_key,'אימון עם אור') title,
-         to_char(w.scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') "at"
+      (select 'note' kind,n.id,n.exercise_name title,to_char(n.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') "at",n.body "text"
+       from exercise_notes n where n.relationship_id=$1 order by n.created_at desc,n.id limit 30)
+      union all
+      (select 'workout',w.id,coalesce(t.item->>'name','אימון '||w.workout_key,'אימון פרונטלי'),
+         to_char(w.scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'),null
        from calendar_workouts w left join program_assignments a on a.id=w.assignment_id
        left join program_versions v on (v.program_id,v.version)=(a.program_id,a.program_version)
        left join lateral (select item from jsonb_array_elements(v.workouts) item where item->>'key'=w.workout_key limit 1) t on true
        where w.relationship_id=$1 and w.state<>'cancelled' and w.scheduled_at between now()-interval '14 days' and now()+interval '14 days'
        order by abs(extract(epoch from w.scheduled_at-now())),w.id limit 30)
       union all
-      (select 'exercise',e.id,e.name,null from exercises e
+      (select 'exercise',e.id,e.name,null,null from exercises e
        where or_private.relationship_can_mention_exercise($1,e.id) order by e.name,e.id limit 400)`, [relationshipId]));
     return { ok: true, data: rows };
   } catch (error) { return toActionError(error as { code?: string; message?: string }); }

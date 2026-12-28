@@ -13,7 +13,7 @@ import { requireTrainee, serviceAccess } from "@/lib/session";
 import { ServicePending } from "./service-pending";
 import { requestDb } from "@/lib/db/server";
 import { formatDate, formatShortDate, localDate, weekRange, workoutTime } from "@/lib/dates";
-import { readDone, readGroups, readNext, readWeek } from "@/server/program";
+import { readDone, readGroups, readNext, readWeek, wayOf } from "@/server/program";
 import { wasAway, weekText } from "@/lib/week-progress";
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
@@ -125,7 +125,7 @@ export default async function TraineeHome() {
               {later.map((c) => (
                 <li key={c.id}>
                   <span className="th-later__day"><b>{formatDate(c.scheduled_at, { weekday: "long" })}</b><span className="num">{formatShortDate(c.scheduled_at)}</span></span>
-                  <span className="th-later__what">{c.label}{c.move === "waiting" && <span className="meta"> · ממתין לאישור של אור</span>}</span>
+                  <span className="th-later__what">{c.label}{!c.open && <span className="meta"> · {wayOf(c) === "online" ? "אונליין" : "פרונטלי"}</span>}{c.move === "waiting" && <span className="meta"> · ממתין לאישור של אור</span>}</span>
                   <span className="num th-later__time"><bdi>{workoutTime(c.scheduled_at)}</bdi></span>
                 </li>
               ))}

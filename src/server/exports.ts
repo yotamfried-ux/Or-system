@@ -68,7 +68,7 @@ const major = (minor: unknown): number => {
 const sectionLabel: Record<string, string> = {
   profile: "פרופיל", onboarding: "הצטרפות", memberships: "מנויים", payments: "תשלומים", charges: "חיובים", consents: "הסכמות",
   terms_signatures: "חתימות תקנון", health_declarations: "הצהרות בריאות", progress_metrics: "מדדים",
-  protein_entries: "חלבון", checkins: "צ'ק-אין", pain_reports: "דיווחי כאב", workouts: "אימונים",
+  protein_entries: "חלבון", checkins: "צ'ק-אין", pain_reports: "דיווחי כאב", exercise_notes: "הערות על תרגילים", workouts: "אימונים",
   chat_messages: "הודעות", media_files: "קבצים", privacy_requests: "בקשות פרטיות",
 };
 

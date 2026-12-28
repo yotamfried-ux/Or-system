@@ -75,7 +75,7 @@ a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3
 /* Two or three parts of one page: one press, all of them in sight. */
 .seg { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--sand); }
 .seg > * { flex: 1 1 0; min-width: 0; min-height: 44px; display: grid; place-items: center; padding: 0 8px; border-radius: 999px; color: var(--ink); font-size: 15px; font-weight: 600; text-align: center; text-decoration: none; }
-.seg > [aria-current="page"] { background: var(--surface); box-shadow: 0 1px 4px rgb(20 20 10 / 14%); }
+.seg > [aria-current="page"], .seg > [aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 4px rgb(20 20 10 / 14%); }
 @media (hover: hover) { .seg > a:not([aria-current="page"]):hover { background: var(--sand-h); } }
 
 /* ---------------------------------------------------------------- panels and rows */

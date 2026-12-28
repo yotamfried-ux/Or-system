@@ -69,7 +69,7 @@ test("the week, the workouts and the history are read without a mouse and at eve
   booked(rel, null, day(7));
   await login(page, trainee); await page.goto("/app/program"); await page.waitForLoadState("networkidle");
   await expect(page.locator(".path .is-now").getByRole("button", { name: "התחלת אימון" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "בהמשך" })).toContainText("אימון עם אור");
+  await expect(page.getByRole("region", { name: "בהמשך" })).toContainText("אימון פרונטלי");
   await expect(page.getByRole("region", { name: "בהמשך" }).getByRole("link")).toHaveCount(0);
   await auditState(page, "/app/program"); await reflow(page, "/app/program");
   for (const width of [320, 390, 768, 1024, 1280]) {
@@ -79,7 +79,7 @@ test("the week, the workouts and the history are read without a mouse and at eve
   await page.setViewportSize(info.project.use.viewport!);
   await page.getByRole("link", { name: "לשבוע הבא" }).focus(); await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "השבוע הבא" })).toBeVisible();
-  await expect(page.locator(".path")).toContainText("אימון עם אור");
+  await expect(page.locator(".path")).toContainText("אימון פרונטלי");
   await page.getByRole("link", { name: "לשבוע הזה" }).click(); await expect(page.getByRole("heading", { name: "השבוע", exact: true })).toBeVisible();
   await page.getByRole("link", { name: /^מה באימון/ }).click();
   const exercises = page.locator(`details[open]`);
@@ -210,4 +210,27 @@ test("group workouts are offered on the home page and in the week, and a booked 
   sql(`set session_replication_role=replica; delete from or_private.group_requests where group_session_id='${group}';
     insert into or_private.group_requests(group_session_id,relationship_id,state,offer_until,created_at,changed_at) values('${group}','${rel}','offered',now()+interval '5 hours',now(),now())`);
   await page.goto("/app"); await expect(link).toContainText("התפנה מקום"); await auditState(page, "home with an offered place");
+});
+
+test("a trainee with both kinds of workouts chooses which of them to see", async ({ page }) => {
+  const { coach, trainee, relationshipId: rel } = await coachAndTrainee(); skipTour(rel);
+  const w = await workoutToday(coach, rel);
+  sql(`set session_replication_role=replica; update calendar_workouts set kind='self' where id='${w.calendarId}'`);
+  await login(page, trainee); await page.goto("/app/program");
+  const ways = page.getByRole("navigation", { name: "איזה אימונים להציג" }), path = page.locator(".path");
+  await expect(path).toContainText("אימון בדיקה A");
+  await expect(ways).toHaveCount(0); // One kind only, so there is nothing to choose.
+  booked(rel, null, day(0)); booked(rel, null, day(8));
+  await page.reload();
+  await expect(path).toContainText("אימון פרונטלי");
+  await ways.getByRole("link", { name: "אונליין" }).click();
+  await expect(ways.getByRole("link", { name: "אונליין" })).toHaveAttribute("aria-current", "page");
+  await expect(path).toContainText("אימון בדיקה A"); await expect(path).not.toContainText("אימון פרונטלי");
+  await expect(page.getByRole("region", { name: "בהמשך" })).toContainText("אין אימוני אונליין");
+  await auditState(page, "online workouts only"); await reflow(page, "online workouts only");
+  await ways.getByRole("link", { name: "פרונטלי" }).click();
+  await expect(path).toContainText("אימון פרונטלי"); await expect(path).not.toContainText("אימון בדיקה A");
+  // The choice stays when moving between weeks.
+  await page.getByRole("link", { name: "לשבוע הבא" }).click();
+  await expect(page).toHaveURL(/way=frontal/);
 });

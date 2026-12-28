@@ -44,21 +44,21 @@ test("whoever has no program is booked with a day, an hour and any length, and s
   await expect(dialog(page)).toHaveCount(0);
   const id = sql(`select id from calendar_workouts where relationship_id='${relationshipId}'`);
   expect(row(id)).toBe(`planned coach 47 ${day(8)} 17:15`);
-  await expect(page.locator(`[data-entry="${id}"]`)).toContainText("אימון עם אור");
+  await expect(page.locator(`[data-entry="${id}"]`)).toContainText("אימון פרונטלי");
 
   await page.goto(`/coach/clients/${relationshipId}`);
-  await expect(page.locator(".cp-now")).toContainText("אימון עם אור");
+  await expect(page.locator(".cp-now")).toContainText("אימון פרונטלי");
   await page.goto(`/coach/clients/${relationshipId}?tab=training`);
-  await page.getByRole("link", { name: "אימון עם אור" }).click();
+  await page.getByRole("link", { name: "אימון פרונטלי" }).click();
   await expect(dialog(page)).toContainText(trainee.name);
   await expect(dialog(page).getByRole("button", { name: "התקיים", exact: true })).toHaveCount(0); // still ahead
 
   const hers = await other(browser, baseURL, trainee);
   try {
-    await expect(hers.locator(".th-hero")).toContainText("אימון עם אור");
+    await expect(hers.locator(".th-hero")).toContainText("אימון פרונטלי");
     await expect(hers.locator(".th-hero").getByRole("button")).toHaveCount(0);
     await hers.goto("/app/program");
-    await expect(hers.locator(".pr-week")).toContainText("אימון עם אור");
+    await expect(hers.locator(".pr-week")).toContainText("אימון פרונטלי");
     await expect(hers.getByRole("link", { name: /^לאימון/ })).toHaveCount(0);
     await auditState(hers, "trainee calendar with a workout with Or"); await reflow(hers, "trainee calendar with a workout with Or");
     await hers.goto(`/app/workout/${id}`);
@@ -95,7 +95,7 @@ test("the coach marks that it took place, corrects it, and it counts like any ot
   await expect(item).toContainText("בוצע");
   expect(left()).toBe("4");
   await page.goto(`/coach/clients/${relationshipId}`);
-  await expect(page.locator(".cp-now")).toContainText("אימון עם אור");
+  await expect(page.locator(".cp-now")).toContainText("אימון פרונטלי");
   await expect(page.locator(".cp-now")).toContainText("בוצע");
 });
 

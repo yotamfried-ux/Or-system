@@ -14,18 +14,20 @@ export async function keptBy(db: PoolClient, ids: string[]): Promise<Map<string,
   return new Map(rows.map(({ id, done, due }) => [id, { done, due }]));
 }
 
-export type Note = { on: string; from: string; text: string; pain?: boolean };
+export type Note = { on: string; from: string; text: string; pain?: boolean; /** A note about an exercise, which can be answered with the note attached. */ note?: string | null };
 /** What the coach reads about one trainee's progress: the measurements, how many workouts were done, and what the trainee wrote. */
 export const progressOf = (id: string) => asUser(async (db) => {
   const [rows, kept, notes] = await Promise.all([
     db.query<MetricRow>(`select measured_on::text, weight_kg::float8, steps, body_fat_percent::float8, circumferences_cm from progress_metrics where relationship_id=$1 order by measured_on desc limit 400`, [id]),
     keptBy(db, [id]),
     db.query<Note>(`select * from (
-        (select measured_on::text as "on", 'במדידה' as "from", note as text, false as pain from progress_metrics where relationship_id=$1 and nullif(btrim(note),'') is not null order by measured_on desc limit 20)
+        (select measured_on::text as "on", 'במדידה' as "from", note as text, false as pain, null::uuid as note from progress_metrics where relationship_id=$1 and nullif(btrim(note),'') is not null order by measured_on desc limit 20)
         union all
-        (select (created_at at time zone 'Asia/Jerusalem')::date::text, 'דיווח כאב', notes, true from pain_reports where relationship_id=$1 order by created_at desc limit 20)
+        (select (created_at at time zone 'Asia/Jerusalem')::date::text, 'דיווח כאב', notes, true, null from pain_reports where relationship_id=$1 order by created_at desc limit 20)
         union all
-        select * from (select c.scheduled_date::text, t.label, t.text, t.pain from checkins c cross join lateral (values
+        (select (created_at at time zone 'Asia/Jerusalem')::date::text, exercise_name, body, false, id from exercise_notes where relationship_id=$1 order by created_at desc limit 20)
+        union all
+        select * from (select c.scheduled_date::text, t.label, t.text, t.pain, null::uuid from checkins c cross join lateral (values
           ('בשאלון, מה עבד', c.worked, false), ('בשאלון, אתגר', c.challenge, false), ('בשאלון, מבט קדימה', c.outlook, false), ('בשאלון, הכנה למעקב', c.preparation, false), ('בשאלון, כאב', c.pain_notes, true)) t(label,text,pain)
           where c.relationship_id=$1 and c.status='submitted' and nullif(btrim(t.text),'') is not null order by c.scheduled_date desc limit 20) q
       ) x order by "on" desc limit 20`, [id]),
