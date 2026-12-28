@@ -19,7 +19,7 @@ const results = [];
 let shots = 0;
 async function step(name, fn) {
   const faults = [], began = Date.now();
-  try { await fn((fault) => faults.push(fault)); } catch (error) { faults.push(String(error?.message ?? error).split("\n")[0].slice(0, 300)); }
+  try { await fn((fault) => faults.push(fault)); } catch (error) { faults.push(String(error?.message ?? error).split("\n")[0].slice(0, 500)); }
   // What is on the screen outside the page, such as a message of the phone itself.
   const around = faults.length ? await p.around().catch(() => "") : "";
   await p.shot(`${out}/${String(++shots).padStart(2, "0")}-${name.replace(/[^a-z0-9]+/gi, "-")}.png`).catch((e) => faults.push(`no screenshot: ${e.message.slice(0, 120)}`));

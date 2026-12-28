@@ -23,7 +23,10 @@ function phone(name, own) {
     ...own, name, run, sleep, until,
     async open(url, ms = patience) {
       await own.go(url);
-      await until(`${url} to load`, () => run(() => document.readyState === "complete" && !document.querySelector("[aria-busy=true]")), ms);
+      await until(`${url} to load`, () => run(() => document.readyState === "complete" && !document.querySelector("[aria-busy=true]")), ms).catch(async (error) => {
+        const state = await run(() => `${document.readyState}, busy: ${document.querySelector("[aria-busy=true]")?.className ?? "none"}, not here yet: ${[...document.images].filter((i) => !i.complete).map((i) => i.currentSrc || i.src).join(" ")}`).catch((e) => `no answer (${e.message.slice(0, 120)})`);
+        throw new Error(`${error.message}: ${state}`);
+      });
       await sleep(700);
     },
     path: () => run(() => location.pathname),
@@ -115,16 +118,29 @@ export async function ios() {
   const element = async (selector) => Object.values(await call("POST", `${at}/element`, { using: "css selector", value: selector }))[0];
   const run = (fn, ...args) => execute(`return ${code(fn, args)}`);
   const tapAt = (x, y) => execute("mobile: tap", [{ x, y }]);
+  /** Runs something in the phone itself, outside the page. */
+  const outside = async (fn) => {
+    const web = await call("GET", `${at}/context`);
+    await call("POST", `${at}/context`, { name: "NATIVE_APP" });
+    try { return await fn(); } finally { await call("POST", `${at}/context`, { name: web }); }
+  };
+  /** Says no to what Safari offers over the page, such as keeping the password. */
+  const clear = () => outside(async () => {
+    const found = await call("POST", `${at}/elements`, { using: "-ios predicate string", value: "type == 'XCUIElementTypeButton' AND label IN {'Not Now','Never for This Website','Close','Not now'}" });
+    for (const one of found.slice(0, 1)) await call("POST", `${at}/element/${Object.values(one)[0]}/click`, {});
+    if (found.length) await sleep(1_000);
+  });
   return phone("ios", {
     about: `${process.env.IOS_NAME ?? "iPhone"}, iOS ${started.capabilities.platformVersion}, Safari`,
-    go: (url) => call("POST", `${at}/url`, { url }),
+    go: async (url) => { await call("POST", `${at}/url`, { url }); await clear(); },
     run: (text) => execute(`return ${text}`),
     tap: async (selector) => { const { dx, dy } = await aim(run, tapAt, 200, 400, selector); await tapAt(200 + dx, 400 + dy); },
     type: async (selector, text) => { await call("POST", `${at}/element/${await element(selector)}/value`, { text }); },
     swipe: async (up, velocity = 1800) => { await execute("mobile: swipe", [{ direction: up ? "up" : "down", velocity }]); await sleep(900); },
     shot: async (file) => { writeFileSync(file, Buffer.from(await call("GET", `${at}/screenshot`), "base64")); },
     hideKeyboard: async () => { await execute("document.activeElement?.blur()"); await sleep(900); },
-    around: async () => `${await execute("return location.href + ' ' + (document.querySelector('h1')?.textContent ?? '')")}`,
+    around: async () => `${await execute("return location.href + ' ' + (document.querySelector('h1')?.textContent ?? '')")} | ${await outside(async () =>
+      [...new Set([...(await call("GET", `${at}/source`)).matchAll(/type="XCUIElementType(?:Button|Alert|Sheet|StaticText)"[^>]*? label="([^"]+)"/g)].map((m) => m[1].slice(0, 40)))].slice(0, 30).join(" | "))}`,
     close: () => call("DELETE", at),
   });
 }

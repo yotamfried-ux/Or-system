@@ -126,6 +126,7 @@ jobs:
           node tests/devices/run.mjs ios || status=$?
           kill -INT "$video" || true
           wait "$video" || true
+          cat "$RUNNER_TEMP/tls/log"
           [ "$status" = 0 ] || tail -40 "$APPIUM_HOME/appium.log" | cut -c1-300
           exit "$status"
       - name: Keep the screenshots (invented people only)

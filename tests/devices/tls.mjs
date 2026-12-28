@@ -4,12 +4,15 @@ import { request } from "node:http";
 import { createServer } from "node:https";
 
 const dir = process.argv[2];
-createServer({ key: readFileSync(`${dir}/leaf.key`), cert: readFileSync(`${dir}/leaf.crt`) }, (req, res) => {
-  const to = request({ host: "127.0.0.1", port: 3100, method: req.method, path: req.url, headers: { ...req.headers, "x-forwarded-proto": "https" } }, (from) => {
+const server = createServer({ key: readFileSync(`${dir}/leaf.key`), cert: readFileSync(`${dir}/leaf.crt`) }, (req, res) => {
+  const to = request({ host: "127.0.0.1", port: 3100, agent: false, method: req.method, path: req.url, headers: { ...req.headers, "x-forwarded-proto": "https" } }, (from) => {
     res.writeHead(from.statusCode, from.rawHeaders);
     from.pipe(res);
   });
-  to.on("error", () => { if (res.headersSent) res.destroy(); else res.writeHead(502).end(); });
+  to.on("error", (error) => { if (res.headersSent) res.destroy(); else res.writeHead(502).end(); console.error(new Date().toISOString(), req.method, req.url, error.code); });
   res.on("close", () => to.destroy());
   req.pipe(to);
-}).listen(3443);
+});
+// A kept connection that closes just as it is used again fails a request, so none is kept to the app and none closes on Safari.
+server.keepAliveTimeout = 600_000;
+server.listen(3443);
