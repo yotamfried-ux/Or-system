@@ -1,7 +1,7 @@
 .ev, .mo__ev, .mo li > a, .mo__more, .cal-strip a, .cal-rows li > a { position: relative; }
 .cal { --hour: 56px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.cal-top h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+.cal-top h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
 .cal-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cal-nav { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
 .cal-nav h2 { font-size: 20px; font-weight: 700; margin-inline-start: 4px; }
@@ -23,7 +23,7 @@
 .ev b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ev small { display: flex; gap: 4px; align-items: center; font-size: 13px; color: var(--ink-2); } .ev small span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .ev svg, .ev small bdi { flex: none; } .ev small { overflow: hidden; }
 .ev { container-type: inline-size; } @container (max-width: 72px) { .ev small svg { display: none; } }
-.ev:hover { border-color: var(--ink); }
+@media (hover: hover) { .ev:hover { border-color: var(--ink); } }
 .ev.is-group { background: var(--surface); border: 1.5px solid var(--ink); }
 .ev.is-self { background: var(--surface); border: 1.5px dashed var(--line-strong); }
 .ev.is-completed { background: var(--ok-soft); } .ev.is-partial { background: var(--mid); } .ev.is-missed { background: var(--warn-soft); } .ev.is-in_progress { background: var(--hi); }
@@ -42,7 +42,7 @@
 .tg__head, .tg__self, .tg__body { display: grid; grid-template-columns: 60px repeat(var(--n), minmax(0, 1fr)); }
 .tg__head { position: sticky; top: 0; z-index: 6; background: var(--surface); border-bottom: 1px solid var(--line); }
 .tg__head a { display: grid; justify-items: center; align-content: center; min-height: 64px; padding: 6px 2px; color: var(--ink-3); font-size: 14px; text-decoration: none; }
-.tg__head a:hover { background: var(--surface-2); }
+@media (hover: hover) { .tg__head a:hover { background: var(--surface-2); } }
 .tg__head b { font-size: 19px; color: var(--ink); min-width: 32px; line-height: 32px; border-radius: 999px; text-align: center; } .tg__head .is-now b { background: var(--ink); color: #fff; }
 .tg__head small { font-size: 13px; }
 .tg__self { border-bottom: 1px solid var(--line-strong); }
@@ -66,13 +66,13 @@
 /* The days of one week, above the day */
 .cal-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-strip a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 68px; border-radius: 16px; color: var(--ink-3); font-size: 14px; text-decoration: none; }
-.cal-strip a:not([aria-current]):hover { background: var(--surface-2); color: var(--ink-2); } .cal-strip a:active { transform: scale(.97); }
+@media (hover: hover) { .cal-strip a:not([aria-current]):hover { background: var(--surface-2); color: var(--ink-2); } } .cal-strip a:active { box-shadow: inset 0 0 0 99px rgba(20, 24, 25, .08); }
 .cal-strip b { font-size: 18px; color: var(--ink); line-height: 1.3; } .cal-strip b.is-now { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .cal-strip i, .mo i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-2); } .cal-strip i.is-none, .mo i.is-none { background: none; }
 .cal-strip [aria-current] { background: var(--ink); color: #fff; } .cal-strip [aria-current] b { color: #fff; } .cal-strip [aria-current] i:not(.is-none) { background: var(--hi); }
 /* The chosen day stays as dark as it is, and answers with a ring. */
-.cal-strip [aria-current]:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink-3); }
-.cal-seg a:not([aria-current]):hover { background: var(--surface-2); }
+@media (hover: hover) { .cal-strip [aria-current]:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink-3); } }
+@media (hover: hover) { .cal-seg a:not([aria-current]):hover { background: var(--surface-2); } }
 .cal-strip .is-target, .cal-strip .is-target b { color: var(--ink); } .cal-strip .is-target i:not(.is-none) { background: var(--ink-2); }
 
 
@@ -88,11 +88,11 @@
 .mo__head, .mo > ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
 .mo__head span { text-align: center; font-size: 14px; color: var(--ink-3); padding: 10px 0; }
 .mo li { border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line); min-height: 116px; padding: 4px; min-width: 0; display: grid; gap: 2px; align-content: start; } .mo li:nth-child(7n + 1) { border-inline-start: 0; }
-.mo li > a { display: flex; align-items: center; gap: 6px; min-height: 32px; color: var(--ink-3); text-decoration: none; border-radius: 10px; } .mo li > a:hover { background: var(--surface-2); }
-.mo li > a b { min-width: 28px; line-height: 28px; text-align: center; border-radius: 999px; color: var(--ink); } .mo .is-now > a b { background: var(--ink); color: #fff; } .mo .is-out { background: rgb(26 26 26 / 3%); } .mo .is-out > a b { color: var(--ink-3); font-weight: 500; } .mo small { font-size: 13px; }
+.mo li > a { display: flex; align-items: center; gap: 6px; min-height: 32px; color: var(--ink-3); text-decoration: none; border-radius: 10px; } @media (hover: hover) { .mo li > a:hover { background: var(--surface-2); } }
+.mo li > a b { min-width: 28px; line-height: 28px; text-align: center; border-radius: 999px; color: var(--ink); } .mo .is-out { background: rgb(26 26 26 / 3%); } .mo .is-out > a b { color: var(--ink-3); font-weight: 500; } .mo .is-now > a b { background: var(--ink); color: #fff; font-weight: 700; } /* after .is-out: today can stand at the edge of another month */ .mo small { font-size: 13px; }
 .mo i { display: none; }
 .mo__items { display: grid; gap: 2px; min-width: 0; }
-.mo__ev { font: inherit; font-size: 13px; line-height: 1.4; border: 0; border-radius: 8px; background: var(--sky); color: var(--ink); text-align: start; padding: 3px 6px; min-width: 0; overflow-wrap: anywhere; cursor: pointer; } .mo__ev:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.mo__ev { font: inherit; font-size: 13px; line-height: 1.4; border: 0; border-radius: 8px; background: var(--sky); color: var(--ink); text-align: start; padding: 3px 6px; min-width: 0; overflow-wrap: anywhere; cursor: pointer; } @media (hover: hover) { .mo__ev:hover { box-shadow: inset 0 0 0 1px var(--ink); } }
 .mo__ev.is-self { background: none; box-shadow: inset 0 0 0 1px var(--line-strong); } .mo__ev.is-completed { background: var(--ok-soft); } .mo__ev.is-partial { background: var(--mid); } .mo__ev.is-missed { background: var(--warn-soft); } .mo__ev.is-cancelled { background: var(--surface-2); color: var(--ink-3); text-decoration: line-through; }
 .mo__more { font-size: 13px; color: var(--ink-2); padding-inline: 6px; line-height: 24px; }
 @media (max-width: 899px) { .mo li { min-height: 60px; padding: 0; } .mo li > a { flex-direction: column; justify-content: center; gap: 2px; min-height: 59px; } .mo i { display: block; } .mo__items, .mo small { display: none; } }
@@ -107,10 +107,10 @@
 .cal-len { gap: 8px; } .cal-len .num { min-width: 0; } .cal-other { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; } .cal-other .input { width: 104px; } .cal-other label { font-weight: 600; }
 .cal-when__h { margin-top: -8px; font-size: 14px; color: var(--ink-2); } .cal-when__h b { color: var(--warn); }
 .cal-who { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 16px; border-radius: 16px; background: var(--surface-2); min-height: 52px; } .cal-who b { overflow-wrap: anywhere; }
-.cal-people { max-height: 240px; overflow: auto; display: grid; gap: 2px; } .cal-people label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; cursor: pointer; } .cal-people label:hover { background: var(--surface-2); } .cal-people input { width: 20px; height: 20px; accent-color: var(--ink); flex: none; } .cal-people bdi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cal-people { max-height: 240px; overflow: auto; display: grid; gap: 2px; } .cal-people label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; cursor: pointer; } @media (hover: hover) { .cal-people label:hover { background: var(--surface-2); } } .cal-people input { width: 20px; height: 20px; accent-color: var(--ink); flex: none; } .cal-people bdi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .cal-join { display: grid; gap: 12px; }
 .cal-pick { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; display: grid; gap: 2px; } .cal-pick li { display: grid; border-radius: 12px; } .cal-pick li:has(:checked) { background: var(--surface-2); }
-.cal-pick label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; cursor: pointer; } .cal-pick label:hover { background: var(--surface-2); } .cal-pick input { position: static; width: 20px; height: 20px; accent-color: var(--ink); flex: none; } .cal-pick bdi { min-width: 0; overflow-wrap: anywhere; } .cal-pick .select { margin: 0 12px 12px 42px; margin-inline: 42px 12px; width: auto; min-width: 0; }
+.cal-pick label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; cursor: pointer; } @media (hover: hover) { .cal-pick label:hover { background: var(--surface-2); } } .cal-pick input { position: static; width: 20px; height: 20px; accent-color: var(--ink); flex: none; } .cal-pick bdi { min-width: 0; overflow-wrap: anywhere; } .cal-pick .select { margin: 0 12px 12px 42px; margin-inline: 42px 12px; width: auto; min-width: 0; }
 .cal-mark { display: flex !important; gap: 4px; flex: none; } .cal-panel [aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .cal-ask .row { margin-top: 4px; }
 .cal-members { list-style: none; margin: 0; padding: 0; } .cal-members li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); } .cal-members li > span { display: grid; min-width: 0; overflow-wrap: anywhere; } .cal-members a:not(.btn) { color: var(--ink); font-weight: 650; }

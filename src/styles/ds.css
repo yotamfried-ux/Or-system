@@ -9,8 +9,8 @@
   --r-field: 10px; --r-row: 16px; --r-panel: 26px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
   --ease: cubic-bezier(.2, .7, .2, 1); --ease-out: cubic-bezier(.23, 1, .32, 1); --t-press: 120ms; --t-state: 200ms; --t-panel: 320ms;
-  --font-ui: var(--font-heebo), var(--font-inter), "Noto Sans Hebrew Variable", system-ui, sans-serif;
-  --font-display: var(--font-heebo), var(--font-inter), "Noto Serif Hebrew Variable", Georgia, serif;
+  --font-ui: var(--font-rubik), system-ui, sans-serif;
+  --font-display: var(--font-ui);
   --shadow: 0 10px 30px rgba(20, 42, 76, .12); --shadow-sm: 0 1px 2px rgba(20, 42, 76, .06), 0 4px 14px rgba(20, 42, 76, .05);
   --nav-h: 64px;
 }
@@ -19,8 +19,8 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; text-wrap: balance; }
 p { margin: 0; }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 4px; }
-.num { font-family: var(--font-inter),var(--font-ui); font-variant-numeric: tabular-nums; }
-.display { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.005em; }
+.num { font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
+.display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.005em; }
 .muted { color: var(--ink-2); }
 .meta { color: var(--ink-3); font-size: 14px; line-height: 1.45; }
 .stack { display: grid; gap: var(--s4); }
@@ -34,21 +34,21 @@ a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3
 /* ---------------------------------------------------------------- buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px;
   border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap;
-  transition: background-color var(--t-state) var(--ease), transform var(--t-press) var(--ease), border-color var(--t-state) var(--ease); }
-.btn:hover { background: var(--surface-2); }
+}
+@media (hover: hover) { .btn:hover { background: var(--surface-2); } }
 
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; transform: none; }
 .btn--primary { background: var(--primary); color: #fff; }
-.btn--primary:hover { background: var(--navy-2); }
+@media (hover: hover) { .btn--primary:hover { background: var(--navy-2); } }
 .btn--accent { background: var(--hi); border-color: var(--hi); color: var(--ink); }
-.btn--accent:hover { background: var(--hi-2); }
+@media (hover: hover) { .btn--accent:hover { background: var(--hi-2); } }
 .btn--quiet { border-color: var(--line-strong); }
 .btn--ghost { border-color: transparent; background: transparent; }
 .btn--danger { border-color: var(--urgent); color: var(--urgent); }
 .btn--sm { min-height: 44px; padding: 0 14px; font-size: 14px; }
 .btn--block { width: 100%; }
 .iconbtn { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); }
-.iconbtn:hover { background: var(--surface-2); }
+@media (hover: hover) { .iconbtn:hover { background: var(--surface-2); } }
 
 /* ---------------------------------------------------------------- chips (always icon + words; wrap, never clip) */
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; max-width: 100%; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
@@ -65,15 +65,15 @@ a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3
 .panel { box-shadow:var(--bubble-shadow); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: var(--s5); }
 .panel--flush { padding: 0; overflow: hidden; }
 .panel-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s2); margin-bottom: var(--s3); }
-.panel-title h2 { font-size: 20px; font-weight: 800; }
+.panel-title h2 { font-size: 20px; font-weight: 700; }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-bottom: var(--s5); }
-.page-head h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; }
+.page-head h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; }
 /* The arrow is as black and as heavy as the title, and a little smaller. Its target is 44px, while its edge stays on the line of the text. */
 .page-title { --title: clamp(28px, 4vw, 44px); --arrow: calc(var(--title) * .8); display: flex; align-items: flex-start; gap: calc(var(--s3) - (44px - var(--arrow)) / 2); }
 .page-title h1 { min-width: 0; font-size: var(--title); overflow-wrap: anywhere; }
 .page-back { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-block: calc((var(--title) * 1.1 - 44px) / 2); margin-inline-start: calc((var(--arrow) - 44px) / 2); border-radius: 999px; color: var(--ink);
   transition: background-color var(--t-state) var(--ease); }
-.page-back:hover { background: var(--sky); }
+@media (hover: hover) { .page-back:hover { background: var(--sky); } }
 .page-back svg { width: var(--arrow); height: var(--arrow); fill: none; stroke: currentColor; stroke-width: 3.6; }
 [dir="ltr"] .page-back svg { scale: -1 1; }
 .page-head p { color: var(--ink-2); margin-top: 4px; }
@@ -156,7 +156,7 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .dtable td { padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 15px; vertical-align: middle; }
 .dtable tr:last-child td { border-bottom: 0; }
 .dtable .rowlink { font-weight: 700; color: var(--ink); text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
-.dtable a.rowlink:hover { text-decoration: underline; }
+@media (hover: hover) { .dtable a.rowlink:hover { text-decoration: underline; } }
 @media (max-width: 760px) {
   .dtable, .dtable tbody, .dtable tr, .dtable td { display: block; width: 100%; }
   .dtable thead { display: none; }
@@ -181,7 +181,6 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .ring__value, .bar > span { transition: none; }
-  .btn:active { transform: none; }
   .skeleton { animation: none; }
 }
 .queue__what svg, .banner p svg, .tile span svg { display: inline; vertical-align: -3px; }
@@ -193,7 +192,7 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .nf p { max-width: 440px; }
 /* strong secondary: an outlined action that still reads as the next step, without competing with the page's single filled primary */
 .btn--strong { background: var(--surface); border: 2px solid var(--ink); color: var(--ink); }
-.btn--strong:hover { background: var(--surface-2); }
+@media (hover: hover) { .btn--strong:hover { background: var(--surface-2); } }
 .hf-q { border: 0; border-top: 1px solid var(--line); padding: 12px 0 0; margin: 0; display: grid; gap: 8px; } .hf-q legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .rp-h { font-size: 18px; margin-bottom: 10px; }
 
@@ -234,38 +233,30 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .lchart__time { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------------------------------------------------------------- press feedback (one system for every tappable control)
-   Press: a quick squeeze plus a soft inner wash in the control's own text colour (light on dark buttons, dark on light
-   ones), so no new hue is introduced. Release: a short spring back. Hover (mouse only): primary buttons lift slightly.
-   Reduced motion: no scaling or lifting; the wash stays as a non-moving cue. */
-:root { --press-in: 90ms; --press-out: 420ms; --spring: cubic-bezier(.34, 1.56, .64, 1); }
+   A control never moves or changes size when it is pressed or pointed at. The press shows as a soft inner wash in the
+   control's own text colour (light on dark buttons, dark on light ones), and leaves nothing behind when released.
+   tests/controls-stay-put.test.ts keeps it this way. */
+:root { --press-in: 60ms; --press-out: 260ms; }
 .btn, .iconbtn, .pc-btn, .chat__send, .wk-done, .choice span,
 .bottomnav a, .rail a.navlink, .tnav nav a, .morepanel a, .acc-links > a, .lp-pill__links a {
   -webkit-tap-highlight-color: transparent; position: relative; isolation: isolate;
   transition: background-color var(--t-state) var(--ease), border-color var(--t-state) var(--ease), color var(--t-state) var(--ease),
-    box-shadow var(--t-state) var(--ease), transform var(--press-out) var(--spring);
+    box-shadow var(--t-state) var(--ease);
 }
-.btn::after, .iconbtn::after, .pc-btn::after, .chat__send::after, .wk-done::after, .choice span::after {
+.btn::after, .iconbtn::after, .pc-btn::after, .chat__send::after, .wk-done::after, .choice span::after,
+.rail a.navlink::after, .tnav nav a::after, .morepanel a::after, .acc-links > a::after, .lp-pill__links a::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none; z-index: -1;
   transition: opacity var(--press-out) var(--ease);
 }
-.btn:active:not([disabled]):not([aria-disabled="true"]), .iconbtn:active, .pc-btn:active, .chat__send:active:not([disabled]), .wk-done:active,
-.choice:active span, .bottomnav a:active, .rail a.navlink:active, .tnav nav a:active, .morepanel a:active, .acc-links > a:active, .lp-pill__links a:active {
-  transform: scale(.95); transition-duration: var(--t-state), var(--t-state), var(--t-state), var(--t-state), var(--press-in);
-}
-.bottomnav a:active, .morepanel a:active, .acc-links > a:active { transform: scale(.97); }
-.btn:active:not([disabled])::after, .iconbtn:active::after, .pc-btn:active::after, .chat__send:active::after, .wk-done:active::after,
+.btn:active:not([disabled]):not([aria-disabled="true"])::after, .iconbtn:active::after, .pc-btn:active::after, .chat__send:active::after, .wk-done:active::after,
 .choice:active span::after { opacity: .14; transition-duration: var(--press-in); }
+.rail a.navlink:active::after, .tnav nav a:active::after, .morepanel a:active::after, .acc-links > a:active::after, .lp-pill__links a:active::after {
+  opacity: .08; transition-duration: var(--press-in); }
+.bottomnav a:active { background-color: rgba(20, 24, 25, .08); }
 .btn--primary::after, .pc-btn::after, .chat__send::after { background: #fff; }
-.btn--primary:active:not([disabled])::after, .pc-btn:active::after, .chat__send:active::after { opacity: .18; }
-/* toggles confirm the new state with a small pop */
-@keyframes press-pop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
-.wk-done[aria-pressed="true"], .choice input:checked + span { animation: press-pop var(--press-out) var(--spring); }
+.btn--primary:active:not([disabled]):not([aria-disabled="true"])::after, .pc-btn:active::after, .chat__send:active:not([disabled])::after { opacity: .18; }
 @media (hover: hover) {
-  .btn--primary:hover:not([disabled]), .pc-btn:hover, .chat__send:hover:not([disabled]) { transform: translateY(-1px); box-shadow: 0 6px 16px -8px rgba(20, 42, 76, .55); }
-  .btn--primary:active:not([disabled]), .pc-btn:active, .chat__send:active:not([disabled]) { transform: scale(.95); box-shadow: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn, .iconbtn, .pc-btn, .chat__send, .wk-done, .choice span, .bottomnav a, .rail a.navlink, .tnav nav a, .morepanel a, .acc-links > a, .lp-pill__links a { transform: none !important; animation: none !important; }
+  .btn--primary:hover:not([disabled]), .pc-btn:hover, .chat__send:hover:not([disabled]) { box-shadow: 0 6px 16px -8px rgba(20, 42, 76, .55); }
 }
 
 /* Styled file picker: native control stays in the DOM for keyboard and screen-reader use. */
@@ -278,7 +269,7 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
 .pw { position: relative; }
 .pw .input { padding-right: 52px; padding-left: 16px; }
 .pw__toggle { position: absolute; inset-block: 0; right: 2px; width: 48px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink-2); border-radius: var(--r-field); cursor: pointer; }
-.pw__toggle:hover { color: var(--ink); }
+@media (hover: hover) { .pw__toggle:hover { color: var(--ink); } }
 .pw__toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 input::-ms-reveal,
 input[type="password"]::-ms-reveal {
@@ -367,7 +358,7 @@ input[type="password"]::-ms-clear {
 .menu > summary::-webkit-details-marker { display: none; }
 .menu > ul { position: absolute; z-index: 30; inset-inline-end: 0; top: calc(100% + 6px); min-width: 220px; margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
 .menu a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 10px; color: var(--ink); font-weight: 600; text-decoration: none; }
-.menu a:hover { background: var(--sky); }
+@media (hover: hover) { .menu a:hover { background: var(--sky); } }
 
 .pay-methods { display: flex; flex-wrap: wrap; gap: 8px; }
 .pay-methods label { position: relative; display: inline-flex; cursor: pointer; }

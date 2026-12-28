@@ -202,3 +202,41 @@ test("contact details lead to the field that was refused and keep what was typed
   await expect(page.getByText("פרטי הקשר עודכנו.")).toBeVisible();
   expect(sql(`select phone||' '||city from onboarding where relationship_id='${id}'`)).toBe("050-7654321 רמת השרון");
 });
+
+test("a second coach's invitation neither replaces the first coach nor reveals one", async ({ page }) => {
+  const { coach, trainee, relationshipId } = await coachAndTrainee();
+  const second = await coachAndTrainee();
+  const { token } = await rpc<{ token: string }>(second.coach.client, "create_invitation_v1", { p_email: trainee.email });
+  await login(page, trainee);
+  await page.goto("/join?token=" + token);
+  await page.getByRole("button", { name: "אישור הזמנה" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("כבר יש לך ליווי פעיל");
+  await review(page, "a second invitation");
+  await page.getByRole("link", { name: "חזרה לליווי שלי" }).click();
+  await expect(page).toHaveURL(/\/app/);
+  expect(sql(`select id from coach_trainees where trainee_id='${trainee.id}' and active`)).toBe(relationshipId);
+  // The second coach sees an ordinary invitation that nobody used yet.
+  expect(sql(`select count(*) from or_private.invitations where coach_id='${second.coach.id}' and accepted_by is null`)).toBe("1");
+  expect(sql(`select count(*) from coach_trainees where coach_id='${coach.id}' and trainee_id='${trainee.id}' and active`)).toBe("1");
+});
+
+test("a pressed control keeps its place and size", async ({ page }) => {
+  const { coach } = await coachAndTrainee();
+  await login(page, coach);
+  for (const path of ["/coach", "/coach/clients", "/coach/calendar"]) {
+    await page.goto(path);
+    const controls = page.locator("main .btn:visible");
+    for (let i = 0; i < Math.min(await controls.count(), 4); i++) {
+      const control = controls.nth(i);
+      await control.scrollIntoViewIfNeeded();
+      const before = (await control.boundingBox())!;
+      await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(120);
+      const pressed = await control.boundingBox();
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+      expect(pressed, `${path} control ${i}`).toEqual(before);
+    }
+  }
+});

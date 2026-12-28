@@ -28,6 +28,7 @@ const sessionAny = cache(async (area?: Area): Promise<SessionContext | null> => 
     identity.contextFor(user),
     async (client) => {
       // Asked together, so that every page waits once for who is visiting and what is open to them.
+      // Should two active coaches exist from before one was the rule, the first one stays: never a different one per visit.
       const [{ rows: [profile] }, { rows: [{ caps }] }, { rows: [own] }] = await Promise.all([
         client.query<{ role: string | null; display_name: string | null }>(
           "select role, display_name from public.profiles where id = $1",
@@ -37,7 +38,7 @@ const sessionAny = cache(async (area?: Area): Promise<SessionContext | null> => 
           "select public.my_capabilities_v1() as caps",
         ),
         client.query<{ id: string; access: ServiceAccess | null }>(
-          "select r.id, public.service_access_v1(r.id) as access from (select id from public.coach_trainees where trainee_id = $1 and active = true limit 1) r",
+          "select r.id, public.service_access_v1(r.id) as access from (select id from public.coach_trainees where trainee_id = $1 and active = true order by created_at, id limit 1) r",
           [user.id],
         ),
       ]);

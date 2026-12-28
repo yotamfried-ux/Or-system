@@ -7,7 +7,7 @@
 .ct-agenda time { font-weight: 700; font-size: 17px; }
 .ct-agenda li div { display: grid; }
 .ct-agenda a { color: var(--ink); font-weight: 700; text-decoration: none; min-height: 28px; }
-.ct-agenda a:hover { text-decoration: underline; }
+@media (hover: hover) { .ct-agenda a:hover { text-decoration: underline; } }
 /* Week matrix (trainee × day). On phones the table scrolls sideways with the names pinned. */
 .wm-scroll { position: relative; contain: inline-size; overflow-x: auto; margin-inline: -8px; padding-inline: 8px; }
 .wm { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; }
@@ -19,7 +19,7 @@
 .wm thead th.is-today { border-radius: 10px 10px 0 0; }
 .wm tbody tr { border-top: 1px solid var(--line); }
 .wm th[scope="row"] { text-align: start; font-weight: 600; white-space: nowrap; padding-inline-end: 12px; position: sticky; inset-inline-start: 0; background: var(--surface); z-index: 1; }
-.wm th[scope="row"] a { color: var(--ink); text-decoration: none; } .wm th[scope="row"] a:hover { text-decoration: underline; }
+.wm th[scope="row"] a { color: var(--ink); text-decoration: none; } @media (hover: hover) { .wm th[scope="row"] a:hover { text-decoration: underline; } }
 .wm-alert { display: inline-flex; gap: 3px; align-items: center; margin-inline-start: 8px; font-size: 12.5px; font-weight: 700; color: var(--urgent); }
 .wm-cell { width: 26px; height: 26px; display: inline-block; vertical-align: middle; }
 .wm-total { font-weight: 700; color: var(--ink); }
@@ -29,7 +29,7 @@
 
 .ct-today { gap:24px; grid-template-columns:minmax(0,1fr); }
 .ct-today .page-head { margin:0; align-items:center; }
-.ct-today .page-head h1 { font-weight:900; font-size:clamp(24px,3vw,30px); }
+.ct-today .page-head h1 { font-weight: 700; font-size:clamp(24px,3vw,30px); }
 .ct-today .page-head .btn { padding-inline:16px; min-height:44px; font-size:14px; }
 .ct-today .queue { display:grid; gap:12px; }
 .ct-today .queue li { padding:14px; border-radius:18px; background:var(--canvas); border:1px solid var(--line); }
@@ -69,8 +69,8 @@
 .ct-start { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ct-line { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .ct-line a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink-2); font-size: 15px; font-weight: 600; text-decoration: none; }
-.ct-line a:hover { text-decoration: underline; }
-.ct-line b { color: var(--ink); font-size: 18px; font-weight: 900; }
+@media (hover: hover) { .ct-line a:hover { text-decoration: underline; } }
+.ct-line b { color: var(--ink); font-size: 18px; font-weight: 700; }
 .ct-today .queue__what { overflow-wrap: anywhere; }
 .ct-today .queue > li[hidden] { display: none; }
 .ct-more, .ct-done { margin-top: 12px; }
@@ -81,7 +81,7 @@
 .ct-done li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
 .ct-also { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); display: grid; }
 .ct-also a { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: none; }
-.ct-also a:hover { text-decoration: underline; }
+@media (hover: hover) { .ct-also a:hover { text-decoration: underline; } }
 @media (max-width: 600px) {
   .ct-today { gap: 12px; }
   .ct-today .page-head { gap: 8px; }
@@ -95,7 +95,7 @@
 }
 .ct-first ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
 .ct-first a { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none; }
-.ct-first a:hover { text-decoration: underline; }
+@media (hover: hover) { .ct-first a:hover { text-decoration: underline; } }
 .ct-first a > .meta { margin-inline-start: auto; }
 .ct-first a > span:first-child { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; flex: none; }
 .ct-first .is-done { background: var(--hi); border-color: var(--ink) !important; }

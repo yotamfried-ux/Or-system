@@ -50,6 +50,7 @@ const messages: Record<string, string> = {
   invalid_health_answers: "צריך לענות על כל שאלות הבריאות ולפרט כשהתשובה היא כן.",
   terms_not_available: "נוסח התקנון התעדכן. רעננו את העמוד.",
   invitation_unavailable: "ההזמנה כבר נוצלה או שפג תוקפה. בקשו מאור הזמנה חדשה.",
+  trainee_has_coach: "כבר יש לך ליווי פעיל. כדי לעבור לליווי אחר צריך קודם לסיים את הנוכחי.",
   invalid_email: "כתובת האימייל לא תקינה.",
   service_entitlement_required: "הפעולה תיפתח אחרי שאור תפעיל את המסלול.",
   premium_required: "האפשרות הזו כלולה במסלול PREMIUM.",
