@@ -6,7 +6,7 @@ import { measured } from "@/lib/programs/edit";
 
 const measures: [Measure, string][] = [["reps", "חזרות"], ["range", "טווח חזרות"], ["seconds", "שניות"]];
 
-/** What is not in the row itself: seconds or a range, effort, a note, a drop set, and sets that differ from each other. */
+/** What is not in the row itself: seconds or a range, effort, a drop set, and sets that differ from each other. */
 export function Details({ e, person, drop, change, setDrop, done }: {
   e: ExerciseRx; person: string; drop: boolean | null; change: (fn: (sets: SetRx[]) => SetRx[]) => void; setDrop: (on: boolean) => void; done: () => void;
 }) {

@@ -6,9 +6,12 @@
 .cal-nav { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
 .cal-nav h2 { font-size: 20px; font-weight: 700; margin-inline-start: 4px; }
 .cal-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
-.cal-seg a { min-height: 44px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: var(--ink); text-decoration: none; }
+.cal-seg :is(a, button) { min-height: 44px; padding: 0 16px; border: 0; background: none; font-family: inherit; cursor: pointer; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: var(--ink); text-decoration: none; }
 @media (max-width: 899px) { .cal-seg a { padding: 0 13px; } }
-.cal-seg [aria-current] { background: var(--ink); color: #fff; }
+.cal-way { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; } .cal-way .cal-seg button { min-width: 116px; justify-content: center; }
+@media (max-width: 599px) { .cal-way .cal-seg { width: 100%; } .cal-way .cal-seg button { flex: 1; } }
+.cal-none { padding: 20px 8px; color: var(--ink-2); }
+.cal-seg :is([aria-current], [aria-pressed=true]) { background: var(--ink); color: #fff; }
 .cal-filter { display: flex; gap: 4px; min-width: 0; } @media (min-width: 900px) { .cal-filter { order: -1; margin-inline: 0 8px; } .cal-nav { order: -2; } } .cal-filter > .btn { min-width: 0; }
 .cal-filter__t { overflow: hidden; text-overflow: ellipsis; }
 .cal-pop { z-index: 70; width: min(320px, calc(100vw - 24px)); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
@@ -25,7 +28,6 @@
 .ev { container-type: inline-size; } @container (max-width: 72px) { .ev small svg { display: none; } }
 @media (hover: hover) { .ev:hover { border-color: var(--ink); } }
 .ev.is-group { background: var(--surface); border: 1.5px solid var(--ink); }
-.ev.is-self { background: var(--surface); border: 1.5px dashed var(--line-strong); }
 .ev.is-completed { background: var(--ok-soft); } .ev.is-partial { background: var(--mid); } .ev.is-missed { background: var(--warn-soft); } .ev.is-in_progress { background: var(--hi); }
 /* Waits for the coach: the only item with a full frame and a mark of its own. */
 .ev.is-waiting, .mo__ev.is-waiting { background: var(--hi); box-shadow: inset 0 0 0 2px var(--ink); } .ev.is-waiting small { color: var(--ink); font-weight: 650; }
@@ -45,10 +47,11 @@
 @media (hover: hover) { .tg__head a:hover { background: var(--surface-2); } }
 .tg__head b { font-size: 19px; color: var(--ink); min-width: 32px; line-height: 32px; border-radius: 999px; text-align: center; } .tg__head .is-now b { background: var(--ink); color: #fff; }
 .tg__head small { font-size: 13px; }
-.tg__self { border-bottom: 1px solid var(--line-strong); }
-.tg__self > span { font-size: 13px; color: var(--ink-3); padding: 14px 8px 0; }
 .tg__self > div { border-inline-start: 1px solid var(--line); padding: 4px 2px; display: grid; gap: 4px; align-content: start; min-height: 52px; min-width: 0; }
-.tg__self .ev { min-height: 44px; }
+.tg__self .ev { min-height: 48px; }
+.tg--alone .tg__head, .tg--alone .tg__self { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.tg--alone .tg__self { min-height: 420px; } .tg--alone :is(.tg__head a, .tg__self > div):first-child { border-inline-start: 0; }
+.tg--alone.tg--day .tg__self { min-height: 220px; } .tg--alone.tg--day .tg__self > div { padding: 12px; gap: 8px; } .tg--alone.tg--day .ev { padding: 8px 14px; min-height: 60px; }
 .is-target { background: var(--hi) !important; }
 .tg__body { position: relative; }
 .tg__hours { position: relative; } .tg__hours span { position: absolute; inset-inline-end: 8px; transform: translateY(-50%); font-size: 13px; color: var(--ink-3); }
@@ -72,7 +75,7 @@
 .cal-strip [aria-current] { background: var(--ink); color: #fff; } .cal-strip [aria-current] b { color: #fff; } .cal-strip [aria-current] i:not(.is-none) { background: var(--hi); }
 /* The chosen day stays as dark as it is, and answers with a ring. */
 @media (hover: hover) { .cal-strip [aria-current]:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink-3); } }
-@media (hover: hover) { .cal-seg a:not([aria-current]):hover { background: var(--surface-2); } }
+@media (hover: hover) { .cal-seg :is(a, button):not([aria-current], [aria-pressed=true]):hover { background: var(--surface-2); } }
 .cal-strip .is-target, .cal-strip .is-target b { color: var(--ink); } .cal-strip .is-target i:not(.is-none) { background: var(--ink-2); }
 
 
@@ -81,7 +84,7 @@
 .cal-rows > li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); min-height: 64px; } .cal-rows > li:first-child { border-top: 0; }
 .cal-rows > li > a { display: grid; justify-items: center; align-self: start; min-height: 44px; align-content: center; color: var(--ink-3); font-size: 14px; line-height: 1.25; text-decoration: none; } .cal-rows > li > a b { font-size: 18px; color: var(--ink); min-width: 32px; line-height: 30px; text-align: center; border-radius: 999px; }
 .cal-rows .is-now > a b { background: var(--ink); color: #fff; }
-.cal-rows > li > div { display: grid; gap: 6px; min-width: 0; } .cal-rows .ev { min-height: 48px; font-size: 15px; } .cal-rows .iconbtn { align-self: start; border-color: transparent; }
+.cal-rows > li > div { display: grid; gap: 6px; min-width: 0; } .cal-rows > li:not(:has(> .iconbtn)) > div { grid-column: 2 / -1; } .cal-rows .ev { min-height: 48px; font-size: 15px; } .cal-rows .iconbtn { align-self: start; border-color: transparent; }
 
 /* A month */
 .mo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: clip; }
@@ -93,7 +96,7 @@
 .mo i { display: none; }
 .mo__items { display: grid; gap: 2px; min-width: 0; }
 .mo__ev { font: inherit; font-size: 13px; line-height: 1.4; border: 0; border-radius: 8px; background: var(--sky); color: var(--ink); text-align: start; padding: 3px 6px; min-width: 0; overflow-wrap: anywhere; cursor: pointer; } @media (hover: hover) { .mo__ev:hover { box-shadow: inset 0 0 0 1px var(--ink); } }
-.mo__ev.is-self { background: none; box-shadow: inset 0 0 0 1px var(--line-strong); } .mo__ev.is-completed { background: var(--ok-soft); } .mo__ev.is-partial { background: var(--mid); } .mo__ev.is-missed { background: var(--warn-soft); } .mo__ev.is-cancelled { background: var(--surface-2); color: var(--ink-3); text-decoration: line-through; }
+.mo__ev.is-completed { background: var(--ok-soft); } .mo__ev.is-partial { background: var(--mid); } .mo__ev.is-missed { background: var(--warn-soft); } .mo__ev.is-cancelled { background: var(--surface-2); color: var(--ink-3); text-decoration: line-through; }
 .mo__more { font-size: 13px; color: var(--ink-2); padding-inline: 6px; line-height: 24px; }
 @media (max-width: 899px) { .mo li { min-height: 60px; padding: 0; } .mo li > a { flex-direction: column; justify-content: center; gap: 2px; min-height: 59px; } .mo i { display: block; } .mo__items, .mo small { display: none; } }
 

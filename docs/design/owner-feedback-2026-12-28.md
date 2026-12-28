@@ -5,8 +5,8 @@ Status: the visual proposal was **approved** on 28.12.2026. It is built in five 
 | Part | What | State |
 |---|---|---|
 | 1 | One coach at a time, progress reaches the coach, controls that do not move, Rubik everywhere | live |
-| 2 | Coach side: floating menu, home, trainees, invitations, progress, one pair of words for the way of training | built |
-| 3 | Program building with everything editable in place, fixed weekdays, an exercise opens while choosing, two calendars | next |
+| 2 | Coach side: floating menu, home, trainees, invitations, progress, one pair of words for the way of training | live |
+| 3 | Program building with everything editable in place, fixed weekdays, an exercise opens while choosing, two calendars | built |
 | 4 | Trainee side by the same principles, a workout attached to a message in one press | after 3 |
 | 5 | Hebrew of the exercise library, consistent demonstrations, a check of the whole system on every size | last |
 
@@ -21,6 +21,16 @@ Status: the visual proposal was **approved** on 28.12.2026. It is built in five 
 - **Progress** has a page of its own, and the same view opens first in the card of each trainee. The card has three parts: התקדמות, תוכנית, פרטים.
 - **Words.** פרונטלי is with Or, אונליין is alone by the program. On the coach side there is no other word for either.
 - **התמדה** is the workouts done out of those whose day has come, in the last four weeks. A workout of today counts once it is done. A partial one does not count as done.
+
+### Building a program (part 3)
+
+- **Everything is written in place.** Sets, repetitions, load, rest and the note stand open on the exercise itself. The menu keeps only what is rare: seconds, a range, effort, and sets that differ.
+- **Fixed days.** Each workout may have weekdays of its own, chosen above its exercises. They repeat every week until the program is replaced or the membership ends. This is not a booking: nobody comes, there is no hour, and it takes no session from a package.
+- The dates are kept twelve weeks ahead in the same table as every workout (`calendar_workouts.fixed_day`), and the daily jobs add the following weeks. A day the trainee already has for that workout is left alone. When a program ends, only future dates that nobody touched are removed.
+- **The trainee gets one notice** about a program with days, and none for each date.
+- **An exercise opens while choosing**, with its demonstration and instructions, and also from the program. Ticking and opening are two separate controls.
+- **Two calendars.** פרונטלי has hours, and it is where שיבוץ אימון books. אונליין is filled by the programs and has no hours. One press moves between them, the design is the same, and every link opens the calendar its workout stands in.
+- Whoever trains online and has no next workout is sent to the days of the program, and not to a booking.
 
 ## Not decided yet
 

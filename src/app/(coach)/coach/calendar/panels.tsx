@@ -153,7 +153,7 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
     // The program that holds the wanted workout, or else the newest one, at the workout that comes next.
     const own = p.programs.find((x) => x.workouts.some((w) => w.key === draft.key)) ?? p.programs[0];
     // Without a program there is only a workout with the coach.
-    const next = own ? draft.kind ?? p.kind : "coach";
+    const next = own ? draft.kind ?? "coach" : "coach";
     setPerson(p); setProgram(own?.id ?? ""); setKind(next);
     setKey(draft.free ? "" : own?.workouts.some((w) => w.key === draft.key) ? draft.key! : following(own?.workouts ?? [], own?.last?.key));
     setWhen((w) => ({ ...w, time: w.time || (next === "coach" ? own?.last?.time ?? p.lastTime ?? "" : "") }));
@@ -190,7 +190,7 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
     send(() => bookWorkout({ requestId, rel: person.rel, assignmentId: free ? null : chosen.id, workoutKey: free ? null : key, date: at.day, time: at.time || null, kind: coach, minutes: at.minutes, weeks, force: force > 0 }),
       weeks > 1 ? `נקבעו ${weeks} אימונים: ${person.name}, ${name}` : `נקבע: ${person.name}, ${name}, ${short(at.day)}${at.time ? `, ${at.time}` : ""}`);
   };
-  return <Frame title="אימון חדש" close={close}>
+  return <Frame title={coach === "self" && !group ? "אימון אונליין" : "אימון פרונטלי"} close={close}>
     <form className="stack" aria-label="אימון חדש" onChange={() => { if (no) clear(); }} onSubmit={(e) => { e.preventDefault(); book(); }}>
       <fieldset className="field"><legend className="sr-only">למי האימון</legend><div className="choices">{([[false, "למתאמנת"], [true, "לקבוצה"]] as const).map(([value, text]) =>
         <label className="choice" key={text}><input type="radio" name="nw-type" checked={group === value} disabled={pending} onChange={() => setGroup(value)} /><span>{text}</span></label>)}</div></fieldset>
@@ -205,7 +205,7 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
       {!group && person && person.programs.length > 0 && <>
         {person.programs.length > 1 && <div className="field"><label htmlFor="nw-p">תוכנית</label><select id="nw-p" className="select" value={program} disabled={pending} onChange={(e) => { const next = person.programs.find((p) => p.id === e.target.value); setProgram(e.target.value); setKey(following(next?.workouts ?? [], next?.last?.key)); }}>{person.programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>}
         <div className="field"><label htmlFor="nw-k">אימון</label><select id="nw-k" className="select" value={key} disabled={pending} onChange={(e) => setKey(e.target.value)}>{chosen?.workouts.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}<option value="">אימון עם אור, בלי תוכנית</option></select></div>
-        {!free && <KindField id="nw-kind" kind={kind} set={setKind} disabled={pending} />}</>}
+        </>}
       {!group && person && <div className="field"><label htmlFor="nw-w">חזרה</label><select id="nw-w" className="select" value={weeks} disabled={pending} onChange={(e) => setWeeks(Number(e.target.value))}>
         <option value={1}>פעם אחת</option>{[2, 4, 6, 8, 12].map((n) => <option key={n} value={n}>כל שבוע, {n} שבועות</option>)}</select></div>}
       {(group || (person && coach === "coach")) && <ClosedNote rules={rules} day={when.day} weeks={group ? 1 : weeks} />}
@@ -215,7 +215,7 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
           : <p className="meta" role="status">{failed || (options ? "אין מתאמנות עם מסלול קבוצתי פעיל בתאריך הזה." : "טוענת…")}</p>}
         <span className="hint">אפשר גם להוסיף אחר כך, בלחיצה על האימון בלוח.</span></fieldset>}
       <Refused no={no} pending={pending} take={weeks > 1 ? undefined : (next) => { const at = { ...when, day: next.date, time: next.time }; setWhen(at); book(at); }} anyway={() => book(when, no && "force" in no ? no.force ?? 1 : 1)} />
-      <div className="cal-acts"><button className="btn btn--primary" disabled={pending || (group && room !== null && joining.length > room)} data-needs={!group && !person && !list?.length ? "nw-q" : undefined}>{pending ? "קובעת…" : "קביעת האימון"}</button></div>
+      <div className="cal-acts"><button className="btn btn--primary" disabled={pending || (!group && !person && !list && !failed) || (group && room !== null && joining.length > room)} data-needs={!group && !person && !list?.length ? "nw-q" : undefined}>{pending ? "קובעת…" : "קביעת האימון"}</button></div>
     </form>
   </Frame>;
 }

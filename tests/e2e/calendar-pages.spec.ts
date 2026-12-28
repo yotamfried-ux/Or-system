@@ -30,6 +30,7 @@ test("a crowded day opens whole, and every trainee can be found by name",async({
   await page.locator(".cal-filter button").click();
   await page.getByLabel("להציג גם אימונים שבוטלו").check();
   await page.keyboard.press("Escape");
+  await page.getByRole("group",{name:"איזה יומן"}).getByRole("button",{name:"אונליין"}).click();
   const items=page.locator("[data-entry].is-cancelled"); // with the one that ended together with the program
   await expect(items).toHaveCount(102);
   await expect(items.first()).toContainText("בוטל");

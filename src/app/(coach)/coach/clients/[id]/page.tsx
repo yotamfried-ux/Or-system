@@ -39,6 +39,8 @@ import { clientDeclaration } from "@/server/declaration";
 import { workoutRecord } from "@/server/coach-training";
 import { EndAssignment } from "../../programs/assignment";
 import { itemHref } from "@/lib/calendar";
+import { daysText } from "@/lib/programs/model";
+import { wayOf } from "@/lib/price";
 import { recordHref, workoutState } from "../../calendar/state";
 import { WorkoutRecordPanel } from "./workout-record";
 import "./profile.css";
@@ -165,8 +167,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         <section className="panel cp-now" aria-label="מה קורה עכשיו">
           {situation && <SituationLine s={situation} all />}
           <ul>
-            <li><span>האימון הבא</span>{next ? <Link href={`/coach/calendar?w=${localDate(new Date(next.scheduledAt))}`}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(next.scheduledAt)}</bdi></Link>
-              : m ? <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <em>עוד לא נקבע</em>}</li>
+            <li><span>האימון הבא</span>{next ? <Link href={itemHref(next.id, next.scheduledAt)}><b>{workoutLabel(p, next.assignmentId, next.workoutKey)}</b> · {formatDate(next.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(next.scheduledAt)}</bdi></Link>
+              : m ? wayOf(m.tier) === "online" ? <Link href={`/coach/programs/for/${id}`}>לא נקבע, לבחירת ימים בתוכנית</Link> : <Link href={`/coach/calendar?new=1&rel=${id}`}>לא נקבע, לשיבוץ</Link> : <em>עוד לא נקבע</em>}</li>
             <li><span>אימון אחרון</span>{last ? <Link href={readHref(last)}><b>{workoutLabel(p, last.assignmentId, last.workoutKey)}</b> · {formatDate(last.scheduledAt, { weekday: "short", day: "numeric", month: "numeric" })} · {workoutState(last.state, last.scheduledAt, last.assignmentId ? undefined : last)}</Link> : <em>עוד לא בוצע אימון</em>}</li>
             <li><span>מסגרת</span><Link href={`/coach/clients/${id}?tab=membership`}>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi>{m.remaining_sessions !== null && <> · נותרו <bdi className="num">{m.remaining_sessions}</bdi> אימונים</>}</> : noTerm}</Link></li>
             {obData?.phone && <li><span>טלפון</span><a href={`tel:${obData.phone.replace(/[^\d+]/g, "")}`}><bdi className="num" dir="ltr">{obData.phone}</bdi></a></li>}
@@ -182,7 +184,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
             <div className="panel-title"><h2 id="as-t">תוכנית אימון</h2></div>
             {p.client.active && <ExerciseLinksDialog name={p.client.name} target={{kind:"bonus",id}}/>}
             {historyNav("programs","תוכניות","as-t")}
-            {p.assignments.length === 0 ? <p className="muted">עוד אין תוכנית.</p> : <ul className="as-people">{p.assignments.map((a) => <li key={a.id}><span><Link href={`/coach/programs/${a.programId}?version=${a.version}`}><b>{a.name}</b></Link> <span className="meta">{a.workouts.map((w) => w.name).join(" / ")}</span></span>{p.client.active && <EndAssignment id={a.id} program={a.name} client={p.client.name} />}</li>)}</ul>}
+            {p.assignments.length === 0 ? <p className="muted">עוד אין תוכנית.</p> : <ul className="as-people">{p.assignments.map((a) => <li key={a.id}><span><Link href={`/coach/programs/${a.programId}?version=${a.version}`}><b>{a.name}</b></Link> <span className="meta">{a.workouts.map((w) => w.name + (w.days?.length ? ` (${daysText(w.days)})` : "")).join(" / ")}</span></span>{p.client.active && <EndAssignment id={a.id} program={a.name} client={p.client.name} />}</li>)}</ul>}
             {p.client.active && <p><Link className="btn btn--sm btn--primary" href={`/coach/programs/for/${id}`}><Icon name={p.assignments.length ? "edit" : "plus"} size={16} />{p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית"}</Link></p>}
           </section>
           <section className="panel panel--flush" aria-labelledby="up-t">

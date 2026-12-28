@@ -6,7 +6,7 @@ import { guideTo } from "@/components/required-guide";
 import { Icon } from "@/components/ui/icons";
 import { useUndo } from "@/components/ui/undo-bar";
 import { attempt } from "@/lib/attempt";
-import { copyWorkout, join, lettered, onExercise, onWorkout, putBack, regroup, shift, single, split, uid } from "@/lib/programs/edit";
+import { copyWorkout, join, lettered, onExercise, onWorkout, onDay, putBack, regroup, shift, single, split, uid } from "@/lib/programs/edit";
 import { besideLetter, groupLabels, letter, linked, MAX_WORKOUTS, setProblem, wrongField, type Group, type Workout } from "@/lib/programs/model";
 import { areaOf, defaultsLine, prescribed, reducedVolume, type Defaults } from "@/lib/programs/training";
 import type { Choice, SavedDraft } from "@/server/programs";
@@ -16,9 +16,10 @@ import { Details } from "./details";
 import { Picker } from "./picker";
 import { Send } from "./send";
 import { Sheet } from "./sheet";
+import { Show } from "./show";
 import { useDraft } from "./use-draft";
 
-type Open = { kind: "menu" | "details" | "swap"; exercise: string } | { kind: "pick" | "empty"; workout: string } | { kind: "send" | "options" };
+type Open = { kind: "menu" | "details" | "swap" | "show"; exercise: string } | { kind: "pick" | "empty"; workout: string } | { kind: "send" | "options" };
 const done = { ok: true as const, data: null };
 const exercisesText = (n: number) => n === 0 ? "בלי תרגילים" : n === 1 ? "תרגיל אחד" : `${n} תרגילים`;
 export const countOf = (w: Workout) => w.groups.reduce((n, g) => n + g.exercises.length, 0);
@@ -134,6 +135,7 @@ export function Builder({ trainee, draft, present, identities, exercises, areas,
 
   const act = (w: Workout): Actions => ({
     name: (value) => change((all) => onWorkout(all, w.uid, (x) => ({ ...x, name: value }))),
+    day: (d) => change((all) => onWorkout(all, w.uid, (x) => onDay(x, d))), show: (exercise) => setOpen({ kind: "show", exercise }),
     copy: () => copy(w), remove: () => remove(w), pick: () => setOpen({ kind: "pick", workout: w.uid }),
     move: (from, to) => groups(w.uid, (all) => shift(all, from, to)),
     menu: (exercise) => setOpen({ kind: "menu", exercise }), more: (exercise) => setOpen({ kind: "details", exercise }),
@@ -184,6 +186,8 @@ export function Builder({ trainee, draft, present, identities, exercises, areas,
         {!doc.deload && <button type="button" onClick={lighten}><Icon name="minus" size={22} /><span>שבוע הקלה<span className="meta">סט אחד פחות בכל תרגיל</span></span></button>}
         <button type="button" className="is-danger" disabled={busy} onClick={discard}><Icon name="trash" size={22} /><span>{busy ? "מוחקים…" : "מחיקת הטיוטה והתחלה מחדש"}<span className="meta">{present.length ? "התוכנית הנוכחית לא משתנה" : "עוד לא נשלח כלום"}</span></span></button></div></Sheet>}
 
+    {open?.kind === "show" && p && <Sheet title={p.e.name} step="show" close={() => setOpen(null)}><Show id={p.e.exercise_id} name={p.e.name} />
+      <button type="button" className="btn btn--quiet" onClick={() => setOpen({ kind: "swap", exercise: p.e.uid })}><Icon name="swap" />החלפה בתרגיל אחר</button></Sheet>}
     {open?.kind === "menu" && p && <Sheet title={p.e.name} step="menu" close={() => setOpen(null)}><ExerciseMenu p={p} go={setOpen}
       move={(to) => { groups(p.w.uid, (all) => shift(all, p.index, to)); setOpen(null); }}
       inside={(to) => { groups(p.w.uid, (all) => all.map((g) => g.uid === p.g.uid ? { ...g, exercises: shift(g.exercises, p.inside, to) } : g)); setOpen(null); }}
@@ -218,7 +222,7 @@ function ExerciseMenu({ p, go, move, inside, join, split, remove }: { p: Place; 
     {row && item("link", `פירוק: ${groupLabels[p.g.type]}`, split)}
     {next && total <= 12 && item("link", total === 2 ? `סופר סט עם ${name}` : `${total === 3 ? "שלושה ברצף" : `${total} ברצף`}, יחד עם ${name}`, join)}
     {item("swap", "החלפה בתרגיל אחר", () => go({ kind: "swap", exercise: p.e.uid }))}
-    {item("edit", "שניות, טווח, הערה וסטים שונים", () => go({ kind: "details", exercise: p.e.uid }))}
+    {item("edit", "שניות, טווח, מאמץ וסטים שונים", () => go({ kind: "details", exercise: p.e.uid }))}
     {item("trash", "מחיקה מהאימון", remove, false, "is-danger")}
   </div>;
 }

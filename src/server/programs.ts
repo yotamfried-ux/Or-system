@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { asUser } from "./trainee";
+import { currentLink } from "./app-origin";
 import { workoutName } from "./coach-training";
 import { searchTerm, searchText } from "./exercise-catalog";
 import { demoFor } from "@/lib/demos";
@@ -129,23 +130,25 @@ export async function sendingImpact(db: PoolClient, relationshipId: string, iden
       (select w from public.program_versions v,jsonb_array_elements(v.workouts) w
         where v.program_id=a.program_id and v.version=a.program_version and w->>'key'=c.workout_key limit 1) as workout
     from public.calendar_workouts c join public.program_assignments a on a.id=c.assignment_id
-    where c.relationship_id=$1 and (a.ended_at is null or a.replaced_by is not null) and c.state='planned' and c.scheduled_at>=$2
+    where c.relationship_id=$1 and (a.ended_at is null or a.replaced_by is not null) and c.state='planned' and c.scheduled_at>=$2 and c.fixed_day is null
     order by c.scheduled_at,c.id`, [relationshipId, localMidnightUtc(localDate(new Date()))]);
   return { replaces, booked: rows.map(({ id, name, at, program, workout }) => ({ id, name, at: at.toISOString(), matches: !!workout && identities.includes(identityOf(program, workout)) })) };
 }
 
 /** After sending: how many dates have the new program, and which stayed with the one before. */
 export async function sentOutcome(db: PoolClient, relationshipId: string, assignmentId: string) {
-  const { rows: [a] } = await db.query<{ name: string }>(`
-    select p.name from public.program_assignments a join public.programs p on p.id=a.program_id
+  const { rows: [a] } = await db.query<{ name: string; workouts: StoredWorkout[] }>(`
+    select p.name,v.workouts from public.program_assignments a join public.programs p on p.id=a.program_id
+    join public.program_versions v on v.program_id=a.program_id and v.version=a.program_version
     where a.id=$1 and a.relationship_id=$2 and a.ended_at is null`, [assignmentId, relationshipId]);
   if (!a) return null;
+  const { rows: [{ ahead }] } = await db.query<{ ahead: number }>("select count(*)::int as ahead from public.calendar_workouts where assignment_id=$1 and fixed_day is not null and state='planned'", [assignmentId]);
   const { rows } = await db.query<{ id: string; name: string; at: Date; moved: boolean }>(`
     select c.id,c.scheduled_at as at,c.assignment_id=$2 as moved,${workoutName("a", "c")} as name
     from public.calendar_workouts c join public.program_assignments a on a.id=c.assignment_id
-    where c.relationship_id=$1 and (a.ended_at is null or a.replaced_by is not null) and c.state='planned' and c.scheduled_at>=$3
+    where c.relationship_id=$1 and (a.ended_at is null or a.replaced_by is not null) and c.state='planned' and c.scheduled_at>=$3 and c.fixed_day is null
     order by c.scheduled_at,c.id`, [relationshipId, assignmentId, localMidnightUtc(localDate(new Date()))]);
-  return { program: a.name, moved: rows.filter((r) => r.moved).length, kept: rows.filter((r) => !r.moved).map((r) => ({ id: r.id, name: r.name, at: r.at.toISOString() })) };
+  return { program: a.name, fixed: a.workouts.filter((w) => w.days?.length).map((w) => ({ key: w.key, name: w.name, days: w.days! })), workouts: a.workouts.length, ahead, moved: rows.filter((r) => r.moved).length, kept: rows.filter((r) => !r.moved).map((r) => ({ id: r.id, name: r.name, at: r.at.toISOString() })) };
 }
 
 export type Choice = { id: string; name: string; area: string; gear: string; image: string | null; video: boolean; archived: boolean };
@@ -153,6 +156,16 @@ type ChoiceRow = Omit<Choice, "image"> & { name_en: string };
 const columns = `e.id,e.name,e.name_en,e.category as area,array_to_string(e.equipment,' · ') as gear,e.archived_at is not null as archived,
   exists(select 1 from public.exercise_videos v where v.exercise_id=e.id and v.reviewed_at is not null and v.withdrawn_at is null) as video`;
 const choice = ({ name_en, ...row }: ChoiceRow): Choice => { const slug = demoFor(name_en, row.name); return { ...row, image: slug && `/exercises/${slug}.png` }; };
+
+export type ExerciseInfo = { how: string; points: string[]; mistakes: string[]; muscles: string; nameEn: string; gear: string; area: string; demo: string | null; video: string | null };
+const lines = (text: string) => text.split(/\s*[·\n]\s*/).map((t) => t.trim()).filter(Boolean);
+export async function exerciseDetails(db: PoolClient, id: string): Promise<ExerciseInfo | null> {
+  const { rows: [x] } = await db.query<{ name: string; name_en: string; how: string; points: string; mistakes: string; muscles: string; gear: string; area: string; video: string | null }>(`
+    select e.name,e.name_en,e.instructions as how,e.key_points as points,e.common_mistakes as mistakes,e.muscles,array_to_string(e.equipment,' · ') as gear,e.category as area,
+      (select v.url from public.exercise_videos v where v.exercise_id=e.id and v.reviewed_at is not null and v.withdrawn_at is null order by v.reviewed_at desc,v.id limit 1) as video
+    from public.exercises e where e.id=$1 and e.coach_id=auth.uid()`, [id]);
+  return x ? { how: x.how.replace(/^לדוגמה:\s*/, "").trim(), points: lines(x.points), mistakes: lines(x.mistakes), muscles: x.muscles, nameEn: x.name_en, gear: x.gear, area: x.area, demo: demoFor(x.name_en, x.name), video: x.video && currentLink(x.video) } : null;
+}
 
 /** The exercises that are in the draft already, archived ones included. */
 export const exercisesOf = async (db: PoolClient, ids: string[]) => !ids.length ? [] :

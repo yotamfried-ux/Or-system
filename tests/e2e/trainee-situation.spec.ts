@@ -68,9 +68,9 @@ test("the list, the card and the home page say the same, from joining to trainin
   await expect(page.locator(".ct-also")).not.toContainText(name);
 
   sql(`update calendar_workouts set state='cancelled' where id='${w.calendarId}'`);
-  await agree(page, id, name, "לא נקבע אימון הבא", `/coach/calendar?new=1&rel=${id}`);
+  await agree(page, id, name, "לא נקבע אימון הבא", `/coach/programs/for/${id}`);
   await page.locator(".cp-now .now").getByRole("link").click();
-  await expect(page.getByRole("dialog")).toContainText(name);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(`תוכנית ל${name}`);
 
   await rpc(trainee.client, "report_pain_v1", { p_relationship_id: id, p_calendar_workout_id: null, p_notes: "כאב בברך", p_operation_id: crypto.randomUUID() });
   await agree(page, id, name, "דיווח כאב פתוח");

@@ -7,9 +7,13 @@ export type Typed = number | string;
 export type SetRx = { reps?: Typed; reps_max?: Typed; seconds?: Typed; rest_seconds: Typed; rpe?: Typed; rir?: Typed; notes?: string };
 export type ExerciseRx = { uid: string; exercise_id: string; name: string; sets: SetRx[] };
 export type Group = { uid: string; type: GroupType; exercises: ExerciseRx[] };
-/** `id` stays with a workout for good, also when its letter or name changes: booked dates follow it. */
-export type Workout = { uid: string; id?: string; key: string; name: string; classification: string; groups: Group[] };
-export type StoredWorkout = { id?: string; key: string; name: string; classification: string; groups: { type: GroupType; exercises: { exercise_id: string; display_name?: string; sets: SetRx[] }[] }[] };
+/** `id` stays with a workout for good, also when its letter or name changes: booked dates follow it.
+ *  `days` are the weekdays on which the trainee does it alone, every week. 0 is Sunday. */
+export type Workout = { uid: string; id?: string; key: string; name: string; classification: string; days?: number[]; groups: Group[] };
+export type StoredWorkout = { id?: string; key: string; name: string; classification: string; days?: number[]; groups: { type: GroupType; exercises: { exercise_id: string; display_name?: string; sets: SetRx[] }[] }[] };
+/** The weekdays as they are written on a button, and as they are said. */
+export const weekdays: [string, string][] = [["א׳", "ראשון"], ["ב׳", "שני"], ["ג׳", "שלישי"], ["ד׳", "רביעי"], ["ה׳", "חמישי"], ["ו׳", "שישי"], ["ש׳", "שבת"]];
+export const daysText = (days?: number[]) => !days?.length ? "" : `${days.length === 1 ? "יום" : "ימים"} ${[...days].sort().map((d) => weekdays[d][0]).join(", ")}`;
 export type Measure = "reps" | "range" | "seconds";
 
 export const MAX_WORKOUTS = 8, MAX_SETS = 50;
@@ -84,6 +88,7 @@ export function toPayload(workouts: Workout[]) {
   const twice = (w: Workout) => !!w.name.trim() && workouts.some((x) => x !== w && x.name.trim() === w.name.trim());
   return workouts.map((w) => ({
     ...(w.id ? { id: w.id } : {}), key: w.key, name: twice(w) ? `אימון ${w.key} · ${w.name.trim()}`.slice(0, 160) : w.name.trim() || `אימון ${w.key}`, classification: w.classification,
+    ...(w.days?.length ? { days: [...w.days].sort() } : {}),
     groups: w.groups.map((g) => ({ type: g.type, exercises: g.exercises.map((e) => ({ exercise_id: e.exercise_id, sets: e.sets.map((s) => {
       const out: Record<string, unknown> = { rest_seconds: numeric(s.rest_seconds) };
       if (has(s.seconds)) out.seconds = numeric(s.seconds);
@@ -99,6 +104,6 @@ export function toPayload(workouts: Workout[]) {
 
 /** Converts a stored program version (published JSON) back into editable state. */
 export function fromStored(workouts: StoredWorkout[], uid: () => string): Workout[] {
-  return workouts.map((w) => ({ uid: uid(), ...(w.id ? { id: w.id } : {}), key: w.key, name: w.name, classification: w.classification,
+  return workouts.map((w) => ({ uid: uid(), ...(w.id ? { id: w.id } : {}), key: w.key, name: w.name, classification: w.classification, ...(w.days?.length ? { days: [...w.days] } : {}),
     groups: w.groups.map((g) => ({ uid: uid(), type: g.type, exercises: g.exercises.map((e) => ({ uid: uid(), exercise_id: e.exercise_id, name: e.display_name ?? "תרגיל", sets: e.sets.map((s) => ({ ...s })) })) })) }));
 }

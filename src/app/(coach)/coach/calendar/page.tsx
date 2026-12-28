@@ -11,7 +11,8 @@ import "./calendar.css";
 export const metadata = { title: "יומן" };
 
 // w: a day inside the range. new, d, rel: the booking panel with what is known already. group, item: the panel of a group or of one workout.
-type Params = { w?: string; view?: string; new?: string; d?: string; rel?: string; group?: string; item?: string };
+// way: "online" for the calendar of what trainees do alone, by the days of their programs.
+type Params = { way?: string; w?: string; view?: string; new?: string; d?: string; rel?: string; group?: string; item?: string };
 const isDay = (v: unknown): v is string => typeof v === "string" && /^[1-9]\d{3}-\d\d-\d\d$/.test(v) && Number.isFinite(Date.parse(v)) && addDaysIso(v, 0) === v;
 
 export default async function CoachCalendar({ searchParams }: { searchParams: Promise<Params> }) {
@@ -32,7 +33,7 @@ export default async function CoachCalendar({ searchParams }: { searchParams: Pr
     <>
       {isUuid(sp.group) && !data.group && <p className="banner banner--info" role="status" style={{ marginBottom: 16 }}><Icon name="info" />האימון הקבוצתי לא נמצא.</p>}
       {isUuid(sp.item) && !item && <p className="banner banner--info" role="status" style={{ marginBottom: 16 }}><Icon name="info" />האימון לא נמצא בשבוע הזה. ייתכן שהמועד שלו השתנה מאז.</p>}
-      <Board view={view} day={data.day} days={data.days} today={today} entries={data.items.entries} more={data.items.more} names={data.names} rules={data.rules} open={open} />
+      <Board way={(item ? item.kind === "self" : sp.way === "online") ? "self" : "coach"} view={view} day={data.day} days={data.days} today={today} entries={data.items.entries} more={data.items.more} names={data.names} rules={data.rules} open={open} />
     </>
   );
 }

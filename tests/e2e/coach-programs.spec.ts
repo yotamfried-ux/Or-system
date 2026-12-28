@@ -55,16 +55,17 @@ test("a first program: from the list of trainees, through the picker, to the dat
   // The rest of the numbers sit behind one menu.
   await a.getByRole("button", { name: "עוד אפשרויות, סקוואט סינתטי" }).click();
   await auditState(page, "menu of an exercise"); await reflow(page, "menu of an exercise");
-  await page.getByRole("button", { name: "שניות, טווח, הערה וסטים שונים", exact: true }).click();
+  await page.getByRole("button", { name: "שניות, טווח, מאמץ וסטים שונים", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("radio", { name: "טווח חזרות" }).check();
   await dialog.getByLabel(/RPE/).pressSequentially("8.5");
-  await dialog.getByLabel(/^הערה ל/).fill("לרדת לאט");
   await auditState(page, "details of an exercise"); await reflow(page, "details of an exercise");
   await dialog.getByRole("button", { name: "סיום" }).click();
   await expect(a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי", exact: true })).toHaveValue("8");
   await a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי", exact: true }).fill("10");
-  await expect(a).toContainText("RPE 8.5 · לרדת לאט");
+  await expect(a).toContainText("RPE 8.5");
+  // The note is written beside the numbers, without a menu.
+  await a.getByRole("textbox", { name: "הערה, סקוואט סינתטי" }).fill("לרדת לאט");
 
   await show(page, "B");
   if (test.info().project.name === "desktop") await card(page, "B").getByRole("button", { name: /הוספת תרגילים/ }).click(); else await openPicker(page);
@@ -107,17 +108,17 @@ test("a first program: from the list of trainees, through the picker, to the dat
   const notice = hers.getByRole("region", { name: "תוכנית אימון חדשה" });
   await expect(hers.locator("#next-t")).toBeVisible();
   await expect(notice).toHaveCount(0);
-  await page.getByRole("link", { name: "קביעת אימונים בלוח" }).click();
+  await page.getByRole("link", { name: "שיבוץ אימון פרונטלי" }).click();
   // The calendar opens with her chosen, and what is booked there has its kind and length.
   const panel = page.getByRole("form", { name: "אימון חדש" });
   await expect(panel).toContainText(trainee.name);
   await expect(panel.getByLabel("תאריך")).not.toHaveValue("");
   await panel.getByLabel("תאריך").fill(addDaysIso(localDate(new Date()), 8));
-  await panel.getByLabel("שעה").selectOption("");
+  await panel.getByLabel("שעה").selectOption("18:00");
   await panel.getByRole("button", { name: "קביעת האימון" }).click();
   await expect(panel).toHaveCount(0);
   const first = `from calendar_workouts where assignment_id='${active(rel)}'`;
-  expect(sql(`select concat_ws(' ',kind,duration_minutes,has_time::text) ${first}`)).toBe("self 60 false");
+  expect(sql(`select concat_ws(' ',kind,duration_minutes,has_time::text) ${first}`)).toBe("coach 60 true");
   await book(coach, active(rel), "A", at(2)); await book(coach, active(rel), "B", at(4));
   await hers.reload();
   await expect(notice).toHaveCount(1);
@@ -307,7 +308,7 @@ test("workouts and exercises are moved, joined, copied and deleted, and every de
   await startFor(page, rel, /מתוכנית חדשה/);
   // One workout: still two visible buttons, and emptying it can be undone.
   await addExercises(page, ["תרגיל ראשון", "תרגיל שני", "תרגיל שלישי"], "הוספת 3 תרגילים");
-  const a = card(page, "A"), order = () => a.locator(".pp-ex__t > b").allTextContents();
+  const a = card(page, "A"), order = () => a.locator(".pp-ex__t b").allTextContents();
   await expect(a.getByRole("button", { name: "שכפול אימון A" })).toBeVisible();
   await a.getByRole("button", { name: "מחיקת אימון A" }).click();
   await expect(a).toContainText("עוד אין תרגילים");

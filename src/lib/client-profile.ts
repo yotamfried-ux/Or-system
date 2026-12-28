@@ -13,7 +13,7 @@ export type ProfileSection = (typeof profileSections)[number];
 export type ProfileQuery = Partial<Record<ProfileSection,string>> & {pain?:string;tab?:string;checkin?:string;workout?:string};
 const size=20;
 
-type Assignment = {id:string;programId:string;version:number;name:string;workouts:{key:string;name:string}[]};
+type Assignment = {id:string;programId:string;version:number;name:string;workouts:{key:string;name:string;days?:number[]}[]};
 
 const mapW = (w: { id: string; scheduled_at: string; state: string; workout_key: string | null; assignment_id: string | null; missed_at: string | Date | null; revision: number }): ProfileWorkout => ({ id: w.id, scheduledAt: w.scheduled_at, state: w.state, workoutKey: w.workout_key, assignmentId: w.assignment_id, missed: w.missed_at !== null, revision: w.revision });
 
@@ -88,7 +88,7 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
   const ids=[...new Set([...active.map(a=>a.id),...[...next,...previous].map(w=>w.assignment_id)])];
   const versions=ids.length ? await asUser(async db=>(await db.query<Assignment>(`
     select a.id,a.program_id as "programId",a.program_version as version,coalesce(p.name,'תוכנית') as name,
-           coalesce((select jsonb_agg(jsonb_build_object('name',w->>'name','key',w->>'key') order by n)
+           coalesce((select jsonb_agg(jsonb_build_object('name',w->>'name','key',w->>'key','days',w->'days') order by n)
               from jsonb_array_elements(v.workouts) with ordinality t(w,n)),'[]') as workouts
     from program_assignments a left join programs p on p.id=a.program_id
     left join program_versions v on v.program_id=a.program_id and v.version=a.program_version
