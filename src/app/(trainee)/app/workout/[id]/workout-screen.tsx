@@ -259,7 +259,7 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
         </div>
       <div className="wk-timer" role="region" aria-label="טיימר מנוחה">
         <span className="wk-timer__time num" role="timer"><bdi>{fmt(timer.left)}</bdi></span>
-        <span className="wk-timer__label" aria-live="polite">{timer.left === 0 && timer.wasRunning ? "המנוחה הסתיימה" : <>מנוחה · מתוכנן <bdi className="num">{fmt(timer.planned)}</bdi></>}</span>
+        <span className="wk-timer__label" aria-live="polite">{timer.left === 0 && timer.wasRunning ? "המנוחה הסתיימה" : <>מנוחה<span className="wk-timer__dot"> · </span><span className="wk-timer__plan">מתוכנן <bdi className="num">{fmt(timer.planned)}</bdi></span></>}</span>
         <button className="btn btn--sm btn--accent" disabled={!timer.planned} onClick={timer.toggle} aria-pressed={timer.running}><Icon name={timer.running ? "pause" : "play"} />{timer.running ? "עצירה" : "הפעלה"}</button>
         <button className="iconbtn wk-timer__reset" onClick={timer.reset} aria-label="איפוס טיימר"><Icon name="reset" /></button>
       </div>
