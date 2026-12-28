@@ -67,3 +67,7 @@
 @media (hover: hover) { .chat__opt:not([disabled]):hover { background: var(--sky); } }
 /* On a phone the conversation takes the screen between the title and the menu, so the writing line stays by the thumb. */
 @media (max-width: 760px) { .chat__list { min-height: clamp(280px, calc(100dvh - 400px), 680px); max-height: max(320px, calc(100dvh - 360px)); } }
+/* While the page scrolls the writing line rests on top of the floating menu, and the messages pass behind it. */
+.chat__form { background: var(--surface-2); border-radius: 28px; }
+@media (max-width: 899px) { .chat__form { bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom)); } }
+@media (max-width: 1023px) { .shell--coach .chat__form { bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom)); } }

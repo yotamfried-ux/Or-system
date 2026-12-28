@@ -90,7 +90,8 @@ try {
     for (const up of [true, true, true, true, false, true, false]) await p.swipe(up);
     const { frames, scrolled, places } = await p.run(watched);
     console.log(`     ${frames} frames, ${Math.round(scrolled)}px, menu places: ${places.join(" | ")}`);
-    if (frames < 60 || scrolled < 600) fault(`the page hardly moved: ${frames} frames, ${Math.round(scrolled)}px`);
+    // The Android emulator draws this page without a graphics card, a few frames a second. The iPhone shows it at full speed.
+    if (frames < (kind === "android" ? 6 : 60) || scrolled < 600) fault(`the page hardly moved: ${frames} frames, ${Math.round(scrolled)}px`);
     if (places.length > 1) fault(`the menu was drawn in ${places.length} places`);
   });
   for (const path of ["/online", "/register", "/reset", "/accessibility"]) await page("trainee", path);

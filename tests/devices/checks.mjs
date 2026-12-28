@@ -32,6 +32,14 @@ export function audit() {
       const r = a.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       if (!a.contains(hit)) found.push(`the bottom menu is covered: ${name(a)}`);
     }
+    // What stays in its place while the page scrolls can never be scrolled out from under the menu.
+    for (const e of document.querySelectorAll("a,button,input:not([type=hidden]),select,textarea")) {
+      let held = e;
+      while (held && !/sticky|fixed/.test(getComputedStyle(held).position)) held = held.parentElement;
+      if (!held || nav.contains(e) || !shown(e)) continue;
+      const r = e.getBoundingClientRect();
+      if (nav.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) found.push(`under the bottom menu: ${name(e)}`);
+    }
   }
   return found;
 }
