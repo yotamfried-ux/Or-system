@@ -8,7 +8,7 @@ import { loadEntries, loadGroup, loadNames, loadRules } from "./data";
 import { Board, type Open, type View } from "./board";
 import "./calendar.css";
 
-export const metadata = { title: "לוח שנה" };
+export const metadata = { title: "יומן" };
 
 // w: a day inside the range. new, d, rel: the booking panel with what is known already. group, item: the panel of a group or of one workout.
 type Params = { w?: string; view?: string; new?: string; d?: string; rel?: string; group?: string; item?: string };

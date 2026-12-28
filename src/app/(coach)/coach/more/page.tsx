@@ -3,7 +3,7 @@ import { Icon, type IconName } from "@/components/ui/icons";
 import { signOutAction } from "@/app/(auth)/actions";
 export const metadata = { title: "תפריט" };
 const places: [string, IconName, string, string][] = [
-  ["/coach/reports", "chart", "דוחות העסק", "הכנסות, תשלומים וייצוא"],
+  ["/coach/reports", "card", "דוחות העסק", "הכנסות, תשלומים וייצוא"],
   ["/coach/settings", "settings", "הגדרות", "הזזה וביטול, מעקב, אימונים ומחירון"],
   ["/coach/account", "user", "החשבון שלי", "שם, סיסמה וכניסה"],
 ];

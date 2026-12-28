@@ -1,8 +1,9 @@
 import { asUser } from "@/server/trainee";
+import { keptBy, type Kept } from "@/server/coach-progress";
 import type { PoolClient } from "pg";
 import "server-only";
 import type { Client } from "./coach";
-import { localDate, localRangeToUtc, weekRange } from "./dates";
+import { addDaysIso, localDate, localRangeToUtc, weekRange } from "./dates";
 import { getSession } from "./session";
 
 const toIso = (v: Date | string): string => (v instanceof Date ? v.toISOString() : v);
@@ -13,6 +14,9 @@ export type ClientRow = Client & {
   weekPlanned: number; weekDone: number; lastWorkoutAt: string | null;
   /** Sunday-first local days of this week; counts exclude cancelled workouts. */
   weekDays: { date: string; planned: number; done: number; partial: number; past: boolean; today: boolean }[];
+  /** Workouts of the last four weeks whose day has come, and how many of them were done. */
+  adherence: Kept;
+  next: { at: string; hasTime: boolean } | null;
   /** An open report of pain. */
   pain: boolean;
   /** Next follow-up (check-in) date from the trainee's own schedule, or the plan-tier default (e.g. weekly). */
@@ -30,7 +34,8 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
     const rels = clients.map((c) => c.relationshipId);
     if (!rels.length) return [];
     const w = weekRange(); const r = localRangeToUtc(w.start, w.end);
-    const [members, cal, last, notes, checkins, { rows: sched }] = await Promise.all([
+    const day = localRangeToUtc(w.today, addDaysIso(w.today, 1));
+    const [members, cal, last, notes, checkins, { rows: sched }, kept, coming] = await Promise.all([
       client.query<{ relationship_id: string; tier: string; ends_on: Date | string; remaining_sessions: number | null; status: string }>(
         "select relationship_id, tier, ends_on, remaining_sessions, status from memberships where relationship_id = any($1::uuid[]) and status = 'active'",
         [rels],
@@ -54,7 +59,11 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
       client.query<{ relationship_id: string | null; tier: string | null; cadence: string; anchor_date: Date | string; enabled: boolean }>(
         "select relationship_id, tier, cadence, anchor_date, enabled from checkin_schedules where (relationship_id is null or relationship_id=any($1::uuid[]))",[rels],
       ),
+      keptBy(client, rels),
+      client.query<{ relationship_id: string; scheduled_at: Date | string; has_time: boolean }>(`select distinct on (relationship_id) relationship_id, scheduled_at, has_time
+        from calendar_workouts where relationship_id = any($1::uuid[]) and state='planned' and (scheduled_at > now() or (not has_time and scheduled_at >= $2)) order by relationship_id, scheduled_at`, [rels, day.from]),
     ]);
+    const nextBy = new Map(coming.rows.map((x) => [x.relationship_id, x]));
     const mByRel = new Map(members.rows.map((x) => [x.relationship_id, x]));
     const lastByRel = new Map(last.rows.map((x) => [x.relationship_id, x]));
     const daySet = new Set(w.days);
@@ -103,6 +112,8 @@ export async function clientRows(clients: Client[], sharedClient?: PoolClient): 
         weekPlanned: week.length, weekDone: week.filter((x) => x.state === "completed").length,
         weekDays: w.days.map((date) => { const d = week.filter((x) => x.date === date); return { date, planned: d.length, done: d.filter((x) => x.state === "completed").length, partial: d.filter((x) => x.state === "partial").length, past: date < w.today, today: date === w.today }; }),
         lastWorkoutAt: lastRow ? toIso(lastRow.finished_at) : null, pain: pains.has(cl.relationshipId), nextFollowUp,
+        adherence: kept.get(cl.relationshipId) ?? { done: 0, due: 0 },
+        next: nextBy.has(cl.relationshipId) ? { at: toIso(nextBy.get(cl.relationshipId)!.scheduled_at), hasTime: nextBy.get(cl.relationshipId)!.has_time } : null,
       };
     });
   };

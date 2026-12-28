@@ -11,7 +11,7 @@ export function RemindersForm({ value }: { value: ReminderSettings }) {
     <section className="panel set-card" aria-labelledby="rw-t">
       <h2 id="rw-t">לפני אימון</h2>
       <LeadsEditor value={v.workout_leads} save={(leads) => change({ ...v, workout_leads: leads ?? [] })} />
-      <p className="meta">התזכורות נשלחות גם לאימון עצמאי, אם נקבעה לו שעה. תזכורת שנופלת בלילה מגיעה בערב שלפני. למתאמן אחד אפשר לקבוע תזכורות אישיות בכרטיס שלו, תחת ״מעקב״.</p>
+      <p className="meta">התזכורות נשלחות גם לאימון אונליין, אם נקבעה לו שעה. תזכורת שנופלת בלילה מגיעה בערב שלפני. למתאמן אחד אפשר לקבוע תזכורות אישיות בכרטיס שלו, תחת ״התקדמות״.</p>
     </section>
     <section className="panel set-card" aria-labelledby="rc-t">
       <h2 id="rc-t">כשמועד משתנה</h2>

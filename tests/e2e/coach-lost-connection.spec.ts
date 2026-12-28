@@ -24,7 +24,7 @@ test("without a connection the coach's forms stay open with what was typed", asy
     await expect(page.locator("#inv-email")).toHaveValue("new.person@example.test");
   });
 
-  await page.goto("/coach/clients/" + id);
+  await page.goto("/coach/clients/" + id + "?tab=membership");
   await unfold(page, "פרטי קשר");
   await page.locator("#cc-c").fill("רמת השרון");
   await offline(async () => {
@@ -104,7 +104,7 @@ test("a client is found by any way of writing her phone, and a broken address is
   await login(page, coach);
   for (const q of ["+972501234567", "0501234567", "050-1234567", "972501234567"]) {
     await page.goto("/coach/clients?q=" + encodeURIComponent(q));
-    await expect(page.locator(".cl-table tbody tr"), q).toHaveCount(1);
+    await expect(page.locator(".cl-card"), q).toHaveCount(1);
   }
   for (const path of ["clients", "messages", "programs"]) expect((await page.goto(`/coach/${path}/${"-".repeat(36)}`))!.status(), path).toBe(404);
 });

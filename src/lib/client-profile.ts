@@ -29,7 +29,7 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
   })) as Record<ProfileSection,number>;
   const offset=(key:ProfileSection)=>(pages[key]-1)*size;
   const focus=typeof query.pain==="string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query.pain) ? query.pain : null;
-  const checkId=query.tab==="tracking" && typeof query.checkin==="string" &&
+  const checkId=typeof query.checkin==="string" &&
     /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query.checkin) ? query.checkin : null;
   // Locate the alert's questionnaire in the same stable order as the history.
   if(checkId && !query.checks) {
@@ -42,7 +42,6 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
     pages.checks=result.rows[0].page;
   }
   const checkQuery=storeDb.from("checkins").select("id, status, scheduled_date, submitted_at, weight_kg, previous_weight_kg, average_steps, planned_workouts, completed_workouts, partial_workouts, scores, worked, challenge, outlook, preparation, protein_goal, protein_grams, pain, pain_notes").eq("relationship_id",relationshipId);
-  if(query.tab!=="tracking") checkQuery.eq("status","submitted");
   const [pains, open, assigns, upcoming, past, checkins, metrics, membership] = await Promise.all([
     asUser(db=>db.query<PainItem>(`
       with visible as materialized (

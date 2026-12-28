@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export type IconName =
-  | "home" | "users" | "list" | "calendar" | "chat" | "chart" | "settings" | "alert" | "check" | "play" | "search" | "plus" | "download"
+  | "home" | "users" | "list" | "calendar" | "chat" | "chart" | "settings" | "alert" | "check" | "play" | "search" | "filter" | "plus" | "download"
   | "clock" | "up" | "down" | "video" | "swap" | "file" | "heart" | "more" | "camera" | "send" | "pause" | "reset" | "x" | "user" | "lock"
   | "arrow" | "back" | "cloud" | "cloudOff" | "edit" | "trash" | "star" | "eye" | "link" | "dumbbell" | "info" | "logout" | "globe" | "inbox" | "fingerprint" | "menu" | "minus" | "card" | "shield";
 
@@ -18,6 +18,7 @@ const paths: Record<IconName, ReactNode> = {
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8h.01" /></>,
   check: <path d="m5 12.5 4.2 4.2L19 7" />,
   play: <path d="M8 5.5v13l10.5-6.5z" />,
+  filter: <path d="M4 7h16M7 12h10M10 17h4" />,
   search: <><circle cx="11" cy="11" r="6" /><path d="m19.5 19.5-4-4" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   download: <path d="M12 4.5v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />,

@@ -62,7 +62,7 @@ async function run() {
         const submitted=performance.now();
         await page.getByRole("button",{name:"כניסה"}).click();
         await page.waitForURL(app+"/coach");
-        await page.locator("#agenda").waitFor();
+        await page.getByRole("navigation",{name:"תמונת מצב"}).waitFor();
         signIn.push(performance.now()-submitted);
         return true;
       } finally { await page.close(); }

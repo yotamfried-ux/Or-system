@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 grant usage on schema extensions to authenticated;
 grant execute on all functions in schema extensions to authenticated;
-select plan(137);
+select plan(140);
 create temp table base as select
   (select count(*) from public.coach_trainees) as rel,
   (select count(*) from public.coach_trainees r where not exists (select 1 from public.memberships m where m.relationship_id = r.id) and r.active) as onboarding,
@@ -91,6 +91,11 @@ select ok(not has_function_privilege('authenticated','or_private.roster_by_name(
 select is((or_private.roster_page('{"quick":"ending","tier":"personal","status":"active","expiring_within_days":7}','expiry',1000,25,true)->>'offset')::int,0,'clamp filtered page');
 select is((or_private.roster_page('{"quick":"ending","tier":"personal","status":"active","expiring_within_days":7}','expiry',1000,25,true)->>'total')::int,1,'intersection of roster filters');
 select is((or_private.roster_page('{"quick":"inactive","status":"active"}','name',0,25,true)->>'total')::int,0,'contradictory filters have no rows');
+select is((or_private.roster_page(jsonb_build_object('tier',w),'name',0,1,true)->>'total')::int,
+          (or_private.roster_page(jsonb_build_object('tier',a),'name',0,1,true)->>'total')::int+(or_private.roster_page(jsonb_build_object('tier',b),'name',0,1,true)->>'total')::int,
+          w||' holds both of its plans and nothing else')
+from (values ('frontal','personal','group'),('online','basic','premium')) x(w,a,b);
+select cmp_ok((or_private.roster_page('{"tier":"frontal"}','name',0,1,true)->>'total')::int,'>',0,'somebody trains face to face');
 select is((or_private.my_measurements('93000000-0000-4000-8000-000000000003')->0->>'days')::int,7,'weekly default');
 select is((or_private.my_measurements('93000000-0000-4000-8000-000000000003')->1->>'days')::int,30,'monthly default');
 select is(or_private.my_measurements('93000000-0000-4000-8000-000000000004'),'[]'::jsonb,'freeze suppresses both slots');

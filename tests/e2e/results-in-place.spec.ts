@@ -84,7 +84,7 @@ test("a row, a form and a card that fail say so on a line of their own", async (
     await cut(page);
     await inPlace(page, `home row ${width}`, row, () => row.getByRole("button", { name: /^טופל/ }).click(), LOST);
     await mend(page);
-    await page.goto(`/coach/clients/${id}`);
+    await page.goto(`/coach/clients/${id}?tab=membership`);
     const contact = page.locator("form").filter({ has: page.locator("#cc-n") });
     await page.locator("details").filter({ has: page.locator("#cc-n") }).evaluate((d: HTMLDetailsElement) => { d.open = true; });
     await cut(page);

@@ -139,13 +139,17 @@ export type QueueItem = { key: string; kind: "pain" | "checkin_low" | "checkin_o
 
 const dashboardSize = 25;
 
-/** Rank all eligible items before paging. Keep each pain alert separate.
+/** The lists of the home page: what needs care, finished workouts, messages, and packages that end. */
+export const QUEUE_PARTS = ["care", "workouts", "messages", "ending"] as const;
+export type QueuePart = (typeof QUEUE_PARTS)[number];
+
+/** Rank all eligible items before paging, each list by itself. Keep each pain alert separate.
  * Group only ordinary reminders, at most 50 IDs per atomic acknowledgement. */
 export async function attentionQueue(client: PoolClient, page: number, urgentOnly=false) {
   type Row = {
     kind:string; relationship_id:string; who:string; ids:string[]; dedupe:string|null;
     created_at:Date|null; notes:string|null; ends:string|null; remaining:number|null;
-    total:number; urgent:number; calendar:string|null; workout:string|null; message:string|null; waiting:boolean;
+    part:QueuePart; total:number; urgent:number; calendar:string|null; workout:string|null; message:string|null; waiting:boolean;
   };
   const {rows}=await client.query<Row>(`
     with ranked as (
@@ -180,12 +184,17 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
         -- Put off in the list of who to contact.
         and not exists (select from notifications x where x.recipient_id=t.coach_id and x.relationship_id=m.relationship_id
           and x.kind='contact_later' and x.dedupe_key='contact:ending' and x.snoozed_until>now())
+    ), parted as (
+      select *,case kind when 'chat_message' then 'messages' when 'ending' then 'ending' when 'workout_finished' then 'workouts' else 'care' end as part from candidates
+    ), counted as (
+      select *,count(*) over(partition by part)::int as total,(count(*) filter(where priority=0) over())::int as urgent,
+        row_number() over(partition by part order by priority,created_at desc nulls last,ends,relationship_id,ids) as place
+      from parted
     ), visible as (
-      select *,count(*) over()::int as total,(count(*) filter(where priority=0) over())::int as urgent
-      from candidates order by priority,created_at desc nulls last,ends,relationship_id,ids
-      limit $2::bigint offset least($3::bigint, (select greatest(0,(count(*)-1)/$2)*$2 from candidates))
+      -- A page after the last one is the last one, in each list by itself.
+      select * from counted where (place-1)/$2::bigint=least($3::bigint/$2::bigint,(total-1)/$2::bigint)
     )
-    select v.kind,v.relationship_id,v.ids,v.dedupe,v.created_at,v.total,v.urgent,v.ends::text,v.remaining,
+    select v.part,v.kind,v.relationship_id,v.ids,v.dedupe,v.created_at,v.total,v.urgent,v.ends::text,v.remaining,
            coalesce(p.display_name,'מתאמנת') as who,coalesce(r.notes,ck.pain_notes) as notes,c.id as calendar,
            case when c.id is not null then ${workoutName("a","c")} end as workout,
            v.kind='booking_moved' and exists(select from calendar_workouts w where w.relationship_id=v.relationship_id and w.id::text=split_part(v.dedupe,':',2)
@@ -202,9 +211,9 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
     left join program_assignments a on a.id=c.assignment_id
     order by v.priority,v.created_at desc nulls last,v.ends,v.relationship_id,v.ids`,
     [localDate(new Date()),dashboardSize,(page-1)*dashboardSize,urgentOnly]);
-  const items=rows.map((n):QueueItem=>{
+  const items=rows.map((n):QueueItem&{part:QueuePart}=>{
     const rel=n.relationship_id, profile="/coach/clients/"+rel;
-    const base={key:[n.kind,rel,n.ids[0]].join(":"),relationshipId:rel,who:n.who,notificationIds:n.ids,
+    const base={part:n.part,key:[n.kind,rel,n.ids[0]].join(":"),relationshipId:rel,who:n.who,notificationIds:n.ids,
       urgent:false,when:n.created_at?.toISOString()};
     const said=ALERTS[n.waiting?"move_waiting":n.kind]?.(rel,n.dedupe), go={href:said?.step[0]??profile,action:said?.step[1]??""};
     const workoutHref=n.calendar&&profile+"?tab=training&workout="+n.calendar+"#record", many=n.ids.length;
@@ -233,7 +242,8 @@ export async function attentionQueue(client: PoolClient, page: number, urgentOnl
       default: return {...base,kind:"checkin_overdue",what:"שאלון המעקב לא מולא במועד",href:"/coach/messages/"+rel,action:"לשליחת הודעה"};
     }
   });
-  return {items,total:rows[0]?.total??0,urgent:rows[0]?.urgent??0};
+  const list=(part:QueuePart)=>({items:items.filter(q=>q.part===part),total:rows.find(r=>r.part===part)?.total??0});
+  return {care:list("care"),workouts:list("workouts"),messages:list("messages"),ending:list("ending"),urgent:rows[0]?.urgent??0};
 }
 
 export type HandledItem = { ids: string[]; who: string; what: string };
@@ -259,10 +269,11 @@ export async function handledToday(client: PoolClient): Promise<(HandledItem & {
 /** What no single alert says: new people from the site, invitations that ran out, and trainees who miss something only the coach can give. */
 export async function openEnds(client: PoolClient, owner: boolean, active: number) {
   const nothing={rows:[]};
-  const [{rows:[r]},{rows:[newLeads]},{rows:[requests]},{rows:signups},facts]=await Promise.all([client.query<{expired:number;booked:boolean;program:boolean;invited:boolean}>(`
+  const [{rows:[r]},{rows:[newLeads]},{rows:[requests]},{rows:signups},facts]=await Promise.all([client.query<{pending:number;expired:number;booked:boolean;program:boolean;invited:boolean}>(`
     select exists(select from calendar_workouts c join coach_trainees t on t.id=c.relationship_id where t.coach_id=auth.uid()) as booked,
       exists(select from programs p where p.coach_id=auth.uid()) as program,
       exists(select from coach_trainees t where t.coach_id=auth.uid()) or exists(select from or_private.my_invitations()) as invited,
+      (select count(*)::int from or_private.my_invitations()) as pending,
       (select count(*)::int from or_private.my_invitations() i where i.expires_at<=now() and i.expires_at>now()-interval '30 days') as expired`),
     owner?client.query<{n:number}>("select (landing_leads_v1('new',0,1)->>'total')::int as n"):nothing,
     owner?client.query<{n:number}>("select or_private.open_privacy_requests() as n"):nothing,
@@ -274,7 +285,7 @@ export async function openEnds(client: PoolClient, owner: boolean, active: numbe
   const contact=owner&&facts?contactsNow(facts).filter(c=>c.reasons.some(r=>!["message","ending","checkin","setup"].includes(r.rule))).length:0;
   const missing=facts?facts.people.map(p=>situationOf(p,facts,owner)).filter(x=>needsCoach(x)&&x.key in MISSING&&!(x.key==="membership"&&signed.has(x.id)))
     .sort((a,b)=>Object.keys(MISSING).indexOf(a.key)-Object.keys(MISSING).indexOf(b.key)||a.name.localeCompare(b.name,"he")):[];
-  return {leads,privacy,contact,expired:r.expired,missing:missing.length,names:missing.slice(0,3).map(x=>({id:x.id,name:x.name,what:MISSING[x.key],href:x.href??"/coach/clients/"+x.id})),
+  return {leads,privacy,contact,pending:r.pending,expired:r.expired,missing:missing.length,names:missing.slice(0,3).map(x=>({id:x.id,name:x.name,what:MISSING[x.key],href:x.href??"/coach/clients/"+x.id})),
     /** The first steps, until the first workout is planned. */
     start:r.booked?null:{program:r.program,invited:r.invited}};
 }
@@ -285,6 +296,9 @@ export async function todayAgenda(client:PoolClient,page:number) {
   const today=localDate(new Date());
   const r=localRangeToUtc(today,today);
   type Event={id:string;at:Date;title:string;kind:"individual"|"group";state:string;rel:string|null;alone:boolean;total:number};
+  // Each participant of a group has a workout of her own, so this counts people and not meetings.
+  const {rows:[{people}]}=await client.query<{people:number}>(`select count(distinct relationship_id)::int as people from calendar_workouts
+    where scheduled_at >= $1 and scheduled_at < $2 and state<>'cancelled'`,[r.from,r.to]);
   const {rows}=await client.query<Event>(`
     with events as materialized (
       select id,scheduled_at,relationship_id as rel,state,'individual' as kind,null::text as label,kind='self' as alone
@@ -301,7 +315,7 @@ export async function todayAgenda(client:PoolClient,page:number) {
     select v.id,v.scheduled_at as at,v.rel,v.state,v.kind,v.alone,v.total,coalesce(v.label,p.display_name,'מתאמנת') as title
     from visible v left join coach_trainees t on t.id=v.rel left join profiles p on p.id=t.trainee_id
     order by v.scheduled_at<now()-interval '90 minutes',v.scheduled_at,v.kind,v.id`,[r.from,r.to,dashboardSize,(page-1)*dashboardSize]);
-  return {total:rows[0]?.total??0,items:rows.map(e=>({...e,at:e.at.toISOString(),href:e.rel?
+  return {people,total:rows[0]?.total??0,items:rows.map(e=>({...e,at:e.at.toISOString(),href:e.rel?
     "/coach/clients/"+e.rel+"?tab=training"+(["in_progress","completed","partial"].includes(e.state)?"&workout="+e.id+"#record":""):"/coach/calendar?group="+e.id}))};
 }
 

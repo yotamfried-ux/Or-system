@@ -174,8 +174,8 @@ export const slot = (at: Date | string) => `${formatDate(at, { weekday: "long", 
 export const ALERTS: Record<string, (id: string, dedupe: string | null) => { text: string; step: Step; urgent?: boolean }> = {
   pain_reported: (id, key) => ({ urgent: true, text: "דיווח כאב פתוח", step: [`${cardOf(id)}?pain=${encodeURIComponent(subject(key))}#pain-${encodeURIComponent(subject(key))}`, "לצפייה בדיווח"] }),
   checkin_pain: (id, key) => ({ urgent: true, text: "דיווח כאב או פציעה בשאלון", step: [checkin(id, key), "לשאלון"] }),
-  health_declared: (id) => ({ text: "סומנה תשובה ״כן״ בהצהרת הבריאות", step: [cardOf(id) + "#health", "לצפייה בהצהרה"] }),
-  certificate_attached: (id) => ({ text: "צורף אישור רפואי", step: [cardOf(id) + "#health", "לצפייה באישור"] }),
+  health_declared: (id) => ({ text: "סומנה תשובה ״כן״ בהצהרת הבריאות", step: [cardOf(id) + "?tab=membership#health", "לצפייה בהצהרה"] }),
+  certificate_attached: (id) => ({ text: "צורף אישור רפואי", step: [cardOf(id) + "?tab=membership#health", "לצפייה באישור"] }),
   checkin_low_score: (id, key) => ({ text: "ציון 1–2 בשאלון המעקב", step: [checkin(id, key), "לשאלון"] }),
   chat_message: (id) => ({ text: "הודעה מחכה לתשובה", step: steps.answer(id) }),
   move_waiting: moveRequest, booking_moved: booking, booking_cancelled: booking,
@@ -231,7 +231,7 @@ export function situationOf(p: Person, facts: ContactFacts, owner: boolean, now 
   // What the trainee has to bring first explains the rest, and becomes a matter for the coach when the rest starts to show.
   const waiting = reasons.length ? "todo" : "wait";
   if (more.unsigned) return say("unsigned", waiting, "ההצהרה או התקנון עוד לא נחתמו", steps.message(id));
-  if (more.certificate) return say("certificate", waiting, "מחכים לאישור רפואי", [cardOf(id) + "#health", "להצהרת הבריאות"]);
+  if (more.certificate) return say("certificate", waiting, "מחכים לאישור רפואי", [cardOf(id) + "?tab=membership#health", "להצהרת הבריאות"]);
   const why = reason(...RULES);
   if (why) return why;
   for (const [kind, x] of Object.entries(LATE)) if (more.alerts.some(([k]) => k === kind) && !put(x.rule)) return say(x.rule, "todo", x.text, steps.message(id));

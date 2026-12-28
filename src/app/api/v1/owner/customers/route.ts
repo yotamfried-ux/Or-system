@@ -11,7 +11,7 @@ const search = z.strictObject({
   offset: integer.default(0),
   limit: integer.pipe(z.number().min(1)).transform(n => Math.min(n, 100)).default(25),
   query: z.string().trim().max(100).refine(v => !v.includes("\0")).transform(phoneQuery).optional(),
-  tier: z.enum(["basic", "premium", "personal", "group"]).optional(),
+  tier: z.enum(["basic", "premium", "personal", "group", "frontal", "online"]).optional(),
   status: z.enum(["active", "frozen", "onboarding", "ended"]).optional(),
   quick: z.enum(["all", "attention", "ending", "inactive"]).optional(),
   plan_code: z.string().trim().min(1).max(100).optional(),

@@ -5,6 +5,10 @@ export function money(minor: number, currency = "ILS") {
   return new Intl.NumberFormat("he-IL", { style: "currency", currency, minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(minor / 100);
 }
 export const tierLabel: Record<string, string> = { basic: "ליווי Basic", premium: "ליווי Premium", personal: "אימונים אישיים", group: "קבוצתי" };
+/** One pair of words for the two ways of training, everywhere: face to face with Or, or alone by the program. */
+export type Way = "frontal" | "online";
+export const WAY: Record<Way, string> = { frontal: "פרונטלי", online: "אונליין" };
+export const wayOf = (tier: string | null | undefined): Way | null => tier === "personal" || tier === "group" ? "frontal" : tier === "basic" || tier === "premium" ? "online" : null;
 export const BASIS: Record<string, string> = { month: "לחודש", term: "לכל התקופה" };
 /** Zero that was never saved in the price list form is a price nobody set, not a free package. */
 export const priceSet = (v: { price_minor: number | null; price_basis: PriceBasis }) => v.price_minor !== null && (v.price_minor > 0 || v.price_basis !== null);

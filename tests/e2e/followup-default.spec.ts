@@ -38,7 +38,7 @@ test("one follow-up schedule covers every trainee, and a personal one replaces i
   await reflow(page, "follow-up default");
   await auditState(page, "follow-up default");
 
-  await page.goto("/coach/clients/" + id);
+  await page.goto("/coach/clients/" + id + "?tab=membership");
   await expect(page.getByText("גיל 24")).toBeVisible();
   await page.goto("/coach/clients/" + id + "?tab=tracking");
   const personal = page.locator("#followup");

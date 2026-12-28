@@ -43,7 +43,7 @@ test("trainee and coach share a day: chat both ways, corrected details, and type
     await nothingRan(page);
     expect(sql(`select string_agg(case when sender_id='${trainee.id}' then 't' else 'c' end, '' order by created_at) from public.chat_messages where relationship_id='${id}' and body like '%${tag}%'`)).toBe("tc");
 
-    await office.goto(`/coach/clients/${id}`);
+    await office.goto(`/coach/clients/${id}?tab=membership`);
     await expect(office.locator("#cc-p")).toHaveCSS("direction", "ltr"); // +972… reads from the left
     await unfold(office, "פרטי קשר");
     await office.locator("#cc-c").fill(city);

@@ -1,6 +1,7 @@
 // B13/B14: maps an authorised export payload (built in the database from the same
 // definitions as the owner screens) to workbook sheets. Money arrives as integer
 // minor units and is written as numeric major units; unknown is never written as 0.
+import { WAY, type Way } from "../lib/price";
 import type { PoolClient } from "pg";
 import { periodEnd } from "../lib/dates";
 import { buildXlsx, type XlsxSheet } from "./xlsx";
@@ -49,7 +50,7 @@ const END_NOTE = "היום שבו התקופה נגמרת, אחרי חידושי
 const quickLabel: Record<string, string> = { attention: "דורשות טיפול", ending: "מסגרת מסתיימת", inactive: "לא פעילות" };
 /** The filters of the screen in words. What was searched for is not written into the file. */
 function filterText(f: Record<string, unknown>): string {
-  return [quickLabel[f.quick as string], f.query ? "חיפוש" : "", tierLabel[f.tier as string], statusLabel[f.status as string],
+  return [quickLabel[f.quick as string], f.query ? "חיפוש" : "", WAY[f.tier as Way] ?? tierLabel[f.tier as string], statusLabel[f.status as string],
     f.expiring_within_days ? `מסתיים בתוך ${f.expiring_within_days} ימים` : ""].filter(Boolean).join(", ") || "כל הרשימה";
 }
 

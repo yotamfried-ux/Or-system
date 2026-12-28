@@ -7,7 +7,7 @@ export const traineeNav: NavItem[] = [
   { href: "/app", label: "היום", icon: "home" },
   { href: "/app/program", label: "התוכנית", icon: "dumbbell" },
   { href: "/app/progress", label: "התקדמות", icon: "chart" },
-  { href: "/app/messages", label: "הודעות", icon: "chat" },
+  { href: "/app/messages", label: "הודעות", icon: "chat", count: "unread" },
   { href: "/app/account", label: "החשבון שלי", short: "חשבון", icon: "user" },
 ];
 

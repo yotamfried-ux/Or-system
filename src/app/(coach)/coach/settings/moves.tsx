@@ -37,8 +37,8 @@ export async function MovesSection() {
       <See lines={traineeLines(rules, { asks, signed: true, hours: true })} />
       <p className="hint">את יכולה להזיז ולבטל תמיד. כלל חדש חל על אימונים שייקבעו מעכשיו, ואימונים שכבר בלוח נשארים בתנאים שלהם.</p>
     </section>
-    <section className="panel stack" aria-label="אימון עצמאי ואימון קבוצתי">
-      <Fact icon="check"><b>אימון עצמאי</b> המתאמנת מזיזה ומבטלת מתי שנוח לה.</Fact>
+    <section className="panel stack" aria-label="אימון אונליין ואימון קבוצתי">
+      <Fact icon="check"><b>אימון אונליין</b> המתאמנת מזיזה ומבטלת מתי שנוח לה.</Fact>
       <Fact icon="users"><b>אימון קבוצתי</b> רק את מזיזה, לכל הקבוצה יחד. ההרשמה, מספר המקומות והאישור נקבעים בכל אימון בלוח.</Fact>
     </section>
   </>;

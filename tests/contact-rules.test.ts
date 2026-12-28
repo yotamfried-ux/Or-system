@@ -160,7 +160,7 @@ describe("the situation of a trainee", () => {
 
   it("says what the trainee has to bring, and turns to the coach when it holds up the rest", () => {
     expect(now_({}, { unsigned: true })).toMatchObject({ key: "unsigned", tone: "wait" });
-    expect(now_({}, { certificate: true })).toMatchObject({ key: "certificate", tone: "wait", href: "/coach/clients/1#health" });
+    expect(now_({}, { certificate: true })).toMatchObject({ key: "certificate", tone: "wait", href: "/coach/clients/1?tab=membership#health" });
     expect(now_({ owedSince: at(-20) }, { unsigned: true })).toMatchObject({ key: "unsigned", tone: "todo", also: ["תשלום פתוח כבר 20 יום"] });
   });
 

@@ -1,4 +1,5 @@
 "use client";
+import { askNow } from "@/components/chat/live";
 import { attemptState, noAnswer } from "@/lib/attempt";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -29,7 +30,7 @@ function InvitationForm() {
   // A lead's address arrives in the fragment. The portal renders in the browser only.
   const [email, setEmail] = useState(() => typeof window === "undefined" ? "" : new URLSearchParams(window.location.hash.slice(1)).get("email") ?? "");
   const emailRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (state.error) emailRef.current?.focus(); }, [state]);
+  useEffect(() => { if (state.error) emailRef.current?.focus(); else if (state.link) askNow(); }, [state]);
 
   return state.link ? (
     <InviteResult state={state} />
