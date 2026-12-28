@@ -53,11 +53,12 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
     }
 .v5-lime-progress-fill {
       height: 100%;
-      width: 7%;
+      width: 100%;
+      transform: translateX(93%); /* grows from the right edge; chrome.tsx moves it, never its width */
+      will-change: transform;
       background: linear-gradient(90deg, #b8db2a 0%, var(--hi) 55%, #e6f57c 100%);
       box-shadow: 0 0 12px rgba(216, 233, 94, 0.9);
       border-radius: 0 999px 999px 0;
-      transition: width .08s linear;
     }
 .v5-lp {
       --lp-w: min(1200px, calc(100% - 28px));
@@ -175,6 +176,11 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
       display: flex;
       position: sticky;
       top: 12px;
+      /* One permanent layer. Sections below gain and lose a transform while they scroll in; a menu that shares their
+         layers can be redrawn each time, which shows as flicker on iOS Safari (reported 2026-12-28). */
+      will-change: transform;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
       box-shadow: 0 1px 2px rgba(20, 42, 76, 0.06), 0 10px 24px -14px rgba(20, 42, 76, 0.25);
     }
 .v5-lp-pill__brand {
@@ -1939,13 +1945,12 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
 .v5-lp-quiz__fs .v5-lp-chips { padding-top: 2px; }
 .v5-lp-quiz__toggle:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
 
-/* Closing, phones (Yotam 2026-12-21): the whole closing panel — headline, chat preview and CTA —
-   should fit in one phone screen. The portrait becomes a short band cropped to Or's face. */
+/* Closing, phones. 2026-12-21 asked for a short portrait so the panel fits one phone screen; 2026-12-28 replaced
+   that: the photo was cropped too tightly, so it now shows Or from above the head to the waist. */
 @container lp (max-width: 759.98px) {
-  /* Band tall enough for Or's whole face (hair to chin); the headline starts below the chin, never over it. */
-  .v5-lp-final__portrait { aspect-ratio: 4 / 2.2; }
-  .v5-lp-final__portrait img { object-position: center 36%; }
-  .v5-lp-final__portrait::after { background: linear-gradient(to top, #101417 0%, rgba(16,20,23,0) 22%); }
+  .v5-lp-final__portrait { aspect-ratio: 4 / 4.1; }
+  .v5-lp-final__portrait img { object-position: center 66%; }
+  .v5-lp-final__portrait::after { background: linear-gradient(to top, #101417 0%, rgba(16,20,23,0) 16%); }
   .v5-lp-final__content-col { margin-top: 0; gap: 14px; padding: 6px 18px 20px; }
   .v5-lp-final__copy { gap: 10px; }
   .v5-lp-final__body { font-size: 14.5px; line-height: 1.55; }
