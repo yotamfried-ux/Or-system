@@ -35,8 +35,8 @@ const page = (who, path) => step(`${who} ${path.replaceAll(/[0-9a-f-]{36}/g, "id
 async function focus(selector, fault) {
   const before = await p.run(place, selector);
   await p.tap(selector);
-  await p.until(`${selector} to take the focus`, async () => (await p.run(place, selector))?.focused, 8_000);
-  if (kind !== "trial") await p.until("the keyboard to open", async () => (await p.run(place, selector)).seen < before.seen - 100, 8_000);
+  await p.until(`${selector} to take the focus`, async () => (await p.run(place, selector))?.focused, 20_000);
+  if (kind !== "trial") await p.until("the keyboard to open", async () => (await p.run(place, selector)).seen < before.seen - 100, 20_000);
   await p.sleep(900);
   const now = await p.run(place, selector);
   if (Math.abs(now.scale - 1) > 0.01) fault(`the page was enlarged ${now.scale.toFixed(2)} times on focus`);
@@ -63,7 +63,7 @@ const menu = (who, home) => step(`${who} bottom menu`, async (fault) => {
   if (links.length < 4) fault(`only ${links.length} places in the bottom menu`);
   for (const href of [...links.slice(1), links[0]]) {
     await p.tap(`.bottomnav a[href="${href}"]`);
-    await p.until(`${href} after a tap on the menu`, async () => (await p.path()) === href, 15_000);
+    await p.until(`${href} after a tap on the menu`, async () => (await p.path()) === href);
     await p.sleep(500);
     for (const f of await p.run(audit)) fault(`${href}: ${f}`);
   }

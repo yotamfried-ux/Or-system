@@ -85,6 +85,7 @@ jobs:
           udid="$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26")) | .key as $os | .value[] | select(.name == "iPhone 17") | {os: $os, udid}] | sort_by(.os) | last | .udid')"
           test "$udid" != null
           echo "IOS_UDID=$udid" >> "$GITHUB_ENV"
+          echo "IOS_NAME=iPhone 17" >> "$GITHUB_ENV"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           xcrun simctl boot "$udid"
       - name: Start the app with invented people
@@ -134,26 +135,3 @@ jobs:
           name: iphone-${{ github.run_attempt }}
           path: test-results/devices
           retention-days: 7
-
-  crash: # TEMPORARY, removed before merging
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [now, now-b, now-c, cards, cards-b]
-    env:
-      POSTGRES_IMAGE: postgres:15-bookworm@sha256:d779f60c7ab018259d986f11f14f5ab741e76f94d2d8781019d1b946bb4bd4f7
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        with:
-          node-version: 24
-      - run: npm ci --prefer-offline --no-audit
-      - run: bash tests/devices/stack.sh
-      - run: >
-          docker run --rm --network host -v "$PWD:/w" -w /w -e VARIANT=${{ matrix.variant }}
-          node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
-          sh -c 'npx playwright install --with-deps webkit > /dev/null 2>&1 && node tests/devices/crash.mjs'

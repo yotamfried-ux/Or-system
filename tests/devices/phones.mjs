@@ -3,9 +3,11 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** How long a page may take. The simulated iPhone shares three cores with the app, its database and the checks. */
+const patience = process.argv[2] === "ios" ? 120_000 : 30_000;
 const code = (fn, args) => `(${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(",")})`;
 
-async function until(what, fn, ms = 30_000) {
+async function until(what, fn, ms = patience) {
   for (const end = Date.now() + ms; ;) {
     const value = await fn().catch(() => null);
     if (value) return value;
@@ -19,7 +21,7 @@ function phone(name, own) {
   const run = (fn, ...args) => own.run(code(fn, args));
   const self = {
     ...own, name, run, sleep, until,
-    async open(url, ms = 30_000) {
+    async open(url, ms = patience) {
       await own.go(url);
       await until(`${url} to load`, () => run(() => document.readyState === "complete" && !document.querySelector("[aria-busy=true]")), ms);
       await sleep(700);
@@ -27,6 +29,25 @@ function phone(name, own) {
     path: () => run(() => location.pathname),
   };
   return self;
+}
+
+/** Where a finger must land for a place on the page. The page starts somewhere under the browser's own bar, and one tap
+ *  well inside the screen, on an empty sheet over the page, tells where. */
+async function aim(run, tapAt, x, y, selector) {
+  await run(() => {
+    const sheet = document.createElement("div");
+    sheet.style.cssText = "position:fixed;inset:0;z-index:2147483647";
+    window.__tap = null;
+    sheet.addEventListener("pointerdown", (e) => { window.__tap = { x: e.clientX, y: e.clientY }; });
+    sheet.addEventListener("click", (e) => { e.preventDefault(); sheet.remove(); });
+    document.body.append(sheet);
+    return true;
+  });
+  await tapAt(x, y);
+  const at = await until("the measuring tap", () => run(() => window.__tap));
+  await sleep(400);
+  const box = await run((s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, ratio: devicePixelRatio }; }, selector);
+  return { dx: box.x - at.x, dy: box.y - at.y, ratio: box.ratio };
 }
 
 /** Chrome on an Android emulator: Playwright reads the page, adb moves the finger. */
@@ -54,30 +75,13 @@ export async function android() {
       await sleep(1_500);
     }
   };
-  // Where the page starts under Chrome's own bar: one tap on an empty sheet tells it.
-  const offset = async () => {
-    await page.evaluate(() => {
-      const sheet = document.createElement("div");
-      sheet.style.cssText = "position:fixed;inset:0;z-index:2147483647";
-      window.__tap = null;
-      sheet.addEventListener("pointerdown", (e) => { window.__tap = { x: e.clientX, y: e.clientY }; });
-      sheet.addEventListener("click", (e) => { e.preventDefault(); sheet.remove(); });
-      document.body.append(sheet);
-    });
-    tapAt(w / 2, h / 2);
-    const at = await until("the measuring tap", () => page.evaluate(() => window.__tap));
-    await sleep(400);
-    const ratio = await page.evaluate(() => devicePixelRatio);
-    return { ratio, top: h / 2 - at.y * ratio, left: w / 2 - at.x * ratio };
-  };
   return phone("android", {
     about: `${device.model()}, Android ${adb("shell", "getprop", "ro.build.version.release").trim()}, Chrome ${adb("shell", "dumpsys package com.android.chrome").match(/versionName=(\S+)/)?.[1]}`,
     go: async (url) => { await page.goto(url, { waitUntil: "load" }); await clear(); },
     run: (text) => page.evaluate(text),
     async tap(selector) {
-      const { ratio, top, left } = await offset();
-      const box = await page.evaluate((s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, selector);
-      tapAt(left + box.x * ratio, top + box.y * ratio);
+      const { dx, dy, ratio } = await aim((fn, ...args) => page.evaluate(code(fn, args)), tapAt, w / 2, h / 2, selector);
+      tapAt(w / 2 + dx * ratio, h / 2 + dy * ratio);
     },
     type: async (_selector, text) => { adb("shell", "input", "text", text); },
     swipe: async (up, speed = 220) => { adb("shell", "input", "swipe", String(w / 2), String(h * (up ? 0.75 : 0.35)), String(w / 2), String(h * (up ? 0.35 : 0.75)), String(speed)); await sleep(900); },
@@ -102,18 +106,20 @@ export async function ios() {
   };
   const started = await call("POST", "/session", { capabilities: { alwaysMatch: {
     platformName: "iOS", browserName: "Safari", "appium:automationName": "XCUITest", "appium:udid": process.env.IOS_UDID,
-    "appium:usePreinstalledWDA": true, "appium:prebuiltWDAPath": process.env.WDA_PATH, "appium:nativeWebTap": true,
+    "appium:usePreinstalledWDA": true, "appium:prebuiltWDAPath": process.env.WDA_PATH,
     "appium:connectHardwareKeyboard": false, "appium:safariInitialUrl": "", "appium:newCommandTimeout": 300,
     "appium:wdaLaunchTimeout": 240_000, "appium:webviewConnectTimeout": 60_000, "appium:simulatorStartupTimeout": 300_000,
   } } });
   const at = `/session/${started.sessionId}`;
   const execute = (script, args = []) => call("POST", `${at}/execute/sync`, { script, args });
   const element = async (selector) => Object.values(await call("POST", `${at}/element`, { using: "css selector", value: selector }))[0];
+  const run = (fn, ...args) => execute(`return ${code(fn, args)}`);
+  const tapAt = (x, y) => execute("mobile: tap", [{ x, y }]);
   return phone("ios", {
-    about: `${started.capabilities.deviceName}, iOS ${started.capabilities.platformVersion}, Safari`,
+    about: `${process.env.IOS_NAME ?? "iPhone"}, iOS ${started.capabilities.platformVersion}, Safari`,
     go: (url) => call("POST", `${at}/url`, { url }),
     run: (text) => execute(`return ${text}`),
-    tap: async (selector) => { await call("POST", `${at}/element/${await element(selector)}/click`, {}); },
+    tap: async (selector) => { const { dx, dy } = await aim(run, tapAt, 200, 400, selector); await tapAt(200 + dx, 400 + dy); },
     type: async (selector, text) => { await call("POST", `${at}/element/${await element(selector)}/value`, { text }); },
     swipe: async (up, velocity = 1800) => { await execute("mobile: swipe", [{ direction: up ? "up" : "down", velocity }]); await sleep(900); },
     shot: async (file) => { writeFileSync(file, Buffer.from(await call("GET", `${at}/screenshot`), "base64")); },
