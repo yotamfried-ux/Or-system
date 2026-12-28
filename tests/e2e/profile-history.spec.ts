@@ -7,7 +7,7 @@ test("coach and trainee can reach old measures and reports without losing unread
   const {assignmentId}=await workoutToday(coach,id);
   await rpc(coach.client,"end_program_assignment_v1",{p_id:assignmentId});
   sql(`insert into progress_metrics(relationship_id,measured_on,weight_kg,steps,note)
-      select '${id}',current_date-n,70+n*0.1,4000+n,'measure-'||n from generate_series(1,62) n;
+      select '${id}',or_private.today()-n,70+n*0.1,4000+n,'measure-'||n from generate_series(1,62) n;
     insert into pain_reports(relationship_id,operation_id,notes,created_at)
       select '${id}',gen_random_uuid(),'report-'||n,now()-n*interval '1 day' from generate_series(1,26) n;
     insert into notifications(relationship_id,recipient_id,kind,dedupe_key,urgency)

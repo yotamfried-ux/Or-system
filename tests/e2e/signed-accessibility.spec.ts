@@ -49,9 +49,9 @@ for(const role of ["coach","trainee"] as const) test("signed accessibility "+rol
   const workout=await workoutToday(coach,id);
   const check=randomUUID(),schedule=randomUUID();
   sql(`insert into checkin_schedules(id,coach_id,relationship_id,cadence,anchor_date,local_time,timezone)
-    values('${schedule}','${coach.id}','${id}','monthly',current_date-31,'09:00','Asia/Jerusalem');
+    values('${schedule}','${coach.id}','${id}','monthly',or_private.today()-31,'09:00','Asia/Jerusalem');
     insert into checkins(id,relationship_id,schedule_id,scheduled_at,scheduled_date,timezone,period_start)
-    values('${check}','${id}','${schedule}',now(),current_date,'Asia/Jerusalem',current_date-30)`);
+    values('${check}','${id}','${schedule}',now(),or_private.today(),'Asia/Jerusalem',or_private.today()-30)`);
   await login(page,role==="coach"?coach:trainee);
   const customer="/coach/clients/"+id;
   const routes=role==="coach"?[

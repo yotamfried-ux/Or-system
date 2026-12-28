@@ -39,8 +39,8 @@ test("a handled ending membership stays handled", async ({ page }) => {
   const { coach } = await coachAndTrainee();
   const [ending] = extraRoster(coach, 1);
   const member = randomUUID();
-  sql(`insert into memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values('${member}','${ending.rel}','basic',current_date-85,current_date+5,3,'active');
-    insert into notifications(recipient_id,relationship_id,kind,dedupe_key,urgency) values('${coach.id}','${ending.rel}','membership_renewal_due','membership-due:${member}:'||(current_date+5),'normal')`);
+  sql(`insert into memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values('${member}','${ending.rel}','basic',or_private.today()-85,or_private.today()+5,3,'active');
+    insert into notifications(recipient_id,relationship_id,kind,dedupe_key,urgency) values('${coach.id}','${ending.rel}','membership_renewal_due','membership-due:${member}:'||(or_private.today()+5),'normal')`);
   await login(page, coach);
   await page.goto("/coach?show=ending");
   const row = page.locator(".queue > li:visible").filter({ hasText: ending.name });

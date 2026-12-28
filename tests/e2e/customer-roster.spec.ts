@@ -87,7 +87,7 @@ test("the list is filtered by the way of training, one word for two plans",async
     update public.profiles set display_name='${label} '||k from unnest(array['${tiers.join("','")}']) k where id=md5('${id}'||k)::uuid;
     with r as (insert into coach_trainees(coach_id,trainee_id) select '${owner.id}',md5('${id}'||k)::uuid from unnest(array['${tiers.join("','")}']) k returning id,trainee_id)
     insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,initial_sessions,remaining_sessions,status)
-      select r.id,k,current_date-5,current_date+85,3,case when k in ('personal','group') then 10 end,case when k in ('personal','group') then 10 end,'active'
+      select r.id,k,or_private.today()-5,or_private.today()+85,3,case when k in ('personal','group') then 10 end,case when k in ('personal','group') then 10 end,'active'
       from r join unnest(array['${tiers.join("','")}']) k on md5('${id}'||k)::uuid=r.trainee_id;`);
   await page.context().addCookies([{name:"or_session",value:owner.token,url:baseURL!}]);
   const rows=page.locator(".cl-card");

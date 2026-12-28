@@ -31,7 +31,7 @@ test("Israel summer booking restriction, lifting and payment pagination",async({
   await rpc(admin,"grant_owner_v1",{p_profile_id:coach.id});
   await login(page,coach);
   sql(`insert into public.payment_records(id,relationship_id,amount_minor,currency,method,received_on,recorded_by,request)
-    select gen_random_uuid(),'${id}',1250,'ILS','cash',current_date-n,'${coach.id}',jsonb_build_object('n',n) from generate_series(1,21) n`);
+    select gen_random_uuid(),'${id}',1250,'ILS','cash',or_private.today()-n,'${coach.id}',jsonb_build_object('n',n) from generate_series(1,21) n`);
   await page.goto("/coach/clients/"+id+"?tab=membership");
   await unfold(page,"הגבלות הזמנה");
   await page.locator("#rst-r").fill("הגבלת בדיקה");

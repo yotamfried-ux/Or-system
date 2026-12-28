@@ -96,7 +96,7 @@ test("a row, a form and a card that fail say so on a line of their own", async (
 test("the trainee's buttons", async ({ page }) => {
   test.setTimeout(240_000);
   const { coach, trainee, relationshipId: id } = await coachAndTrainee();
-  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${id}','basic',current_date-5,current_date+85,3,'active')`);
+  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${id}','basic',or_private.today()-5,or_private.today()+85,3,'active')`);
   await workoutToday(coach, id);
   await login(page, trainee);
   for (const width of WIDTHS) {

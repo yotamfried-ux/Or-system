@@ -99,7 +99,7 @@ export async function findPeople(db: PoolClient, coachId: string, q: string, rel
   return (await db.query<Person>(`
     select t.id as rel,coalesce(p.display_name,'מתאמנת') as name,
       coalesce((select case when m.tier in ('personal','group') then 'coach' else 'self' end from memberships m where m.relationship_id=t.id and m.status='active'
-        order by (m.starts_on<=current_date) desc,m.starts_on desc limit 1),'self') as kind,
+        order by (m.starts_on<=timezone('Asia/Jerusalem',now())::date) desc,m.starts_on desc limit 1),'self') as kind,
       (select case when c.has_time then to_char(c.scheduled_at at time zone 'Asia/Jerusalem','HH24:MI') end from calendar_workouts c
         where c.relationship_id=t.id and c.kind='coach' and c.state<>'cancelled' order by c.scheduled_at desc,c.id desc limit 1) as "lastTime",
       ${programs} as programs

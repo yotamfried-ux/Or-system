@@ -10,7 +10,7 @@ test("photo sets, matched angles and historical selection preserve independent p
     from generate_series(0,14) n cross join unnest(array['front','side','back']) angle
     where n<>14 or angle='side';
     insert into progress_metrics(relationship_id,measured_on,steps,note,body_fat_percent)
-    select '${id}',case when n=61 then date '2023-11-14' else current_date-n end,100+n,'gallery-history-'||n,case when n=61 then 17.5 end from generate_series(1,61) n`);
+    select '${id}',case when n=61 then date '2023-11-14' else or_private.today()-n end,100+n,'gallery-history-'||n,case when n=61 then 17.5 end from generate_series(1,61) n`);
   await login(page,trainee);
   await page.goto("/app/progress?measures=2");
   const history=page.locator('[aria-labelledby="hist-t"]');

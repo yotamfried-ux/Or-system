@@ -59,7 +59,7 @@ test("trainee and coach share a day: chat both ways, corrected details, and type
 test("coach reports read in Hebrew: the period, and export choices that keep box and label together", async ({ page }) => {
   const { coach, relationshipId: id } = await coachAndTrainee();
   await rpc(admin, "grant_owner_v1", { p_profile_id: coach.id });
-  sql(`insert into public.memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values('${randomUUID()}','${id}','basic',current_date-5,current_date+85,3,'active')`);
+  sql(`insert into public.memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values('${randomUUID()}','${id}','basic',or_private.today()-5,or_private.today()+85,3,'active')`);
   await login(page, coach);
   await page.goto("/coach/reports");
   await expect(page.locator(".rp-period p")).toHaveText(/^\d{1,2}( ב[א-ת]+)?( עד \d{1,2} ב[א-ת]+)? \d{4}, בהשוואה ל־/);

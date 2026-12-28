@@ -58,7 +58,7 @@ export async function coachClientPage(
         select 1 from memberships m
         where m.relationship_id = ct.id
           and m.status = 'active'
-          and (m.ends_on <= (current_date + interval '14 days')::date or (m.remaining_sessions is not null and m.remaining_sessions <= 2))
+          and (m.ends_on <= timezone('Asia/Jerusalem', now())::date + 14 or (m.remaining_sessions is not null and m.remaining_sessions <= 2))
       )`);
     }
     const q = opts.search?.trim();
