@@ -32,7 +32,7 @@
 .wk-timer__time { font-size: 26px; font-weight: 700; min-width: 76px; }
 .wk-timer__label { flex: 1; font-size: 14px; color: #d9e3f1; line-height: 1.3; }
 .wk-timer .iconbtn { background: transparent; color: #fff; border-color: #6d6a86; }
-@media (max-width: 380px) { .wk-setlabels, .wk-set { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 84px; gap: 6px; } .wk-timer__label { font-size: 13px; } }
+@media (max-width: 380px) { .wk-setlabels, .wk-set { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 84px; gap: 6px; } .wk-timer { gap: 8px; padding-inline: 12px; } .wk-timer__time { min-width: 68px; font-size: 24px; } .wk-timer__label { min-width: 0; font-size: 12px; } .wk-timer__dot { display: none; } .wk-timer__plan { display: block; } .wk-timer .btn { padding-inline: 14px; } }
 
 /* I2: desktop is two columns — exercises + a sticky summary (progress, current set, timer, finish). Mobile keeps one column. */
 .wk-side { display: contents; }
@@ -96,3 +96,12 @@
   @keyframes wk-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
   @keyframes wk-in { from { opacity: 0; transform: translateY(6px); } }
 }
+
+/* What was written to Or about an exercise. */
+.wk-notes { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.wk-notes li { padding: 10px 14px; border-radius: 14px; background: var(--hi-2); }
+.wk-notes p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wk-notes .meta { display: inline-flex; align-items: center; gap: 5px; }
+.wk-note { margin-top: 12px; }
+.wk-rec__ask { justify-self: start; }
+.wk-from { display: flex; gap: 8px; margin: 10px 0 4px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); overflow-wrap: anywhere; } .wk-from svg { flex: none; margin-top: 4px; }

@@ -41,7 +41,7 @@ test("coach links an alternative and bonus, stale changes fail, trainee keeps lo
     await other.getByRole("button",{name:"תרגיל חלופי"}).click();
     await other.getByRole("dialog").getByRole("button",{name:"תוספת בדיקה"}).click();
     await expect(other.getByRole("heading",{name:"תוספת בדיקה",exact:true})).toBeVisible();
-    await other.getByRole("button",{name:"תוספת בדיקה"}).click();
+    await other.getByRole("button",{name:"תוספת בדיקה",exact:true}).click();
     const bonus=other.locator(".wk-ex").nth(2);
     await expect(bonus.locator(".wk-done")).toHaveCount(2);
     await bonus.locator(".wk-done").first().click();
@@ -52,7 +52,7 @@ test("coach links an alternative and bonus, stale changes fail, trainee keeps lo
     await expect(panel).toContainText("אין תרגילים ברשימה זו");
     await other.reload();
     await expect(bonus.locator(".wk-done").first()).toHaveAttribute("aria-pressed","true");
-    await expect(other.getByRole("button",{name:"תוספת בדיקה"})).toHaveCount(0);
+    await expect(other.getByRole("button",{name:"תוספת בדיקה",exact:true})).toHaveCount(0);
     expect(sql(`select s.reps,s.rest_seconds from workout_sets s join workout_items i on i.session_id=s.session_id and i.id=s.item_id
       join workout_sessions w on w.id=s.session_id where w.calendar_workout_id='${w.calendarId}' and i.kind='bonus' and s.completed`)).toBe("12|35");
   } finally { await other.close(); }

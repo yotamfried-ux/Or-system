@@ -56,8 +56,8 @@ test("the sentences say the rule", () => {
   expect(hoursShort(hours)).toBe("ימים ראשון ושני, רביעי"); expect(hoursShort()).toBe("בלי הגבלת שעות");
   expect(rangeText("2031-01-03", "2031-01-05")).toBe("3 עד 5 בינואר 2031"); expect(rangeText("2031-01-30", "2031-02-02")).toBe("30 בינואר עד 2 בפברואר 2031");
   const says = (rules: object, asks = false, signed = false) => traineeLines(rules, { asks, signed, hours: true }).join(" ");
-  expect(says({})).toBe("אפשר להזיז אימון עם אור. המועד החדש נשמר מיד ומחכה לאישור של אור.");
-  expect(says({ horizon_days: 14, min_lead_minutes: 120 })).toBe("אפשר להזיז אימון עם אור, עד שבועיים קדימה. המועד החדש נשמר מיד ומחכה לאישור של אור. המועד החדש צריך להיות לפחות בעוד שעתיים.");
+  expect(says({})).toBe("אפשר להזיז אימון פרונטלי. המועד החדש נשמר מיד ומחכה לאישור של אור.");
+  expect(says({ horizon_days: 14, min_lead_minutes: 120 })).toBe("אפשר להזיז אימון פרונטלי, עד שבועיים קדימה. המועד החדש נשמר מיד ומחכה לאישור של אור. המועד החדש צריך להיות לפחות בעוד שעתיים.");
   expect(says({ horizon_days: 14 }, true)).not.toContain("שבועיים");
   // Under the signed terms the 48 hours take the place of the notice.
   expect(says({ cancel_notice_minutes: 60 }, false, true)).not.toContain("לבטל עד");

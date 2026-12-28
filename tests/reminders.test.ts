@@ -19,7 +19,7 @@ describe("reminder e-mails", () => {
   it("names the day and the hour in Israel, and leads to the workout itself", () => {
     const mail = compose(workout("2026-12-29T16:00:00Z"));
     expect(mail.subject).toBe("יש לך אימון מחר בשעה 18:00");
-    expect(mail.text).toContain("מחר, יום שלישי, 29.12 בשעה 18:00, יש לך אימון עם אור.");
+    expect(mail.text).toContain("מחר, יום שלישי, 29.12 בשעה 18:00, יש לך אימון פרונטלי.");
     expect(mail.text.match(/^.*: https:.*$/m)![0]).toBe(`לפרטי האימון: ${origin}/app/workout/${id}`);
     expect(compose(workout("2026-12-28T16:00:00Z", true)).text).toContain("היום, יום שני, 28.12 בשעה 18:00, יש לך אימון.");
   });
@@ -56,7 +56,7 @@ describe("reminder e-mails", () => {
   it("tells about changed workouts, one or many", () => {
     const moved = compose(change("moved"));
     expect(moved.subject).toBe("אור הזיזה את האימון שלך");
-    expect(moved.text).toContain("האימון עם אור שהיה ביום רביעי, 30.12 בשעה 18:00 עבר ליום חמישי, 31.12 בשעה 19:00.");
+    expect(moved.text).toContain("האימון הפרונטלי שהיה ביום רביעי, 30.12 בשעה 18:00 עבר ליום חמישי, 31.12 בשעה 19:00.");
     expect(moved.unsubscribe).toBeNull();
     const untimed = compose(change("moved", { wasTimed: false, timed: false, self: true })).text;
     expect(untimed).not.toContain("בשעה");

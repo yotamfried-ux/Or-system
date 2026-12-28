@@ -42,11 +42,11 @@ export function hoursShort(hours?: Hours): string {
 /** What holds for a trainee who wants to move or cancel a workout with the coach. `signed`: her sessions are under the terms with the 48 hours. */
 export function traineeLines(rules: Rules, { asks, signed, hours }: { asks: boolean; signed: boolean; hours: boolean }): string[] {
   const lines: string[] = [];
-  if (asks) lines.push("כדי להזיז אימון עם אור כותבים לה, והיא קובעת מועד חדש. לבטל אפשר לבד.");
+  if (asks) lines.push("כדי להזיז אימון פרונטלי כותבים לאור, והיא קובעת מועד חדש. לבטל אפשר לבד.");
   else {
-    lines.push(`אפשר להזיז אימון עם אור${rules.horizon_days ? `, עד ${daysText(rules.horizon_days)} קדימה` : ""}. המועד החדש נשמר מיד ומחכה לאישור של אור.`);
+    lines.push(`אפשר להזיז אימון פרונטלי${rules.horizon_days ? `, עד ${daysText(rules.horizon_days)} קדימה` : ""}. המועד החדש נשמר מיד ומחכה לאישור של אור.`);
     if (rules.min_lead_minutes) lines.push(`המועד החדש צריך להיות לפחות בעוד ${minutesText(rules.min_lead_minutes)}.`);
-    if (rules.min_interval_minutes) lines.push(`בין שני אימונים עם אור צריכות לעבור לפחות ${minutesText(rules.min_interval_minutes)}.`);
+    if (rules.min_interval_minutes) lines.push(`בין שני אימונים פרונטליים צריכות לעבור לפחות ${minutesText(rules.min_interval_minutes)}.`);
     if (rules.reschedule_notice_minutes && !signed) lines.push(`אפשר להזיז עד ${minutesText(rules.reschedule_notice_minutes)} לפני האימון.`);
     if (hours && rules.availability) lines.push(`השעות של אור. ${hoursLines(rules.availability).join(". ")}.`);
   }

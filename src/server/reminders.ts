@@ -42,7 +42,7 @@ function reminders(items: Reminder[], origin: string, now: Date, off: string) {
   const words = new Set(workouts.map((w) => localDate(w.at!)));
   for (const w of workouts) {
     const word = named(w.at!);
-    lines.push(`${word ? `${word}, ${when(w.at!)}` : `ב${when(w.at!)}`}, יש לך ${w.self ? "אימון" : "אימון עם אור"}.`);
+    lines.push(`${word ? `${word}, ${when(w.at!)}` : `ב${when(w.at!)}`}, יש לך ${w.self ? "אימון" : "אימון פרונטלי"}.`);
     links.push([workouts.length === 1 ? "לפרטי האימון" : `לאימון של ${words.size > 1 ? when(w.at!) : formatTime(w.at!)}`, `/app/workout/${w.id}`]);
   }
   if (workouts.length) {
@@ -74,7 +74,7 @@ function changes(all: Change[], origin: string) {
     const refused = x.kind === "moved" && x.declined;
     if (refused) return `המעבר ל${when(x.was, x.wasTimed)} לא אושר. האימון נשאר ב${when(x.at, x.timed)}.`;
     if (all.length > 1) return `${when(x.was, x.wasTimed)} ${x.kind === "cancelled" ? "בוטל" : x.kind === "restored" ? "חזר לתוכנית" : `עבר ל${when(x.at, x.timed)}`}.`;
-    const it = x.self ? "האימון" : "האימון עם אור";
+    const it = x.self ? "האימון" : "האימון הפרונטלי";
     if (x.kind === "cancelled") return `${it} ב${when(x.was, x.wasTimed)} בוטל.`;
     if (x.kind === "restored") return `${it} ב${when(x.at, x.timed)} חזר לתוכנית.`;
     return `${it} שהיה ב${when(x.was, x.wasTimed)} עבר ל${when(x.at, x.timed)}.`;

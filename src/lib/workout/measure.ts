@@ -19,3 +19,7 @@ export function summarize(sets: { weightKg: number | null; reps: number | null; 
   if (same) return `${s.length} סטים של ${r}${w !== null ? ` · ${w} ק״ג` : ""}`;
   return s.map((x) => `${doneText(x)}${x.weightKg !== null ? ` ב-${x.weightKg} ק״ג` : ""}`).join(" · ");
 }
+
+/** What Or wrote for the whole exercise: the same words on every one of several sets are said once. */
+export const sharedNote = (sets: { notes: string | null }[]): string | null =>
+  sets.length > 1 && sets[0].notes && sets.every((s) => s.notes === sets[0].notes) ? sets[0].notes : null;

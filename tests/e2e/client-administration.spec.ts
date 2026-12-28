@@ -54,13 +54,23 @@ test("invitations: warning for a known address, list, send again and cancel", as
   await expect(list).toContainText(other.trainee.email);
   await expect(list).toContainText("המייל לא הגיע");
   await review(page, "pending invitations");
+  // Until the list is read again, slowly here, the row still shows the earlier invitation. A question opened on it would close by itself.
+  let waiting = 0;
+  await page.route(/\/coach\/clients\?.*_rsc=/, async (route) => {
+    if (route.request().headers()["next-router-prefetch"]) return route.continue();
+    waiting++; await new Promise((r) => setTimeout(r, 2500)); await route.fulfill({ response: await route.fetch() }); waiting--;
+  });
   await list.getByRole("button", { name: /שליחה שוב/ }).click();
   await expect(page.locator("#inv-link")).toBeVisible();
   const second = await page.locator("#inv-link").inputValue();
   expect(second).not.toBe(first);
   await page.getByRole("button", { name: "סגירה" }).click();
   await expect(list.locator("li")).toHaveCount(1);
+  await expect(list.getByRole("button", { name: /ביטול/ })).toBeDisabled();
   await list.getByRole("button", { name: /ביטול/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("יפסיק לעבוד מיד");
+  expect(waiting).toBe(0);
+  await page.unroute(/\/coach\/clients\?.*_rsc=/);
   await expect(page.getByRole("dialog")).toContainText("יפסיק לעבוד מיד");
   await review(page, "cancel an invitation");
   await page.getByRole("button", { name: "ביטול ההזמנה" }).click();

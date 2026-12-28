@@ -9,10 +9,11 @@ import { useRouter } from "next/navigation";
 import { useRestTimer } from "./use-rest-timer";
 import { useEffect, useMemo, useState, useRef, type ReactNode } from "react";
 import { useWorkoutSync, type SyncState } from "./use-workout-sync";
-import type { LoadedWorkout, WorkoutItem, WorkoutSet, WorkoutChoices } from "@/lib/workout/load";
+import type { ExerciseNote, LoadedWorkout, WorkoutItem, WorkoutSet, WorkoutChoices } from "@/lib/workout/load";
 import { Icon } from "@/components/ui/icons";
 import { Ring, Sunrise } from "@/components/ui/brand";
 import { ExerciseDemo } from "@/components/exercise-demo";
+import { NoteForm, NotesSent } from "./exercise-note";
 import { choices, reportPain, summary } from "./actions";
 import type { WorkoutSummary } from "@/server/workout-summary";
 import { isHeaviest } from "@/lib/workout/compare";
@@ -21,7 +22,7 @@ import { WeekSun } from "@/components/ui/week-sun";
 import { sendMessage } from "@/components/chat/actions";
 import { guideTo } from "@/components/required-guide";
 import { unusualWeight } from "@/lib/workout/weight";
-import { amount, doneText, summarize, target, timed, unit } from "@/lib/workout/measure";
+import { amount, doneText, sharedNote, summarize, target, timed, unit } from "@/lib/workout/measure";
 
 const groupLabel = { superset: "סופר-סט · מבצעים ברצף", triset: "שלושה ברצף · מנוחה אחרי השלישי", drop_set: "דרופ-סט · מורידים משקל בין סבבים", giant_set: "ג׳ייאנט-סט · רצף תרגילים" } as const;
 
@@ -47,6 +48,11 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
   // The mark is drawn only for a set that was written down now, on this screen, and only after it was kept.
   const [marked, setMarked] = useState<string | null>(null);
   const [pain, setPain] = useState(false);
+  // Notes that were sent from this screen, and the exercise a note is being written about.
+  const [sent, setSent] = useState<Record<string, ExerciseNote[]>>({});
+  const [noting, setNoting] = useState<string | null>(null);
+  const notes = (it: WorkoutItem) => [...it.notes ?? [], ...sent[it.id] ?? []];
+  const wrote = (it: WorkoutItem) => (n: ExerciseNote) => { setSent((all) => ({ ...all, [it.id]: [...all[it.id] ?? [], n] })); setNoting(null); document.getElementById(`ask-${it.id}`)?.focus(); };
   const heaviest = (it: WorkoutItem, s: WorkoutSet) => s.completed && isHeaviest(s.weightKg, it.best) &&
     it.sets.find((x) => x.completed && x.weightKg === Math.max(...it.sets.map((y) => y.completed ? y.weightKg ?? 0 : 0))) === s;
   function confirmWeight(it: WorkoutItem, s: WorkoutSet, { weight, complete }: Doubt) {
@@ -109,7 +115,7 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
   const finished = state !== "active";
   const timer = useRestTimer(initial.sessionId,initial.items[0]?.sets[0]?.restSeconds ?? 60,finished);
 
-  if (finished && sync === "saved") return <Finished saved={saved} fresh={initial.state === "active"} pain={pain} relationshipId={relationshipId} notice={chatNotice} workout={{ ...initial, items }} state={state} done={doneCount} total={allSets.length} onHome={() => router.push("/app")} />;
+  if (finished && sync === "saved") return <Finished saved={saved} fresh={initial.state === "active"} pain={pain} relationshipId={relationshipId} notice={chatNotice} workout={{ ...initial, items: items.map((it) => ({ ...it, notes: notes(it) })) }} state={state} done={doneCount} total={allSets.length} onHome={() => router.push("/app")} />;
 
   return (
     <div className="wk">
@@ -184,6 +190,7 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
                   {it.coaching?.key_points&&<p><b>דגשים</b> · {it.coaching.key_points}</p>}
                   {it.coaching?.common_mistakes&&<p><b>טעויות נפוצות</b> · {it.coaching.common_mistakes}</p>}
                 </details>}
+                {sharedNote(it.sets) && <p className="wk-from"><Icon name="chat" size={16} /><span><b>מאור:</b> {sharedNote(it.sets)}</span></p>}
                 <div className="wk-setlabels" aria-hidden="true"><span>סט</span><span>ק״ג</span><span>{it.sets.length ? unit(it.sets[0]) : "חזרות"}</span><span>ביצוע</span></div>
                 {it.sets.map((s) => {
                   const isCurrent = current?.i.id === it.id && current.s.ordinal === s.ordinal;
@@ -212,7 +219,7 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
                       {heaviest(it, s) && <p className="wk-best"><Sunrise />הכי כבד שלך בתרגיל הזה</p>}
                       {prev && <p className="wk-set__hint meta">באימון הקודם · {prev.weightKg === null ? "ללא משקל מתועד" : `${prev.weightKg} ק״ג`} · {doneText(prev) ?? "לא נרשם"}. בתוכנית · <bdi className="num">{target(s)}</bdi> {unit(s)}</p>}
                       {!prev && !s.completed && s.prescribedRepsMax != null && <p className="wk-set__hint meta">בתוכנית · <bdi className="num">{target(s)}</bdi> {unit(s)}</p>}
-                      {(s.rpe || s.rir !== null || s.notes) && <p className="wk-set__hint meta">{[s.rpe ? `RPE ${s.rpe}` : null, s.rir !== null ? `RIR ${s.rir}` : null, s.notes].filter(Boolean).join(" · ")}</p>}
+                      {(s.rpe || s.rir !== null || (s.notes && !sharedNote(it.sets))) && <p className="wk-set__hint meta">{[s.rpe ? `RPE ${s.rpe}` : null, s.rir !== null ? `RIR ${s.rir}` : null, sharedNote(it.sets) ? null : s.notes].filter(Boolean).join(" · ")}</p>}
                     </div>
                   );
                 })}
@@ -221,7 +228,10 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
                   {!locked && it.hasAlternatives && !it.sets.some(s => s.completed || s.weightEntered || amount(s) !== null) &&
                     <SwapDialog sessionId={initial.sessionId} item={it} onSwap={exerciseId => enqueue({ type: "swap", item_id: it.id, exercise_id: exerciseId })} />}
                   {initial.bonuses.items.length>0 && it.kind!=="bonus" && <a href="#bonus-t" className="btn btn--sm btn--quiet">תרגילי בונוס</a>}
+                  {!offline && <button type="button" id={`ask-${it.id}`} className="btn btn--sm btn--quiet" aria-expanded={noting === it.id} onClick={() => setNoting(noting === it.id ? null : it.id)}><Icon name="chat" />הערה לאור<span className="sr-only"> על {it.name}</span></button>}
                 </div>
+                <NotesSent notes={notes(it)} />
+                {noting === it.id && <NoteForm key={it.id} sessionId={initial.sessionId} itemId={it.id} name={it.name} notice={chatNotice} onSent={wrote(it)} onClose={() => setNoting(null)} />}
               </article>
             ))}
           </section>
@@ -249,7 +259,7 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
         </div>
       <div className="wk-timer" role="region" aria-label="טיימר מנוחה">
         <span className="wk-timer__time num" role="timer"><bdi>{fmt(timer.left)}</bdi></span>
-        <span className="wk-timer__label" aria-live="polite">{timer.left === 0 && timer.wasRunning ? "המנוחה הסתיימה" : <>מנוחה · מתוכנן <bdi className="num">{fmt(timer.planned)}</bdi></>}</span>
+        <span className="wk-timer__label" aria-live="polite">{timer.left === 0 && timer.wasRunning ? "המנוחה הסתיימה" : <>מנוחה<span className="wk-timer__dot"> · </span><span className="wk-timer__plan">מתוכנן <bdi className="num">{fmt(timer.planned)}</bdi></span></>}</span>
         <button className="btn btn--sm btn--accent" disabled={!timer.planned} onClick={timer.toggle} aria-pressed={timer.running}><Icon name={timer.running ? "pause" : "play"} />{timer.running ? "עצירה" : "הפעלה"}</button>
         <button className="iconbtn wk-timer__reset" onClick={timer.reset} aria-label="איפוס טיימר"><Icon name="reset" /></button>
       </div>
@@ -453,6 +463,7 @@ function Finished({ relationshipId, notice, workout, state, done, total, onHome,
     summary(workout.calendarWorkoutId).then((s) => { if (here) setSum(s); }).catch(() => {}).finally(() => { if (here) setWaiting(false); });
     return () => { here = false; };
   }, [fresh, workout.calendarWorkoutId]);
+  const [sent, setSent] = useState<Record<string, ExerciseNote[]>>({}), [noting, setNoting] = useState<string | null>(null);
   const quiet = pain || !!sum?.pain, words = sum?.week && weekText(sum.week.now, "now");
   return (
     <div className="wk-fin">
@@ -499,6 +510,10 @@ function Finished({ relationshipId, notice, workout, state, done, total, onHome,
                 </li>
               ))}
             </ul>
+            <NotesSent notes={[...item.notes ?? [], ...sent[item.id] ?? []]} />
+            {noting === item.id ? <NoteForm sessionId={workout.sessionId} itemId={item.id} name={item.name} notice={notice} onClose={() => setNoting(null)}
+              onSent={(n) => { setSent((all) => ({ ...all, [item.id]: [...all[item.id] ?? [], n] })); setNoting(null); }} />
+              : <button type="button" className="btn btn--sm btn--quiet wk-rec__ask" onClick={() => setNoting(item.id)}><Icon name="chat" />הערה לאור<span className="sr-only"> על {item.name}</span></button>}
           </section>
         ))}</div>
       </details>

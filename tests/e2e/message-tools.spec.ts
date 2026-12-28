@@ -30,17 +30,23 @@ test("a workout and an exercise are chosen in the conversation and open for both
   await rpc(coach.client, "save_exercise_v1", { p_id: foreign, p_name: "תרגיל שלא בתוכנית", p_category: "גב", p_equipment: [], p_instructions: "", p_notes: "הערה פנימית" });
   await login(page, coach);
   await page.goto("/coach/messages/" + id);
-  await page.getByRole("button", { name: "צירוף אימון או תרגיל" }).click();
+  await page.getByRole("button", { name: "צירוף אימון, תרגיל או הערה" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("checkbox")).toHaveCount(3);
+  const choice = (name: string | RegExp) => dialog.locator(".chat__opt").filter({ hasText: name });
+  await expect(choice(/./)).toHaveCount(1);
+  await dialog.getByRole("button", { name: "תרגילים" }).click();
+  await expect(choice(/./)).toHaveCount(2);
   await expect(dialog).not.toContainText("תרגיל שלא בתוכנית");
   // Layout only: the contrast check also measures the dimmed page behind the window.
   await reflow(page, "choose a workout or an exercise");
   await dialog.getByRole("searchbox").fill("סקוואט");
-  await dialog.getByRole("checkbox", { name: "סקוואט בדיקה" }).check();
-  await dialog.getByRole("searchbox").fill("");
-  await dialog.getByRole("checkbox", { name: /אימון בדיקה A/ }).check();
-  await dialog.getByRole("button", { name: /אישור · 2/ }).click();
+  // One press attaches and goes back to the message.
+  await choice("סקוואט בדיקה").click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator("#chat-body")).toBeFocused();
+  await page.getByRole("button", { name: "צירוף אימון, תרגיל או הערה" }).click();
+  await dialog.getByRole("button", { name: "אימונים" }).click();
+  await choice(/אימון בדיקה A/).click();
   const attached = page.getByRole("list", { name: "מצורף להודעה" });
   await expect(attached.getByRole("listitem")).toHaveCount(2);
 
@@ -55,7 +61,7 @@ test("a workout and an exercise are chosen in the conversation and open for both
   const sent = page.locator(".chat__msg.is-mine");
   await expect(sent).toHaveCount(1);
   await expect(attached).toHaveCount(0);
-  await expect(sent.getByRole("link", { name: /אימון בדיקה A/ })).toHaveAttribute("href", `/coach/clients/${id}?tab=training`);
+  await expect(sent.getByRole("link", { name: /אימון בדיקה A/ })).toHaveAttribute("href", `/coach/clients/${id}?tab=training&workout=${work.calendarId}#record`);
   await review(page, "a message with a workout");
 
   const ctx = await browser.newContext({ ...test.info().project.use });
@@ -75,8 +81,8 @@ test("a workout and an exercise are chosen in the conversation and open for both
   await client.goto("/app/messages");
   await expect(got).toContainText("שימי לב לזה היום");
   await expect(got.getByRole("link")).toHaveCount(0);
-  await client.getByRole("button", { name: "צירוף אימון או תרגיל" }).click();
-  await expect(client.getByRole("dialog").getByRole("checkbox")).toHaveCount(2);
+  await client.getByRole("button", { name: "צירוף אימון, תרגיל או הערה" }).click();
+  await expect(client.getByRole("dialog").locator(".chat__opt")).toHaveCount(2);
   await expect(client.getByRole("dialog")).not.toContainText("הערה פנימית");
   await ctx.close();
 });

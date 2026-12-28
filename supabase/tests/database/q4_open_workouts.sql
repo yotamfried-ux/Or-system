@@ -89,7 +89,7 @@ select ok((select missed_at is null from calendar_workouts where id=pg_temp.w(6)
 
 -- Lists.
 reset role;
-select is(or_private.calendar_item_name(null,null),'אימון עם אור','it has a name');
+select is(or_private.calendar_item_name(null,null),'אימון פרונטלי','it has a name');
 select is((select count(*) from calendar_workouts where assignment_id is null and scheduled_at < now()),2::bigint,'two are behind us');
 do $$ begin perform pg_temp.actor(1); end $$;
 do $$ begin perform or_private.calendar_book_open(array[pg_temp.w(7)],pg_temp.id(2,2),array[pg_temp.at(9,'18:00')],60,false); perform pg_temp.passed(pg_temp.w(7), pg_temp.at(-4)); end $$;

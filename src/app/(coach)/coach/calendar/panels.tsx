@@ -186,7 +186,7 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
   const book = (at = when, force = 0) => {
     if (group) return send(() => bookGroup({ requestId, label, date: at.day, time: at.time, minutes: at.minutes, people: joining, signUp, force }), `נקבע: ${label.trim()}, ${short(at.day)}, ${at.time}${joining.length ? `, ${joining.length === 1 ? "משתתפת אחת" : `${joining.length} משתתפות`}` : ""}`);
     if (!person) return;
-    const name = free ? "אימון עם אור" : chosen.workouts.find((w) => w.key === key)?.name ?? "";
+    const name = free ? "אימון פרונטלי" : chosen.workouts.find((w) => w.key === key)?.name ?? "";
     send(() => bookWorkout({ requestId, rel: person.rel, assignmentId: free ? null : chosen.id, workoutKey: free ? null : key, date: at.day, time: at.time || null, kind: coach, minutes: at.minutes, weeks, force: force > 0 }),
       weeks > 1 ? `נקבעו ${weeks} אימונים: ${person.name}, ${name}` : `נקבע: ${person.name}, ${name}, ${short(at.day)}${at.time ? `, ${at.time}` : ""}`);
   };
@@ -201,10 +201,10 @@ export function NewPanel({ draft, rules, close, done }: { draft: Draft; rules: R
           <fieldset className="cal-people"><legend className="sr-only">עם מי</legend>{list?.map((p) => <label key={p.rel}><input type="radio" name="nw-who" required checked={false} onChange={() => { byHand.current = true; choose(p); }} /><bdi>{p.name}</bdi></label>)}</fieldset>
           <span className="meta" role="status">{!list ? failed ? "" : "טוענת…" : !list.length ? "לא נמצאה מתאמנת בשם הזה." : list.length === 25 ? "מוצגות 25 הראשונות. אפשר לחפש לפי שם." : ""}</span></div>}
       {(group || person) && <WhenFields id="nw" when={when} set={(w) => { setWhen(w); clear(); }} rules={rules} optional={!group && coach === "self"} disabled={pending} />}
-      {!group && person && !person.programs.length && <p className="meta">אין לה תוכנית, ולכן האימון יופיע בשם ״אימון עם אור״. <Link href={`/coach/clients/${person.rel}?tab=training`}>לשיוך תוכנית</Link></p>}
+      {!group && person && !person.programs.length && <p className="meta">אין לה תוכנית, ולכן האימון יופיע בשם ״אימון פרונטלי״. <Link href={`/coach/clients/${person.rel}?tab=training`}>לשיוך תוכנית</Link></p>}
       {!group && person && person.programs.length > 0 && <>
         {person.programs.length > 1 && <div className="field"><label htmlFor="nw-p">תוכנית</label><select id="nw-p" className="select" value={program} disabled={pending} onChange={(e) => { const next = person.programs.find((p) => p.id === e.target.value); setProgram(e.target.value); setKey(following(next?.workouts ?? [], next?.last?.key)); }}>{person.programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>}
-        <div className="field"><label htmlFor="nw-k">אימון</label><select id="nw-k" className="select" value={key} disabled={pending} onChange={(e) => setKey(e.target.value)}>{chosen?.workouts.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}<option value="">אימון עם אור, בלי תוכנית</option></select></div>
+        <div className="field"><label htmlFor="nw-k">אימון</label><select id="nw-k" className="select" value={key} disabled={pending} onChange={(e) => setKey(e.target.value)}>{chosen?.workouts.map((w) => <option key={w.key} value={w.key}>{w.name}</option>)}<option value="">אימון פרונטלי, בלי תוכנית</option></select></div>
         </>}
       {!group && person && <div className="field"><label htmlFor="nw-w">חזרה</label><select id="nw-w" className="select" value={weeks} disabled={pending} onChange={(e) => setWeeks(Number(e.target.value))}>
         <option value={1}>פעם אחת</option>{[2, 4, 6, 8, 12].map((n) => <option key={n} value={n}>כל שבוע, {n} שבועות</option>)}</select></div>}

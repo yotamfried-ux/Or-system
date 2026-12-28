@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Icon } from "@/components/ui/icons";
 import { Meter } from "@/components/ui/meter";
 import { MetricView } from "@/components/ui/metric-view";
@@ -18,8 +19,9 @@ function Change({ rows, metric, label }: { rows: MetricRow[]; metric: MetricKey;
     : <><b className="cpv-none">אין</b><span>עוד לא נרשם</span></>}</dd></div>;
 }
 
-const NoteList = ({ notes }: { notes: Note[] }) => <ul className="cpv-notes">{notes.map((n, i) => <li key={i} className={n.pain ? "is-urgent" : undefined}>
-  <p>{n.text}</p><span className="meta">{n.pain && <Icon name="alert" size={14} />}{n.from} · {dateText(n.on)}</span></li>)}</ul>;
+const NoteList = ({ id, notes }: { id: string; notes: Note[] }) => <ul className="cpv-notes">{notes.map((n, i) => <li key={i} className={n.pain ? "is-urgent" : undefined}>
+  <p>{n.text}</p><span className="meta">{n.pain && <Icon name="alert" size={14} />}{n.from} · {dateText(n.on)}</span>
+  {n.note && <Link className="btn btn--sm btn--quiet" href={`/coach/messages/${id}?note=${n.note}`}>תשובה<span className="sr-only"> להערה על {n.from}</span></Link>}</li>)}</ul>;
 
 /** The progress of one trainee in one screen: three numbers, the line over time, the tape, the weights, and what was written. */
 export async function ProgressView({ id }: { id: string }) {
@@ -50,9 +52,9 @@ export async function ProgressView({ id }: { id: string }) {
             {strength.length > 6 && <details className="ct-more"><summary>עוד <bdi className="num">{strength.length - 6}</bdi></summary><Strengths items={strength.slice(6)} today={today} /></details>}</>}</section>
       </div>
       <section className="panel cpv-said" aria-labelledby="cpv-w"><h2 id="cpv-w">מה נכתב לך</h2>
-        {notes.length === 0 ? <p className="muted">הערות ממדידות, משאלונים ומדיווחי כאב יופיעו כאן.</p> : <>
-          <NoteList notes={notes.slice(0, OPEN)} />
-          {notes.length > OPEN && <details className="ct-more"><summary>עוד <bdi className="num">{notes.length - OPEN}</bdi></summary><NoteList notes={notes.slice(OPEN)} /></details>}</>}</section>
+        {notes.length === 0 ? <p className="muted">הערות על תרגילים, ממדידות, משאלונים ומדיווחי כאב יופיעו כאן.</p> : <>
+          <NoteList id={id} notes={notes.slice(0, OPEN)} />
+          {notes.length > OPEN && <details className="ct-more"><summary>עוד <bdi className="num">{notes.length - OPEN}</bdi></summary><NoteList id={id} notes={notes.slice(OPEN)} /></details>}</>}</section>
     </div>
   );
 }

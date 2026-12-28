@@ -22,7 +22,7 @@ async function booked(db: PoolClient, where: string, order: "asc" | "desc", valu
     select c.id, c.scheduled_at, c.state, c.revision::int, c.kind, c.has_time, c.workout_key as key, c.assignment_id is null as open, c.missed_at is not null as missed, c.move_from as asked,
       a.id is not null and a.ended_at is null as current,
       case when c.state='planned' and c.scheduled_at>now() then c.move_state end as move,
-      coalesce((select w->>'name' from jsonb_array_elements(a.workouts) w where w->>'key'=c.workout_key limit 1),'אימון '||c.workout_key,'אימון עם אור') as label,
+      coalesce((select w->>'name' from jsonb_array_elements(a.workouts) w where w->>'key'=c.workout_key limit 1),'אימון '||c.workout_key,'אימון פרונטלי') as label,
       coalesce((select true from public.group_session_participants g where g.calendar_workout_id=c.id and g.removed_at is null limit 1),false) as grouped
     from visible c left join used a on a.id=c.assignment_id
     order by c.scheduled_at ${order}, c.id ${order}`, values)).rows;
@@ -33,15 +33,20 @@ const freezesBetween = async (db: PoolClient, id: string, from: string, before: 
   select f.starts_on::text, f.ends_on::text from public.membership_freezes f join public.memberships m on m.id=f.membership_id
   where m.relationship_id=$1 and f.cancelled_at is null and f.starts_on<$3::date and f.ends_on>$2::date order by f.starts_on`, [id, from, before])).rows;
 
-export type Week = { start: string; workouts: Booked[]; freezes: FreezeDays[]; progress: WeekProgress };
+/** Frontal is a workout with Or, online is one that is done alone. */
+export type Way = "online" | "frontal";
+export const wayOf = (r: Pick<Booked, "kind">): Way => r.kind === "self" ? "online" : "frontal";
+/** `both`: from this week on there are workouts of both ways, so it makes sense to choose between them. */
+export type Week = { start: string; both: boolean; workouts: Booked[]; freezes: FreezeDays[]; progress: WeekProgress };
 /** One week from its Sunday: the workouts, the freezes, and what counts. */
 export const readWeek = (id: string, start: string): Promise<Week> => read(async (db) => {
   const before = addDaysIso(start, 7);
-  const [workouts, freezes] = await Promise.all([
+  const [workouts, freezes, { rows: [{ both }] }] = await Promise.all([
     booked(db, "scheduled_at>=$2 and scheduled_at<$3", "asc", [id, localMidnightUtc(start), localMidnightUtc(before)], 200),
     freezesBetween(db, id, start, before),
+    db.query<{ both: boolean }>("select count(distinct kind='self')=2 as both from public.calendar_workouts where relationship_id=$1 and scheduled_at>=$2 and state<>'cancelled'", [id, localMidnightUtc(start)]),
   ]);
-  return { start, workouts, freezes, progress: weekProgress(workouts, freezes, start, localDate(new Date())) };
+  return { start, both, workouts, freezes, progress: weekProgress(workouts, freezes, start, localDate(new Date())) };
 });
 
 /** The last `count` weeks up to the one that begins on `start`, oldest first, for a row of suns. */
@@ -74,10 +79,12 @@ export const readGroups = () => read(myGroups);
 
 const SIZE = 25;
 export type Listed = { rows: Booked[]; more: boolean };
+/** Fixed days fill twelve weeks ahead, so a page of what is ahead is short. */
+const AHEAD = 8;
 /** What is booked from `from` on. */
-export const readLater = (id: string, from: string, page: number): Promise<Listed> => read(async (db) => {
-  const rows = await booked(db, "scheduled_at>=$2 and state not in ('completed','partial')", "asc", [id, localMidnightUtc(from)], SIZE + 1, (page - 1) * SIZE);
-  return { rows: rows.slice(0, SIZE), more: rows.length > SIZE };
+export const readLater = (id: string, from: string, page: number, way?: Way): Promise<Listed> => read(async (db) => {
+  const rows = await booked(db, `scheduled_at>=$2 and state not in ('completed','partial')${way ? ` and kind${way === "online" ? "=" : "<>"}'self'` : ""}`, "asc", [id, localMidnightUtc(from)], AHEAD + 1, (page - 1) * AHEAD);
+  return { rows: rows.slice(0, AHEAD), more: rows.length > AHEAD };
 });
 /** What is behind. A workout that was completed belongs here also when it was done before its time. */
 export const readHistory = (id: string, page: number): Promise<Listed> => read(async (db) => {

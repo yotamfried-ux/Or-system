@@ -9,7 +9,10 @@ const toIso = (v: Date | string): string => (v instanceof Date ? v.toISOString()
 
 export type WorkoutSet = { weightEntered: boolean; ordinal: number; prescribedReps: number | null; prescribedRepsMax?: number | null; prescribedSeconds?: number | null; restSeconds: number; rpe: number | null; rir: number | null; notes: string | null; weightKg: number | null; reps: number | null; seconds?: number | null; completed: boolean };
 type Coaching = {id:string; name_en:string;category:string;muscles:string;key_points:string;common_mistakes:string};
+/** What the trainee already wrote to Or about this exercise in this workout. */
+export type ExerciseNote = { id: string; text: string };
 export type WorkoutItem = {
+  notes?: ExerciseNote[];
   coaching?:Coaching;
   id: string; groupOrder: number; exerciseOrder: number; groupType: "regular" | "superset" | "triset" | "drop_set" | "giant_set"; kind: "prescribed" | "bonus";
   exerciseId: string; prescribedExerciseId: string; name: string; instructions: string; sets: WorkoutSet[];
@@ -23,7 +26,7 @@ export type LoadedWorkout = {
   title: string; scheduledAt: string; items: WorkoutItem[]; bonuses: WorkoutChoices;
 };
 
-const OPEN_NAME = "אימון עם אור";
+const OPEN_NAME = "אימון פרונטלי";
 export type WorkoutChoices = { items:{id:string;name:string}[]; more:boolean };
 export async function workoutChoices(client:PoolClient,sessionId:string,itemId:string|null,page:number):Promise<WorkoutChoices> {
   const size=10;
@@ -96,7 +99,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
       };
     }
 
-    const [calR, itemsR, setsR] = await Promise.all([
+    const [calR, itemsR, setsR, notesR] = await Promise.all([
       client.query<{ id: string; scheduled_at: Date | string; workout_key: string; assignment_id: string }>(
         "select id, scheduled_at, workout_key, assignment_id from calendar_workouts where id = $1 limit 1",
         [calendarWorkoutId],
@@ -134,6 +137,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
         "select item_id, ordinal, prescribed_reps, prescribed_reps_max, prescribed_seconds, seconds, rest_seconds, rpe, rir, notes, weight_kg, weight_entered, reps, completed from workout_sets where session_id = $1 order by ordinal asc",
         [s.id],
       ),
+      client.query<ExerciseNote & { item_id: string }>("select id, item_id, body as text from exercise_notes where session_id = $1 order by created_at, id", [s.id]),
     ]);
 
     const cal = calR.rows[0];
@@ -218,6 +222,7 @@ export async function loadWorkout(calendarWorkoutId: string): Promise<LoadedWork
             reps: x.reps,
             completed: x.completed,
           })),
+        notes: notesR.rows.filter((n) => n.item_id === it.id).map(({ id, text }) => ({ id, text })),
         previous: prior.get(it.id) ?? null,
         best: best.get(it.exercise_id) ?? null,
         hasAlternatives: swappable.has(it.id),

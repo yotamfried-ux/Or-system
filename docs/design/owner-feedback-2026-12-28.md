@@ -32,6 +32,10 @@ Status: the visual proposal was **approved** on 28.12.2026. It is built in five 
 - **Two calendars.** פרונטלי has hours, and it is where שיבוץ אימון books. אונליין is filled by the programs and has no hours. One press moves between them, the design is the same, and every link opens the calendar its workout stands in.
 - Whoever trains online and has no next workout is sent to the days of the program, and not to a booking.
 
-## Not decided yet
+## A trainee's note about an exercise (approved by the owner on 2026-12-28)
 
-- Whether to keep a note that a trainee writes about one exercise. It is new personal data, so it needs the owner's approval before part 4.
+- A trainee writes to Or about one exercise, in the workout and after it. The note is kept (`exercise_notes`) so that Or can read it and answer.
+- It reaches Or on the home page ("דורש טיפול"), in the workout and in the trainee's progress. "תשובה" opens the conversation with the note attached, and sending the answer ends the wait.
+- In a conversation one press attaches a note, a workout or an exercise.
+- One wording on both sides: "פרונטלי" is a workout with Or, "אונליין" is a workout that is done alone. A workout without a program is called "אימון פרונטלי".
+- A trainee who has both kinds chooses between them at the top of the week. What is ahead is shown eight at a time, because fixed days fill twelve weeks.

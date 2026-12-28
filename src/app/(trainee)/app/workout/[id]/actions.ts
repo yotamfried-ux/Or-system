@@ -15,7 +15,7 @@ export async function reportPain(calendarWorkoutId: string, notes: string, opera
 
 import { asUser, readPage } from "@/server/trainee";
 import { z } from "zod";
-import { loadWorkout, workoutChoices } from "@/lib/workout/load";
+import { loadWorkout, workoutChoices, type ExerciseNote } from "@/lib/workout/load";
 import type { QueuedOp } from "@/lib/workout/queue";
 import { requireService } from "@/lib/session";
 import { workoutSummary } from "@/server/workout-summary";
@@ -42,6 +42,17 @@ export async function summary(calendarWorkoutId:string) {
     const workout = await loadWorkout(id);
     return "sessionId" in workout ? workoutSummary(workout, relationshipId) : null;
   }) : null;
+}
+
+/** What the trainee writes to Or about one exercise. The operation id belongs to one text, so a repeated press saves it once. */
+export async function noteExercise(sessionId: string, itemId: string, body: string, operationId: string): Promise<ActionResult<ExerciseNote>> {
+  await requireService();
+  const text = body.trim();
+  if (![sessionId, itemId, operationId].every((x) => z.uuid().safeParse(x).success) || !text || text.length > 1000) return toActionError({ message: "invalid_exercise_note" });
+  try {
+    const id = await asUser(async (db) => (await db.query<{ id: string }>("select or_private.write_exercise_note($1,$2,$3,$4) id", [operationId, sessionId, itemId, text])).rows[0].id);
+    return { ok: true, data: { id, text } };
+  } catch (error) { return toActionError(error as { code?: string; message?: string }); }
 }
 
 export async function choices(sessionId:string,itemId:string|null,page:number) {

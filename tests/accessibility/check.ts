@@ -56,11 +56,19 @@ async function checkOverflow(page:Page,label:string,squeezed=false) {
   expect.soft(delta,label).toBeLessThanOrEqual(1);
 }
 
+/** Icons and round buttons keep their size when a row is short of room. */
+const squashed=(page:Page)=>page.evaluate(()=>[...document.querySelectorAll<HTMLElement|SVGElement>(".btn > svg[width], .iconbtn")].flatMap(el=>{
+  const r=el.getBoundingClientRect(); if(!r.width&&!r.height) return [];
+  const want=el instanceof SVGElement?Number(el.getAttribute("width")):r.height;
+  return r.width<want-1?[`${el.closest(".btn,.iconbtn")!.getAttribute("aria-label")??el.closest(".btn,.iconbtn")!.textContent}: ${Math.round(r.width)} of ${Math.round(want)}`]:[];
+}));
+
 export async function reflow(page:Page,label:string) {
   const original=page.viewportSize();
   for(const width of widths) {
     await page.setViewportSize({width,height:844});
     await checkOverflow(page,label+" "+width,width>=375);
+    expect.soft(await squashed(page),label+" "+width+" squashed icons").toEqual([]);
   }
   await page.setViewportSize({width:320,height:256});
   await checkOverflow(page,label+" 400%-equivalent");
