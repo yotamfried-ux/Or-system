@@ -156,3 +156,10 @@ All observations below are from live commands, API responses, and GitHub Actions
 - Full `deploy.yml` run on `or-system-runtime` (will run automatically when PR #122 merges to `main`).
 - Recipient confirmation of alert emails (Task 4).
 - Policies P1–P26, M1–M7, D1–D27, B1–B6; gaps 10–15, 17, 18; PRs 73 and 74.
+
+### Task 7 verification (2026-12-28)
+- PR #122 merged automatically at `2026-12-28T12:08:28Z` (secret-scan, nalyze, ast-and-build, postgres-and-integration, ci-summary all `SUCCESS`).
+- Created GitHub ruleset `30701688` (`Protect main`, enforcement `active`): PR required (0 approving reviews), required checks `secret-scan`, `fast-and-build`, `postgres-and-integration`, block force-push & deletion. Undo: `gh api --method DELETE repos/yotamfried-ux/or-system/rulesets/30701688`
+- Direct push to `main` refused by rule: `GH013: Repository rule violations found for refs/heads/main. - Changes must be made through a pull request. - 3 of 3 required status checks are expected.`
+- This docs-only PR tests that all 3 required checks report and allow merging under the ruleset.
+
