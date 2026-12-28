@@ -1,4 +1,5 @@
 import { itemHref } from "./calendar";
+import { wayOf } from "./price";
 import { addDaysIso, formatDate, formatShortDate, localDate, workoutTime } from "./dates";
 
 /** Every threshold of the "who to contact" list. Days are calendar days in Israel. */
@@ -193,7 +194,7 @@ function booking(_: string, key: string | null): { text: string; step: Step } {
   // booking:<workout>:<revision>:<old time>:<new time>
   const [from, to] = (key ?? "").split(":").slice(3).map((t) => new Date(Number(t) * 1000));
   if (!from) return { text: "אימון שינה מועד", step: ["/coach/calendar", "ללוח השנה"] };
-  return { text: to ? `הזמן של אימון השתנה: מ${slot(from)} ל${slot(to)}` : `אימון בוטל: ${slot(from)}`, step: [`/coach/calendar?w=${localDate(to ?? from)}`, "ללוח השנה"] };
+  return { text: to ? `הזמן של אימון השתנה: מ${slot(from)} ל${slot(to)}` : `אימון בוטל: ${slot(from)}`, step: [itemHref(subject(key), to ?? from), "ללוח השנה"] };
 }
 
 /** The same alert while the new time waits for an answer. */
@@ -236,9 +237,10 @@ export function situationOf(p: Person, facts: ContactFacts, owner: boolean, now 
   if (why) return why;
   for (const [kind, x] of Object.entries(LATE)) if (more.alerts.some(([k]) => k === kind) && !put(x.rule)) return say(x.rule, "todo", x.text, steps.message(id));
   if (frozen) return say("frozen", "wait", `בהקפאה, חזרה ב־${formatShortDate(frozen[1])}`, steps.membership(id));
-  if (!more.booked) return say("unbooked", "todo", active ? "לא נקבע אימון הבא" : `${begins}, ועוד לא נקבע אימון`, steps.book(id));
+  // Who trains online gets the dates from the days of the program; who trains with the coach gets them in the calendar.
+  if (!more.booked) return say("unbooked", "todo", active ? "לא נקבע אימון הבא" : `${begins}, ועוד לא נקבע אימון`, wayOf(more.tier) === "online" ? [`/coach/programs/for/${id}`, "בחירת ימים בתוכנית"] : steps.book(id));
   const time = workoutTime(more.booked.at), when = localDate(more.booked.at) === today ? `היום, ${time}` : `${day(more.booked.at)}, ${time}`;
   const past = p.workouts.filter(([d]) => d < today).at(-1);
   return say("booked", "ok", !p.lastDone ? `האימון הראשון: ${when}` : past && !past[1] ? `האימון האחרון לא נרשם. הבא: ${when}` : `הכול לפי התוכנית. האימון הבא: ${when}`,
-    [`/coach/calendar?view=day&w=${localDate(more.booked.at)}`, "ללוח השנה"]);
+    [`/coach/calendar?view=day&w=${localDate(more.booked.at)}${more.booked.alone ? "&way=online" : ""}`, "ללוח השנה"]);
 }

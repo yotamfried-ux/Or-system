@@ -18,7 +18,7 @@ function Change({ rows, metric, label }: { rows: MetricRow[]; metric: MetricKey;
     : <><b className="cpv-none">אין</b><span>עוד לא נרשם</span></>}</dd></div>;
 }
 
-const NoteList = ({ notes }: { notes: Note[] }) => <ul className="cpv-notes">{notes.map((n, i) => <li key={i} className={n.pain ? "is-pain" : undefined}>
+const NoteList = ({ notes }: { notes: Note[] }) => <ul className="cpv-notes">{notes.map((n, i) => <li key={i} className={n.pain ? "is-urgent" : undefined}>
   <p>{n.text}</p><span className="meta">{n.pain && <Icon name="alert" size={14} />}{n.from} · {dateText(n.on)}</span></li>)}</ul>;
 
 /** The progress of one trainee in one screen: three numbers, the line over time, the tape, the weights, and what was written. */

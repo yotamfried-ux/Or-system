@@ -21,7 +21,7 @@ export async function addExercises(page: Page, names: string[], how: string | Re
   await openPicker(page);
   for (const name of names) {
     await page.locator("#pp-q").fill(name);
-    await page.locator(".pp-one").filter({ hasText: name }).first().click();
+    await page.locator(".pp-list .pp-ck").and(page.getByRole("checkbox", { name })).first().check();
   }
   await page.locator(".pp-foot").getByRole("button", { name: how }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);

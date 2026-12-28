@@ -4,7 +4,7 @@ import { attempt } from "@/lib/attempt";
 import { formatDate, workoutTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import type { Sending } from "@/server/programs";
-import { besideLetter } from "@/lib/programs/model";
+import { besideLetter, daysText } from "@/lib/programs/model";
 import { loadSending, sendDraft } from "../../actions";
 import { countOf } from "./builder";
 import type { Doc } from "./use-draft";
@@ -36,7 +36,7 @@ export function Send({ trainee, doc, rename, flush, revision, sent, back }: {
   });
   const moved = impact?.booked.filter((w) => w.matches).length ?? 0, kept = impact?.booked.filter((w) => !w.matches) ?? [];
   return <form className="stack" onSubmit={(e) => { e.preventDefault(); confirm(); }}>
-    <ul className="pp-sum">{doc.workouts.map((w) => <li key={w.uid}><span className="pp-sum__l"><bdi>{w.key}</bdi></span><b>{besideLetter(w.name, w.key)}</b><span className="meta">{countOf(w) === 1 ? "תרגיל אחד" : `${countOf(w)} תרגילים`}</span></li>)}</ul>
+    <ul className="pp-sum">{doc.workouts.map((w) => <li key={w.uid}><span className="pp-sum__l"><bdi>{w.key}</bdi></span><b>{besideLetter(w.name, w.key)}</b><span className="meta">{countOf(w) === 1 ? "תרגיל אחד" : `${countOf(w)} תרגילים`}{w.days?.length ? ` · ${daysText(w.days)}` : ""}</span></li>)}</ul>
     <div aria-live="polite" className="stack-sm">{!impact ? !problem && <p className="meta">בודקים מה משתנה…</p> : <>
       {impact.replaces.length > 0 && <div className="banner banner--info"><Icon name="info" /><span>מחליפה את {impact.replaces.map((a, i) => <span key={a.id}>{i > 0 && " ואת "}״<bdi>{a.name}</bdi>״</span>)}. מה שכבר בוצע נשאר בהיסטוריה.
         {moved > 0 && ` ${moved === 1 ? "אימון אחד שנקבע בלוח יעבור לתוכנית החדשה, באותו מועד." : `${moved} אימונים שנקבעו בלוח יעברו לתוכנית החדשה, באותם מועדים.`}`}</span></div>}
@@ -45,7 +45,7 @@ export function Send({ trainee, doc, rename, flush, revision, sent, back }: {
     <div className="field"><label htmlFor="pp-name">שם התוכנית</label><input id="pp-name" className="input" required maxLength={160} value={doc.name} onChange={(e) => rename(e.target.value)} /></div>
     <label className="pp-check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span><b>לשמור גם לשימוש חוזר</b><span className="meta">תופיע ראשונה כשמעתיקים תוכנית למתאמנים אחרים</span></span></label>
     {problem && <p className="banner banner--urgent" role="alert"><Icon name="alert" />{problem}</p>}
-    <div className="pp-dacts"><button className="btn btn--primary" disabled={pending}>{pending ? "שולחים…" : !impact && problem ? "ניסיון נוסף" : <span>שליחה ל<bdi>{trainee.name.split(" ")[0]}</bdi></span>}</button>
+    <div className="pp-dacts"><button className="btn btn--primary" disabled={pending || !impact && !problem}>{pending ? "שולחים…" : !impact && problem ? "ניסיון נוסף" : <span>שליחה ל<bdi>{trainee.name.split(" ")[0]}</bdi></span>}</button>
       <button type="button" className="btn btn--ghost" disabled={pending} onClick={back}>חזרה לעריכה</button></div>
   </form>;
 }

@@ -19,11 +19,14 @@ export function contrastRatio(color:number[],background:number[]) {
 }
 
 async function sample(page:Page,targets:(string|null)[]) {
+  // A picture of the whole page makes the window taller, and an open sheet moves with its edge: its texts would then be
+  // looked for where they no longer are. With a dialog open, only the window itself is pictured.
+  const modal=await page.evaluate(()=>!!document.querySelector('[role="dialog"][data-state="open"]'));
   const screen=async()=>sharp(await page.screenshot({
-    fullPage:true,scale:"css",animations:"disabled",caret:"hide",
+    fullPage:!modal,scale:"css",animations:"disabled",caret:"hide",
   })).removeAlpha().raw().toBuffer({resolveWithObject:true});
   const visible=await screen();
-  const areas=await page.evaluate(selectors=>selectors.map(selector=>{
+  const areas=await page.evaluate(({selectors,left,top})=>selectors.map(selector=>{
     if(!selector) return null;
     const el=document.querySelector(selector);
     if(!(el instanceof HTMLElement)) return null;
@@ -59,9 +62,9 @@ async function sample(page:Page,targets:(string|null)[]) {
     if(!rects.length) return null;
     el.setAttribute("data-audit-contrast","");
     return {tag:el.tagName,color,min:large?3:4.5,rects:rects.map(r=>[
-      r.left+scrollX,r.top+scrollY,r.right+scrollX,r.bottom+scrollY,
+      r.left+left,r.top+top,r.right+left,r.bottom+top,
     ])};
-  }),targets);
+  }),{selectors:targets,...await page.evaluate(still=>still?{left:0,top:0}:{left:scrollX,top:scrollY},modal)});
   const style=await page.addStyleTag({content:`
     [data-audit-contrast],[data-audit-contrast]::placeholder {
       -webkit-text-fill-color:transparent!important;

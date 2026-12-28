@@ -127,9 +127,10 @@ describe("the situation of a trainee", () => {
     expect(now_(none, { tier: null, booked: null }, false).href, "only the owner opens one").toBeUndefined();
     const started = { firstStart: today, start: today, workouts: [], lastDone: null };
     expect(now_({ ...started, program: false }, { booked: null })).toMatchObject({ key: "program", tone: "todo", href: "/coach/programs/for/1" });
-    expect(now_(started, { booked: null })).toMatchObject({ key: "unbooked", tone: "todo", text: "לא נקבע אימון הבא", href: "/coach/calendar?new=1&rel=1" });
+    expect(now_(started, { booked: null })).toMatchObject({ key: "unbooked", tone: "todo", text: "לא נקבע אימון הבא", href: "/coach/programs/for/1" });
+    expect(now_(started, { tier: "personal", booked: null })).toMatchObject({ key: "unbooked", href: "/coach/calendar?new=1&rel=1" });
     expect(now_(started)).toMatchObject({ key: "booked", tone: "ok", text: "האימון הראשון: יום ראשון, 27.12, 07:30" });
-    expect(now_()).toMatchObject({ key: "booked", tone: "ok", text: "הכול לפי התוכנית. האימון הבא: יום ראשון, 27.12, 07:30", href: `/coach/calendar?view=day&w=${at(2)}` });
+    expect(now_()).toMatchObject({ key: "booked", tone: "ok", text: "הכול לפי התוכנית. האימון הבא: יום ראשון, 27.12, 07:30", href: `/coach/calendar?view=day&w=${at(2)}&way=online` });
     expect(now_({}, { booked: { at: today + "T15:00:00Z", alone: false } }).text).toContain("היום, 17:00");
   });
 
@@ -155,7 +156,7 @@ describe("the situation of a trainee", () => {
     expect(now_({ until: at(3) }, { alerts: alerts.slice(0, 1) })).toMatchObject({ key: "message", text: "הודעה מחכה לתשובה", href: "/coach/messages/1" });
     expect(now_({ message: hoursAgo(50) }, { alerts: alerts.slice(0, 1) }).text).toBe("הודעה בלי תשובה כבר יומיים");
     expect(now_({}, { alerts: [["checkin_overdue", null]] }).text).toBe("שאלון המעקב לא מולא במועד");
-    expect(now_({}, { alerts: [["booking_moved", `booking:1:2:${Date.parse(at(1) + "T05:30:00Z") / 1000}:${Date.parse(at(3) + "T05:30:00Z") / 1000}`]] })).toMatchObject({ tone: "todo", href: `/coach/calendar?w=${at(3)}` });
+    expect(now_({}, { alerts: [["booking_moved", `booking:1:2:${Date.parse(at(1) + "T05:30:00Z") / 1000}:${Date.parse(at(3) + "T05:30:00Z") / 1000}`]] })).toMatchObject({ tone: "todo", href: `/coach/calendar?w=${at(3)}&item=1` });
   });
 
   it("says what the trainee has to bring, and turns to the coach when it holds up the rest", () => {

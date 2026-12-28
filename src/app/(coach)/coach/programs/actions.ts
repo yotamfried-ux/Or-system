@@ -9,7 +9,7 @@ import { toActionError, type ActionResult } from "@/lib/rpc";
 import { classifications, fromStored, letter, MAX_SETS, MAX_WORKOUTS, toPayload, validate, type Workout } from "@/lib/programs/model";
 import { lettered } from "@/lib/programs/edit";
 import { parts, splits, type Split } from "@/lib/programs/training";
-import { exerciseChoices, identitiesFor, identityOf, sendingImpact, sources, storedVersion, traineeProgram, type Choice, type SavedDraft, type Sending, type Source } from "@/server/programs";
+import { exerciseChoices, exerciseDetails, identitiesFor, identityOf, sendingImpact, sources, storedVersion, traineeProgram, type Choice, type ExerciseInfo, type SavedDraft, type Sending, type Source } from "@/server/programs";
 
 const gone = { ok: false as const, code: "gone", message: "לא מצאנו את מה שחיפשת. רענני את העמוד." };
 const wrong = { ok: false as const, code: "invalid", message: "אחד הערכים לא תקין או ארוך מדי. בדקו את מה שהוזן ונסו שוב." };
@@ -22,6 +22,7 @@ const uid = z.string().min(1).max(64);
 /** The shape of a draft. Numbers may still be missing or wrong here: a draft is saved while it is being written. */
 const workouts = z.array(z.strictObject({
   uid, id: z.guid().optional(), key: z.string().max(64), name: z.string().max(160), classification: z.enum(classifications.map(([k]) => k) as [string, ...string[]]),
+  days: z.array(z.int().min(0).max(6)).max(7).optional(),
   groups: z.array(z.strictObject({ uid, type: z.enum(["regular", "superset", "triset", "drop_set", "giant_set"]),
     exercises: z.array(z.strictObject({ uid, exercise_id: z.guid(), name: z.string().max(200), sets: z.array(set).min(1).max(MAX_SETS) })).min(1).max(12) })).max(50),
 })).min(1).max(30);
@@ -146,4 +147,12 @@ export async function findExercises(q: string, area: string, page: number): Prom
   await requireCoach();
   const v = search.parse({ q, page });
   return asUser((db) => exerciseChoices(db, v.q, z.string().max(80).parse(area), v.page));
+}
+
+/** How an exercise is done, to look at while choosing it. */
+export async function showExercise(id: string): Promise<ActionResult<ExerciseInfo>> {
+  await requireCoach();
+  if (!isUuid(id)) return gone;
+  try { const found = await asUser((db) => exerciseDetails(db, id)); return found ? { ok: true, data: found } : gone; }
+  catch (error) { return failed(error); }
 }

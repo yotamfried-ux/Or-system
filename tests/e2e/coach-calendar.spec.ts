@@ -44,22 +44,31 @@ test("day, week and month show the same workouts, and a phone week shows all sev
   book(next[2], "12:00", "self");
   await page.goto(`/coach/calendar?view=week&w=${next[3]}`);
   const items = page.locator("[data-entry]");
-  await expect(items).toHaveCount(4);
+  await expect(items).toHaveCount(3);
   if (isMobile) {
     await expect(page.locator(".cal-rows > li")).toHaveCount(7);
     for (const li of await page.locator(".cal-rows > li").all()) await expect(li.locator("> a")).toBeVisible();
   } else await expect(page.locator(".tg__head a")).toHaveCount(7);
-  await expect(page.getByText("הוא אימון שהמתאמנת עושה בעצמה")).toBeVisible();
   await auditState(page, "calendar week"); await reflow(page, "calendar week");
-  await page.getByRole("button", { name: "הבנתי" }).click();
-  await page.reload(); await expect(items).toHaveCount(4);
-  await expect(page.getByText("הוא אימון שהמתאמנת עושה בעצמה")).toHaveCount(0);
+  // One press shows the other calendar: what is done alone, without hours. It stays while the views change, and after a reload.
+  const way = page.getByRole("group", { name: "איזה יומן" });
+  await way.getByRole("button", { name: "אונליין" }).click();
+  await expect(items).toHaveCount(1);
+  await expect(page.locator(".tg__hours")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "אימון חדש" })).toHaveCount(0);
+  await auditState(page, "online calendar week"); await reflow(page, "online calendar week");
+  await page.reload(); await expect(items).toHaveCount(1);
+  await page.getByRole("navigation", { name: "תצוגה" }).getByRole("link", { name: "יום" }).click();
+  await expect(page.locator(".cal-seg [aria-current]")).toHaveText("יום");
+  await expect(way.getByRole("button", { name: "אונליין" })).toHaveAttribute("aria-pressed", "true");
+  await auditState(page, "online calendar day"); await reflow(page, "online calendar day");
+  await way.getByRole("button", { name: "פרונטלי" }).click();
 
   await page.getByRole("navigation", { name: "תצוגה" }).getByRole("link", { name: "חודש" }).click();
   await expect(page.locator(".mo li")).not.toHaveCount(0);
   await auditState(page, "calendar month"); await reflow(page, "calendar month");
   await page.locator(`.mo li > a[href$="w=${next[2]}"]`).click();
-  await expect(items).toHaveCount(2);
+  await expect(items).toHaveCount(1);
   await auditState(page, "calendar day"); await reflow(page, "calendar day");
   await expect(items.filter({ hasText: "17:00" })).toContainText(trainee.name);
   await page.getByRole("link", { name: "היום הבא" }).click();
@@ -94,7 +103,6 @@ test("an empty place opens the panel with its day and hour, and booking can be u
   await expect(form.getByLabel("תאריך")).toHaveValue(next[1]);
   await expect(form.getByLabel("שעה")).toHaveValue("10:00");
   await form.getByRole("radio", { name: "90", exact: true }).check();
-  await form.getByRole("radio", { name: "פרונטלי" }).check();
   await auditState(page, "new workout panel"); await reflow(page, "new workout panel");
   await form.getByRole("button", { name: "קביעת האימון" }).click();
   await expect(panel(page)).toHaveCount(0);
@@ -107,13 +115,14 @@ test("an empty place opens the panel with its day and hour, and booking can be u
 });
 
 test("an overlap says who is there, offers the next free time and may be booked anyway", async ({ page }) => {
-  const { book, relationshipId, people } = await setup(page, 1);
+  const { book, people } = await setup(page, 1);
   book(next[1], "10:00");
   await page.goto(`/coach/calendar?new=1&d=${next[1]}&rel=${people[0].rel}`);
   const form = panel(page).getByRole("form", { name: "אימון חדש" }), send = form.getByRole("button", { name: "קביעת האימון" });
   await expect(form.getByLabel("אימון", { exact: true })).toBeVisible();
+  // What is booked here is with the coach, so nothing asks about it.
+  await expect(form.getByRole("radio", { name: "אונליין" })).toHaveCount(0);
   const count = () => sql(`select count(*) from calendar_workouts where relationship_id='${people[0].rel}' and state='planned'`);
-  await form.getByRole("radio", { name: "פרונטלי" }).check();
   await form.getByLabel("שעה").selectOption("10:30");
   await send.click();
   await expect(form.getByRole("alert")).toContainText("הזמן הזה תפוס אצלך");
@@ -123,14 +132,7 @@ test("an overlap says who is there, offers the next free time and may be booked 
   await form.getByRole("button", { name: "לקבוע ב־11:00" }).click();
   await expect(panel(page)).toHaveCount(0);
   expect(sql(`select to_char(timezone('${TZ}',scheduled_at),'HH24:MI') from calendar_workouts where relationship_id='${people[0].rel}'`)).toBe("11:00");
-  // Alone she needs nobody, so there is no question.
-  await page.goto(`/coach/calendar?new=1&d=${next[1]}&rel=${relationshipId}`);
-  await form.getByRole("radio", { name: "אונליין" }).check();
-  await form.getByLabel("שעה").selectOption("11:15");
-  await send.click();
-  await expect(panel(page)).toHaveCount(0);
   await page.goto(`/coach/calendar?new=1&d=${next[1]}&rel=${people[0].rel}`);
-  await form.getByRole("radio", { name: "פרונטלי" }).check();
   await form.getByLabel("שעה").selectOption("10:15");
   await send.click();
   await form.getByRole("button", { name: "לקבוע בכל זאת" }).click();
@@ -178,6 +180,8 @@ test("in a week a workout is dragged to another day, a series asks what moves, a
   await page.goto(`/coach/calendar?view=week&w=${next[1]}`);
   await page.waitForLoadState("networkidle");
   const drag = async (entry: string, to: string, drop = true) => {
+    // Near the edge of the screen the page moves under the finger, which is not what is checked here.
+    if (isMobile) await page.locator(".cal-rows").evaluate((e) => e.scrollIntoView({ block: "center" }));
     const a = (await page.locator(`[data-entry="${entry}"]`).boundingBox())!, b = (await page.locator(`[data-drop="${to}"]`).last().boundingBox())!;
     const from: [number, number] = [a.x + a.width / 2, a.y + 10], end: [number, number] = [b.x + b.width / 2, isMobile ? b.y + b.height / 2 : a.y + 10];
     if (isMobile) return finger(page, from, end, 500);
@@ -229,12 +233,12 @@ test("a missed workout is booked again, and a cancelled one comes back", async (
   expect(row(planned)).toBe(`planned coach 60 ${next[2]} 16:00`);
 });
 
-test("the filter shows one person or one kind, and stays while the weeks change", async ({ page }) => {
+test("the filter shows one person, and stays while the weeks change", async ({ page }) => {
   const { book, people } = await setup(page, 1);
   book(next[1], "10:00"); book(next[1], "12:00", "self"); const other = book(next[1], "14:00", "coach", people[0].rel); book(addDaysIso(next[1], 7), "15:00");
   await page.goto(`/coach/calendar?view=week&w=${next[1]}`);
   const items = page.locator("[data-entry]");
-  await expect(items).toHaveCount(3);
+  await expect(items).toHaveCount(2);
   await page.locator(".cal-filter button").click();
   await page.getByLabel("של מי").selectOption({ label: people[0].name });
   await page.keyboard.press("Escape");

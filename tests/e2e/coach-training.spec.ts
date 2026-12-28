@@ -49,7 +49,7 @@ test("the coach reads what was planned, what was done and the time before, from 
   await reflow(page, "coach workout record");
   await page.screenshot({ path: test.info().outputPath("record.png"), fullPage: true });
 
-  await page.goto("/coach/calendar");
+  await page.goto("/coach/calendar?way=online");
   await page.locator("[data-entry].is-partial:visible").click();
   await page.getByRole("dialog").getByRole("link", { name: /מה בוצע/ }).click();
   await expect(record).toContainText("42.5");
@@ -84,7 +84,6 @@ test("the calendar warns about a double booking, and a weekly series moves and c
   const form = page.getByRole("form", { name: "אימון חדש" }), dialog = page.getByRole("dialog");
   const fill = async (time: string, weeks: string) => {
     await page.goto(`/coach/calendar?view=day&w=${day(7)}&new=1&d=${day(7)}&rel=${relationshipId}`);
-    await form.getByRole("radio", { name: "פרונטלי" }).check();
     await form.getByLabel("שעה").selectOption(time); await form.getByLabel("חזרה").selectOption(weeks);
     await form.getByRole("button", { name: "קביעת האימון" }).click();
   };
@@ -213,6 +212,7 @@ test("a lost connection leaves the open window with a message, and it opens agai
   const { coach, relationshipId } = await coachAndTrainee();
   const s = await workoutToday(coach, relationshipId);
   const id = await book(coach, s.assignmentId, "A", at(7));
+  sql(`update calendar_workouts set kind='coach' where id='${id}'`);
   await login(page, coach);
   await page.goto(`/coach/calendar?view=day&w=${day(7)}`);
   const dialog = page.getByRole("dialog"), item = page.locator("[data-entry]");

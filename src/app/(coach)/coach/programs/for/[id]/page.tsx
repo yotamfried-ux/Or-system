@@ -6,7 +6,9 @@ import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
 import { defaults, reasonsFor } from "@/server/training";
 import { areasOf, exercisesOf, identityOf, sentOutcome, sources, traineeProgram } from "@/server/programs";
-import { formatDate, formatShortDate, workoutTime, localDate } from "@/lib/dates";
+import { formatDate, formatShortDate, workoutTime } from "@/lib/dates";
+import { itemHref } from "@/lib/calendar";
+import { besideLetter, daysText } from "@/lib/programs/model";
 import { Icon } from "@/components/ui/icons";
 import { UndoProvider } from "@/components/ui/undo-bar";
 import { Start } from "./start";
@@ -42,12 +44,15 @@ export default async function ProgramFor({ params, searchParams }: { params: Pro
       <section className="panel pp-done pp-narrow" role="status" aria-labelledby="pp-done-t">
         <span className="pp-done__tick"><Icon name="check" size={32} /></span>
         <h2 id="pp-done-t">התוכנית של <bdi>{trainee.name}</bdi> מוכנה</h2>
+        {sent.fixed.length > 0 && <><p className="muted">{sent.ahead ? "הימים הקבועים כבר ביומן האונליין, שבוע אחרי שבוע:" : "הימים הקבועים ייכנסו ליומן האונליין כשתהיה חבילה פעילה:"}</p>
+          <ul className="pp-fixed">{sent.fixed.map((w) => <li key={w.key}><b>{besideLetter(w.name, w.key)}</b><span>{daysText(w.days)}</span></li>)}</ul></>}
         <p className="muted">{sent.moved ? <>{one ? "האימון שכבר נקבע בלוח עבר" : `${sent.moved} האימונים שכבר נקבעו בלוח עברו`} לתוכנית החדשה, {one ? "באותו מועד" : "באותם מועדים"}.</>
-          : "נשאר לקבוע מתי מתאמנים. האימונים מופיעים אצל המתאמן/ת אחרי שיש להם מועד בלוח."}</p>
+          : sent.fixed.length === sent.workouts ? "אימון פרונטלי משבצים ביומן, בנפרד." : `${sent.fixed.length ? "לשאר האימונים אין יום קבוע, והם" : "אין בתוכנית ימים קבועים. האימונים"} מופיעים אצל המתאמן/ת אחרי שמשבצים אותם ביומן.`}</p>
         {sent.kept.length > 0 && <div className="banner banner--info pp-done__kept"><Icon name="info" /><div className="stack-sm">
           <span>{sent.kept.length === 1 ? "אימון אחד לא קיים בתוכנית החדשה. הוא נשאר בלוח לפי התוכנית הקודמת, עד שמזיזים או מבטלים אותו:" : `${sent.kept.length} אימונים לא קיימים בתוכנית החדשה. הם נשארו בלוח לפי התוכנית הקודמת, עד שמזיזים או מבטלים אותם:`}</span>
-          <ul className="as-dates">{sent.kept.map((w) => <li key={w.id}><Link href={`/coach/calendar?w=${localDate(w.at)}`}><b>{w.name}</b></Link><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(w.at)}</bdi></span></li>)}</ul></div></div>}
-        <Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}#new`}><Icon name="calendar" />קביעת אימונים בלוח</Link>
+          <ul className="as-dates">{sent.kept.map((w) => <li key={w.id}><Link href={itemHref(w.id, w.at)}><b>{w.name}</b></Link><span className="meta">{formatDate(w.at, { weekday: "short", day: "numeric", month: "numeric" })} · <bdi className="num">{workoutTime(w.at)}</bdi></span></li>)}</ul></div></div>}
+        {sent.ahead > 0 && <Link className="btn btn--primary" href="/coach/calendar?way=online"><Icon name="calendar" />ליומן האונליין</Link>}
+        <Link className={`btn ${sent.ahead ? "btn--quiet" : "btn--primary"}`} href={`/coach/calendar?new=1&rel=${id}#new`}><Icon name="calendar" />שיבוץ אימון פרונטלי</Link>
         <Link className="btn btn--quiet" href="/coach/programs">תוכנית למתאמן אחר</Link>
         <Link className="pp-link" href={`/coach/clients/${id}?tab=training`}><span>לכרטיס של <bdi>{trainee.name}</bdi></span></Link>
       </section></div>;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { copyWorkout, join, lettered, measured, putBack, regroup, split, withCount } from "../src/lib/programs/edit";
-import { besideLetter, groupProblem, toPayload, validate, type Workout } from "../src/lib/programs/model";
+import { copyWorkout, join, lettered, measured, onDay, putBack, regroup, split, withCount } from "../src/lib/programs/edit";
+import { besideLetter, daysText, fromStored, groupProblem, toPayload, validate, type Workout } from "../src/lib/programs/model";
 
 const ex = (n: number, sets = 2) => Array.from({ length: n }, (_, i) => ({ uid: `e${i}`, exercise_id: `00000000-0000-4000-8000-00000000000${i}`, name: `ex${i}`, sets: Array.from({ length: sets }, () => ({ reps: 10 as const, rest_seconds: 60 as const })) }));
 
@@ -85,5 +85,16 @@ describe("changes to a draft", () => {
     expect([["אימון A · רגליים וגב", "A"], ["אימון A", "A"], ["", "B"], ["גוף מלא", "C"], ["אימון Alpha", "A"]].map(([n, k]) => besideLetter(n, k))).toEqual(["רגליים וגב", "אימון A", "אימון B", "גוף מלא", "אימון Alpha"]);
     const w = (key: string, name: string): Workout => ({ uid: key, id: key, key, name, classification: "other", groups: [single(a)] });
     expect(toPayload([w("A", "גוף מלא"), w("B", "גוף מלא "), w("C", "רגליים")]).map((x) => x.name)).toEqual(["אימון A · גוף מלא", "אימון B · גוף מלא", "רגליים"]);
+  });
+  it("keeps the fixed days of a workout in the order of the week, and a copy begins without them", () => {
+    const w: Workout = { uid: "w", id: "w", key: "A", name: "אימון A", classification: "other", groups: [{ uid: "g", type: "regular", exercises: ex(1).map((e) => ({ ...e, sets: [{ reps: 8, rest_seconds: 60 }] })) }] };
+    const twice = onDay(onDay(onDay(w, 4), 0), 1);
+    expect(twice.days).toEqual([0, 1, 4]);
+    expect(onDay(twice, 1).days).toEqual([0, 4]);
+    expect([undefined, [], [1], [4, 0]].map((d) => daysText(d))).toEqual(["", "", "יום ב׳", "ימים א׳, ה׳"]);
+    expect(toPayload([twice])[0].days).toEqual([0, 1, 4]);
+    expect(toPayload([w])[0]).not.toHaveProperty("days");
+    expect(fromStored(toPayload([twice]) as never, () => "u")[0].days).toEqual([0, 1, 4]);
+    expect(copyWorkout(twice).days).toBeUndefined();
   });
 });
