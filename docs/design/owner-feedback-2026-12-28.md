@@ -1,0 +1,27 @@
+# Owner feedback, 28.12.2026: the phone first, and one look for both sides
+
+Status: the visual proposal was **approved** on 28.12.2026. It is built in five parts, and each one is released by itself.
+
+| Part | What | State |
+|---|---|---|
+| 1 | One coach at a time, progress reaches the coach, controls that do not move, Rubik everywhere | live |
+| 2 | Coach side: floating menu, home, trainees, invitations, progress, one pair of words for the way of training | built |
+| 3 | Program building with everything editable in place, fixed weekdays, an exercise opens while choosing, two calendars | next |
+| 4 | Trainee side by the same principles, a workout attached to a message in one press | after 3 |
+| 5 | Hebrew of the exercise library, consistent demonstrations, a check of the whole system on every size | last |
+
+## What was decided
+
+- **Colours.** The main action is sky, every other button is sand without a border, lime marks what is chosen or new. Text stays black and the page background stays as it was. The tokens are `--act`, `--sand`, `--hi` and `--sky` in `src/styles/ds.css`. The landing page keeps its own.
+- **Menu.** It floats at the bottom of the phone, on both sides. On a computer the same names stand at the side, in the same order.
+- **Home.** Four numbers: מתאמנים היום, דורש טיפול, הודעות חדשות, חבילות שנגמרות. Each opens its list in the same place. The week and the first steps stay. The page opens on what waits for her, and otherwise on the day.
+- **Finished workouts** are inside דורש טיפול under a line of their own, and are not part of its number: nothing has to be done about them.
+- **Trainees.** A search, one filter button that says how many filters are on, and a card for each person.
+- **Pending invitations** are counted on the home page, on the menu and in the list, also when there are none.
+- **Progress** has a page of its own, and the same view opens first in the card of each trainee. The card has three parts: התקדמות, תוכנית, פרטים.
+- **Words.** פרונטלי is with Or, אונליין is alone by the program. On the coach side there is no other word for either.
+- **התמדה** is the workouts done out of those whose day has come, in the last four weeks. A workout of today counts once it is done. A partial one does not count as done.
+
+## Not decided yet
+
+- Whether to keep a note that a trainee writes about one exercise. It is new personal data, so it needs the owner's approval before part 4.

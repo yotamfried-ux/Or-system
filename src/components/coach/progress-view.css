@@ -1,0 +1,18 @@
+.cpv { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.cpv h2 { margin-bottom: 12px; }
+.cpv-top { margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cpv-n { display: grid; gap: 6px; align-content: start; padding: 16px; border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--bubble-shadow); }
+.cpv-n--wide { grid-column: 1 / -1; background: var(--sky); }
+.cpv-n--wide .meter { background: var(--surface); }
+.cpv-n dt { font-size: 14px; font-weight: 600; } .cpv-n dd { margin: 0; display: grid; gap: 6px; }
+.cpv-n b { font-size: 34px; font-weight: 700; line-height: 1.05; } .cpv-n b small { font-size: 16px; font-weight: 500; } .cpv-n .cpv-none { font-size: 22px; font-weight: 500; color: var(--ink-3); }
+.cpv-n dd > span:last-child { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+.cpv-side { display: grid; gap: 14px; align-content: start; }
+.cpv-rows, .cpv-notes { list-style: none; margin: 0; padding: 0; }
+.cpv-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); } .cpv-rows li:first-child { border-top: 0; padding-top: 0; }
+.cpv-rows b { font-weight: 600; white-space: nowrap; } .cpv-rows .meta { grid-column: 1 / -1; }
+.cpv-notes { display: grid; gap: 8px; } .cpv-notes li { padding: 12px 14px; border-radius: 16px; background: var(--surface-2); } .cpv-notes p { overflow-wrap: anywhere; white-space: pre-line; }
+.cpv-notes .meta { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; } .cpv-notes .is-pain { background: var(--urgent-soft); } .cpv-notes .is-pain .meta { color: var(--urgent); }
+@media (max-width: 600px) { .cpv .panel { padding: 16px; } }
+@media (min-width: 700px) { .cpv-top { grid-template-columns: 1fr 1fr 1.6fr; } .cpv-n--wide { grid-column: auto; } }
+@media (min-width: 1180px) { .cpv { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } .cpv-top { grid-column: 1 / -1; } .cpv-side { grid-row: 2 / span 2; grid-column: 2; } }

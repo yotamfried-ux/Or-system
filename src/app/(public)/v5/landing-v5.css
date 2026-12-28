@@ -10,6 +10,8 @@
   --canvas: #eef4fc; --surface: #ffffff; --surface-2: #e6effa; --ink: #1a1a1a; --primary: #141819;
   --ink-2: #414852; --ink-3: #5d6673; --line: rgba(20, 24, 25, 0.13); --line-strong: rgba(20, 24, 25, 0.34);
   --hi: #d8e95e; --hi-hover: #cbe042; --sky: #c7dcf7; --sky-soft: #dfecfc; --sky-2: #9dbce5; --mid: #c6d0de; --navy-2: #2b3133;
+  /* The buttons of the lead form keep the colours of the landing page. */
+  --act: #141819; --act-h: #2b3133; --act-ink: #fff; --sand: #ffffff; --sand-h: #e6effa;
   --bubble-shadow: 0 10px 28px -14px rgba(20, 42, 76, 0.16), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
   --shadow: 0 16px 38px -12px rgba(20, 42, 76, 0.18);
   --shadow-sm: 0 1px 2px rgba(20, 42, 76, 0.06), 0 4px 14px rgba(20, 42, 76, 0.05);

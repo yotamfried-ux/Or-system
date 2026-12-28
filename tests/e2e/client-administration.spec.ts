@@ -22,7 +22,7 @@ test("invitations: warning for a known address, list, send again and cancel", as
   const other = await coachAndTrainee();
   await login(page, coach);
   await page.goto("/coach/clients");
-  await expect(page.locator("#invitations")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /הזמנות ממתינות/ })).toContainText("0");
 
   await invite(page, trainee.email.toUpperCase());
   await expect(page.locator("#inv-err")).toContainText("כבר שייכת ללקוחה פעילה");
@@ -39,8 +39,9 @@ test("invitations: warning for a known address, list, send again and cancel", as
   const first = await page.locator("#inv-link").inputValue();
   await page.getByRole("button", { name: "סגירה" }).click();
   await page.reload();
-  const list = page.locator("#invitations");
-  await list.locator("summary").click();
+  const list = page.locator("#invitations"), row = list.locator("li");
+  await page.getByRole("link", { name: "הזמנה אחת ממתינה" }).first().click();
+  await expect(page).toHaveURL(/f=invited/);
   await expect(list.locator("li")).toHaveCount(1);
   await expect(list).toContainText("בתוקף עד " + short(day(7)));
   // Nothing was mailed here, so the address is not known and there is nowhere to send to.
@@ -50,7 +51,6 @@ test("invitations: warning for a known address, list, send again and cancel", as
   sql(`insert into auth.email_outbox(idempotency_key,kind,recipient_email,subject,body_text,status,delivery_status)
     select 'invitation:'||id,'invite','${other.trainee.email}','s','b','sent','bounced' from or_private.invitations where coach_id='${coach.id}' and accepted_by is null`);
   await page.reload();
-  await list.locator("summary").click();
   await expect(list).toContainText(other.trainee.email);
   await expect(list).toContainText("המייל לא הגיע");
   await review(page, "pending invitations");
@@ -60,12 +60,12 @@ test("invitations: warning for a known address, list, send again and cancel", as
   expect(second).not.toBe(first);
   await page.getByRole("button", { name: "סגירה" }).click();
   await expect(list.locator("li")).toHaveCount(1);
-  if (await list.getAttribute("open") === null) await list.locator("summary").click();
   await list.getByRole("button", { name: /ביטול/ }).click();
   await expect(page.getByRole("dialog")).toContainText("יפסיק לעבוד מיד");
   await review(page, "cancel an invitation");
   await page.getByRole("button", { name: "ביטול ההזמנה" }).click();
-  await expect(list).toHaveCount(0);
+  await expect(row).toHaveCount(0);
+  await expect(list).toContainText("אין הזמנות ממתינות");
 
   for (const link of [first, second]) {
     const token = new URL(link).searchParams.get("token")!;
@@ -183,7 +183,7 @@ test("contact details lead to the field that was refused and keep what was typed
   const { coach, relationshipId: id } = await coachAndTrainee();
   own(coach);
   await login(page, coach);
-  await page.goto("/coach/clients/" + id);
+  await page.goto("/coach/clients/" + id + "?tab=membership");
   await unfold(page, "פרטי קשר");
   const save = page.getByRole("button", { name: "שמירת פרטי קשר" });
   await page.locator("#cc-c").fill("רמת השרון");

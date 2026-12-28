@@ -4,7 +4,7 @@ import { sameOrigin } from "@/server/auth";
 import { asUser } from "@/server/trainee";
 
 const headers = { "cache-control": "private, no-store" };
-type State = { latest: string | null; unread: number; moves?: unknown[] };
+type State = { latest: string | null; unread: number; moves?: unknown[]; invites?: number };
 
 const state = (userId: string, role: string) => asUser(async (db) => (await db.query<State>(
   `select (select m.id from coach_trainees r cross join lateral (
@@ -16,9 +16,10 @@ const state = (userId: string, role: string) => asUser(async (db) => (await db.q
       select c.id,r.id as rel,coalesce(p.display_name,'מתאמנת') as name,c.revision,c.move_from as was,c.scheduled_at as at
       from calendar_workouts c join coach_trainees r on r.id=c.relationship_id and r.active left join profiles p on p.id=r.trainee_id
       where r.coach_id=$1 and c.move_state='waiting' and c.state='planned' and c.scheduled_at>now()
-      order by c.scheduled_at,c.id limit 20) m),'[]') as moves` : ""}`, [userId])).rows[0]);
+      order by c.scheduled_at,c.id limit 20) m),'[]') as moves,
+    (select count(*)::int from or_private.my_invitations()) as invites` : ""}`, [userId])).rows[0]);
 
-/** What an open screen needs to know: whether a message arrived, how many conversations wait to be read, and for the coach which moved workouts wait. */
+/** What an open screen needs to know: whether a message arrived, how many conversations wait to be read, and for the coach which moved workouts and how many invitations wait. */
 export async function GET() {
   const s = await getSession();
   if (!s) return new Response(null, { status: 401, headers });

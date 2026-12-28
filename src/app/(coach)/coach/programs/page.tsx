@@ -10,7 +10,7 @@ import { SearchPeople } from "./search-people";
 import { ReuseFold } from "./reuse-fold";
 import "./programs.css";
 
-export const metadata = { title: "תוכניות אימון" };
+export const metadata = { title: "תוכניות" };
 
 const workoutsText = (n: number) => n === 1 ? "אימון אחד" : `${n} אימונים`;
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((x) => x[0]).join("");
@@ -38,7 +38,7 @@ export default async function ProgramsPage({ searchParams }: { searchParams: Pro
 
   return <UndoProvider>
     <div className="stack pp">
-      <header className="page-head"><div><h1>תוכניות אימון</h1></div></header>
+      <header className="page-head"><div><h1>תוכניות</h1></div></header>
       <nav className="tabs" aria-label="תוכניות ומאגר"><Link aria-current="page" href="/coach/programs">בניית תוכנית</Link><Link href="/coach/programs/exercises">מאגר תרגילים</Link></nav>
       <div className="stack pp-narrow">
         <h2 className="pp-h2">למי בונים?</h2>

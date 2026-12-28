@@ -1,6 +1,3 @@
-.cp-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1100px) { .cp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; } }
-@media (min-width: 1100px) { .cp-grid > * { height: 100%; } }
 .cp-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .cp-list li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
 .cp-list li:first-child { border-top: 0; }
@@ -29,3 +26,6 @@
 .fold--line { border-top: 1px solid var(--line); margin-top: 12px; }
 .tracking { display: grid; gap: 16px; align-items: start; }
 @media (min-width: 1000px) { .tracking { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cp-head { margin: 0; }
+@media (max-width: 600px) { .cp-head > .row { width: 100%; gap: 6px; } .cp-head > .row > * { flex: 1 1 auto; } .cp-head .btn { width: 100%; padding-inline: 8px; gap: 5px; font-size: 14.5px; } .cp-head > .row > .btn { width: auto; } }
+.cp-note { max-width: 260px; overflow-wrap: anywhere; font-weight: 400; }

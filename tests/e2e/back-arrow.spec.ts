@@ -48,7 +48,7 @@ test("the arrow leads to the page before, as it was left, and from a direct link
   // From another page than the parent, past the tabs that were opened on the way.
   await page.goto("/coach/messages/" + id);
   await page.getByRole("link", { name: "לפרופיל" }).click();
-  await page.getByRole("navigation", { name: "אזורי הפרופיל" }).getByRole("link", { name: "מעקב" }).click();
+  await page.getByRole("navigation", { name: "אזורי הפרופיל" }).getByRole("link", { name: "התקדמות" }).click();
   await expect(page).toHaveURL(/tab=tracking/);
   await page.getByRole("link", { name: "התזכורות של כולם" }).click();
   await expect(page).toHaveURL(/\/coach\/settings\/reminders$/);

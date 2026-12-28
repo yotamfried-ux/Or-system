@@ -6,8 +6,7 @@ import { ExerciseLinksDialog } from "../../programs/exercise-links-dialog";
 import {asUser} from "@/server/trainee";
 import { Tracking } from "./followup";
 import { Gallery, type GalleryQuery } from "@/components/gallery";
-import { MetricView } from "@/components/ui/metric-view";
-import { METRICS, seriesOf } from "@/lib/measurements";
+import { ProgressView } from "@/components/coach/progress-view";
 import Link from "next/link";
 import { PageTitle } from "@/components/ui/page-title";
 import { notFound } from "next/navigation";
@@ -45,7 +44,7 @@ import { WorkoutRecordPanel } from "./workout-record";
 import "./profile.css";
 
 export const metadata = { title: "פרופיל מתאמן/ת" };
-const tabs = [["overview", "סקירה"], ["training", "אימונים"], ["tracking", "מעקב"], ["membership", "מסגרת"]] as const;
+const tabs = [["tracking", "התקדמות"], ["training", "תוכנית"], ["membership", "פרטים"]] as const;
 type Tab = (typeof tabs)[number][0];
 const scoreLabel: Record<string, string> = { energy: "אנרגיה", sleep: "שינה", load: "עומס", recovery: "התאוששות", hunger: "רעב", fullness: "שובע", habits: "הרגלים" };
 
@@ -55,7 +54,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   if (!isUuid(id)) notFound();
   const p = await loadClientProfile(id,sp);
   if (!p) notFound();
-  const tab = (tabs.find(([k]) => k === sp.tab)?.[0] ?? (sp.pain ? "overview" : "overview")) as Tab;
+  const tab = (tabs.find(([k]) => k === sp.tab)?.[0] ?? "tracking") as Tab;
   const photoCounts=tab==="tracking"?await measurementPhotoCounts(id,p.metrics):new Map<string,number>();
   const record=tab==="training"&&isUuid(sp.workout)?await workoutRecord(id,sp.workout):null;
   const openPains = p.open;
@@ -85,11 +84,11 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const focus = sp.pain ? openPains.find((x) => x.id === sp.pain) : null;
   const m = p.membership as null | { id:string;revision:number;cancellation_requested_on:string|null;tier: string; status: string; starts_on: string; ends_on: string; remaining_days: number; remaining_sessions: number | null; price_minor: number; currency: string; initial_months: number | null; initial_sessions: number | null; freeze_max_days?: number | null; freeze_notice_days?: number | null };
   const offers = tab === "membership" && s.caps.owner ? await asUser(async (db) => (await db.query<{ v: Offer[] }>("select or_private.plan_offers() v")).rows[0].v) : [];
-  const suggestions = tab === "overview" ? await workoutSuggestions(id, s.userId) : [];
+  const suggestions = tab === "training" ? await workoutSuggestions(id, s.userId) : [];
   const situation = p.client.active ? (await asUser((db) => situations(db, s.caps.owner, [id])))[0] : undefined;
   const noTerm = situation?.key === "ended" ? "המסגרת הסתיימה" : "עוד אין מסגרת";
   const today = localDate(new Date());
-  const showDeclaration = tab === "overview" && p.client.active;
+  const showDeclaration = tab === "membership" && p.client.active;
   const declaration = showDeclaration ? await clientDeclaration(id) : null;
   const certificates = showDeclaration ? await certificateState(id) : { needed: false, files: [] };
   const db = await requestDb();
@@ -120,7 +119,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
       coalesce((select jsonb_agg(jsonb_build_object('id',f.id,'startsOn',f.starts_on,'endsOn',f.ends_on) order by f.starts_on)
         from membership_freezes f where f.membership_id=ms.id and f.cancelled_at is null and f.ends_on>$2),'[]') items
      from memberships ms where ms.id=$1`, [m.id, today])).rows[0]) : null;
-  const onboardingRes = s.caps.owner && tab === "overview"
+  const onboardingRes = s.caps.owner && tab !== "training"
     ? await db.from("onboarding").select("revision, full_name, email, phone, city, birth_date, age_years").eq("relationship_id", id).maybeSingle()
     : null;
   const obData = onboardingRes?.data;
@@ -128,11 +127,11 @@ export default async function ClientProfilePage({ params, searchParams }: { para
   const next = p.upcoming[0], last = p.past.find((w) => recordHref(id, w.id, w.state));
   // Without a program there is no record of exercises, so the way leads to the workout in the calendar.
   const readHref = (w: { id: string; state: string; scheduledAt: string; assignmentId: string | null }) => w.assignmentId ? recordHref(id, w.id, w.state)! : itemHref(w.id, w.scheduledAt);
-  const actions: [string, string][] = [[p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית", `/coach/programs/for/${id}`], ["תזכורות לפני אימון", "tracking#reminders"], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "overview#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
+  const actions: [string, string][] = [[p.assignments.length ? "עריכת התוכנית" : "בניית תוכנית", `/coach/programs/for/${id}`], ["תזכורות לפני אימון", "tracking#reminders"], ...(s.caps.owner ? [["רישום תשלום", "membership#pay"], ...(m ? [["חידוש או הקפאה", "membership#term"]] : [["פתיחת מסגרת", "membership"]]), ["הגבלת הזמנות", "membership#limit"], ["עריכת פרטי קשר", "membership#contact"]] as [string, string][] : []), ["סיום ליווי", "membership#end"]];
   const lastCheckin = p.checkins.find((c) => c.status === "submitted");
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <header className="page-head">
+      <header className="page-head cp-head">
         <div><PageTitle parent="/coach/clients"><bdi>{p.client.name}</bdi></PageTitle><p>{m ? <>{tierLabel[m.tier] ?? m.tier} · עד <bdi className="num">{formatShortDate(m.ends_on)}</bdi></> : noTerm}{!p.client.active && " · לא פעילה"}</p></div>
         <div className="row"><Link className="btn btn--quiet" href={`/coach/messages/${id}`}><Icon name="chat" />הודעה</Link><Link className="btn btn--primary" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="calendar" />שיבוץ אימון</Link>
           {p.client.active && <details className="menu"><summary className="btn btn--quiet">עוד פעולות</summary><ul>
@@ -158,11 +157,11 @@ export default async function ClientProfilePage({ params, searchParams }: { para
         </section>
       )}
 
-      <nav className="tabs" aria-label="אזורי הפרופיל">
+      <nav className="seg" aria-label="אזורי הפרופיל">
         {tabs.map(([k, l]) => <Link key={k} href={`/coach/clients/${id}?tab=${k}`} aria-current={tab === k ? "page" : undefined}>{l}</Link>)}
       </nav>
 
-      {tab === "overview" && (
+      {tab === "tracking" && (
         <section className="panel cp-now" aria-label="מה קורה עכשיו">
           {situation && <SituationLine s={situation} all />}
           <ul>
@@ -174,44 +173,9 @@ export default async function ClientProfilePage({ params, searchParams }: { para
           </ul>
         </section>
       )}
-      {showDeclaration && <DeclarationPanel declaration={declaration} certificates={certificates} />}
-      {tab === "overview" && <SuggestionCard items={suggestions} relationshipId={id} />}
-      {tab === "overview" && s.caps.owner && p.client.active && onboardingRes?.data && (
-        <Fold id="contact" title={<h2 className="fold__t">פרטי קשר</h2>} value={<>{[obData?.city, obData?.email].filter(Boolean).map((x) => <span key={x}><bdi>{x}</bdi> · </span>)}{age !== null ? <>גיל <bdi className="num">{age}</bdi></> : "עריכה"}</>}>
-          <CustomerContactEditor
-            relationshipId={id}
-            revision={onboardingRes.data.revision ?? 0}
-            initial={{
-              full_name: obData?.full_name ?? p.client.name,
-              email: obData?.email ?? "",
-              phone: obData?.phone ?? "",
-              city: obData?.city ?? "",
-            }}
-          />
-        </Fold>
-      )}
-      {tab === "overview" && (
-        <div className="cp-grid">
-          <section className="panel" aria-labelledby="nx-t">
-            <div className="panel-title"><h2 id="nx-t">האימונים הבאים</h2><Link className="meta" href={`/coach/clients/${id}?tab=training`}>לכל האימונים</Link></div>
-            {p.upcoming.length === 0 ? <p className="muted">אין אימונים משובצים. <Link href={`/coach/calendar?new=1&rel=${id}`}>לשיבוץ</Link></p> : (
-              <ul className="cp-list">{p.upcoming.slice(0, 3).map((w) => <li key={w.id}><b>{workoutLabel(p, w.assignmentId, w.workoutKey)}</b><span className="meta">{formatDate(w.scheduledAt)} · <bdi className="num">{workoutTime(w.scheduledAt)}</bdi></span></li>)}</ul>
-            )}
-          </section>
-          <section className="panel" aria-labelledby="ck-t">
-            <div className="panel-title"><h2 id="ck-t">שאלון אחרון</h2><Link className="meta" href={`/coach/clients/${id}?tab=tracking`}>למעקב</Link></div>
-            {lastCheckin ? <CheckinSummary c={lastCheckin} /> : <p className="muted">עוד לא מולא שאלון.</p>}
-          </section>
-          <section className="panel" aria-labelledby="ph-t">
-            <div className="panel-title"><h2 id="ph-t">דיווחי כאב</h2></div>
-            {historyNav("pains","דיווחי כאב","ph-t")}
-            {p.pains.length === 0 ? <p className="muted">אין דיווחים.</p> : <ul className="cp-list">{p.pains.map((x) => <li key={x.id}><span>{x.notes}</span><span className="meta">{formatShortDate(x.createdAt)}{x.notificationId ? " · פתוח" : " · נקרא"}</span></li>)}</ul>}
-          </section>
-        </div>
-      )}
-
-      {tab === "training" && (
+            {tab === "training" && (
         <div className="stack">
+          <SuggestionCard items={suggestions} relationshipId={id} />
           {record && <WorkoutRecordPanel key={record.id} client={{ id, name: p.client.name, active: p.client.active }} record={record} close={`/coach/clients/${id}?tab=training`} />}
           {isUuid(sp.workout) && !record && <p className="banner banner--info" role="status"><Icon name="info" />האימון לא נמצא אצל המתאמנת הזו.</p>}
           <section className="panel" aria-labelledby="as-t">
@@ -236,7 +200,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
 
       {tab === "tracking" && (
         <div className="stack">
-          {p.client.active&&<Tracking id={id} tier={m?.status==="active"?m.tier:null}/>}
+          <ProgressView id={id} />
           <section className="panel" aria-labelledby="cks-t">
             <div className="panel-title"><h2 id="cks-t">שאלוני מעקב</h2></div>
             {historyNav("checks","שאלוני מעקב","cks-t")}
@@ -248,19 +212,23 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               </details>
             ))}
           </section>
-          <section className="panel stack"><h2>מגמות וקבצים משותפים</h2>
-            <MetricView title="לאורך זמן" series={Object.fromEntries(METRICS.map(m=>[m.key,seriesOf(p.metrics,m.key)]))}/>
-            {p.metrics.map(x=>x.note&&<p key={x.measured_on}><bdi className="num">{formatShortDate(x.measured_on)}</bdi> · {x.note}</p>)}
+          <section className="panel stack"><h2>קבצים משותפים</h2>
             <Gallery id={id} query={sp}/>
           </section>
           <section className="panel panel--flush" aria-labelledby="mt-t">
-            <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="mt-t">מדידות</h2></div>
+            <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="mt-t">כל המדידות</h2></div>
             {historyNav("measures","מדידות","mt-t")}
             {p.metrics.length === 0 ? <p className="muted" style={{ padding: 16 }}>אין מדידות.</p> : (
               <table className="dtable"><caption className="sr-only">מדידות והיקפים לפי תאריך</caption><thead><tr><th scope="col">תאריך</th><th scope="col">משקל (ק״ג)</th><th scope="col">צעדים</th><th scope="col">חזה</th><th scope="col">מותן</th><th scope="col">בטן</th><th scope="col">אגן</th><th scope="col">ירך</th><th scope="col">זרוע</th></tr></thead>
-                <tbody>{p.metrics.map((x) => { const c = (x.circumferences_cm as Record<string, number> | null) ?? {}; return <tr key={x.measured_on}><td><MeasurementDate row={x} counts={photoCounts} query={sp} coachFor={id}/></td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="חזה"><bdi className="num">{c.chest != null ? c.chest.toFixed(1) : "—"}</bdi></td><td data-label="מותן"><bdi className="num">{c.waist != null ? c.waist.toFixed(1) : "—"}</bdi></td><td data-label="בטן"><bdi className="num">{c.abdomen != null ? c.abdomen.toFixed(1) : "—"}</bdi></td><td data-label="אגן"><bdi className="num">{c.hips != null ? c.hips.toFixed(1) : "—"}</bdi></td><td data-label="ירך"><bdi className="num">{c.thigh != null ? c.thigh.toFixed(1) : "—"}</bdi></td><td data-label="זרוע"><bdi className="num">{c.arm != null ? c.arm.toFixed(1) : "—"}</bdi></td></tr>; })}</tbody></table>
+                <tbody>{p.metrics.map((x) => { const c = (x.circumferences_cm as Record<string, number> | null) ?? {}; return <tr key={x.measured_on}><td><MeasurementDate row={x} counts={photoCounts} query={sp} coachFor={id}/>{x.note&&<p className="meta cp-note">{x.note}</p>}</td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="חזה"><bdi className="num">{c.chest != null ? c.chest.toFixed(1) : "—"}</bdi></td><td data-label="מותן"><bdi className="num">{c.waist != null ? c.waist.toFixed(1) : "—"}</bdi></td><td data-label="בטן"><bdi className="num">{c.abdomen != null ? c.abdomen.toFixed(1) : "—"}</bdi></td><td data-label="אגן"><bdi className="num">{c.hips != null ? c.hips.toFixed(1) : "—"}</bdi></td><td data-label="ירך"><bdi className="num">{c.thigh != null ? c.thigh.toFixed(1) : "—"}</bdi></td><td data-label="זרוע"><bdi className="num">{c.arm != null ? c.arm.toFixed(1) : "—"}</bdi></td></tr>; })}</tbody></table>
             )}
           </section>
+          <section className="panel" aria-labelledby="ph-t">
+            <div className="panel-title"><h2 id="ph-t">דיווחי כאב</h2></div>
+            {historyNav("pains","דיווחי כאב","ph-t")}
+            {p.pains.length === 0 ? <p className="muted">אין דיווחים.</p> : <ul className="cp-list">{p.pains.map((x) => <li key={x.id}><span>{x.notes}</span><span className="meta">{formatShortDate(x.createdAt)}{x.notificationId ? " · פתוח" : " · נקרא"}</span></li>)}</ul>}
+          </section>
+          {p.client.active&&<section className="stack" aria-labelledby="set-t"><h2 id="set-t">מה נמדד ומתי</h2><Tracking id={id} tier={m?.status==="active"?m.tier:null}/></section>}
         </div>
       )}
 
@@ -327,6 +295,21 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               </section>
             </>
           )}
+          {showDeclaration && <DeclarationPanel declaration={declaration} certificates={certificates} />}
+      {s.caps.owner && p.client.active && onboardingRes?.data && (
+        <Fold id="contact" title={<h2 className="fold__t">פרטי קשר</h2>} value={<>{[obData?.city, obData?.email].filter(Boolean).map((x) => <span key={x}><bdi>{x}</bdi> · </span>)}{age !== null ? <>גיל <bdi className="num">{age}</bdi></> : "עריכה"}</>}>
+          <CustomerContactEditor
+            relationshipId={id}
+            revision={onboardingRes.data.revision ?? 0}
+            initial={{
+              full_name: obData?.full_name ?? p.client.name,
+              email: obData?.email ?? "",
+              phone: obData?.phone ?? "",
+              city: obData?.city ?? "",
+            }}
+          />
+        </Fold>
+      )}
           {p.client.active && <EndCoaching relationshipId={id} name={p.client.name} packageUntil={m?.status === "active" ? m.ends_on : null} planned={p.upcoming.length > 0} />}
         </div>
       )}

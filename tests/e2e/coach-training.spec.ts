@@ -33,7 +33,7 @@ test("the coach reads what was planned, what was done and the time before, from 
   await rpc(trainee.client, "report_pain_v1", { p_relationship_id: relationshipId, p_calendar_workout_id: second, p_notes: "כאב קל בברך", p_operation_id: randomUUID() });
   await login(page, coach);
 
-  await page.goto("/coach");
+  await page.goto("/coach?show=today");
   await expect(page.locator("#agenda li", { hasText: "בוצע חלקית" })).toHaveCount(1);
   await page.locator("#agenda li", { hasText: "בוצע חלקית" }).getByRole("link").click();
   const record = page.locator("#record");
@@ -84,7 +84,7 @@ test("the calendar warns about a double booking, and a weekly series moves and c
   const form = page.getByRole("form", { name: "אימון חדש" }), dialog = page.getByRole("dialog");
   const fill = async (time: string, weeks: string) => {
     await page.goto(`/coach/calendar?view=day&w=${day(7)}&new=1&d=${day(7)}&rel=${relationshipId}`);
-    await form.getByRole("radio", { name: "עם אור" }).check();
+    await form.getByRole("radio", { name: "פרונטלי" }).check();
     await form.getByLabel("שעה").selectOption(time); await form.getByLabel("חזרה").selectOption(weeks);
     await form.getByRole("button", { name: "קביעת האימון" }).click();
   };
@@ -200,7 +200,7 @@ test("a group workout is created, filled, moved, thinned and cancelled, and open
   await rpc(coach.client, "create_group_session_v1", { p_id: today, p_label: "קבוצת היום", p_scheduled_at: laterTodayIso(45), p_time_zone: TZ });
   await rpc(coach.client, "enroll_group_session_v1", { p_group_session_id: today, p_assignment_id: s.assignmentId, p_workout_key: "A", p_request_id: randomUUID() });
   await perform(trainee, sql(`select calendar_workout_id from group_session_participants where group_session_id='${today}'`), 30, 10);
-  await page.goto("/coach");
+  await page.goto("/coach?show=today");
   await expect(page.locator("#agenda li")).toHaveCount(2); // her own workout and the group
   await page.getByRole("link", { name: "קבוצת היום" }).click();
   await expect(panel).toContainText("קבוצת היום");

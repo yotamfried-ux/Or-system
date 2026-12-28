@@ -94,7 +94,7 @@ test("an empty place opens the panel with its day and hour, and booking can be u
   await expect(form.getByLabel("תאריך")).toHaveValue(next[1]);
   await expect(form.getByLabel("שעה")).toHaveValue("10:00");
   await form.getByRole("radio", { name: "90", exact: true }).check();
-  await form.getByRole("radio", { name: "עם אור" }).check();
+  await form.getByRole("radio", { name: "פרונטלי" }).check();
   await auditState(page, "new workout panel"); await reflow(page, "new workout panel");
   await form.getByRole("button", { name: "קביעת האימון" }).click();
   await expect(panel(page)).toHaveCount(0);
@@ -113,7 +113,7 @@ test("an overlap says who is there, offers the next free time and may be booked 
   const form = panel(page).getByRole("form", { name: "אימון חדש" }), send = form.getByRole("button", { name: "קביעת האימון" });
   await expect(form.getByLabel("אימון", { exact: true })).toBeVisible();
   const count = () => sql(`select count(*) from calendar_workouts where relationship_id='${people[0].rel}' and state='planned'`);
-  await form.getByRole("radio", { name: "עם אור" }).check();
+  await form.getByRole("radio", { name: "פרונטלי" }).check();
   await form.getByLabel("שעה").selectOption("10:30");
   await send.click();
   await expect(form.getByRole("alert")).toContainText("הזמן הזה תפוס אצלך");
@@ -125,12 +125,12 @@ test("an overlap says who is there, offers the next free time and may be booked 
   expect(sql(`select to_char(timezone('${TZ}',scheduled_at),'HH24:MI') from calendar_workouts where relationship_id='${people[0].rel}'`)).toBe("11:00");
   // Alone she needs nobody, so there is no question.
   await page.goto(`/coach/calendar?new=1&d=${next[1]}&rel=${relationshipId}`);
-  await form.getByRole("radio", { name: "אימון עצמאי" }).check();
+  await form.getByRole("radio", { name: "אונליין" }).check();
   await form.getByLabel("שעה").selectOption("11:15");
   await send.click();
   await expect(panel(page)).toHaveCount(0);
   await page.goto(`/coach/calendar?new=1&d=${next[1]}&rel=${people[0].rel}`);
-  await form.getByRole("radio", { name: "עם אור" }).check();
+  await form.getByRole("radio", { name: "פרונטלי" }).check();
   await form.getByLabel("שעה").selectOption("10:15");
   await send.click();
   await form.getByRole("button", { name: "לקבוע בכל זאת" }).click();

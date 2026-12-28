@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 
 // One small request keeps every open screen up to date, with new messages and with workouts that wait for the coach: each few seconds in a conversation or the inbox, less often
 // elsewhere, and not at all while the page is hidden.
-type State = { latest: string | null; unread: number; moves?: MoveRequest[] };
+type State = { latest: string | null; unread: number; moves?: MoveRequest[]; /** Sent by this coach and not used yet. */ invites?: number };
 /** A trainee moved her workout with the coach, and it waits for an answer. */
 export type MoveRequest = { id: string; rel: string; name: string; revision: number; was: string; at: string };
 const NONE: MoveRequest[] = [];
@@ -14,7 +14,7 @@ const listeners = new Set<() => void>();
 
 function set(next: State) {
   const same = JSON.stringify(state?.moves ?? NONE) === JSON.stringify(next.moves ?? NONE);
-  if (state?.latest === next.latest && state.unread === next.unread && same) return;
+  if (state?.latest === next.latest && state.unread === next.unread && state.invites === next.invites && same) return;
   state = same && state ? { ...next, moves: state.moves } : next;
   for (const l of listeners) l();
 }
@@ -42,6 +42,7 @@ function subscribe(listener: () => void) {
 export const useMoveRequests = () => useSyncExternalStore(subscribe, () => state?.moves ?? NONE, () => NONE);
 /** After an answer, or a change in the calendar, that the next round would only show later. */
 export const askNow = () => { if (users) void ask(); };
+export const useInvites = () => useSyncExternalStore(subscribe, () => state?.invites ?? 0, () => 0);
 export const useUnread = () => useSyncExternalStore(subscribe, () => state?.unread ?? 0, () => 0);
 
 /** Renders the page again once a message newer than the ones it shows has arrived. */

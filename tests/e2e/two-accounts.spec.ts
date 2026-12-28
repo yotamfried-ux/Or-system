@@ -8,7 +8,7 @@ const signIn = async (page: Page, a: Account) => {
   await page.getByRole("button", { name: "כניסה", exact: true }).click();
 };
 
-test("the coach and a trainee stay signed in side by side in one browser", async ({ page }, info) => {
+test("the coach and a trainee stay signed in side by side in one browser", async ({ page }) => {
   const { coach, trainee, relationshipId } = await coachAndTrainee();
   await login(page, coach);
   await page.goto("/login?area=trainee");
@@ -17,9 +17,8 @@ test("the coach and a trainee stay signed in side by side in one browser", async
 
   // Every button of the coach area stays in the coach area, although the trainee signed in last.
   await page.goto("/coach");
-  const nav = page.locator("nav:visible").filter({ has: page.getByRole("link", { name: "הודעות" }) }).first();
-  const mobile = info.project.name === "mobile";
-  for (const link of mobile ? ["לקוחות", "תוכניות", "לוח שנה", "הודעות", "היום"] : ["לקוחות", "הודעות", "היום שלי"]) {
+  const nav = page.locator("nav:visible").filter({ has: page.getByRole("link", { name: "תוכניות" }) }).first();
+  for (const link of ["מתאמנים", "תוכניות", "יומן", "התקדמות", "הודעות", "דשבורד"]) {
     await nav.getByRole("link", { name: link }).first().click();
     await page.waitForLoadState("networkidle");
     expect(new URL(page.url()).pathname, link).toMatch(/^\/coach(\/|$)/);

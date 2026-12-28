@@ -14,7 +14,7 @@ test("a trainee cannot reach coach pages and a coach cannot reach trainee pages"
   await login(page, trainee);
   await page.goto("/coach");
   await expect(page).not.toHaveURL(/\/coach(\/|$)/);
-  await expect(page.locator("body")).not.toContainText("הלקוחות שלי");
+  await expect(page.locator("body")).not.toContainText("הזמנת מתאמנת");
   const api = await page.request.get("/api/v1/exports");
   expect([401, 403, 404, 405]).toContain(api.status());
 

@@ -3,7 +3,7 @@ import type { Page } from "./test";
 import { admin, coachAndTrainee, extraRoster, login, onboard, rpc, sql, workoutToday, type Account } from "./fixtures";
 
 /** One rule: the sentence and the step are the same in the list and on the card, and who waits is who is counted. */
-const row = (page: Page, name: string) => page.locator("tbody tr").filter({ hasText: name });
+const row = (page: Page, name: string) => page.locator(".cl-card").filter({ hasText: name });
 /** The owner also sees the trainees of other coaches, so each test looks for its own. */
 const list = (page: Page, q: string, f = "all") => page.goto(`/coach/clients?f=${f}&q=${encodeURIComponent(q)}`);
 const named = (label: string, ids: string[]) => sql(`update profiles p set display_name='${label} '||x.n from unnest(array['${ids.join("','")}']::uuid[]) with ordinality x(id,n) where p.id=x.id;
@@ -30,11 +30,17 @@ test("the list, the card and the home page say the same, from joining to trainin
   trainee.name = `מתאמנת ${id.slice(0, 8)}`;
   sql(`update profiles set display_name='${trainee.name}' where id='${trainee.id}'`);
   await login(page, coach);
-  const name = `מתאמנת ${id.slice(0, 8)}`, attention = page.locator(".cl-filters").getByText(/דורשות טיפול/);
+  const name = `מתאמנת ${id.slice(0, 8)}`;
+  /** The number beside a filter, in the window that holds all of them. */
+  const waiting = async (count: string, why?: string) => {
+    await page.getByRole("button", { name: /^סינון/ }).click();
+    await expect(page.getByRole("dialog").locator(".choice").filter({ hasText: "דורשות טיפול" }), why).toContainText(count);
+    await page.keyboard.press("Escape");
+  };
 
   await agree(page, id, name, "הצטרפות חדשה, שאלון ההיכרות עוד לא מולא", `/coach/messages/${id}`);
   await list(page, name);
-  await expect(attention, "the trainee has the next step").toContainText("0");
+  await waiting("0", "the trainee has the next step");
   await expect(row(page, name)).toContainText("יופיעו כאן אחרי פתיחת מסגרת");
   await expect(row(page, name)).not.toContainText(/0\/0|לא הוגדר|—/);
 
@@ -52,7 +58,7 @@ test("the list, the card and the home page say the same, from joining to trainin
   await expect(page.getByRole("link", { name: `אין תוכנית אימון ל${name}` })).toHaveAttribute("href", `/coach/programs/for/${id}`);
   await list(page, name, "attention");
   await expect(row(page, name)).toHaveCount(1);
-  await expect(attention).toContainText("1");
+  await waiting("1");
 
   const w = await workoutToday(coach, id);
   await agree(page, id, name, /^האימון הראשון: היום, \d\d:\d\d$/);
@@ -87,15 +93,17 @@ test("later, ending, ended and closed each say so, and only the first two filter
   await login(page, coach);
   await list(page, label);
   await expect(row(page, later.name)).toContainText("המסגרת מתחילה ב־");
-  await expect(row(page, later.name).locator("td").first()).toContainText("בהצטרפות");
+  await expect(row(page, later.name).locator(".cl-card__h")).toContainText("בהצטרפות");
   await expect(row(page, ended.name)).toContainText("המסגרת הסתיימה לפני 3 ימים ולא נפתחה חדשה");
   await expect(row(page, ending.name)).toContainText("עוד 5 ימים");
   await expect(row(page, closed.name)).toContainText("הליווי נסגר");
   await expect(row(page, closed.name).getByRole("link")).toHaveCount(0);
   await list(page, label, "ending");
-  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.locator(".cl-card")).toHaveCount(1);
   await expect(row(page, ending.name)).toHaveCount(1);
   await list(page, label, "attention");
   await expect(row(page, closed.name)).toHaveCount(0);
-  await expect(page.locator(".cl-filters [aria-current=true] .num")).toHaveText(String(await page.locator("tbody tr").count()));
+  const held = await page.locator(".cl-card").count();
+  await page.getByRole("button", { name: /^סינון/ }).click();
+  await expect(page.getByRole("dialog").locator(".choice:has(input[value=attention]) .num")).toHaveText(String(held));
 });

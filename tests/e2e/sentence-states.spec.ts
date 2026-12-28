@@ -26,7 +26,7 @@ test("health and questionnaire notices stay whole sentences",async({page,browser
   const other=await (await browser.newContext({...info.project.use,baseURL})).newPage();
   try {
     await login(other,coach);
-    await other.goto("/coach/clients/"+id);
+    await other.goto("/coach/clients/"+id+"?tab=membership");
     await expect(other.locator("#health")).toContainText("התשובות סגורות");
     await expect(other.locator("#health")).not.toContainText("סומנה");
     await page.goto("/app/account");

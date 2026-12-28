@@ -111,3 +111,12 @@ export function periodEnd(endsOn: string | null, closedAt: string | null): strin
   const closed = closedAt ? localDate(closedAt) : null;
   return endsOn && closed && closed < endsOn ? closed : endsOn;
 }
+
+/** "לפני 5 דק׳", for something that just happened. */
+export const timeAgo = (iso?: string) => {
+  if (!iso) return "";
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 60) return `לפני ${Math.max(1, m)} דק׳`;
+  const h = Math.round(m / 60); if (h < 24) return `לפני ${h} שע׳`;
+  return formatDate(iso, { day: "numeric", month: "numeric" });
+};

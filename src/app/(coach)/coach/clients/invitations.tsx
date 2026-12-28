@@ -2,6 +2,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { askNow } from "@/components/chat/live";
 import { attempt } from "@/lib/attempt";
 import { formatShortDate } from "@/lib/dates";
 import { ConfirmDialog } from "@/components/coach/confirm-dialog";
@@ -10,16 +11,17 @@ import { InviteResult } from "./invite-dialog";
 
 export type Invitation = { id: string; email: string | null; expiresAt: string; expired: boolean; returned: boolean };
 
-export function PendingInvitations({ items, open = false }: { items: Invitation[]; open?: boolean }) {
+/** Sent, and not used yet. */
+export function Invitations({ items }: { items: Invitation[] }) {
   // Kept here: sending again replaces the row that was pressed.
   const router = useRouter();
   const [again, setAgain] = useState<InviteState>({});
-  if (!items.length) return null;
   return (<>
-    <details className="panel cl-inv" id="invitations" open={open}>
-      <summary>הזמנות שממתינות · <bdi className="num">{items.length}</bdi></summary>
-      <ul className="cl-inv__list">{items.map((x) => <Row key={x.id} x={x} sent={setAgain} />)}</ul>
-    </details>
+    <section className="panel" id="invitations" aria-labelledby="inv-t">
+      <h2 id="inv-t">הזמנות ממתינות · <bdi className="num">{items.length}</bdi></h2>
+      {items.length ? <ul className="cl-inv__list">{items.map((x) => <Row key={x.id} x={x} sent={setAgain} />)}</ul>
+        : <p className="muted">אין הזמנות ממתינות. כל מי שהוזמן כבר הצטרף, או שעוד לא נשלחה הזמנה.</p>}
+    </section>
     <Dialog.Root open={!!again.link} onOpenChange={() => { setAgain({}); router.refresh(); }}>
       <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog" dir="rtl"><Dialog.Title>נוצרה הזמנה חדשה</Dialog.Title><InviteResult state={again} /></Dialog.Content>
@@ -42,11 +44,11 @@ function Row({ x, sent }: { x: Invitation; sent: (state: InviteState) => void })
       <span className="row">
         {/* Without a mailed message the address was not kept, so there is nowhere to send to. */}
         {x.email && <button type="button" className="btn btn--sm btn--quiet" disabled={pending}
-          onClick={() => start(async () => { setError(""); const r = await attempt(() => inviteAgain(x.id)); if ("ok" in r) setError(r.message); else if (r.error) setError(r.error); else sent(r); })}>
+          onClick={() => start(async () => { setError(""); const r = await attempt(() => inviteAgain(x.id)); if ("ok" in r) setError(r.message); else if (r.error) setError(r.error); else { sent(r); askNow(); } })}>
           {pending ? "שולחת…" : "שליחה שוב"}<span className="sr-only"> אל {x.email}</span></button>}
         <ConfirmDialog trigger={<>{x.expired ? "הסרה" : "ביטול"}<span className="sr-only"> ההזמנה {x.email && "של " + x.email}</span></>} className="btn btn--sm btn--ghost"
           title={x.expired ? "להסיר את ההזמנה מהרשימה?" : "לבטל את ההזמנה?"} confirm={x.expired ? "הסרה" : "ביטול ההזמנה"} busy="מבטלת…"
-          run={() => cancelInvitation(x.id)} done={() => router.refresh()}>
+          run={() => cancelInvitation(x.id)} done={() => { router.refresh(); askNow(); }}>
           <p>{who}</p><p>{x.expired ? "הקישור כבר לא עובד. אפשר להזמין שוב בכל זמן." : "הקישור שנשלח יפסיק לעבוד מיד. אפשר להזמין שוב בכל זמן."}</p>
         </ConfirmDialog>
       </span>

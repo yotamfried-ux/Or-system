@@ -35,7 +35,7 @@ export async function ClosedSection() {
       <CloseDays current={now.id} today={today} />
       {rows.length > 0 && <div className="banner banner--warn"><div className="stack-sm"><b>בימים הסגורים יש כבר אימונים איתך. הם לא בוטלו, וההחלטה שלך:</b>
         <ul>{rows.slice(0, 50).map((w) => <li key={w.id}><Link href={`/coach/calendar?view=day&w=${w.day}`}><bdi>{w.name}</bdi>, {formatDate(w.at)}, <bdi className="num">{formatTime(w.at)}</bdi></Link></li>)}</ul>{rows.length > 50 && <span>מוצגים 50 הראשונים.</span>}</div></div>}
-      <See lines={list.length ? [`אי אפשר להעביר אימון עם אור לימים האלה: ${list.slice(0, 3).map((r) => rangeText(r.from, r.to)).join("; ")}${list.length > 3 ? " ועוד" : ""}.`, "אימון עצמאי אפשר לעשות גם ביום סגור."] : ["אפשר להעביר אימון עם אור לכל יום."]} />
+      <See lines={list.length ? [`אי אפשר להעביר אימון פרונטלי לימים האלה: ${list.slice(0, 3).map((r) => rangeText(r.from, r.to)).join("; ")}${list.length > 3 ? " ועוד" : ""}.`, "אימון אונליין אפשר לעשות גם ביום סגור."] : ["אפשר להעביר אימון פרונטלי לכל יום."]} />
       <p className="hint">יום סגור חל מיד על כולן. את יכולה לקבוע אימון גם ביום סגור.</p>
     </section>
     <section className="panel stack" aria-labelledby="hd-t"><h2 id="hd-t">חגים בשנה הקרובה</h2>

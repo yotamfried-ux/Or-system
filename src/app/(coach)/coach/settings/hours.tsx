@@ -16,8 +16,8 @@ export async function HoursSection() {
       {!hours && <p className="banner banner--info">עוד לא נקבעו שעות, ולכן אפשר להעביר אימון לכל שעה פנויה. אחרי שמוסיפים שעות ליום אחד, יום בלי שעות הוא יום סגור.</p>}
       <HoursEditor current={id} hours={hours ?? {}} limited={!!hours} />
       {hours && <ClearHours current={id} />}
-      <See lines={hours ? ["אימון עם אור אפשר להעביר רק לשעות האלה:", ...hoursLines(hours)] : ["אפשר להעביר אימון עם אור לכל שעה פנויה."]} />
-      <p className="hint">את יכולה לקבוע אימון בכל שעה. אימון עצמאי לא מוגבל בשעות. כלל חדש חל על אימונים שייקבעו מעכשיו.</p>
+      <See lines={hours ? ["אימון פרונטלי אפשר להעביר רק לשעות האלה:", ...hoursLines(hours)] : ["אפשר להעביר אימון פרונטלי לכל שעה פנויה."]} />
+      <p className="hint">את יכולה לקבוע אימון בכל שעה. אימון אונליין לא מוגבל בשעות. כלל חדש חל על אימונים שייקבעו מעכשיו.</p>
     </section>
     <section className="panel stack" aria-labelledby="wl-t"><h2 id="wl-t">כמה זמן נמשך אימון איתך</h2>
       <p className="hint">אלה האורכים שמופיעים לבחירה כשקובעים אימון. באימון חדש מסומן האורך הרגיל, ובכל אימון אפשר לכתוב גם אורך אחר.</p>

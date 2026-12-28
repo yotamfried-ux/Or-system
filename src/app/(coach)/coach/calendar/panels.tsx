@@ -1,4 +1,5 @@
 "use client";
+import { WAY } from "@/lib/price";
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
@@ -104,7 +105,7 @@ function WhenFields({ id, when, set, rules, optional, disabled }: { id: string; 
 
 function KindField({ id, kind, set, disabled }: { id: string; kind: Kind; set: (k: Kind) => void; disabled: boolean }) {
   return <fieldset className="field"><legend className="label">איך האימון נעשה</legend><div className="choices">
-    {([["coach", "עם אור"], ["self", "אימון עצמאי"]] as const).map(([value, text]) => <label key={value} className="choice"><input type="radio" name={id} checked={kind === value} disabled={disabled} onChange={() => set(value)} /><span>{text}</span></label>)}</div>
+    {([["coach", WAY.frontal], ["self", WAY.online]] as const).map(([value, text]) => <label key={value} className="choice"><input type="radio" name={id} checked={kind === value} disabled={disabled} onChange={() => set(value)} /><span>{text}</span></label>)}</div>
     <span className="hint">{kind === "coach" ? "תופס זמן ביומן שלך." : "היא עושה אותו בעצמה, והוא לא תופס זמן שלך. אפשר בלי שעה."}</span></fieldset>;
 }
 
@@ -241,7 +242,7 @@ export function ItemPanel({ e, rules, today, close, done, again }: { e: Entry; r
     {mode === "view" && <>
       {e.was && <div className="banner banner--warn cal-ask"><div className="stack-sm"><b>מחכה לאישור שלך</b><span>המועד הקודם: {short(localDate(e.was))}, <bdi className="num">{formatTime(e.was)}</bdi>. אם לא תאשרי, האימון יחזור אליו.</span>
         <span className="row"><button type="button" className="btn btn--sm btn--primary" disabled={pending} onClick={() => answer(true)}>אישור</button><button type="button" className="btn btn--sm btn--quiet" disabled={pending} onClick={() => answer(false)}>לא לאשר</button></span></div></div>}
-      <div className="row"><span className={`chip ${states[e.state][1]}`}>{e.open && e.state === "missed" ? "לא התקיים" : states[e.state][0]}</span><span className="chip">{e.kind === "coach" ? "עם אור" : "אימון עצמאי"}</span>{e.series && <span className="chip">חוזר כל שבוע</span>}</div>
+      <div className="row"><span className={`chip ${states[e.state][1]}`}>{e.open && e.state === "missed" ? "לא התקיים" : states[e.state][0]}</span><span className="chip">{e.kind === "coach" ? WAY.frontal : WAY.online}</span>{e.series && <span className="chip">חוזר כל שבוע</span>}</div>
       {e.state === "cancelled" && e.stays && <p className="meta">{e.stays}</p>}
       <Refused no={no} pending={pending} anyway={() => e.was ? answer(false, true) : restore(true)} text={e.was ? "להחזיר בכל זאת" : undefined} />
       {markable && <fieldset className="field"><legend className="label">האימון התקיים?</legend><div className="cal-acts">

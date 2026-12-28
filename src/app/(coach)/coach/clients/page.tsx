@@ -1,30 +1,35 @@
 import Link from "next/link";
 import { ClientsExport } from "@/components/coach/export-button";
 import { requireCoach } from "@/lib/session";
-import { clientRows, followUpCadence, tierLabel, type ClientRow } from "@/lib/clients";
+import { clientRows, tierLabel, type ClientRow } from "@/lib/clients";
 import { asUser } from "@/server/trainee";
-import { dayShort, formatShortDate, periodEnd } from "@/lib/dates";
+import { dayShort, formatDate, formatShortDate, periodEnd, workoutTime } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { SituationLine } from "@/components/coach/situation";
 import { rosterSituations, situations } from "@/lib/coach";
 import { InviteDialog } from "./invite-dialog";
-import { PendingInvitations, type Invitation } from "./invitations";
+import { FilterDialog } from "./filter-dialog";
+import { Meter } from "@/components/ui/meter";
+import { WayTag } from "@/components/ui/way-tag";
+import { WAY, wayOf, type Way } from "@/lib/price";
+import { Invitations, type Invitation } from "./invitations";
 import { phoneQuery } from "@/lib/phone";
 import "./clients.css";
 
-export const metadata = { title: "הלקוחות שלי" };
+export const metadata = { title: "מתאמנים" };
 
 const filters = [
   { key: "all", label: "הכול" },
   { key: "attention", label: "דורשות טיפול" },
-  { key: "ending", label: "מסגרת מסתיימת" },
+  { key: "ending", label: "חבילה מסתיימת" },
   { key: "inactive", label: "לא פעילות" },
 ] as const;
 type FilterKey = (typeof filters)[number]["key"];
 
 const PAGE_SIZE = 25;
+const SORTS: Record<string, string> = { name: "שם", last_activity: "פעילות אחרונה", remaining_sessions: "אימונים שנותרו", expiry: "תאריך סיום" };
 
-const VALID_TIERS = new Set(["basic", "premium", "personal", "group"]);
+const VALID_TIERS = new Set(["frontal", "online", "basic", "premium", "personal", "group"]);
 const VALID_STATUSES = new Set(["active", "frozen", "onboarding", "ended"]);
 const VALID_SORTS = new Set(["name", "last_activity", "remaining_sessions", "expiry"]);
 
@@ -35,6 +40,8 @@ export default async function ClientsPage({
 }) {
   const s = await requireCoach();
   const sp = await searchParams;
+  // The invitations are a list of their own: whoever was invited is not a trainee yet.
+  const invited = sp.f === "invited" || sp.invitations === "1";
   const f = (filters.find((x) => x.key === sp.f)?.key ?? "all") as FilterKey;
   const q = (sp.q ?? "").trim();
   const tier = sp.tier && VALID_TIERS.has(sp.tier) ? sp.tier : "";
@@ -85,103 +92,85 @@ export default async function ClientsPage({
     return qs ? `/coach/clients?${qs}` : "/coach/clients";
   };
   const exportFilters = { quick: f, sort, ...(q ? { query: scope.query ?? q } : {}), ...(tier ? { tier } : {}), ...(status ? { status } : {}), ...(exp ? { expiring_within_days: exp } : {}) };
-  const hasAnyFilter = Boolean(q || tier || status || exp || sp.sort || f !== "all");
-  const count = (k: FilterKey) => counts[k];
+  // Each filter that is on, with the address of the list without it.
+  const on: { label: string; href: string }[] = invited ? [{ label: "הזמנות ממתינות", href: buildHref({ f: "all" }) }] : [
+    ...(f !== "all" ? [{ label: filters.find((x) => x.key === f)!.label, href: buildHref({ f: "all" }) }] : []),
+    ...(tier ? [{ label: WAY[tier as Way] ?? tierLabel[tier], href: buildHref({ tier: "" }) }] : []),
+    ...(status ? [{ label: statusLabel[status], href: buildHref({ status: "" }) }] : []),
+    ...(exp ? [{ label: exp === 1 ? "מסתיים עד מחר" : `מסתיים בתוך ${exp} ימים`, href: buildHref({ exp: "" }) }] : []),
+    ...(sort !== "name" ? [{ label: `מיון: ${SORTS[sort]}`, href: buildHref({ sort: "" }) }] : []),
+  ];
+  const waiting = listing.invitations.length;
   return (
-    <div className="stack" style={{ gap: 20 }}>
+    <div className="stack cl">
       <header className="page-head">
-        <div><h1>הלקוחות שלי</h1><p>רשימה אחת לכל המתאמנים והמתאמנות, עם מה שחשוב עכשיו.</p></div>
+        <div><h1>מתאמנים</h1><p><bdi className="num">{counts.all}</bdi> {counts.all === 1 ? "מתאמן" : "מתאמנים"} · <Link href="/coach/clients?f=invited">{waiting === 1 ? "הזמנה אחת ממתינה" : <><bdi className="num">{waiting}</bdi> הזמנות ממתינות</>}</Link></p></div>
         <div className="row">
-          {s.caps.owner && <ClientsExport key={JSON.stringify(exportFilters)} filters={exportFilters} />}
+          {s.caps.owner && !invited && <ClientsExport key={JSON.stringify(exportFilters)} filters={exportFilters} />}
           <InviteDialog defaultOpen={sp.invite === "1"} />
         </div>
       </header>
 
-      {sp.ended === "1" && <p className="banner banner--ok" role="status"><Icon name="check" /><span>הליווי הסתיים. הכול נשמר, ואפשר למצוא את הלקוחה תחת <Link href="/coach/clients?f=inactive">לא פעילות</Link>.</span></p>}
-      <PendingInvitations items={listing.invitations} open={sp.invitations === "1"} />
+      {sp.ended === "1" && <p className="banner banner--ok" role="status"><Icon name="check" /><span>הליווי הסתיים. הכול נשמר, ואפשר למצוא את הכרטיס תחת <Link href="/coach/clients?f=inactive">לא פעילות</Link>.</span></p>}
 
-      <form key={JSON.stringify([scope,sort])} className="cl-search" role="search" action="/coach/clients">
-        <div className="cl-search__field">
+      <div className="cl-bar">
+        <form key={JSON.stringify([scope,sort,invited])} className="cl-search" role="search" action="/coach/clients">
           <label className="sr-only" htmlFor="q">חיפוש לפי שם, מייל או טלפון</label>
           <Icon name="search" />
-          <input type="hidden" name="f" value={f} />
-          <input maxLength={100} id="q" name="q" type="search" defaultValue={q} placeholder="חיפוש לפי שם, מייל או טלפון" className="cl-search__input" />
-        </div>
-        {s.caps.owner && (
-          <div className="cl-search__filters">
-            <select name="tier" aria-label="סינון לפי מסלול" className="input" defaultValue={tier}>
-              <option value="">כל המסלולים</option>
-              <option value="basic">Basic</option>
-              <option value="premium">Premium</option>
-              <option value="personal">אישי</option>
-              <option value="group">קבוצתי</option>
-            </select>
-            <select name="status" aria-label="סינון לפי סטטוס" className="input" defaultValue={status}>
-              <option value="">כל הסטטוסים</option>
-              <option value="active">פעיל</option>
-              <option value="frozen">מוקפא</option>
-              <option value="onboarding">בהצטרפות</option>
-              <option value="ended">הסתיים</option>
-            </select>
-            <input name="exp" type="number" min="1" max="365" defaultValue={exp || ""} placeholder="תפוגה (ימים)" aria-label="מסתיים בתוך ימים" className="input" />
-            <select name="sort" aria-label="מיון" className="input" defaultValue={sort}>
-              <option value="name">מיון: שם</option>
-              <option value="last_activity">מיון: פעילות אחרונה</option>
-              <option value="remaining_sessions">מיון: אימונים שנותרו</option>
-              <option value="expiry">מיון: תאריך סיום</option>
-            </select>
-          </div>
-        )}
-        <div className="cl-search__actions">
-          <button className="btn btn--sm btn--primary" type="submit">חיפוש וסינון</button>
-          {hasAnyFilter && <Link className="btn btn--sm btn--quiet" href="/coach/clients">איפוס</Link>}
-        </div>
-      </form>
+          {!invited && Object.entries({ f: f === "all" ? "" : f, tier, status, exp: exp || "", sort: sort === "name" ? "" : sort }).map(([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />)}
+          <input maxLength={100} id="q" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="שם, מייל או טלפון" />
+          <button className="iconbtn" aria-label="חיפוש"><Icon name="arrow" /></button>
+        </form>
+        <FilterDialog key={JSON.stringify([scope, sort, invited, "d"])} value={{ q, f: invited ? "invited" : f, tier, status, exp, sort }} on={on.length}
+          show={[...filters.map((x) => ({ value: x.key, label: x.label, count: counts[x.key] })), { value: "invited", label: "הזמנות ממתינות", count: waiting }]}
+          tiers={[{ value: "", label: "הכול" }, { value: "frontal", label: WAY.frontal }, { value: "online", label: WAY.online }, ...["personal", "group", "basic", "premium"].map((t) => ({ value: t, label: tierLabel[t] }))]}
+          {...(s.caps.owner && { statuses: [{ value: "", label: "כל הסטטוסים" }, ...Object.entries(statusLabel).map(([value, label]) => ({ value, label }))], sorts: Object.entries(SORTS).map(([value, label]) => ({ value, label })) })} />
+      </div>
+      {(on.length > 0 || q) && <div className="cl-on" role="group" aria-label="סינון פעיל">
+        {on.map((x) => <Link key={x.label} href={x.href}>{x.label}<Icon name="x" size={15} /><span className="sr-only">, הסרה</span></Link>)}
+        <Link className="cl-on__all" href="/coach/clients">ניקוי הכול</Link>
+      </div>}
 
-      <nav className="cl-filters" aria-label="סינון">
-        {filters.map((x) => (
-          <Link key={x.key} href={buildHref({ f: x.key, page: 1 })} className="cl-filter" aria-current={x.key === f ? "true" : undefined}>
-            {x.label}<span className="num">{count(x.key)}</span>
-          </Link>
-        ))}
-      </nav>
-
-      <section className="panel panel--flush" aria-label="רשימת מתאמנים ומתאמנות">
+      {invited ? <Invitations items={listing.invitations} /> : <section aria-label="רשימת מתאמנים ומתאמנות">
         {pagedVisible.length === 0 ? (
-          <div className="empty"><Icon name="users" size={28} /><h3>{q ? `אין תוצאות עבור “${q}”` : "אין מתאמנים/ות בסינון הזה"}</h3>{!hasAnyFilter && counts.all === 0 && <p>אפשר להזמין מתאמנת ראשונה בכפתור ההזמנה.</p>}</div>
+          <div className="panel empty"><Icon name="users" size={28} /><h3>{q ? `אין תוצאות עבור “${q}”` : counts.all === 0 && !on.length ? "עוד אין מתאמנים" : "אין מתאמנים בסינון הזה"}</h3>{!on.length && !q && counts.all === 0 && <p>אפשר להזמין מתאמנת ראשונה בכפתור ההזמנה.</p>}</div>
         ) : (
-          <table className="dtable cl-table">
-            <caption className="sr-only">מתאמנים/ות, מסלול, התקדמות השבוע, מועד המעקב הבא וסיום מסגרת</caption>
-            <thead><tr><th scope="col">שם</th><th scope="col">מה חשוב עכשיו</th><th scope="col">מסלול</th><th scope="col">השבוע</th><th scope="col">מעקב הבא</th><th scope="col">פעילות אחרונה</th><th scope="col">תקופת מסגרת</th></tr></thead>
-            <tbody>
+          <ul className="cl-cards">
               {pagedVisible.map((r,i) => {
                 const entry=listing.rows[i];
                 const available=entry.active && entry.coach_id===s.userId, now=available?listing.now.get(r.relationshipId):undefined;
-                // Nothing to show yet in any column: one calm line in their place.
+                // Nothing to show yet: one calm line in its place.
                 const fresh=entry.active && !entry.starts_on && !entry.last_activity_at && !r.weekPlanned;
-                const until=periodEnd(entry.ends_on,entry.ended_at);
+                const until=periodEnd(entry.ends_on,entry.ended_at), { done, due }=r.adherence;
+                const plan=entry.plan_title ?? (entry.tier ? tierLabel[entry.tier] : null);
                 return (
-                <tr key={r.relationshipId}>
-                  <td>{available ? <Link id={`cl-${r.relationshipId}`} className="rowlink" href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link> : <b className="rowlink"><bdi>{r.name}</bdi></b>}
-                    <div className="meta">{entry.active?statusLabel[entry.status]:"הליווי הסתיים"}{entry.restricted?" · הזמנות מוגבלות":""}</div></td>
-                  <td className="cl-now">
+                <li key={r.relationshipId} className="cl-card">
+                  <div className="cl-card__h">
+                    <span className="cl-face" aria-hidden="true">{[...r.name.trim()][0]}</span>
+                    <div>{available ? <Link id={`cl-${r.relationshipId}`} className="rowlink" href={`/coach/clients/${r.relationshipId}`}><bdi>{r.name}</bdi></Link> : <b className="rowlink"><bdi>{r.name}</bdi></b>}
+                      <span className="meta">{[entry.active?statusLabel[entry.status]:"הליווי הסתיים",entry.restricted&&"הזמנות מוגבלות",plan].filter(Boolean).join(" · ")}{entry.remaining_sessions !== null && <> · נותרו <bdi className="num">{entry.remaining_sessions}</bdi></>}</span></div>
+                    <WayTag way={wayOf(entry.tier)} />
+                  </div>
+                  <div className="cl-now">
                     {now ? <SituationLine s={now} by={`cl-${r.relationshipId}`} /> : <span className="meta">{entry.active ? "אצל מאמנת אחרת" : `הליווי נסגר${entry.ended_at ? ` ב־${formatShortDate(entry.ended_at)}` : ""}, הכרטיס אינו פתוח לצפייה`}</span>}
-                  </td>
-                  {fresh ? <td colSpan={5} className="cl-fresh meta"><p>הצטרפות ב־<bdi className="num">{formatShortDate(entry.joined_at)}</bdi>. {available && "מסלול, אימונים ומעקב יופיעו כאן אחרי פתיחת מסגרת."}</p></td> : <>
-                  <td data-label="מסלול" className="cl-detail">{entry.plan_title ?? (entry.tier ? tierLabel[entry.tier] : <span className="meta">עוד אין מסגרת</span>)}{entry.remaining_sessions !== null ? <span className="meta"> · נותרו <bdi className="num">{entry.remaining_sessions}</bdi></span> : null}</td>
-                  <td data-label="השבוע" className={r.weekPlanned ? undefined : "cl-detail"}>{r.weekPlanned ? <WeekMarks days={r.weekDays} done={r.weekDone} planned={r.weekPlanned} /> : <span className="meta">{available ? "אין אימונים השבוע" : "–"}</span>}</td>
-                  <td data-label="מעקב הבא" className="cl-detail">{r.nextFollowUp ? <span className={r.nextFollowUp.overdue ? "cl-due is-urgent" : "cl-due"}><bdi className="num">{r.nextFollowUp.date.split("-").reverse().slice(0, 2).join(".")}</bdi><span className="meta"> · {followUpCadence(r.nextFollowUp.cadence)}{r.nextFollowUp.overdue ? " · באיחור" : ""}</span></span> : <span className="meta">{available ? "אין מעקב קבוע" : "–"}</span>}</td>
-                  <td data-label="פעילות אחרונה" className="cl-detail">{entry.last_activity_at ? <bdi className="num">{formatShortDate(entry.last_activity_at)}</bdi> : <span className="meta">עוד לא התחילה</span>}</td>
-                  <td data-label="תקופת מסגרת" className="cl-detail">{entry.starts_on && until ? <><bdi className="num">{formatShortDate(entry.starts_on)}</bdi> – <bdi className="num">{formatShortDate(until)}</bdi>
-                    {entry.ending && entry.days_to_expiry! <= 14 && <span className="meta cl-left">{entry.days_to_expiry === 1 ? "מסתיימת מחר" : `עוד ${entry.days_to_expiry} ימים`}</span>}</> : <span className="meta">עוד לא נקבעה</span>}</td></>}
-                </tr>
+                  </div>
+                  {fresh ? <p className="meta">הצטרפות ב־<bdi className="num">{formatShortDate(entry.joined_at)}</bdi>. {available && "מסלול, אימונים ומעקב יופיעו כאן אחרי פתיחת מסגרת."}</p> : <>
+                    {available && due > 0 && <div className="cl-keep"><span>התמדה בארבעה שבועות <span className="meta">· <bdi className="num">{done}</bdi> מתוך <bdi className="num">{due}</bdi></span></span><b className="num"><bdi>{Math.round(100 * done / due)}%</bdi></b><Meter done={done} due={due} /></div>}
+                    {r.weekPlanned > 0 && <WeekMarks days={r.weekDays} done={r.weekDone} planned={r.weekPlanned} />}
+                    <dl className="cl-facts">
+                      {available && <div><dt>האימון הבא</dt><dd>{r.next ? <>{formatDate(r.next.at, { weekday: "short", day: "numeric", month: "numeric" })}{r.next.hasTime && <>, <bdi className="num">{workoutTime(r.next.at)}</bdi></>}</> : "לא נקבע"}</dd></div>}
+                      {entry.starts_on && until && <div><dt>המסגרת עד</dt><dd><bdi className="num">{formatShortDate(until)}</bdi>
+                        {entry.ending && entry.days_to_expiry! <= 14 && <span className="cl-left"> · {entry.days_to_expiry === 1 ? "מסתיימת מחר" : `עוד ${entry.days_to_expiry} ימים`}</span>}</dd></div>}
+                      {sort === "last_activity" && <div><dt>פעילות אחרונה</dt><dd>{entry.last_activity_at ? <bdi className="num">{formatShortDate(entry.last_activity_at)}</bdi> : "עוד לא התחילה"}</dd></div>}
+                    </dl></>}
+                  {available && <div className="cl-card__go"><Link className="btn btn--sm" href={`/coach/clients/${r.relationshipId}`} aria-describedby={`cl-${r.relationshipId}`}>לכרטיס</Link><Link className="btn btn--sm" href={`/coach/messages/${r.relationshipId}`} aria-describedby={`cl-${r.relationshipId}`}><Icon name="chat" size={17} />הודעה</Link></div>}
+                </li>
               );})}
-            </tbody>
-          </table>
+          </ul>
         )}
-      </section>
-      {totalPages > 1 && (
-        <nav className="row" aria-label="דפדוף ברשימת הלקוחות" style={{ justifyContent: "space-between" }}>
+      </section>}
+      {!invited && totalPages > 1 && (
+        <nav className="row" aria-label="דפדוף ברשימת המתאמנים" style={{ justifyContent: "space-between" }}>
           <span className="meta">עמוד <bdi className="num">{page}</bdi> מתוך <bdi className="num">{totalPages}</bdi> · <bdi className="num">{totalFiltered}</bdi> תוצאות</span>
           <div className="row">
             {page > 1 && <Link className="btn btn--sm btn--quiet" href={buildHref({ page: page - 1 })}>הקודם</Link>}
@@ -203,7 +192,7 @@ function WeekMarks({ days, done, planned }: { days: ClientRow["weekDays"]; done:
           return <li key={d.date} className={`is-${state}${d.today ? " is-today" : ""}`}><span>{dayShort(d.date)}</span><i /></li>;
         })}
       </ol>
-      <span className="cl-week__txt"><bdi className="num">{done}/{planned}</bdi> אימונים</span>
+      <span className="cl-week__txt">השבוע <bdi className="num">{done}/{planned}</bdi> אימונים</span>
     </div>
   );
 }

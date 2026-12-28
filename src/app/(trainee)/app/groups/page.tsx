@@ -10,7 +10,7 @@ export default async function Groups() {
   await requireService();
   const items = await asUser(myGroups, { readOnly: true });
   return <div className="stack grp-page">
-    <header className="page-head"><h1 className="grp-title"><BackArrow parent="/app" /><span id="grp-t" tabIndex={-1}>אימונים קבוצתיים</span></h1></header>
+    <header className="page-head"><div className="page-title"><BackArrow parent="/app" /><h1 id="grp-t" tabIndex={-1}>אימונים קבוצתיים</h1></div></header>
     <GroupList items={items} />
   </div>;
 }

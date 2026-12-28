@@ -8,7 +8,7 @@ test("customer contact corrections preserve login and a stale editor cannot over
   await rpc(admin,"grant_owner_v1",{p_profile_id:coach.id});
   await login(page,coach);
   const other=await page.context().newPage();
-  const path="/coach/clients/"+id;
+  const path="/coach/clients/"+id+"?tab=membership";
   await Promise.all([page.goto(path),other.goto(path)]);
   const contact=randomUUID()+"@example.invalid";
   await unfold(other,"פרטי קשר");

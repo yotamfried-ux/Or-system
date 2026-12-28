@@ -1,4 +1,5 @@
 "use client";
+import { WAY } from "@/lib/price";
 import * as Popover from "@radix-ui/react-popover";
 import Link from "next/link";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
@@ -36,7 +37,7 @@ const amount = (n: number) => n === 0 ? "אין אימונים" : n === 1 ? "א�
 const crowd = (n: number) => n === 0 ? "עוד אין משתתפות" : n === 1 ? "משתתפת אחת" : `${n} משתתפות`;
 
 /** What is not written on an item but matters to someone who only hears it. */
-const Rest = ({ e }: { e: Entry }) => <span className="sr-only">, {[e.hasTime ? "עד " + clock(e.start + e.minutes) : "בלי שעה", e.kind === "self" ? "אימון עצמאי" : e.type === "group" ? "אימון קבוצתי" : "עם אור",
+const Rest = ({ e }: { e: Entry }) => <span className="sr-only">, {[e.hasTime ? "עד " + clock(e.start + e.minutes) : "בלי שעה", e.kind === "self" ? WAY.online : e.type === "group" ? "אימון קבוצתי" : WAY.frontal,
   !e.was && e.state === "planned" && states.planned].filter(Boolean).join(", ")}</span>;
 
 function Item({ e, open, lifted, style, short }: { e: Entry; open: (e: Entry) => void; lifted: boolean; style?: React.CSSProperties; short?: boolean }) {
@@ -121,7 +122,7 @@ function Calendar({ view, day, days, today, entries: stored, more, names, rules,
 
   return (
     <div className="cal" ref={board} aria-busy={pending}>
-      <header className="cal-top"><h1>לוח שנה</h1>
+      <header className="cal-top"><h1>יומן</h1>
         <button type="button" className="btn btn--primary" onClick={() => openNew({ day: days.includes(today) && current !== "day" ? today : day })}><Icon name="plus" />אימון חדש</button></header>
       <div className="cal-bar">
         <nav className="cal-nav" aria-label="מעבר בין תאריכים">
@@ -151,7 +152,7 @@ function Calendar({ view, day, days, today, entries: stored, more, names, rules,
 
 function FilterLine({ filter, setFilter, names }: { filter: Filter; setFilter: (f: Filter) => void; names: Props["names"] }) {
   const who = names.find((n) => n.rel === filter.rel)?.name ?? "כולם";
-  const kind = { all: "כל האימונים", coach: "עם אור", self: "אימון עצמאי" }[filter.kind];
+  const kind = { all: "כל האימונים", coach: WAY.frontal, self: WAY.online }[filter.kind];
   const on = filter.rel || filter.kind !== "all" || filter.cancelled;
   return <div className="cal-filter">
     <Popover.Root>
@@ -160,7 +161,7 @@ function FilterLine({ filter, setFilter, names }: { filter: Filter; setFilter: (
         <div className="field"><label htmlFor="cf-who">של מי</label><select id="cf-who" className="select" value={filter.rel} onChange={(e) => setFilter({ ...filter, rel: e.target.value })}>
           <option value="">כולם</option>{names.map((n) => <option key={n.rel} value={n.rel}>{n.name}</option>)}</select></div>
         <div className="field"><label htmlFor="cf-kind">איזה אימונים</label><select id="cf-kind" className="select" value={filter.kind} onChange={(e) => setFilter({ ...filter, kind: e.target.value as Filter["kind"] })}>
-          <option value="all">כל האימונים</option><option value="coach">רק עם אור</option><option value="self">רק אימון עצמאי</option></select></div>
+          <option value="all">כל האימונים</option><option value="coach">{WAY.frontal}</option><option value="self">{WAY.online}</option></select></div>
         <label className="cal-check"><input type="checkbox" checked={filter.cancelled} onChange={(e) => setFilter({ ...filter, cancelled: e.target.checked })} />להציג גם אימונים שבוטלו</label>
         <Popover.Close asChild><button type="button" className="btn btn--sm btn--primary">סגירה</button></Popover.Close>
       </Popover.Content></Popover.Portal>
@@ -175,7 +176,7 @@ function Hint({ show }: { show: boolean }) {
   const [gone, setGone] = useState(false);
   const known = useSyncExternalStore(() => () => {}, () => { try { return localStorage.getItem(HINT) === "1"; } catch { return false; } }, () => true);
   if (!show || known || gone) return null;
-  return <p className="banner banner--info cal-hint"><Icon name="info" /><span><b>אימון עצמאי</b> הוא אימון שהמתאמנת עושה בעצמה. הוא לא תופס זמן שלך, ולכן הוא עומד בשורה נפרדת.</span>
+  return <p className="banner banner--info cal-hint"><Icon name="info" /><span><b>אימון אונליין</b> הוא אימון שהמתאמנת עושה בעצמה. הוא לא תופס זמן שלך, ולכן הוא עומד בשורה נפרדת.</span>
     <button type="button" className="btn btn--sm btn--quiet" onClick={() => { try { localStorage.setItem(HINT, "1"); } catch { /* It is only said again. */ } setGone(true); }}>הבנתי</button></p>;
 }
 
@@ -196,7 +197,7 @@ function TimeGrid({ days, entries, today, rules, drag, open, add, head }: Shared
   return <div className={`tg ${days.length === 1 ? "tg--day" : ""}`} style={{ "--n": days.length } as React.CSSProperties}>
     {head && days.length > 1 && <div className="tg__head"><span />{days.map((d) => <Link key={d} scroll={false} href={href("day", d)} className={d === today ? "is-now" : ""} aria-current={d === today ? "date" : undefined}>
       <span>{formatDate(noon(d), { weekday: "long" }).replace("יום ", "")}</span> <b className="num">{num(d)}</b> {closedText(rules, d) && <small>סגור</small>}</Link>)}</div>}
-    {alone.length > 0 || drag?.entry.kind === "self" ? <div className="tg__self"><span>עצמאי</span>{days.map((d) => <div key={d} data-drop={d} className={drag?.entry.kind === "self" && drag.day === d ? "is-target" : ""}>
+    {alone.length > 0 || drag?.entry.kind === "self" ? <div className="tg__self"><span>{WAY.online}</span>{days.map((d) => <div key={d} data-drop={d} className={drag?.entry.kind === "self" && drag.day === d ? "is-target" : ""}>
       {alone.filter((e) => e.day === d).map((e) => <Item key={e.id} e={e} open={open} lifted={drag?.entry.id === e.id} />)}</div>)}</div> : null}
     <div className="tg__body" ref={body} style={{ height: `calc(var(--hour) * ${(to - from) / 60})` }}>
       <div className="tg__hours" aria-hidden="true">{hours.map((h) => <span key={h} className="num" style={{ top: px(h) }}>{h > from && clock(h)}</span>)}</div>
