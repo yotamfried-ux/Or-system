@@ -248,6 +248,8 @@ test("a draft survives a lost connection and a refresh, and a sending that faile
   await login(page, coach);
   await startFor(page, rel, /מתוכנית חדשה/);
   await addExercises(page, ["לחיצת חזה סינתטית"]);
+  // The line still speaks of the save before this change for a moment, so the exercise itself is awaited.
+  await expect.poll(() => draft(rel)[0].groups[0]?.exercises.length).toBe(1);
   await saved(page);
   await context.setOffline(true);
   const reps = page.getByRole("textbox", { name: "חזרות, לחיצת חזה סינתטית", exact: true });
