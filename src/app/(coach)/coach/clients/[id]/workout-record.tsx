@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { RecordItem, WorkoutRecord } from "@/server/coach-training";
-import { formatDate, formatShortDate, formatTime, workoutTime } from "@/lib/dates";
+import { formatDate, formatTime, workoutTime } from "@/lib/dates";
 import { groupLabels, type GroupType } from "@/lib/programs/model";
 import { amount as done, sharedNote, target, unit } from "@/lib/workout/measure";
 import { Icon } from "@/components/ui/icons";
@@ -18,7 +18,7 @@ function Exercise({ item, open, answer }: { item: RecordItem; open: boolean; /**
       {item.instead && <> · במקום <bdi>{item.instead}</bdi></>}{item.bonus && " · תוספת אישית"}{item.groupType !== "regular" && ` · ${groupLabels[item.groupType as GroupType]}`}</p>
     {shared && <p className="meta wr-pain">בתוכנית: {shared}</p>}
     <table className="wr-sets"><caption className="sr-only">{item.name}: מתוכנן מול ביצוע</caption>
-      <thead><tr><th scope="col">סט</th><th scope="col">תוכנן</th><th scope="col">בוצע</th><th scope="col">פעם קודמת{item.previous && <span className="meta"> <bdi className="num">{formatShortDate(item.previous.at)}</bdi></span>}</th></tr></thead>
+      <thead><tr><th scope="col">סט</th><th scope="col">תוכנן</th><th scope="col">בוצע</th><th scope="col">פעם קודמת{item.previous && <span className="meta"> <bdi className="num">{formatDate(item.previous.at, { day: "numeric", month: "numeric" })}</bdi></span>}</th></tr></thead>
       <tbody>{item.sets.map((s) => { const before = item.previous?.sets.find((x) => x.ordinal === s.ordinal);
         return <tr key={s.ordinal} className={s.completed ? "" : "is-open"}>
           <th scope="row"><bdi className="num">{s.ordinal}</bdi></th>
