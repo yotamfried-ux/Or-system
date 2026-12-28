@@ -16,13 +16,17 @@ async function business(price: number | null = 40000, ago = 10) {
     values('${membership}','${relationshipId}','basic',or_private.today()-${ago},or_private.today()+80,3,'active',${price === null ? "null" : "(select id from public.plan_versions order by id limit 1)"},${price ?? "null"},${price === null ? "null" : "'ILS'"})`);
   return { coach, trainee, relationshipId, membership, name };
 }
+/** What the coach's answer "not paid" leaves behind. Until then a period is no debt. */
+const unpaid = (membership: string) => sql(`update public.membership_charges set owed_at=clock_timestamp() where membership_id='${membership}' and due_on<=or_private.today()`);
 const confirmed = (a: Account) => sql(`update auth.sessions set aal='aal2',factor_at=now() where user_id='${a.id}'`);
 const paid = (id: string) => sql(`select count(*)||'|'||coalesce(sum(amount_minor),0) from payment_records where relationship_id='${id}' and reversed_at is null`);
+const asked = (page: Page, name: string) => page.locator("section[aria-labelledby=ask-t] li").filter({ hasText: name });
 const owed = (page: Page, name: string) => page.locator("section[aria-labelledby=open-t] li").filter({ hasText: name });
 
 test("one short press records the expected amount, today, and can be taken back", async ({ page }) => {
   test.setTimeout(120000);
-  const { coach, relationshipId, name } = await business();
+  const { coach, relationshipId, membership, name } = await business();
+  unpaid(membership);
   await login(page, coach);
   await page.goto("/coach/reports?view=payments");
   const row = owed(page, name);
@@ -42,7 +46,8 @@ test("one short press records the expected amount, today, and can be taken back"
 
 test("two devices record one payment, and another amount asks for the code", async ({ page, browser }) => {
   test.setTimeout(150000);
-  const { coach, relationshipId, name } = await business();
+  const { coach, relationshipId, membership, name } = await business();
+  unpaid(membership);
   await login(page, coach);
   await page.goto("/coach/reports?view=payments");
   const second = await (await browser.newContext({ storageState: await page.context().storageState(), baseURL: new URL(page.url()).origin })).newPage();
@@ -69,26 +74,26 @@ test("two devices record one payment, and another amount asks for the code", asy
   await second.context().close();
 });
 
-test("a period from before the list is a question, not a debt, until it is answered", async ({ page }) => {
+test("a period is worked out from the price and the dates, and is no debt until the coach answers", async ({ page }) => {
   test.setTimeout(150000);
-  const { coach, relationshipId, membership, name } = await business();
-  sql(`update membership_charges set asked_at=clock_timestamp() where membership_id='${membership}'`);
+  const { coach, relationshipId, name } = await business();
   await login(page, coach);
   await page.goto("/coach/reports?show=debt");
   await expect(page.getByRole("dialog").getByRole("heading", { level: 2 })).toBeVisible();
   await expect(page.getByRole("dialog").locator("li").filter({ hasText: name })).toHaveCount(0);
   await page.goto("/coach/reports?view=payments");
-  const row = page.locator("section[aria-labelledby=ask-t] li").filter({ hasText: name }), undo = page.getByRole("button", { name: "ביטול", exact: true });
+  const row = asked(page, name), undo = page.getByRole("button", { name: "ביטול", exact: true });
+  await expect(row).toContainText("400");
+  await expect(row).toContainText("לפי המחיר שסוכם למסגרת");
   await expect(owed(page, name)).toHaveCount(0);
-  await reflow(page, "questions about earlier periods");
+  await reflow(page, "periods to confirm");
   // Nothing to collect. No code, and it can be taken back.
   await row.getByRole("button", { name: /^לא צריך/ }).click();
   await expect(row).toHaveCount(0);
   await undo.click();
   await expect(row).toBeVisible();
   // Not paid yet: from here on it is a debt.
-  await row.getByRole("button", { name: /^שינוי/ }).click();
-  await row.getByRole("button", { name: /עוד לא שולם/ }).click();
+  await row.getByRole("button", { name: /^לא שולם/ }).click();
   await expect(owed(page, name)).toBeVisible();
   await undo.click();
   await expect(row).toBeVisible();
@@ -113,7 +118,11 @@ test("on the client's card: a missing amount is decided, a part is paid, and a p
   await expect(missing.getByRole("alert")).toContainText("חסרה סיבה");
   await missing.getByLabel("סיבה").fill("סוכם בטלפון");
   await missing.getByRole("button", { name: "קביעת הסכום" }).click();
-  const open = box.locator("section[aria-labelledby=open-t] li");
+  // A sum is not an answer to whether it was paid.
+  const ask = box.locator("section[aria-labelledby=ask-t] li"), open = box.locator("section[aria-labelledby=open-t] li");
+  await expect(ask).toContainText("300");
+  await expect(open).toHaveCount(0);
+  await ask.getByRole("button", { name: /^לא שולם/ }).click();
   await expect(open).toContainText("300");
   await open.getByRole("button", { name: /^שינוי/ }).click();
   await open.getByLabel("כמה התקבל בשקלים").fill("100");
@@ -200,7 +209,8 @@ test("the overview: figures open their rows, periods, the chart as a table, and 
 
 test("who to contact: the reason in words, put off with a day and taken back, and the clients list in one press", async ({ page }) => {
   test.setTimeout(150000);
-  const { coach, relationshipId, name } = await business(40000, 30);
+  const { coach, relationshipId, membership, name } = await business(40000, 30);
+  unpaid(membership);
   await login(page, coach);
   await page.goto("/coach/reports?show=contact");
   const row = page.getByRole("dialog").locator(".rp-people > li").filter({ hasText: name });

@@ -111,7 +111,7 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 | D16 | What happens to workouts that were already scheduled when coaching ends? | They stay on the calendar, and the dialog warns about them. |
 | D17 | Is the two-week questionnaire right as built? | It replaces the monthly one, without measurements or photos. PREMIUM stays weekly and monthly. |
 | D18 | A trainee turned reminders off. Which mails still arrive? | A workout that the coach moved or cancelled. Reminders, questionnaires and measurements stop. |
-| D19 | Memberships from before payments were followed: were they paid? | Not guessed. Each shows once as "לא ידוע אם שולם", outside the debts, until the coach answers. |
+| D19 | Was a period paid? | Not guessed, for old and new periods alike (user's decision, 2026-12-28). The sum is worked out from the price of the package and its dates, shows under "לאימות", and counts nowhere until the coach answers. |
 | D20 | When does a trainee appear under "כדאי לפנות אליהם"? | By fixed rules that the screen explains under "למה הם מופיעים כאן?". To be reviewed after two weeks of real use. |
 
 | D21 | What are the coach's working hours, workout length and closed days? | None are invented. Until they are saved in the settings, a trainee may move a workout to any free hour, a workout lasts an hour, and holidays are work days. |
