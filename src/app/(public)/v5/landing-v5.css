@@ -1161,7 +1161,7 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
       padding: 12px 14px;
       width: 100%;
       resize: vertical;
-      font-size: 14.5px;
+      font-size: 16px; /* under 16px iOS enlarges the page on focus */
     }
 .v5-lp-faq-ask__input::placeholder { color: var(--ink-3); }
 .v5-lp-faq-more {
