@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project_name": "Or-system",
-  "last_verified": "2026-12-21",
+  "last_verified": "2026-12-28",
   "classification": "MIGRATED",
   "gcp_project_ids": [
     "or-review-client"
@@ -25,7 +25,7 @@
       "operations": ".github/workflows/production-ops.yml",
       "domain": ".github/workflows/domain-setup.yml",
       "custom_url": "https://app.orzandbank.com",
-      "notes": "Verified from the deployment run log. Database tier intentionally unchanged (owner decision, small expected scale)"
+      "notes": "Live since 2026-12. Runtime SA or-system-runtime@or-review-client.iam.gserviceaccount.com, max-instances=3, PG_POOL_MAX=2 (demo PG_POOL_MAX=2). Database tier db-f1-micro unchanged (owner decision). CORS configured on or-review-professional-media for https://app.orzandbank.com."
     }
   },
   "active_providers": [
