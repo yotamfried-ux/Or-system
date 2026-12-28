@@ -27,7 +27,9 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
     const v=query[key];
     return [key,typeof v==="string" && /^[1-9]\d{0,6}$/.test(v) ? Number(v) : 1];
   })) as Record<ProfileSection,number>;
-  const offset=(key:ProfileSection)=>(pages[key]-1)*size;
+  // Fixed weekdays book weeks ahead, so the coming workouts are shown a few at a time.
+  const sizeOf=(key:ProfileSection)=>key==="future"?8:size;
+  const offset=(key:ProfileSection)=>(pages[key]-1)*sizeOf(key);
   const focus=typeof query.pain==="string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query.pain) ? query.pain : null;
   const checkId=typeof query.checkin==="string" &&
     /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query.checkin) ? query.checkin : null;
@@ -62,7 +64,7 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
       order by (p.id=$2::uuid) desc,p.created_at desc,p.id limit $3 offset $4`,
       [relationshipId,focus,size+1,offset("open")])),
     storeDb.from("program_assignments").select("id, program_id, program_version, assigned_at").eq("relationship_id", relationshipId).is("ended_at", null).order("assigned_at", { ascending: false }).order("id").limit(size+1).offset(offset("programs")),
-    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, missed_at, revision").eq("relationship_id", relationshipId).gte("scheduled_at", now).in("state", ["planned", "in_progress"]).order("scheduled_at").order("id").limit(size+1).offset(offset("future")),
+    storeDb.from("calendar_workouts").select("id, scheduled_at, state, workout_key, assignment_id, missed_at, revision").eq("relationship_id", relationshipId).gte("scheduled_at", now).in("state", ["planned", "in_progress"]).order("scheduled_at").order("id").limit(sizeOf("future")+1).offset(offset("future")),
     // A workout done before its hour is history as well.
     asUser(db=>db.query<Parameters<typeof mapW>[0]>(`
       select id,to_char(scheduled_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as scheduled_at,state,workout_key,assignment_id,revision::int as revision
@@ -74,8 +76,8 @@ export async function loadClientProfile(relationshipId: string, query:ProfileQue
   ]);
   const more={} as Record<ProfileSection,boolean>;
   function page<T>(key:ProfileSection,rows:T[]) {
-    more[key]=rows.length>size;
-    return rows.slice(0,size);
+    more[key]=rows.length>sizeOf(key);
+    return rows.slice(0,sizeOf(key));
   }
   const visibleChecks=page("checks",must(checkins,true)??[]);
   const keys=visibleChecks.map(c=>"checkin-pain:"+c.id);

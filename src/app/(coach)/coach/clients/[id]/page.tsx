@@ -152,7 +152,9 @@ export default async function ClientProfilePage({ params, searchParams }: { para
               <div key={x.id} className={`cp-pain__item ${focus?.id === x.id ? "is-focus" : ""}`} id={`pain-${x.id}`}>
                 <p className="cp-pain__notes">“{x.notes}”</p>
                 <p className="meta">{formatDate(x.createdAt)} · <bdi className="num">{formatTime(x.createdAt)}</bdi>{x.calendarWorkoutId && <> · <Link href={`/coach/clients/${id}?tab=training&workout=${x.calendarWorkoutId}#record`}>במהלך אימון</Link></>}</p>
-                <PainReply pain={{ relationshipId: id, notificationId: x.notificationId!, who: p.client.name, notes: x.notes }} />
+                {/* Folded, so that the tabs stay within reach; open when the coach came here for this report. */}
+                <details className="cp-pain__answer" open={focus?.id === x.id}><summary className="btn btn--sm btn--strong">מענה לדיווח</summary>
+                  <PainReply pain={{ relationshipId: id, notificationId: x.notificationId!, who: p.client.name, notes: x.notes }} /></details>
               </div>
             ))}
           </div>
@@ -189,13 +191,13 @@ export default async function ClientProfilePage({ params, searchParams }: { para
           </section>
           <section className="panel panel--flush" aria-labelledby="up-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="up-t">משובצים</h2><Link className="btn btn--sm btn--quiet" href={`/coach/calendar?new=1&rel=${id}`}><Icon name="plus" size={16} />שיבוץ</Link></div>
-            {historyNav("future","משובצים","up-t")}
             <WorkoutTable rows={p.upcoming} p={p} rel={id} empty="אין אימונים משובצים." />
+            {historyNav("future","משובצים","up-t")}
           </section>
           <section className="panel panel--flush" aria-labelledby="ps-t">
             <div className="panel-title" style={{ padding: "16px 16px 0" }}><h2 id="ps-t">היסטוריה</h2></div>
-            {historyNav("past","אימונים קודמים","ps-t")}
             <WorkoutTable rows={p.past} p={p} rel={id} empty="אין עדיין היסטוריה." />
+            {historyNav("past","אימונים קודמים","ps-t")}
           </section>
         </div>
       )}
@@ -222,7 +224,8 @@ export default async function ClientProfilePage({ params, searchParams }: { para
             {historyNav("measures","מדידות","mt-t")}
             {p.metrics.length === 0 ? <p className="muted" style={{ padding: 16 }}>אין מדידות.</p> : (
               <table className="dtable"><caption className="sr-only">מדידות והיקפים לפי תאריך</caption><thead><tr><th scope="col">תאריך</th><th scope="col">משקל (ק״ג)</th><th scope="col">צעדים</th><th scope="col">חזה</th><th scope="col">מותן</th><th scope="col">בטן</th><th scope="col">אגן</th><th scope="col">ירך</th><th scope="col">זרוע</th></tr></thead>
-                <tbody>{p.metrics.map((x) => { const c = (x.circumferences_cm as Record<string, number> | null) ?? {}; return <tr key={x.measured_on}><td><MeasurementDate row={x} counts={photoCounts} query={sp} coachFor={id}/>{x.note&&<p className="meta cp-note">{x.note}</p>}</td><td data-label="משקל"><bdi className="num">{x.weight_kg ?? "—"}</bdi></td><td data-label="צעדים"><bdi className="num">{x.steps ?? "—"}</bdi></td><td data-label="חזה"><bdi className="num">{c.chest != null ? c.chest.toFixed(1) : "—"}</bdi></td><td data-label="מותן"><bdi className="num">{c.waist != null ? c.waist.toFixed(1) : "—"}</bdi></td><td data-label="בטן"><bdi className="num">{c.abdomen != null ? c.abdomen.toFixed(1) : "—"}</bdi></td><td data-label="אגן"><bdi className="num">{c.hips != null ? c.hips.toFixed(1) : "—"}</bdi></td><td data-label="ירך"><bdi className="num">{c.thigh != null ? c.thigh.toFixed(1) : "—"}</bdi></td><td data-label="זרוע"><bdi className="num">{c.arm != null ? c.arm.toFixed(1) : "—"}</bdi></td></tr>; })}</tbody></table>
+                <tbody>{p.metrics.map((x) => { const c = (x.circumferences_cm as Record<string, number> | null) ?? {}; return <tr key={x.measured_on}><td><MeasurementDate row={x} counts={photoCounts} query={sp} coachFor={id}/>{x.note&&<p className="meta cp-note">{x.note}</p>}</td>{([["משקל", x.weight_kg], ["צעדים", x.steps], ...([["חזה", "chest"], ["מותן", "waist"], ["בטן", "abdomen"], ["אגן", "hips"], ["ירך", "thigh"], ["זרוע", "arm"]] as const).map(([l, k]) => [l, c[k]?.toFixed(1)] as const)] as const).map(([label, value]) =>
+                  <td key={label} data-label={label} className={value == null ? "is-none" : undefined}><bdi className="num">{value ?? "—"}</bdi></td>)}</tr>; })}</tbody></table>
             )}
           </section>
           <section className="panel" aria-labelledby="ph-t">

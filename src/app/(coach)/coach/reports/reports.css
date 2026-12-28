@@ -19,7 +19,7 @@
 @media (hover: hover) { .rp-fig:hover, .rp-rows a:hover { background: #fafbfc; } }
 .rp-fig__l { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; }
 .rp-fig__l svg, .rp-rows svg { flex: none; color: var(--ink-3); }
-.rp-fig b { font-size: clamp(20px, 15cqi, 30px); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.rp-fig b { font-size: clamp(15px, 15cqi, 30px); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
 .rp-fig b small { font-size: .6em; font-weight: 600; }
 .rp-fig__c { color: var(--ink-2); font-size: 14px; line-height: 1.4; }
 .rp-two, .rp-pay { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; }

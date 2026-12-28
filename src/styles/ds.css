@@ -50,6 +50,10 @@ a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3
 @media (hover: hover) { .btn--danger:hover { background: #f1ddd3; } }
 .btn--sm { min-height: 44px; padding: 0 14px; font-size: 14px; }
 .btn--block { width: 100%; }
+/* Links that turn pages or choose a list: the same button everywhere, large enough for a thumb. */
+main nav.row > a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--sand); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+@media (hover: hover) { main nav.row > a:not(.btn):hover { background: var(--sand-h); } }
+main nav.row > a:not(.btn)[aria-current] { background: var(--ink); color: var(--surface); }
 .iconbtn { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 999px; border: 1.5px solid transparent; background: var(--sand); color: var(--ink); }
 @media (hover: hover) { .iconbtn:hover { background: var(--sand-h); } }
 
@@ -181,6 +185,7 @@ fieldset.field > legend { font-weight: 600; font-size: 15px; padding: 0; margin-
   .dtable tr { padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .dtable td { border: 0; padding: 2px 0; }
   .dtable td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-3); font-size: 14px; }
+  .dtable td.is-none { display: none; } /* a phone lists only what was measured */
   .dtable { table-layout: fixed; } .dtable td { min-width: 0; overflow-wrap: anywhere; }
 }
 
@@ -324,7 +329,7 @@ input[type="password"]::-ms-clear {
 :where(label:not([class]):has(> input[type="checkbox"]:first-child)) { display: block; position: relative; padding-block: 10px; padding-inline-start: 32px; }
 :where(label:not([class]) > input[type="checkbox"]:first-child) { position: absolute; inset-inline-start: 0; top: 10px; margin: 0; }
 /* small text links: a comfortable tap height without moving the text */
-:where(a.meta, .auth__help a) { display: inline-block; padding-block: 12px; margin-block: -12px; }
+:where(a.meta, .rp-people__who a, a.auth__help, .auth__help a) { display: inline-block; padding-block: 12px; margin-block: -12px; }
 /* a checkbox and its label are one unit: they wrap together, never apart */
 .ex-col { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
 
@@ -361,9 +366,10 @@ input[type="password"]::-ms-clear {
 /* A closed section: its name, its present value, and one press to open. */
 .fold { scroll-margin-top: 96px; }
 .fold.panel { padding-block: 4px; }
-.fold > summary { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; min-height: 48px; padding-block: 8px; cursor: pointer; list-style: none; color: var(--ink); }
+.fold > summary { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; position: relative; min-height: 48px; padding-block: 8px; padding-inline-end: 30px; cursor: pointer; list-style: none; color: var(--ink); }
 .fold > summary::-webkit-details-marker { display: none; }
-.fold > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-inline: auto 6px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate var(--t-state) var(--ease); }
+/* Held at the end of the row, so that a long value never sends the arrow to a line of its own. */
+.fold > summary::after { content: ""; position: absolute; inset-inline-end: 6px; top: calc(50% - 6px); width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate var(--t-state) var(--ease); }
 .fold[open] > summary::after { rotate: 225deg; }
 .fold__t { font-weight: 700; font-size: 17px; }
 .fold__v { color: var(--ink-2); font-size: 15px; min-width: 0; overflow-wrap: anywhere; }

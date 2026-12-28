@@ -6,6 +6,7 @@ import { keepsVideos } from "@/server/gcs";
 import { exerciseCatalog } from "@/server/exercise-catalog";
 import { Icon } from "@/components/ui/icons";
 import { ExerciseDemo } from "@/components/exercise-demo";
+import { demoFile } from "@/lib/demo-file";
 import { demoFor } from "@/lib/demos";
 import { ExerciseEditor } from "./exercise-editor";
 import "./exercises.css";
@@ -65,7 +66,7 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
               <li key={x.id} className="ex-item">
                 <details>
                   <summary>
-                    <span className="ex-thumb" aria-hidden="true">{demo ? <img src={`/exercises/${demo}.png`} alt="" width={56} height={56} loading="lazy" decoding="async" /> : <Icon name={video ? "video" : "dumbbell"} size={22} />}</span>
+                    <span className="ex-thumb" aria-hidden="true">{demo ? <img src={demoFile(demo, "png")} alt="" width={56} height={56} loading="lazy" decoding="async" /> : <Icon name={video ? "video" : "dumbbell"} size={22} />}</span>
                     <span className="ex-name"><b>{x.name}</b>{x.name_en && <span className="ex-en" dir="ltr" lang="en">{x.name_en}</span>}</span>
                     <span className="ex-tags">{x.muscles&&<span className="ex-tag">{x.muscles}</span>}{x.category && <span className="ex-tag">{x.category}</span>}{x.equipment?.length > 0 && <span className="ex-eq">{x.equipment.join(" · ")}</span>}{video && <span className="ex-tag ex-tag--video"><Icon name="video" size={14} />סרטון</span>}{gaps.length > 0 && <span className="ex-gap">{`חסר: ${gaps.join(" ו")}`}</span>}</span>
                     <span className="ex-chev" aria-hidden="true"><Icon name="down" size={18} /></span>
