@@ -36,7 +36,9 @@ previous_sha="$(gcloud run revisions describe "$previous" "${scope[@]}" --format
 health "$PUBLIC_URL" "$previous_sha"
 # Connection budget (docs/evidence/cloud-gaps-findings.md, 2026-12-27): db-f1-micro allows 22 client
 # connections. 2 revisions x 3 instances x 2 connections = 12 for production; keep both pinned here.
+# Narrow runtime SA (2026-12-28): keep pinned here so deployments do not fall back to default compute.
 gcloud run deploy "$CLOUD_RUN_SERVICE" "${scope[@]}" --image="$DEPLOY_IMAGE" --no-traffic \
+  --service-account="${RUNTIME_SERVICE_ACCOUNT:-or-system-runtime@$GCP_PROJECT.iam.gserviceaccount.com}" \
   --max-instances="${RUNTIME_MAX_INSTANCES:-3}" \
   --tag="$tag" --update-env-vars="RELEASE_SHA=$GITHUB_SHA,PG_POOL_MAX=${RUNTIME_PG_POOL_MAX:-2}" \
   --labels="commit-sha=$GITHUB_SHA" --quiet
