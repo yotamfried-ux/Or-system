@@ -1,11 +1,7 @@
 // TEMPORARY: find what makes the Linux WebKit build die on the landing page. Removed before merging.
 import { webkit, devices } from "playwright";
-const W = ".v5-armed [data-v5-reveal] h2 .v5-w", IN = ".v5-armed [data-v5-reveal].v5-is-in";
-const shadow = `${W}{filter:none!important;-webkit-text-fill-color:transparent;text-shadow:0 0 14px currentColor;transition:opacity .7s,-webkit-text-fill-color .8s,text-shadow .8s,transform .8s;transition-delay:calc(140ms + var(--i,0)*60ms)}${IN} h2 .v5-w{-webkit-text-fill-color:currentColor;text-shadow:0 0 0 transparent}`;
-const enter = `@keyframes zz{from{filter:blur(7px)}}${W}{filter:none!important;transition:opacity .7s,transform .8s;transition-delay:calc(140ms + var(--i,0)*60ms)}${IN} h2 .v5-w{filter:none;animation:zz .8s calc(140ms + var(--i,0)*60ms) backwards}`.replace("filter:none!important", "filter:none");
-const heading = `${W}{filter:none!important}.v5-armed [data-v5-reveal] h2{filter:blur(7px);transition:filter .9s .14s}${IN} h2{filter:none}`;
-const cards = `${IN} .v5-stagger:not(.v5-svc-grid) > *{animation:v5-pop .95s backwards,v5-fade-plain .6s backwards;animation-delay:calc(200ms + var(--si,0)*90ms)}`;
-const CSS = { baseline: "", shadow, enter, heading, cards, "shadow-cards": shadow + cards, "enter-cards": enter + cards };
+const cards = ".v5-armed [data-v5-reveal].v5-is-in .v5-stagger:not(.v5-svc-grid) > *{animation:v5-pop .95s backwards,v5-fade-plain .6s backwards;animation-delay:calc(200ms + var(--si,0)*90ms)}";
+const CSS = { cards, "cards-b": cards };
 const variant = process.env.VARIANT;
 const tally = {};
 for (let i = 0; i < 30; i++) {

@@ -8,5 +8,5 @@ printf '%s\n' '[req]' 'distinguished_name=dn' 'prompt=no' '[dn]' 'CN=OR device c
   'keyUsage=critical,keyCertSign' 'subjectKeyIdentifier=hash' '[leaf]' 'basicConstraints=CA:FALSE' 'extendedKeyUsage=serverAuth' \
   'subjectAltName=IP:127.0.0.1,DNS:localhost' > ext.cnf
 openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 2 -config ext.cnf -extensions ca -keyout ca.key -out ca.crt 2> /dev/null
-openssl req -newkey rsa:2048 -nodes -sha256 -config ext.cnf -keyout leaf.key -out leaf.csr 2> /dev/null
+openssl req -newkey rsa:2048 -nodes -sha256 -config ext.cnf -subj '/CN=localhost' -keyout leaf.key -out leaf.csr 2> /dev/null
 openssl x509 -req -sha256 -days 2 -in leaf.csr -CA ca.crt -CAkey ca.key -CAcreateserial -extfile ext.cnf -extensions leaf -out leaf.crt 2> /dev/null

@@ -1749,20 +1749,31 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
       display: inline-block;
       will-change: auto;
     }
-.v5-armed .v5-lp-hero__title {
-      animation: v5-word-in .95s var(--lp-ease) backwards;
-      animation-delay: 80ms;
-    }
+/* The letters sharpen as their own shadow: while it moves only the shadow is drawn, and its radius shrinks to nothing.
+   It looks the same as filter: blur() (whose radius is half of a shadow's), but no word needs a layer of its own: with
+   a filter on every word the WebKit of Linux stopped drawing the page. */
+.v5-armed .v5-lp-hero__title { animation: v5-word-in .95s var(--lp-ease) 80ms backwards, v5-sharpen .95s var(--lp-ease) 80ms backwards; }
+.v5-armed .v5-lp-hero__title .v5-accent { animation: v5-sharpen .95s var(--lp-ease) 80ms backwards; }
 .v5-armed [data-v5-reveal] h2 .v5-w {
       opacity: .14;
-      filter: blur(7px);
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 14px currentColor;
       transform: translateY(.28em);
-      transition: opacity .7s var(--lp-ease), filter .8s var(--lp-ease), transform .8s var(--lp-ease);
+      transition: opacity .7s var(--lp-ease), transform .8s var(--lp-ease);
       transition-delay: calc(140ms + var(--i, 0) * 60ms);
     }
-.v5-armed [data-v5-reveal].v5-is-in h2 .v5-w { opacity: 1; filter: none; transform: none; }
-@keyframes v5-word-in {
-      from { opacity: .08; filter: blur(9px); transform: translateY(.32em); }
+.v5-armed [data-v5-reveal].v5-is-in h2 .v5-w {
+      opacity: 1;
+      -webkit-text-fill-color: currentColor;
+      text-shadow: none;
+      transform: none;
+      animation: v5-sharpen .8s var(--lp-ease) calc(140ms + var(--i, 0) * 60ms) backwards;
+      --blur: 14px;
+    }
+@keyframes v5-word-in { from { opacity: .08; transform: translateY(.32em); } }
+@keyframes v5-sharpen {
+      from { -webkit-text-fill-color: transparent; text-shadow: 0 0 var(--blur, 18px) currentColor; }
+      to { -webkit-text-fill-color: transparent; text-shadow: 0 0 0 currentColor; }
     }
 
 /* The lime highlight under "נעים להכיר, אני אור." draws in after the words. */
@@ -1816,7 +1827,7 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v5-armed .v5-w, .v5-armed [data-v5-reveal] h2 .v5-w { opacity: 1 !important; filter: none !important; transform: none !important; }
+  .v5-armed .v5-w, .v5-armed [data-v5-reveal] h2 .v5-w { opacity: 1 !important; -webkit-text-fill-color: currentColor !important; text-shadow: none !important; transform: none !important; }
   .v5-armed [data-v5-reveal] .v5-stagger > * { opacity: 1 !important; }
   .v5-armed [data-v5-reveal] .v5-photo-reveal { clip-path: none !important; }
   .v5-armed [data-v5-reveal] .v5-accent-mark { background-size: 100% 100% !important; }
