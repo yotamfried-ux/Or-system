@@ -36,12 +36,24 @@ export async function android() {
   adb("reverse", "tcp:3100", "tcp:3100");
   // A slow runner makes the system itself say "isn't responding" over the page.
   adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");
+  // Without this Chrome asks for it over the page.
+  adb("shell", "pm", "grant", "com.android.chrome", "android.permission.POST_NOTIFICATIONS");
   const [device] = await _android.devices();
   await device.shell("am force-stop com.android.chrome");
   const context = await device.launchBrowser({ locale: "he-IL" });
   const page = context.pages()[0] ?? await context.newPage();
   const [w, h] = adb("shell", "wm", "size").match(/(\d+)x(\d+)\s*$/).slice(1).map(Number);
   const tapAt = (x, y) => adb("shell", "input", "tap", String(Math.round(x)), String(Math.round(y)));
+  const screen = () => { try { return adb("exec-out", "uiautomator", "dump", "/dev/tty"); } catch { return ""; } };
+  /** Answers what the phone itself puts over the page: a slow part of the system, or an offer of Chrome. */
+  const clear = async () => {
+    for (let i = 0; i < 4; i++) {
+      const at = screen().match(/text="(?:Wait|No thanks)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number);
+      if (!at) return;
+      tapAt((at[0] + at[2]) / 2, (at[1] + at[3]) / 2);
+      await sleep(1_500);
+    }
+  };
   // Where the page starts under Chrome's own bar: one tap on an empty sheet tells it.
   const offset = async () => {
     await page.evaluate(() => {
@@ -60,7 +72,7 @@ export async function android() {
   };
   return phone("android", {
     about: `${device.model()}, Android ${adb("shell", "getprop", "ro.build.version.release").trim()}, Chrome ${adb("shell", "dumpsys package com.android.chrome").match(/versionName=(\S+)/)?.[1]}`,
-    go: (url) => page.goto(url, { waitUntil: "load" }),
+    go: async (url) => { await page.goto(url, { waitUntil: "load" }); await clear(); },
     run: (text) => page.evaluate(text),
     async tap(selector) {
       const { ratio, top, left } = await offset();
@@ -73,8 +85,7 @@ export async function android() {
     hideKeyboard: async () => { adb("shell", "input", "keyevent", "111"); await sleep(600); },
     around: async () => {
       const focus = adb("shell", "dumpsys window | grep -E mCurrentFocus").trim();
-      const tree = adb("exec-out", "uiautomator", "dump", "/dev/tty");
-      return [focus, ...new Set([...tree.matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((m) => m[1].slice(0, 60)))].slice(0, 25).join(" | ");
+      return [focus, ...new Set([...screen().matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((m) => m[1].slice(0, 60)))].slice(0, 25).join(" | ");
     },
     close: async () => { await context.close(); await device.close(); },
   });
