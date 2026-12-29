@@ -29,7 +29,7 @@
 /* The list and the week side by side. */
 @media (min-width: 1180px) {
   .ct-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; } .ct-cols > .dash { grid-column: 1 / -1; }
-  .ct-cols > .dash__list { grid-column: 1; grid-row: 2 / span 2; } .ct-cols > .ct-inv { grid-column: 2; grid-row: 2; } .ct-cols > #week { grid-column: 2; grid-row: 3; }
+  .ct-cols { grid-template-rows: auto auto 1fr; } .ct-cols > .dash__list { grid-column: 1; grid-row: 2 / span 2; } .ct-cols > .ct-inv { grid-column: 2; grid-row: 2; } .ct-cols > #week { grid-column: 2; grid-row: 3; }
   .ct-cols .wm { min-width: 0; font-size: 14px; } .ct-cols .wm th, .ct-cols .wm td { padding: 7px 2px; } .ct-cols .wm-cell { width: 22px; height: 22px; }
 }
 /* Week matrix (trainee × day). On phones the table scrolls sideways with the names pinned. */

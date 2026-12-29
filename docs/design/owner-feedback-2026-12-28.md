@@ -16,11 +16,12 @@ Status: the visual proposal was **approved** on 28.12.2026. It is built in five 
 - **Menu.** It floats at the bottom of the phone, on both sides. On a computer the same names stand at the side, in the same order.
 - **Home.** Four numbers: מתאמנים היום, דורש טיפול, הודעות חדשות, חבילות שנגמרות. Each opens its list in the same place. The week and the first steps stay. The page opens on what waits for her, and otherwise on the day.
 - **Finished workouts** are inside דורש טיפול under a line of their own, and are not part of its number: nothing has to be done about them.
+- **A request to end the membership** waits in דורש טיפול and in the list of trainees until it is marked as handled, put off to tomorrow, or withdrawn.
 - **Trainees.** A search, one filter button that says how many filters are on, and a card for each person.
 - **Pending invitations** are counted on the home page, on the menu and in the list, also when there are none.
 - **Progress** has a page of its own, and the same view opens first in the card of each trainee. The card has three parts: התקדמות, תוכנית, פרטים.
 - **Words.** פרונטלי is with Or, אונליין is alone by the program. On the coach side there is no other word for either.
-- **התמדה** is the workouts done out of those whose day has come, in the last four weeks. A workout of today counts once it is done. A partial one does not count as done.
+- **התמדה** is the workouts done out of those whose day has come, in the last four weeks. A workout of today counts once it ended. A partial one counts as due, and not as done.
 
 ### Building a program (part 3)
 

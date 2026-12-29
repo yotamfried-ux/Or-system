@@ -46,7 +46,7 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
     return { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends };
   }, { readOnly: true });
   const { care, workouts, messages, ending, urgent } = queue;
-  const next=agenda.items.find(e=>new Date(e.at)>new Date());
+  const next=agenda.items.find(e=>new Date(e.at)>new Date()&&!["completed","partial"].includes(e.state));
   const also=ends.contact+ends.leads+ends.privacy+ends.expired+ends.missing;
   // What waits for her comes first, and otherwise the day. A report of pain is never behind another list.
   const first=care.total>0||also>0?"care":"today",show=SHOWN.has(sp.show??"")?sp.show!:first;
