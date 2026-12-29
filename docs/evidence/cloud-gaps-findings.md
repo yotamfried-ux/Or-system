@@ -194,7 +194,11 @@ All observations below are from live commands, API responses, and GitHub Actions
   - `roles/storage.objectViewer` on `gs://or-review-client_cloudbuild`
   - `roles/iam.serviceAccountUser` granted to `or-cd-deployer@or-review-client.iam.gserviceaccount.com`
 - Wired `--service-account` into `.github/workflows/deploy.yml` and added `options.logging: CLOUD_LOGGING_ONLY` to `cloudbuild.p1-verify.yaml`.
-- Next: remove `roles/editor` from `127461815212-compute@developer.gserviceaccount.com` once the next `deploy.yml` run passes Cloud Build verification using `or-cloud-builder`.
+- Verified `deploy.yml` run `52519768318` step `verify-integration-gcs` succeeded via Cloud Build `6058ae5a-1a21-496b-9213-0f310933b845` running as `or-cloud-builder@or-review-client.iam.gserviceaccount.com`.
+- **Removed `roles/editor`** from `127461815212-compute@developer.gserviceaccount.com` (`2026-12-29T12:31Z`, IAM etag `BwZjxPcJeFo=`). Remaining role on default compute SA: `roles/secretmanager.secretAccessor`.
+- Undo: `gcloud projects add-iam-policy-binding or-review-client --member=serviceAccount:127461815212-compute@developer.gserviceaccount.com --role=roles/editor --condition=None`.
+- Post-removal health: prod `database: ok` (`844e4db`), demo `database: ok` (`844e4db`).
+- **Task 5 CLOSED.**
 
 ## Task 8 — Mail Allowance — Closed by owner decision
 - Owner confirmed (`2026-12-28` / `2026-12-29`) that measuring the Resend plan limit is unnecessary because the expected trainee count is small.
