@@ -130,7 +130,26 @@ export async function ios() {
     for (const one of found.slice(0, 1)) await call("POST", `${at}/element/${Object.values(one)[0]}/click`, {});
     if (found.length) await sleep(1_000);
   });
+  /** Where the phone itself says the element and the keyboard are, in points of the screen. */
+  const onScreen = async (selector) => {
+    const { kind, width, height } = await run((s) => {
+      const e = document.querySelector(s), b = e.getBoundingClientRect();
+      return { kind: e.matches("textarea") ? "TextView" : e.matches("[type=password]") ? "SecureTextField" : e.matches("input") ? "TextField" : "Button", width: b.width, height: b.height };
+    }, selector);
+    const source = await outside(() => call("GET", `${at}/source`));
+    const all = (text, type) => [...text.matchAll(new RegExp(`<XCUIElementType${type} [^>]*>`, "g"))].map(([tag]) => {
+      const n = (key) => Number(tag.match(new RegExp(` ${key}="(-?[\\d.]+)"`))?.[1]);
+      return { top: n("y"), bottom: n("y") + n("height"), width: n("width"), height: n("height") };
+    });
+    const web = source.slice(source.indexOf("<XCUIElementTypeWebView"), source.lastIndexOf("</XCUIElementTypeWebView>"));
+    const same = all(web, kind).filter((e) => Math.abs(e.width - width) < 3 && Math.abs(e.height - height) < 3);
+    const [keyboard] = all(source, "Keyboard"), bars = all(source, "(?:Toolbar|StatusBar)");
+    if (same.length !== 1 || !keyboard) throw new Error(`the phone shows ${same.length} of ${selector} (${Math.round(width)}x${Math.round(height)}) and ${keyboard ? "a" : "no"} keyboard; in the page: ${JSON.stringify(all(web, "(?:TextField|SecureTextField|TextView)"))}`);
+    const status = bars.filter((b) => b.top <= 0).map((b) => b.bottom);
+    return { top: same[0].top, bottom: same[0].bottom, seenTop: Math.max(0, ...status), seenBottom: keyboard.top, bars };
+  };
   return phone("ios", {
+    onScreen,
     about: `${process.env.IOS_NAME ?? "iPhone"}, iOS ${started.capabilities.platformVersion}, Safari`,
     go: async (url) => { await call("POST", `${at}/url`, { url }); await clear(); },
     run: (text) => execute(`return ${text}`),

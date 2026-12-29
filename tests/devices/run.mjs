@@ -31,6 +31,14 @@ const look = async (fault) => { for (const f of await p.run(audit)) fault(f); };
 const visit = async (who, path, fault) => { await p.open(site[who] + path); const at = await p.path(); if (at !== path.split("?")[0]) fault(`${at} opened in place of ${path}`); };
 const page = (who, path) => step(`${who} ${path.replaceAll(/[0-9a-f-]{36}/g, "id")}`, async (fault) => { await visit(who, path, fault); await look(fault); });
 
+/** Sees that the element is between the top of the screen and the keyboard. Safari's own numbers for the page do not agree with
+ *  each other while its keyboard is open, so on the iPhone the phone is asked where things are. */
+async function inSight(selector, name, fault) {
+  const page = await p.run(place, selector), at = p.onScreen ? await p.onScreen(selector) : page;
+  const say = (o) => `${Math.round(o.top)}-${Math.round(o.bottom)}, visible ${Math.round(o.seenTop)}-${Math.round(o.seenBottom)}`;
+  if (p.onScreen) console.log(`     ${selector} on the screen: ${say(at)}; in the page: ${say(page)}; bars: ${at.bars.map((b) => `${b.top}-${b.bottom}`).join(" ")}`);
+  if (at.top < at.seenTop - 1 || at.bottom > at.seenBottom + 1) fault(`${name} is behind the keyboard: ${say(at)}`);
+}
 /** Tap a field, wait for the keyboard, and see that the field stays in sight and the page is not enlarged. */
 async function focus(selector, fault) {
   const before = await p.run(place, selector);
@@ -40,7 +48,7 @@ async function focus(selector, fault) {
   await p.sleep(900);
   const now = await p.run(place, selector);
   if (Math.abs(now.scale - 1) > 0.01) fault(`the page was enlarged ${now.scale.toFixed(2)} times on focus`);
-  if (now.top < now.seenTop - 1 || now.bottom > now.seenBottom + 1) fault(`the field is behind the keyboard: ${Math.round(now.top)}-${Math.round(now.bottom)}, visible ${Math.round(now.seenTop)}-${Math.round(now.seenBottom)}`);
+  await inSight(selector, "the field", fault);
 }
 async function signIn(who, account, home) {
   await step(`${who} signs in with the keyboard`, async (fault) => {
@@ -73,8 +81,7 @@ const chat = (who, path) => step(`${who} writes a message`, async (fault) => {
   await look(fault);
   await focus("#chat-body", fault);
   await p.type("#chat-body", "Hello");
-  const send = await p.run(place, ".chat__send");
-  if (send.bottom > send.seenBottom + 1) fault("the send button is behind the keyboard");
+  await inSight(".chat__send", "the send button", fault);
   await p.shot(`${out}/keyboard-chat-${who}.png`);
   await p.hideKeyboard();
 });
