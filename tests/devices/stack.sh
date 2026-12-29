@@ -19,8 +19,17 @@ openssl rand 32 > "$TEST_STORE/key"
 npm run build > "$work/build.log" 2>&1 &
 build=$!
 if [ "$(uname)" = Darwin ]; then
-  brew install --quiet postgresql@15 > "$work/brew.log" 2>&1
-  PATH="$(brew --prefix postgresql@15)/bin:$PATH"
+  # Homebrew has no ready PostgreSQL for the Intel machines and building it there did not end within an hour. conda-forge has one for both kinds.
+  case "$(uname -m)" in
+    arm64) mac=osx-arm64 sum=9288bb5412a65b1f71ee0651292750fe53c91bd49561707a5d4d164d6afdeb6f ;;
+    *) mac=osx-64 sum=535116f6c9ef426f43ca9500615954951fc6f0664f98d43f0d20bc02d6ee8acf ;;
+  esac
+  curl -fsS --retry 5 --max-time 120 -o "$work/mamba.tar.bz2" "https://conda.anaconda.org/conda-forge/$mac/micromamba-2.10.0-1.tar.bz2"
+  echo "$sum  $work/mamba.tar.bz2" | shasum -a 256 -c - > /dev/null
+  tar xjf "$work/mamba.tar.bz2" -C "$work" bin/micromamba
+  "$work/bin/micromamba" create --yes --quiet --no-rc --override-channels -r "$work/mamba" -p "$work/pg" -c conda-forge postgresql=15.20 > "$work/pg.log" 2>&1 \
+    || { tail -20 "$work/pg.log"; exit 1; }
+  PATH="$work/pg/bin:$PATH"
   export PATH
   printf '%s\n' "$PGPASSWORD" > "$work/pw"
   initdb -D "$work/db" -U postgres --encoding=UTF8 --locale=C --auth=scram-sha-256 --pwfile="$work/pw" > /dev/null

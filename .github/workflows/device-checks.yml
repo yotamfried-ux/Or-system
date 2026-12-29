@@ -90,6 +90,7 @@ jobs:
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           xcrun simctl boot "$udid"
       - name: Start the app with invented people
+        timeout-minutes: 15
         run: bash tests/devices/stack.sh
       # The app marks its sign-in as "https only", and Safari keeps to that on a local address too.
       - name: Give the app an https address that the simulator trusts
