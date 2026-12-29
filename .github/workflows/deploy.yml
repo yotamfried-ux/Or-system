@@ -321,6 +321,7 @@ jobs:
           set +e
           OUT="$(gcloud builds submit . \
             --project="$GCP_PROJECT" \
+            --service-account="projects/$GCP_PROJECT/serviceAccounts/or-cloud-builder@$GCP_PROJECT.iam.gserviceaccount.com" \
             --config=cloudbuild.p1-verify.yaml \
             --substitutions="_TIER=integration,_SKIP_STATIC=1,_VERIFY_BUCKET=or-review-verify-staging,_RUN_ID=cd-${GITHUB_SHA::7},_VERIFY_IMAGE=${{ needs.preflight.outputs.verify_image }}" \
             --format='value(id)' 2>&1)"
