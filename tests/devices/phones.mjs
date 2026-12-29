@@ -36,18 +36,25 @@ function phone(name, own) {
 
 /** Where a finger must land for a place on the page. The page starts somewhere under the browser's own bar, and one tap
  *  well inside the screen, on an empty sheet over the page, tells where. */
-async function aim(run, tapAt, x, y, selector) {
-  await run(() => {
-    const sheet = document.createElement("div");
-    sheet.style.cssText = "position:fixed;inset:0;z-index:2147483647";
-    window.__tap = null;
-    sheet.addEventListener("pointerdown", (e) => { window.__tap = { x: e.clientX, y: e.clientY }; });
-    sheet.addEventListener("click", (e) => { e.preventDefault(); sheet.remove(); });
-    document.body.append(sheet);
-    return true;
-  });
-  await tapAt(x, y);
-  const at = await until("the measuring tap", () => run(() => window.__tap));
+async function aim(run, tapAt, clear, x, y, selector) {
+  let at = null;
+  for (let i = 0; !at && i < 4; i++) {
+    if (i) await clear(); // the tap never came: something of the phone lies over the page
+    await run(() => {
+      document.getElementById("measuring-tap")?.remove();
+      const sheet = document.createElement("div");
+      sheet.id = "measuring-tap";
+      sheet.style.cssText = "position:fixed;inset:0;z-index:2147483647";
+      window.__tap = null;
+      sheet.addEventListener("pointerdown", (e) => { window.__tap = { x: e.clientX, y: e.clientY }; });
+      sheet.addEventListener("click", (e) => { e.preventDefault(); sheet.remove(); });
+      document.body.append(sheet);
+      return true;
+    });
+    await tapAt(x, y);
+    at = await until("the measuring tap", () => run(() => window.__tap), 12_000).catch(() => null);
+  }
+  if (!at) { await run(() => document.getElementById("measuring-tap")?.remove()); throw new Error("no tap reached the page"); }
   await sleep(400);
   const box = await run((s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, ratio: devicePixelRatio }; }, selector);
   return { dx: box.x - at.x, dy: box.y - at.y, ratio: box.ratio };
@@ -83,7 +90,7 @@ export async function android() {
     go: async (url) => { await page.goto(url, { waitUntil: "load" }); await clear(); },
     run: (text) => page.evaluate(text),
     async tap(selector) {
-      const { dx, dy, ratio } = await aim((fn, ...args) => page.evaluate(code(fn, args)), tapAt, w / 2, h / 2, selector);
+      const { dx, dy, ratio } = await aim((fn, ...args) => page.evaluate(code(fn, args)), tapAt, clear, w / 2, h / 2, selector);
       tapAt(w / 2 + dx * ratio, h / 2 + dy * ratio);
     },
     type: async (_selector, text) => { adb("shell", "input", "text", text); },
@@ -132,19 +139,19 @@ export async function ios() {
   });
   /** Where the phone itself says the element and the keyboard are, in points of the screen. */
   const onScreen = async (selector) => {
-    const { kind, width, height } = await run((s) => {
+    const { kind, width, height, label } = await run((s) => {
       const e = document.querySelector(s), b = e.getBoundingClientRect();
-      return { kind: e.matches("textarea") ? "TextView" : e.matches("[type=password]") ? "SecureTextField" : e.matches("input") ? "TextField" : "Button", width: b.width, height: b.height };
+      return { kind: e.matches("textarea") ? "TextView" : e.matches("[type=password]") ? "SecureTextField" : e.matches("input") ? "TextField" : "Button", width: b.width, height: b.height, label: e.getAttribute("aria-label") };
     }, selector);
     const source = await outside(() => call("GET", `${at}/source`));
     const all = (text, type) => [...text.matchAll(new RegExp(`<XCUIElementType${type} [^>]*>`, "g"))].map(([tag]) => {
       const n = (key) => Number(tag.match(new RegExp(` ${key}="(-?[\\d.]+)"`))?.[1]);
-      return { top: n("y"), bottom: n("y") + n("height"), width: n("width"), height: n("height") };
+      return { label: tag.match(/ label="([^"]*)"/)?.[1], top: n("y"), bottom: n("y") + n("height"), width: n("width"), height: n("height") };
     });
     const web = source.slice(source.indexOf("<XCUIElementTypeWebView"), source.lastIndexOf("</XCUIElementTypeWebView>"));
-    const same = all(web, kind).filter((e) => Math.abs(e.width - width) < 3 && Math.abs(e.height - height) < 3);
+    const same = all(web, kind).filter((e) => kind === "Button" ? e.label === label : Math.abs(e.width - width) < 3 && Math.abs(e.height - height) < 3);
     const [keyboard] = all(source, "Keyboard"), bars = all(source, "(?:Toolbar|StatusBar)");
-    if (same.length !== 1 || !keyboard) throw new Error(`the phone shows ${same.length} of ${selector} (${Math.round(width)}x${Math.round(height)}) and ${keyboard ? "a" : "no"} keyboard; in the page: ${JSON.stringify(all(web, "(?:TextField|SecureTextField|TextView)"))}`);
+    if (same.length !== 1 || !keyboard) throw new Error(`the phone shows ${same.length} of ${selector} (${Math.round(width)}x${Math.round(height)}) and ${keyboard ? "a" : "no"} keyboard; in the page: ${JSON.stringify(all(web, "(?:TextField|SecureTextField|TextView|Button)").slice(-8))}`);
     const status = bars.filter((b) => b.top <= 0).map((b) => b.bottom);
     return { top: same[0].top, bottom: same[0].bottom, seenTop: Math.max(0, ...status), seenBottom: keyboard.top, bars };
   };
@@ -153,13 +160,17 @@ export async function ios() {
     about: `${process.env.IOS_NAME ?? "iPhone"}, iOS ${started.capabilities.platformVersion}, Safari`,
     go: async (url) => { await call("POST", `${at}/url`, { url }); await clear(); },
     run: (text) => execute(`return ${text}`),
-    tap: async (selector) => { const { dx, dy } = await aim(run, tapAt, 200, 400, selector); await tapAt(200 + dx, 400 + dy); },
+    tap: async (selector) => { const { dx, dy } = await aim(run, tapAt, clear, 200, 400, selector); await tapAt(200 + dx, 400 + dy); },
     type: async (selector, text) => { await call("POST", `${at}/element/${await element(selector)}/value`, { text }); },
     swipe: async (up, velocity = 1800) => { await execute("mobile: swipe", [{ direction: up ? "up" : "down", velocity }]); await sleep(900); },
     shot: async (file) => { writeFileSync(file, Buffer.from(await call("GET", `${at}/screenshot`), "base64")); },
     hideKeyboard: async () => { await execute("document.activeElement?.blur()"); await sleep(900); },
-    around: async () => `${await execute("return location.href + ' ' + (document.querySelector('h1')?.textContent ?? '')")} | ${await outside(async () =>
-      [...new Set([...(await call("GET", `${at}/source`)).matchAll(/type="XCUIElementType(?:Button|Alert|Sheet|StaticText)"[^>]*? label="([^"]+)"/g)].map((m) => m[1].slice(0, 40)))].slice(0, 30).join(" | "))}`,
+    around: async () => {
+      const source = await outside(() => call("GET", `${at}/source`));
+      const words = (text) => [...new Set([...text.matchAll(/type="XCUIElementType(?:Button|Alert|Sheet|StaticText)"[^>]*? label="([^"]+)"/g)].map((m) => m[1].slice(0, 40)))];
+      const from = source.indexOf("<XCUIElementTypeWebView"), to = source.lastIndexOf("</XCUIElementTypeWebView>");
+      return `${await execute("return location.href")} | the phone: ${words(source.slice(0, from) + source.slice(to)).slice(0, 15).join(" | ")} | the page: ${words(source.slice(from, to)).slice(0, 12).join(" | ")}`;
+    },
     close: () => call("DELETE", at),
   });
 }

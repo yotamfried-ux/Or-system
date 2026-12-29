@@ -19,7 +19,7 @@ const results = [];
 let shots = 0;
 async function step(name, fn) {
   const faults = [], began = Date.now();
-  try { await fn((fault) => faults.push(fault)); } catch (error) { faults.push(String(error?.message ?? error).split("\n")[0].slice(0, 500)); }
+  try { await fn((fault) => faults.push(fault)); } catch (error) { faults.push(String(error?.message ?? error).split("\n")[0].slice(0, 700)); }
   // What is on the screen outside the page, such as a message of the phone itself.
   const around = faults.length ? await p.around().catch(() => "") : "";
   await p.shot(`${out}/${String(++shots).padStart(2, "0")}-${name.replace(/[^a-z0-9]+/gi, "-")}.png`).catch((e) => faults.push(`no screenshot: ${e.message.slice(0, 120)}`));
@@ -31,8 +31,8 @@ const look = async (fault) => { for (const f of await p.run(audit)) fault(f); };
 const visit = async (who, path, fault) => { await p.open(site[who] + path); const at = await p.path(); if (at !== path.split("?")[0]) fault(`${at} opened in place of ${path}`); };
 const page = (who, path) => step(`${who} ${path.replaceAll(/[0-9a-f-]{36}/g, "id")}`, async (fault) => { await visit(who, path, fault); await look(fault); });
 
-/** Sees that the element is between the top of the screen and the keyboard. Safari's own numbers for the page do not agree with
- *  each other while its keyboard is open, so on the iPhone the phone is asked where things are. */
+/** Sees that the element is between the top of the screen and the keyboard. While its keyboard is open Safari's
+ *  own numbers put a field that is in plain sight above what is visible, so on the iPhone the phone is asked where things are. */
 async function inSight(selector, name, fault) {
   const page = await p.run(place, selector), at = p.onScreen ? await p.onScreen(selector) : page;
   const say = (o) => `${Math.round(o.top)}-${Math.round(o.bottom)}, visible ${Math.round(o.seenTop)}-${Math.round(o.seenBottom)}`;
