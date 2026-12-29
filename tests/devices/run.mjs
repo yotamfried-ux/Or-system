@@ -88,7 +88,11 @@ const chat = (who, path) => step(`${who} writes a message`, async (fault) => {
 
 try {
   // The first page after the phone starts is slow; that time is not the app's.
-  await p.open(`${site.trainee}/online`, 120_000);
+  for (let i = 0; i < 4; i++) {
+    const problem = await p.open(`${site.trainee}/online`, 60_000).then(async () => !p.shows || await p.shows() ? null : "not on the screen", (e) => e.message);
+    if (!problem) break;
+    console.log(`     the phone is not ready: ${problem.slice(0, 300)}`);
+  }
   await step("landing menu holds still while scrolling", async (fault) => {
     await p.open(`${site.trainee}/`);
     await look(fault);

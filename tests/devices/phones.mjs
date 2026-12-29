@@ -23,8 +23,8 @@ function phone(name, own) {
     ...own, name, run, sleep, until,
     async open(url, ms = patience) {
       await own.go(url);
-      await until(`${url} to load`, () => run(() => document.readyState === "complete" && !document.querySelector("[aria-busy=true]")), ms).catch(async (error) => {
-        const state = await run(() => `${document.readyState}, busy: ${document.querySelector("[aria-busy=true]")?.className ?? "none"}, not here yet: ${[...document.images].filter((i) => !i.complete).map((i) => i.currentSrc || i.src).join(" ")}`).catch((e) => `no answer (${e.message.slice(0, 120)})`);
+      await until(`${url} to load`, () => run(() => document.readyState === "complete" && !!document.querySelector("h1") && !document.querySelector("[aria-busy=true]")), ms).catch(async (error) => {
+        const state = await run(() => `${document.readyState}, title: ${document.querySelector("h1")?.textContent ?? "none"}, busy: ${document.querySelector("[aria-busy=true]")?.className ?? "none"}, not here yet: ${[...document.images].filter((i) => !i.complete).map((i) => i.currentSrc || i.src).join(" ")}`).catch((e) => `no answer (${e.message.slice(0, 120)})`);
         throw new Error(`${error.message}: ${state}`);
       });
       await sleep(700);
@@ -133,9 +133,9 @@ export async function ios() {
   };
   /** Says no to what Safari offers over the page, such as keeping the password. */
   const clear = () => outside(async () => {
-    const found = await call("POST", `${at}/elements`, { using: "-ios predicate string", value: "type == 'XCUIElementTypeButton' AND label IN {'Not Now','Never for This Website','Close','Not now'}" });
+    const found = await call("POST", `${at}/elements`, { using: "-ios predicate string", value: "type == 'XCUIElementTypeButton' AND label IN {'Not Now','Never for This Website','Not now'}" });
     for (const one of found.slice(0, 1)) await call("POST", `${at}/element/${Object.values(one)[0]}/click`, {});
-    if (found.length) await sleep(1_000);
+    if (found.length) { console.log("     said no to an offer of Safari"); await sleep(1_000); }
   });
   /** Where the phone itself says the element and the keyboard are, in points of the screen. */
   const onScreen = async (selector) => {
@@ -157,6 +157,8 @@ export async function ios() {
   };
   return phone("ios", {
     onScreen,
+    /** Whether the phone shows a page, and not Safari's own start page. */
+    shows: async () => /<XCUIElementTypeWebView[\s\S]*XCUIElementTypeStaticText[\s\S]*<\/XCUIElementTypeWebView>/.test(await outside(() => call("GET", `${at}/source`))),
     about: `${process.env.IOS_NAME ?? "iPhone"}, iOS ${started.capabilities.platformVersion}, Safari`,
     go: async (url) => { await call("POST", `${at}/url`, { url }); await clear(); },
     run: (text) => execute(`return ${text}`),
