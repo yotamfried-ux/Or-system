@@ -16,7 +16,7 @@ test("measurement sent without a connection keeps what was typed and says so",as
 
 test("check-in sent without a connection keeps the answers",async({page,context})=>{
   const {coach,trainee,relationshipId:rel}=await coachAndTrainee();
-  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${rel}','basic',current_date-5,current_date+85,3,'active')`);
+  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${rel}','basic',or_private.today()-5,or_private.today()+85,3,'active')`);
   await rpc(coach.client,"configure_checkin_v1",{p_relationship_id:rel,p_tier:null,p_cadence:"monthly",p_anchor_date:day(-1),p_local_time:"08:00",p_timezone:TZ,p_enabled:true,p_overdue_after_hours:48});
   sql(`update checkin_schedules set effective_at=now()-interval '8 days' where relationship_id='${rel}'; select or_private.run_engagement_jobs(now())`);
   const id=sql(`select id from checkins where relationship_id='${rel}' limit 1`);
@@ -101,14 +101,14 @@ test("a workout from yesterday: one that ran past midnight is offered, one that 
 
 test("a group session is not offered for moving, and a package that ended is not called unopened",async({page})=>{
   const {coach,trainee,relationshipId:rel}=await coachAndTrainee({tier:"group"}); skipTour(rel); const w=await workoutToday(coach,rel);
-  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${rel}','group',current_date-5,current_date+85,3,'active')`);
+  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${rel}','group',or_private.today()-5,or_private.today()+85,3,'active')`);
   const g=randomUUID();
   await rpc(coach.client,"create_group_session_v1",{p_id:g,p_label:"קבוצת בדיקה",p_scheduled_at:new Date(Date.now()+3*86400000).toISOString(),p_time_zone:TZ});
   await rpc(coach.client,"enroll_group_session_v1",{p_group_session_id:g,p_assignment_id:w.assignmentId,p_workout_key:"A",p_request_id:randomUUID()});
   await login(page,trainee); await page.goto("/app/program");
   const row=page.getByRole("listitem").filter({hasText:"מפגש קבוצתי"});
   await expect(row).toHaveCount(1); await expect(row.getByRole("button")).toHaveCount(0);
-  sql(`set session_replication_role=replica; update coach_trainees set origin='self_registration' where id='${rel}'; update memberships set status='expired',starts_on=current_date-95,ends_on=current_date-5 where relationship_id='${rel}'`);
+  sql(`set session_replication_role=replica; update coach_trainees set origin='self_registration' where id='${rel}'; update memberships set status='expired',starts_on=or_private.today()-95,ends_on=or_private.today()-5 where relationship_id='${rel}'`);
   await page.goto("/app");
   await expect(page.getByRole("heading",{name:"המסלול שלך הסתיים"})).toBeVisible();
   await expect(page.getByText("השירות עוד לא הופעל")).toHaveCount(0);

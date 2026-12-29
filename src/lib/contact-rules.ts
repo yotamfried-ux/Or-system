@@ -177,6 +177,7 @@ export const ALERTS: Record<string, (id: string, dedupe: string | null) => { tex
   checkin_pain: (id, key) => ({ urgent: true, text: "דיווח כאב או פציעה בשאלון", step: [checkin(id, key), "לשאלון"] }),
   health_declared: (id) => ({ text: "סומנה תשובה ״כן״ בהצהרת הבריאות", step: [cardOf(id) + "?tab=membership#health", "לצפייה בהצהרה"] }),
   certificate_attached: (id) => ({ text: "צורף אישור רפואי", step: [cardOf(id) + "?tab=membership#health", "לצפייה באישור"] }),
+  cancellation_requested: (id) => ({ text: "בקשה לסיים את המסגרת", step: [cardOf(id) + "?tab=membership#term", "למסגרת"] }),
   checkin_low_score: (id, key) => ({ text: "ציון 1–2 בשאלון המעקב", step: [checkin(id, key), "לשאלון"] }),
   chat_message: (id) => ({ text: "הודעה מחכה לתשובה", step: steps.answer(id) }),
   exercise_note: (id, key) => ({ text: "הערה על תרגיל מחכה לתשובה", step: [`/coach/messages/${id}?note=${encodeURIComponent(subject(key))}`, "לתשובה"] }),

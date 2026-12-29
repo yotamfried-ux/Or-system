@@ -4,7 +4,7 @@ import {coachAndTrainee,createAccount,login,rpc,sql,slowCode,workoutToday,TZ,typ
 
 const day=(n:number)=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(new Date(Date.now()+n*86400000));
 const skipTour=(rel:string)=>sql(`insert into trainee_preferences(relationship_id,welcome_seen,tour_seen) values('${rel}',true,true) on conflict(relationship_id) do update set welcome_seen=true,tour_seen=true`);
-const membership=(rel:string,tier="basic")=>sql(`insert into memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values(gen_random_uuid(),'${rel}','${tier}',current_date-5,current_date+85,3,'active') returning id`).split("\n")[0];
+const membership=(rel:string,tier="basic")=>sql(`insert into memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values(gen_random_uuid(),'${rel}','${tier}',or_private.today()-5,or_private.today()+85,3,'active') returning id`).split("\n")[0];
 async function checkin(coach:Account,rel:string,cadence:"monthly"|"biweekly"="monthly") {
   await rpc(coach.client,"configure_checkin_v1",{p_relationship_id:rel,p_tier:null,p_cadence:cadence,p_anchor_date:day(-1),p_local_time:"08:00",p_timezone:TZ,p_enabled:true,p_overdue_after_hours:48});
   sql(`update checkin_schedules set effective_at=now()-interval '8 days' where relationship_id='${rel}'; select or_private.run_engagement_jobs(now())`);
@@ -153,16 +153,16 @@ test("a privacy request can be withdrawn while it is open",async({page})=>{
 
 test("a frozen membership says so, and until when",async({page})=>{
   const {trainee,relationshipId:rel}=await coachAndTrainee(); skipTour(rel); const m=membership(rel);
-  sql(`insert into membership_freezes(id,membership_id,starts_on,ends_on) values(gen_random_uuid(),'${m}',current_date-1,current_date+6)`);
+  sql(`insert into membership_freezes(id,membership_id,starts_on,ends_on) values(gen_random_uuid(),'${m}',or_private.today()-1,or_private.today()+6)`);
   await login(page,trainee);
-  const until=new Intl.DateTimeFormat("he-IL",{timeZone:TZ,day:"numeric",month:"numeric",year:"numeric"}).format(new Date(sql("select (current_date+6)::text")+"T12:00:00Z"));
+  const until=new Intl.DateTimeFormat("he-IL",{timeZone:TZ,day:"numeric",month:"numeric",year:"numeric"}).format(new Date(sql("select (or_private.today()+6)::text")+"T12:00:00Z"));
   for(const path of ["/app","/app/account"]) {
     await page.goto(path);
     const note=page.locator(".banner").filter({hasText:"המסגרת מוקפאת"});
     await expect(note).toContainText(until);
     await auditState(page,path+" frozen"); await reflow(page,path+" frozen");
   }
-  sql(`update membership_freezes set starts_on=current_date+2 where membership_id='${m}'`);
+  sql(`update membership_freezes set starts_on=or_private.today()+2 where membership_id='${m}'`);
   await page.goto("/app"); await expect(page.getByText("נקבעה הקפאה של המסגרת")).toBeVisible();
   sql(`update membership_freezes set cancelled_at=now() where membership_id='${m}'`);
   await page.goto("/app"); await expect(page.getByText(/המסגרת מוקפאת|נקבעה הקפאה/)).toHaveCount(0);

@@ -51,7 +51,7 @@ test("trainee asks for a package change and the owner approves it", async ({ pag
   expect(planOf()).not.toBe(first);
 
   // Ending a package that ran out: its controls disappear with it, and the confirmation stays.
-  sql(`set session_replication_role=replica; update public.memberships set starts_on=current_date-100,ends_on=current_date-1,cancellation_requested_on=current_date-20 where relationship_id='${relationshipId}' and status='active'`);
+  sql(`set session_replication_role=replica; update public.memberships set starts_on=or_private.today()-100,ends_on=or_private.today()-1,cancellation_requested_on=or_private.today()-20 where relationship_id='${relationshipId}' and status='active'`);
   await op.reload();
   await op.getByLabel("סיבת סיום מסגרת").fill("סיום תקופה");
   const end = op.getByRole("button", { name: "סיום / ביטול מסגרת" });

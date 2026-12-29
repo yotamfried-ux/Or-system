@@ -9,6 +9,8 @@ Its notice says the drawings were AI-generated and were not professionally certi
 muscles were coloured red, and the poses were assembled into loops for this project. No attribution is required.
 
 Equipment is dark in every drawing, so that it stands apart from the figure (26 drawings had it white until 2026-12-28).
+The body is drawn at one scale: 45 drawings had it up to half as large again until 2026-12-28. Where equipment above or beside
+the person fills the picture (cables, pull-up bar, machines) the body stays somewhat smaller.
 Browsers keep the files for a week: raise the number in `demoFile` (`src/lib/demo-file.ts`) whenever a picture changes.
 
 **Not drawn one-to-one in the dataset.** These were assembled from neighbouring drawings and deserve a closer look by

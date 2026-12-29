@@ -41,7 +41,7 @@ const mediaTarget=process.env.TEST_STORE?"isolated storage double":"real GCS";
 test("E/F. PREMIUM weekly questionnaire and private photos use "+mediaTarget,async({page})=>{
   const {coach,trainee,relationshipId:id}=await coachAndTrainee({tier:"premium"});
   sql(`insert into public.memberships(relationship_id,tier,starts_on,ends_on,initial_months)
-    values('${id}','premium',current_date-2,current_date+90,3);
+    values('${id}','premium',or_private.today()-2,or_private.today()+90,3);
     insert into public.checkin_schedules(coach_id,relationship_id,cadence,anchor_date,local_time,timezone,effective_at,also_monthly)
     values('${coach.id}','${id}','weekly',(now() at time zone 'Asia/Jerusalem')::date-1,'08:00','Asia/Jerusalem',now()-interval '2 days',true);
     select or_private.run_engagement_jobs(now())`);
@@ -118,7 +118,7 @@ test("A/G. published offer, consultation, package request and coach approval",as
   expect(sql(`select count(*) from landing_leads where plan_code='${code}'`)).toBe("1");
 
   sql(`insert into public.memberships(relationship_id,tier,starts_on,ends_on,initial_months)
-    values('${relationshipId}','premium',current_date-2,current_date+90,3)`);
+    values('${relationshipId}','premium',or_private.today()-2,or_private.today()+90,3)`);
   await login(page,trainee);
   await page.goto("/app/account");
   await page.getByRole("button",{name:/בקשת מעבר לONLINE BASIC/}).click();

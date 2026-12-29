@@ -97,7 +97,8 @@ select is(pg_temp.row_is(1),'planned d9 16:00 r10','a time that the coach choose
 select is(pg_temp.open_notices(1),0,'and settles the notice');
 do $$ begin perform or_private.calendar_undo((select v->'undo' from kept where k='chosen')); end $$;
 select matches(pg_temp.row_is(1),'^planned d8 12:00 r11 waiting','its undo brings the request back');
-do $$ begin perform pg_temp.passed(1,now()-interval '1 minute',null); end $$;
+-- Never after 23:00: the mails below are checked as of 23:30 today, and for them this workout has passed too.
+do $$ begin perform pg_temp.passed(1,least(now()-interval '1 minute',pg_temp.at(0,'23:00')),null); end $$;
 select throws_ok($$select or_private.calendar_answer_move(pg_temp.w(1),11,true,false)$$,'PT409','move_time_passed','once its time has come there is nothing to answer');
 
 -- What the coach and the trainee do meanwhile.

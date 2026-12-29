@@ -8,12 +8,12 @@ test("health and questionnaire notices stay whole sentences",async({page,browser
   test.setTimeout(150000);
   const {coach,trainee,relationshipId:id}=await coachAndTrainee();
   sql(`insert into public.memberships(relationship_id,tier,starts_on,ends_on,initial_months)
-    values('${id}','basic',current_date-2,current_date+90,3)`);
+    values('${id}','basic',or_private.today()-2,or_private.today()+90,3)`);
   const check=randomUUID(),schedule=randomUUID();
   sql(`insert into checkin_schedules(id,coach_id,relationship_id,cadence,anchor_date,local_time,timezone)
-    values('${schedule}','${coach.id}','${id}','monthly',current_date-31,'09:00','Asia/Jerusalem');
+    values('${schedule}','${coach.id}','${id}','monthly',or_private.today()-31,'09:00','Asia/Jerusalem');
     insert into checkins(id,relationship_id,schedule_id,scheduled_at,scheduled_date,timezone,period_start,status,submitted_at)
-    values('${check}','${id}','${schedule}',now(),current_date,'Asia/Jerusalem',current_date-30,'submitted',now())`);
+    values('${check}','${id}','${schedule}',now(),or_private.today(),'Asia/Jerusalem',or_private.today()-30,'submitted',now())`);
   await login(page,trainee);
   await page.goto("/app/checkin/"+check);
   await expect(page.locator(".banner")).toContainText("השאלון נשלח");

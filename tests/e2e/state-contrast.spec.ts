@@ -21,7 +21,7 @@ test("coach pages", async ({ page }) => {
   test.setTimeout(400_000);
   const { coach, trainee, relationshipId: id } = await coachAndTrainee();
   await rpc(admin, "grant_owner_v1", { p_profile_id: coach.id });
-  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${id}','basic',current_date-85,current_date+5,3,'active')`);
+  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${id}','basic',or_private.today()-85,or_private.today()+5,3,'active')`);
   const w = await workoutToday(coach, id);
   await rpc(trainee.client, "report_pain_v1", { p_relationship_id: id, p_calendar_workout_id: w.calendarId, p_notes: "כאב בברך", p_operation_id: randomUUID() });
   await rpc(trainee.client, "send_chat_message_v1", { p_relationship_id: id, p_client_message_id: randomUUID(), p_body: "אפשר להחליף תרגיל?", p_mentions: [] });
@@ -44,7 +44,7 @@ test("coach tools", async ({ page }) => {
 test("trainee pages", async ({ page }) => {
   test.setTimeout(400_000);
   const { coach, trainee, relationshipId: id } = await coachAndTrainee();
-  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${id}','basic',current_date-5,current_date+85,3,'active')`);
+  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${id}','basic',or_private.today()-5,or_private.today()+85,3,'active')`);
   const w = await workoutToday(coach, id);
   await rpc(coach.client, "send_chat_message_v1", { p_relationship_id: id, p_client_message_id: randomUUID(), p_body: "איך היה?", p_mentions: [] });
   await login(page, trainee);

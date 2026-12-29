@@ -12,7 +12,7 @@ test("what a trainee fills in reaches the coach: numbers, change, attendance and
   sql(`insert into calendar_workouts(id,relationship_id,assignment_id,workout_key,scheduled_at,time_zone,state)
       select gen_random_uuid(),'${id}','${assignmentId}','A',now()-n*interval '3 days','Asia/Jerusalem',case when n<4 then 'completed' else 'planned' end from generate_series(1,4) n;
     insert into progress_metrics(relationship_id,measured_on,weight_kg,circumferences_cm,note) values
-      ('${id}',current_date-30,64,'{"waist":73}',null),('${id}',current_date-1,62.5,'{"waist":71.5}','ישנתי טוב השבוע');`);
+      ('${id}',or_private.today()-30,64,'{"waist":73}',null),('${id}',or_private.today()-1,62.5,'{"waist":71.5}','ישנתי טוב השבוע');`);
   await login(page, coach);
 
   // It opens on whoever has something new.

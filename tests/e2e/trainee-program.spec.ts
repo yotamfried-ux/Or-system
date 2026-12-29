@@ -56,7 +56,7 @@ test("the sun counts what was done, and never what was not up to the trainee", a
   await expect(page.locator(".path")).toContainText("בוטל"); await expect(page.locator(".path")).toContainText("לא התקיים");
   // The same day inside a freeze is no longer counted.
   const m = randomUUID();
-  sql(`set session_replication_role=replica; insert into memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values('${m}','${rel}','basic',current_date-40,current_date+60,3,'active');
+  sql(`set session_replication_role=replica; insert into memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status) values('${m}','${rel}','basic',or_private.today()-40,or_private.today()+60,3,'active');
     insert into membership_freezes(id,membership_id,starts_on,ends_on) values(gen_random_uuid(),'${m}','${other}','${addDaysIso(other, 1)}')`);
   await page.reload(); await expect(sun).toContainText("האימון של השבוע הושלם");
   await page.goto("/app"); await expect(sun).toContainText("האימון של השבוע הושלם");

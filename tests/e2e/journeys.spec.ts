@@ -96,7 +96,7 @@ test("U07 trainee submits a due check-in; a low score raises the coach alert", a
   await instrument(page);
   const { coach, trainee, relationshipId } = await coachAndTrainee();
   // The worker only creates a form for an active membership covering today (engagement_entitlement migration).
-  sql(`insert into public.memberships(relationship_id, tier, starts_on, ends_on, initial_months, status) values ('${relationshipId}', 'basic', current_date - 5, current_date + 85, 3, 'active')`);
+  sql(`insert into public.memberships(relationship_id, tier, starts_on, ends_on, initial_months, status) values ('${relationshipId}', 'basic', or_private.today() - 5, or_private.today() + 85, 3, 'active')`);
   await rpc(coach.client, "configure_checkin_v1", { p_relationship_id: relationshipId, p_tier: null, p_cadence: "monthly", p_anchor_date: localIso(-1), p_local_time: "08:00", p_timezone: TZ, p_enabled: true, p_overdue_after_hours: 48 });
   sql(`update public.checkin_schedules set effective_at = now() - interval '8 days' where relationship_id='${relationshipId}'; select or_private.run_engagement_jobs(now());`);
   const id = sql(`select id from checkins where relationship_id='${relationshipId}' and status <> 'submitted' order by scheduled_at desc limit 1`);
@@ -136,7 +136,7 @@ test("U12 trainee requests and withdraws membership cancellation", async ({ page
   await instrument(page);
   const { coach, trainee, relationshipId } = await coachAndTrainee();
   // Synthetic active membership (operator setup): plan catalog belongs to the business owner, not this e2e coach.
-  sql(`insert into memberships(id, relationship_id, tier, starts_on, ends_on, initial_months, status) values ('${randomUUID()}', '${relationshipId}', 'basic', current_date - 5, current_date + 85, 3, 'active')`);
+  sql(`insert into memberships(id, relationship_id, tier, starts_on, ends_on, initial_months, status) values ('${randomUUID()}', '${relationshipId}', 'basic', or_private.today() - 5, or_private.today() + 85, 3, 'active')`);
   void coach;
   await login(page, trainee);
   const end = await begin(page);

@@ -21,7 +21,7 @@ async function agree(page: Page, id: string, name: string, text: string | RegExp
   if (href) await expect(card.getByRole("link")).toHaveAttribute("href", href);
 }
 const term = (rel: string, from: number, to: number, status = "active") =>
-  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${rel}','basic',current_date+${from},current_date+${to},3,'${status}') returning id`).split("\n")[0];
+  sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status) values('${rel}','basic',or_private.today()+${from},or_private.today()+${to},3,'${status}') returning id`).split("\n")[0];
 
 test("the list, the card and the home page say the same, from joining to training", async ({ page }) => {
   test.setTimeout(150_000);
@@ -88,7 +88,7 @@ test("later, ending, ended and closed each say so, and only the first two filter
   [later, ending, ended, frozen, closed].forEach((p, i) => { p.name = `${label} ${i + 1}`; });
   term(later.rel, 4, 94); term(ending.rel, -80, 5); term(ended.rel, -100, -3, "expired"); term(closed.rel, -20, 70);
   const m = term(frozen.rel, -5, 85);
-  sql(`insert into membership_freezes(id,membership_id,starts_on,ends_on) values(gen_random_uuid(),'${m}',current_date-1,current_date+6)`);
+  sql(`insert into membership_freezes(id,membership_id,starts_on,ends_on) values(gen_random_uuid(),'${m}',or_private.today()-1,or_private.today()+6)`);
   sql(`update coach_trainees set active=false,closed_at=now() where id='${closed.rel}'`);
   await login(page, coach);
   await list(page, label);

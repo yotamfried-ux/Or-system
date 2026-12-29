@@ -9,14 +9,14 @@ test("old urgent reports outrank 260 newer notifications, independent expiring m
   const [ending,...others]=extraRoster(coach,27);
   const schedule=randomUUID(),pain=randomUUID();
   sql(`insert into memberships(relationship_id,tier,starts_on,ends_on,initial_months,status)
-    values ('${ending.rel}','basic',current_date-85,current_date+5,3,'active');
+    values ('${ending.rel}','basic',or_private.today()-85,or_private.today()+5,3,'active');
     insert into calendar_workouts(id,relationship_id,assignment_id,workout_key,scheduled_at,time_zone)
     select gen_random_uuid(),'${id}','${assignmentId}','A',now(),'Asia/Jerusalem' from generate_series(1,26);
     insert into pain_reports(id,relationship_id,operation_id,notes) values('${pain}','${id}',gen_random_uuid(),'old alert');
     insert into checkin_schedules(id,coach_id,relationship_id,cadence,anchor_date,local_time,timezone)
-    values('${schedule}','${coach.id}','${id}','monthly',current_date-730,'09:00','Asia/Jerusalem');
+    values('${schedule}','${coach.id}','${id}','monthly',or_private.today()-730,'09:00','Asia/Jerusalem');
     insert into checkins(relationship_id,schedule_id,scheduled_at,scheduled_date,timezone,period_start,status,submitted_at,pain,pain_notes)
-    select '${id}','${schedule}',now()-n*interval '1 day',current_date-n,'Asia/Jerusalem',current_date-n-1,
+    select '${id}','${schedule}',now()-n*interval '1 day',or_private.today()-n,'Asia/Jerusalem',or_private.today()-n-1,
            'submitted',now()-n*interval '1 day',n=22,case when n=22 then 'old questionnaire' end
     from generate_series(1,22) n;
     insert into notifications(recipient_id,relationship_id,kind,dedupe_key,urgency,created_at)
@@ -67,12 +67,12 @@ test("each dashboard KPI opens the records counted and ordinary alerts stay dist
        values ('${first}','${relationshipId}',gen_random_uuid(),'urgent-one'),
               ('${second}','${relationshipId}',gen_random_uuid(),'urgent-two');
        insert into memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status)
-         values ('${member}','${other.rel}','basic',current_date-85,current_date+5,3,'active');
+         values ('${member}','${other.rel}','basic',or_private.today()-85,or_private.today()+5,3,'active');
        insert into notifications(recipient_id,relationship_id,kind,dedupe_key,urgency)
        values ('${coach.id}','${relationshipId}','pain_reported','pain-report:${first}','urgent'),
               ('${coach.id}','${relationshipId}','pain_reported','pain-report:${second}','urgent'),
               ('${coach.id}','${other.rel}','checkin_low_score','checkin-low-score:'||gen_random_uuid(),'attention'),
-              ('${coach.id}','${other.rel}','membership_renewal_due','membership-due:${member}:'||(current_date+5),'normal'),
+              ('${coach.id}','${other.rel}','membership_renewal_due','membership-due:${member}:'||(or_private.today()+5),'normal'),
               ('${coach.id}','${other.rel}','inactivity','inactivity:'||gen_random_uuid(),'attention');`);
   await login(page,coach);
   await page.goto("/coach");

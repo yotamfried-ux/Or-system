@@ -5,11 +5,11 @@ import type { MetricRow } from "@/lib/measurements";
 import { asUser } from "./trainee";
 
 export type Kept = { done: number; due: number };
-/** Workouts of the last four weeks whose day has come, and how many of them were done. A workout of today counts once it is done. */
+/** Workouts of the last four weeks whose day has come, and how many of them were done. A workout of today counts once it ended, also a partial one. */
 export async function keptBy(db: PoolClient, ids: string[]): Promise<Map<string, Kept>> {
   const today = localDate(new Date()), four = localRangeToUtc(addDaysIso(today, -28), addDaysIso(today, 1));
   const { rows } = await db.query<Kept & { id: string }>(`select relationship_id as id, count(*) filter (where state='completed')::int as done, count(*)::int as due
-    from calendar_workouts where relationship_id = any($1::uuid[]) and state<>'cancelled' and scheduled_at >= $2 and scheduled_at < $3 and (scheduled_at < $4 or state='completed') group by 1`,
+    from calendar_workouts where relationship_id = any($1::uuid[]) and state<>'cancelled' and scheduled_at >= $2 and scheduled_at < $3 and (scheduled_at < $4 or state in ('completed','partial')) group by 1`,
     [ids, four.from, four.to, localRangeToUtc(today, addDaysIso(today, 1)).from]);
   return new Map(rows.map(({ id, done, due }) => [id, { done, due }]));
 }

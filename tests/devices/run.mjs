@@ -1,0 +1,127 @@
+// The app on a simulated phone: `node tests/devices/run.mjs android|ios|trial`.
+// Needs the app on port 3100 with `npm run review:seed` data (tests/devices/stack.sh). See docs/runbooks/device-checks.md.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import * as phones from "./phones.mjs";
+import { audit, place, watch, watched } from "./checks.mjs";
+
+const kind = process.argv[2];
+if (!Object.hasOwn(phones, kind)) throw new Error("Choose android, ios or trial");
+const out = process.env.DEVICE_OUT ?? "test-results/devices";
+mkdirSync(out, { recursive: true });
+const { accounts, relationships } = JSON.parse(readFileSync(".review-credentials.local.json", "utf8"));
+// A person has one session per address. Two names of the same computer keep the coach and the trainee apart.
+// Safari needs https to keep a sign-in (tls.mjs).
+const site = kind === "ios" ? { trainee: "https://127.0.0.1:3443", coach: "https://localhost:3443" } : { trainee: "http://127.0.0.1:3100", coach: "http://localhost:3100" };
+
+const p = await phones[kind]();
+console.log(p.about);
+const results = [];
+let shots = 0;
+async function step(name, fn) {
+  const faults = [], began = Date.now();
+  try { await fn((fault) => faults.push(fault)); } catch (error) { faults.push(String(error?.message ?? error).split("\n")[0].slice(0, 700)); }
+  // What is on the screen outside the page, such as a message of the phone itself.
+  const around = faults.length ? await p.around().catch(() => "") : "";
+  await p.shot(`${out}/${String(++shots).padStart(2, "0")}-${name.replace(/[^a-z0-9]+/gi, "-")}.png`).catch((e) => faults.push(`no screenshot: ${e.message.slice(0, 120)}`));
+  results.push({ name, faults });
+  console.log(`${faults.length ? "FAIL" : "ok  "} ${name} (${((Date.now() - began) / 1000).toFixed(1)}s)${faults.map((f) => `\n       ${f}`).join("")}${around && `\n       on the screen: ${around}`}`);
+}
+const look = async (fault) => { for (const f of await p.run(audit)) fault(f); };
+/** Opens a page and sees that it is that page, and not the sign-in in its place. */
+const visit = async (who, path, fault) => { await p.open(site[who] + path); const at = await p.path(); if (at !== path.split("?")[0]) fault(`${at} opened in place of ${path}`); };
+const page = (who, path) => step(`${who} ${path.replaceAll(/[0-9a-f-]{36}/g, "id")}`, async (fault) => { await visit(who, path, fault); await look(fault); });
+
+/** Sees that the element is between the top of the screen and the keyboard. While its keyboard is open Safari's
+ *  own numbers put a field that is in plain sight above what is visible, so on the iPhone the phone is asked where things are. */
+async function inSight(selector, name, fault) {
+  const page = await p.run(place, selector), at = p.onScreen ? await p.onScreen(selector) : page;
+  const say = (o) => `${Math.round(o.top)}-${Math.round(o.bottom)}, visible ${Math.round(o.seenTop)}-${Math.round(o.seenBottom)}`;
+  if (p.onScreen) console.log(`     ${selector} on the screen: ${say(at)}; in the page: ${say(page)}; bars: ${at.bars.map((b) => `${b.top}-${b.bottom}`).join(" ")}`);
+  if (at.top < at.seenTop - 1 || at.bottom > at.seenBottom + 1) fault(`${name} is behind the keyboard: ${say(at)}`);
+}
+/** Tap a field, wait for the keyboard, and see that the field stays in sight and the page is not enlarged. */
+async function focus(selector, fault) {
+  const before = await p.run(place, selector);
+  await p.tap(selector);
+  await p.until(`${selector} to take the focus`, async () => (await p.run(place, selector))?.focused, 20_000);
+  if (kind !== "trial") await p.until("the keyboard to open", async () => (await p.run(place, selector)).seen < before.seen - 100, 20_000);
+  await p.sleep(900);
+  const now = await p.run(place, selector);
+  if (Math.abs(now.scale - 1) > 0.01) fault(`the page was enlarged ${now.scale.toFixed(2)} times on focus`);
+  await inSight(selector, "the field", fault);
+}
+async function signIn(who, account, home) {
+  await step(`${who} signs in with the keyboard`, async (fault) => {
+    await p.open(`${site[who]}/login`);
+    await look(fault);
+    await focus("#email", fault);
+    await p.shot(`${out}/keyboard-login-${who}.png`);
+    await p.type("#email", account.email);
+    await p.hideKeyboard();
+    await focus("#password", fault);
+    await p.type("#password", account.password);
+    await p.hideKeyboard();
+    await p.tap("button[type=submit].auth-submit");
+    await p.until(home, async () => (await p.path()) === home);
+  });
+}
+const menu = (who, home) => step(`${who} bottom menu`, async (fault) => {
+  await visit(who, home, fault);
+  const links = await p.run(() => [...document.querySelectorAll(".bottomnav a")].map((a) => a.getAttribute("href")));
+  if (links.length < 4) fault(`only ${links.length} places in the bottom menu`);
+  for (const href of [...links.slice(1), links[0]]) {
+    await p.tap(`.bottomnav a[href="${href}"]`);
+    await p.until(`${href} after a tap on the menu`, async () => (await p.path()) === href);
+    await p.sleep(500);
+    for (const f of await p.run(audit)) fault(`${href}: ${f}`);
+  }
+});
+const chat = (who, path) => step(`${who} writes a message`, async (fault) => {
+  await visit(who, path, fault);
+  await look(fault);
+  await focus("#chat-body", fault);
+  await p.type("#chat-body", "Hello");
+  await inSight(".chat__send", "the send button", fault);
+  await p.shot(`${out}/keyboard-chat-${who}.png`);
+  await p.hideKeyboard();
+});
+
+try {
+  // The first page after the phone starts is slow; that time is not the app's.
+  for (let i = 0; i < 4; i++) {
+    const problem = await p.open(`${site.trainee}/online`, 60_000).then(async () => !p.shows || await p.shows() ? null : "not on the screen", (e) => e.message);
+    if (!problem) break;
+    console.log(`     the phone is not ready: ${problem.slice(0, 300)}`);
+  }
+  await step("landing menu holds still while scrolling", async (fault) => {
+    await p.open(`${site.trainee}/`);
+    await look(fault);
+    await p.swipe(true); // past the point where the menu starts to stick
+    await p.run(watch, ".v5-lp-pill");
+    for (const up of [true, true, true, true, false, true, false]) await p.swipe(up);
+    const { frames, scrolled, places } = await p.run(watched);
+    console.log(`     ${frames} frames, ${Math.round(scrolled)}px, menu places: ${places.join(" | ")}`);
+    // The Android emulator draws this page without a graphics card, a few frames a second. The iPhone shows it at full speed.
+    if (frames < (kind === "android" ? 6 : 60) || scrolled < 600) fault(`the page hardly moved: ${frames} frames, ${Math.round(scrolled)}px`);
+    if (places.length > 1) fault(`the menu was drawn in ${places.length} places`);
+  });
+  for (const path of ["/online", "/register", "/reset", "/accessibility"]) await page("trainee", path);
+
+  await signIn("trainee", accounts.trainee_noa, "/app");
+  await menu("trainee", "/app");
+  for (const path of ["/app/program", "/app/progress", "/app/groups", "/app/account"]) await page("trainee", path);
+  await chat("trainee", "/app/messages");
+
+  await signIn("coach", accounts.owner, "/coach");
+  await menu("coach", "/coach");
+  const client = relationships.noa;
+  for (const path of ["/coach/calendar?way=online", `/coach/clients/${client}?tab=training`, `/coach/clients/${client}?tab=tracking`,
+    `/coach/programs/for/${client}`, "/coach/programs/exercises", "/coach/progress", "/coach/reports", "/coach/settings"]) await page("coach", path);
+  await chat("coach", `/coach/messages/${client}`);
+} finally { await p.close().catch(() => {}); }
+
+const failed = results.filter((r) => r.faults.length);
+writeFileSync(`${out}/results.json`, JSON.stringify({ phone: p.about, results }, null, 2));
+if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${p.about}\n\n${results.map((r) => `- ${r.faults.length ? "❌" : "✅"} ${r.name}${r.faults.map((f) => `\n  - ${f}`).join("")}`).join("\n")}\n`, { flag: "a" });
+console.log(`${results.length - failed.length} of ${results.length} passed`);
+process.exitCode = failed.length ? 1 : 0;
