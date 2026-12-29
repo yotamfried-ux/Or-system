@@ -65,8 +65,9 @@ jobs:
           retention-days: 7
 
   iphone:
-    runs-on: macos-26
-    timeout-minutes: 45
+    # The Intel machines: for two days no Arm machine was free, and the job was cancelled before it began. The simulator is the same.
+    runs-on: macos-26-intel
+    timeout-minutes: 60
     env:
       DEVICE_OUT: test-results/devices
       APPIUM_HOME: ${{ github.workspace }}/../appium
