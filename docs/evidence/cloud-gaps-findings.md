@@ -163,3 +163,38 @@ All observations below are from live commands, API responses, and GitHub Actions
 - Direct push to `main` refused by rule: `GH013: Repository rule violations found for refs/heads/main. - Changes must be made through a pull request. - 3 of 3 required status checks are expected.`
 - This docs-only PR tests that all 3 required checks report and allow merging under the ruleset.
 
+
+
+---
+
+# 2026-12-28 / 2026-12-29 Closing Verification
+
+All observations below are from live commands, API responses, and GitHub Actions runs. No secrets, tokens, emails, or client data are recorded.
+
+## Task 3 — 24h+ `53300` Check — CLOSED
+- Check ran at `2026-12-28T21:23:25Z` (>24h since `2026-12-27T21:20Z`) and again at `2026-12-29T12:07:07Z` (>38h):
+  - `LOGS_53300_SINCE_CHANGE: 0`
+  - `HEALTH: {"status":"ok","apiVersion":1,"database":"ok","releaseSha":"844e4db25cd28591873af5451061647c12047250"}`
+
+## Task 4 — Alerts — CLOSED (owner confirmed)
+- Verified `Momentus Ops Email` (`8587810202344822017`) is enabled and matches the owner's requested email address (address not printed in repo).
+- Owner confirmed on `2026-12-29` receipt of the `2026-12-28` temp test alert email.
+
+## Task 5 — Narrow Runtime Permissions & Remaining Default SA Users
+- Full `deploy.yml` runs succeeded and preserved `or-system-runtime`, `maxScale=3`, and `PG_POOL_MAX=2` on live revision `or-system-00120-kat` (`844e4db`):
+  - `52353291473`, `52361150351`, `52369837038` (all green).
+- 24h+ permission error check (`2026-12-29T12:07:07Z`, >24h since `2026-12-28T11:59Z`):
+  - `LOGS_PERM_ERRORS_SINCE_CHANGE: 0`.
+- Demo service `or-review-staging` moved to `or-demo-runtime@or-review-client.iam.gserviceaccount.com` (`or-review-staging-00025-lv9`, 100% traffic):
+  - `DEMO_HEALTH: {"status":"ok","apiVersion":1,"database":"ok","releaseSha":"844e4db25cd28591873af5451061647c12047250"}`.
+- All 4 legacy Cloud Run Jobs (`auth-migrator`, `or-diag`, `or-schema-sync`, `pg-migrator`, last run `2026-12-06` to `2026-12-12`) re-pointed from `127461815212-compute@developer.gserviceaccount.com` to `or-system-runtime@or-review-client.iam.gserviceaccount.com`.
+- Created dedicated narrow Cloud Build verifier SA `or-cloud-builder@or-review-client.iam.gserviceaccount.com` with:
+  - `roles/logging.logWriter` and `roles/artifactregistry.reader` (project)
+  - `roles/storage.objectUser` on `gs://or-review-verify-staging` and `gs://127461815212-global-cloudbuild-logs`
+  - `roles/storage.objectViewer` on `gs://or-review-client_cloudbuild`
+  - `roles/iam.serviceAccountUser` granted to `or-cd-deployer@or-review-client.iam.gserviceaccount.com`
+- Wired `--service-account` into `.github/workflows/deploy.yml` and added `options.logging: CLOUD_LOGGING_ONLY` to `cloudbuild.p1-verify.yaml`.
+- Next: remove `roles/editor` from `127461815212-compute@developer.gserviceaccount.com` once the next `deploy.yml` run passes Cloud Build verification using `or-cloud-builder`.
+
+## Task 8 — Mail Allowance — Closed by owner decision
+- Owner confirmed (`2026-12-28` / `2026-12-29`) that measuring the Resend plan limit is unnecessary because the expected trainee count is small.
