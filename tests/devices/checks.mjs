@@ -15,12 +15,22 @@ export function audit() {
     return false;
   };
   if (document.documentElement.scrollWidth > width + 1) found.push(`page is ${document.documentElement.scrollWidth} wide on a screen of ${width}`);
+  const typed = "input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=hidden]),select,textarea";
+  // The phone draws some fields in its own way: low, or as wide as their text and over the field next to them.
+  const fields = [...document.querySelectorAll(typed)].filter(shown).map((e) => [e, e.getBoundingClientRect()]);
+  fields.forEach(([e, b], i) => {
+    if (b.height < 43.5) found.push(`a field only ${Math.round(b.height)}px high: ${name(e)}`);
+    const p = e.parentElement.getBoundingClientRect();
+    if ((b.left < p.left - 1 || b.right > p.right + 1) && !scrolls(e)) found.push(`a field wider than its place by ${Math.round(Math.max(p.left - b.left, b.right - p.right))}px: ${name(e)}`);
+    for (const [o, c] of fields.slice(i + 1))
+      if (Math.min(b.right, c.right) - Math.max(b.left, c.left) > 1 && Math.min(b.bottom, c.bottom) - Math.max(b.top, c.top) > 1) found.push(`fields over each other: ${name(e)} and ${name(o)}`);
+  });
   for (const e of document.querySelectorAll("a,button,input:not([type=hidden]),select,textarea,summary")) {
     if (!shown(e)) continue;
     const b = e.getBoundingClientRect();
     if ((b.left < -1 || b.right > width + 1) && !scrolls(e)) found.push(`outside the screen: ${name(e)}`);
     // iOS enlarges the whole page when a field with smaller text gets the focus.
-    if (e.matches("input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color]),select,textarea") && parseFloat(getComputedStyle(e).fontSize) < 16)
+    if (e.matches(typed) && parseFloat(getComputedStyle(e).fontSize) < 16)
       found.push(`text under 16px in a field: ${name(e)}`);
   }
   const nav = document.querySelector(".bottomnav");

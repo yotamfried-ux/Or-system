@@ -32,6 +32,13 @@ const look = async (fault) => { for (const f of await p.run(audit)) fault(f); };
 const visit = async (who, path, fault) => { await p.open(site[who] + path); const at = await p.path(); if (at !== path.split("?")[0]) fault(`${at} opened in place of ${path}`); };
 const page = (who, path) => step(`${who} ${path.replaceAll(/[0-9a-f-]{36}/g, "id")}`, async (fault) => { await visit(who, path, fault); await look(fault); });
 
+/** The same, with everything that folds opened, so that every field on the page is looked at. */
+const forms = (who, path) => step(`${who} fields of ${path.replaceAll(/[0-9a-f-]{36}/g, "id")}`, async (fault) => {
+  await visit(who, path, fault);
+  await p.run(() => { for (const d of document.querySelectorAll("main details")) d.open = true; });
+  await look(fault);
+});
+
 /** Sees that the element is between the top of the screen and the keyboard. While its keyboard is open Safari's
  *  own numbers put a field that is in plain sight above what is visible, so on the iPhone the phone is asked where things are. */
 async function inSight(selector, name, fault) {
@@ -160,6 +167,7 @@ try {
   await signIn("trainee", accounts.trainee_noa, "/app");
   await menu("trainee", "/app");
   for (const path of ["/app/program", "/app/progress", "/app/groups", "/app/account"]) await page("trainee", path);
+  for (const path of ["/app/progress?part=entry", "/app/program"]) await forms("trainee", path);
   await chat("trainee", "/app/messages");
 
   await signIn("coach", accounts.owner, "/coach");
@@ -167,6 +175,7 @@ try {
   const client = relationships.noa;
   for (const path of ["/coach/calendar?way=online", `/coach/clients/${client}?tab=training`, `/coach/clients/${client}?tab=tracking`,
     `/coach/programs/for/${client}`, "/coach/programs/exercises", "/coach/progress", "/coach/reports", "/coach/settings"]) await page("coach", path);
+  for (const path of [`/coach/calendar?rel=${client}`, `/coach/clients/${client}?tab=membership`, "/coach/settings/hours", "/coach/settings/closed", "/coach/settings/tracking", "/coach/settings/prices", "/coach/reports"]) await forms("coach", path);
   await chat("coach", `/coach/messages/${client}`);
 } finally { await p.close().catch(() => {}); }
 
