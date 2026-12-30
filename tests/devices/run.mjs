@@ -1,6 +1,7 @@
 // The app on a simulated phone: `node tests/devices/run.mjs android|ios|trial`.
 // Needs the app on port 3100 with `npm run review:seed` data (tests/devices/stack.sh). See docs/runbooks/device-checks.md.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpus, loadavg } from "node:os";
 import * as phones from "./phones.mjs";
 import { audit, place, watch, watched } from "./checks.mjs";
 
@@ -42,9 +43,31 @@ async function inSight(selector, name, fault) {
 /** Tap a field, wait for the keyboard, and see that the field stays in sight and the page is not enlarged. */
 async function focus(selector, fault) {
   const before = await p.run(place, selector);
-  await p.tap(selector);
-  await p.until(`${selector} to take the focus`, async () => (await p.run(place, selector))?.focused, 20_000);
-  if (kind !== "trial") await p.until("the keyboard to open", async () => (await p.run(place, selector)).seen < before.seen - 100, 20_000);
+  // The page itself notes when the finger, the focus and the keyboard came, and how long it stood still. The phone and
+  // this computer share one clock, so a late keyboard can be told from a page that did not answer.
+  await p.run(() => {
+    window.__came?.stop();
+    const came = window.__came = { finger: 0, focus: 0, keyboard: 0, still: 0 }, high = visualViewport.height, off = new AbortController();
+    const note = (target, event, key, when = () => true) => target.addEventListener(event, () => { if (when()) came[key] = Date.now(); }, { capture: true, signal: off.signal });
+    // The finger that brought the focus, and not the measuring tap before it.
+    note(window, "pointerup", "finger", () => !came.focus); note(window, "focusin", "focus", () => !came.focus);
+    note(visualViewport, "resize", "keyboard", () => !came.keyboard && visualViewport.height < high - 100);
+    let last = Date.now();
+    const beat = setInterval(() => { const now = Date.now(); came.still = Math.max(came.still, now - last); last = now; }, 100);
+    came.stop = () => { off.abort(); clearInterval(beat); };
+    return true;
+  });
+  const from = Date.now(), waited = [];
+  const mark = async (name, work) => { const began = Date.now(); try { return await work(); } finally { waited.push(`${name} ${began - from}-${Date.now() - from}`); } };
+  try {
+    await mark("tap", () => p.tap(selector));
+    await mark("focus", () => p.until(`${selector} to take the focus`, async () => (await p.run(place, selector))?.focused, 20_000));
+    if (kind !== "trial") await mark("keyboard", () => p.until("the keyboard to open", async () => (await p.run(place, selector)).seen < before.seen - 100, 20_000));
+  } finally {
+    const came = await p.run(() => { const { finger, focus, keyboard, still, stop } = window.__came; stop(); return { finger, focus, keyboard, still, seen: visualViewport.height }; }).catch(() => null);
+    const at = (t) => t ? `${t - from}` : "never";
+    console.log(`     ${selector}, ms from the start: asked ${waited.join(", ")}; the page got finger ${came && at(came.finger)}, focus ${came && at(came.focus)}, keyboard ${came && at(came.keyboard)}, stood still ${came?.still}; visible ${Math.round(before.seen)} -> ${Math.round(came?.seen)}; load ${loadavg()[0].toFixed(1)} on ${cpus().length} cores`);
+  }
   await p.sleep(900);
   const now = await p.run(place, selector);
   if (Math.abs(now.scale - 1) > 0.01) fault(`the page was enlarged ${now.scale.toFixed(2)} times on focus`);
