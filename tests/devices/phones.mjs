@@ -46,7 +46,8 @@ async function aim(run, tapAt, clear, x, y, selector) {
       sheet.id = "measuring-tap";
       sheet.style.cssText = "position:fixed;inset:0;z-index:2147483647";
       window.__tap = null;
-      sheet.addEventListener("pointerdown", (e) => { window.__tap = { x: e.clientX, y: e.clientY }; });
+      // The page must not notice it: a tap beside an open menu closes the menu.
+      sheet.addEventListener("pointerdown", (e) => { e.stopPropagation(); window.__tap = { x: e.clientX, y: e.clientY }; });
       sheet.addEventListener("click", (e) => { e.preventDefault(); sheet.remove(); });
       document.body.append(sheet);
       return true;
