@@ -43,6 +43,8 @@ const ALLOWED = new Map(Object.entries({
   "or_private.my_reminder_settings": "the calling coach's own reminder choices; takes no argument",
   "or_private.save_reminders": "writes the calling coach's own reminder choices; takes no object id",
   "or_private.my_reminders": "the caller's own choice whether to get reminders; takes no object id",
+  // A fingerprint of row numbers in the caller's own coaching relationships. t5_open_screens.sql checks that others' changes never move it.
+  "or_private.other_side_mark": "fingerprint of the latest changes in the caller's own relationships; takes no argument, names nobody",
   "or_private.has_live_session": "boolean about the caller's own session", "or_private.is_coach": "boolean about the caller's own role",
   "or_private.catalog_active": "boolean: whether the business catalogue is active (no personal data)",
   "or_private.validate_landing_content": "pure validation of the supplied text",
