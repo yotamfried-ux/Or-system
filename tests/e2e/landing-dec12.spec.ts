@@ -40,8 +40,8 @@ test("landing V5: sections in order, no unapproved testimonials, FAQ, canonical 
   await expect(page.getByRole("heading", { level: 2, name: "נעים להכיר, אני אור." })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "הצעד הראשון הוא מילה אחת." })).toBeVisible();
   await expect(page.locator(".v5-lp-myths__list li")).toHaveCount(3);
-  // Or 2026-12-21: the first screen is headline + actions only; myths open on tap; one voice for women and men.
-  await expect(page.locator("#txt-hero-subtitle")).toHaveCount(0);
+  // Or 2026-12-21: the first screen has no paragraph. Owner 2026-12-30: one short line under the headline. Myths open on tap; one voice for women and men.
+  await expect(page.locator("#txt-hero-subtitle")).toHaveText("אימונים אישיים · קבוצות קטנות · ליווי אונליין");
   await expect(page.locator("#sec-hero a[href^='https://wa.me/']").first()).toContainText("לבדיקת התאמה");
   const myth = page.locator(".v5-lp-myths__item").nth(1);
   await expect(myth.locator(".v5-lp-myths__a")).toBeHidden();
