@@ -9,9 +9,9 @@ The tester only looks and reports. **Nothing is fixed during the check.**
 | | |
 |---|---|
 | Site | The [demo site](demo-site.md): `https://or-review-staging-dtghxha5oq-uc.a.run.app`. It runs the same version as the live site, with its own database. Every page carries a strip that says it is a demo. No strip means the wrong site: stop. |
-| Coach | The demo coach, `delivered+coach@resend.dev`, who has the owner's permissions. A coach account cannot be created from the application, on purpose. The owner gives the password privately. |
-| Trainee | **A new one, created by this check:** the coach sends an invitation, and the trainee joins through the link. The address must be new to the demo and in a mailbox the owner lets the tester read. An alias such as `name+qa1@…` works when the mailbox supports it. |
-| Second trainee | Another new address, invited the same way. Needed for group workouts, the waiting list and privacy between trainees. |
+| Coach | The test coach, `delivered+tester-coach@resend.dev`, who has the owner's permissions. The owner gives the password privately. Other people of the demo are visible to this coach too. |
+| Trainee 1 | The test trainee, `delivered+tester-trainee@resend.dev`, shown as "מתאמן בדיקות": already joined and connected to the test coach, with an active package. The owner gives the password privately. How the two are made: [`testers`](demo-site.md). |
+| Trainee 2 | **A new one, created by this check:** the coach sends an invitation, and the trainee joins through the link. The address must be new to the demo and in a mailbox the owner lets the tester read. An alias such as `name+qa1@…` works when the mailbox supports it. Needed for part B, group workouts, the waiting list and privacy between trainees. Without an address, mark those rows "Not reached" and go on. |
 | Live site | Only what a visitor sees at `https://app.orzandbank.com` (part A), without sending a contact form if there is one. Never sign in, invite or change anything there: real people use it. |
 
 Use a separate browser profile (or one ordinary and one private window) for each person, side by side.
@@ -21,9 +21,9 @@ Use a separate browser profile (or one ordinary and one private window) for each
 1. Never write a password, an e-mail address, a link from a mail or a code in the report, a file name, a commit or a pull request. The repository is public. Write "coach", "trainee 1", "trainee 2".
 2. Never run a workflow, a script, SQL or a deployment, and never change code or cloud settings.
 3. Send mail only to the addresses the owner gave. Do not invite an address that belongs to somebody else.
-4. Work on the people this check created. The invented people may be looked at and filtered, but not ended, deleted or changed.
+4. Work on trainee 1 and on the people this check created. Everybody else may be looked at and filtered, but not ended, deleted or changed.
 5. Before changing a setting of the coach, write down its value. Put it back at the end of the part.
-6. Do not turn on two-step sign-in for the demo coach and do not change the coach's password or address: others use the account. Look at those screens without saving.
+6. Do not turn on two-step sign-in for the test coach and do not change the password or address of the coach or of trainee 1: the accounts are used again. Look at those screens without saving. Try them with trainee 2.
 7. Do not try to break in, and do not load the site with many requests.
 8. A result is **Pass** only after it was done on the screen and seen. What was read in the code, or assumed, is not a pass.
 
@@ -75,18 +75,18 @@ Go in this order: later parts need what earlier parts made. Give every row a res
 | A4 | Press every WhatsApp, Instagram and e-mail link, without sending anything | The right address and a sensible ready text |
 | A5 | Coach: open "פניות מהאתר" (`/coach/settings/leads`) and look at what is there | Opens also with no enquiries, and says so |
 
-### B. Invitation and joining
+### B. Invitation and joining (trainee 2)
 
 | # | Do | Expect |
 |---|---|---|
 | B1 | Coach: "הזמנת מתאמנת" with an empty, a wrong and then the right address | Clear messages, then a sent invitation. It is counted on the home page, on the menu and in the list |
 | B2 | Measure until the mail arrives. Read it on a computer and a phone | Arrives within two minutes, in the inbox, in good Hebrew, the button works |
-| B3 | Coach: send the invitation again, and cancel and renew the one of trainee 2 | The older link no longer works and says so |
+| B3 | Coach: send the invitation again, then cancel it and invite the same address once more | Each older link no longer works and says so |
 | B4 | Trainee: open the link, choose a password (too short, not matching, then right) | Clear messages, then the joining form |
 | B5 | Fill in the details, leaving something out each time. Reload in the middle | Leads to each missing field. Nothing typed is lost without a warning |
-| B6 | Health declaration: trainee 1 answers "no" to everything, trainee 2 answers one "yes" | "Yes" explains the certificate that is needed. Nothing medical is promised |
+| B6 | Health declaration: answer one "yes" and look, before anything is signed. Then answer "no" to everything | "Yes" explains the certificate that is needed. Nothing medical is promised |
 | B7 | Read and accept the terms, finish the welcome and the tour | Lands on the home page, addressed by the chosen name |
-| B8 | Coach: open both new trainees | Name, phone, city, birth date and health answers exactly as typed. The invitation no longer waits |
+| B8 | Coach: open the new trainee | Name, phone, city, birth date and health answers exactly as typed. The invitation no longer waits |
 | B9 | Open the used link again. Sign out, sign in, a wrong password, "שכחתי סיסמה" to the end | Used link refused politely. The old password stops working |
 
 ### C. Program and workout
@@ -170,7 +170,7 @@ Go in this order: later parts need what earlier parts made. Give every row a res
 | I1 | Trainee: change name, phone, city and form of address | The coach sees it |
 | I2 | Trainee: send a privacy request, then withdraw it | Waits for the coach, and leaves |
 | I3 | Turn reminders off and on | The choice is kept |
-| I4 | Trainee: change the password with a second device signed in | The other device is signed out |
+| I4 | Trainee 2: change the password with a second device signed in | The other device is signed out |
 | I5 | Trainee 1 opens addresses of the coach, and a workout address of trainee 2 | Never shows them |
 | I6 | Sign out, then press Back | No personal information is shown |
 | I7 | Coach: end the coaching of trainee 2, look at both sides, invite the same address again | History is kept, access closes, and returns through the invitation |
