@@ -357,6 +357,11 @@ input[type="password"]::-ms-clear {
 .busy > * { grid-area: 1 / 1; text-align: center; }
 .busy > [aria-hidden] { visibility: hidden; }
 /* What was just done, and the way back. Above the bottom bar. */
+/* Something new arrived while a field on this screen is being filled in. It takes the place of the undo line, which goes first. */
+.news-region { position: absolute; }
+.news-bar { position: fixed; z-index: 43; inset-inline: 12px; bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom) + 12px); max-width: 360px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; border-radius: 18px; background: var(--primary); color: #fff; box-shadow: var(--shadow); font-weight: 600; }
+body:has(.undo-bar) .news-bar, body:has(.mvr) .news-bar { display: none; }
+@media (max-width: 899px) { body:has(.mvr-open) .news-bar { bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom) + 72px); } }
 .undo-region { position: absolute; } /* outside the row it was written in: it adds no gap */
 .undo-bar { position: fixed; z-index: 45; inset-inline: 12px; bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom) + 12px); max-width: 480px; margin-inline: auto; display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 18px; background: var(--primary); color: #fff; box-shadow: var(--shadow); font-weight: 600; }
 .undo-bar > svg { flex: none; }

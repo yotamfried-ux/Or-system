@@ -40,13 +40,13 @@ Mark these **Not checkable here**, not as faults: uploading photos, certificates
 3. **Time.** Seconds from the confirming press until the other side shows it. Measure without touching the other window first. When nothing appears within 60 seconds, reload the other window and note that a reload was needed.
 4. **Comfort.** Found without searching, few presses, readable, nothing cut, covered, jumping or in a confusing wording.
 
-**What to expect about time.** An open page asks for news of messages, of requests to move a workout, and of open invitations: every 5 seconds in a conversation or the list of messages, every 30 seconds on other pages, and not while the window is hidden. Keep both windows visible. All other information is up to date when a page is opened or reloaded. Therefore:
+**What to expect about time.** An open page asks every 2 seconds whether the other side saved something, and then shows it by itself, without a reload. This holds for everything the two sides share: messages, measurements, questionnaires, pain reports, notes, workouts, bookings, programs, details, membership and freezes. After two minutes without a touch or a key it asks every 5 seconds, after fifteen minutes every 30 seconds, and the first touch asks at once. A hidden window does not ask until it is shown again, so keep both windows visible. Three exceptions: while a field is being filled in, a line "יש כאן מידע חדש" with the button "להציג" appears instead; an open dialog is left alone until it closes; and a running workout, a questionnaire that is being filled in and a program that is being built take the news when that screen is left. Therefore:
 
 | What | Fault when |
 |---|---|
-| A message in an open conversation | later than 10 seconds |
-| The mark of a new message, or a request to move a workout, on another page | later than 40 seconds |
-| Anything else, after opening or reloading the page | missing on the first load |
+| Anything the other side saved, on a page that is open and in use | later than 5 seconds |
+| The same, on a page that nobody touched for more than two minutes | later than 10 seconds, or 40 seconds after fifteen minutes |
+| The same, after opening or reloading the page | missing on the first load |
 | A page opens, or a press is answered | regularly slower than 3 seconds. The first page after a quiet period may take longer, because the demo sleeps. Note it separately |
 
 Also note where a person would expect a page to update by itself and it does not. That is a comfort finding, even if the information is there after a reload.

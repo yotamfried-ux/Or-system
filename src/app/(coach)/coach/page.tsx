@@ -12,6 +12,8 @@ import { Dashboard, type Tile } from "./dashboard";
 import { HandledList, WorkRow } from "./work-list";
 import "./today.css";
 import { clientRows } from "@/lib/clients";
+import { newMeasurements } from "@/server/coach-progress";
+import { NewMeasurements } from "./new-measurements";
 import { WeekMatrix } from "./week-matrix";
 
 export const metadata = { title: "דשבורד" };
@@ -29,21 +31,22 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
   const urgentOnly=sp.urgent==="1";
   const rawPage=pageNumber(sp.page);
   const alerts=pageNumber(sp.alerts),today=pageNumber(sp.today);
-  const { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends } = await asUser(async (db) => {
+  const { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends, measured } = await asUser(async (db) => {
     const counts = await coachClientCounts(db);
     const totalActive = counts.active;
     const totalPages = Math.max(1, Math.ceil(totalActive / PAGE_SIZE));
     const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.min(Math.floor(rawPage), totalPages) : 1;
     // Asked together on one connection: the screen waits for the longest, not for all of them in turn.
-    const [rows, queue, agenda, snap, handled, ends] = await Promise.all([
+    const [rows, queue, agenda, snap, handled, ends, measured] = await Promise.all([
       coachClientPage({ activeOnly: true, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, db).then((people) => clientRows(people, db)),
       attentionQueue(db, alerts, urgentOnly),
       todayAgenda(db, today),
       weekSnapshot(undefined, db, totalActive),
       handledToday(db),
       openEnds(db, s.caps.owner, totalActive),
+      newMeasurements(db),
     ]);
-    return { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends };
+    return { queue, agenda, snap, rows, page, totalPages, totalActive, handled, ends, measured };
   }, { readOnly: true });
   const { care, workouts, messages, ending, urgent } = queue;
   const next=agenda.items.find(e=>new Date(e.at)>new Date()&&!["completed","partial"].includes(e.state));
@@ -150,7 +153,8 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
           </>,
         }}</Dashboard>
         </UndoProvider>
-        <Link className="ct-inv" href="/coach/clients?f=invited"><span className="dash__i"><Icon name="inbox" size={19} /></span><b>הזמנות ממתינות</b><span className="num">{ends.pending}</span><Icon name="arrow" size={18} /></Link>
+        <div className="ct-side"><NewMeasurements items={measured} />
+        <Link className="ct-inv" href="/coach/clients?f=invited"><span className="dash__i"><Icon name="inbox" size={19} /></span><b>הזמנות ממתינות</b><span className="num">{ends.pending}</span><Icon name="arrow" size={18} /></Link></div>
 
       <section className="panel" id="week" aria-labelledby="wk-t">
         <div className="panel-title"><h2 id="wk-t">השבוע</h2><span className="meta"><bdi className="num">{snap.completed}</bdi> בוצעו{snap.partial ? <> · <bdi className="num">{snap.partial}</bdi> חלקי</> : null} · <bdi className="num">{snap.planned}</bdi> מתוכננים</span></div>
