@@ -71,7 +71,9 @@ const menu = (who, home) => step(`${who} bottom menu`, async (fault) => {
   if (links.length < 4) fault(`only ${links.length} places in the bottom menu`);
   for (const href of [...links.slice(1), links[0]]) {
     await p.tap(`.bottomnav a[href="${href}"]`);
+    const tapped = Date.now();
     await p.until(`${href} after a tap on the menu`, async () => (await p.path()) === href);
+    if (Date.now() - tapped > 10_000) console.log(`     ${href} came ${((Date.now() - tapped) / 1000).toFixed(0)}s after the tap`);
     await p.sleep(500);
     for (const f of await p.run(audit)) fault(`${href}: ${f}`);
   }

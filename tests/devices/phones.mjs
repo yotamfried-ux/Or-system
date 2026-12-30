@@ -1,6 +1,7 @@
 // One small set of actions for each kind of phone. Taps, swipes and typing go through the phone itself, as from a finger.
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { request } from "node:http";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** How long a page may take. The simulated iPhone shares three cores with the app, its database and the checks. */
@@ -110,9 +111,20 @@ export async function android() {
 export async function ios() {
   const base = process.env.APPIUM_URL ?? "http://127.0.0.1:4723";
   const call = async (method, path, body) => {
-    const res = await fetch(base + path, { method, headers: { "content-type": "application/json" }, body: body && JSON.stringify(body) });
-    const { value } = await res.json();
-    if (!res.ok) throw new Error(`${method} ${path.replace(/[0-9a-f-]{30,}/gi, "id")}: ${value?.message ?? res.status}`);
+    // Not fetch: it gives up after five minutes, and a slow Mac may need longer to start Safari.
+    const began = Date.now(), name = `${method} ${path.replace(/[0-9a-f-]{30,}/gi, "id")}`;
+    const { status, text } = await new Promise((resolve, reject) => {
+      const req = request(base + path, { method, headers: { "content-type": "application/json" }, timeout: 900_000 }, (res) => {
+        let text = "";
+        res.setEncoding("utf8").on("data", (part) => { text += part; }).on("end", () => resolve({ status: res.statusCode, text })).on("error", reject);
+      });
+      req.on("timeout", () => req.destroy(new Error(`${name}: no answer in 15 minutes`))).on("error", reject).end(body && JSON.stringify(body));
+    });
+    // Tells a phone that stood still from an app that did.
+    const seconds = (Date.now() - began) / 1000;
+    if (seconds > 15) console.log(`     the phone took ${seconds.toFixed(0)}s for ${name}${body?.script?.startsWith("mobile:") ? ` ${body.script}` : ""}`);
+    const { value } = JSON.parse(text);
+    if (status >= 400) throw new Error(`${name}: ${value?.message ?? status}`);
     return value;
   };
   const started = await call("POST", "/session", { capabilities: { alwaysMatch: {
@@ -122,6 +134,8 @@ export async function ios() {
     "appium:wdaLaunchTimeout": 240_000, "appium:webviewConnectTimeout": 60_000, "appium:simulatorStartupTimeout": 300_000,
   } } });
   const at = `/session/${started.sessionId}`;
+  // The landing page always moves. The test tool then collects a report about the "busy" app and stands still for minutes.
+  await call("POST", `${at}/appium/settings`, { settings: { disableSpindumps: true } });
   const execute = (script, args = []) => call("POST", `${at}/execute/sync`, { script, args });
   const element = async (selector) => Object.values(await call("POST", `${at}/element`, { using: "css selector", value: selector }))[0];
   const run = (fn, ...args) => execute(`return ${code(fn, args)}`);
