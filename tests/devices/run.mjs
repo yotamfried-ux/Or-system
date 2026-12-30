@@ -105,6 +105,20 @@ try {
     if (frames < (kind === "android" ? 6 : 60) || scrolled < 600) fault(`the page hardly moved: ${frames} frames, ${Math.round(scrolled)}px`);
     if (places.length > 1) fault(`the menu was drawn in ${places.length} places`);
   });
+  await step("landing menu opens and closes", async (fault) => {
+    await p.open(`${site.trainee}/`);
+    await p.sleep(1500);
+    const open = () => p.run(() => document.querySelector(".v5-lp-menu").open);
+    const button = ".v5-lp-menu > summary";
+    await p.tap(button); await p.until("the menu to open", open, 10_000);
+    await p.sleep(400);
+    const cut = await p.run(() => { const r = document.querySelector(".v5-lp-menu__panel").getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight ? `${r.left}-${r.right}, ends at ${r.bottom} of ${innerHeight}` : ""; });
+    if (cut) fault(`the menu is cut: ${cut}`);
+    await p.shot(`${out}/landing-menu.png`);
+    await p.tap(button); await p.until("the button to close the menu", async () => !await open(), 10_000);
+    await p.tap(button); await p.until("the menu to open again", open, 10_000);
+    await p.swipe(true); await p.until("reading on to close the menu", async () => !await open(), 10_000);
+  });
   for (const path of ["/online", "/register", "/reset", "/accessibility"]) await page("trainee", path);
 
   await signIn("trainee", accounts.trainee_noa, "/app");

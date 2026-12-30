@@ -4,7 +4,7 @@ import { Rubik } from "next/font/google";
 import { hiddenRobots } from "@/lib/robots-policy";
 import "./globals.css";
 import "@/styles/ds.css";
-import { reviewTools } from "@/lib/review";
+import { demoSite, LIVE_SITE, reviewTools } from "@/lib/review";
 import { ReviewBar } from "@/components/review/review-bar";
 import { getSession } from "@/lib/session";
 import { connection } from "next/server";
@@ -41,6 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <EarlyInput nonce={nonce} />
         <a className="skip" href="#main">דילוג לתוכן</a>
+        {demoSite() && <aside className="demo-strip" aria-label="אתר הדגמה"><span><b>אתר הדגמה.</b> מה שנרשם כאן לא מגיע לאור.</span> <a href={LIVE_SITE}>לאתר האמיתי</a></aside>}
         {review && <ReviewBar role={reviewRole} />}
         {children}
         <RequiredGuide />

@@ -43,7 +43,7 @@ test("photo visibility, publishing, rollback that keeps the draft, and withdrawa
   expect((await visitor.request.get(media)).status()).toBe(404);
   await visitor.goto("/");
   const published=await visitor.locator("#txt-hero-title").innerText();
-  expect(published).toContain("כוח שנשאר.");
+  expect(published).toContain("הרגלים שנשארים.");
   await expect(visitor.locator("#txt-hero-title")).not.toHaveText(title);
 
   await publish(draft.revision);

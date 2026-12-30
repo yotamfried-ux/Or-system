@@ -39,7 +39,7 @@ async function expectTappable(page: Page, sel: string) {
 async function motion(page: Page) {
   await page.goto("/");
   const title = page.locator("#txt-hero-title");
-  await expect(title).toContainText("זה לא בגללך. מתחילים מהבסיס ובונים");
+  await expect(title).toContainText("תוכנית שמתאימה את עצמה אלייך ובונה לך");
   await expect.poll(() => title.evaluate((e) => Number(getComputedStyle(e).opacity)), { timeout: 15_000 }).toBeGreaterThan(0.99);
 
   const card = page.locator("[data-card=private]");

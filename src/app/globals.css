@@ -10,3 +10,6 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+/* Only on the demo site: says so on every page, in the flow, so it covers nothing. */
+.demo-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 12px; padding: 2px 12px; background: #1a1a1a; color: #fff; font-size: 14px; }
+.demo-strip a { display: inline-flex; align-items: center; min-height: 44px; color: #d8e95e; font-weight: 700; }
