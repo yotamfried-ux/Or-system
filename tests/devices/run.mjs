@@ -111,6 +111,15 @@ try {
     await p.open(`${site.trainee}/`);
     await p.sleep(1500);
     const open = () => p.run(() => document.querySelector(".v5-lp-menu").open);
+    // What the person feels: how long the menu takes after the finger, and the longest time the page stood still.
+    await p.run(() => {
+      const menu = document.querySelector(".v5-lp-menu"), felt = window.__felt = { taps: [], still: 0 };
+      let last = performance.now(), finger = 0;
+      setInterval(() => { const now = performance.now(); felt.still = Math.max(felt.still, now - last); last = now; }, 50);
+      addEventListener("pointerup", (e) => { finger = e.timeStamp; }, true);
+      menu.addEventListener("toggle", () => { felt.taps.push(Math.round(performance.now() - finger)); });
+      return true;
+    });
     const button = ".v5-lp-menu > summary";
     await p.tap(button); await p.until("the menu to open", open, 10_000);
     await p.sleep(400);
@@ -120,6 +129,8 @@ try {
     await p.tap(button); await p.until("the button to close the menu", async () => !await open(), 10_000);
     await p.tap(button); await p.until("the menu to open again", open, 10_000);
     await p.swipe(true); await p.until("reading on to close the menu", async () => !await open(), 10_000);
+    const felt = await p.run(() => window.__felt);
+    console.log(`     the menu answered after ${felt.taps.join(", ")}ms; the page stood still for ${Math.round(felt.still)}ms at most`);
   });
   for (const path of ["/online", "/register", "/reset", "/accessibility"]) await page("trainee", path);
 
