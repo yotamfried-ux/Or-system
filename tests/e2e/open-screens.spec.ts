@@ -70,13 +70,12 @@ test("a pain report, a new workout and a cancelled one reach the open screen of 
   as(coach, `insert into calendar_workouts(id,relationship_id,scheduled_at,time_zone,state,kind) values(gen_random_uuid(),'${rel}',(or_private.today()+1+time '10:00') at time zone 'Asia/Jerusalem','Asia/Jerusalem','planned','coach')`);
   await expect(hers.locator("main")).toContainText("10:00", { timeout: SOON });
   // The calendar of the coach hears of a workout that the trainee moved or cancelled.
-  await page.goto(`/coach/calendar?date=${addDaysIso(localDate(new Date()), 1)}`); await stay(page);
+  await page.goto(`/coach/calendar?view=day&w=${addDaysIso(localDate(new Date()), 1)}`); await stay(page);
   const planned = page.locator("main").getByText("10:00");
-  // On a computer the same hour also stands at the side of the day.
-  const ruler = test.info().project.name === "mobile" ? 0 : 1;
-  await expect(planned).toHaveCount(1 + ruler);
+  // The same hour also stands at the side of the day.
+  await expect(planned).toHaveCount(2);
   as(trainee, `update calendar_workouts set state='cancelled',revision=revision+1 where relationship_id='${rel}'`);
-  await expect(planned).toHaveCount(ruler, { timeout: SOON });
+  await expect(planned).toHaveCount(1, { timeout: SOON });
   expect([await stayed(page), await stayed(hers)]).toEqual([true, true]);
   await hers.context().close();
 });
