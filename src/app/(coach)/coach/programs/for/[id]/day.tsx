@@ -1,8 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/icons";
-import { isUniform } from "@/lib/programs/line";
-import { afterLetter, daysText, MAX_SETS, measureOf, weekdays, wrongField, type ExerciseRx, type Group, type SetRx, type Workout } from "@/lib/programs/model";
+import { afterLetter, daysText, MAX_SETS, measureOf, numeric, weekdays, wrongField, type ExerciseRx, type Group, type SetRx, type Workout } from "@/lib/programs/model";
 import { withCount } from "@/lib/programs/edit";
 import type { Choice } from "@/server/programs";
 import { Thumb } from "./picker";
@@ -75,17 +74,25 @@ const short = (value: string) => {
   return value.length <= 10 || !n.length ? value : `${Math.min(...n)}–${Math.max(...n)}`;
 };
 
+/** Effort in its narrow cell: the lowest and the highest, or a word when some set has none. */
+const effort = (sets: SetRx[]) => {
+  const n = sets.map((s) => numeric(s.rpe));
+  return n.every((x): x is number => x !== null && Number.isFinite(x)) ? `${Math.min(...n)}–${Math.max(...n)}` : "שונה";
+};
+const typed = (v: SetRx[keyof SetRx]) => String(v ?? "").trim();
+
 function Exercise({ e, drop, info, act, handle }: { e: ExerciseRx; drop: boolean; info?: Choice; act: Actions; handle?: React.ReactNode }) {
-  const s = e.sets[0], same = isUniform(e.sets), by = measureOf(s), wrong = e.sets.map(wrongField).find(Boolean)?.[0];
+  const s = e.sets[0], by = measureOf(s), wrong = e.sets.map(wrongField).find(Boolean)?.[0];
   const all = (change: Partial<SetRx>) => act.sets(e.uid, (sets) => sets.map((x) => ({ ...x, ...change })));
   const field = (key: "reps" | "reps_max" | "seconds" | "rest_seconds", label: string) => <input inputMode="numeric" maxLength={4} value={String(s[key] ?? "")} data-f={key} aria-label={`${label}, ${e.name}`}
     aria-invalid={wrong === key || undefined} onFocus={(ev) => ev.target.select()} onChange={(ev) => all({ [key]: ev.target.value.replace(/\D/g, "") })} />;
   const amounts = !e.sets.every((x) => measureOf(x) === by && String(x.reps) === String(s.reps) && String(x.reps_max) === String(s.reps_max) && String(x.seconds) === String(s.seconds));
   const rests = !e.sets.every((x) => String(x.rest_seconds) === String(s.rest_seconds));
+  const differ = (key: "rpe" | "rir") => !e.sets.every((x) => typed(x[key]) === typed(s[key]));
   const unit = by === "seconds" ? "שניות" : "חזרות", oneNote = e.sets.every((x) => (x.notes ?? "") === (s.notes ?? ""));
   const extra = [info?.archived && "התרגיל בארכיון", drop && "דרופ-סט, מורידים משקל בין הסטים",
-    ...(same || !amounts && !rests ? [s.rpe !== undefined && String(s.rpe).trim() && `RPE ${s.rpe}`, s.rir !== undefined && String(s.rir).trim() && `להשאיר ${s.rir} חזרות ברזרבה`] : ["יש הבדלים בין הסטים"])].filter(Boolean).join(" · ");
-  const open = (label: string, value: string, bad: boolean) => <button type="button" className={bad ? "is-bad" : ""} onClick={() => act.more(e.uid)} aria-label={`${label} בכל סט, ${e.name}: ${value}`}><span>{label}</span><b dir="ltr">{short(value)}</b></button>;
+    amounts || rests || differ("rir") ? "יש הבדלים בין הסטים" : typed(s.rir) && `להשאיר ${s.rir} חזרות ברזרבה`].filter(Boolean).join(" · ");
+  const open = (label: string, value: string, bad: boolean, seen = short(value)) => <button type="button" className={bad ? "is-bad" : ""} onClick={() => act.more(e.uid)} aria-label={`${label} ${seen}, בכל סט, ${e.name}: ${value}`}><span>{label}</span>{" "}<b dir="ltr">{seen}</b></button>;
   return <div className="pp-ex" id={`ex-${e.uid}`}>
     <div className={`pp-ex__t ${handle ? "" : "is-in"}`}>{handle}<button type="button" className="pp-open" data-k={`o-${e.uid}`} aria-label={`פתיחת התרגיל ${e.name}`} onClick={() => act.show(e.uid)}><Thumb of={info} /><b><bdi>{e.name}</bdi></b></button>
       <button type="button" className="pp-icb pp-dots" data-k={`m-${e.uid}`} aria-label={`עוד אפשרויות, ${e.name}`} onClick={() => act.menu(e.uid)}><Icon name="more" size={22} /></button></div>
@@ -95,6 +102,9 @@ function Exercise({ e, drop, info, act, handle }: { e: ExerciseRx; drop: boolean
         : by === "range" ? <div className="pp-range" role="group" aria-label={`טווח חזרות, ${e.name}`}><span>חזרות</span><div dir="ltr">{field("reps", "חזרות, מ־")}<i aria-hidden="true">–</i>{field("reps_max", "חזרות, עד")}</div></div>
         : <label><span>{unit}</span>{field(by, unit)}</label>}
       {rests ? open("מנוחה, שנ׳", said(e.sets, (x) => x.rest_seconds), wrong === "rest_seconds") : <label><span>מנוחה, שנ׳</span>{field("rest_seconds", "מנוחה בשניות")}</label>}
+      {differ("rpe") ? open("RPE", said(e.sets, (x) => typed(x.rpe) || "אין"), wrong === "rpe", effort(e.sets))
+        : <label><span>RPE</span><input inputMode="decimal" maxLength={4} value={String(s.rpe ?? "")} data-f="rpe" aria-label={`RPE, מאמץ מ־1 עד 10, לא חובה, ${e.name}`} aria-invalid={wrong === "rpe" || undefined}
+          onFocus={(ev) => ev.target.select()} onChange={(ev) => all({ rpe: ev.target.value.replace(/[^\d.,]/g, "") })} /></label>}
     </div>
     {oneNote ? <textarea className="pp-say" rows={1} maxLength={2000} value={s.notes ?? ""} placeholder="הערה לתרגיל" aria-label={`הערה, ${e.name}`} data-f="notes" onChange={(ev) => all({ notes: ev.target.value })} />
       : <button type="button" className="pp-say" onClick={() => act.more(e.uid)}>הערה אחרת בכל סט</button>}

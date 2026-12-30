@@ -1,6 +1,6 @@
 # Open gaps
 
-Everything still open in OR-system, updated 2026-12-30 (added [C1](#asked-for-by-the-coach-not-built-yet), RPE on the main screen of a program). Live commit when written: `365fa93` (`production-ops` → `status`, run 51843465610 on 2026-12-25, confirmed it, and that `or-email-delivery` is `PAUSED`). The rows of the cloud table were otherwise last read on 2026-12-22 (run 51149837323) after the work in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again. Policies that nobody has written yet are listed under [policies not written yet](#policies-not-written-yet).
+Everything still open in OR-system, updated 2026-12-30 ([C1](#asked-for-by-the-coach), RPE on the main screen of a program, is built and waits for approval to be released). Live commit when written: `365fa93` (`production-ops` → `status`, run 51843465610 on 2026-12-25, confirmed it, and that `or-email-delivery` is `PAUSED`). The rows of the cloud table were otherwise last read on 2026-12-22 (run 51149837323) after the work in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again. Policies that nobody has written yet are listed under [policies not written yet](#policies-not-written-yet).
 
 **With cloud permissions, work on 1, 4, 7, 8 and 10, in that order.** The [ready prompt](../handoff/cloud-gaps-agent-prompt.md) has the steps and what counts as proof. The other open items need a person and are listed below the cloud table.
 
@@ -122,25 +122,22 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 | D26 | Old prices that never said "per month" or "for the whole term" | They are read as the price of the whole term. A price of 0 that was never saved in the new form reads "עוד לא נקבע מחיר". |
 | D27 | A debt or a credit that is left when a package changes in the middle | It stays with the old package and is not moved to the new one (see P13). |
 
-## Asked for by the coach, not built yet
+## Asked for by the coach
 
-These wait for nobody and can be built now.
-
-| # | Requirement | What she asked for (2026-12-30, voice message and screenshot) | What the application does now |
+| # | Requirement | What she asked for (2026-12-30, voice message and screenshot) | State |
 |---|---|---|---|
-| C1 | R11 | RPE on the main screen of building a program, beside sets, repetitions, rest and the note, each time she builds one. | RPE can be filled in only under the three dots of an exercise, in "שניות, טווח, מאמץ וסטים שונים". The main screen shows it as text once it is filled in. |
+| C1 | R11 | RPE on the main screen of building a program, beside sets, repetitions, rest and the note, each time she builds one. | Built and checked locally on 2026-12-30. **Not live:** it waits for the owner's approval, and the checks on GitHub had not run when this was written. |
 
-**C1, what to change** in `src/app/(coach)/coach/programs/for/[id]/`:
+**C1, what was built** in `src/app/(coach)/coach/programs/for/[id]/`:
 
-- `day.tsx`, `Exercise`: an RPE field open on the exercise itself, which writes to all its sets. Like the field in `details.tsx` it accepts 1 to 10 with a decimal ("8.5" and "8,5"), and it stays optional.
-- When RPE differs between the sets, the field becomes a button that opens the sets, as repetitions and rest do today. It never hides a difference.
-- The line under the exercise no longer repeats an RPE that already stands in the field.
-- A wrong value is marked at the field itself (`data-f="rpe"`, `wrongField`).
-- `for.css`: `.pp-nums` has three columns today. A fourth value has to stay readable at 320 px, also with a range of repetitions.
-- The three dots keep seconds, a range, a drop set, sets that differ and RIR. She did not ask to move RIR.
-- The database, the saved data and the trainee's screens need no change: `rpe` is already saved, checked and shown there.
+- An optional RPE field stands open on the exercise and writes to all its sets: 1 to 10, "8.5" or "8,5".
+- When RPE differs between the sets, a button takes its place, says the lowest and the highest ("6.5–9.5") or "שונה" when some set has none, and opens the sets.
+- The line under the exercise no longer repeats RPE. It says that sets differ also when only RIR does. Before, it showed the RIR of the first set as if it were all.
+- A wrong value is marked at the field, and sending leads back to it, or to the set it stands in.
+- The four values stand in one row. Where an exercise is narrower than 280 px (a 320 px phone) they stand in two rows of two, so that both ends of a range stay at least 44 px wide. That makes an exercise 40 to 60 px taller there. From 375 px on nothing became taller.
+- The three dots keep seconds, a range, a drop set, sets that differ, RPE for each set, and RIR. The database, the saved data and the trainee's screens did not change.
 
-**C1 is done when:** the coach fills in RPE without opening a menu, on a phone and on a computer; it is still there after the draft is opened again and after the program is sent, and the trainee sees it; a program without RPE can still be sent. Extend `tests/e2e/coach-programs.spec.ts`, which fills in RPE through the menu today, and compare before and after at the widths in `AGENTS.md`. In the same change, correct the two places that say effort sits in the menu: [owner feedback of 28.12](../design/owner-feedback-2026-12-28.md) ("Building a program") and the [coach side plan](../design/coach-side-plan.md) (part 5).
+**C1, checked:** `tests/e2e/coach-programs.spec.ts` on the phone and computer profiles: filling in without a menu, the draft after a reload, sets that differ, a wrong value, a program sent with an exercise that has no RPE, what was saved, and the trainee's workout screen. Unit tests, types, build, the accessibility audit of the screen, and pictures before and after at the eight widths of `AGENTS.md`. **Not checked:** a real phone, a real screen reader, and the live site.
 
 ## Not built yet
 
