@@ -173,9 +173,9 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      min-height: 56px;
-      margin: 12px auto 0;
-      padding: 6px 8px 6px 14px;
+      min-height: 50px;
+      margin: 10px auto 0;
+      padding: 4px 6px 4px 14px;
       display: flex;
       position: sticky;
       top: 12px;
@@ -235,38 +235,49 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
 @media (hover: hover) { .v5-lp-pill__links a:hover { background: var(--sky); color: var(--ink); } }
 .v5-lp-pill__actions { display: flex; align-items: center; gap: 6px; }
 .v5-lp-pill__login { display: none; }
-.v5-lp-menu { position: relative; }
-.v5-lp-menu summary { cursor: pointer; list-style: none; }
+/* The panel hangs from the whole bar, light like it, so it reads as one piece over a dark photo and over a white section. */
+.v5-lp-menu summary { cursor: pointer; list-style: none; touch-action: manipulation; }
 .v5-lp-menu summary::-webkit-details-marker { display: none; }
+.v5-lp-menu[open] summary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.v5-lp-menu summary path { transform-origin: 12px 12px; transition: transform .2s ease, opacity .2s ease; }
+.v5-lp-menu[open] summary path:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.v5-lp-menu[open] summary path:nth-child(2) { opacity: 0; }
+.v5-lp-menu[open] summary path:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
 .v5-lp-menu__panel {
-      inset-inline-end: 0;
-      background: var(--primary);
-      color: var(--surface);
-      max-height: calc(100dvh - 100px);
+      position: absolute;
+      top: calc(100% + 8px);
+      inset-inline: 0;
+      margin-inline-start: auto;
+      max-width: 420px;
+      max-height: calc(100vh - 150px);
+      max-height: calc(100dvh - 96px);
       overflow-y: auto;
-      width: min(260px, 82cqi);
-      box-shadow: var(--shadow);
-      border: 1px solid var(--line);
-      border-radius: 22px;
+      overscroll-behavior: contain;
+      display: grid;
       gap: 2px;
       padding: 10px;
-      display: grid;
-      position: absolute;
-      top: calc(100% + 10px);
-      animation: v5-lp-pop .26s var(--lp-ease) both;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 26px;
+      box-shadow: 0 24px 60px -12px rgba(13, 16, 19, .55);
+      animation: v5-lp-pop .2s var(--lp-ease);
     }
 .v5-lp-menu__panel a:not(.v5-btn) {
-      min-height: 44px;
-      color: var(--surface);
-      border-radius: 12px;
+      min-height: 48px;
+      color: var(--ink);
+      border-radius: 16px;
       align-items: center;
-      padding: 0 12px;
+      padding: 0 14px;
       font-weight: 700;
       text-decoration: none;
       display: flex;
     }
-@media (hover: hover) { .v5-lp-menu__panel a:not(.v5-btn):hover { background: var(--navy-2); } }
-.v5-lp-menu__panel a:not(.v5-btn):focus-visible { outline: 3px solid var(--hi); outline-offset: -3px; }
+.v5-lp-menu__panel a:not(.v5-btn):active { background: var(--sky-soft); }
+@media (hover: hover) { .v5-lp-menu__panel a:not(.v5-btn):hover { background: var(--sky-soft); } }
+.v5-lp-menu__panel a:not(.v5-btn):focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.v5-lp-menu__panel .v5-btn { min-height: 48px; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .v5-lp-menu summary path { transition: none; } }
 @container lp (min-width: 900px) {
   .v5-lp-pill__links { display: flex; }
   .v5-lp-pill__login { display: inline-flex; }
@@ -1241,6 +1252,8 @@ html:has(.v5-root) { scroll-behavior: smooth; color-scheme: only light; overflow
       color: var(--ink-3);
       display: grid;
     }
+.v5-lp-foot__ig, .v5-ig { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-weight: 700; }
+.v5-ig { justify-self: start; }
 .v5-lp-foot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .v5-lp-foot nav a {
       padding: 6px 12px;
@@ -1329,7 +1342,7 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
   .v5-armed [data-v5-reveal] { opacity: 1; transform: none; }
   .v5-root .v5-svc-face { transition: none !important; transform: none !important; }
 }
-.v5-brand-logo-img { height: 34px; width: auto; display: block; object-fit: contain; }
+.v5-brand-logo-img { height: 30px; width: auto; display: block; object-fit: contain; }
 .v5-brand-logo-img--foot { height: 40px; width: auto; display: block; object-fit: contain; }
 .v5-lime-progress-track { height: 5px !important; background: rgba(199, 220, 247, 0.45) !important; }
 .v5-lime-progress-fill {
@@ -1349,7 +1362,7 @@ body:has(dialog.v5-overlay[open]) { overflow: hidden; }
 .v5-lp-hero__stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3.7; /* Or 2026-12-21: was 4/5.1 — photo filled the whole first screen */
+      aspect-ratio: 4 / 3.2; /* Or 2026-12-21: was 4/5.1 — photo filled the whole first screen. Yotam 2026-12-30: 3.7 was still a little tall */
       overflow: hidden;
       background: #0d1013;
       order: -1;

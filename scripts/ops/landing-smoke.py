@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-DEFAULT_TITLE = "זה לא בגללך. מתחילים מהבסיס ובונים כוח שנשאר."
+DEFAULT_TITLE = "תוכנית שמתאימה את עצמה אלייך ובונה לך הרגלים שנשארים."
 WITHDRAWN_TITLE = "הדף עוד לא פורסם"
 
 

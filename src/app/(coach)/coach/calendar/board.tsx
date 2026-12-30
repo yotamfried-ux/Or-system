@@ -121,6 +121,9 @@ function Calendar({ way: opened, view, day, days, today, entries: stored, more, 
   const [from, to] = [days[0], days[6]];
   const title = current === "month" ? formatDate(noon(day), { month: "long", year: "numeric" }) : current === "day" ? longDay(day)
     : from.slice(5, 7) === to.slice(5, 7) ? `${num(from)}–${num(to)} ב${formatDate(noon(to), { month: "long" })}` : `${formatDate(noon(from), { day: "numeric", month: "long" })} – ${formatDate(noon(to), { day: "numeric", month: "long" })}`;
+  // A phone shows the days themselves right under this, so there the title may be brief.
+  const dot = (d: string) => `${num(d)}.${Number(d.slice(5, 7))}`;
+  const brief = current === "month" ? title : current === "day" ? formatDate(noon(day), { day: "numeric", month: "long" }) : `${dot(from)}–${dot(to)}`;
   const item = panel?.type === "item" || panel?.type === "group" ? entries.find((e) => e.id === panel.id) : undefined;
   const grid = (list: string[]) => online ? <Alone days={list} {...{ entries: shown, today, rules, drag }} open={openItem} head={current === "week"} /> : <TimeGrid days={list} {...{ entries: shown, today, rules, drag }} open={openItem} add={(d, at) => { if (!wasDrag()) openNew({ day: d, start: at }); }} head={current === "week"} />;
   const draw = (v: View, narrow: boolean) => v === "month" ? <Month {...{ way, day, days, today, rules }} entries={shown} open={openItem} />
@@ -129,9 +132,9 @@ function Calendar({ way: opened, view, day, days, today, entries: stored, more, 
 
   return (
     <div className="cal" ref={board} aria-busy={pending}>
-      <header className="cal-top"><h1>יומן</h1>
-        {online ? <Link className="btn btn--quiet" href="/coach/programs"><Icon name="edit" />עריכת תוכניות</Link>
-          : <button type="button" className="btn btn--primary" onClick={() => openNew({ day: days.includes(today) && current !== "day" ? today : day })}><Icon name="plus" />אימון חדש</button>}</header>
+      <div className="cal-head"><header className="cal-top"><h1><span className="cal-word">יומן</span></h1>
+        {online ? <Link className="btn btn--quiet" href="/coach/programs"><Icon name="edit" /><span className="cal-word">עריכת תוכניות</span></Link>
+          : <button type="button" className="btn btn--primary" onClick={() => openNew({ day: days.includes(today) && current !== "day" ? today : day })}><Icon name="plus" /><span className="cal-word">אימון חדש</span></button>}</header>
       <div className="cal-way"><div className="cal-seg" role="group" aria-label="איזה יומן">{([["coach", WAY.frontal], ["self", WAY.online]] as const).map(([k, text]) =>
           <button type="button" key={k} aria-pressed={way === k} onClick={() => turn(k)}>{text}</button>)}</div>
         <p className="meta">{online ? "אימונים שעושים לבד, לפי הימים בתוכנית" : "אימונים שלך עם המתאמנים"}</p></div>
@@ -139,13 +142,13 @@ function Calendar({ way: opened, view, day, days, today, entries: stored, more, 
         <nav className="cal-nav" aria-label="מעבר בין תאריכים">
           <Link className="iconbtn" scroll={false} href={href(current, step(-1), way)} aria-label={current === "month" ? "החודש הקודם" : current === "week" ? "השבוע הקודם" : "היום הקודם"}><Icon name="back" /></Link>
           <Link className="iconbtn" scroll={false} href={href(current, step(1), way)} aria-label={current === "month" ? "החודש הבא" : current === "week" ? "השבוע הבא" : "היום הבא"}><Icon name="arrow" /></Link>
-          <h2 aria-live="polite">{title}</h2>
+          <h2 aria-live="polite"><span className="cal-word">{title}</span><span className="cal-brief" aria-hidden="true">{brief}</span></h2>
         </nav>
         <Link className="btn btn--sm btn--quiet cal-today" scroll={false} href={href(current, today, way)}>היום</Link>
         <nav className="cal-seg" aria-label="תצוגה">{(["day", "week", "month"] as const).map((v) =>
           <Link key={v} scroll={false} href={href(v, v === "day" && current !== "day" && days.includes(today) ? today : day, way)} aria-current={live && current === v ? "page" : undefined}>{v === "day" ? "יום" : v === "week" ? "שבוע" : "חודש"}</Link>)}</nav>
         <FilterLine {...{ filter, setFilter, names }} />
-      </div>
+      </div></div>
       {more && <p className="banner banner--info"><Icon name="info" />יש כאן יותר אימונים ממה שאפשר להציג יחד. כדאי לעבור לשבוע או ליום.</p>}
       {/* Without a chosen view a computer opens on the week and a phone on the day. Until the page is alive both are here and the style shows one. */}
       {view && view !== "week" ? <div className="cal-both">{draw(view, false)}</div> : <>
@@ -165,7 +168,7 @@ function FilterLine({ filter, setFilter, names }: { filter: Filter; setFilter: (
   const on = filter.rel || filter.cancelled;
   return <div className="cal-filter">
     <Popover.Root>
-      <Popover.Trigger asChild><button type="button" className="btn btn--sm btn--quiet"><span className="sr-only">סינון. </span><Icon name="filter" size={18} /><span className="cal-filter__t">{who}{filter.cancelled && " · גם מבוטלים"}</span><Icon name="down" size={16} /></button></Popover.Trigger>
+      <Popover.Trigger asChild><button type="button" className={`btn btn--sm btn--quiet ${on ? "is-on" : ""}`}><span className="sr-only">סינון. </span><Icon name="filter" size={18} /><span className="cal-filter__t">{who}{filter.cancelled && " · גם מבוטלים"}</span><Icon name="down" size={16} /></button></Popover.Trigger>
       <Popover.Portal><Popover.Content className="cal-pop stack" dir="rtl" align="start" sideOffset={8} collisionPadding={12} aria-label="סינון הלוח">
         <div className="field"><label htmlFor="cf-who">של מי</label><select id="cf-who" className="select" value={filter.rel} onChange={(e) => setFilter({ ...filter, rel: e.target.value })}>
           <option value="">כולם</option>{names.map((n) => <option key={n.rel} value={n.rel}>{n.name}</option>)}</select></div>
@@ -173,7 +176,7 @@ function FilterLine({ filter, setFilter, names }: { filter: Filter; setFilter: (
         <Popover.Close asChild><button type="button" className="btn btn--sm btn--primary">סגירה</button></Popover.Close>
       </Popover.Content></Popover.Portal>
     </Popover.Root>
-    {on && <button type="button" className="btn btn--sm btn--ghost" onClick={() => setFilter({ rel: "", cancelled: false })}>ניקוי</button>}
+    {on && <button type="button" className="btn btn--sm btn--ghost" onClick={() => setFilter({ rel: "", cancelled: false })}><span className="cal-brief" aria-hidden="true">{who}{filter.cancelled && " · גם מבוטלים"} · </span>ניקוי</button>}
   </div>;
 }
 

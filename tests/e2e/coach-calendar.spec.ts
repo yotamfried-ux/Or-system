@@ -145,7 +145,8 @@ test("a workout is dragged to another hour and back again", async ({ page, isMob
   const id = book(next[1], "10:00");
   await page.goto(`/coach/calendar?view=day&w=${next[1]}`);
   await page.waitForLoadState("networkidle");
-  const item = page.locator(`[data-entry="${id}"]`), hour = 56;
+  const item = page.locator(`[data-entry="${id}"]`);
+  const hour = Number.parseFloat(await page.locator(".tg").evaluate((e) => getComputedStyle(e).getPropertyValue("--hour"))); // an hour is lower on a phone
   const middle = async (): Promise<[number, number]> => { const b = (await item.boundingBox())!; return [b.x + b.width / 2, b.y + 12]; };
   // Enough room below, and above the bar at the bottom of a phone.
   await item.evaluate((e) => scrollTo(0, scrollY + e.getBoundingClientRect().top - 300));

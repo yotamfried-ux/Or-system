@@ -71,7 +71,9 @@ const menu = (who, home) => step(`${who} bottom menu`, async (fault) => {
   if (links.length < 4) fault(`only ${links.length} places in the bottom menu`);
   for (const href of [...links.slice(1), links[0]]) {
     await p.tap(`.bottomnav a[href="${href}"]`);
+    const tapped = Date.now();
     await p.until(`${href} after a tap on the menu`, async () => (await p.path()) === href);
+    if (Date.now() - tapped > 10_000) console.log(`     ${href} came ${((Date.now() - tapped) / 1000).toFixed(0)}s after the tap`);
     await p.sleep(500);
     for (const f of await p.run(audit)) fault(`${href}: ${f}`);
   }
@@ -104,6 +106,31 @@ try {
     // The Android emulator draws this page without a graphics card, a few frames a second. The iPhone shows it at full speed.
     if (frames < (kind === "android" ? 6 : 60) || scrolled < 600) fault(`the page hardly moved: ${frames} frames, ${Math.round(scrolled)}px`);
     if (places.length > 1) fault(`the menu was drawn in ${places.length} places`);
+  });
+  await step("landing menu opens and closes", async (fault) => {
+    await p.open(`${site.trainee}/`);
+    await p.sleep(1500);
+    const open = () => p.run(() => document.querySelector(".v5-lp-menu").open);
+    // What the person feels: how long the menu takes after the finger, and the longest time the page stood still.
+    await p.run(() => {
+      const menu = document.querySelector(".v5-lp-menu"), felt = window.__felt = { taps: [], still: 0 };
+      let last = performance.now(), finger = 0;
+      setInterval(() => { const now = performance.now(); felt.still = Math.max(felt.still, now - last); last = now; }, 50);
+      addEventListener("pointerup", (e) => { finger = e.timeStamp; }, true);
+      menu.addEventListener("toggle", () => { felt.taps.push(Math.round(performance.now() - finger)); });
+      return true;
+    });
+    const button = ".v5-lp-menu > summary";
+    await p.tap(button); await p.until("the menu to open", open, 10_000);
+    await p.sleep(400);
+    const cut = await p.run(() => { const r = document.querySelector(".v5-lp-menu__panel").getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight ? `${r.left}-${r.right}, ends at ${r.bottom} of ${innerHeight}` : ""; });
+    if (cut) fault(`the menu is cut: ${cut}`);
+    await p.shot(`${out}/landing-menu.png`);
+    await p.tap(button); await p.until("the button to close the menu", async () => !await open(), 10_000);
+    await p.tap(button); await p.until("the menu to open again", open, 10_000);
+    await p.swipe(true); await p.until("reading on to close the menu", async () => !await open(), 10_000);
+    const felt = await p.run(() => window.__felt);
+    console.log(`     the menu answered after ${felt.taps.join(", ")}ms; the page stood still for ${Math.round(felt.still)}ms at most`);
   });
   for (const path of ["/online", "/register", "/reset", "/accessibility"]) await page("trainee", path);
 

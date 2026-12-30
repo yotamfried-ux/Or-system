@@ -40,3 +40,11 @@ Status: the visual proposal was **approved** on 28.12.2026. It is built in five 
 - In a conversation one press attaches a note, a workout or an exercise.
 - One wording on both sides: "פרונטלי" is a workout with Or, "אונליין" is a workout that is done alone. A workout without a program is called "אימון פרונטלי".
 - A trainee who has both kinds chooses between them at the top of the week. What is ahead is shown eight at a time, because fixed days fill twelve weeks.
+
+## Phone and landing page (asked for by the owner on 2026-12-30)
+
+- The first line of the landing page is "תוכנית שמתאימה את עצמה אלייך ובונה לך הרגלים שנשארים.", and under it, small, "אימונים אישיים · קבוצות קטנות · ליווי אונליין". Or's Instagram is linked in "היכרות" and at the bottom of the page.
+- The landing menu on a phone is as wide as the bar and light like it. The button turns into an X, and it also closes with a tap outside, Escape, or reading on. The bar is lower.
+- The coach's "תפריט" on a phone opens over the page and closes back to it.
+- The calendar on a phone: everything that chooses what is shown stands in two rows instead of five, and an hour is lower.
+- Every page of the demo site says that it is the demo and links to the real site.

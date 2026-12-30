@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "status | backup | enable-pitr | restore-drill | scheduler | address | email | indexing | resume-mail | publish-documents"
+        description: "status | backup | enable-pitr | restore-drill | scheduler | address | email | indexing | resume-mail | publish-documents | remove-test-trainee"
         type: choice
-        options: [status, backup, enable-pitr, restore-drill, scheduler, address, email, indexing, resume-mail, publish-documents]
+        options: [status, backup, enable-pitr, restore-drill, scheduler, address, email, indexing, resume-mail, publish-documents, remove-test-trainee]
         default: status
       confirm:
         description: "type PRODUCTION to run anything other than status"
@@ -54,7 +54,7 @@ jobs:
       - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
 
       - name: On-demand backup
-        if: inputs.action == 'backup' || inputs.action == 'enable-pitr'
+        if: inputs.action == 'backup' || inputs.action == 'enable-pitr' || inputs.action == 'remove-test-trainee'
         run: |
           set -euo pipefail
           gcloud sql backups create --instance="$SQL_NAME" --project="$GCP_PROJECT" \
@@ -109,6 +109,19 @@ jobs:
           trap 'kill %1' EXIT
           for _ in $(seq 1 30); do pg_isready -q -h 127.0.0.1 -p 5433 && break; sleep 1; done
           psql -Xq "${admin%%\?*}?host=127.0.0.1&port=5433" -f scripts/ops/publish-documents.sql
+      - name: Remove the one test trainee
+        if: inputs.action == 'remove-test-trainee'
+        run: |
+          set -euo pipefail
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null; }
+          proxy="$RUNNER_TEMP/remove-sql-proxy"
+          curl -fsSL https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.3/cloud-sql-proxy.linux.amd64 -o "$proxy"
+          chmod +x "$proxy"
+          admin="$(gcloud secrets versions access latest --secret=OR_SYSTEM_ADMIN_URL --project="$GCP_PROJECT")"
+          "$proxy" "$CLOUDSQL_INSTANCE" --port 5433 >/dev/null 2>&1 &
+          trap 'kill %1' EXIT
+          for _ in $(seq 1 30); do pg_isready -q -h 127.0.0.1 -p 5433 && break; sleep 1; done
+          psql -Xq "${admin%%\?*}?host=127.0.0.1&port=5433" -f scripts/ops/remove-test-trainee.sql
       - name: Report current state
         if: ${{ !cancelled() }}
         run: |

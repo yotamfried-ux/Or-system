@@ -111,7 +111,7 @@ curl() {
   elif [[ "$CASE" == withdrawn || "$CASE" == unexpected-withdrawal ]]; then
     echo '<main id="main" data-landing-version="withdrawn" class="lp-unpub"><h1>הדף עוד לא פורסם</h1></main>'
   else
-    local version=5 title='זה לא בגללך. מתחילים מהבסיס ובונים <span>כוח שנשאר.</span>'
+    local version=5 title='תוכנית שמתאימה את עצמה אלייך ובונה לך <span>הרגלים שנשארים.</span>'
     if [[ "$CASE" == edited ]]; then title='A &amp; B &lt;C&gt;'; fi
     if [[ "$CASE" == stale-version ]]; then version=4; fi
     printf '<main id="main" data-landing-version="%s"><section id="sec-hero"><h1 id="txt-hero-title">%s</h1></section></main>' "$version" "$title"

@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./shell.css";
 import { Wordmark } from "@/components/ui/brand";
 import { Icon } from "@/components/ui/icons";
+import { CoachMenu } from "./coach-menu";
 import { BottomNav, NavLinks, type NavItem } from "./nav";
 
 // The six places used every day are the floating menu of the phone, in the same order as on a computer. The rest is under one labelled menu.
@@ -19,8 +20,8 @@ const reports: NavItem = { href: "/coach/reports", label: "דוחות העסק",
 export function CoachShell({ name, owner, children }: { name: string | null; owner: boolean; children: React.ReactNode }) {
   return (
     <div className="shell shell--coach">
-      <header className="topbar"><Link href="/coach" aria-label="אור · דשבורד" style={{ textDecoration: "none" }}><Wordmark size={24} /></Link>
-        <Link className="btn btn--sm btn--quiet" href="/coach/more"><Icon name="menu" />תפריט</Link></header>
+      <header className="topbar"><Link href="/coach" aria-label="אור · דשבורד" style={{ textDecoration: "none" }}><Wordmark size={20} /></Link>
+        <CoachMenu signOut={signOutAction} /></header>
       <main id="main" className="shell__main" tabIndex={-1}>{children}
         <footer className="shell__access"><Link href="/accessibility">הצהרת נגישות ודיווח על קושי</Link></footer>
       </main>

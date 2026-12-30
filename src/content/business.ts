@@ -2,6 +2,9 @@
 // docs/specification/client-source/landing-2026-12-12/README.md). The only place the WhatsApp number lives.
 export const WHATSAPP = { local: "0503501535", international: "+972503501535", waNumber: "972503501535" } as const;
 
+/** Given by Yotam on 2026-12-30. */
+export const INSTAGRAM = { name: "orzandbank0", url: "https://www.instagram.com/orzandbank0" } as const;
+
 export type WaTopic = "general" | "online" | "basic" | "premium" | "private" | "shared" | "frontal" | "word";
 
 // Contextual, visitor-initiated prefilled messages. Nothing is sent automatically.
