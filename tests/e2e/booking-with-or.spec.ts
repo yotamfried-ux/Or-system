@@ -249,18 +249,24 @@ test("several requests, one of them changed meanwhile and one whose earlier time
   await expect(wait(page)).toContainText("3 בקשות להעברת אימון");
   await auditState(page, "several requests"); await reflow(page, "several requests");
   const of = (n: number) => wait(page).getByRole("listitem").nth(n);
+  // An open screen hears of a change within two seconds. A press that comes before that is what is tried here, so the news is held back.
+  const news = "**/api/v1/messages", hold = () => page.route(news, (route) => route.abort());
+  await hold();
   sql(`update calendar_workouts set revision=revision+1 where id='${ids[0]}'`);
   await of(0).getByRole("button", { name: /^אישור/ }).click();
   await expect(wait(page).getByRole("alert")).toContainText("השתנתה או כבר נענתה");
+  await page.unroute(news);
   await expect(async () => { await of(0).getByRole("button", { name: /^אישור/ }).click(); await expect(wait(page)).toContainText("אושר", { timeout: 1500 }); }).toPass();
   // The earlier time of the next one is taken.
   await of(0).getByRole("button", { name: /^לא לאשר/ }).click();
   await expect(wait(page).getByRole("alert")).toContainText("תפוס");
   await of(0).getByRole("button", { name: "להחזיר בכל זאת" }).click();
   await expect(wait(page)).toContainText("בקשה אחת");
+  await hold();
   sql(`update calendar_workouts set move_from=now()-interval '1 hour' where id='${ids[2]}'`);
   await of(0).getByRole("button", { name: /^לא לאשר/ }).click();
   await expect(wait(page).getByRole("alert")).toContainText("כבר עבר");
+  await page.unroute(news);
   await of(0).getByRole("link", { name: /בחירת מועד אחר/ }).click();
   await dialog(page).getByRole("button", { name: "בחירת מועד אחר" }).click();
   await dialog(page).getByLabel("תאריך").fill(day(12));

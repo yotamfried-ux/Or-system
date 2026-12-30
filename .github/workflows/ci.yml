@@ -184,7 +184,7 @@ jobs:
             # The clean-ups are judged on the demo data alone, before the other suites add their own accounts.
             createdb -T or_verify or_blank
             npm run -s review:seed >/dev/null
-            node --test tests/integration/demo-clean.mjs tests/integration/remove-test-trainee.mjs
+            node --test tests/integration/demo-clean.mjs tests/integration/demo-testers.mjs tests/integration/remove-test-trainee.mjs
             dropdb or_verify
             psql -X -v ON_ERROR_STOP=1 -d postgres -c "alter database or_blank rename to or_verify"
             npx vitest run -c vitest.database.config.ts

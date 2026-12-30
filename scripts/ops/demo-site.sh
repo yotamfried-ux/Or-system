@@ -2,6 +2,7 @@
 # The demo site: the live image with its own database and invented people only. Production data is never read.
 #   demo-site.sh reset   rebuild the demo database from DEMO_DUMP and serve the live image (erases earlier demo work)
 #   demo-site.sh clean   remove the invented people, keeping the coach and everyone who joined for real
+#   demo-site.sh testers one coach and one connected trainee for whoever tests the demo, or new passwords for the two
 #   demo-site.sh update  serve the live image and apply new migrations, keeping what was entered
 # Never prints a password, a connection string or a key.
 set -euo pipefail
@@ -105,6 +106,8 @@ clean)
   [[ "$age" -ge 0 && "$age" -lt 26 ]] || fail "No backup from the last 26 hours. Nothing was removed."
   echo "Backup: $latest"
   psql -Xq -v ON_ERROR_STOP=1 "$(at "$db")" -f scripts/ops/demo-clean.sql;;
+testers)
+  psql -Xq -v ON_ERROR_STOP=1 -v coach_hash="${COACH_HASH:-}" -v trainee_hash="${TRAINEE_HASH:-}" "$(at "$db")" -f scripts/ops/demo-testers.sql;;
 errors)
   # Why pages failed in the last two days. Only known codes and route names are printed, never a message or a person's data.
   gcloud logging read "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"$DEMO_SERVICE\" AND severity>=DEFAULT" \
@@ -114,7 +117,7 @@ errors)
       (.textPayload // empty | scan("data_unavailable:[A-Za-z0-9_]{1,20}|code: .[A-Z0-9_]{4,20}.|too many connections|timeout exceeded when trying to connect|Connection terminated|(?:Type|Range|Reference|Syntax)Error"))]
       | .[] | "\($t) \(.)"' "$work/log.json" | sort | uniq -c | tail -150
   exit 0;;
-*) echo "Use reset, clean, update or errors" >&2; exit 2;;
+*) echo "Use reset, clean, testers, update or errors" >&2; exit 2;;
 esac
 for _ in $(seq 1 12); do
   [[ "$(curl --max-time 20 -fsS "$DEMO_URL/api/v1/health?ready=1" | jq -r 'select(.database=="ok") | .releaseSha')" == "$release" ]] &&

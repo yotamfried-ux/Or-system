@@ -13,7 +13,7 @@ begin
     then raise exception 'The demo coach is missing'; end if;
 
   create temp table gone_people on commit drop as
-    select id from auth.users where email like 'delivered+%@resend.dev' and email<>'delivered+coach@resend.dev';
+    select id from auth.users where email like 'delivered+%@resend.dev' and email not in ('delivered+coach@resend.dev','delivered+tester-coach@resend.dev','delivered+tester-trainee@resend.dev');
   if exists(select from gone_people g join public.profiles p on p.id=g.id where p.role='coach') then raise exception 'An invented coach was added'; end if;
   create temp table gone_links on commit drop as select id from public.coach_trainees where trainee_id in (select id from gone_people);
   create temp table doomed(tab regclass, at tid, primary key(tab,at)) on commit drop;
