@@ -82,7 +82,7 @@ test("each booking rule is saved in one press, can be taken back, and leaves eve
   await expect(page.getByText("כללים קודמים שעדיין חלים")).toHaveCount(0);
   expect(now().modes.personal).toEqual({min_lead_minutes:1440,horizon_days:14});
   await page.getByRole("radio",{name:"רק אני"}).check();
-  await expect(see).toContainText("כותבים לה");
+  await expect(see).toContainText("כותבים לאור, והיא קובעת מועד חדש");
   expect(now().approval_required).toBe(true);
   await undo.getByRole("button",{name:"ביטול",exact:true}).click();
   await expect(page.getByRole("radio",{name:"המתאמנת, ואני מאשרת"})).toBeChecked();
