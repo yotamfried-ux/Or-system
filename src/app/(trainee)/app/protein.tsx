@@ -36,7 +36,7 @@ export function Protein({ relationshipId, log }: { relationshipId: string; log: 
         if (!/^\d+(\.\d+)?$/.test(text) || grams >= 1000) return guideTo(document.getElementById("pr-g"), text ? "כמות בגרמים, למשל 95" : "שדה חובה");
         send(grams);
       }}>
-        <div className="field"><label htmlFor="pr-d">יום</label><select id="pr-d" className="input" value={day} disabled={busy} onChange={(e) => { setDay(e.target.value); setMsg(null); }}>
+        <div className="field"><label htmlFor="pr-d">יום</label><select id="pr-d" className="select" value={day} disabled={busy} onChange={(e) => { setDay(e.target.value); setMsg(null); }}>
           {log.days.map((d) => <option key={d.day} value={d.day}>{name(d.day)}</option>)}</select></div>
         <div className="field"><label htmlFor="pr-g">חלבון (גרם)</label><input id="pr-g" className="input num" inputMode="decimal" autoComplete="off" readOnly={busy} value={value} onChange={(e) => { setTyped({ ...typed, [day]: e.target.value }); setMsg(null); }} /></div>
         <button className="btn btn--primary" disabled={busy}>{busy ? "שומרים…" : now === null ? "שמירה" : "עדכון"}</button>

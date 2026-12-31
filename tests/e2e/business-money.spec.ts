@@ -13,7 +13,7 @@ async function business(price: number | null = 40000, ago = 10) {
     update public.profiles set display_name='${name}' where id='${trainee.id}';
     update public.onboarding set full_name='${name}' where relationship_id='${relationshipId}'`);
   sql(`insert into public.memberships(id,relationship_id,tier,starts_on,ends_on,initial_months,status,plan_version_id,price_minor,currency)
-    values('${membership}','${relationshipId}','basic',or_private.today()-${ago},or_private.today()+80,3,'active',${price === null ? "null" : "(select id from public.plan_versions order by id limit 1)"},${price ?? "null"},${price === null ? "null" : "'ILS'"})`);
+    values('${membership}','${relationshipId}','basic',or_private.today()-${ago},or_private.today()+80,3,'active',${price === null ? "null" : "(select id from public.plan_versions where price_basis is null order by id limit 1)"},${price ?? "null"},${price === null ? "null" : "'ILS'"})`);
   return { coach, trainee, relationshipId, membership, name };
 }
 /** What the coach's answer "not paid" leaves behind. Until then a period is no debt. */

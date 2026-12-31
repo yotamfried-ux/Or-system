@@ -65,8 +65,8 @@ jobs:
           retention-days: 7
 
   iphone:
-    # The Intel machines: for two days no Arm machine was free, and the job was cancelled before it began. The simulator is the same.
-    runs-on: macos-26-intel
+    # The Arm machines build the app and start the phone in a fraction of the time. When none is free for long, macos-26-intel has the same simulator.
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       DEVICE_OUT: test-results/devices
@@ -80,6 +80,27 @@ jobs:
           node-version: 24
       - name: Install locked dependencies
         run: npm ci --prefer-offline --no-audit
+      - name: Start the app with invented people
+        timeout-minutes: 15
+        run: bash tests/devices/stack.sh
+      - name: Start Appium
+        run: |
+          set -euo pipefail
+          mkdir -p "$APPIUM_HOME"
+          npm install --prefix "$APPIUM_HOME/server" --no-audit --no-fund --silent appium@4.1.0
+          appium="$APPIUM_HOME/server/node_modules/.bin/appium"
+          for try in 1 2 3; do if "$appium" driver install xcuitest@13.16.1; then break; fi; test "$try" -lt 3; sleep 15; done
+          "$appium" driver run xcuitest download-wda -- --outdir="$APPIUM_HOME/wda" --kind=sim --platform=ios
+          wda="$(find "$APPIUM_HOME/wda" -maxdepth 3 -name '*-Runner.app' | head -1)"
+          test -n "$wda"
+          echo "WDA_PATH=$wda" >> "$GITHUB_ENV"
+          mkdir -p test-results/devices
+          nohup "$appium" --address 127.0.0.1 --port 4723 --log-level warn --log "$APPIUM_HOME/appium.log" > /dev/null 2>&1 < /dev/null &
+          for _ in {1..60}; do if curl -fs http://127.0.0.1:4723/status > /dev/null; then exit 0; fi; sleep 1; done
+          tail -20 "$APPIUM_HOME/appium.log"
+          exit 1
+      # The phone last: a simulator that starts for the first time keeps the computer busy for minutes,
+      # and the build of the app or a download beside it ran out of time.
       - name: Start an iPhone simulator
         run: |
           set -euo pipefail
@@ -89,9 +110,6 @@ jobs:
           echo "IOS_NAME=iPhone 17" >> "$GITHUB_ENV"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           xcrun simctl boot "$udid"
-      - name: Start the app with invented people
-        timeout-minutes: 15
-        run: bash tests/devices/stack.sh
       # The app marks its sign-in as "https only", and Safari keeps to that on a local address too.
       - name: Give the app an https address that the simulator trusts
         run: |
@@ -102,26 +120,18 @@ jobs:
           xcrun simctl keychain "$IOS_UDID" add-root-cert "$tls/ca.crt"
           nohup node tests/devices/tls.mjs "$tls" > "$tls/log" 2>&1 < /dev/null &
           curl -fsS --retry 10 --retry-connrefused --cacert "$tls/ca.crt" https://127.0.0.1:3443/api/v1/health
-      - name: Start Appium
-        run: |
-          set -euo pipefail
-          mkdir -p "$APPIUM_HOME"
-          npm install --prefix "$APPIUM_HOME/server" --no-audit --no-fund --silent appium@4.1.0
-          appium="$APPIUM_HOME/server/node_modules/.bin/appium"
-          "$appium" driver install xcuitest@13.16.1
-          "$appium" driver run xcuitest download-wda -- --outdir="$APPIUM_HOME/wda" --kind=sim --platform=ios
-          wda="$(find "$APPIUM_HOME/wda" -maxdepth 3 -name '*-Runner.app' | head -1)"
-          test -n "$wda"
-          echo "WDA_PATH=$wda" >> "$GITHUB_ENV"
-          mkdir -p test-results/devices
-          nohup "$appium" --address 127.0.0.1 --port 4723 --log-level warn --log "$APPIUM_HOME/appium.log" > /dev/null 2>&1 < /dev/null &
-          for _ in {1..60}; do if curl -fs http://127.0.0.1:4723/status > /dev/null; then exit 0; fi; sleep 1; done
-          tail -20 "$APPIUM_HOME/appium.log"
-          exit 1
       - name: Check the app in Safari on an iPhone
         run: |
           set -euo pipefail
           xcrun simctl bootstatus "$IOS_UDID" -b > /dev/null
+          # A phone that has just started works on its own affairs. A check then measures the computer and not the app.
+          # The number of waiting threads (load) stays high with a phone inside, so the time the cores are free is asked.
+          for _ in {1..20}; do
+            cores="$(top -l 2 -s 5 -n 0 | grep 'CPU usage' | tail -1)"
+            if [ "$(echo "$cores" | sed -E 's/.* ([0-9]+)[.0-9]*% idle.*/\1/')" -gt 60 ]; then break; fi
+            sleep 5
+          done
+          echo "$cores"
           xcrun simctl io "$IOS_UDID" recordVideo --codec=h264 --force test-results/devices/iphone.mp4 > /dev/null 2>&1 &
           video=$!
           status=0

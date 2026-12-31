@@ -46,3 +46,12 @@ export const lastUpdates = (coach: string) => asUser(async (db) => (await db.que
       union all (select finished_at, 'workout' from workout_sessions where relationship_id=r.id and finished_at is not null order by finished_at desc limit 1)
     ) x where x.at is not null order by x.at desc limit 1) u on true
   where r.active and r.coach_id=$1 order by u.at desc nulls last, name, r.id`, [coach])).rows, { readOnly: true });
+
+export type Measured = MetricRow & { id: string; name: string; at: string };
+/** The newest measurement of each trainee who measured in the last seven days, the latest first. */
+export const newMeasurements = async (db: PoolClient) => (await db.query<Measured>(`
+  select r.id, coalesce(p.display_name,'מתאמנת') as name, to_char(m.updated_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') as at,
+    m.measured_on::text, m.weight_kg::float8, m.steps, m.body_fat_percent::float8, m.circumferences_cm
+  from coach_trainees r left join profiles p on p.id=r.trainee_id
+  cross join lateral (select * from progress_metrics where relationship_id=r.id order by updated_at desc limit 1) m
+  where r.active and r.coach_id=auth.uid() and m.updated_at>now()-interval '7 days' order by m.updated_at desc, r.id limit 3`)).rows;

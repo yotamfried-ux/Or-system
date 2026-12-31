@@ -15,7 +15,7 @@ export function LeadActions({ id, changed, status }: { id:string; changed:string
   return (
     <div className="row" style={{ gap: 6 }}>
       {status === "new" && <button className="btn btn--sm btn--quiet" disabled={pending} onClick={() => go("contacted")}>סימון שחזרתי</button>}
-      {status !== "closed" && <><label className="sr-only" htmlFor={`lr-${id}`}>סיבת סגירה</label><select id={`lr-${id}`} disabled={pending} className="select" style={{ minHeight: 40, maxWidth: 180 }} value={reason} onChange={(e) => setReason(e.target.value)}>
+      {status !== "closed" && <><label className="sr-only" htmlFor={`lr-${id}`}>סיבת סגירה</label><select id={`lr-${id}`} disabled={pending} className="select" style={{ maxWidth: 200 }} value={reason} onChange={(e) => setReason(e.target.value)}>
           <option value="">סיבת סגירה</option><option value="joined">הצטרפה</option><option value="not_relevant">לא רלוונטי</option><option value="no_response">אין מענה</option><option value="duplicate">פנייה כפולה</option><option value="other">אחר</option></select>
         <button className="btn btn--sm btn--quiet" disabled={pending} data-needs={reason ? undefined : `lr-${id}`} onClick={() => go("closed")}>סגירה</button></>}
       {status === "closed" && <button className="btn btn--sm btn--ghost" disabled={pending} onClick={() => go("new")}>פתיחה מחדש</button>}
