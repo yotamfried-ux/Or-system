@@ -1,6 +1,6 @@
 # Open gaps
 
-Everything still open in OR-system, updated 2026-12-30 ([C1](#asked-for-by-the-coach), RPE on the main screen of a program, is built and waits for approval to be released). Live commit when written: `365fa93` (`production-ops` → `status`, run 51843465610 on 2026-12-25, confirmed it, and that `or-email-delivery` is `PAUSED`). The rows of the cloud table were otherwise last read on 2026-12-22 (run 51149837323) after the work in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again. Policies that nobody has written yet are listed under [policies not written yet](#policies-not-written-yet).
+Everything still open in OR-system, updated 2026-12-31 ([C1](#asked-for-by-the-coach), RPE on the main screen of a program, is live). Live commit when written: `365fa93` (`production-ops` → `status`, run 51843465610 on 2026-12-25, confirmed it, and that `or-email-delivery` is `PAUSED`). The rows of the cloud table were otherwise last read on 2026-12-22 (run 51149837323) after the work in the [findings report](../evidence/cloud-gaps-findings.md). Items marked "report" come from that report and were not read again. Policies that nobody has written yet are listed under [policies not written yet](#policies-not-written-yet).
 
 **With cloud permissions, work on 1, 4, 7, 8 and 10, in that order.** The [ready prompt](../handoff/cloud-gaps-agent-prompt.md) has the steps and what counts as proof. The other open items need a person and are listed below the cloud table.
 
@@ -126,7 +126,7 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 
 | # | Requirement | What she asked for (2026-12-30, voice message and screenshot) | State |
 |---|---|---|---|
-| C1 | R11 | RPE on the main screen of building a program, beside sets, repetitions, rest and the note, each time she builds one. | Built and checked locally on 2026-12-30. **Not live:** it waits for the owner's approval. |
+| C1 | R11 | RPE on the main screen of building a program, beside sets, repetitions, rest and the note, each time she builds one. | Built and checked locally on 2026-12-30. The owner approved it, and it is live since 2026-12-31 (`b3cb0f2`, #136). |
 
 **C1, what was built** in `src/app/(coach)/coach/programs/for/[id]/`:
 
@@ -137,7 +137,7 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 - The four values stand in one row. Where an exercise is narrower than 280 px (a 320 px phone) they stand in two rows of two, so that both ends of a range stay at least 44 px wide. That makes an exercise 40 to 60 px taller there. From 375 px on nothing became taller.
 - The three dots keep seconds, a range, a drop set, sets that differ, RPE for each set, and RIR. The database, the saved data and the trainee's screens did not change.
 
-**C1, checked:** `tests/e2e/coach-programs.spec.ts` on the phone and computer profiles: filling in without a menu, the draft after a reload, sets that differ, a wrong value, a program sent with an exercise that has no RPE, what was saved, and the trainee's workout screen. Unit tests, types, build, the accessibility audit of the screen, and pictures before and after at the eight widths of `AGENTS.md`. **Not checked:** a real phone, a real screen reader, and the live site.
+**C1, checked:** `tests/e2e/coach-programs.spec.ts` on the phone and computer profiles: filling in without a menu, the draft after a reload, sets that differ, a wrong value, a program sent with an exercise that has no RPE, what was saved, and the trainee's workout screen. Unit tests, types, build, the accessibility audit of the screen, and pictures before and after at the eight widths of `AGENTS.md`. On GitHub also the full browser suite and the simulated Android and iPhone. **Not checked:** a real phone, a real screen reader, and the screen itself on the live site, which needs the coach's sign-in.
 
 ## Not built yet
 
