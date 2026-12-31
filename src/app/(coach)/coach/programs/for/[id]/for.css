@@ -32,7 +32,7 @@
 .pp-block.is-row { background: color-mix(in srgb, var(--sky) 50%, var(--surface)); border-color: color-mix(in srgb, var(--sky) 80%, var(--ink)); }
 .pp-block.is-dragged { position: relative; z-index: 5; box-shadow: var(--shadow); transition: none; }
 .pp-block__h { display: flex; align-items: center; font-size: 14px; font-weight: 700; } .pp-block__h > span { flex: 1; }
-.pp-ex { display: grid; gap: 8px; min-width: 0; scroll-margin: 96px; } .pp-ex + .pp-ex { border-top: 1px solid color-mix(in srgb, var(--sky) 80%, var(--ink)); padding-top: 8px; }
+.pp-ex { container-type: inline-size; display: grid; gap: 8px; min-width: 0; scroll-margin: 96px; } .pp-ex + .pp-ex { border-top: 1px solid color-mix(in srgb, var(--sky) 80%, var(--ink)); padding-top: 8px; }
 .pp-ex__t { display: grid; grid-template-columns: 36px minmax(0, 1fr) 44px; gap: 4px; align-items: center; } .pp-ex__t.is-in { grid-template-columns: minmax(0, 1fr) 44px; }
 .pp-open { display: flex; align-items: center; gap: 8px; min-height: 48px; min-width: 0; padding: 0 2px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
 .pp-open b { font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; min-width: 0; } @media (hover: hover) { .pp-open:hover b, .pp-one:hover b { text-decoration: underline; text-underline-offset: 3px; } }
@@ -46,11 +46,13 @@
 .pp-th { flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--surface-2); color: var(--ink-3); overflow: hidden; }
 .pp-th img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .pp-grip { width: 44px; margin-inline-start: -8px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink-3); touch-action: none; cursor: grab; } .pp-grip:active { cursor: grabbing; }
-.pp-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* Sets, amount, rest and effort. Two rows on the narrowest phones, so that both ends of a range stay wide enough for a finger. */
+.pp-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@container (min-width: 280px) { .pp-nums { grid-template-columns: minmax(0, .7fr) minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, .9fr); } }
 .pp-nums > * { display: grid; grid-template-rows: auto 1fr; height: 56px; min-width: 0; padding: 4px 4px 0; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; text-align: center; }
 .pp-nums span { white-space: nowrap; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--ink-3); }
 .pp-nums input, .pp-nums button b { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); text-align: center; font: 700 18px/1 var(--font-ui); outline: 0; }
-.pp-nums button { cursor: pointer; } .pp-nums button b { align-self: center; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-nums button { cursor: pointer; } .pp-nums > button:last-child { padding-inline: 0; } .pp-nums > button:last-child b { font-size: 14px; } .pp-nums button b { align-self: center; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-nums > :focus-within, .pp-nums > button:focus-visible { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); outline: 0; }
 .pp-nums > :has([aria-invalid=true]), .pp-nums > .is-bad { border-color: var(--urgent); box-shadow: 0 0 0 1px var(--urgent); }
 .pp-range > div { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; } .pp-range i { font-style: normal; color: var(--ink-3); }

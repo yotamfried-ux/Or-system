@@ -25,7 +25,7 @@ Status: the visual proposal was **approved** on 28.12.2026. It is built in five 
 
 ### Building a program (part 3)
 
-- **Everything is written in place.** Sets, repetitions, load, rest and the note stand open on the exercise itself. The menu keeps only what is rare: seconds, a range, effort, and sets that differ.
+- **Everything is written in place.** Sets, repetitions, rest, effort (RPE, since 2026-12-30) and the note stand open on the exercise itself. The menu keeps only what is rare: seconds, a range, a drop set, repetitions in reserve (RIR), and sets that differ. When effort differs between the sets, its field becomes a button that opens them.
 - **Fixed days.** Each workout may have weekdays of its own, chosen above its exercises. They repeat every week until the program is replaced or the membership ends. This is not a booking: nobody comes, there is no hour, and it takes no session from a package.
 - The dates are kept twelve weeks ahead in the same table as every workout (`calendar_workouts.fixed_day`), and the daily jobs add the following weeks. A day the trainee already has for that workout is left alone. When a program ends, only future dates that nobody touched are removed.
 - **The trainee gets one notice** about a program with days, and none for each date.

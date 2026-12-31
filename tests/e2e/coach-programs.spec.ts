@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { addDaysIso, localDate } from "../../src/lib/dates";
 import { expect, test, type Page } from "./test";
 import { auditState, reflow } from "../accessibility/check";
-import { coachAndTrainee, createAccount, laterTodayIso, login, onboard, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
+import { coachAndTrainee, createAccount, ensureLocalDayHeadroom, laterTodayIso, login, onboard, rpc, sql, TZ, workoutToday, type Account } from "./fixtures";
 import { addExercises, askSend, openPicker, saved, send, startFor, unfold } from "./coach-ui";
 
 // Building a program for one trainee: from the list of people to the dates in her calendar.
@@ -52,18 +52,23 @@ test("a first program: from the list of trainees, through the picker, to the dat
   const a = card(page, "A");
   await a.getByRole("textbox", { name: "סטים, סקוואט סינתטי", exact: true }).fill("4");
   await a.getByRole("textbox", { name: "חזרות, סקוואט סינתטי", exact: true }).fill("6");
-  // The rest of the numbers sit behind one menu.
+  // Effort is written on the exercise itself, also with the comma of a Hebrew keyboard.
+  const effort = a.getByRole("textbox", { name: /^RPE,.*סקוואט סינתטי$/ });
+  await expect(effort).toHaveAttribute("inputmode", "decimal");
+  await effort.pressSequentially("8,5");
+  // What is rare sits behind one menu.
   await a.getByRole("button", { name: "עוד אפשרויות, סקוואט סינתטי" }).click();
   await auditState(page, "menu of an exercise"); await reflow(page, "menu of an exercise");
   await page.getByRole("button", { name: "שניות, טווח, מאמץ וסטים שונים", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("radio", { name: "טווח חזרות" }).check();
-  await dialog.getByLabel(/RPE/).pressSequentially("8.5");
+  await expect(dialog.getByLabel(/RPE/)).toHaveValue("8,5");
   await auditState(page, "details of an exercise"); await reflow(page, "details of an exercise");
   await dialog.getByRole("button", { name: "סיום" }).click();
   await expect(a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי", exact: true })).toHaveValue("8");
   await a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי", exact: true }).fill("10");
-  await expect(a).toContainText("RPE 8.5");
+  await expect(effort).toHaveValue("8,5");
+  await expect(a.locator(".pp-note")).toHaveCount(0); // it is not said a second time
   // The note is written beside the numbers, without a menu.
   await a.getByRole("textbox", { name: "הערה, סקוואט סינתטי" }).fill("לרדת לאט");
 
@@ -129,6 +134,81 @@ test("a first program: from the list of trainees, through the picker, to the dat
   await hers.reload();
   await expect(hers.locator("#next-t")).toBeVisible();
   await expect(notice).toHaveCount(0);
+  await hers.close();
+});
+
+test("effort on the exercise itself: for all sets, different in each, wrong, and none at all", async ({ page, browser }) => {
+  test.setTimeout(150_000);
+  await ensureLocalDayHeadroom();
+  const { coach, trainee, relationshipId: rel } = await coachAndTrainee();
+  library(coach, ["סקוואט סינתטי", "לאנג׳ סינתטי", "גשר סינתטי"]);
+  await login(page, coach);
+  await startFor(page, rel, /מתוכנית חדשה/);
+  await addExercises(page, ["סקוואט סינתטי", "לאנג׳ סינתטי", "גשר סינתטי"]);
+  const a = card(page, "A"), dialog = page.getByRole("dialog"), count = await a.getByRole("textbox", { name: "סטים, סקוואט סינתטי", exact: true }).inputValue().then(Number);
+  const effort = (name: string) => a.getByRole("textbox", { name: new RegExp(`^RPE,.*${name}$`) });
+  // One number is for all the sets, and is still there when the draft is opened again.
+  await effort("סקוואט סינתטי").fill("8.5");
+  await expect.poll(() => draft(rel)?.[0].groups[0]?.exercises[0].sets.map((s: { rpe?: string }) => String(s.rpe))).toEqual(Array(count).fill("8.5"));
+  await saved(page);
+  await page.reload();
+  await expect(effort("סקוואט סינתטי")).toHaveValue("8.5");
+  // A wrong number is marked where it stands, and sending leads back to it.
+  await effort("לאנג׳ סינתטי").fill("11");
+  await expect(effort("לאנג׳ סינתטי")).toHaveAttribute("aria-invalid", "true");
+  await auditState(page, "a wrong effort"); await reflow(page, "a wrong effort");
+  await askSend(page);
+  await expect(effort("לאנג׳ סינתטי")).toBeFocused();
+  await expect(page.locator("[data-gap-note]")).toHaveAttribute("data-gap-note", "RPE בין 1 ל-10");
+  await expect(dialog).toHaveCount(0);
+  await effort("לאנג׳ סינתטי").fill("7");
+  await expect(effort("לאנג׳ סינתטי")).not.toHaveAttribute("aria-invalid", "true");
+  // Sets that differ: the field gives way to a button that says so and opens them. Only the effort differs here.
+  await a.getByRole("button", { name: "עוד אפשרויות, לאנג׳ סינתטי" }).click();
+  await page.getByRole("button", { name: /^שניות, טווח/ }).click();
+  await dialog.getByText("סטים שונים", { exact: true }).click();
+  await dialog.getByLabel("RPE, סט 1", { exact: true }).fill("");
+  await dialog.getByRole("button", { name: "סיום" }).click();
+  const each = a.getByRole("button", { name: /^RPE שונה, בכל סט, לאנג׳ סינתטי: אין, 7/ });
+  await expect(each).toContainText("שונה");
+  await expect(effort("לאנג׳ סינתטי")).toHaveCount(0);
+  await each.click();
+  await dialog.getByLabel("RPE, סט 1", { exact: true }).fill("6.5");
+  await dialog.getByLabel("RPE, סט 2", { exact: true }).fill("12");
+  await dialog.getByRole("button", { name: "סיום" }).click();
+  // A wrong number in one of them opens that set.
+  await askSend(page);
+  await expect(dialog.getByLabel("RPE, סט 2", { exact: true })).toBeFocused();
+  await dialog.getByLabel("RPE, סט 2", { exact: true }).fill("9.5");
+  await dialog.getByRole("button", { name: "סיום" }).click();
+  await expect(a.getByRole("button", { name: /^RPE 6\.5–9\.5, בכל סט, לאנג׳ סינתטי: 6\.5, 9\.5/ })).toContainText("6.5–9.5");
+  // Judged from the top. Halfway down, what is just passing under the fixed header counts as covered.
+  await page.evaluate(() => scrollTo(0, 0));
+  await auditState(page, "effort in the row"); await reflow(page, "effort in the row");
+  // Every value is whole and can be pressed on the narrowest phone, also beside a range.
+  await a.getByRole("button", { name: "עוד אפשרויות, סקוואט סינתטי" }).click();
+  await page.getByRole("button", { name: /^שניות, טווח/ }).click();
+  await dialog.getByRole("radio", { name: "טווח חזרות" }).check();
+  await dialog.getByRole("button", { name: "סיום" }).click();
+  await a.getByRole("textbox", { name: "חזרות, מ־, סקוואט סינתטי", exact: true }).fill("10");
+  await a.getByRole("textbox", { name: "חזרות, עד, סקוואט סינתטי", exact: true }).fill("12");
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await a.locator(".pp-nums input, .pp-nums button").evaluateAll((all) => all.map((x) => { const at = (x.closest(".pp-range") ? x : x.closest("label") ?? x).getBoundingClientRect(), text = x.querySelector("b") ?? x;
+    return { name: x.getAttribute("aria-label"), narrow: at.width < 44, cut: text.scrollWidth > text.clientWidth + 1 }; }).filter((x) => x.narrow || x.cut))).toEqual([]);
+  await page.setViewportSize(size);
+
+  await send(page);
+  const [w] = workouts(rel), rpe = (i: number) => w.groups[i].exercises[0].sets.map((s: { rpe?: number }) => s.rpe);
+  expect(rpe(0)).toEqual(Array(count).fill(8.5));
+  expect(rpe(1)).toEqual([6.5, 9.5, ...Array(count - 2).fill(7)]);
+  expect(w.groups[2].exercises[0].sets.every((s: object) => !("rpe" in s))).toBe(true); // it was left empty, and was sent
+  const date = await book(coach, active(rel), "A", laterTodayIso(30));
+  const hers = await (await browser.newContext()).newPage();
+  await login(hers, trainee);
+  await hers.goto(`/app/workout/${date}`);
+  await hers.getByRole("button", { name: "התחלת אימון" }).click();
+  await expect(hers.getByText(/RPE 8\.5/).first()).toBeVisible();
   await hers.close();
 });
 

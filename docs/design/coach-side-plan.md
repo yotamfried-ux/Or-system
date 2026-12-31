@@ -91,7 +91,7 @@ Send first, then close. If sending fails, the report stays open and the text sta
 - **A fixed bar at the bottom**: "הוספת תרגיל" and "פרסום". It replaces the bottom navigation on this page only, with a visible way back.
 - "הוספת תרגיל" opens the library **as a sheet**: search, then recent, then all. Several can be chosen before closing: "הוספת 3 תרגילים".
 - **An exercise is one line**, "סקוואט עם מוט · 4 סטים · 8 חזרות · 120 שנ׳ · RPE 8". A tap opens its sets. One row of values applies to all sets; "סטים שונים" opens each. New exercises start with her saved training defaults.
-- RPE, RIR and note sit under "עוד" within the open exercise, and show in the line once filled.
+- RPE and the note stand open on the exercise, beside sets, repetitions and rest (RPE since 2026-12-30, at the coach's request, [C1](../runbooks/open-cloud-gaps.md#asked-for-by-the-coach)). RIR sits under the three dots, and shows in the line once filled.
 - Publishing opens one step: name, assign to whom (may be nobody), and what will be replaced. The search for a client leaves the top of the page.
 - On a computer the library stays beside the program. Only the short line is new there.
 - If the set line has been filled in unevenly, it says so ("4 סטים, 8–12"); it never hides a difference.
