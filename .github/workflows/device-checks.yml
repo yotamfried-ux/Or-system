@@ -84,11 +84,27 @@ jobs:
           node-version: 24
       - name: Install locked dependencies
         run: npm ci --prefer-offline --no-audit
-      # The app first, and then the phone: a simulator that starts for the first time keeps every core busy for minutes,
-      # and together with the build it left neither of them time to finish.
       - name: Start the app with invented people
         timeout-minutes: 15
         run: bash tests/devices/stack.sh
+      - name: Start Appium
+        run: |
+          set -euo pipefail
+          mkdir -p "$APPIUM_HOME"
+          npm install --prefix "$APPIUM_HOME/server" --no-audit --no-fund --silent appium@4.1.0
+          appium="$APPIUM_HOME/server/node_modules/.bin/appium"
+          for try in 1 2 3; do if "$appium" driver install xcuitest@13.16.1; then break; fi; test "$try" -lt 3; sleep 15; done
+          "$appium" driver run xcuitest download-wda -- --outdir="$APPIUM_HOME/wda" --kind=sim --platform=ios
+          wda="$(find "$APPIUM_HOME/wda" -maxdepth 3 -name '*-Runner.app' | head -1)"
+          test -n "$wda"
+          echo "WDA_PATH=$wda" >> "$GITHUB_ENV"
+          mkdir -p test-results/devices
+          nohup "$appium" --address 127.0.0.1 --port 4723 --log-level warn --log "$APPIUM_HOME/appium.log" > /dev/null 2>&1 < /dev/null &
+          for _ in {1..60}; do if curl -fs http://127.0.0.1:4723/status > /dev/null; then exit 0; fi; sleep 1; done
+          tail -20 "$APPIUM_HOME/appium.log"
+          exit 1
+      # The phone last: a simulator that starts for the first time keeps every core busy for minutes,
+      # and the build of the app or a download beside it ran out of time.
       - name: Start an iPhone simulator
         run: |
           set -euo pipefail
@@ -108,22 +124,6 @@ jobs:
           xcrun simctl keychain "$IOS_UDID" add-root-cert "$tls/ca.crt"
           nohup node tests/devices/tls.mjs "$tls" > "$tls/log" 2>&1 < /dev/null &
           curl -fsS --retry 10 --retry-connrefused --cacert "$tls/ca.crt" https://127.0.0.1:3443/api/v1/health
-      - name: Start Appium
-        run: |
-          set -euo pipefail
-          mkdir -p "$APPIUM_HOME"
-          npm install --prefix "$APPIUM_HOME/server" --no-audit --no-fund --silent appium@4.1.0
-          appium="$APPIUM_HOME/server/node_modules/.bin/appium"
-          "$appium" driver install xcuitest@13.16.1
-          "$appium" driver run xcuitest download-wda -- --outdir="$APPIUM_HOME/wda" --kind=sim --platform=ios
-          wda="$(find "$APPIUM_HOME/wda" -maxdepth 3 -name '*-Runner.app' | head -1)"
-          test -n "$wda"
-          echo "WDA_PATH=$wda" >> "$GITHUB_ENV"
-          mkdir -p test-results/devices
-          nohup "$appium" --address 127.0.0.1 --port 4723 --log-level warn --log "$APPIUM_HOME/appium.log" > /dev/null 2>&1 < /dev/null &
-          for _ in {1..60}; do if curl -fs http://127.0.0.1:4723/status > /dev/null; then exit 0; fi; sleep 1; done
-          tail -20 "$APPIUM_HOME/appium.log"
-          exit 1
       - name: Check the app in Safari on an iPhone
         env:
           PROBE: ${{ inputs.probe }}
