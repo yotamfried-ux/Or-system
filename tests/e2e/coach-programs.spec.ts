@@ -212,6 +212,89 @@ test("effort on the exercise itself: for all sets, different in each, wrong, and
   await hers.close();
 });
 
+test("what is written in the row stays as it was written: a range, a word, and a long name", async ({ page }) => {
+  test.setTimeout(150_000);
+  const { coach, relationshipId: rel } = await coachAndTrainee();
+  library(coach, ["סקוואט סינתטי", "גשר סינתטי"]);
+  await login(page, coach);
+  await startFor(page, rel, /מתוכנית חדשה/);
+  await addExercises(page, ["סקוואט סינתטי", "גשר סינתטי"]);
+  const a = card(page, "A"), dialog = page.getByRole("dialog");
+  const box = (name: string, exercise = "סקוואט סינתטי") => a.getByRole("textbox", { name: `${name}, ${exercise}`, exact: true });
+  const sets = (i: number) => draft(rel)?.[0].groups[i]?.exercises[0].sets as { reps?: string; reps_max?: string; rpe?: string }[] | undefined;
+  // A range is typed as it is said, in the first field: the line leads on to the second one.
+  const low = box("חזרות");
+  await low.click();
+  await low.pressSequentially("8");
+  await page.keyboard.type("-12");
+  await expect(box("חזרות, מ־")).toHaveValue("8");
+  await expect(box("חזרות, עד")).toHaveValue("12");
+  await expect.poll(() => sets(0)?.map((x) => `${x.reps}-${x.reps_max}`)).toEqual(Array(3).fill("8-12"));
+  // Pasted whole it is the same, and an emptied second field makes it one number again.
+  await box("חזרות", "גשר סינתטי").fill("10–15");
+  await expect(box("חזרות, עד", "גשר סינתטי")).toHaveValue("15");
+  await box("חזרות, עד", "גשר סינתטי").fill("");
+  await expect(box("חזרות", "גשר סינתטי")).toHaveValue("10");
+  await expect(a.locator(".pp-error")).toHaveCount(0);
+
+  // A word is not thrown away: it is marked, and why is written whole under the fields.
+  const effort = a.getByRole("textbox", { name: /^RPE,.*גשר סינתטי$/ }), row = a.locator(".pp-ex").filter({ hasText: "גשר סינתטי" }), why = row.locator(".pp-error");
+  for (const [field, text, says] of [[effort, "קשה", "RPE בין 1 ל-10"], [box("מנוחה בשניות", "גשר סינתטי"), "דקה", "מנוחה: 0 עד 3600 שניות"], [box("חזרות", "גשר סינתטי"), "הרבה", "חזרות: מספר שלם בין 1 ל-1000"]] as const) {
+    const before = await field.inputValue();
+    await field.fill(text);
+    await expect(field).toHaveValue(text);
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(says);
+    await askSend(page);
+    await expect(field).toBeFocused();
+    await expect(dialog).toHaveCount(0);
+    await expect(why).toHaveText(says);
+    for (const width of [320, 390, 1280]) {
+      const size = page.viewportSize()!;
+      await page.setViewportSize({ width, height: 800 });
+      expect(await why.evaluate((x) => { const w = x.getBoundingClientRect(), r = x.closest(".pp-ex")!.getBoundingClientRect(), n = x.previousElementSibling!.getBoundingClientRect();
+        return { inside: w.left >= r.left && w.right <= r.right && x.scrollWidth <= x.clientWidth, under: w.top >= n.bottom }; }), `${says} at ${width}`).toEqual({ inside: true, under: true });
+      await page.setViewportSize(size);
+    }
+    await field.fill(before);
+    await expect(why).toHaveCount(0);
+  }
+  // Neither do three or four sets become thirty-four.
+  await box("סטים").fill("3-4");
+  await expect(box("סטים")).toHaveAttribute("aria-invalid", "true");
+  await box("סטים").blur();
+  await expect(box("סטים")).toHaveValue("3");
+
+  // The same in one set of several.
+  await a.getByRole("button", { name: "עוד אפשרויות, גשר סינתטי" }).click();
+  await page.getByRole("button", { name: /^שניות, טווח/ }).click();
+  await dialog.getByText("סטים שונים", { exact: true }).click();
+  await dialog.getByLabel("חזרות, סט 2", { exact: true }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("-14");
+  await expect(dialog.getByLabel("חזרות, מ־, סט 2", { exact: true })).toHaveValue("10");
+  await expect(dialog.getByLabel("חזרות, עד, סט 2", { exact: true })).toHaveValue("14");
+  await dialog.getByRole("button", { name: "סיום" }).click();
+
+  // A long name is read whole on the narrowest phone, and stays one line of text.
+  const name = a.getByRole("textbox", { name: /אימון A/ });
+  await name.fill("אימון כוח לפלג הגוף התחתון עם דגש על ירך אחורית וישבן");
+  await name.press("Enter");
+  await expect(name).toHaveValue("אימון כוח לפלג הגוף התחתון עם דגש על ירך אחורית וישבן");
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await name.evaluate((x) => x.scrollHeight <= x.clientHeight + 1 && x.scrollWidth <= x.clientWidth)).toBe(true);
+  await reflow(page, "a long name");
+  await page.setViewportSize(size);
+  await saved(page);
+  await page.evaluate(() => scrollTo(0, 0));
+  await auditState(page, "a range and a long name");
+  await send(page);
+  const [w] = workouts(rel);
+  expect(w.groups[0].exercises[0].sets.map((x: { reps: number; reps_max?: number }) => [x.reps, x.reps_max])).toEqual(Array(3).fill([8, 12]));
+  expect(w.groups[1].exercises[0].sets.map((x: { reps: number; reps_max?: number }) => [x.reps, x.reps_max])).toEqual([[10, 12], [10, 14], [10, 12]]);
+});
+
 test("a new program takes the place of an old one: dates move, what was done stays, and others keep theirs", async ({ page }) => {
   test.setTimeout(150_000);
   const { coach, trainee, relationshipId: rel } = await coachAndTrainee();
@@ -448,7 +531,9 @@ test("workouts and exercises are moved, joined, copied and deleted, and every de
   await show(page, "A");
   const reps = a.getByRole("textbox", { name: "חזרות, תרגיל שלישי", exact: true });
   await reps.fill(""); await reps.pressSequentially("אבx");
-  await expect(reps).toHaveValue("");
+  await expect(reps).toHaveValue("אבx"); // it is not thrown away in silence
+  await expect(reps).toHaveAttribute("aria-invalid", "true");
+  await reps.fill("");
   await askSend(page);
   await expect(reps).toBeFocused();
   await expect(page.locator("[data-gap-note]")).toBeVisible();

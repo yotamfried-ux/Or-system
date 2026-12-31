@@ -98,6 +98,8 @@ main nav.row > a:not(.btn)[aria-current] { background: var(--ink); color: var(--
 @media (hover: hover) { .page-back:hover { background: var(--sky); } }
 .page-back svg { width: var(--arrow); height: var(--arrow); fill: none; stroke: currentColor; stroke-width: 3.6; }
 [dir="ltr"] .page-back svg { scale: -1 1; }
+/* A link inside a line of text, as easy to hit as a button. The line itself keeps its height. */
+.tap { padding-block: 14px; }
 .page-head p { color: var(--ink-2); margin-top: 4px; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list > li { border-top: 1px solid var(--line); }

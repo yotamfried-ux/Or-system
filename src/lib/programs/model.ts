@@ -37,7 +37,15 @@ export function groupProblem(g: Group): string | null {
   return null;
 }
 
-export const numeric = (v: Typed | null | undefined) => v === undefined || v === null || String(v).trim() === "" ? null : Number(String(v).replace(",", "."));
+/** Null for an empty field, and NaN for what is not a plain number. */
+export const numeric = (v: Typed | null | undefined) => { const text = String(v ?? "").trim(); return text === "" ? null : /^\d*[.,]?\d*$/.test(text) ? Number(text.replace(",", ".")) : NaN; };
+/** A range written in one field, "8-12" or "8 עד 12": its two ends, the low one first. "8-" is only its beginning, and has no high end yet. */
+export function typedRange(text: string): { reps: string; reps_max?: string } | null {
+  const m = /^\s*(\d+)\s*(?:[-–—־−]|עד)\s*(\d*)\s*$/.exec(text);
+  if (!m) return null;
+  const [low, high] = Number(m[2]) < Number(m[1]) && m[2] ? [m[2], m[1]] : [m[1], m[2]];
+  return high === "" ? { reps: low, reps_max: "" } : Number(low) === Number(high) ? { reps: low } : { reps: low, reps_max: high };
+}
 const has = (v: Typed | null | undefined) => v !== undefined && v !== null;
 export const measureOf = (s: SetRx): Measure => has(s.seconds) ? "seconds" : has(s.reps_max) ? "range" : "reps";
 const whole = (v: Typed | undefined, min: number, max: number) => { const n = numeric(v); return n !== null && Number.isInteger(n) && n >= min && n <= max; };

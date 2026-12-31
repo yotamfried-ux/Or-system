@@ -3,7 +3,7 @@
 .ct-agenda li:first-child { border-top: 0; }
 .ct-agenda time { padding: 5px 4px; border-radius: 999px; background: var(--sand); font-weight: 600; font-size: 14px; text-align: center; }
 .ct-agenda li div { display: grid; }
-.ct-agenda a { color: var(--ink); font-weight: 600; text-decoration: none; min-height: 28px; overflow-wrap: anywhere; }
+.ct-agenda a { padding-block: 8px; margin-block: -8px; color: var(--ink); font-weight: 600; text-decoration: none; min-height: 44px; overflow-wrap: anywhere; }
 @media (hover: hover) { .ct-agenda a:hover { text-decoration: underline; } }
 
 /* Four numbers. The chosen one is sky, with a lime mark, and its list stands under them. */
@@ -51,6 +51,7 @@
 .wm tbody tr { border-top: 1px solid var(--line); }
 .wm th[scope="row"] { text-align: start; font-weight: 600; white-space: nowrap; padding-inline-end: 12px; position: sticky; inset-inline-start: 0; background: var(--surface); z-index: 1; }
 .wm th[scope="row"] a { color: var(--ink); text-decoration: none; } @media (hover: hover) { .wm th[scope="row"] a:hover { text-decoration: underline; } }
+@media (pointer: coarse) { .wm tbody th { padding-block: 0; } .wm tbody th a { display: inline-flex; align-items: center; min-height: 44px; } }
 .wm-alert { display: inline-flex; gap: 3px; align-items: center; margin-inline-start: 8px; font-size: 12.5px; font-weight: 700; color: var(--urgent); }
 .wm-cell { width: 26px; height: 26px; display: inline-block; vertical-align: middle; }
 .wm-total { font-weight: 700; color: var(--ink); }
@@ -91,6 +92,7 @@
 .ct-done ul, .ct-also { list-style: none; margin: 0; padding: 0; }
 .ct-done li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
 .ct-also { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); display: grid; }
+.ct-also.is-first { margin-top: 0; padding-top: 0; border-top: 0; }
 .ct-also a { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: none; }
 @media (hover: hover) { .ct-also a:hover { text-decoration: underline; } }
 @media (max-width: 600px) {

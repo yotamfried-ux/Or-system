@@ -24,9 +24,13 @@
 .pp-day { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--bubble-shadow); padding: 16px; display: grid; gap: 12px; min-width: 0; }
 .pp-day__h { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; gap: 8px; align-items: center; }
 .pp-day__n { display: grid; } .pp-day__n > span { font-size: 14px; font-weight: 600; color: var(--ink-3); }
-.pp-day__n input { width: 100%; height: 36px; border: 0; border-bottom: 1.5px dashed var(--line-strong); border-radius: 0; padding: 2px 0; background: none; color: var(--ink); font: 700 20px/1.3 var(--font-ui); }
-.pp-day__n input::placeholder { color: var(--ink-3); opacity: 1; }
-.pp-day__n input:focus { outline: 0; border-bottom: 2px solid var(--ink); }
+/* The name is read whole: the field is as tall as what is written in it. */
+.pp-day__n > .pp-grow { display: grid; min-width: 0; font: 700 20px/1.3 var(--font-ui); color: var(--ink); }
+.pp-grow::after { content: attr(data-text); content: attr(data-text) / ""; visibility: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pp-grow::after, .pp-grow textarea { grid-area: 1 / 1; min-width: 0; padding: 4px 0; border: 0; border-bottom: 1.5px dashed var(--line-strong); }
+.pp-grow textarea { width: 100%; resize: none; overflow: hidden; overflow-wrap: anywhere; border-radius: 0; background: none; color: inherit; font: inherit; }
+.pp-grow textarea::placeholder { color: var(--ink-3); opacity: 1; }
+.pp-grow textarea:focus { outline: 0; border-bottom: 2px solid var(--ink); padding-bottom: 3.5px; }
 .pp-blocks { display: grid; gap: 12px; }
 .pp-block { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 8px; display: grid; gap: 8px; min-width: 0; transition: transform .16s var(--ease); }
 .pp-block.is-row { background: color-mix(in srgb, var(--sky) 50%, var(--surface)); border-color: color-mix(in srgb, var(--sky) 80%, var(--ink)); }
@@ -55,7 +59,9 @@
 .pp-nums button { cursor: pointer; } .pp-nums > button:last-child { padding-inline: 0; } .pp-nums > button:last-child b { font-size: 14px; } .pp-nums button b { align-self: center; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-nums > :focus-within, .pp-nums > button:focus-visible { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); outline: 0; }
 .pp-nums > :has([aria-invalid=true]), .pp-nums > .is-bad { border-color: var(--urgent); box-shadow: 0 0 0 1px var(--urgent); }
-.pp-range > div { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; } .pp-range i { font-style: normal; color: var(--ink-3); }
+.pp-range > div { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; } .pp-range i { font-style: normal; color: var(--ink-3); } .pp-range input::placeholder { color: var(--ink-3); opacity: 1; font-size: 14px; font-weight: 500; }
+/* Why a number cannot stay is said whole, under all four, and not inside one narrow cell. */
+.pp-nums [data-gap-note]::after { content: none; } .pp-ex .pp-error { padding: 0 8px; }
 .pp-note { padding: 0 8px 4px; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
 .pp-none { display: grid; justify-items: center; gap: 4px; padding: 16px 8px; text-align: center; color: var(--ink-2); } .pp-none b { font-size: 17px; color: var(--ink); }
 .pp-add { width: 100%; border-style: dashed; }

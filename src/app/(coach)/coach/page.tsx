@@ -4,7 +4,7 @@ import { requireCoach } from "@/lib/session";
 import { asUser } from "@/server/trainee";
 import { attentionQueue, handledToday, openEnds, type QueueItem, coachClientCounts, coachClientPage, todayAgenda, weekSnapshot } from "@/lib/coach";
 import { formatDate, greeting, workoutTime } from "@/lib/dates";
-import { Icon } from "@/components/ui/icons";
+import { Icon, type IconName } from "@/components/ui/icons";
 import { UndoProvider } from "@/components/ui/undo-bar";
 import { timeAgo } from "@/lib/dates";
 import { WayTag } from "@/components/ui/way-tag";
@@ -70,6 +70,16 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
       {current<last&&<Link className="btn btn--sm" href={href({[key]:current+1},anchor)}>הבא</Link>}
     </nav>;
   }
+  // What is worth completing: the lines under the queue, each with the number it stands for.
+  const lines:{key:string;n:number;href:string;icon:IconName;text:ReactNode}[]=[
+    {key:"privacy",n:ends.privacy,href:"/coach/settings/privacy",icon:"shield",text:ends.privacy===1?"בקשת פרטיות אחת ממתינה לטיפול":<><bdi className="num">{ends.privacy}</bdi> בקשות פרטיות ממתינות לטיפול</>},
+    {key:"contact",n:ends.contact,href:"/coach/reports?show=contact",icon:"chat",text:ends.contact===1?"מתאמן אחד שכדאי לפנות אליו":<><bdi className="num">{ends.contact}</bdi> מתאמנים שכדאי לפנות אליהם</>},
+    {key:"leads",n:ends.leads,href:"/coach/settings/leads?stage=new",icon:"inbox",text:ends.leads===1?"פנייה חדשה מהאתר":<><bdi className="num">{ends.leads}</bdi> פניות חדשות מהאתר</>},
+    ...ends.names.map((c)=>({key:c.id,n:1,href:c.href,icon:"list" as const,text:<>{c.what}<bdi>{c.name}</bdi></>})),
+    {key:"missing",n:ends.missing-ends.names.length,href:"/coach/clients?f=attention",icon:"users",text:<>ועוד <bdi className="num">{ends.missing-ends.names.length}</bdi> שחסר להם משהו</>},
+    {key:"expired",n:ends.expired,href:"/coach/clients?f=invited",icon:"clock",text:ends.expired===1?"הזמנה אחת פגה בלי שנענתה":<><bdi className="num">{ends.expired}</bdi> הזמנות פגו בלי שנענו</>},
+  ];
+  const todo=lines.filter((x)=>x.n>0);
   const row=(q:QueueItem)=><WorkRow key={q.key} q={q} when={timeAgo(q.when)}/>;
   /** The first rows, and the rest behind one press. Pain is never folded away. */
   const rowsOf=(items:QueueItem[])=>{
@@ -82,8 +92,8 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
   const tiles:Tile[]=[
     {key:"today",anchor:"agenda",label:"מתאמנים היום",icon:"calendar",count:agenda.people,
       note:next?<>הבא: <bdi>{next.title}</bdi> · <bdi className="num">{workoutTime(next.at)}</bdi></>:agenda.total?"אין עוד אימונים היום":"אין אימונים היום"},
-    {key:"care",anchor:"queue",label:"דורש טיפול",icon:"alert",count:care.total,urgent:urgent>0,
-      note:said(care.items[0])??(also?"יש מה להשלים":workouts.total?"יש אימונים שהסתיימו":"הכול טופל")},
+    {key:"care",anchor:"queue",label:"דורש טיפול",icon:"alert",count:care.total+also,urgent:urgent>0,
+      note:said(care.items[0])??todo[0]?.text??(workouts.total?"יש אימונים שהסתיימו":"הכול טופל")},
     {key:"messages",anchor:"messages",label:"הודעות חדשות",icon:"chat",count:messages.total,note:said(messages.items[0])??"אין הודעות שלא נקראו"},
     {key:"ending",anchor:"ending",label:"חבילות שנגמרות",icon:"clock",count:ending.total,note:said(ending.items[0])??"אין חבילות שמסתיימות בקרוב"},
   ];
@@ -123,20 +133,15 @@ export default async function CoachToday({ searchParams }: { searchParams?: Prom
             {title("queue", urgentOnly?"דיווחים דחופים":"דורש טיפול", urgentOnly ? <Link className="ct-go" href={href({alerts:1},"queue",false)}>לכל ההתראות</Link>
               : urgent > 1 && care.total > urgent && <Link className="ct-go" href={href({alerts:1},"queue",true)}>רק דחופים · {urgent}</Link>)}
             {pager("alerts",care.total,"עמודי התראות","queue")}
-            {care.total === 0 ? (
+            {care.total === 0 ? (urgentOnly || !also) && (
               <div className="empty"><Icon name="check" size={28} /><h3>{urgentOnly?"אין כרגע דיווחים דחופים":"אין כרגע משהו שמחכה לך"}</h3>
-                {!urgentOnly && !workouts.total && !also && <p>דיווחי כאב, שאלונים, בקשות לשינוי מועד ומתאמנים בלי פעילות יופיעו כאן.</p>}</div>
+                {!urgentOnly && !workouts.total && <p>דיווחי כאב, שאלונים, בקשות לשינוי מועד ומתאמנים בלי פעילות יופיעו כאן.</p>}</div>
             ) : rowsOf(care.items)}
             {!urgentOnly && workouts.total > 0 && <details className="ct-more" open={care.total === 0 || undefined}><summary>אימונים שהסתיימו · <bdi className="num">{workouts.total}</bdi></summary>
               {pager("alerts",workouts.total,"עמודי אימונים שהסתיימו","queue")}<ol className="queue">{workouts.items.map(row)}</ol></details>}
             {!urgentOnly && also > 0 && (
-              <ul className="ct-also" aria-label="כדאי להשלים">
-                {ends.privacy > 0 && <li><Link href="/coach/settings/privacy"><Icon name="shield" size={18} />{ends.privacy === 1 ? "בקשת פרטיות אחת ממתינה לטיפול" : <span><bdi className="num">{ends.privacy}</bdi> בקשות פרטיות ממתינות לטיפול</span>}</Link></li>}
-                {ends.contact > 0 && <li><Link href="/coach/reports?show=contact"><Icon name="chat" size={18} />{ends.contact === 1 ? "מתאמן אחד שכדאי לפנות אליו" : <span><bdi className="num">{ends.contact}</bdi> מתאמנים שכדאי לפנות אליהם</span>}</Link></li>}
-                {ends.leads > 0 && <li><Link href="/coach/settings/leads?stage=new"><Icon name="inbox" size={18} />{ends.leads === 1 ? "פנייה חדשה מהאתר" : <span><bdi className="num">{ends.leads}</bdi> פניות חדשות מהאתר</span>}</Link></li>}
-                {ends.names.map((c) => <li key={c.id}><Link href={c.href}><Icon name="list" size={18} /><span>{c.what}<bdi>{c.name}</bdi></span></Link></li>)}
-                {ends.missing > ends.names.length && <li><Link href="/coach/clients?f=attention"><Icon name="users" size={18} /><span>ועוד <bdi className="num">{ends.missing - ends.names.length}</bdi> שחסר להם משהו</span></Link></li>}
-                {ends.expired > 0 && <li><Link href="/coach/clients?f=invited"><Icon name="clock" size={18} />{ends.expired === 1 ? "הזמנה אחת פגה בלי שנענתה" : <span><bdi className="num">{ends.expired}</bdi> הזמנות פגו בלי שנענו</span>}</Link></li>}
+              <ul className={`ct-also ${care.total||workouts.total?"":"is-first"}`} aria-label="כדאי להשלים">
+                {todo.map((x) => <li key={x.key}><Link href={x.href}><Icon name={x.icon} size={18} /><span>{x.text}</span></Link></li>)}
               </ul>
             )}
             {!urgentOnly && <HandledList items={handled} />}

@@ -1,6 +1,32 @@
 import {randomUUID} from "node:crypto";
+import type {Page} from "@playwright/test";
 import {test,expect} from "./test";
 import {coachAndTrainee,extraRoster,login,sql,workoutToday} from "./fixtures";
+
+/** What the list under "דורש טיפול" says it holds: its rows, and the number in each line of what is worth completing. */
+const listed=async(page:Page)=>await page.locator("#queue .queue > li").count()
+  +(await page.locator("#queue .ct-also li").allTextContents()).reduce((n,x)=>n+Number(/^(?:ועוד )?(\d+) /.exec(x)?.[1]??1),0);
+
+test("the number, its line and the list say the same when only something to complete is left",async({page})=>{
+  const {coach,trainee}=await coachAndTrainee();
+  await login(page,coach);
+  await page.goto("/coach");
+  const tile=page.getByRole("navigation",{name:"תמונת מצב"}).getByRole("link",{name:/דורש טיפול/}),list=page.locator("#queue");
+  await tile.click();
+  await expect(list.locator(".queue > li")).toHaveCount(0);
+  await expect(list.locator(".ct-also li")).toHaveCount(1);
+  await expect(list.locator(".ct-also li")).toContainText(trainee.name);
+  await expect(tile.locator("b")).toHaveText("1");
+  await expect(tile.locator(".dash__n")).toHaveText((await list.locator(".ct-also li").innerText()).trim());
+  await expect(list).not.toContainText("אין כרגע משהו שמחכה לך");
+  // And when nothing at all is left, all three say so.
+  sql(`update coach_trainees set active=false,closed_at=now() where coach_id='${coach.id}'`);
+  await page.reload();
+  await expect(tile.locator("b")).toHaveText("0");
+  await expect(tile.locator(".dash__n")).toHaveText("הכול טופל");
+  await expect(list).toContainText("אין כרגע משהו שמחכה לך");
+  await expect(list.locator(".ct-also")).toHaveCount(0);
+});
 
 test("old urgent reports outrank 260 newer notifications, independent expiring memberships and paged agenda",async({page})=>{
   test.setTimeout(180000);
@@ -80,7 +106,7 @@ test("each dashboard KPI opens the records counted and ordinary alerts stay dist
   const urgent=page.getByRole("link",{name:"רק דחופים · 2"});
   const items=page.locator("#queue .queue > li"),tile=(name:RegExp)=>tiles.getByRole("link",{name});
   expect.soft(await items.count(),"two pain reports, score, inactivity").toBe(4);
-  await expect(tile(/דורש טיפול/).locator("b")).toHaveText("4");
+  await expect(tile(/דורש טיפול/).locator("b"),"the four, and what is worth completing under them").toHaveText(String(await listed(page)));
   expect.soft(await items.filter({hasText:"ללא פעילות"}).count()).toBe(1);
   await expect(items.first(),"pain comes first").toContainText("urgent-");
   await urgent.click();

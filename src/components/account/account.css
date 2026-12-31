@@ -5,7 +5,7 @@
    there; stuck at top:8px it sat underneath that bar and covered the controls beneath it. */
 .acct-toc { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (min-width: 1024px) { .shell--coach .acct-toc { position: sticky; top: 8px; z-index: 5; } }
-.acct-toc a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 700; text-decoration: none; transition: background-color var(--t-state) var(--ease); }
+.acct-toc a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 700; text-decoration: none; transition: background-color var(--t-state) var(--ease); }
 @media (hover: hover) { .acct-toc a:hover { background: var(--sky); } }
 .acct-sec { display: grid; gap: 18px; scroll-margin-top: 96px; }
 .acct-sec__head h2 { font-size: 22px; font-weight: 700; }
