@@ -1,3 +1,4 @@
+import type { Request } from "@playwright/test";
 import { auditState, reflow } from "../accessibility/check";
 import { coachAndTrainee, login, sql } from "./fixtures";
 import { expect, test } from "./test";
@@ -53,4 +54,21 @@ test("only the two sides of a conversation can mark it read", async ({ page, bas
   expect((await post(mine.relationshipId, "https://evil.example")).status()).toBe(403);
   expect((await post("x")).status()).toBe(400);
   expect((await post(mine.relationshipId)).status()).toBe(200);
+});
+
+test("no request of an open conversation is left hanging", async ({ page }) => {
+  const { trainee } = await coachAndTrainee();
+  await login(page, trainee);
+  // The question for news and the note that the messages were read leave together, so one answer overtakes the other.
+  await page.goto("about:blank");
+  const open = new Map<Request, string>(), over = (r: Request) => { open.delete(r); };
+  let seen = 0;
+  page.on("request", (r) => { if (r.url().endsWith("/api/v1/messages")) open.set(r, `${r.method()} ${++seen}`); });
+  page.on("requestfinished", over); page.on("requestfailed", over);
+  await page.goto("/app/messages");
+  await expect(page.locator("#chat-body")).toBeVisible();
+  await expect.poll(() => seen).toBeGreaterThanOrEqual(2);
+  const first = [...open.values()];
+  // An answer that nobody read used to hold its connection for eight seconds.
+  await expect.poll(() => first.filter((x) => [...open.values()].includes(x)), { timeout: 4_000 }).toEqual([]);
 });

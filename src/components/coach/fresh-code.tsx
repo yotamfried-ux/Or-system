@@ -27,7 +27,7 @@ export function FreshCode({ why }: { why: string }) {
           aria-invalid={error ? true : undefined} aria-describedby={error ? id + "e" : undefined} />
         {error && <p id={id + "e"} className="error" role="alert">{error}</p>}</div>
       <div className="row"><button className="btn btn--primary" disabled={pending}>{pending ? "בודקים…" : "אימות והמשך"}</button>
-        <Link href="/coach/account#factor">עדיין אין אפליקציית אימות? חיבור בחשבון שלי</Link></div>
+        <Link className="tap" href="/coach/account#factor">עדיין אין אפליקציית אימות? חיבור בחשבון שלי</Link></div>
     </form>
   );
 }

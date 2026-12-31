@@ -42,7 +42,7 @@ export default async function ProgramsPage({ searchParams }: { searchParams: Pro
       <nav className="tabs" aria-label="תוכניות ומאגר"><Link aria-current="page" href="/coach/programs">בניית תוכנית</Link><Link href="/coach/programs/exercises">מאגר תרגילים</Link></nav>
       <div className="stack pp-narrow">
         <h2 className="pp-h2">למי בונים?</h2>
-        {copied && <p className="banner banner--info"><Icon name="info" /><span>מתחילים מ״<bdi>{copied.name}</bdi>״. בוחרים למי, והמקור לא משתנה. <Link href="/coach/programs">בלי להעתיק</Link></span></p>}
+        {copied && <p className="banner banner--info"><Icon name="info" /><span>מתחילים מ״<bdi>{copied.name}</bdi>״. בוחרים למי, והמקור לא משתנה. <Link className="tap" href="/coach/programs">בלי להעתיק</Link></span></p>}
         <SearchPeople initial={q} />
         {now.length > 0 && <section className="stack-sm" aria-labelledby="pp-now"><h3 className="pp-sec" id="pp-now">כדאי לבנות עכשיו</h3><ul className="panel panel--flush pp-rows">{now.map((p) => <Row key={p.id} p={p} />)}</ul></section>}
         {rest.length > 0 && <section className="stack-sm" aria-labelledby="pp-rest"><h3 className="pp-sec" id="pp-rest">{now.length ? "כל השאר" : "מתאמנים"}</h3><ul className="panel panel--flush pp-rows">{rest.map((p) => <Row key={p.id} p={p} />)}</ul></section>}

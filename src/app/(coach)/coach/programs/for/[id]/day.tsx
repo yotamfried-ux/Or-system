@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/icons";
-import { afterLetter, daysText, MAX_SETS, measureOf, numeric, weekdays, wrongField, type ExerciseRx, type Group, type SetRx, type Workout } from "@/lib/programs/model";
+import { afterLetter, daysText, MAX_SETS, measureOf, numeric, typedRange, weekdays, wrongField, type ExerciseRx, type Group, type SetRx, type Workout } from "@/lib/programs/model";
 import { withCount } from "@/lib/programs/edit";
 import type { Choice } from "@/server/programs";
 import { Thumb } from "./picker";
@@ -50,7 +50,7 @@ export function Day({ w, current, only, library, usual, act }: { w: Workout; cur
 
   return <section className={`pp-day ${current ? "is-current" : ""}`} id={`day-${w.uid}`} aria-label={`אימון ${w.key}`}>
     <div className="pp-day__h">
-      <label className="pp-day__n"><span className={afterLetter(w.name, w.key) === null ? "" : "sr-only"}>אימון <bdi>{w.key}</bdi></span><input value={w.name} maxLength={160} placeholder="שם האימון" onChange={(e) => act.name(e.target.value)} /></label>
+      <label className="pp-day__n"><span className={afterLetter(w.name, w.key) === null ? "" : "sr-only"}>אימון <bdi>{w.key}</bdi></span><span className="pp-grow" data-text={`${w.name || "שם האימון"} `}><textarea rows={1} value={w.name} maxLength={160} placeholder="שם האימון" onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} onChange={(e) => act.name(e.target.value.replace(/\s*\n\s*/g, " "))} /></span></label>
       <button type="button" className="pp-icb" aria-label={`שכפול אימון ${w.key}`} title="שכפול האימון" onClick={act.copy}><CopyIcon /></button>
       <button type="button" className="pp-icb" aria-label={`מחיקת אימון ${w.key}`} title={only ? "אימון יחיד: המחיקה מרוקנת אותו" : "מחיקת האימון"} onClick={act.remove}><Icon name="trash" size={20} /></button>
     </div>
@@ -82,10 +82,21 @@ const effort = (sets: SetRx[]) => {
 const typed = (v: SetRx[keyof SetRx]) => String(v ?? "").trim();
 
 function Exercise({ e, drop, info, act, handle }: { e: ExerciseRx; drop: boolean; info?: Choice; act: Actions; handle?: React.ReactNode }) {
-  const s = e.sets[0], by = measureOf(s), wrong = e.sets.map(wrongField).find(Boolean)?.[0];
+  const s = e.sets[0], by = measureOf(s), found = e.sets.map(wrongField).find(Boolean);
+  // "1" on the way to "12" is not a mistake yet.
+  const [half, setHalf] = useState(false), wrong = half && found?.[0] === "reps_max" ? undefined : found?.[0], why = `why-${e.uid}`;
   const all = (change: Partial<SetRx>) => act.sets(e.uid, (sets) => sets.map((x) => ({ ...x, ...change })));
-  const field = (key: "reps" | "reps_max" | "seconds" | "rest_seconds", label: string) => <input inputMode="numeric" maxLength={4} value={String(s[key] ?? "")} data-f={key} aria-label={`${label}, ${e.name}`}
-    aria-invalid={wrong === key || undefined} onFocus={(ev) => ev.target.select()} onChange={(ev) => all({ [key]: ev.target.value.replace(/\D/g, "") })} />;
+  const field = (key: "reps" | "reps_max" | "seconds" | "rest_seconds", label: string) => <input inputMode="numeric" maxLength={12} value={String(s[key] ?? "")} data-f={key} aria-label={`${label}, ${e.name}`}
+    aria-invalid={wrong === key || undefined} placeholder={key === "reps_max" ? "עד" : undefined} aria-describedby={wrong === key ? why : undefined} onFocus={(ev) => ev.target.select()} onBlur={() => setHalf(false)} onChange={(ev) => {
+      const text = ev.target.value, found = key === "reps" || key === "reps_max" ? typedRange(text) : null, range = key === "reps_max" && !found?.reps_max ? null : found;
+      if (key === "reps_max") setHalf(/^\d*$/.test(text));
+      if (range?.reps_max === "") {
+        // The line of a range leads on to its second field.
+        all({ reps: range.reps });
+        ev.target.closest(".pp-range")?.querySelector<HTMLInputElement>("[data-f=reps_max]")?.focus();
+      } else if (range) all({ reps: range.reps, reps_max: range.reps_max });
+      else all({ [key]: key === "reps_max" && !text.trim() ? undefined : text });
+    }} />;
   const amounts = !e.sets.every((x) => measureOf(x) === by && String(x.reps) === String(s.reps) && String(x.reps_max) === String(s.reps_max) && String(x.seconds) === String(s.seconds));
   const rests = !e.sets.every((x) => String(x.rest_seconds) === String(s.rest_seconds));
   const differ = (key: "rpe" | "rir") => !e.sets.every((x) => typed(x[key]) === typed(s[key]));
@@ -99,22 +110,24 @@ function Exercise({ e, drop, info, act, handle }: { e: ExerciseRx; drop: boolean
     <div className="pp-nums">
       <Count sets={e.sets.length} name={e.name} change={(n) => act.sets(e.uid, (sets) => withCount(sets, n))} />
       {amounts ? open(unit, said(e.sets, (x) => x.seconds ?? (x.reps_max === undefined ? x.reps : `${x.reps}–${x.reps_max}`)), wrong === "reps" || wrong === "reps_max" || wrong === "seconds")
-        : by === "range" ? <div className="pp-range" role="group" aria-label={`טווח חזרות, ${e.name}`}><span>חזרות</span><div dir="ltr">{field("reps", "חזרות, מ־")}<i aria-hidden="true">–</i>{field("reps_max", "חזרות, עד")}</div></div>
-        : <label><span>{unit}</span>{field(by, unit)}</label>}
+        : by === "seconds" ? <label><span>{unit}</span>{field(by, unit)}</label>
+        : <div className={`pp-range ${by === "reps" ? "is-one" : ""}`} role="group" aria-label={`חזרות או טווח חזרות, ${e.name}`}><span>חזרות</span><div dir="ltr">{field("reps", by === "range" ? "חזרות, מ־" : "חזרות")}<i aria-hidden="true">–</i>{field("reps_max", "חזרות, עד")}</div></div>}
       {rests ? open("מנוחה, שנ׳", said(e.sets, (x) => x.rest_seconds), wrong === "rest_seconds") : <label><span>מנוחה, שנ׳</span>{field("rest_seconds", "מנוחה בשניות")}</label>}
       {differ("rpe") ? open("RPE", said(e.sets, (x) => typed(x.rpe) || "אין"), wrong === "rpe", effort(e.sets))
-        : <label><span>RPE</span><input inputMode="decimal" maxLength={4} value={String(s.rpe ?? "")} data-f="rpe" aria-label={`RPE, מאמץ מ־1 עד 10, לא חובה, ${e.name}`} aria-invalid={wrong === "rpe" || undefined}
-          onFocus={(ev) => ev.target.select()} onChange={(ev) => all({ rpe: ev.target.value.replace(/[^\d.,]/g, "") })} /></label>}
+        : <label><span>RPE</span><input inputMode="decimal" maxLength={12} value={String(s.rpe ?? "")} data-f="rpe" aria-label={`RPE, מאמץ מ־1 עד 10, לא חובה, ${e.name}`} aria-invalid={wrong === "rpe" || undefined} aria-describedby={wrong === "rpe" ? why : undefined}
+          onFocus={(ev) => ev.target.select()} onChange={(ev) => all({ rpe: ev.target.value })} /></label>}
     </div>
+    {wrong && wrong !== "notes" && <p className="pp-error" id={why}>{found![1]}</p>}
     {oneNote ? <textarea className="pp-say" rows={1} maxLength={2000} value={s.notes ?? ""} placeholder="הערה לתרגיל" aria-label={`הערה, ${e.name}`} data-f="notes" onChange={(ev) => all({ notes: ev.target.value })} />
       : <button type="button" className="pp-say" onClick={() => act.more(e.uid)}>הערה אחרת בכל סט</button>}
     {extra && <p className="pp-note">{extra}</p>}
   </div>;
 }
 
+const allowed = (text: string) => /^\s*\d+\s*$/.test(text) && Number(text) >= 1 && Number(text) <= MAX_SETS;
 /** The number of sets. An empty or impossible number goes back to what there is, so that no set is lost by a slip. */
 function Count({ sets, name, change }: { sets: number; name: string; change: (n: number) => void }) {
   const [text, setText] = useState<string | null>(null);
-  return <label><span>סטים</span><input inputMode="numeric" maxLength={2} value={text ?? String(sets)} data-f="sets" aria-label={`סטים, ${name}`} onFocus={(e) => e.target.select()} onBlur={() => setText(null)}
-    onChange={(e) => { const typed = e.target.value.replace(/\D/g, ""), n = Number(typed); setText(typed); if (n >= 1 && n <= MAX_SETS) change(n); }} /></label>;
+  return <label><span>סטים</span><input inputMode="numeric" maxLength={12} value={text ?? String(sets)} data-f="sets" aria-label={`סטים, ${name}`} onFocus={(e) => e.target.select()} aria-invalid={!!text?.trim() && !allowed(text) || undefined} onBlur={() => setText(null)}
+    onChange={(e) => { setText(e.target.value); if (allowed(e.target.value)) change(Number(e.target.value)); }} /></label>;
 }

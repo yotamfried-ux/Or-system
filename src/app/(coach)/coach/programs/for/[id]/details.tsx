@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { isUniform } from "@/lib/programs/line";
-import { measureOf, wrongField, type ExerciseRx, type Measure, type SetRx } from "@/lib/programs/model";
+import { measureOf, typedRange, wrongField, type ExerciseRx, type Measure, type SetRx } from "@/lib/programs/model";
 import { measured } from "@/lib/programs/edit";
 
 const measures: [Measure, string][] = [["reps", "חזרות"], ["range", "טווח חזרות"], ["seconds", "שניות"]];
@@ -13,8 +14,14 @@ export function Details({ e, person, drop, change, setDrop, done }: {
   const uniform = isUniform(e.sets), [apart, setApart] = useState(!uniform), by = measureOf(e.sets[0]), each = apart || !uniform;
   const put = (key: keyof SetRx, value: string, only?: number) => change((sets) => sets.map((s, i) => only === undefined || only === i ? { ...s, [key]: value } : s));
   const box = (key: keyof SetRx, label: string, i?: number, mode: "numeric" | "decimal" = "numeric") => { const s = e.sets[i ?? 0];
-    return <input className="input" inputMode={mode} maxLength={mode === "decimal" ? 4 : 5} value={String(s[key] ?? "")} aria-label={i === undefined ? undefined : `${label}, סט ${i + 1}`} id={i === undefined ? `d-${key}` : undefined} data-f={key}
-      aria-invalid={wrongField(s)?.[0] === key || undefined} onChange={(ev) => put(key, mode === "decimal" ? ev.target.value.replace(/[^\d.,]/g, "") : ev.target.value.replace(/\D/g, ""), i)} />; };
+    return <input className="input" inputMode={mode} maxLength={12} value={String(s[key] ?? "")} aria-label={i === undefined ? undefined : `${label}, סט ${i + 1}`} id={i === undefined ? `d-${key}` : undefined} data-f={key}
+      aria-invalid={wrongField(s)?.[0] === key || undefined} onChange={(ev) => {
+        const found = key === "reps" || key === "reps_max" ? typedRange(ev.target.value) : null, range = key === "reps_max" && !found?.reps_max ? null : found, row = ev.target.closest(".pp-set");
+        if (!range) return put(key, ev.target.value, i);
+        // Written as a range: all the sets are measured in one, and this one has these two ends.
+        flushSync(() => change((sets) => sets.map((x, k) => { const by = measured(x, "range"); return i !== undefined && k !== i ? by : { ...by, reps: range.reps, reps_max: range.reps_max ?? range.reps }; })));
+        if (!range.reps_max) row?.querySelector<HTMLInputElement>("[data-f=reps_max]")?.focus();
+      }} />; };
   const amount = (i: number) => by === "range" ? <span className="pp-set__range" dir="ltr">{box("reps", "חזרות, מ־", i)}<i aria-hidden="true">–</i>{box("reps_max", "חזרות, עד", i)}</span> : by === "seconds" ? box("seconds", "שניות", i) : box("reps", "חזרות", i);
   const problem = e.sets.map(wrongField).find(Boolean)?.[1];
   return <div className="stack pp-more">

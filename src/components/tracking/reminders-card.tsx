@@ -15,6 +15,6 @@ export function RemindersCard({ rel, value, mail }: { rel: string; value: Traine
     {!mail && <p className="banner banner--warn">שליחת המיילים עוד לא הופעלה. אפשר לבחור עכשיו, והמיילים יתחילו כשהיא תופעל.</p>}
     <LeadsEditor value={v.own} general={v.general} save={(own) => change({ ...v, own })} />
     {error}
-    <p className="meta">תזכורת שנופלת בלילה מגיעה בערב שלפני. מי שהפסיק/ה תזכורות בחשבון לא מקבל/ת אותן. <Link href="/coach/settings/reminders">התזכורות של כולם</Link></p>
+    <p className="meta">תזכורת שנופלת בלילה מגיעה בערב שלפני. מי שהפסיק/ה תזכורות בחשבון לא מקבל/ת אותן. <Link className="tap" href="/coach/settings/reminders">התזכורות של כולם</Link></p>
   </section>;
 }

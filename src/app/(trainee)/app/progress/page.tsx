@@ -131,7 +131,7 @@ function MeasureGuide({ due, name, since }: { due: Due; name: string; since: str
   const rhythm = due.length ? `כל כמה זמן מודדים: ${due.map((d) => `${d.label} ${d.cadence}`).join(", ")}. אלה התדירויות שלפיהן מגיעות התזכורות.` : "כל כמה זמן מודדים: לפי התזכורות שמופיעות בדף ההתקדמות.";
   return (
     <div className="ms-page">
-      <p className="meta ms-done"><Link href={`${home}?part=entry`}>תאריך אחר, צעדים, אחוז שומן או תחושה</Link></p>
+      <p className="meta ms-done"><Link className="tap" href={`${home}?part=entry`}>תאריך אחר, צעדים, אחוז שומן או תחושה</Link></p>
       <Fold title={measurements.guide[0]}>
         {measurements.guide.slice(1).map(line=><p key={line}>{/^\d/.test(line)?<b>{line}</b>:line.startsWith("כל כמה זמן מודדים")?rhythm:line}</p>)}
         <p className="meta">{name} · תחילת ליווי {since?dateText(since):"טרם נקבע"}</p>

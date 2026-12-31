@@ -151,7 +151,7 @@ export default async function ClientProfilePage({ params, searchParams }: { para
             {openPains.map((x) => (
               <div key={x.id} className={`cp-pain__item ${focus?.id === x.id ? "is-focus" : ""}`} id={`pain-${x.id}`}>
                 <p className="cp-pain__notes">“{x.notes}”</p>
-                <p className="meta">{formatDate(x.createdAt)} · <bdi className="num">{formatTime(x.createdAt)}</bdi>{x.calendarWorkoutId && <> · <Link href={`/coach/clients/${id}?tab=training&workout=${x.calendarWorkoutId}#record`}>במהלך אימון</Link></>}</p>
+                <p className="meta">{formatDate(x.createdAt)} · <bdi className="num">{formatTime(x.createdAt)}</bdi>{x.calendarWorkoutId && <> · <Link className="tap" href={`/coach/clients/${id}?tab=training&workout=${x.calendarWorkoutId}#record`}>במהלך אימון</Link></>}</p>
                 {/* Folded, so that the tabs stay within reach; open when the coach came here for this report. */}
                 <details className="cp-pain__answer" open={focus?.id === x.id}><summary className="btn btn--sm btn--strong">מענה לדיווח</summary>
                   <PainReply pain={{ relationshipId: id, notificationId: x.notificationId!, who: p.client.name, notes: x.notes }} /></details>

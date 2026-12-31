@@ -92,7 +92,7 @@ export function Overview({ weeks, strength, rows, hidden, months, wanted, ever, 
               <p className="meta">הציור במקום התמונה. התמונות עצמן נפתחות רק בלחיצה.</p></>}
         </Card>
       </div>
-      {!ever && <p className="meta"><Link href="/app/progress?part=results">הגדרות המדידות</Link></p>}
+      {!ever && <p className="meta"><Link className="tap" href="/app/progress?part=results">הגדרות המדידות</Link></p>}
     </>
   );
 }

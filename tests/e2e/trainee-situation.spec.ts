@@ -47,7 +47,7 @@ test("the list, the card and the home page say the same, from joining to trainin
   await onboard(trainee as Account, id, "basic");
   await agree(page, id, name, "שאלון ההיכרות מולא, ועוד אין מסגרת", `/coach/clients/${id}?tab=membership#term`);
   await page.goto("/coach");
-  await expect(page.getByRole("link", { name: `אין מסגרת ל${name}` })).toBeVisible();
+  await expect(page.locator("#queue").getByRole("link", { name: `אין מסגרת ל${name}` })).toBeVisible();
   await list(page, name);
   await row(page, name).getByRole("link", { name: /^פתיחת מסגרת/ }).click();
   await expect(page.locator("#term"), "the step lands where it is done").toBeInViewport();
@@ -55,7 +55,7 @@ test("the list, the card and the home page say the same, from joining to trainin
   term(id, 0, 90);
   await agree(page, id, name, "יש מסגרת, ועוד אין תוכנית אימון", `/coach/programs/for/${id}`);
   await page.goto("/coach");
-  await expect(page.getByRole("link", { name: `אין תוכנית אימון ל${name}` })).toHaveAttribute("href", `/coach/programs/for/${id}`);
+  await expect(page.locator("#queue").getByRole("link", { name: `אין תוכנית אימון ל${name}` })).toHaveAttribute("href", `/coach/programs/for/${id}`);
   await list(page, name, "attention");
   await expect(row(page, name)).toHaveCount(1);
   await waiting("1");

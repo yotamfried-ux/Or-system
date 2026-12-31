@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { copyWorkout, join, lettered, measured, onDay, putBack, regroup, split, withCount } from "../src/lib/programs/edit";
-import { besideLetter, daysText, fromStored, groupProblem, toPayload, validate, type Workout } from "../src/lib/programs/model";
+import { besideLetter, daysText, fromStored, groupProblem, numeric, toPayload, typedRange, validate, type Workout } from "../src/lib/programs/model";
 
 const ex = (n: number, sets = 2) => Array.from({ length: n }, (_, i) => ({ uid: `e${i}`, exercise_id: `00000000-0000-4000-8000-00000000000${i}`, name: `ex${i}`, sets: Array.from({ length: sets }, () => ({ reps: 10 as const, rest_seconds: 60 as const })) }));
 
@@ -26,6 +26,16 @@ describe("program model mirrors server group rules", () => {
     expect(validate("P", [w("8.")])).toEqual([]);
     for (const typed of ["8.5", "8,5"]) expect(toPayload([w(typed)])[0].groups[0].exercises[0].sets[0]).toEqual({ reps: 8, rest_seconds: 90, rpe: 8.5 });
     for (const bad of ["85", "x"]) expect(validate("P", [w(bad)]).join(" ")).toContain("RPE");
+  });
+  it("reads a range from one field, and takes nothing for a number that is not one", () => {
+    for (const text of ["8-12", "8–12", "8 - 12", "8־12", "8 עד 12", "12-8"]) expect(typedRange(text), text).toEqual({ reps: "8", reps_max: "12" });
+    expect(typedRange("8-")).toEqual({ reps: "8", reps_max: "" });
+    expect(typedRange("8-8")).toEqual({ reps: "8" });
+    for (const text of ["", "8", "8.5", "8-12-14", "-8", "קשה"]) expect(typedRange(text), text).toBeNull();
+    expect([numeric(""), numeric(" 8 "), numeric("8,5"), numeric(7)]).toEqual([null, 8, 8.5, 7]);
+    for (const text of ["קשה", "8-12", "1e2", "0x10", "-5", "."]) expect(numeric(text), text).toBeNaN();
+    const w = (set: object): Workout => ({ uid: "w", key: "A", name: "A", classification: "other", groups: [{ uid: "g", type: "regular", exercises: [{ ...ex(1)[0], sets: [{ reps: "8", rest_seconds: "90", ...set }] }] }] });
+    for (const set of [{ reps: "8-12" }, { reps: "8,5" }, { rest_seconds: "דקה" }, { rpe: "קשה" }, { rir: "אחת" }]) expect(validate("P", [w(set)]), JSON.stringify(set)).toHaveLength(1);
   });
   it("omits empty optionals in payload", () => {
     const w: Workout = { uid: "w", key: "A", name: " A ", classification: "full_body", groups: [{ uid: "g", type: "regular", exercises: [{ ...ex(1)[0], sets: [{ reps: 8, rest_seconds: 90, rpe: "", rir: 2, notes: " " }] }] }] };

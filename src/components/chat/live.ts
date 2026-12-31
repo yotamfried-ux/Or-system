@@ -21,9 +21,11 @@ function set(next: State) {
 async function ask(init?: RequestInit) {
   const turn = ++asked;
   const r = await fetch("/api/v1/messages", { cache: "no-store", signal: AbortSignal.timeout(8000), ...init }).catch(() => null);
+  // Read to its end also when it is not needed: an answer that is left unread keeps its connection until the time runs out.
+  const next = r?.ok ? await r.json().catch(() => null) as State | null : null;
   // An answer that a later request overtook would bring back an old count.
-  if (r?.ok && turn === asked) set(await r.json() as State);
-  return !!r?.ok;
+  if (next && turn === asked) set(next);
+  return !!next;
 }
 function plan() {
   clearTimeout(timer);

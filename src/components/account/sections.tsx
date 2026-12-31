@@ -49,7 +49,7 @@ export function PasswordSection({ changed }: { changed: boolean }) {
       <div className="stack">
         {changed && <p className="banner banner--ok" role="status"><Icon name="check" size={18} />הסיסמה עודכנה. מכשירים אחרים נותקו מהחשבון.</p>}
         <ChangePasswordForm />
-        <p className="meta">שכחת את הסיסמה? אפשר לצאת ולבחור <Link href="/reset">"שכחתי סיסמה"</Link> בעמוד הכניסה.</p>
+        <p className="meta">שכחת את הסיסמה? אפשר לצאת ולבחור <Link className="tap" href="/reset">"שכחתי סיסמה"</Link> בעמוד הכניסה.</p>
       </div>
     </section>
   );

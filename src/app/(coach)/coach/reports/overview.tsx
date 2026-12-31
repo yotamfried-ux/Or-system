@@ -61,8 +61,8 @@ export async function OverviewView({ period, today, href }: { period: Period; to
         {charges.open.length ? <ul className="rp-rows">{charges.open.slice(0, 3).map((c) => <li key={c.charge_id}><Link href={href("", { view: "payments" })}><span><b><bdi>{c.name}</bdi></b><span>{(c.title ?? tierLabel[c.tier] ?? c.tier).split(" · ")[0]} · {chargeNote(c, today)}</span></span><b className="num"><bdi>{money(c.remaining_minor!, c.currency!)}</bdi></b><span className="sr-only">, לרישום התשלום</span><Icon name="arrow" size={18} /></Link></li>)}</ul>
           : <p className="muted">{charges.asked.length || charges.unknown.length ? "אין חובות שאומתו." : "אין תשלומים פתוחים."}</p>}
         {charges.open.length > 3 && <p><Link className="rp-link" href={href("", { view: "payments" })}><span>{restText(charges.open.slice(3))}<span className="sr-only">, לרשימת התשלומים</span></span></Link></p>}
-        {charges.asked.length > 0 && <p className="meta">{charges.asked.length === 1 ? "תקופה אחת" : `${charges.asked.length} תקופות`} {charges.asked.length === 1 ? "מחכה" : "מחכות"} לאימות, אם שולמו או לא. <Link href={href("", { view: "payments" }) + "#ask-t"}>לאימות<span className="sr-only"> התשלומים</span></Link></p>}
-        {charges.unknown.length > 0 && <p className="meta">חסר סכום ל־{charges.unknown.length === 1 ? "תקופה אחת" : `${charges.unknown.length} תקופות`}. <Link href={href("", { view: "payments" }) + "#unk-t"}>לקביעת סכום</Link></p>}
+        {charges.asked.length > 0 && <p className="meta">{charges.asked.length === 1 ? "תקופה אחת" : `${charges.asked.length} תקופות`} {charges.asked.length === 1 ? "מחכה" : "מחכות"} לאימות, אם שולמו או לא. <Link className="tap" href={href("", { view: "payments" }) + "#ask-t"}>לאימות<span className="sr-only"> התשלומים</span></Link></p>}
+        {charges.unknown.length > 0 && <p className="meta">חסר סכום ל־{charges.unknown.length === 1 ? "תקופה אחת" : `${charges.unknown.length} תקופות`}. <Link className="tap" href={href("", { view: "payments" }) + "#unk-t"}>לקביעת סכום</Link></p>}
       </section>
     </div>
     <div className="rp-two rp-two--even">

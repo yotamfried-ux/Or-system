@@ -17,10 +17,11 @@
 .cl-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
 .cl-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--bubble-shadow); }
 .cl-card__h { display: flex; align-items: center; gap: 12px; } .cl-card__h > div { flex: 1; min-width: 0; display: grid; }
-.cl-card .rowlink { font-size: 18px; font-weight: 600; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; min-height: 28px; }
+/* The name is hit as easily as a button, and the line keeps its height. */
+.cl-card .rowlink { padding-block: 8px; margin-block: -8px; font-size: 18px; font-weight: 600; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; min-height: 44px; }
 @media (hover: hover) { .cl-card a.rowlink:hover { text-decoration: underline; } }
 .cl-face { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--sky); font-size: 19px; font-weight: 600; }
-.cl-now .now__go { min-height: 40px; }
+
 .cl-keep { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; font-size: 14px; } .cl-keep > .meter { grid-column: 1 / -1; } .cl-keep b { font-size: 18px; }
 .cl-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; font-size: 14.5px; } .cl-facts dt { color: var(--ink-3); font-size: 13px; } .cl-facts dd { margin: 0; }
 .cl-left { font-weight: 600; }

@@ -5,6 +5,7 @@
 @media (hover: hover) { .ex-area:hover { border-color: var(--line-strong); } }
 .ex-area[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .ex-area .num { font-size: 12px; opacity: .75; }
+@media (pointer: coarse) { .ex-area { min-height: 44px; } }
 .ex-area:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 
 .ex-list { list-style: none; margin: 0; padding: 0; }

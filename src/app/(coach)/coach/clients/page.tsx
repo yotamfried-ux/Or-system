@@ -104,7 +104,7 @@ export default async function ClientsPage({
   return (
     <div className="stack cl">
       <header className="page-head">
-        <div><h1>מתאמנים</h1><p><bdi className="num">{counts.all}</bdi> {counts.all === 1 ? "מתאמן" : "מתאמנים"} · <Link href="/coach/clients?f=invited">{waiting === 1 ? "הזמנה אחת ממתינה" : <><bdi className="num">{waiting}</bdi> הזמנות ממתינות</>}</Link></p></div>
+        <div><h1>מתאמנים</h1><p><bdi className="num">{counts.all}</bdi> {counts.all === 1 ? "מתאמן" : "מתאמנים"} · <Link className="tap" href="/coach/clients?f=invited">{waiting === 1 ? "הזמנה אחת ממתינה" : <><bdi className="num">{waiting}</bdi> הזמנות ממתינות</>}</Link></p></div>
         <div className="row">
           {s.caps.owner && !invited && <ClientsExport key={JSON.stringify(exportFilters)} filters={exportFilters} />}
           <InviteDialog defaultOpen={sp.invite === "1"} />
