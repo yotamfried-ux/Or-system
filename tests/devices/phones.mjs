@@ -40,7 +40,21 @@ function phone(name, own) {
         return true;
       }, selector);
       if (moved) await sleep(600);
+      await run(() => {
+        window.__pressed = null;
+        document.addEventListener("click", (e) => { if (e.target.id !== "measuring-tap") window.__pressed ??= [e.target, Math.round(e.clientX), Math.round(e.clientY)]; }, { capture: true });
+        return true;
+      });
       await own.tap(selector);
+      await sleep(400);
+      // A finger that lands beside what it aims at says so at once, and not as a page that never came.
+      const missed = await run((s) => {
+        const e = document.querySelector(s), b = e?.getBoundingClientRect(), p = window.__pressed;
+        if (!e || p === undefined || p && e.contains(p[0])) return null;
+        const v = visualViewport;
+        return `pressed ${p ? `${p[0].tagName}.${p[0].className} at ${p[1]},${p[2]}` : "nothing"}; it is at ${Math.round(b.left)},${Math.round(b.top)}-${Math.round(b.right)},${Math.round(b.bottom)}, visible ${Math.round(v.offsetTop)}-${Math.round(v.offsetTop + v.height)} of ${innerHeight}, scrolled ${Math.round(scrollY)}`;
+      }, selector).catch(() => null);
+      if (missed) console.log(`     ${selector}${moved ? " (scrolled to first)" : ""}: ${missed}`);
     },
   };
   return self;
@@ -111,7 +125,13 @@ export async function android() {
     type: async (_selector, text) => { adb("shell", "input", "text", text); },
     swipe: async (up, speed = 220) => { adb("shell", "input", "swipe", String(w / 2), String(h * (up ? 0.75 : 0.35)), String(w / 2), String(h * (up ? 0.35 : 0.75)), String(speed)); await sleep(900); },
     shot: async (file) => { writeFileSync(file, await device.screenshot()); },
-    hideKeyboard: async () => { adb("shell", "input", "keyevent", "111"); await sleep(600); },
+    hideKeyboard: async () => {
+      adb("shell", "input", "keyevent", "111");
+      const before = Date.now();
+      await until("the keyboard to leave", () => page.evaluate(() => visualViewport.height * visualViewport.scale > document.documentElement.clientHeight - 100));
+      console.log(`     the keyboard left after ${Date.now() - before}ms`);
+      await sleep(600);
+    },
     around: async () => {
       const focus = adb("shell", "dumpsys window | grep -E mCurrentFocus").trim();
       return [focus, ...new Set([...screen().matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((m) => m[1].slice(0, 60)))].slice(0, 25).join(" | ");
