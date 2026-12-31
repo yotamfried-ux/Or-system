@@ -31,6 +31,17 @@ function phone(name, own) {
       await sleep(700);
     },
     path: () => run(() => location.pathname),
+    /** What is below the edge of a low screen is scrolled to first, as a person would. */
+    async tap(selector) {
+      const moved = await run((s) => {
+        const e = document.querySelector(s), b = e.getBoundingClientRect(), v = visualViewport, middle = (b.top + b.bottom) / 2;
+        if (middle + 12 < Math.min(v.offsetTop + v.height, innerHeight) && middle > 0) return false;
+        e.scrollIntoView({ block: "center", behavior: "instant" });
+        return true;
+      }, selector);
+      if (moved) await sleep(600);
+      await own.tap(selector);
+    },
   };
   return self;
 }
