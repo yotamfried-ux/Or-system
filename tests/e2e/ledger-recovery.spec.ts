@@ -4,13 +4,19 @@ import {admin,createAccount,rpc,sql} from "./fixtures";
 import {unfold} from "./coach-ui";
 import {synthetic} from "../../scripts/verify/fixture.mjs";
 
+/** The answer to the next press is lost after the server saved. The result waits until it is lost: a reload in the middle of it
+ *  cancels the request that is being answered, and the browser can be left waiting for both. */
 async function loseCommittedResponse(page:Page) {
+  let lost!:()=>void;
+  const over=new Promise<void>(resolve=>{ lost=resolve; });
   await page.route("**/coach/reports*",async route=>{
     if(!route.request().headers()["next-action"]) return route.continue();
     await route.fetch();
     await route.abort("failed");
     await page.unroute("**/coach/reports*");
+    lost();
   });
+  return ()=>over;
 }
 
 test("a confirmed choice survives search and lost payment and refund responses reconcile after reload",async({page,baseURL})=>{
@@ -49,10 +55,11 @@ test("a confirmed choice survives search and lost payment and refund responses r
   await expect(choice).toHaveValue(rel);
   await page.locator("#pay-amount").fill("123.45");
   await page.locator("#pay-ref").fill(ref);
-  await loseCommittedResponse(page);
+  const paymentLost=await loseCommittedResponse(page);
   await submit.click();
   const ledger=`select count(*),sum(amount_minor) from payment_records where relationship_id='${rel}'`;
   await expect.poll(()=>sql(ledger)).toBe("1|12345");
+  await paymentLost();
   await page.reload();
   await page.getByText("בדיקת מצב הרישום").click();
   await expect(page.getByText(/הפעולה הקודמת כבר נרשמה/)).toBeVisible();
@@ -68,10 +75,11 @@ test("a confirmed choice survives search and lost payment and refund responses r
   await row.getByRole("button",{name:"החזר",exact:true}).click();
   await row.getByLabel("סכום החזר").fill("23.45");
   await row.getByLabel("סיבת החזר").fill("החזר חלקי");
-  await loseCommittedResponse(page);
+  const refundLost=await loseCommittedResponse(page);
   await row.getByText("אישור החזר").click();
   const refunds=`select count(*),sum(r.amount_minor) from payment_refunds r join payment_records p on p.id=r.payment_id where p.relationship_id='${rel}'`;
   await expect.poll(()=>sql(refunds)).toBe("1|2345");
+  await refundLost();
   await page.reload();
   await row.getByRole("button",{name:"החזר",exact:true}).click();
   await row.getByText("בדיקת מצב הרישום").click();
