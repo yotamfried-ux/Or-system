@@ -69,6 +69,8 @@ export async function android() {
   adb("reverse", "tcp:3100", "tcp:3100");
   // A slow runner makes the system itself say "isn't responding" over the page.
   adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");
+  // The emulator sometimes takes this computer's keyboard for one that is plugged into the phone, and then shows none of its own.
+  adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1");
   // Without this Chrome asks for it over the page.
   adb("shell", "pm", "grant", "com.android.chrome", "android.permission.POST_NOTIFICATIONS");
   const [device] = await _android.devices();
