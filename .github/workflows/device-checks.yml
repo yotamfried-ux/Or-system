@@ -134,15 +134,15 @@ jobs:
           set -euo pipefail
           xcrun simctl bootstatus "$IOS_UDID" -b > /dev/null
           # A phone that has just started works on its own affairs. A check then measures the computer and not the app.
-          for _ in {1..48}; do
-            busy="$(sysctl -n vm.loadavg | awk '{print int($2)}')"
-            if [ "$busy" -lt 12 ]; then break; fi
+          # The number of waiting threads (load) stays high with a phone inside, so the time the cores are free is asked.
+          for _ in {1..30}; do
+            free="$(top -l 2 -s 5 -n 0 | awk '/CPU usage/ {v = $7} END {print int(v)}')"
+            if [ "$free" -gt 60 ]; then break; fi
             sleep 10
           done
-          echo "load before the check: $busy"
-          ps -Ao pcpu,comm -r | head -12
+          echo "the cores are free $free% of the time"
           if [ "$PROBE" = true ]; then
-            (for _ in {1..12}; do sleep 60; sysctl -n vm.loadavg; ps -Ao pcpu,comm -r | sed -n 2,7p; done) &
+            (for _ in {1..15}; do sleep 40; top -l 2 -s 3 -n 5 -o cpu -stats cpu,command | tail -8; done) &
             node tests/devices/probe.mjs ios
             exit 0
           fi
