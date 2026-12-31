@@ -181,7 +181,17 @@ export async function ios() {
     type: async (selector, text) => { await call("POST", `${at}/element/${await element(selector)}/value`, { text }); },
     swipe: async (up, velocity = 1800) => { await execute("mobile: swipe", [{ direction: up ? "up" : "down", velocity }]); await sleep(900); },
     shot: async (file) => { writeFileSync(file, Buffer.from(await call("GET", `${at}/screenshot`), "base64")); },
-    hideKeyboard: async () => { await execute("document.activeElement?.blur()"); await sleep(900); },
+    // On a busy Mac the keyboard needs seconds to leave. Whoever measures the screen before that takes the half
+    // that is left for the whole of it, and then waits in vain for the next keyboard to make it smaller.
+    hideKeyboard: async () => {
+      await execute("document.activeElement?.blur()");
+      const until = Date.now() + 60_000;
+      while (!await execute("return visualViewport.height * visualViewport.scale > document.documentElement.clientHeight - 100")) {
+        if (Date.now() > until) throw new Error("Waited 60s for the keyboard to close");
+        await sleep(250);
+      }
+      await sleep(900);
+    },
     around: async () => {
       const source = await outside(() => call("GET", `${at}/source`));
       const words = (text) => [...new Set([...text.matchAll(/type="XCUIElementType(?:Button|Alert|Sheet|StaticText)"[^>]*? label="([^"]+)"/g)].map((m) => m[1].slice(0, 40)))];
