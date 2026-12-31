@@ -5,10 +5,17 @@ const { accounts } = JSON.parse(readFileSync(".review-credentials.local.json", "
 const base = "https://127.0.0.1:3443", p = await phones.ios();
 mkdirSync("test-results/devices", { recursive: true });
 const path = () => p.path();
-for (let i = 0; i < 3; i++) { try { await p.open(`${base}/login`); break; } catch (e) { console.log("open:", e.message.slice(0, 200)); } }
-for (const [f, v] of [["#email", accounts.trainee_noa.email], ["#password", accounts.trainee_noa.password]]) { await p.tap(f); await p.sleep(3000); await p.type(f, v); await p.hideKeyboard(); }
-await p.tap("button[type=submit].auth-submit");
-await p.until("/app", async () => await path() === "/app");
+for (let i = 0; ; i++) {
+  try {
+    await p.open(`${base}/login`);
+    if (await path() === "/login") {
+      for (const [f, v] of [["#email", accounts.trainee_noa.email], ["#password", accounts.trainee_noa.password]]) { await p.tap(f); await p.sleep(4000); await p.type(f, v); await p.hideKeyboard(); }
+      await p.tap("button[type=submit].auth-submit");
+      await p.until("/app", async () => await path() === "/app");
+    }
+    break;
+  } catch (e) { console.log(`     sign-in: ${e.message.slice(0, 200)}`); if (i === 3) throw e; }
+}
 async function chat(name, change) {
   try {
     await p.open(`${base}/app/messages`);
@@ -29,6 +36,14 @@ async function chat(name, change) {
       const s = await p.run(() => { const b = document.querySelector("#chat-body").getBoundingClientRect(); return `top ${Math.round(b.top)} y${Math.round(scrollY)} o${Math.round(visualViewport.offsetTop)} h${Math.round(visualViewport.height)}`; });
       const at = await p.onScreen("#chat-body").catch((e) => ({ top: e.message.slice(0, 80) }));
       console.log(`     ${name} +${wait}: ${s}; phone ${Math.round(at.top)}-${Math.round(at.bottom)} keyboard ${at.seenBottom} ${at.seenBottom && at.bottom > at.seenBottom + 1 ? "HIDDEN" : "seen"}`);
+    }
+    // Can the page bring the field up by itself?
+    for (const [how, act] of [["into view", () => { document.querySelector("#chat-body").scrollIntoView({ block: "center" }); return true; }], ["by 200", () => { scrollBy(0, 200); return true; }]]) {
+      const before = await p.onScreen("#chat-body").catch(() => null);
+      if (!before || before.bottom <= before.seenBottom + 1) break;
+      await p.run(act); await p.sleep(1200);
+      const at = await p.onScreen("#chat-body").catch((e) => ({ top: e.message.slice(0, 80) }));
+      console.log(`       ${how}: phone ${Math.round(at.top)}-${Math.round(at.bottom)}; ${await p.run(() => `y${Math.round(scrollY)} o${Math.round(visualViewport.offsetTop)} max${document.documentElement.scrollHeight - innerHeight}`)}`);
     }
     console.log(`       ${(await p.run(() => window.__log)).join(" | ").slice(0, 1800)}`);
     await p.shot(`test-results/devices/${name}.png`);

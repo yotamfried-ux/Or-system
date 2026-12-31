@@ -7,6 +7,9 @@ on:
       probe:
         type: boolean
         default: false
+      mac:
+        type: string
+        default: macos-26-intel
   schedule:
     - cron: '17 2 * * 0'
   pull_request:
@@ -23,7 +26,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: device-checks-${{ github.ref }}
+  group: device-checks-${{ github.ref }}-${{ inputs.mac }}
   cancel-in-progress: true
 
 jobs:
@@ -70,7 +73,7 @@ jobs:
 
   iphone:
     # The Intel machines: for two days no Arm machine was free, and the job was cancelled before it began. The simulator is the same.
-    runs-on: macos-26-intel
+    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
     timeout-minutes: 60
     env:
       DEVICE_OUT: test-results/devices
@@ -137,10 +140,16 @@ jobs:
             sleep 10
           done
           echo "load before the check: $busy"
+          ps -Ao pcpu,comm -r | head -12
+          if [ "$PROBE" = true ]; then
+            (for _ in {1..12}; do sleep 60; sysctl -n vm.loadavg; ps -Ao pcpu,comm -r | sed -n 2,7p; done) &
+            node tests/devices/probe.mjs ios
+            exit 0
+          fi
           xcrun simctl io "$IOS_UDID" recordVideo --codec=h264 --force test-results/devices/iphone.mp4 > /dev/null 2>&1 &
           video=$!
           status=0
-          if [ "$PROBE" = true ]; then node tests/devices/probe.mjs || status=$?; else node tests/devices/run.mjs ios || status=$?; fi
+          node tests/devices/run.mjs ios || status=$?
           kill -INT "$video" || true
           wait "$video" || true
           cat "$RUNNER_TEMP/tls/log"
