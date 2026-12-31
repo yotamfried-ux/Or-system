@@ -126,10 +126,13 @@ export async function android() {
     swipe: async (up, speed = 220) => { adb("shell", "input", "swipe", String(w / 2), String(h * (up ? 0.75 : 0.35)), String(w / 2), String(h * (up ? 0.35 : 0.75)), String(speed)); await sleep(900); },
     shot: async (file) => { writeFileSync(file, await device.screenshot()); },
     hideKeyboard: async () => {
-      adb("shell", "input", "keyevent", "111");
-      const before = Date.now();
-      await until("the keyboard to leave", () => page.evaluate(() => visualViewport.height * visualViewport.scale > document.documentElement.clientHeight - 100));
-      console.log(`     the keyboard left after ${Date.now() - before}ms`);
+      const left = () => page.evaluate(() => visualViewport.height * visualViewport.scale > document.documentElement.clientHeight - 100);
+      // The first press can go to something small of the phone that lies over the keyboard, such as its offer of a password.
+      for (let press = 1; ; press++) {
+        adb("shell", "input", "keyevent", "111");
+        if (await until("the keyboard to leave", left, 5_000).catch((error) => { if (press === 3) throw error; })) break;
+        console.log(`     the keyboard stayed after press ${press}: ${adb("shell", "dumpsys window | grep -E 'mCurrentFocus|mImeShowing'").trim().replace(/\s+/g, " ")}`);
+      }
       await sleep(600);
     },
     around: async () => {
