@@ -126,7 +126,7 @@ Built and working. Each has a sensible default that nobody has approved yet, so 
 
 | # | Requirement | What she asked for (2026-12-30, voice message and screenshot) | State |
 |---|---|---|---|
-| C1 | R11 | RPE on the main screen of building a program, beside sets, repetitions, rest and the note, each time she builds one. | Built and checked locally on 2026-12-30. **Not live:** it waits for the owner's approval, and the checks on GitHub had not run when this was written. |
+| C1 | R11 | RPE on the main screen of building a program, beside sets, repetitions, rest and the note, each time she builds one. | Built and checked locally on 2026-12-30. **Not live:** it waits for the owner's approval. |
 
 **C1, what was built** in `src/app/(coach)/coach/programs/for/[id]/`:
 
