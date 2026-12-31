@@ -127,11 +127,11 @@ export async function android() {
     shot: async (file) => { writeFileSync(file, await device.screenshot()); },
     hideKeyboard: async () => {
       const left = () => page.evaluate(() => visualViewport.height * visualViewport.scale > document.documentElement.clientHeight - 100);
-      // The first press can go to something small of the phone that lies over the keyboard, such as its offer of a password.
-      for (let press = 1; ; press++) {
-        adb("shell", "input", "keyevent", "111");
-        if (await until("the keyboard to leave", left, 5_000).catch((error) => { if (press === 3) throw error; })) break;
-        console.log(`     the keyboard stayed after press ${press}: ${adb("shell", "dumpsys window | grep -E 'mCurrentFocus|mImeShowing'").trim().replace(/\s+/g, " ")}`);
+      // The back button, as a person closes it. "Escape" of a computer's keyboard often left it open over the password.
+      // Pressed only while the keyboard is there: without one it leaves the page.
+      for (let press = 1; !(await left()); press++) {
+        adb("shell", "input", "keyevent", "KEYCODE_BACK");
+        await until("the keyboard to leave", left, 5_000).catch((error) => { if (press === 3) throw error; console.log(`     the keyboard stayed after press ${press}`); });
       }
       await sleep(600);
     },
