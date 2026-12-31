@@ -101,7 +101,7 @@ function Editor({target}:{target:Target}) {
         onChange={e=>{ setChoice(null); picker.input.onChange(e); }}/></label>
       {picker.controls}
       <label className="field">תרגיל להוספה
-        <select className="input" value={choice?.id ?? ""} required disabled={busy}
+        <select className="select" value={choice?.id ?? ""} required disabled={busy}
           onChange={e=>setChoice(picker.items.find(item=>item.id===e.target.value) ?? null)}>
           <option value="">בחירת תרגיל</option>
           {picker.items.filter(item=>kind==="bonus"||item.id!==id).map(item=>
