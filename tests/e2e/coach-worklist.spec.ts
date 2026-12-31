@@ -122,7 +122,7 @@ test("a privacy request waits on the home page, and its page is reached from the
   sql(`insert into privacy_requests(id,requester_id,kind,details) values(gen_random_uuid(),'${trainee.id}','export','בדיקה')`);
   await login(page, coach);
   await page.goto("/coach");
-  await page.getByRole("link", { name: /פרטיות/ }).click();
+  await page.locator("#queue").getByRole("link", { name: /פרטיות/ }).click();
   await expect(page).toHaveURL(/\/coach\/settings\/privacy$/);
   await expect(page.getByRole("heading", { level: 1, name: "בקשות פרטיות" })).toBeVisible();
 });
