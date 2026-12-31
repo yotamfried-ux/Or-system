@@ -25,15 +25,33 @@ const hitAtCentre = (s: string) => {
   return `covered by ${String(hit?.className || hit?.tagName).split(" ")[0]} ${faces.join(" ")}`;
 };
 
-/** Wait for `sel` to take the tap. A failure also says whether it recovered on its own three seconds later. */
+/**
+ * Wait for `sel` to take the tap: three seconds, and at least sixty painted frames. The Linux WebKit build draws without a graphics card and can
+ * stop painting for seconds on a busy machine; a turn that was never painted says nothing about the card. A side that stays dead while the page is
+ * being painted still fails after three seconds, and a page that does not paint fails after twenty. A failure also says whether it recovered later.
+ */
 async function expectTappable(page: Page, sel: string) {
-  let last = "";
-  try { await expect.poll(async () => (last = await page.evaluate(hitAtCentre, sel)), { timeout: 3_000 }).toBe("ok"); }
-  catch (error) {
-    if (page.isClosed() || !last || last === "ok") throw error;
-    await page.waitForTimeout(3_000);
-    throw new Error(`Timeout 3000ms: ${last}; later: ${await page.evaluate(hitAtCentre, sel)}`, { cause: error });
+  const painted = await page.evaluateHandle(() => {
+    const count = { frames: 0, stop: false };
+    const next = () => { count.frames++; if (!count.stop) requestAnimationFrame(next); };
+    requestAnimationFrame(next);
+    return count;
+  });
+  const started = Date.now();
+  let last = "", frames = 0;
+  for (;;) {
+    // The frames are read before the card, so that the last look is never older than the frames it is judged by.
+    frames = await painted.evaluate((count) => count.frames);
+    const waited = Date.now() - started;
+    last = await page.evaluate(hitAtCentre, sel);
+    if (last === "ok" || (waited >= 3_000 && frames >= 60) || waited >= 20_000) break;
+    await page.waitForTimeout(100);
   }
+  await painted.evaluate((count) => { count.stop = true; });
+  if (last === "ok") return;
+  const waited = Date.now() - started;
+  await page.waitForTimeout(3_000);
+  throw new Error(`Not tappable after ${waited}ms and ${frames} frames: ${last}; later: ${await page.evaluate(hitAtCentre, sel)}`);
 }
 
 async function motion(page: Page) {
