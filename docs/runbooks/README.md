@@ -2,6 +2,7 @@
 
 - [Mail & Auth Emails (`auth.email_outbox`)](mail-and-auth-emails.md)
 - [Demo site](demo-site.md)
+- [Full check in the browser, as a coach and as a trainee](user-journey-qa.md)
 - [Checks on simulated phones](device-checks.md)
 - [Open cloud gaps](open-cloud-gaps.md)
 - [Scheduled Jobs & Cloud Scheduler](jobs-and-scheduler.md)

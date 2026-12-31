@@ -26,7 +26,7 @@ export function useAutosave<T>(initial: T, save: (next: T, saved: T) => Promise<
   const offer = useUndo();
   const [value, show] = useState(initial);
   const [error, setError] = useState("");
-  const saved = useRef(initial);
+  const saved = useRef(initial), earlier = useRef(initial);
   const line = useRef<Promise<unknown>>(Promise.resolve());
   const store = async (next: T): Promise<ActionResult<T>> => {
     const r = await attempt(() => save(next, saved.current));
@@ -41,8 +41,11 @@ export function useAutosave<T>(initial: T, save: (next: T, saved: T) => Promise<
       const r = await store(next);
       if (!r.ok) { show(before); setError(r.message); return false; }
       show(r.data);
+      earlier.current = before;
       offer({ text: "נשמר", undo: async () => {
-        const back = await store(before);
+        // A choice that is still on its way is the last one, although the line on the screen is about the one before it.
+        await line.current;
+        const back = await store(earlier.current);
         if (!back.ok) return back;
         show(back.data);
         return { ok: true, data: null };

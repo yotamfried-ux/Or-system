@@ -121,8 +121,9 @@ test("the calendar warns about a double booking, and a weekly series moves and c
   await expect(dialog).toHaveCount(0);
   expect(times()).toBe("10:00p,12:30c,12:30c,12:30c");
   await page.locator(".undo-bar").getByRole("button", { name: "ביטול", exact: true }).click();
+  // The hour may still be drawn from before the cancellation, so the saved state is what is waited for.
+  await expect.poll(times).toBe("10:00p,12:30p,12:30p,12:30p");
   await expect(item).toHaveCount(1);
-  expect(times()).toBe("10:00p,12:30p,12:30p,12:30p");
 });
 
 test("a trainee without a program is booked at once, with the way to give her one", async ({ page }) => {

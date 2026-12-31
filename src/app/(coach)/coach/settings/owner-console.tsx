@@ -30,7 +30,7 @@ export async function PrivacyQueue({current}:{current?:string}) {
       <summary>{r.name} · {r.kind} · {stateNames[r.state]} · {r.created.slice(0,10)}</summary>
       <p>{r.details}</p><p>{r.reason}</p>
       {["submitted","in_review","approved"].includes(r.state)&&<ConsoleForm action="privacy" id={r.id} label="רישום החלטה">
-        <label>החלטה<select name="decision" className="input" required defaultValue="">
+        <label>החלטה<select name="decision" className="select" required defaultValue="">
           <option value="">בחירה</option>
           {r.state==="submitted"&&<option value="in_review">העברה לבדיקה</option>}
           {r.state==="approved"?<option value="fulfilled">הטיפול הושלם בפועל</option>:<>

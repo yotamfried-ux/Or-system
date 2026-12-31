@@ -31,6 +31,17 @@ function phone(name, own) {
       await sleep(700);
     },
     path: () => run(() => location.pathname),
+    /** What is below the edge of a low screen is scrolled to first, as a person would. */
+    async tap(selector) {
+      const moved = await run((s) => {
+        const e = document.querySelector(s), b = e.getBoundingClientRect(), v = visualViewport, middle = (b.top + b.bottom) / 2;
+        if (middle + 12 < Math.min(v.offsetTop + v.height, innerHeight) && middle > 0) return false;
+        e.scrollIntoView({ block: "center", behavior: "instant" });
+        return true;
+      }, selector);
+      if (moved) await sleep(600);
+      await own.tap(selector);
+    },
   };
   return self;
 }
@@ -69,6 +80,8 @@ export async function android() {
   adb("reverse", "tcp:3100", "tcp:3100");
   // A slow runner makes the system itself say "isn't responding" over the page.
   adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");
+  // The emulator sometimes takes this computer's keyboard for one that is plugged into the phone, and then shows none of its own.
+  adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1");
   // Without this Chrome asks for it over the page.
   adb("shell", "pm", "grant", "com.android.chrome", "android.permission.POST_NOTIFICATIONS");
   const [device] = await _android.devices();
@@ -181,7 +194,17 @@ export async function ios() {
     type: async (selector, text) => { await call("POST", `${at}/element/${await element(selector)}/value`, { text }); },
     swipe: async (up, velocity = 1800) => { await execute("mobile: swipe", [{ direction: up ? "up" : "down", velocity }]); await sleep(900); },
     shot: async (file) => { writeFileSync(file, Buffer.from(await call("GET", `${at}/screenshot`), "base64")); },
-    hideKeyboard: async () => { await execute("document.activeElement?.blur()"); await sleep(900); },
+    // On a busy Mac the keyboard needs seconds to leave. Whoever measures the screen before that takes the half
+    // that is left for the whole of it, and then waits in vain for the next keyboard to make it smaller.
+    hideKeyboard: async () => {
+      await execute("document.activeElement?.blur()");
+      const until = Date.now() + 60_000;
+      while (!await execute("return visualViewport.height * visualViewport.scale > document.documentElement.clientHeight - 100")) {
+        if (Date.now() > until) throw new Error("Waited 60s for the keyboard to close");
+        await sleep(250);
+      }
+      await sleep(900);
+    },
     around: async () => {
       const source = await outside(() => call("GET", `${at}/source`));
       const words = (text) => [...new Set([...text.matchAll(/type="XCUIElementType(?:Button|Alert|Sheet|StaticText)"[^>]*? label="([^"]+)"/g)].map((m) => m[1].slice(0, 40)))];

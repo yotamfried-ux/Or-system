@@ -1,6 +1,7 @@
 // The app on a simulated phone: `node tests/devices/run.mjs android|ios|trial`.
 // Needs the app on port 3100 with `npm run review:seed` data (tests/devices/stack.sh). See docs/runbooks/device-checks.md.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpus, loadavg } from "node:os";
 import * as phones from "./phones.mjs";
 import { audit, place, watch, watched } from "./checks.mjs";
 
@@ -31,6 +32,13 @@ const look = async (fault) => { for (const f of await p.run(audit)) fault(f); };
 const visit = async (who, path, fault) => { await p.open(site[who] + path); const at = await p.path(); if (at !== path.split("?")[0]) fault(`${at} opened in place of ${path}`); };
 const page = (who, path) => step(`${who} ${path.replaceAll(/[0-9a-f-]{36}/g, "id")}`, async (fault) => { await visit(who, path, fault); await look(fault); });
 
+/** The same, with everything that folds opened, so that every field on the page is looked at. */
+const forms = (who, path) => step(`${who} fields of ${path.replaceAll(/[0-9a-f-]{36}/g, "id")}`, async (fault) => {
+  await visit(who, path, fault);
+  await p.run(() => { for (const d of document.querySelectorAll("main details")) d.open = true; });
+  await look(fault);
+});
+
 /** Sees that the element is between the top of the screen and the keyboard. While its keyboard is open Safari's
  *  own numbers put a field that is in plain sight above what is visible, so on the iPhone the phone is asked where things are. */
 async function inSight(selector, name, fault) {
@@ -42,9 +50,31 @@ async function inSight(selector, name, fault) {
 /** Tap a field, wait for the keyboard, and see that the field stays in sight and the page is not enlarged. */
 async function focus(selector, fault) {
   const before = await p.run(place, selector);
-  await p.tap(selector);
-  await p.until(`${selector} to take the focus`, async () => (await p.run(place, selector))?.focused, 20_000);
-  if (kind !== "trial") await p.until("the keyboard to open", async () => (await p.run(place, selector)).seen < before.seen - 100, 20_000);
+  // The page itself notes when the finger, the focus and the keyboard came, and how long it stood still. The phone and
+  // this computer share one clock, so a late keyboard can be told from a page that did not answer.
+  await p.run(() => {
+    window.__came?.stop();
+    const came = window.__came = { finger: 0, focus: 0, keyboard: 0, still: 0 }, high = visualViewport.height, off = new AbortController();
+    const note = (target, event, key, when = () => true) => target.addEventListener(event, () => { if (when()) came[key] = Date.now(); }, { capture: true, signal: off.signal });
+    // The finger that brought the focus, and not the measuring tap before it.
+    note(window, "pointerup", "finger", () => !came.focus); note(window, "focusin", "focus", () => !came.focus);
+    note(visualViewport, "resize", "keyboard", () => !came.keyboard && visualViewport.height < high - 100);
+    let last = Date.now();
+    const beat = setInterval(() => { const now = Date.now(); came.still = Math.max(came.still, now - last); last = now; }, 100);
+    came.stop = () => { off.abort(); clearInterval(beat); };
+    return true;
+  });
+  const from = Date.now(), waited = [];
+  const mark = async (name, work) => { const began = Date.now(); try { return await work(); } finally { waited.push(`${name} ${began - from}-${Date.now() - from}`); } };
+  try {
+    await mark("tap", () => p.tap(selector));
+    await mark("focus", () => p.until(`${selector} to take the focus`, async () => (await p.run(place, selector))?.focused, 20_000));
+    if (kind !== "trial") await mark("keyboard", () => p.until("the keyboard to open", async () => (await p.run(place, selector)).seen < before.seen - 100, 20_000));
+  } finally {
+    const came = await p.run(() => { const { finger, focus, keyboard, still, stop } = window.__came; stop(); return { finger, focus, keyboard, still, seen: visualViewport.height }; }).catch(() => null);
+    const at = (t) => t ? `${t - from}` : "never";
+    console.log(`     ${selector}, ms from the start: asked ${waited.join(", ")}; the page got finger ${came && at(came.finger)}, focus ${came && at(came.focus)}, keyboard ${came && at(came.keyboard)}, stood still ${came?.still}; visible ${Math.round(before.seen)} -> ${Math.round(came?.seen)}; load ${loadavg()[0].toFixed(1)} on ${cpus().length} cores`);
+  }
   await p.sleep(900);
   const now = await p.run(place, selector);
   if (Math.abs(now.scale - 1) > 0.01) fault(`the page was enlarged ${now.scale.toFixed(2)} times on focus`);
@@ -137,6 +167,7 @@ try {
   await signIn("trainee", accounts.trainee_noa, "/app");
   await menu("trainee", "/app");
   for (const path of ["/app/program", "/app/progress", "/app/groups", "/app/account"]) await page("trainee", path);
+  for (const path of ["/app/progress?part=entry", "/app/program"]) await forms("trainee", path);
   await chat("trainee", "/app/messages");
 
   await signIn("coach", accounts.owner, "/coach");
@@ -144,6 +175,7 @@ try {
   const client = relationships.noa;
   for (const path of ["/coach/calendar?way=online", `/coach/clients/${client}?tab=training`, `/coach/clients/${client}?tab=tracking`,
     `/coach/programs/for/${client}`, "/coach/programs/exercises", "/coach/progress", "/coach/reports", "/coach/settings"]) await page("coach", path);
+  for (const path of [`/coach/calendar?rel=${client}`, `/coach/clients/${client}?tab=membership`, "/coach/settings/hours", "/coach/settings/closed", "/coach/settings/tracking", "/coach/settings/prices", "/coach/reports"]) await forms("coach", path);
   await chat("coach", `/coach/messages/${client}`);
 } finally { await p.close().catch(() => {}); }
 

@@ -24,12 +24,19 @@
 .ct-inv { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--bubble-shadow); color: var(--ink); text-decoration: none; }
 .ct-inv b { flex: 1; font-weight: 600; } .ct-inv .num { font-size: 22px; font-weight: 700; }
 @media (hover: hover) { .ct-inv:hover { background: var(--surface-2); } }
+.ct-side { display: grid; gap: 14px; }
+.ct-new ul { list-style: none; margin: 0; padding: 0; }
+.ct-new li + li { border-top: 1px solid var(--line); }
+.ct-new li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 0; color: var(--ink); text-decoration: none; }
+.ct-new b { overflow-wrap: anywhere; } .ct-new svg { grid-row: 1 / span 2; grid-column: 2; }
+.ct-new span { grid-column: 1; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+@media (hover: hover) { .ct-new li a:hover b { text-decoration: underline; } }
 .ct-go { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration-color: var(--line-strong); }
 @media (min-width: 700px) { .dash { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dash__tile { padding: 18px; } .dash__tile > b { font-size: 44px; } }
 /* The list and the week side by side. */
 @media (min-width: 1180px) {
   .ct-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; } .ct-cols > .dash { grid-column: 1 / -1; }
-  .ct-cols { grid-template-rows: auto auto 1fr; } .ct-cols > .dash__list { grid-column: 1; grid-row: 2 / span 2; } .ct-cols > .ct-inv { grid-column: 2; grid-row: 2; } .ct-cols > #week { grid-column: 2; grid-row: 3; }
+  .ct-cols { grid-template-rows: auto auto 1fr; } .ct-cols > .dash__list { grid-column: 1; grid-row: 2 / span 2; } .ct-cols > .ct-side { grid-column: 2; grid-row: 2; } .ct-cols > #week { grid-column: 2; grid-row: 3; }
   .ct-cols .wm { min-width: 0; font-size: 14px; } .ct-cols .wm th, .ct-cols .wm td { padding: 7px 2px; } .ct-cols .wm-cell { width: 22px; height: 22px; }
 }
 /* Week matrix (trainee × day). On phones the table scrolls sideways with the names pinned. */

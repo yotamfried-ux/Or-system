@@ -170,7 +170,7 @@ export function RecordPaymentForm({
               </button>
             </div>
             <label htmlFor="pay-client">מתאמנת</label>
-            <select id="pay-client" className="input" value={relationshipId} disabled={searching} onChange={(e)=>{setSelected(choices.find(c=>c.relationship_id===e.target.value) ?? null);setMsg(null);}} required>
+            <select id="pay-client" className="select" value={relationshipId} disabled={searching} onChange={(e)=>{setSelected(choices.find(c=>c.relationship_id===e.target.value) ?? null);setMsg(null);}} required>
               <option value="">בחירת מתאמנת</option>
               {choices.map((c) => (
                 <option key={c.relationship_id} value={c.relationship_id}>

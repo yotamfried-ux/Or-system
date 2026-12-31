@@ -6,6 +6,8 @@ It runs weekly, on pull requests that change the public pages, sign-in, the menu
 
 - `tests/devices/run.mjs` is the list of steps, `checks.mjs` what is looked for on each page, `phones.mjs` the two phones, `stack.sh` the app with its data, `tls.*` the https address that Safari needs to keep a sign-in.
 - The run's page lists every step. Its artifact holds a screenshot of each step, and a video of the iPhone, for seven days.
+- For every field that is tapped, the log says when the finger, the focus and the keyboard reached the page, how long the page stood still, how long the test tool took to answer, and how busy the computer was. A late keyboard can so be told from a page that did not answer.
+- The iPhone starts after the app is built and the test tool installed, and the check waits (a few minutes at most) until most of its time is free. Started together, the first start of the phone and the build took the whole time of each other.
 - `node tests/devices/run.mjs trial` tries the steps in a desktop Chrome against an app on port 3100, to work on the checks themselves.
 
 It does not gate a merge or a release. A failure still needs an answer: a fault in the app is fixed, never excused by the simulator without proof.

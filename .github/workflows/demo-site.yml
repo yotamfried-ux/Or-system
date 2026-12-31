@@ -6,12 +6,15 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "update (keeps the demo data) | clean (removes the invented people only) | errors (why pages failed) | reset (erases everything and starts again)"
+        description: "update (keeps the demo data) | clean (removes the invented people only) | testers (a test coach with a connected test trainee) | errors (why pages failed) | reset (erases everything and starts again)"
         type: choice
-        options: [update, clean, errors, reset]
+        options: [update, clean, testers, errors, reset]
         default: update
       coach_hash:
-        description: "reset only: password hash for the demo coach (src/server/credentials.mjs)"
+        description: "reset: password hash for the demo coach. testers: for the test coach (src/server/credentials.mjs)"
+        default: ""
+      trainee_hash:
+        description: "testers only: password hash for the test trainee"
         default: ""
 
 concurrency:
@@ -37,6 +40,7 @@ jobs:
       DEMO_URL: https://or-review-staging-dtghxha5oq-uc.a.run.app
       ACTION: ${{ inputs.action }}
       COACH_HASH: ${{ inputs.coach_hash }}
+      TRAINEE_HASH: ${{ inputs.trainee_hash }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:

@@ -14,7 +14,7 @@
 .set-card > * { min-width: 0; }
 .set-card h2 { font-size: 20px; font-weight: 700; }
 .set-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
-.set-pair .input, .set-pair .select { padding-inline: 10px; min-width: 0; }
+.set-pair .input, .set-pair .select { padding-inline-start: 10px; min-width: 0; } .set-pair .input { padding-inline-end: 10px; }
 .set-label { font-weight: 600; font-size: 15px; }
 .set-rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
 .lead-box { display: grid; gap: 20px; }
