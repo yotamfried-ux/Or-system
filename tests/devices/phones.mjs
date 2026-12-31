@@ -23,9 +23,11 @@ function phone(name, own) {
   const self = {
     ...own, name, run, sleep, until,
     async open(url, ms = patience) {
+      // Safari can name the new address while the page before it is still there, whole and loaded. The mark goes away with that page.
+      await run(() => { window.__before = true; return true; }).catch(() => null);
       await own.go(url);
-      await until(`${url} to load`, () => run(() => document.readyState === "complete" && !!document.querySelector("h1") && !document.querySelector("[aria-busy=true]")), ms).catch(async (error) => {
-        const state = await run(() => `${document.readyState}, title: ${document.querySelector("h1")?.textContent ?? "none"}, busy: ${document.querySelector("[aria-busy=true]")?.className ?? "none"}, not here yet: ${[...document.images].filter((i) => !i.complete).map((i) => i.currentSrc || i.src).join(" ")}`).catch((e) => `no answer (${e.message.slice(0, 120)})`);
+      await until(`${url} to load`, () => run(() => !window.__before && document.readyState === "complete" && !!document.querySelector("h1") && !document.querySelector("[aria-busy=true]")), ms).catch(async (error) => {
+        const state = await run(() => `${window.__before ? "still the page before, " : ""}${document.readyState}, title: ${document.querySelector("h1")?.textContent ?? "none"}, busy: ${document.querySelector("[aria-busy=true]")?.className ?? "none"}, not here yet: ${[...document.images].filter((i) => !i.complete).map((i) => i.currentSrc || i.src).join(" ")}`).catch((e) => `no answer (${e.message.slice(0, 120)})`);
         throw new Error(`${error.message}: ${state}`);
       });
       await sleep(700);
