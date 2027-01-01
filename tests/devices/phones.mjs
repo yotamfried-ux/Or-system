@@ -72,7 +72,8 @@ async function aim(run, tapAt, clear, x, y, selector) {
       document.getElementById("measuring-tap")?.remove();
       const sheet = document.createElement("div");
       sheet.id = "measuring-tap";
-      sheet.style.cssText = "position:fixed;inset:0;z-index:2147483647";
+      // An open window makes the rest of the page deaf to fingers, and the sheet with it. The tap would then press the window itself.
+      sheet.style.cssText = "position:fixed;inset:0;z-index:2147483647;pointer-events:auto";
       window.__tap = null;
       // The page must not notice it: a tap beside an open menu closes the menu.
       sheet.addEventListener("pointerdown", (e) => { e.stopPropagation(); window.__tap = { x: e.clientX, y: e.clientY }; });

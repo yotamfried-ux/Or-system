@@ -25,7 +25,8 @@ function dayLabel(key: string) {
 export function ChatThread({ notice=null,relationshipId, messages, otherName, path, earlier, later, browsing, attached = [] }: {/** Chosen before the page opened, for an answer about one thing. */ attached?: Mention[]; notice?:CollectionNotice|null; earlier?:string;later?:string;browsing?:boolean; relationshipId: string; messages: Msg[]; otherName: string; path: string }) {
   const router = useRouter(); const [pending, start] = useTransition();
   const [chosen, setChosen] = useState<Mention[]>(attached);
-  const [draft, setDraft] = useState(""); const [err, setErr] = useState<string | null>(null);
+  const [draft, setDraft] = useState(""); const [err, setErr] = useState<{ title: string } | null>(null);
+  const retry = useRef<HTMLButtonElement>(null);
   // The id belongs to one text with its attachments. Sending the same message again never duplicates it; an edited text is another message.
   const [attemptOf, setAttemptOf] = useState<{ id: string; text: string } | null>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -48,7 +49,6 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
   }, [newest, relationshipId]);
   const send = () => {
     if (pending || !draft.trim()) return;
-    setErr(null);
     const text = draft.trim();
     const refs = chosen.map(({ kind, id }) => ({ kind, id })), whole = JSON.stringify([text, refs]);
     const sending = attemptOf?.text === whole ? attemptOf : { id: crypto.randomUUID(), text: whole };
@@ -56,13 +56,14 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
     start(async () => {
       try {
         const result = await sendMessage(relationshipId, sending.id, text, refs);
-        if (!result.ok) return setErr(result.message);
-        setDraft(""); setChosen([]);
+        if (!result.ok) return setErr({ title: result.message });
+        if (retry.current && document.activeElement === retry.current) document.getElementById("chat-body")?.focus({ preventScroll: true });
+        setErr(null); setDraft(""); setChosen([]);
         setAttemptOf(null);
         if (browsing || asked) router.replace(path);
         else router.refresh();
       } catch {
-        setErr("לא התקבל אישור מהשרת.");
+        setErr({ title: "אין אישור שההודעה נשלחה" });
       }
     });
   };
@@ -91,15 +92,17 @@ export function ChatThread({ notice=null,relationshipId, messages, otherName, pa
         </li>}
       </ol>
       <Notice notice={notice}><form className="chat__form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+        {/* It stays while the message is sent again, so the writing line does not jump. A new object each time, so a second failure is said again. */}
+        {err && <div className="chat__err"><div role="alert">{!pending && <><b>{err.title}</b><span>הטקסט נשמר כאן.</span></>}{pending && <span>שולחים שוב…</span>}</div>
+          <button ref={retry} type="button" className="btn btn--sm btn--primary" aria-disabled={pending || !draft.trim()} onClick={send}>שליחה חוזרת</button></div>}
         {chosen.length > 0 && <ul className="chat__chosen" aria-label="מצורף להודעה">{chosen.map((x) => <li key={x.kind + x.id}>
           <button type="button" className="chat__ref" disabled={pending} onClick={() => setChosen(chosen.filter((c) => c !== x))}><MentionText x={x} /><Icon name="x" size={16} /><span className="sr-only">הסרה</span></button></li>)}</ul>}
         <MentionPicker relationshipId={relationshipId} chosen={chosen} onChange={setChosen} disabled={pending} />
         <label htmlFor="chat-body" className="sr-only">הודעה ל{otherName}</label>
-        <textarea id="chat-body" className="chat__input" rows={1} readOnly={pending} maxLength={4000} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chosen.some((x) => x.kind === "note") ? "תשובה להערה" : "כתיבת הודעה"}
+        <textarea id="chat-body" className="chat__input" rows={1} readOnly={pending} maxLength={4000} value={draft} onChange={(e) => { setDraft(e.target.value); setErr(null); }} placeholder={chosen.some((x) => x.kind === "note") ? "תשובה להערה" : "כתיבת הודעה"}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
         <button className="chat__send" disabled={pending || !draft.trim()} aria-label={pending ? "שולחים…" : "שליחה"}><Icon name="send" /></button>
         {draft.length >= 4000 && <p role="status" className="chat__limit meta">הגעת לאורך המרבי, 4,000 תווים. אפשר להמשיך בהודעה נוספת.</p>}
-        {err && <p role="alert" className="chat__err">{err} הטיוטה נשמרה כאן. אפשר לנסות שוב.</p>}
       </form>
       <p className="chat__hint meta">Enter לשליחה · Shift+Enter לשורה חדשה</p></Notice>
     </div>

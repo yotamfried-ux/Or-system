@@ -59,13 +59,21 @@ describe("one round of measuring", () => {
     expect([later.steps, later.extra, openSteps(later, ["waist"])]).toEqual([STEPS, false, ["abdomen", "hips", "thigh", "arm"]]);
     expect(firstStep(later, ["waist"])).toBe(3);
     expect(firstStep(later, [], "hips")).toBe(4);
-    expect(stepAfter(later, 0)).toBe(2);
-    expect(stepAfter(later, 6)).toBeNull();
+    expect(stepAfter(later, 0, [])).toBe(2);
+    expect(stepAfter(later, 6, ["waist", "abdomen", "hips", "thigh"])).toBeNull();
+  });
+  it("after a jump ahead it comes back to what is still open", () => {
+    const round = roundOf(["weight", "circumferences"], undefined);
+    expect(stepAfter(round, 5, ["weight", "chest"])).toBe(6);
+    expect(stepAfter(round, 6, ["weight", "chest", "thigh"])).toBe(2);
+    expect(stepAfter(round, 2, ["weight", "chest", "thigh", "arm", "abdomen", "hips"])).toBeNull();
+    // A round that nobody was asked for ends too, when everything in it was handled.
+    expect(stepAfter(roundOf([], undefined), 6, STEPS.slice(0, 6))).toBeNull();
   });
   it("a weight alone does not open the tape, and a finished day is finished", () => {
     expect(roundOf([], row(64)).extra).toBe(true);
     const full = roundOf([], row(64, Object.fromEntries(tape.map((k) => [k, 50]))));
-    expect([full.extra, full.steps, openSteps(full, []), firstStep(full, []), stepAfter(full, 0)]).toEqual([true, STEPS, [], 0, 1]);
+    expect([full.extra, full.steps, openSteps(full, []), firstStep(full, []), stepAfter(full, 0, [])]).toEqual([true, STEPS, [], 0, 1]);
   });
   it("offers everything when nothing is due, without reminders, and by request", () => {
     expect(roundOf([], undefined)).toEqual({ steps: STEPS, saved: [], extra: true });

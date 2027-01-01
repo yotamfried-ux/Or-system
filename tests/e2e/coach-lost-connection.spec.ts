@@ -73,7 +73,7 @@ test("a lost answer in a conversation: the same text is not repeated, a correcte
   const { coach, relationshipId: id } = await coachAndTrainee();
   await login(page, coach);
   await page.goto("/coach/messages/" + id);
-  const box = page.locator("#chat-body"), send = page.getByRole("button", { name: "שליחה" });
+  const box = page.locator("#chat-body"), send = page.getByRole("button", { name: "שליחה", exact: true });
   const url = "**/coach/messages/" + id;
   const loseOne = () => page.route(url, async (route) => {
     if (route.request().method() !== "POST" || !(route.request().postData() ?? "").includes("אימון")) return route.fallback();

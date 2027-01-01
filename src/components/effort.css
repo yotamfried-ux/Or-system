@@ -1,0 +1,5 @@
+.effort-scale { list-style: none; margin: 12px 0; padding: 0; }
+.effort-scale li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; font-size: 15px; }
+.effort-scale b { font-size: 18px; text-align: center; }
+.effort-scale .is-on { background: var(--hi); font-weight: 600; }
+.effort-ask { border: 0; background: none; padding: 10px 0; min-height: 44px; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

@@ -53,11 +53,11 @@ test("a workout and an exercise are chosen in the conversation and open for both
   // Without an answer the text and the choice stay, and a second press does not duplicate.
   await page.locator("#chat-body").fill("שימי לב לזה היום");
   await page.context().setOffline(true);
-  await page.getByRole("button", { name: "שליחה" }).click();
+  await page.getByRole("button", { name: "שליחה", exact: true }).click();
   await expect(page.locator(".chat__err")).toBeVisible();
   await expect(attached.getByRole("listitem")).toHaveCount(2);
   await page.context().setOffline(false);
-  await page.getByRole("button", { name: "שליחה" }).click();
+  await page.getByRole("button", { name: "שליחה", exact: true }).click();
   const sent = page.locator(".chat__msg.is-mine");
   await expect(sent).toHaveCount(1);
   await expect(attached).toHaveCount(0);

@@ -107,3 +107,7 @@
 .wk-note { margin-top: 12px; }
 .wk-rec__ask { justify-self: start; }
 .wk-from { display: flex; gap: 8px; margin: 10px 0 4px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); overflow-wrap: anywhere; } .wk-from svg { flex: none; margin-top: 4px; }
+.wk-effort { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 10px; padding: 8px 14px; border: 0; border-radius: 16px; background: var(--sky); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.35; text-align: start; text-wrap: pretty; cursor: pointer; }
+.wk-effort > span:first-child { flex: 1; min-width: 0; } .wk-effort b { white-space: nowrap; }
+.wk-effort i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid currentColor; border-radius: 50%; font-style: normal; font-weight: 700; }
+@media (hover: hover) { .wk-effort:hover { background: var(--mid); } }
