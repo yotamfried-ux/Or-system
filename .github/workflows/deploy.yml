@@ -33,13 +33,15 @@ jobs:
       contents: read
       id-token: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     concurrency:
       group: deploy-verify-main-preflight
       cancel-in-progress: true
     outputs:
       should_deploy: ${{ steps.check.outputs.should_deploy }}
       verify_image: ${{ steps.check.outputs.verify_image }}
+      verify_digest: ${{ steps.check.outputs.verify_digest }}
+      verify_image_id: ${{ steps.verify-id.outputs.verify_image_id }}
       live_sha: ${{ steps.check.outputs.live_sha }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -102,7 +104,46 @@ jobs:
           verify_digest="$(gcloud artifacts docker images describe "$VERIFY_IMG" --project="$GCP_PROJECT" --format='value(image_summary.digest)')"
           [[ "$verify_digest" =~ ^sha256:[0-9a-f]{64}$ ]]
           echo "verify_image=$AR_REPO/or-verify-base@$verify_digest" >> "$GITHUB_OUTPUT"
+          echo "verify_digest=${verify_digest#sha256:}" >> "$GITHUB_OUTPUT"
           echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+      - name: Cache verify image tar
+        id: verify-cache
+        if: steps.check.outputs.should_deploy == 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/or-verify-image
+          key: or-verify-image-${{ steps.check.outputs.verify_digest }}
+      - name: Ensure verify image tar and record image ID
+        id: verify-id
+        if: steps.check.outputs.should_deploy == 'true'
+        env:
+          VERIFY_IMAGE: ${{ steps.check.outputs.verify_image }}
+          CACHE_HIT: ${{ steps.verify-cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          [[ "$VERIFY_IMAGE" =~ @sha256:[0-9a-f]{64}$ ]]
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          cache_dir="$HOME/.cache/or-verify-image"
+          if [ "$CACHE_HIT" != "true" ] || [ ! -f "$cache_dir/verify.tar" ]; then
+            mkdir -p "$cache_dir"
+            docker pull "$VERIFY_IMAGE" >/dev/null
+            verify_id="$(docker image inspect "$VERIFY_IMAGE" --format '{{.Id}}')"
+            docker save "$VERIFY_IMAGE" -o "$cache_dir/verify.tar"
+            sha256sum "$cache_dir/verify.tar" | awk '{print $1}' > "$cache_dir/verify.sha256"
+          else
+            if [ -f "$cache_dir/verify.sha256" ]; then
+              printf '%s  %s\n' "$(cat "$cache_dir/verify.sha256")" "$cache_dir/verify.tar" | sha256sum --check --strict
+            fi
+            manifest_json="$(docker buildx imagetools inspect --raw "$VERIFY_IMAGE")"
+            verify_id="$(printf '%s\n' "$manifest_json" | jq -r '.config.digest // empty')"
+            if [ -z "$verify_id" ]; then
+              plat_digest="$(printf '%s\n' "$manifest_json" | jq -r '([.manifests[] | select(.platform.os=="linux" and .platform.architecture=="amd64")][0].digest) // empty')"
+              [[ "$plat_digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+              verify_id="$(docker buildx imagetools inspect --raw "${AR_REPO}/or-verify-base@${plat_digest}" | jq -r '.config.digest // empty')"
+            fi
+          fi
+          [[ "$verify_id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "verify_image_id=$verify_id" >> "$GITHUB_OUTPUT"
 
   build-candidate:
     permissions:
@@ -118,6 +159,7 @@ jobs:
     outputs:
       deploy_image: ${{ steps.resolve.outputs.deploy_image }}
       digest: ${{ steps.resolve.outputs.digest }}
+      candidate_image_id: ${{ steps.archive.outputs.candidate_image_id }}
       scan_archive_sha: ${{ steps.archive.outputs.sha }}
       scan_artifact_id: ${{ steps.transfer.outputs.artifact-id }}
     steps:
@@ -140,8 +182,8 @@ jobs:
           context: .
           push: true
           tags: ${{ env.AR_REPO }}/or-system:${{ github.sha }}
-          cache-from: type=registry,ref=${{ env.AR_REPO }}/or-system:buildcache
-          cache-to: type=registry,ref=${{ env.AR_REPO }}/or-system:buildcache,mode=max
+          cache-from: type=gha,scope=or-system-candidate
+          cache-to: type=gha,mode=max,scope=or-system-candidate
       - name: Resolve immutable image digest
         id: resolve
         run: |
@@ -167,8 +209,11 @@ jobs:
           [[ "$IMAGE" =~ @sha256:[0-9a-f]{64}$ ]]
           umask 077
           docker pull "$IMAGE" >/dev/null
+          candidate_id="$(docker image inspect "$IMAGE" --format '{{.Id}}')"
+          [[ "$candidate_id" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
           docker save "$IMAGE" -o "$RUNNER_TEMP/candidate.tar"
           checksum=$(sha256sum "$RUNNER_TEMP/candidate.tar")
+          echo "candidate_image_id=$candidate_id" >> "$GITHUB_OUTPUT"
           echo "sha=${checksum%% *}" >> "$GITHUB_OUTPUT"
       - name: Transfer only the candidate image to this run
         id: transfer
@@ -379,12 +424,61 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
           fi
           bash scripts/verify/browser-deps.sh chromium webkit
+      - name: Cache verify image tar
+        id: verify-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/or-verify-image
+          key: or-verify-image-${{ needs.preflight.outputs.verify_digest }}
+      - name: Require a single candidate artifact from the build
+        env:
+          ARTIFACT_ID: ${{ needs.build-candidate.outputs.scan_artifact_id }}
+        run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+      - name: Fetch candidate image artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build-candidate.outputs.scan_artifact_id }}
+          path: ${{ runner.temp }}/candidate
+          merge-multiple: true
+          digest-mismatch: error
       - name: Run Playwright shard ${{ matrix.shard }}/2 against production container
+        env:
+          VERIFY_IMAGE: ${{ needs.preflight.outputs.verify_image }}
+          VERIFY_IMAGE_ID: ${{ needs.preflight.outputs.verify_image_id }}
+          VERIFY_CACHE_HIT: ${{ steps.verify-cache.outputs.cache-hit }}
+          CANDIDATE_IMAGE_ID: ${{ needs.build-candidate.outputs.candidate_image_id }}
+          CANDIDATE_ARCHIVE_SHA: ${{ needs.build-candidate.outputs.scan_archive_sha }}
         run: |
           set -euo pipefail
-          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-          docker pull "${{ needs.preflight.outputs.verify_image }}" >/dev/null
-          docker pull "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+          [[ "$VERIFY_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ && "$CANDIDATE_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ && "$CANDIDATE_ARCHIVE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          load_and_tag() {
+            local archive="$1" expected_id="$2" local_tag="$3"
+            local out ref actual_id
+            out="$(docker load -i "$archive")"
+            echo "$out"
+            ref="$(printf '%s\n' "$out" | sed -nE 's/^Loaded image( ID)?: //p' | tail -n 1)"
+            [[ -n "$ref" ]] || { echo "Failed to parse docker load output for $archive" >&2; exit 1; }
+            actual_id="$(docker image inspect "$ref" --format '{{.Id}}')"
+            [[ "$actual_id" == "$expected_id" ]] || { echo "Image ID mismatch for $local_tag: got $actual_id, expected $expected_id" >&2; exit 1; }
+            docker tag "$actual_id" "$local_tag"
+          }
+          verify_tar="$HOME/.cache/or-verify-image/verify.tar"
+          if [ "$VERIFY_CACHE_HIT" = "true" ] && [ -f "$verify_tar" ]; then
+            if [ -f "$HOME/.cache/or-verify-image/verify.sha256" ]; then
+              printf '%s  %s\n' "$(cat "$HOME/.cache/or-verify-image/verify.sha256")" "$verify_tar" | sha256sum --check --strict
+            fi
+            load_and_tag "$verify_tar" "$VERIFY_IMAGE_ID" "or-verify-base:local"
+          else
+            gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+            docker pull "$VERIFY_IMAGE" >/dev/null
+            actual_verify_id="$(docker image inspect "$VERIFY_IMAGE" --format '{{.Id}}')"
+            [[ "$actual_verify_id" == "$VERIFY_IMAGE_ID" ]] || { echo "Verify image ID mismatch: got $actual_verify_id, expected $VERIFY_IMAGE_ID" >&2; exit 1; }
+            docker tag "$actual_verify_id" "or-verify-base:local"
+          fi
+          candidate_tar="$RUNNER_TEMP/candidate/candidate.tar"
+          test -f "$candidate_tar" && test ! -L "$candidate_tar" || exit 1
+          printf '%s  %s\n' "$CANDIDATE_ARCHIVE_SHA" "$candidate_tar" | sha256sum --check --strict
+          load_and_tag "$candidate_tar" "$CANDIDATE_IMAGE_ID" "or-candidate:local"
           PGPASSWORD="$(openssl rand -hex 24)"
           RUNTIME_PW="$(openssl rand -hex 24)"
           export SESSION_SECRET="$(openssl rand -hex 32)"
@@ -396,7 +490,7 @@ jobs:
           export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:${RUNTIME_PW}@127.0.0.1:5439/or_verify"
           export REVIEW_BASE_URL="http://127.0.0.1:8080"
           export PLAYWRIGHT_WORKERS=2
-          docker run -d --name pg-e2e --network=host "${{ needs.preflight.outputs.verify_image }}" \
+          docker run -d --name pg-e2e --network=host or-verify-base:local \
             bash -ec "mkdir -p /var/lib/postgresql/15/data && chown -R postgres:postgres /var/lib/postgresql/15/data && printf '%s\n' '${PGPASSWORD}' > /tmp/pw && chown postgres:postgres /tmp/pw && chmod 600 /tmp/pw && su - postgres -c '/usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/data --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile=/tmp/pw >/dev/null' && rm -f /tmp/pw && exec su - postgres -c '/usr/lib/postgresql/15/bin/postgres -D /var/lib/postgresql/15/data -h 127.0.0.1 -p 5439'" >/dev/null
           cleanup() {
             docker rm -f app-e2e pg-e2e >/dev/null 2>&1 || true
@@ -418,7 +512,7 @@ jobs:
             -e LEAD_HASH_SECRET="$LEAD_HASH_SECRET" -e REVIEW_DEMO_PASSWORD="$REVIEW_DEMO_PASSWORD" \
             -e REVIEW_DEPLOYMENT=on -e LEADS_ENABLED=on \
             -e NEXT_PUBLIC_APP_URL=http://127.0.0.1:8080 \
-            "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+            or-candidate:local >/dev/null
           for i in $(seq 1 80); do
             if curl -fsS http://127.0.0.1:8080/api/v1/health >/dev/null 2>&1; then break; fi
             sleep 0.25
@@ -475,12 +569,61 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
           fi
           bash scripts/verify/browser-deps.sh chromium
+      - name: Cache verify image tar
+        id: verify-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/or-verify-image
+          key: or-verify-image-${{ needs.preflight.outputs.verify_digest }}
+      - name: Require a single candidate artifact from the build
+        env:
+          ARTIFACT_ID: ${{ needs.build-candidate.outputs.scan_artifact_id }}
+        run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+      - name: Fetch candidate image artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build-candidate.outputs.scan_artifact_id }}
+          path: ${{ runner.temp }}/candidate
+          merge-multiple: true
+          digest-mismatch: error
       - name: Run visual, width-sweep, and a11y audits against production container
+        env:
+          VERIFY_IMAGE: ${{ needs.preflight.outputs.verify_image }}
+          VERIFY_IMAGE_ID: ${{ needs.preflight.outputs.verify_image_id }}
+          VERIFY_CACHE_HIT: ${{ steps.verify-cache.outputs.cache-hit }}
+          CANDIDATE_IMAGE_ID: ${{ needs.build-candidate.outputs.candidate_image_id }}
+          CANDIDATE_ARCHIVE_SHA: ${{ needs.build-candidate.outputs.scan_archive_sha }}
         run: |
           set -euo pipefail
-          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-          docker pull "${{ needs.preflight.outputs.verify_image }}" >/dev/null
-          docker pull "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+          [[ "$VERIFY_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ && "$CANDIDATE_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ && "$CANDIDATE_ARCHIVE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          load_and_tag() {
+            local archive="$1" expected_id="$2" local_tag="$3"
+            local out ref actual_id
+            out="$(docker load -i "$archive")"
+            echo "$out"
+            ref="$(printf '%s\n' "$out" | sed -nE 's/^Loaded image( ID)?: //p' | tail -n 1)"
+            [[ -n "$ref" ]] || { echo "Failed to parse docker load output for $archive" >&2; exit 1; }
+            actual_id="$(docker image inspect "$ref" --format '{{.Id}}')"
+            [[ "$actual_id" == "$expected_id" ]] || { echo "Image ID mismatch for $local_tag: got $actual_id, expected $expected_id" >&2; exit 1; }
+            docker tag "$actual_id" "$local_tag"
+          }
+          verify_tar="$HOME/.cache/or-verify-image/verify.tar"
+          if [ "$VERIFY_CACHE_HIT" = "true" ] && [ -f "$verify_tar" ]; then
+            if [ -f "$HOME/.cache/or-verify-image/verify.sha256" ]; then
+              printf '%s  %s\n' "$(cat "$HOME/.cache/or-verify-image/verify.sha256")" "$verify_tar" | sha256sum --check --strict
+            fi
+            load_and_tag "$verify_tar" "$VERIFY_IMAGE_ID" "or-verify-base:local"
+          else
+            gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+            docker pull "$VERIFY_IMAGE" >/dev/null
+            actual_verify_id="$(docker image inspect "$VERIFY_IMAGE" --format '{{.Id}}')"
+            [[ "$actual_verify_id" == "$VERIFY_IMAGE_ID" ]] || { echo "Verify image ID mismatch: got $actual_verify_id, expected $VERIFY_IMAGE_ID" >&2; exit 1; }
+            docker tag "$actual_verify_id" "or-verify-base:local"
+          fi
+          candidate_tar="$RUNNER_TEMP/candidate/candidate.tar"
+          test -f "$candidate_tar" && test ! -L "$candidate_tar" || exit 1
+          printf '%s  %s\n' "$CANDIDATE_ARCHIVE_SHA" "$candidate_tar" | sha256sum --check --strict
+          load_and_tag "$candidate_tar" "$CANDIDATE_IMAGE_ID" "or-candidate:local"
           PGPASSWORD="$(openssl rand -hex 24)"
           RUNTIME_PW="$(openssl rand -hex 24)"
           export SESSION_SECRET="$(openssl rand -hex 32)"
@@ -491,7 +634,7 @@ jobs:
           export OR_REVIEW_DB_URL="postgresql://postgres:${PGPASSWORD}@127.0.0.1:5439/or_verify"
           export CLOUD_SQL_DATABASE_URL="postgresql://or_runtime:${RUNTIME_PW}@127.0.0.1:5439/or_verify"
           export REVIEW_BASE_URL="http://127.0.0.1:8080"
-          docker run -d --name pg-vis --network=host "${{ needs.preflight.outputs.verify_image }}" \
+          docker run -d --name pg-vis --network=host or-verify-base:local \
             bash -ec "mkdir -p /var/lib/postgresql/15/data && chown -R postgres:postgres /var/lib/postgresql/15/data && printf '%s\n' '${PGPASSWORD}' > /tmp/pw && chown postgres:postgres /tmp/pw && chmod 600 /tmp/pw && su - postgres -c '/usr/lib/postgresql/15/bin/initdb -D /var/lib/postgresql/15/data --encoding=UTF8 --locale=C.UTF-8 --auth-local=peer --auth-host=scram-sha-256 --pwfile=/tmp/pw >/dev/null' && rm -f /tmp/pw && exec su - postgres -c '/usr/lib/postgresql/15/bin/postgres -D /var/lib/postgresql/15/data -h 127.0.0.1 -p 5439'" >/dev/null
           cleanup() {
             docker rm -f app-vis pg-vis >/dev/null 2>&1 || true
@@ -513,7 +656,7 @@ jobs:
             -e LEAD_HASH_SECRET="$LEAD_HASH_SECRET" -e REVIEW_DEMO_PASSWORD="$REVIEW_DEMO_PASSWORD" \
             -e REVIEW_DEPLOYMENT=on -e LEADS_ENABLED=on \
             -e NEXT_PUBLIC_APP_URL=http://127.0.0.1:8080 \
-            "${{ needs.build-candidate.outputs.deploy_image }}" >/dev/null
+            or-candidate:local >/dev/null
           for i in $(seq 1 80); do
             if curl -fsS http://127.0.0.1:8080/api/v1/health >/dev/null 2>&1; then break; fi
             sleep 0.25
