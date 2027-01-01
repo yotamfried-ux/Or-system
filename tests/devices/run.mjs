@@ -117,6 +117,26 @@ const chat = (who, path) => step(`${who} writes a message`, async (fault) => {
   await p.shot(`${out}/keyboard-chat-${who}.png`);
   await p.hideKeyboard();
 });
+/** A window that rises over the page: wholly on the screen, its last button can be pressed, and `leave` closes it. */
+const sheet = (who, path, opener, leave, then) => step(`${who} window of ${path}`, async (fault) => {
+  await visit(who, path, fault);
+  await p.tap(opener);
+  await p.until("the window to open", () => p.run(() => !!document.querySelector("[role=dialog]")), 10_000);
+  await p.sleep(600);
+  for (const f of await p.run(() => {
+    const d = document.querySelector("[role=dialog]"), b = d.getBoundingClientRect(), found = [];
+    if (b.left < -1 || b.right > innerWidth + 1 || b.top < -1 || b.bottom > innerHeight + 1) found.push(`the window is cut: ${[b.left, b.top, b.right, b.bottom].map(Math.round)} of ${innerWidth},${innerHeight}`);
+    if (d.scrollWidth > d.clientWidth + 1) found.push("the window scrolls sideways");
+    const last = [...d.querySelectorAll("button")].at(-1), r = last.getBoundingClientRect();
+    if (d.scrollHeight <= d.clientHeight + 1 && !last.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) found.push("the last button of the window is covered");
+    return found;
+  })) fault(f);
+  await p.shot(`${out}/window-${opener.replace(/[^a-z]+/gi, "-")}.png`);
+  await p.tap(leave);
+  await p.until("the window to close", () => p.run(() => !document.querySelector("[role=dialog]")), 10_000);
+  if (then) await p.until(`${then} after the window`, async () => (await p.run(place, then))?.focused, 10_000);
+  await look(fault);
+});
 
 try {
   // The first page after the phone starts is slow; that time is not the app's.
@@ -167,7 +187,9 @@ try {
   await signIn("trainee", accounts.trainee_noa, "/app");
   await menu("trainee", "/app");
   for (const path of ["/app/program", "/app/progress", "/app/groups", "/app/account"]) await page("trainee", path);
-  for (const path of ["/app/progress?part=entry", "/app/program"]) await forms("trainee", path);
+  for (const path of ["/app/progress?part=entry", "/app/program", "/app/program?part=workouts", "/app/progress?part=measure&all=1"]) await forms("trainee", path);
+  await sheet("trainee", "/app/program?part=workouts", ".effort-ask", "[role=dialog] .btn--primary");
+  await sheet("trainee", "/app/progress?part=measure&all=1", ".ms-open", "[role=dialog] .ms-all li:nth-child(3) button", "#ms-value");
   await chat("trainee", "/app/messages");
 
   await signIn("coach", accounts.owner, "/coach");

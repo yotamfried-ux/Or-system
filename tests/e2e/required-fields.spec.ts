@@ -16,7 +16,7 @@ async function ledTo(page:Page,field:Locator,text:string|RegExp) {
 // Found by both-sides.spec.ts under load: the press was answered with "first press" the same button that had just been pressed.
 test("joining: going on while the signature is still being saved says so, and works once it was saved",async({page})=>{
   const {trainee}=await coachAndTrainee({onboarded:false});
-  await login(page,trainee); await page.goto("/onboarding");
+  await login(page,trainee); await page.waitForURL("**/onboarding");
   for(const [k,v] of Object.entries({birth_date:"1995-06-15",phone:"050-0000000",city:"נתניה",preferred_address:"את"})) await page.locator("#ob-"+k).fill(v);
   await page.locator("#ob-tier").selectOption("basic");
   await page.getByRole("button",{name:"שמירה והמשך"}).click();

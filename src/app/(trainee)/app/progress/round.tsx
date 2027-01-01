@@ -25,7 +25,7 @@ const hold = (e: React.MouseEvent) => e.preventDefault();
 function AllMeasures({ items, left, disabled, pick, landing }: { items: { key: MetricKey; name: string; now: boolean; saved: boolean; state: string }[]; left: number; disabled: boolean; pick: (k: MetricKey) => void; /** Where the focus goes after a choice. */ landing: () => void }) {
   const chose = useRef(false);
   return <Dialog.Root>
-    <Dialog.Trigger asChild><button type="button" className="btn btn--quiet btn--block" disabled={disabled}><span>כל המידות{left > 0 && ` · ${left === 1 ? "נשארה אחת" : `נשארו ${left}`}`}</span></button></Dialog.Trigger>
+    <Dialog.Trigger asChild><button type="button" className="btn btn--quiet btn--block ms-open" disabled={disabled}><span>כל המידות{left > 0 && ` · ${left === 1 ? "נשארה אחת" : `נשארו ${left}`}`}</span></button></Dialog.Trigger>
     <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
       <Dialog.Content className="dialog dialog--sheet" dir="rtl" onOpenAutoFocus={() => { chose.current = false; }} onCloseAutoFocus={(e) => { if (chose.current) { e.preventDefault(); landing(); } }}>
         <Dialog.Title>כל המידות</Dialog.Title>
