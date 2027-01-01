@@ -8,6 +8,7 @@ import { formatShortDate } from "@/lib/dates";
 import { Icon } from "@/components/ui/icons";
 import { Fold } from "@/components/ui/fold";
 import { UndoProvider } from "@/components/ui/undo-bar";
+import { Ranges } from "@/components/ranges";
 import { amountLine, isUniform, prescriptionLine } from "@/lib/programs/line";
 import { afterLetter, fromStored, groupLabels, type StoredWorkout } from "@/lib/programs/model";
 import { EndAssignment } from "../assignment";
@@ -62,8 +63,8 @@ export default async function ProgramPage({ params, searchParams }: { params: Pr
       {w.groups.map((g) => <div className="pv-group" key={g.uid}>
         {g.type !== "regular" && <span className="chip chip--progress" style={{ justifySelf: "start" }}><Icon name="link" size={15} />{groupLabels[g.type]}</span>}
         {g.exercises.map((e) => <div key={e.uid}><h3><bdi>{e.name}</bdi></h3>
-          {isUniform(e.sets) ? <><p className="meta">{prescriptionLine(e.sets.map((s) => ({ ...s, notes: undefined })))}</p>{e.sets[0].notes && <p className="meta">{e.sets[0].notes}</p>}</>
-            : <ul className="pv-sets">{e.sets.map((s, i) => <li key={i} className="meta">סט {i + 1}: {amountLine([s])} · {s.rest_seconds} שנ׳ מנוחה{s.rpe ? ` · RPE ${s.rpe}` : ""}{s.rir !== undefined ? ` · RIR ${s.rir}` : ""}{s.notes && ` · ${s.notes}`}</li>)}</ul>}</div>)}
+          {isUniform(e.sets) ? <><p className="meta"><Ranges text={prescriptionLine(e.sets.map((s) => ({ ...s, notes: undefined })))} /></p>{e.sets[0].notes && <p className="meta">{e.sets[0].notes}</p>}</>
+            : <ul className="pv-sets">{e.sets.map((s, i) => <li key={i} className="meta">סט {i + 1}: <Ranges text={amountLine([s])} /> · {s.rest_seconds} שנ׳ מנוחה{s.rpe ? ` · RPE ${s.rpe}` : ""}{s.rir !== undefined ? ` · RIR ${s.rir}` : ""}{s.notes && ` · ${s.notes}`}</li>)}</ul>}</div>)}
       </div>)}</section>)}</div>
 
     {versions.length > 1 && <div className="pp-narrow"><Fold title="גרסאות" value={String(versions.length)} open={old}>

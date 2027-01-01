@@ -1,5 +1,6 @@
 "use client";
 import { attempt } from "@/lib/attempt";
+import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Ask } from "@/components/ask";
@@ -19,6 +20,22 @@ const how = (key: MetricKey) => key === "weight" ? "בבוקר, לפני אוכ�
 const metric = (key: MetricKey) => METRICS.find((m) => m.key === key)!;
 /** A press on a button leaves the field active, so that the phone's keyboard stays open from one measure to the next. */
 const hold = (e: React.MouseEvent) => e.preventDefault();
+
+/** Every measure of the round and what became of it. A press leads to one of them, in any order. */
+function AllMeasures({ items, left, disabled, pick, landing }: { items: { key: MetricKey; name: string; now: boolean; saved: boolean; state: string }[]; left: number; disabled: boolean; pick: (k: MetricKey) => void; /** Where the focus goes after a choice. */ landing: () => void }) {
+  const chose = useRef(false);
+  return <Dialog.Root>
+    <Dialog.Trigger asChild><button type="button" className="btn btn--quiet btn--block" disabled={disabled}><span>כל המידות{left > 0 && ` · ${left === 1 ? "נשארה אחת" : `נשארו ${left}`}`}</span></button></Dialog.Trigger>
+    <Dialog.Portal><Dialog.Overlay className="dialog-overlay" />
+      <Dialog.Content className="dialog dialog--sheet" dir="rtl" onOpenAutoFocus={() => { chose.current = false; }} onCloseAutoFocus={(e) => { if (chose.current) { e.preventDefault(); landing(); } }}>
+        <Dialog.Title>כל המידות</Dialog.Title>
+        <Dialog.Description>בוחרים מה למדוד עכשיו.</Dialog.Description>
+        <ul className="ms-all">{items.map((m) => <li key={m.key}><Dialog.Close asChild><button type="button" aria-current={m.now ? "step" : undefined} onClick={() => { chose.current = true; pick(m.key); }}>
+          <b>{m.name}</b><span className={m.saved ? "is-saved" : undefined}>{m.saved && <Icon name="check" size={18} />}<bdi>{m.state}</bdi></span></button></Dialog.Close></li>)}</ul>
+        <div className="dialog-actions"><Dialog.Close asChild><button type="button" className="btn btn--quiet btn--block">סגירה</button></Dialog.Close></div>
+      </Dialog.Content></Dialog.Portal>
+  </Dialog.Root>;
+}
 
 /**
  * Weight and circumferences in one round, one measure at a time. Each one is saved before the next is shown, so whoever stops loses nothing.
@@ -41,6 +58,8 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
   const [error, setError] = useState("");
   const [news, setNews] = useState<{ ok: boolean; text: string } | null>(null);
   const [fixing, setFixing] = useState(false);
+  /** Saved in this round, on this screen. */
+  const [now, setNow] = useState<MetricKey[]>([]);
   const field = useRef<HTMLInputElement>(null), done = useRef<HTMLHeadingElement>(null);
 
   // What this device kept from earlier today: go on from there.
@@ -58,7 +77,8 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
   const type = (value: string) => { if (busy || !key) return; setText({ ...text, [key]: value }); setAsked(null); setError(""); keep(skipped, value); };
 
   const go = (to: number | null) => { setAsked(null); setPicking(false); setError(""); setFixing(false); setAt(to); };
-  const onward = () => go(fixing ? null : stepAfter(round, at!));
+  const following = key === null ? null : stepAfter(round, at!, [...now, ...skipped]);
+  const onward = () => go(fixing ? null : following);
   const choose = async (s: "right" | "left") => {
     setBusy(true);
     const r = await attempt(() => setSide(limb!, s));
@@ -73,7 +93,7 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
     // Nothing moves on before the answer. The number stays in the field and on this device.
     if (!r.ok) { keep(skipped, same ? String(value) : text[key!] ?? ""); setText({ ...text, [key!]: same ? String(value) : text[key!] }); return setError(r.message); }
     const skips = skipped.filter((k) => k !== key);
-    setSaved({ ...saved, [key!]: value }); setSkipped(skips); setText({ ...text, [key!]: undefined }); keep(skips, "");
+    setSaved({ ...saved, [key!]: value }); setNow([...now, key!]); setSkipped(skips); setText({ ...text, [key!]: undefined }); keep(skips, "");
     setNews({ ok: true, text: `${name(key!)}: נשמר${same ? ", בלי שינוי" : ""}` });
     onward();
   };
@@ -95,6 +115,11 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
     onward();
   };
 
+  const kept = (k: MetricKey) => saved[k] !== undefined || round.saved.includes(k);
+  const left = round.steps.filter((k) => !kept(k) && !skipped.includes(k)).length;
+  const all = <AllMeasures left={left} disabled={busy} landing={() => field.current?.focus()} pick={(k) => { setNews(null); go(round.steps.indexOf(k)); }}
+    items={round.steps.map((k) => ({ key: k, name: name(k), now: k === key, saved: kept(k), state: text[k]?.trim() ? "הוקלד, עוד לא נשמר" : kept(k) ? (k === "weight" && hidden) || saved[k] === undefined ? "נשמר" : withUnit(k, saved[k]) : skipped.includes(k) ? "דולג" : "עוד לא נמדד" }))} />;
+
   if (at === null || !key) {
     const list = round.steps.filter((k) => saved[k] !== undefined || (k === "weight" && hidden && round.saved.includes(k)));
     return (
@@ -109,6 +134,7 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
         })}</ul></section>}
         <p className="muted ms-done">{list.includes("weight") && "משקל משתנה מיום ליום. מה שמלמד הוא הכיוון לאורך זמן. "}{next}</p>
         <Link className="btn btn--primary btn--block" href="/app/progress">להתקדמות שלי</Link>
+        {round.steps.some((k) => !kept(k)) && round.steps.length > 1 && all}
         {photos && <Link className="btn btn--quiet btn--block" href="/app/progress?part=photos">הוספת תמונות</Link>}
         {round.steps.length === 1 && <Link className="btn btn--quiet btn--block" href="/app/progress?part=measure&tape=1">למדוד גם היקפים</Link>}
       </div>
@@ -122,6 +148,7 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
       <header className="ms-top"><h1>מדידה{!one && <>, <bdi>{at + 1}</bdi> מתוך <bdi>{round.steps.length}</bdi></>}</h1>
         <Link className="btn btn--sm btn--ghost" href="/app/progress">להמשיך אחר כך</Link></header>
       {!one && <div className="ms-dots" aria-hidden="true">{round.steps.map((k, i) => <i key={k} className={i === at ? "is-now" : saved[k] !== undefined || round.saved.includes(k) ? "is-done" : skipped.includes(k) ? "is-skipped" : ""} />)}</div>}
+      {!one && !fixing && all}
       <section className="panel" aria-labelledby="ms-t">
         <form className="ms" noValidate aria-busy={busy} onSubmit={(e) => { e.preventDefault(); submit(); }}>
           <div className="ms__fig"><TapeFigure spot={key} side={chosen} /></div>
@@ -137,7 +164,7 @@ export function MeasureRound({ account, today, round: given, known, last, sides,
             <p className="ms__diff">{before && shown !== null && !Number.isNaN(shown) && !refused(key, shown) && `${changeText(key, shown, before.value)} מהפעם הקודמת`}</p>
             {error && <p className="banner banner--urgent" role="alert">{error}</p>}
             {asked ? <Ask title="המספר הזה נכון?" yes="כן, לשמור" no="תיקון" onYes={() => submit(true)} onNo={() => { setAsked(null); field.current?.focus(); }}><p>{asked}</p></Ask> : <>
-              <button className="btn btn--primary btn--block" aria-disabled={busy} onMouseDown={hold}>{busy ? "שומר…" : error ? "לנסות שוב" : fixing || stepAfter(round, at) === null ? "סיום" : "הבא"}</button>
+              <button className="btn btn--primary btn--block" aria-disabled={busy} onMouseDown={hold}>{busy ? "שומר…" : error ? "לנסות שוב" : fixing || following === null ? "סיום" : "הבא"}</button>
               <div className="ms__more">
                 {before && !(limb && !chosen) && <button type="button" className="btn btn--sm btn--quiet" aria-disabled={busy} onMouseDown={hold} onClick={() => { if (!busy) void save(before.value, true); }}>בלי שינוי</button>}
                 <button type="button" className="btn btn--sm btn--ghost" aria-disabled={busy} onMouseDown={hold} onClick={skip}>דילוג</button>

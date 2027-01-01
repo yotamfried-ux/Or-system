@@ -55,6 +55,11 @@
 .ms-dots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
 .ms-dots i { height: 8px; border-radius: 8px; background: var(--mid); transition: background-color var(--t-state) var(--ease); }
 .ms-dots .is-done { background: var(--ink); } .ms-dots .is-skipped { background: none; border: 1.5px solid var(--mid-2); } .ms-dots .is-now { background: var(--hi); box-shadow: 0 0 0 1.5px var(--ink); }
+.ms-all { list-style: none; margin: 12px 0 0; padding: 0; }
+.ms-all button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; width: 100%; min-height: 52px; padding: 6px 8px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.ms-all b { font-size: 17px; } .ms-all span { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; color: var(--ink-2); } .ms-all .is-saved { color: var(--ink); font-weight: 600; } .ms-all svg { color: var(--ok); }
+.ms-all [aria-current] { background: var(--hi-2); border-radius: 12px; border-top-color: transparent; }
+@media (hover: hover) { .ms-all button:hover { background: var(--sky); } }
 .ms { display: grid; grid-template-columns: minmax(84px, 190px) minmax(0, 1fr); gap: 28px; align-items: start; }
 @media (max-width: 640px) { .ms { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; } }
 @media (max-width: 350px) { .ms { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; } }

@@ -122,7 +122,7 @@ export function RequiredGuide() {
   useEffect(() => () => show(null), [path]);
 
   useEffect(() => {
-    let timer = 0, watch: MutationObserver | undefined, stop = 0;
+    let timer = 0, watch: MutationObserver | undefined, answer: MutationObserver | undefined, stop = 0;
     const open = (gap: Gap) => { show(gap); lead(gap.target); };
     const click = (e: MouseEvent) => {
       const button = e.target instanceof Element ? e.target.closest<HTMLElement>("button") : null;
@@ -135,7 +135,16 @@ export function RequiredGuide() {
       let gaps = self ? [{ target: self, label: labelOf(self), text: isChoice(self) ? "צריך לסמן כדי להמשיך" : "שדה חובה" }]
         : gapsIn(scope.querySelector("form") ?? scope);
       const next = self instanceof HTMLButtonElement ? self : gaps.length ? null
-        : scope.querySelector<HTMLButtonElement>("form button:not([type=button]):not(:disabled),button:not(:disabled)");
+        : [...scope.querySelectorAll<HTMLButtonElement>("form button:not([type=button]):not(:disabled)"), ...scope.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")].find((b) => b !== button);
+      // What has to be pressed first was pressed, and its answer is on the way. Nothing else is asked for, and the note goes with the answer.
+      const saving = !self && !gaps.length && scope.querySelector("form button:not([type=button]):disabled,[aria-busy=true]");
+      if (saving) {
+        open({ target: button as HTMLButtonElement, label: "", text: "עוד רגע, השמירה עוד לא הסתיימה" });
+        answer?.disconnect();
+        answer = new MutationObserver(() => { if (saving.isConnected && saving.matches(":disabled,[aria-busy=true]")) return; answer?.disconnect(); if (current.current?.target === button) show(null); });
+        answer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-busy", "data-needs"] });
+        return;
+      }
       if (next) gaps = [{ target: next, label: "", text: `קודם צריך ללחוץ על "${labelOf(next)}"` }];
       if (gaps.length) open(gaps[0]);
     };
@@ -194,7 +203,7 @@ export function RequiredGuide() {
     return () => {
       removeEventListener("click", click, true); removeEventListener("invalid", invalid, true); removeEventListener("submit", submit, true);
       removeEventListener(GUIDE, asked); removeEventListener("input", changed); removeEventListener("change", changed);
-      clearTimeout(timer); clearTimeout(stop); watch?.disconnect();
+      clearTimeout(timer); clearTimeout(stop); watch?.disconnect(); answer?.disconnect();
     };
   }, []);
 

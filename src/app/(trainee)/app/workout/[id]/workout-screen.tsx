@@ -13,6 +13,8 @@ import type { ExerciseNote, LoadedWorkout, WorkoutItem, WorkoutSet, WorkoutChoic
 import { Icon } from "@/components/ui/icons";
 import { Ring, Sunrise } from "@/components/ui/brand";
 import { ExerciseDemo } from "@/components/exercise-demo";
+import { EffortHelp } from "@/components/effort";
+import { effortOf, effortText } from "@/lib/workout/effort";
 import { NoteForm, NotesSent } from "./exercise-note";
 import { choices, reportPain, summary } from "./actions";
 import type { WorkoutSummary } from "@/server/workout-summary";
@@ -32,6 +34,12 @@ const setKey = (it: WorkoutItem, s: WorkoutSet) => `${it.id}-${s.ordinal}`;
 function usual(it: WorkoutItem, s: WorkoutSet) {
   const before = it.previous?.sets.find((p) => p.ordinal === s.ordinal);
   return timed(s) ? { seconds: s.seconds ?? before?.seconds ?? s.prescribedSeconds } : { reps: s.reps ?? before?.reps ?? s.prescribedReps };
+}
+/** How hard the sets should be, said once above them. Sets that differ are explained one by one, beside each. */
+function effortLine(it: WorkoutItem) {
+  const effort = effortOf(it.sets);
+  return effort && <EffortHelp values={effort.values}><button type="button" className="wk-effort"><span><b><bdi dir="ltr" className="num">{effort.label}</bdi></b> · {effort.same ? effortText(effort.values[0], it.sets.every(timed)) : "המאמץ שונה בין הסטים, וכתוב ליד כל סט"}</span>
+    <i aria-hidden="true">?</i><span className="sr-only">, הסבר על RPE</span></button></EffortHelp>;
 }
 const weights = (sets: { weightKg: number | null }[]) => sets.map((s) => s.weightKg ?? 0);
 
@@ -191,6 +199,7 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
                   {it.coaching?.common_mistakes&&<p><b>טעויות נפוצות</b> · {it.coaching.common_mistakes}</p>}
                 </details>}
                 {sharedNote(it.sets) && <p className="wk-from"><Icon name="chat" size={16} /><span><b>מאור:</b> {sharedNote(it.sets)}</span></p>}
+                {effortLine(it)}
                 <div className="wk-setlabels" aria-hidden="true"><span>סט</span><span>ק״ג</span><span>{it.sets.length ? unit(it.sets[0]) : "חזרות"}</span><span>ביצוע</span></div>
                 {it.sets.map((s) => {
                   const isCurrent = current?.i.id === it.id && current.s.ordinal === s.ordinal;
@@ -219,7 +228,7 @@ export function WorkoutScreen({ initial, saved = null, healthNotice, chatNotice 
                       {heaviest(it, s) && <p className="wk-best"><Sunrise />הכי כבד שלך בתרגיל הזה</p>}
                       {prev && <p className="wk-set__hint meta">באימון הקודם · {prev.weightKg === null ? "ללא משקל מתועד" : `${prev.weightKg} ק״ג`} · {doneText(prev) ?? "לא נרשם"}. בתוכנית · <bdi className="num">{target(s)}</bdi> {unit(s)}</p>}
                       {!prev && !s.completed && s.prescribedRepsMax != null && <p className="wk-set__hint meta">בתוכנית · <bdi className="num">{target(s)}</bdi> {unit(s)}</p>}
-                      {(s.rpe || s.rir !== null || (s.notes && !sharedNote(it.sets))) && <p className="wk-set__hint meta">{[s.rpe ? `RPE ${s.rpe}` : null, s.rir !== null ? `RIR ${s.rir}` : null, sharedNote(it.sets) ? null : s.notes].filter(Boolean).join(" · ")}</p>}
+                      {((s.rpe && !effortOf(it.sets)?.same) || s.rir !== null || (s.notes && !sharedNote(it.sets))) && <p className="wk-set__hint meta">{[s.rpe && !effortOf(it.sets)?.same ? `RPE ${s.rpe}, ${effortText(s.rpe, timed(s))}` : null, s.rir !== null ? `RIR ${s.rir}` : null, sharedNote(it.sets) ? null : s.notes].filter(Boolean).join(" · ")}</p>}
                     </div>
                   );
                 })}

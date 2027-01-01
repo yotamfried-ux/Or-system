@@ -13,6 +13,28 @@ async function ledTo(page:Page,field:Locator,text:string|RegExp) {
   await expect(page.locator("[data-gap-note]")).toHaveCount(1);
 }
 
+// Found by both-sides.spec.ts under load: the press was answered with "first press" the same button that had just been pressed.
+test("joining: going on while the signature is still being saved says so, and works once it was saved",async({page})=>{
+  const {trainee}=await coachAndTrainee({onboarded:false});
+  await login(page,trainee); await page.goto("/onboarding");
+  for(const [k,v] of Object.entries({birth_date:"1995-06-15",phone:"050-0000000",city:"נתניה",preferred_address:"את"})) await page.locator("#ob-"+k).fill(v);
+  await page.locator("#ob-tier").selectOption("basic");
+  await page.getByRole("button",{name:"שמירה והמשך"}).click();
+  const questions=page.locator("fieldset.hf-q"); await expect(questions.first()).toBeVisible();
+  for(let i=0;i<await questions.count();i++) await questions.nth(i).getByRole("radio",{name:"לא",exact:true}).check();
+  let release=()=>{}; const held=new Promise<void>(r=>{release=r;});
+  await page.route("**/onboarding",async route=>{ if(route.request().method()==="POST") await held; await route.continue(); });
+  await page.getByRole("button",{name:"חתימה על ההצהרה"}).click();
+  const onward=page.getByRole("button",{name:"המשך לתקנון"});
+  await onward.click();
+  await ledTo(page,onward,"עוד רגע, השמירה עוד לא הסתיימה");
+  release();
+  await expect(page.getByText("יש הצהרת בריאות בתוקף.")).toBeVisible();
+  await expect(page.locator("[data-gap-note]")).toHaveCount(0); await expect(guide(page)).toHaveText("");
+  await onward.click();
+  await expect(page.locator('input[type="checkbox"][required]')).toBeVisible();
+});
+
 test("joining: every missing answer is shown in turn, and the form goes on when all are filled",async({page})=>{
   test.setTimeout(90000);
   const {trainee,relationshipId}=await coachAndTrainee({onboarded:false});

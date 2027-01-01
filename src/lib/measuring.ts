@@ -33,8 +33,11 @@ export const firstStep = (round: Round, skipped: string[], typed?: string) => {
   const at = typed ? round.steps.indexOf(typed as MetricKey) : -1;
   return at >= 0 ? at : Math.max(0, round.steps.indexOf(openSteps(round, skipped)[0]));
 };
-/** The next step, or null at the end. What was saved before the round was opened is passed over. */
-export function stepAfter(round: Round, at: number): number | null {
-  const next = round.steps.findIndex((k, i) => i > at && (round.extra || !round.saved.includes(k)));
-  return next < 0 ? null : next;
+/**
+ * The next step that is still open, first onward and then from the start, or null when none is left. `handled` is what was saved or skipped in
+ * this round. What was saved before the round was opened is passed over, unless it is another round that somebody asked for.
+ */
+export function stepAfter(round: Round, at: number, handled: string[]): number | null {
+  const open = round.steps.flatMap((k, i) => i !== at && !handled.includes(k) && (round.extra || !round.saved.includes(k)) ? [i] : []);
+  return open.find((i) => i > at) ?? open[0] ?? null;
 }

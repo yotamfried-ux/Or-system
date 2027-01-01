@@ -5,10 +5,12 @@ import { readGroups, readHistory, readLater, readProgram, readWeek, wayOf, type 
 import { addDaysIso, dayShort, formatDate, formatTime, localDate, weekRange, workoutTime } from "@/lib/dates";
 import { isFrozen, weekDays, weekText } from "@/lib/week-progress";
 import { groupLabels } from "@/lib/programs/model";
-import { amountLine } from "@/lib/programs/line";
+import { amountLine, effortLine } from "@/lib/programs/line";
 import { summarize } from "@/lib/workout/measure";
 import { demoFile } from "@/lib/demo-file";
 import { demoFor } from "@/lib/demos";
+import { EffortHelp } from "@/components/effort";
+import { Ranges } from "@/components/ranges";
 import { Icon } from "@/components/ui/icons";
 import { Sunrise } from "@/components/ui/brand";
 import { WeekSun } from "@/components/ui/week-sun";
@@ -166,6 +168,7 @@ function Workouts({ program, chosen }: { program: InUse; chosen?: string }) {
   const open = workouts.find((w) => w.key === chosen)?.key ?? next ?? workouts[0]?.key;
   return <>
     <p className="muted">מה שאור בנתה לך. ליד כל תרגיל מופיע מה שנרשם בפעם האחרונה שבוצע.</p>
+    {workouts.some((w) => w.groups.some((g) => g.exercises.some((e) => effortLine(e.sets)))) && <div><EffortHelp><button type="button" className="effort-ask">מה זה RPE?</button></EffortHelp></div>}
     <div className="pr-all">{workouts.map((w) => (
       <details key={w.key} id={`w-${w.key}`} className="panel fold" open={w.key === open}>
         <summary><h2 className="fold__t">{w.name}</h2>{w.key === next && <span className="chip chip--schedule">הבא בתור</span>}</summary>
@@ -176,7 +179,7 @@ function Workouts({ program, chosen }: { program: InUse; chosen?: string }) {
               const name = e.display_name ?? "תרגיל", demo = demoFor(english.get(e.exercise_id), name), before = previous.get(e.exercise_id);
               return <li key={j}>
                 {demo ? <img src={demoFile(demo, "png")} alt="" width={56} height={56} loading="lazy" decoding="async" /> : <span className="pr-ex__none" aria-hidden="true"><Icon name="dumbbell" /></span>}
-                <div><h3>{name}</h3><p className="meta">{e.sets.length === 1 ? "סט אחד" : `${e.sets.length} סטים`} · {amountLine(e.sets)}</p>
+                <div><h3>{name}</h3><p className="meta">{e.sets.length === 1 ? "סט אחד" : `${e.sets.length} סטים`} · <Ranges text={amountLine(e.sets)} />{effortLine(e.sets) && <> · <b><Ranges text={effortLine(e.sets)} /></b></>}</p>
                   <p className="meta">{before ? <>בפעם הקודמת: <b>{summarize(before).split(" · ").map((x, n) => <span key={n}>{n > 0 && " · "}<span className="pr-ex__one">{x}</span></span>)}</b></> : "עוד לא נרשם ביצוע"}</p></div>
               </li>;
             })}</ul>

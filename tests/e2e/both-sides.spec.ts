@@ -230,6 +230,7 @@ test("joining: the details and the health answers reach the coach", async ({ pag
   await expect(questions.first()).toBeVisible();
   for (let i = 0; i < await questions.count(); i++) await questions.nth(i).getByRole("radio", { name: "לא", exact: true }).check();
   await page.getByRole("button", { name: "חתימה על ההצהרה" }).click();
+  await expect(page.getByText("יש הצהרת בריאות בתוקף.")).toBeVisible(); // going on waits for the signature to be saved (required-fields.spec.ts)
   await page.getByRole("button", { name: "המשך לתקנון" }).click();
   await page.locator('input[type="checkbox"][required]').check();
   await page.getByRole("button", { name: "קראתי ומאשר/ת את התקנון" }).click();

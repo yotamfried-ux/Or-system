@@ -22,6 +22,7 @@ p { margin: 0; }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 4px; }
 .num { font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
 .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.005em; }
 .muted { color: var(--ink-2); }
 .meta { color: var(--ink-3); font-size: 14px; line-height: 1.45; }
