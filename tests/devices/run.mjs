@@ -120,6 +120,7 @@ const chat = (who, path) => step(`${who} writes a message`, async (fault) => {
 /** A window that rises over the page: wholly on the screen, its last button can be pressed, and `leave` closes it. */
 const sheet = (who, path, opener, leave, then) => step(`${who} window of ${path}`, async (fault) => {
   await visit(who, path, fault);
+  const before = await p.run(place, opener);
   await p.tap(opener);
   await p.until("the window to open", () => p.run(() => !!document.querySelector("[role=dialog]")), 10_000);
   await p.sleep(600);
@@ -134,7 +135,14 @@ const sheet = (who, path, opener, leave, then) => step(`${who} window of ${path}
   await p.shot(`${out}/window-${opener.replace(/[^a-z]+/gi, "-")}.png`);
   await p.tap(leave);
   await p.until("the window to close", () => p.run(() => !document.querySelector("[role=dialog]")), 10_000);
-  if (then) await p.until(`${then} after the window`, async () => (await p.run(place, then))?.focused, 10_000);
+  if (then) {
+    const full = before.seen, state = () => p.run(place, then);
+    await p.until(`${then} after the window`, async () => (await state())?.focused, 10_000);
+    await p.sleep(1_500);
+    // Some phones open the keyboard at once. It covers the bottom menu, as it should, and must not cover the field.
+    if ((await state()).seen < full - 100) { await inSight(then, "the field", fault); await p.shot(`${out}/keyboard-after-window.png`); }
+    await p.hideKeyboard();
+  }
   await look(fault);
 });
 
